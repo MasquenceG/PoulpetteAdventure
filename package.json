@@ -1,0 +1,20 @@
+{
+  "name": "poulpette-adventure",
+  "private": true,
+  "version": "0.1.0",
+  "description": "PoulpetteAdventure — RPG temps réel en pixel art, PWA mobile hors ligne",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit",
+    "icons": "node scripts/generate-icons.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.62.1",
+    "typescript": "^5.6.3",
+    "vite": "^6.0.7",
+    "vite-plugin-pwa": "^0.21.1"
+  }
+}

@@ -1,0 +1,85 @@
+# 🐙 Poulpette Adventure
+
+RPG en temps réel, mobile, au style pixel art détaillé et coloré inspiré de Stardew Valley.
+On y incarne **Poulpette**, une petite pieuvre blanche toute mignonne, qui apparaît sur
+**l'île des Guilis** — d'abord tutoriel, puis hub du jeu (maison à améliorer + bateau vers
+les autres cartes du monde).
+
+## Caractéristiques
+
+- 🎯 **Cible unique** : Chrome sur Android, en mode paysage.
+- 🕹️ **Contrôles tactiles** : joystick dynamique (apparaît sous le pouce), bouton
+  d'attaque en bas à droite, inventaire en haut à droite, tap sur un PNJ pour dialoguer
+  (le dialogue met le jeu en pause).
+- 📴 **100 % hors ligne** : PWA installable, la progression est sauvegardée dans le
+  navigateur (localStorage) avec un système de **migrations de sauvegarde** pour les
+  futures mises à jour.
+- 🟦 **Pre-Alpha / Alpha** : aucun asset graphique, uniquement des formes placeholder
+  (carrés et ronds). Les vrais assets pixel art arriveront en Beta.
+
+## Stack technique
+
+| Élément | Choix |
+| --- | --- |
+| Langage | TypeScript strict |
+| Build | Vite |
+| Rendu | Canvas 2D (aucun framework) |
+| PWA | vite-plugin-pwa (Workbox, mise à jour auto) |
+| Hébergement | Azure Static Web App `swa-poulpetteadventure` (`rg-minisites`) |
+| CI/CD | GitHub Actions (`.github/workflows/deploy.yml`) |
+
+## Développement local
+
+```bash
+npm install
+npm run dev        # serveur de dev (ouvrir sur le téléphone via l'IP locale)
+npm run build      # typecheck + build de production dans dist/
+npm run preview    # prévisualiser le build
+```
+
+Pour tester sur mobile : lancer `npm run dev -- --host` puis ouvrir
+`http://<ip-du-pc>:5173` dans Chrome Android (même réseau Wi-Fi).
+
+## Déploiement
+
+Une seule Static Web App, deux environnements :
+
+| Branche | Environnement | URL |
+| --- | --- | --- |
+| `staging` | staging (environnement nommé SWA) | `https://<nom-swa>-staging.<region>.azurestaticapps.net` |
+| `main` | production | `https://<nom-swa>.<region>.azurestaticapps.net` |
+
+Le déploiement est automatique à chaque push sur ces branches.
+👉 La configuration initiale GitHub ↔ Azure est décrite dans **[github-init.md](github-init.md)**.
+
+Règle du projet : **on déploie toujours d'abord sur staging** ; le passage en production
+(merge `staging` → `main`) se fait uniquement sur demande.
+
+## Organisation du code
+
+```
+src/
+  main.ts                  # bootstrap + enregistrement du service worker
+  game/
+    Game.ts                # boucle de jeu (60 Hz), caméra, orchestration
+    constants.ts           # tuiles, couleurs, version
+    world/GuilisIsland.ts  # carte de l'île des Guilis + collisions
+    entities/              # Player (Poulpette), Npc, Monster
+    input/TouchControls.ts # joystick dynamique, boutons, taps
+    ui/                    # HUD, boîte de dialogue, inventaire
+    save/SaveManager.ts    # sauvegarde versionnée + migrations
+```
+
+## Agents Claude Code
+
+Le projet est accompagné d'agents spécialisés (`.claude/agents/`) :
+
+- **game-master** — jouabilité, équilibrage, propositions de gameplay ;
+- **cloud-architect** — Azure SWA, pipeline, PWA, cache ;
+- **senior-developer** — implémentation des fonctionnalités ;
+- **tech-lead** — revue de code et des PR.
+
+## Feuille de route
+
+Voir **[ROADMAP.md](ROADMAP.md)** pour le plan par itérations (pre-Alpha → Beta) et les
+notes sur la génération des assets (prévue en Beta, en local sur RTX 5080).
