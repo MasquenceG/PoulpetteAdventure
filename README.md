@@ -87,5 +87,7 @@ Le projet est accompagné d'agents spécialisés (`.claude/agents/`) :
 
 ## Feuille de route
 
-Voir **[ROADMAP.md](ROADMAP.md)** pour le plan par itérations (pre-Alpha → Beta) et les
-notes sur la génération des assets (prévue en Beta, en local sur RTX 5080).
+Voir **[ROADMAP.md](ROADMAP.md)** pour le plan par itérations (pre-Alpha → Beta).
+
+La génération des assets pixel art (prévue en Beta, en local sur RTX 5080) est
+décrite pas à pas dans **[assets-pipeline.md](assets-pipeline.md)**.

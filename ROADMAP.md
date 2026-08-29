@@ -111,3 +111,8 @@ CC0) comme base, retouchés pour coller au style.
 
 Décision à prendre au début de l'itération 3, avec l'agent `pixel-artist`
 (voir `.claude/agents/pixel-artist.md`, qui détaille déjà le pipeline envisagé).
+
+👉 **Le guide de mise en place complet est dans [assets-pipeline.md](assets-pipeline.md)** :
+préparation d'une RTX 5080 (Blackwell), ComfyUI, LoRA pixel art, pilotage depuis
+Claude Desktop via MCP, et surtout le post-traitement qui transforme une image
+« style pixel » en véritable sprite 32×32.
