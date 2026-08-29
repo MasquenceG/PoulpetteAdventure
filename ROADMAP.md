@@ -43,9 +43,8 @@ tech-lead (revue des PR, en particulier la migration de sauvegarde).
 - [ ] 2ᵉ carte jouable avec ses monstres et un PNJ.
 - [ ] Sons placeholder (bips) et vibrations tactiles légères.
 
-**Agents** : game-master (design du hub et de la 2ᵉ carte), senior-developer,
-tech-lead. *Proposition de nouvel agent : **narrative-designer** (histoire, dialogues,
-noms des lieux) — utile à partir d'ici.*
+**Agents** : game-master (design du hub et de la 2ᵉ carte), **narrative-designer**
+(histoire, dialogues, noms des lieux), senior-developer, tech-lead.
 
 ## Itération 3 — Beta 1 « les vrais assets »
 
@@ -57,9 +56,8 @@ noms des lieux) — utile à partir d'ici.*
 - [ ] UI habillée (cadres, boutons, cœurs pixel art).
 - [ ] Écran titre + écran « installe-moi » PWA.
 
-**Agents** : game-master (cohérence visuelle/lisibilité), senior-developer,
-tech-lead. *Proposition de nouvel agent : **pixel-artist** (prompts de génération,
-contrôle qualité des sprites, palettes, cohérence du style).*
+**Agents** : **pixel-artist** (prompts de génération, palettes, contrôle qualité des
+sprites), game-master (cohérence visuelle/lisibilité), senior-developer, tech-lead.
 
 ## Itération 4 — Beta 2 et suite
 
@@ -89,4 +87,5 @@ API d'images avec quota gratuit, à réévaluer au moment de la Beta.
 **Piste complémentaire :** packs d'assets libres (itch.io, OpenGameArt, licences
 CC0) comme base, retouchés pour coller au style.
 
-Décision à prendre au début de l'itération 3, avec l'agent pixel-artist proposé.
+Décision à prendre au début de l'itération 3, avec l'agent `pixel-artist`
+(voir `.claude/agents/pixel-artist.md`, qui détaille déjà le pipeline envisagé).

@@ -30,6 +30,8 @@ Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Gui
 - `cloud-architect` — Azure SWA, pipeline, PWA/cache.
 - `senior-developer` — implémentation.
 - `tech-lead` — revue de code et de PR (à solliciter avant merge).
+- `narrative-designer` — histoire, dialogues, noms des lieux et objets.
+- `pixel-artist` — style visuel, palettes, sprites et animations (à partir de la Beta).
 
 ## Architecture
 
