@@ -3,3 +3,6 @@ dist/
 *.log
 .DS_Store
 .vite/
+
+# Configuration MCP locale : contient un jeton, ne pas committer
+.mcp.json
