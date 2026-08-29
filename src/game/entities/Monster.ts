@@ -174,8 +174,13 @@ export class Monster {
         break;
       case "telegraph":
         if (this.stateTimer <= 0) {
-          const len = distToPlayer || 1;
-          this.chargeDir = { x: (player.x - this.x) / len, y: (player.y - this.y) / len };
+          if (distToPlayer < 1) {
+            // Joueur pile sur le Piquotin : pas de direction fiable, on récupère
+            this.state = "rest";
+            this.stateTimer = REST_TIME;
+            break;
+          }
+          this.chargeDir = { x: (player.x - this.x) / distToPlayer, y: (player.y - this.y) / distToPlayer };
           this.chargeTraveled = 0;
           this.state = "charge";
         }

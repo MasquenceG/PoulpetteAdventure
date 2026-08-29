@@ -48,7 +48,7 @@ export class TouchControls {
   private inventoryZone: ButtonZone = { cx: 0, cy: 0, r: 30 };
   private attackPressed = 0; // timestamp du dernier appui (pour le feedback visuel)
 
-  constructor(canvas: HTMLCanvasElement) {
+  constructor(private canvas: HTMLCanvasElement) {
     canvas.addEventListener("pointerdown", (e) => this.onPointerDown(e));
     canvas.addEventListener("pointermove", (e) => this.onPointerMove(e));
     canvas.addEventListener("pointerup", (e) => this.onPointerUp(e));
@@ -66,6 +66,12 @@ export class TouchControls {
   }
 
   private onPointerDown(e: PointerEvent): void {
+    // Garantit la réception du pointerup même si le doigt sort du canvas
+    try {
+      this.canvas.setPointerCapture(e.pointerId);
+    } catch {
+      // Pointeur déjà terminé : sans importance.
+    }
     const x = e.offsetX;
     const y = e.offsetY;
     if (this.inZone(x, y, this.attackZone)) {

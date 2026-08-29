@@ -19,19 +19,24 @@ puis promue en production sur demande. Les agents Claude utiles sont notés par 
 
 **Agents utilisés** : cloud-architect (pipeline), senior-developer (implémentation).
 
-## Itération 1 — Alpha 1 « le cœur du RPG »
+## ✅ Itération 1 — Alpha 1 « le cœur du RPG » (cette version)
 
 **Objectif : les systèmes RPG de base, toujours en placeholders.**
 
-- [ ] Statistiques de Poulpette (PV max, force, vitesse) + écran de stats.
-- [ ] Inventaire réel : objets ramassables, utilisation (manger → soin), pile d'objets.
-- [ ] Système de quêtes simple (journal, quête du tutoriel donnée par Guili).
-- [ ] 2-3 types de monstres, réapparition, équilibrage du combat.
-- [ ] XP et niveaux, première compétence.
-- [ ] Migration de sauvegarde v1 → v2 (première vraie migration : stats/quêtes).
+- [x] Statistiques de Poulpette (PV max, force, vitesse), cap niveau 5, onglet « Poulpette ».
+- [x] Inventaire réel : 4 objets, algues ramassables sur la carte (repousse 120 s),
+      consommation au tap (algue +1 PV, beignet soin complet).
+- [x] Système de quêtes simple : onglet « Quêtes », quête « Bienvenue chez les
+      Guilis » donnée par Guili (dialogues selon l'avancement, récompense).
+- [x] 3 types de monstres (Chatouilleux, Pincefort, Piquotin chargeur télégraphié),
+      réapparition par point de spawn, équilibrage chiffré par le game-master.
+- [x] XP et niveaux (bandeau + anneau doré), compétence Propulsion (appui long ⚔,
+      dash invulnérable 3 tuiles, cooldown 3 s).
+- [x] Migration de sauvegarde v1 → v2 + robustesse (sauvegardes corrompues
+      normalisées, copie de secours si version future) — testée sous Chromium.
 
-**Agents** : game-master (conception stats/quêtes/équilibrage), senior-developer,
-tech-lead (revue des PR, en particulier la migration de sauvegarde).
+**Agents utilisés** : game-master (spec chiffrée complète), senior-developer
+(implémentation), tech-lead (revue : 🔶 → correctifs de robustesse appliqués).
 
 ## Itération 2 — Alpha 2 « le hub et le monde »
 

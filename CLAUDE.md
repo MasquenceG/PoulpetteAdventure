@@ -36,8 +36,13 @@ Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Gui
 ## Architecture
 
 - `src/game/Game.ts` — boucle 60 Hz (timestep fixe), caméra, orchestration, HUD.
-- `src/game/world/GuilisIsland.ts` — carte en tuiles + collisions cercle/AABB.
-- `src/game/entities/` — Player, Npc, Monster.
+- `src/game/world/GuilisIsland.ts` — carte en tuiles + collisions cercle/AABB,
+  points d'algues, spawn maison.
+- `src/game/stats.ts` — table de niveaux (PV/force/vitesse), courbe d'XP, cap.
+- `src/game/items.ts` — définitions d'objets et piles d'inventaire.
+- `src/game/entities/` — Player (stats par niveau, Propulsion), Npc,
+  Monster (3 types dont chargeur à télégraphe, loot).
 - `src/game/input/TouchControls.ts` — joystick dynamique, boutons attaque/inventaire, taps.
-- `src/game/ui/` — DialogueBox (pause le jeu), InventoryPanel (pause le jeu).
+- `src/game/ui/` — DialogueBox (pause le jeu), InventoryPanel (3 onglets
+  Sac/Poulpette/Quêtes, pause le jeu).
 - `src/game/save/SaveManager.ts` — localStorage versionné + migrations.

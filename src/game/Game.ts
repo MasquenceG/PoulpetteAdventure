@@ -129,6 +129,11 @@ export class Game {
     if (!save) return;
     this.player.x = save.player.x;
     this.player.y = save.player.y;
+    // Position corrompue ou incohérente avec la carte : retour au spawn
+    if (this.map.collides(this.player.x, this.player.y, this.player.radius)) {
+      this.player.x = this.map.spawn.x;
+      this.player.y = this.map.spawn.y;
+    }
     this.player.level = save.player.level;
     this.player.xp = save.player.xp;
     this.player.hp = Math.max(1, Math.min(save.player.hp, this.player.maxHp));

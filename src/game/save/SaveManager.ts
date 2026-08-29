@@ -3,7 +3,8 @@
  * pour les futures mises à jour du jeu.
  */
 
-import type { Inventory } from "../items";
+import { ITEMS, STACK_MAX, type Inventory, type ItemId } from "../items";
+import { LEVEL_CAP, statsForLevel } from "../stats";
 
 export type QuestStage = "none" | "active" | "done";
 
@@ -53,7 +54,7 @@ const MIGRATIONS: Record<number, Migration> = {
         x: oldPlayer.x ?? 20 * 32,
         y: oldPlayer.y ?? 14 * 32,
         // Niveau 1 conservé ; les anciens kills créditent leur XP (5 par slime).
-        hp: Math.max(1, Math.min(oldPlayer.hp ?? 5, 5)),
+        hp: Math.max(1, Math.min(oldPlayer.hp ?? 5, statsForLevel(1).maxHp)),
         level: 1,
         xp: killed.length * 5
       },
@@ -70,6 +71,66 @@ const MIGRATIONS: Record<number, Migration> = {
   }
 };
 
+function asNumber(v: unknown, fallback: number): number {
+  return typeof v === "number" && Number.isFinite(v) ? v : fallback;
+}
+
+function clampInt(v: unknown, min: number, max: number, fallback: number): number {
+  return Math.min(max, Math.max(min, Math.round(asNumber(v, fallback))));
+}
+
+/**
+ * Valide et normalise champ par champ une sauvegarde déjà à la bonne version :
+ * une sauvegarde malformée ne doit jamais empêcher le jeu de démarrer.
+ */
+function sanitize(data: Record<string, unknown>): SaveData {
+  const p = (data.player ?? {}) as Record<string, unknown>;
+  const level = clampInt(p.level, 1, LEVEL_CAP, 1);
+  const maxHp = statsForLevel(level).maxHp;
+
+  const rawInv = (data.inventory ?? {}) as Record<string, unknown>;
+  const inventory: Inventory = {};
+  for (const id of Object.keys(ITEMS) as ItemId[]) {
+    const n = clampInt(rawInv[id], 0, STACK_MAX, 0);
+    if (n > 0) inventory[id] = n;
+  }
+
+  const q = (data.quest ?? {}) as Record<string, unknown>;
+  const stage: QuestStage = q.stage === "active" || q.stage === "done" ? q.stage : "none";
+
+  const f = (data.flags ?? {}) as Record<string, unknown>;
+  const talkedTo = Array.isArray(f.talkedTo)
+    ? f.talkedTo.filter((v): v is string => typeof v === "string")
+    : [];
+
+  const rawAlgae = (data.algaeTaken ?? {}) as Record<string, unknown>;
+  const algaeTaken: Record<string, number> = {};
+  for (const key of Object.keys(rawAlgae)) {
+    const t = asNumber(rawAlgae[key], 0);
+    if (t > 0) algaeTaken[key] = t;
+  }
+
+  return {
+    version: SAVE_VERSION,
+    player: {
+      x: asNumber(p.x, 20 * 32),
+      y: asNumber(p.y, 14 * 32),
+      hp: clampInt(p.hp, 1, maxHp, maxHp),
+      level,
+      xp: Math.max(0, asNumber(p.xp, 0))
+    },
+    inventory,
+    quest: {
+      stage,
+      kills: clampInt(q.kills, 0, 3, 0),
+      shells: clampInt(q.shells, 0, 3, 0)
+    },
+    flags: { talkedTo, seenSkillToast: f.seenSkillToast === true },
+    algaeTaken,
+    savedAt: typeof data.savedAt === "string" ? data.savedAt : new Date().toISOString()
+  };
+}
+
 export class SaveManager {
   load(): SaveData | null {
     try {
@@ -77,15 +138,32 @@ export class SaveManager {
       if (!raw) return null;
       let data = JSON.parse(raw) as Record<string, unknown>;
       let version = typeof data.version === "number" ? data.version : 1;
+      if (version > SAVE_VERSION) {
+        // Sauvegarde écrite par une version plus récente du jeu (rollback,
+        // PWA en cache…) : on la met de côté avant qu'un autosave l'écrase.
+        this.backupRaw(raw, version);
+        return null;
+      }
       while (version < SAVE_VERSION) {
         const migrate = MIGRATIONS[version];
-        if (!migrate) return null; // migration manquante : repartir de zéro
+        if (!migrate) {
+          this.backupRaw(raw, version);
+          return null; // migration manquante : repartir de zéro, sans détruire l'original
+        }
         data = migrate(data);
         version = data.version as number;
       }
-      return data as unknown as SaveData;
+      return sanitize(data);
     } catch {
       return null;
+    }
+  }
+
+  private backupRaw(raw: string, version: number): void {
+    try {
+      localStorage.setItem(`${STORAGE_KEY}_backup_v${version}`, raw);
+    } catch {
+      // Faute de place, tant pis pour la copie de secours.
     }
   }
 
