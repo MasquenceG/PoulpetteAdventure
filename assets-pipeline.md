@@ -146,6 +146,38 @@ dont tu as regardé le dépôt.
 
 ---
 
+## Étape 4 bis — Travailler en local avec Claude Code
+
+Les sessions Claude Code lancées depuis le web (comme celles qui ont construit
+les itérations Alpha) tournent dans un **conteneur cloud éphémère** : elles
+n'ont accès ni à ton GPU, ni à ton disque, ni à ton ComfyUI. Pour la phase
+assets, il faut donc travailler **depuis ta machine**.
+
+**Claude Code s'installe en local** — application desktop Windows, ou CLI dans
+un terminal. Ensuite :
+
+```bash
+git clone https://github.com/MasquenceG/PoulpetteAdventure.git
+cd PoulpetteAdventure
+npm install
+```
+
+Une session locale **récupère automatiquement tout le contexte du projet**,
+parce qu'il est versionné dans le dépôt : `CLAUDE.md` (règles et architecture),
+`.claude/agents/` (dont `pixel-artist`), `ROADMAP.md`, et ce guide. Elle ne se
+souviendra pas des conversations passées, mais elle connaîtra le projet.
+
+**Répartition des rôles** pendant la phase assets :
+
+| Outil | Ce qu'il fait bien |
+| --- | --- |
+| **Claude Desktop** + MCP ComfyUI | générer et itérer sur les images en conversant, voir le résultat |
+| **Claude Code en local** | lancer le post-traitement, ranger les sprites, coder l'animation, committer |
+
+En pratique, on utilise les deux : Desktop pour produire, Code pour intégrer.
+
+---
+
 ## Étape 5 — Le post-traitement (l'étape qui fait le vrai pixel art)
 
 C'est l'étape la plus importante, et la plus négligée.
