@@ -1,38 +1,90 @@
 import { GuilisIsland } from "../world/GuilisIsland";
+import { LEVEL_CAP, SKILL_UNLOCK_LEVEL, statsForLevel, xpForLevel } from "../stats";
 
-/** Poulpette — placeholder : cercle blanc (pre-Alpha, pas d'assets). */
+const DASH_DISTANCE = 96; // 3 tuiles
+const DASH_DURATION = 0.18; // s
+export const DASH_COOLDOWN = 3; // s
+
+interface InkPuff {
+  x: number;
+  y: number;
+  ttl: number;
+}
+
+/** Poulpette — placeholder : cercle blanc (pre-Alpha/Alpha, pas d'assets). */
 export class Player {
   x: number;
   y: number;
   readonly radius = 12;
-  readonly speed = 130; // unités monde / seconde
-  maxHp = 5;
+  level = 1;
+  xp = 0;
   hp = 5;
   facing = { x: 0, y: 1 };
   /** Temps restant d'invulnérabilité après un coup reçu (s). */
   invulnTimer = 0;
   /** Temps restant de l'animation d'attaque (s). */
   attackTimer = 0;
+  /** Temps restant de la Propulsion en cours (s). */
+  dashTimer = 0;
+  dashCooldown = 0;
+  /** Anneau doré du level-up (s restantes). */
+  levelFxTimer = 0;
+  private dashDir = { x: 0, y: 1 };
   private knockback = { x: 0, y: 0 };
+  private puffs: InkPuff[] = [];
 
   constructor(x: number, y: number) {
     this.x = x;
     this.y = y;
   }
 
+  get maxHp(): number {
+    return statsForLevel(this.level).maxHp;
+  }
+
+  get force(): number {
+    return statsForLevel(this.level).force;
+  }
+
+  get speed(): number {
+    return statsForLevel(this.level).speed;
+  }
+
+  get dashing(): boolean {
+    return this.dashTimer > 0;
+  }
+
+  get skillUnlocked(): boolean {
+    return this.level >= SKILL_UNLOCK_LEVEL;
+  }
+
   update(dt: number, dir: { x: number; y: number }, map: GuilisIsland): void {
     if (this.invulnTimer > 0) this.invulnTimer -= dt;
     if (this.attackTimer > 0) this.attackTimer -= dt;
+    if (this.dashCooldown > 0) this.dashCooldown -= dt;
+    if (this.levelFxTimer > 0) this.levelFxTimer -= dt;
+    for (let i = this.puffs.length - 1; i >= 0; i--) {
+      this.puffs[i].ttl -= dt;
+      if (this.puffs[i].ttl <= 0) this.puffs.splice(i, 1);
+    }
 
-    let vx = dir.x * this.speed + this.knockback.x;
-    let vy = dir.y * this.speed + this.knockback.y;
+    let vx: number;
+    let vy: number;
+    if (this.dashing) {
+      this.dashTimer -= dt;
+      const dashSpeed = DASH_DISTANCE / DASH_DURATION;
+      vx = this.dashDir.x * dashSpeed;
+      vy = this.dashDir.y * dashSpeed;
+    } else {
+      vx = dir.x * this.speed + this.knockback.x;
+      vy = dir.y * this.speed + this.knockback.y;
+      if (dir.x !== 0 || dir.y !== 0) {
+        const len = Math.hypot(dir.x, dir.y);
+        this.facing = { x: dir.x / len, y: dir.y / len };
+      }
+    }
     this.knockback.x *= Math.pow(0.001, dt);
     this.knockback.y *= Math.pow(0.001, dt);
-
-    if (dir.x !== 0 || dir.y !== 0) {
-      const len = Math.hypot(dir.x, dir.y);
-      this.facing = { x: dir.x / len, y: dir.y / len };
-    }
 
     // Déplacement axe par axe pour glisser le long des murs
     const nx = this.x + vx * dt;
@@ -42,14 +94,51 @@ export class Player {
   }
 
   attack(): boolean {
-    if (this.attackTimer > 0) return false;
+    if (this.attackTimer > 0 || this.dashing) return false;
     this.attackTimer = 0.3;
     return true;
   }
 
-  /** Renvoie true si le coup a été pris (pas d'invulnérabilité). */
+  /** Propulsion : dash de 3 tuiles, invulnérable pendant. */
+  tryDash(): boolean {
+    if (!this.skillUnlocked || this.dashing || this.dashCooldown > 0) return false;
+    this.dashTimer = DASH_DURATION;
+    this.dashCooldown = DASH_COOLDOWN;
+    this.dashDir = { x: this.facing.x, y: this.facing.y };
+    // Nuage d'encre placeholder : 3 cercles derrière Poulpette
+    for (let i = 0; i < 3; i++) {
+      this.puffs.push({
+        x: this.x - this.dashDir.x * i * 8,
+        y: this.y - this.dashDir.y * i * 8,
+        ttl: 0.4
+      });
+    }
+    return true;
+  }
+
+  /**
+   * Ajoute de l'XP (gelée au cap) et applique les montées de niveau.
+   * Renvoie le nombre de niveaux gagnés.
+   */
+  addXp(amount: number): number {
+    if (this.level >= LEVEL_CAP) return 0;
+    this.xp += amount;
+    let gained = 0;
+    while (this.level < LEVEL_CAP && this.xp >= xpForLevel(this.level + 1)) {
+      this.level++;
+      gained++;
+    }
+    if (gained > 0) {
+      this.hp = this.maxHp; // PV restaurés au level-up
+      this.levelFxTimer = 0.6;
+    }
+    if (this.level >= LEVEL_CAP) this.xp = xpForLevel(LEVEL_CAP);
+    return gained;
+  }
+
+  /** Renvoie true si le coup a été pris (pas d'invulnérabilité ni de dash). */
   takeHit(damage: number, fromX: number, fromY: number): boolean {
-    if (this.invulnTimer > 0) return false;
+    if (this.invulnTimer > 0 || this.dashing) return false;
     this.hp = Math.max(0, this.hp - damage);
     this.invulnTimer = 1;
     const dx = this.x - fromX;
@@ -61,6 +150,24 @@ export class Player {
   }
 
   draw(ctx: CanvasRenderingContext2D): void {
+    // Nuage d'encre de la Propulsion
+    for (const p of this.puffs) {
+      ctx.fillStyle = `rgba(90,90,110,${(p.ttl / 0.4) * 0.5})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Anneau doré du level-up
+    if (this.levelFxTimer > 0) {
+      const t = 1 - this.levelFxTimer / 0.6;
+      ctx.strokeStyle = `rgba(255,208,90,${1 - t})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius + 4 + t * 18, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     // Clignote pendant l'invulnérabilité
     if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 10) % 2 === 0) return;
 

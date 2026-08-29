@@ -1,9 +1,10 @@
 /**
  * Contrôles tactiles :
  * - joystick dynamique : apparaît là où le pouce se pose ;
- * - bouton d'attaque en bas à droite ;
- * - bouton d'inventaire en haut à droite ;
- * - détection de tap (pour cliquer sur les PNJ).
+ * - bouton d'attaque en bas à droite (tap = attaque, maintien >= 300 ms
+ *   puis relâche = Propulsion une fois débloquée) ;
+ * - bouton d'inventaire en haut à droite (avec pastille de nouveauté) ;
+ * - détection de tap (pour cliquer sur les PNJ et dans les panneaux).
  */
 
 export interface TapEvent {
@@ -17,13 +18,23 @@ interface ButtonZone {
   r: number;
 }
 
+const HOLD_THRESHOLD_MS = 300;
+
 export class TouchControls {
   /** Direction normalisée du joystick (0,0 si inactif). */
   direction = { x: 0, y: 0 };
 
   onAttack: (() => void) | null = null;
+  /** Relâche après maintien : déclenche la Propulsion. */
+  onDash: (() => void) | null = null;
   onInventory: (() => void) | null = null;
   onTap: ((tap: TapEvent) => void) | null = null;
+
+  /** États alimentés par le jeu pour l'affichage (mutés, pas réalloués). */
+  dashUnlocked = false;
+  /** 0 = prête, 1 = vient d'être utilisée. */
+  dashCooldownFrac = 0;
+  inventoryBadge = false;
 
   private joystickPointerId: number | null = null;
   private joystickOrigin = { x: 0, y: 0 };
@@ -31,6 +42,7 @@ export class TouchControls {
   private readonly joystickRadius = 48;
 
   private tapStart: { id: number; x: number; y: number; time: number } | null = null;
+  private attackHold: { id: number; start: number } | null = null;
 
   private attackZone: ButtonZone = { cx: 0, cy: 0, r: 42 };
   private inventoryZone: ButtonZone = { cx: 0, cy: 0, r: 30 };
@@ -40,7 +52,7 @@ export class TouchControls {
     canvas.addEventListener("pointerdown", (e) => this.onPointerDown(e));
     canvas.addEventListener("pointermove", (e) => this.onPointerMove(e));
     canvas.addEventListener("pointerup", (e) => this.onPointerUp(e));
-    canvas.addEventListener("pointercancel", (e) => this.onPointerUp(e));
+    canvas.addEventListener("pointercancel", (e) => this.onPointerCancel(e));
   }
 
   /** À appeler quand la taille du canvas change (CSS px). */
@@ -57,7 +69,9 @@ export class TouchControls {
     const x = e.offsetX;
     const y = e.offsetY;
     if (this.inZone(x, y, this.attackZone)) {
+      // L'attaque part à l'appui : le maintien n'ajoute aucune latence.
       this.attackPressed = performance.now();
+      this.attackHold = { id: e.pointerId, start: this.attackPressed };
       this.onAttack?.();
       return;
     }
@@ -95,6 +109,12 @@ export class TouchControls {
   }
 
   private onPointerUp(e: PointerEvent): void {
+    if (this.attackHold && this.attackHold.id === e.pointerId) {
+      if (performance.now() - this.attackHold.start >= HOLD_THRESHOLD_MS) {
+        this.onDash?.();
+      }
+      this.attackHold = null;
+    }
     if (
       this.tapStart &&
       this.tapStart.id === e.pointerId &&
@@ -103,6 +123,16 @@ export class TouchControls {
     ) {
       this.onTap?.({ x: e.offsetX, y: e.offsetY });
     }
+    if (this.tapStart?.id === e.pointerId) this.tapStart = null;
+    if (e.pointerId === this.joystickPointerId) {
+      this.joystickPointerId = null;
+      this.direction = { x: 0, y: 0 };
+    }
+  }
+
+  private onPointerCancel(e: PointerEvent): void {
+    // Pas de dash sur une annulation système
+    if (this.attackHold?.id === e.pointerId) this.attackHold = null;
     if (this.tapStart?.id === e.pointerId) this.tapStart = null;
     if (e.pointerId === this.joystickPointerId) {
       this.joystickPointerId = null;
@@ -125,7 +155,8 @@ export class TouchControls {
     }
 
     // Bouton d'attaque
-    const pressed = performance.now() - this.attackPressed < 150;
+    const now = performance.now();
+    const pressed = now - this.attackPressed < 150;
     ctx.fillStyle = pressed ? "rgba(255,120,120,0.8)" : "rgba(255,255,255,0.25)";
     ctx.beginPath();
     ctx.arc(this.attackZone.cx, this.attackZone.cy, this.attackZone.r, 0, Math.PI * 2);
@@ -133,6 +164,38 @@ export class TouchControls {
     ctx.strokeStyle = "rgba(255,255,255,0.6)";
     ctx.lineWidth = 2;
     ctx.stroke();
+
+    if (this.dashUnlocked) {
+      // Anneau extérieur : recharge de la Propulsion (plein = prête)
+      const ready = 1 - this.dashCooldownFrac;
+      ctx.strokeStyle = ready >= 1 ? "rgba(120,200,255,0.9)" : "rgba(120,200,255,0.35)";
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(
+        this.attackZone.cx,
+        this.attackZone.cy,
+        this.attackZone.r + 6,
+        -Math.PI / 2,
+        -Math.PI / 2 + Math.PI * 2 * ready
+      );
+      ctx.stroke();
+      // Maintien en cours : anneau intérieur qui se remplit
+      if (this.attackHold) {
+        const holdFrac = Math.min(1, (now - this.attackHold.start) / HOLD_THRESHOLD_MS);
+        ctx.strokeStyle = holdFrac >= 1 ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.5)";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(
+          this.attackZone.cx,
+          this.attackZone.cy,
+          this.attackZone.r - 8,
+          -Math.PI / 2,
+          -Math.PI / 2 + Math.PI * 2 * holdFrac
+        );
+        ctx.stroke();
+      }
+    }
+
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 20px monospace";
     ctx.textAlign = "center";
@@ -145,9 +208,21 @@ export class TouchControls {
     ctx.arc(this.inventoryZone.cx, this.inventoryZone.cy, this.inventoryZone.r, 0, Math.PI * 2);
     ctx.fill();
     ctx.strokeStyle = "rgba(255,255,255,0.6)";
+    ctx.lineWidth = 2;
     ctx.stroke();
     ctx.fillStyle = "#ffffff";
     ctx.fillText("🎒", this.inventoryZone.cx, this.inventoryZone.cy);
+
+    // Pastille « quelque chose de nouveau »
+    if (this.inventoryBadge) {
+      ctx.fillStyle = "#ff8c2e";
+      ctx.beginPath();
+      ctx.arc(this.inventoryZone.cx + 20, this.inventoryZone.cy - 20, 9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "bold 13px monospace";
+      ctx.fillText("!", this.inventoryZone.cx + 20, this.inventoryZone.cy - 19);
+    }
     ctx.textBaseline = "alphabetic";
   }
 }

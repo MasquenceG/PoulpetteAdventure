@@ -12,6 +12,18 @@ export class GuilisIsland {
   /** Point d'apparition de Poulpette (en unités monde). */
   readonly spawn = { x: 20 * TILE, y: 14 * TILE };
 
+  /** Point de réveil après une défaite : devant la maison. */
+  readonly homeSpawn = { x: 18.5 * TILE, y: 9 * TILE };
+
+  /** Touffes d'algues croquantes (positions fixes, repousse gérée par le jeu). */
+  readonly algaeSpots: ReadonlyArray<{ x: number; y: number }> = [
+    { x: 15.5 * TILE, y: 12.5 * TILE },
+    { x: 23.5 * TILE, y: 10.5 * TILE },
+    { x: 17.5 * TILE, y: 17.5 * TILE },
+    { x: 26.5 * TILE, y: 13.5 * TILE },
+    { x: 21.5 * TILE, y: 16.5 * TILE }
+  ];
+
   constructor() {
     this.tiles = new Array<Tile>(this.width * this.height).fill(Tile.Water);
     this.generate();
@@ -42,6 +54,11 @@ export class GuilisIsland {
     }
     // Ponton vers le futur bateau (au sud)
     for (let y = 19; y < 23; y++) this.set(20, y, Tile.Pontoon);
+    // Rochers : repaires des Piquotins
+    this.set(11, 6, Tile.Rock);
+    this.set(12, 6, Tile.Rock);
+    this.set(29, 16, Tile.Rock);
+    this.set(30, 17, Tile.Rock);
   }
 
   private set(x: number, y: number, t: Tile): void {
