@@ -1,8 +1,8 @@
-import { GuilisIsland } from "../world/GuilisIsland";
+import { GameMap } from "../world/GameMap";
 import { Player } from "./Player";
 import type { ItemId } from "../items";
 
-export type MonsterKindId = "chatouilleux" | "pincefort" | "piquotin";
+export type MonsterKindId = "chatouilleux" | "pincefort" | "piquotin" | "gloutonet";
 
 export interface MonsterKindDef {
   id: MonsterKindId;
@@ -62,6 +62,20 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
     contactDamage: 1, // 2 pendant la charge
     xp: 15,
     respawn: 120
+  },
+  gloutonet: {
+    id: "gloutonet",
+    name: "Gloutonet",
+    color: "#6fa8c4",
+    width: 26,
+    height: 26,
+    hp: 8,
+    patrolSpeed: 18,
+    chaseSpeed: 0, // ne poursuit jamais : il recule et crache des bulles
+    detectRange: 200,
+    contactDamage: 1,
+    xp: 25,
+    respawn: 100
   }
 };
 
@@ -69,15 +83,27 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
 export function rollLoot(kind: MonsterKindId): ItemId {
   const r = Math.random();
   if (kind === "pincefort") return r < 0.6 ? "algue" : "coquillage";
-  if (kind === "piquotin") return r < 0.25 ? "perle" : "coquillage";
+  if (kind === "piquotin") return r < 0.3 ? "perle" : "coquillage";
+  if (kind === "gloutonet") {
+    if (r < 0.4) return "perle";
+    return r < 0.7 ? "sucrebulle" : "coquillage";
+  }
   return "coquillage";
 }
 
-type PiquotinState = "idle" | "telegraph" | "charge" | "rest";
+type MonsterState = "idle" | "telegraph" | "charge" | "rest" | "kite";
 
 const TELEGRAPH_TIME = 0.5;
 const CHARGE_MAX_DIST = 60;
 const REST_TIME = 1.5;
+const TILE_OFFSET = 32;
+
+// Gloutonet (ennemi à distance)
+const GLOUTONET_TELEGRAPH = 0.45;
+const GLOUTONET_SHOT_COOLDOWN = 2.2;
+const GLOUTONET_KITE_RANGE = 60; // en deçà, il recule
+const GLOUTONET_KITE_SPEED = 45;
+const GLOUTONET_KITE_TIME = 1;
 
 /** Monstre — placeholders : carré, rectangle ou losange coloré. */
 export class Monster {
@@ -90,10 +116,14 @@ export class Monster {
   private readonly originY: number;
   private knockback = { x: 0, y: 0 };
   // État du Piquotin (chargeur)
-  private state: PiquotinState = "idle";
+  private state: MonsterState = "idle";
   private stateTimer = 0;
   private chargeDir = { x: 0, y: 1 };
   private chargeTraveled = 0;
+  /** Gloutonet : temps restant avant de pouvoir recracher une bulle. */
+  private shotTimer = 0;
+  /** Appelé quand le Gloutonet tire (le jeu fournit le pool de bulles). */
+  onShoot: ((x: number, y: number, dirX: number, dirY: number) => void) | null = null;
 
   constructor(
     readonly kind: MonsterKindId,
@@ -105,9 +135,11 @@ export class Monster {
     this.originX = x;
     this.originY = y;
     this.patrolAngle = (x * 7 + y * 13) % (Math.PI * 2);
+    // Désynchronise les tirs des Gloutonets voisins (0 / 0,55 / 1,1 / 1,65 s)
+    if (kind === "gloutonet") this.shotTimer = ((x + y) / TILE_OFFSET) % 4 * 0.55;
   }
 
-  update(dt: number, player: Player, map: GuilisIsland): void {
+  update(dt: number, player: Player, map: GameMap): void {
     if (!this.alive) return;
     if (this.hurtTimer > 0) this.hurtTimer -= dt;
 
@@ -117,6 +149,9 @@ export class Monster {
 
     if (this.kind === "piquotin") {
       vx = this.updatePiquotin(dt, player, distToPlayer);
+      vy = this.pendingVy;
+    } else if (this.kind === "gloutonet") {
+      vx = this.updateGloutonet(dt, player, distToPlayer);
       vy = this.pendingVy;
     } else if (distToPlayer < this.def.detectRange) {
       // Poursuite du joueur
@@ -200,6 +235,53 @@ export class Monster {
     return vx;
   }
 
+  /**
+   * Gloutonet : il ne poursuit jamais. Il recule si on l'approche,
+   * et crache une bulle télégraphiée quand le joueur est à portée.
+   */
+  private updateGloutonet(dt: number, player: Player, distToPlayer: number): number {
+    if (this.shotTimer > 0) this.shotTimer -= dt;
+    this.stateTimer -= dt;
+    let vx = 0;
+    this.pendingVy = 0;
+
+    switch (this.state) {
+      case "telegraph":
+        if (this.stateTimer <= 0) {
+          const len = distToPlayer || 1;
+          this.onShoot?.(this.x, this.y, (player.x - this.x) / len, (player.y - this.y) / len);
+          this.shotTimer = GLOUTONET_SHOT_COOLDOWN;
+          this.state = "idle";
+        }
+        break;
+      case "kite": {
+        // Recule en s'éloignant du joueur
+        const len = distToPlayer || 1;
+        vx = ((this.x - player.x) / len) * GLOUTONET_KITE_SPEED;
+        this.pendingVy = ((this.y - player.y) / len) * GLOUTONET_KITE_SPEED;
+        if (this.stateTimer <= 0) this.state = "idle";
+        break;
+      }
+      default:
+        if (distToPlayer < GLOUTONET_KITE_RANGE) {
+          this.state = "kite";
+          this.stateTimer = GLOUTONET_KITE_TIME;
+        } else if (distToPlayer < this.def.detectRange && this.shotTimer <= 0) {
+          this.state = "telegraph";
+          this.stateTimer = GLOUTONET_TELEGRAPH;
+        } else {
+          // Dérive lente autour du point d'origine
+          this.patrolAngle += dt * 0.5;
+          const tx = this.originX + Math.cos(this.patrolAngle) * 24;
+          const ty = this.originY + Math.sin(this.patrolAngle) * 24;
+          vx = (tx - this.x) * (this.def.patrolSpeed / 15);
+          this.pendingVy = (ty - this.y) * (this.def.patrolSpeed / 15);
+        }
+        break;
+    }
+    return vx;
+  }
+
   takeHit(damage: number, fromX: number, fromY: number): void {
     if (!this.alive) return;
     this.hp -= damage;
@@ -222,7 +304,16 @@ export class Monster {
       h *= 1.2;
     }
     ctx.fillStyle = this.hurtTimer > 0 ? "#ffffff" : this.def.color;
-    if (this.kind === "piquotin") {
+    if (this.kind === "gloutonet") {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, w / 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#bfe6e0";
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, w / 4, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (this.kind === "piquotin") {
       // Losange
       ctx.beginPath();
       ctx.moveTo(this.x, this.y - h / 2);

@@ -4,34 +4,52 @@
  */
 
 import { ITEMS, STACK_MAX, type Inventory, type ItemId } from "../items";
-import { LEVEL_CAP, statsForLevel } from "../stats";
+import { HOUSE_MAX_LEVEL, LEVEL_CAP, statsForLevel } from "../stats";
 
 export type QuestStage = "none" | "active" | "done";
 
-export interface QuestSave {
+/** Quête tutoriel « Bienvenue chez les Guilis ». */
+export interface WelcomeQuest {
   stage: QuestStage;
-  kills: number; // Chatouilleux chatouillés (0-3)
-  shells: number; // Coquillages ramassés (0-3)
+  kills: number;
+  shells: number;
 }
+
+/** Quête Alpha 2 « Cap sur l'île des Ronrons ». */
+export interface VoyageQuest {
+  stage: QuestStage;
+  /** 0 : pas commencée, 1 : amarre, 2 : rencontrer Ronron, 3 : récolte, 4 : retour. */
+  step: number;
+  gloutonets: number;
+  sucrebulle: number;
+}
+
+export type MapId = "guilis" | "ronrons" | "maison";
 
 export interface SaveData {
   version: number;
+  currentMap: MapId;
   player: { x: number; y: number; hp: number; level: number; xp: number };
   inventory: Inventory;
-  quest: QuestSave;
+  house: { level: number };
+  quests: { welcome: WelcomeQuest; voyage: VoyageQuest };
+  /** Clé « carte:index » -> date de cueillette (epoch ms), pour la repousse. */
+  nodesTaken: Record<string, number>;
+  /** Clé « carte:index » -> date de mort (epoch ms), pour la réapparition. */
+  spawnsKilled: Record<string, number>;
   flags: {
     talkedTo: string[];
     seenSkillToast: boolean;
+    boatUnlocked: boolean;
   };
-  /** Index de touffe d'algue -> date de cueillette (epoch ms), pour la repousse. */
-  algaeTaken: Record<string, number>;
+  settings: { sound: boolean; vibration: boolean };
   savedAt: string;
 }
 
 const STORAGE_KEY = "poulpette_save";
 
 /** Version courante du format de sauvegarde. */
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3;
 
 /**
  * Migrations : à chaque changement de format, ajouter une entrée
@@ -48,7 +66,7 @@ const MIGRATIONS: Record<number, Migration> = {
     const talkedTo = Array.isArray(oldFlags.talkedTo) ? oldFlags.talkedTo : [];
     const killed = Array.isArray(oldFlags.monstersKilled) ? oldFlags.monstersKilled : [];
     const shells = oldInv["Coquillage"] ?? 0;
-    const migrated: SaveData = {
+    return {
       version: 2,
       player: {
         x: oldPlayer.x ?? 20 * 32,
@@ -67,7 +85,39 @@ const MIGRATIONS: Record<number, Migration> = {
       algaeTaken: {},
       savedAt: typeof old.savedAt === "string" ? old.savedAt : new Date().toISOString()
     };
-    return migrated as unknown as Record<string, unknown>;
+  },
+  // v2 -> v3 : multi-cartes, maison à améliorer, deuxième quête, réglages.
+  2: (old) => {
+    const oldQuest = (old.quest ?? {}) as Record<string, unknown>;
+    const oldFlags = (old.flags ?? {}) as Record<string, unknown>;
+    const oldAlgae = (old.algaeTaken ?? {}) as Record<string, number>;
+    // Les anciens index d'algues appartenaient tous à l'île des Guilis.
+    const nodesTaken: Record<string, number> = {};
+    for (const key of Object.keys(oldAlgae)) nodesTaken[`guilis:algue:${key}`] = oldAlgae[key];
+    return {
+      version: 3,
+      currentMap: "guilis",
+      player: old.player,
+      inventory: old.inventory,
+      house: { level: 1 },
+      quests: {
+        welcome: {
+          stage: oldQuest.stage ?? "none",
+          kills: oldQuest.kills ?? 0,
+          shells: oldQuest.shells ?? 0
+        },
+        voyage: { stage: "none", step: 0, gloutonets: 0, sucrebulle: 0 }
+      },
+      nodesTaken,
+      spawnsKilled: {},
+      flags: {
+        talkedTo: oldFlags.talkedTo ?? [],
+        seenSkillToast: oldFlags.seenSkillToast ?? false,
+        boatUnlocked: false
+      },
+      settings: { sound: true, vibration: true },
+      savedAt: typeof old.savedAt === "string" ? old.savedAt : new Date().toISOString()
+    };
   }
 };
 
@@ -79,6 +129,21 @@ function clampInt(v: unknown, min: number, max: number, fallback: number): numbe
   return Math.min(max, Math.max(min, Math.round(asNumber(v, fallback))));
 }
 
+function sanitizeStage(v: unknown): QuestStage {
+  return v === "active" || v === "done" ? v : "none";
+}
+
+/** Ne garde que les entrées « clé -> date » valides. */
+function sanitizeTimestamps(raw: unknown): Record<string, number> {
+  const out: Record<string, number> = {};
+  if (!raw || typeof raw !== "object") return out;
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    const t = asNumber(value, 0);
+    if (t > 0) out[key] = t;
+  }
+  return out;
+}
+
 /**
  * Valide et normalise champ par champ une sauvegarde déjà à la bonne version :
  * une sauvegarde malformée ne doit jamais empêcher le jeu de démarrer.
@@ -86,6 +151,8 @@ function clampInt(v: unknown, min: number, max: number, fallback: number): numbe
 function sanitize(data: Record<string, unknown>): SaveData {
   const p = (data.player ?? {}) as Record<string, unknown>;
   const level = clampInt(p.level, 1, LEVEL_CAP, 1);
+  const house = (data.house ?? {}) as Record<string, unknown>;
+  const houseLevel = clampInt(house.level, 1, HOUSE_MAX_LEVEL, 1);
   const maxHp = statsForLevel(level).maxHp;
 
   const rawInv = (data.inventory ?? {}) as Record<string, unknown>;
@@ -95,38 +162,56 @@ function sanitize(data: Record<string, unknown>): SaveData {
     if (n > 0) inventory[id] = n;
   }
 
-  const q = (data.quest ?? {}) as Record<string, unknown>;
-  const stage: QuestStage = q.stage === "active" || q.stage === "done" ? q.stage : "none";
+  const quests = (data.quests ?? {}) as Record<string, unknown>;
+  const w = (quests.welcome ?? {}) as Record<string, unknown>;
+  const v = (quests.voyage ?? {}) as Record<string, unknown>;
 
   const f = (data.flags ?? {}) as Record<string, unknown>;
   const talkedTo = Array.isArray(f.talkedTo)
-    ? f.talkedTo.filter((v): v is string => typeof v === "string")
+    ? f.talkedTo.filter((s): s is string => typeof s === "string")
     : [];
 
-  const rawAlgae = (data.algaeTaken ?? {}) as Record<string, unknown>;
-  const algaeTaken: Record<string, number> = {};
-  for (const key of Object.keys(rawAlgae)) {
-    const t = asNumber(rawAlgae[key], 0);
-    if (t > 0) algaeTaken[key] = t;
-  }
+  const settings = (data.settings ?? {}) as Record<string, unknown>;
+  const currentMap = data.currentMap;
 
   return {
     version: SAVE_VERSION,
+    currentMap:
+      currentMap === "ronrons" || currentMap === "maison" ? currentMap : "guilis",
     player: {
       x: asNumber(p.x, 20 * 32),
       y: asNumber(p.y, 14 * 32),
-      hp: clampInt(p.hp, 1, maxHp, maxHp),
+      // Le bonus de maison est ajouté par le joueur : on borne au socle + bonus max
+      hp: clampInt(p.hp, 1, maxHp + 3, maxHp),
       level,
       xp: Math.max(0, asNumber(p.xp, 0))
     },
     inventory,
-    quest: {
-      stage,
-      kills: clampInt(q.kills, 0, 3, 0),
-      shells: clampInt(q.shells, 0, 3, 0)
+    house: { level: houseLevel },
+    quests: {
+      welcome: {
+        stage: sanitizeStage(w.stage),
+        kills: clampInt(w.kills, 0, 3, 0),
+        shells: clampInt(w.shells, 0, 3, 0)
+      },
+      voyage: {
+        stage: sanitizeStage(v.stage),
+        step: clampInt(v.step, 0, 4, 0),
+        gloutonets: clampInt(v.gloutonets, 0, 5, 0),
+        sucrebulle: clampInt(v.sucrebulle, 0, 3, 0)
+      }
     },
-    flags: { talkedTo, seenSkillToast: f.seenSkillToast === true },
-    algaeTaken,
+    nodesTaken: sanitizeTimestamps(data.nodesTaken),
+    spawnsKilled: sanitizeTimestamps(data.spawnsKilled),
+    flags: {
+      talkedTo,
+      seenSkillToast: f.seenSkillToast === true,
+      boatUnlocked: f.boatUnlocked === true
+    },
+    settings: {
+      sound: settings.sound !== false,
+      vibration: settings.vibration !== false
+    },
     savedAt: typeof data.savedAt === "string" ? data.savedAt : new Date().toISOString()
   };
 }

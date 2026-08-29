@@ -1,0 +1,79 @@
+import { SOLID_TILES, Tile, TILE } from "../constants";
+
+/** Position en unités monde. */
+export interface Point {
+  x: number;
+  y: number;
+}
+
+/**
+ * Carte en tuiles : socle commun à toutes les cartes du jeu.
+ * Les sous-classes remplissent `tiles` dans `generate()` et déclarent
+ * leurs points d'intérêt (apparition, ressources, transitions).
+ */
+export abstract class GameMap {
+  readonly tiles: Tile[];
+
+  /** Identifiant stable, utilisé par la sauvegarde. */
+  abstract readonly id: string;
+  /** Nom affiché à l'arrivée sur la carte. */
+  abstract readonly displayName: string;
+
+  /** Point d'apparition par défaut (première venue). */
+  abstract readonly spawn: Point;
+  /** Point de réveil après une défaite sur cette carte. */
+  abstract readonly respawn: Point;
+
+  constructor(
+    readonly width: number,
+    readonly height: number
+  ) {
+    this.tiles = new Array<Tile>(width * height).fill(Tile.Water);
+  }
+
+  protected set(x: number, y: number, t: Tile): void {
+    if (x < 0 || y < 0 || x >= this.width || y >= this.height) return;
+    this.tiles[y * this.width + x] = t;
+  }
+
+  get(x: number, y: number): Tile {
+    if (x < 0 || y < 0 || x >= this.width || y >= this.height) return Tile.Water;
+    return this.tiles[y * this.width + x];
+  }
+
+  /** Collision d'un cercle (position monde, rayon) avec les tuiles solides. */
+  collides(x: number, y: number, radius: number): boolean {
+    const minX = Math.floor((x - radius) / TILE);
+    const maxX = Math.floor((x + radius) / TILE);
+    const minY = Math.floor((y - radius) / TILE);
+    const maxY = Math.floor((y + radius) / TILE);
+    for (let ty = minY; ty <= maxY; ty++) {
+      for (let tx = minX; tx <= maxX; tx++) {
+        if (SOLID_TILES.has(this.get(tx, ty))) {
+          // Test cercle / AABB de la tuile
+          const nearestX = Math.max(tx * TILE, Math.min(x, (tx + 1) * TILE));
+          const nearestY = Math.max(ty * TILE, Math.min(y, (ty + 1) * TILE));
+          const ddx = x - nearestX;
+          const ddy = y - nearestY;
+          if (ddx * ddx + ddy * ddy < radius * radius) return true;
+        }
+      }
+    }
+    return false;
+  }
+
+  /** Île elliptique générique : herbe au centre, sable sur les bords. */
+  protected fillIsland(grassRatio = 0.62, sandRatio = 1, radiusFactor = 0.42): void {
+    const cx = this.width / 2;
+    const cy = this.height / 2;
+    for (let y = 0; y < this.height; y++) {
+      for (let x = 0; x < this.width; x++) {
+        const dx = (x - cx) / (this.width * radiusFactor);
+        const dy = (y - cy) / (this.height * radiusFactor);
+        const d = dx * dx + dy * dy;
+        if (d < grassRatio) this.set(x, y, Tile.Grass);
+        else if (d < sandRatio) this.set(x, y, Tile.Sand);
+      }
+    }
+  }
+}

@@ -1,9 +1,16 @@
-import { GuilisIsland } from "../world/GuilisIsland";
-import { LEVEL_CAP, SKILL_UNLOCK_LEVEL, statsForLevel, xpForLevel } from "../stats";
+import { GameMap } from "../world/GameMap";
+import { TILE, TILE_SPEED } from "../constants";
+import {
+  HOUSE_DASH_COOLDOWN,
+  HOUSE_HP_BONUS,
+  LEVEL_CAP,
+  SKILL_UNLOCK_LEVEL,
+  statsForLevel,
+  xpForLevel
+} from "../stats";
 
 const DASH_DISTANCE = 96; // 3 tuiles
 const DASH_DURATION = 0.18; // s
-export const DASH_COOLDOWN = 3; // s
 
 interface InkPuff {
   x: number;
@@ -19,6 +26,8 @@ export class Player {
   level = 1;
   xp = 0;
   hp = 5;
+  /** Niveau de la maison : donne des PV max et réduit le cooldown du dash. */
+  houseLevel = 1;
   facing = { x: 0, y: 1 };
   /** Temps restant d'invulnérabilité après un coup reçu (s). */
   invulnTimer = 0;
@@ -39,7 +48,12 @@ export class Player {
   }
 
   get maxHp(): number {
-    return statsForLevel(this.level).maxHp;
+    return statsForLevel(this.level).maxHp + HOUSE_HP_BONUS[this.houseLevel];
+  }
+
+  /** Recharge de la Propulsion, raccourcie par la maison de niveau 3. */
+  get dashCooldownMax(): number {
+    return HOUSE_DASH_COOLDOWN[this.houseLevel];
   }
 
   get force(): number {
@@ -58,7 +72,7 @@ export class Player {
     return this.level >= SKILL_UNLOCK_LEVEL;
   }
 
-  update(dt: number, dir: { x: number; y: number }, map: GuilisIsland): void {
+  update(dt: number, dir: { x: number; y: number }, map: GameMap): void {
     if (this.invulnTimer > 0) this.invulnTimer -= dt;
     if (this.attackTimer > 0) this.attackTimer -= dt;
     if (this.dashCooldown > 0) this.dashCooldown -= dt;
@@ -76,8 +90,10 @@ export class Player {
       vx = this.dashDir.x * dashSpeed;
       vy = this.dashDir.y * dashSpeed;
     } else {
-      vx = dir.x * this.speed + this.knockback.x;
-      vy = dir.y * this.speed + this.knockback.y;
+      const tile = map.get(Math.floor(this.x / TILE), Math.floor(this.y / TILE));
+      const speed = this.speed * (TILE_SPEED[tile] ?? 1);
+      vx = dir.x * speed + this.knockback.x;
+      vy = dir.y * speed + this.knockback.y;
       if (dir.x !== 0 || dir.y !== 0) {
         const len = Math.hypot(dir.x, dir.y);
         this.facing = { x: dir.x / len, y: dir.y / len };
@@ -103,7 +119,7 @@ export class Player {
   tryDash(): boolean {
     if (!this.skillUnlocked || this.dashing || this.dashCooldown > 0) return false;
     this.dashTimer = DASH_DURATION;
-    this.dashCooldown = DASH_COOLDOWN;
+    this.dashCooldown = this.dashCooldownMax;
     this.dashDir = { x: this.facing.x, y: this.facing.y };
     // Nuage d'encre placeholder : 3 cercles derrière Poulpette
     for (let i = 0; i < 3; i++) {

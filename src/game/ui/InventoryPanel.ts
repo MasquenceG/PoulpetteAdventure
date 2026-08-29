@@ -1,7 +1,7 @@
 import { ITEMS, type Inventory, type ItemId } from "../items";
 import { LEVEL_CAP, statsForLevel, xpForLevel } from "../stats";
 import type { Player } from "../entities/Player";
-import type { QuestSave } from "../save/SaveManager";
+import type { VoyageQuest, WelcomeQuest } from "../save/SaveManager";
 
 type Tab = "sac" | "poulpette" | "quetes";
 
@@ -13,7 +13,7 @@ const TAB_LABELS: Record<Tab, string> = {
 const TABS: Tab[] = ["sac", "poulpette", "quetes"];
 
 /** Ordre d'affichage des objets dans le Sac. */
-const ITEM_ORDER: ItemId[] = ["algue", "beignet", "coquillage", "perle"];
+const ITEM_ORDER: ItemId[] = ["algue", "beignet", "coquillage", "perle", "sucrebulle"];
 
 /**
  * Panneau du sac : 3 onglets (Sac / Poulpette / Quêtes).
@@ -24,6 +24,10 @@ export class InventoryPanel {
   private tab: Tab = "sac"; // dernier onglet consulté mémorisé
   /** Tap sur un objet : renvoie true si consommé (sinon l'icône vibre). */
   onConsume: ((id: ItemId) => boolean) | null = null;
+  /** Bascule d'un réglage (son / vibrations). */
+  onToggleSetting: ((key: "sound" | "vibration") => void) | null = null;
+  /** Réglages courants, fournis par le jeu pour l'affichage. */
+  settings = { sound: true, vibration: true };
 
   private shakeItem: ItemId | null = null;
   private shakeUntil = 0;
@@ -48,6 +52,16 @@ export class InventoryPanel {
       this.tab = TABS[Math.max(0, Math.min(TABS.length - 1, idx))];
       return;
     }
+    // Réglages en bas de l'onglet Poulpette
+    if (this.tab === "poulpette") {
+      const rowH = 30;
+      const y0 = this.py + this.ph - 2 * rowH - 26;
+      if (x >= this.px && x <= this.px + this.pw) {
+        if (y >= y0 && y < y0 + rowH) this.onToggleSetting?.("sound");
+        else if (y >= y0 + rowH && y < y0 + 2 * rowH) this.onToggleSetting?.("vibration");
+      }
+      return;
+    }
     // Objets du Sac
     if (this.tab === "sac") {
       const rowY0 = this.py + tabH + 16;
@@ -69,7 +83,8 @@ export class InventoryPanel {
     height: number,
     inventory: Inventory,
     player: Player,
-    quest: QuestSave
+    welcome: WelcomeQuest,
+    voyage: VoyageQuest
   ): void {
     if (!this.open) return;
     this.pw = Math.min(460, width - 60);
@@ -111,7 +126,7 @@ export class InventoryPanel {
 
     if (this.tab === "sac") this.drawBag(ctx, inventory);
     else if (this.tab === "poulpette") this.drawStats(ctx, player);
-    else this.drawQuests(ctx, quest);
+    else this.drawQuests(ctx, welcome, voyage);
 
     ctx.fillStyle = "rgba(255,255,255,0.5)";
     ctx.font = "11px monospace";
@@ -196,44 +211,105 @@ export class InventoryPanel {
     ly += 46;
     ctx.fillStyle = "#ffffff";
     ctx.font = "15px monospace";
-    ctx.fillText(`PV max  : ${s.maxHp} ♥`, x + 24, ly);
+    const bonus = player.maxHp - s.maxHp;
+    ctx.fillText(`PV max  : ${player.maxHp} ♥${bonus > 0 ? ` (+${bonus} maison)` : ""}`, x + 24, ly);
     ctx.fillText(`Force   : ${s.force}`, x + 24, ly + 24);
     ctx.fillText(`Vitesse : ${s.speed}`, x + 24, ly + 48);
+
+    // Réglages son / vibrations (tapables, aucun bouton permanent ajouté)
+    const rowH = 30;
+    const y0 = this.py + this.ph - 2 * rowH - 26;
+    const rows: Array<["sound" | "vibration", string, boolean]> = [
+      ["sound", "Sons", this.settings.sound],
+      ["vibration", "Vibrations", this.settings.vibration]
+    ];
+    ctx.font = "14px monospace";
+    for (let i = 0; i < rows.length; i++) {
+      const [, label, on] = rows[i];
+      const ry = y0 + i * rowH;
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.textAlign = "left";
+      ctx.fillText(label, x + 24, ry + 20);
+      ctx.fillStyle = on ? "rgba(140,230,150,0.95)" : "rgba(255,255,255,0.4)";
+      ctx.textAlign = "right";
+      ctx.fillText(on ? "activé" : "coupé", x + w - 24, ry + 20);
+    }
   }
 
-  private drawQuests(ctx: CanvasRenderingContext2D, quest: QuestSave): void {
+  private drawQuests(
+    ctx: CanvasRenderingContext2D,
+    welcome: WelcomeQuest,
+    voyage: VoyageQuest
+  ): void {
     const { px: x, py: y } = this;
-    let ly = y + 36 + 30;
+    let ly = y + 36 + 28;
     ctx.textAlign = "left";
-    if (quest.stage === "none") {
+    if (welcome.stage === "none") {
       ctx.fillStyle = "rgba(255,255,255,0.7)";
       ctx.font = "15px monospace";
       ctx.fillText("(aucune quête en cours)", x + 24, ly);
       ctx.fillText("Va donc saluer Guili !", x + 24, ly + 26);
       return;
     }
-    ctx.fillStyle = "#ffd76a";
-    ctx.font = "bold 16px monospace";
+
+    // Quête tutoriel
+    ctx.fillStyle = welcome.stage === "done" ? "rgba(255,255,255,0.55)" : "#ffd76a";
+    ctx.font = "bold 15px monospace";
     ctx.fillText("Bienvenue chez les Guilis", x + 24, ly);
-    ly += 28;
-    ctx.font = "14px monospace";
-    if (quest.stage === "done") {
-      ctx.fillStyle = "rgba(140,230,150,0.95)";
+    ly += 22;
+    ctx.font = "13px monospace";
+    if (welcome.stage === "done") {
+      ctx.fillStyle = "rgba(140,230,150,0.8)";
       ctx.fillText("✓ Quête terminée, bravo !", x + 24, ly);
+      ly += 24;
+    } else {
+      const steps: Array<[boolean, string]> = [
+        [welcome.kills >= 3, `Chatouiller 3 Chatouilleux (${welcome.kills}/3)`],
+        [welcome.shells >= 3, `Ramasser 3 coquillages (${welcome.shells}/3)`]
+      ];
+      for (const [done, label] of steps) {
+        ctx.fillStyle = done ? "rgba(140,230,150,0.95)" : "#ffffff";
+        ctx.fillText(`${done ? "✓" : "•"} ${label}`, x + 24, ly);
+        ly += 20;
+      }
+      if (welcome.kills >= 3 && welcome.shells >= 3) {
+        ctx.fillStyle = "#ffd76a";
+        ctx.fillText("→ Retourne voir Guili !", x + 24, ly);
+        ly += 20;
+      }
       return;
     }
-    const steps: Array<{ done: boolean; label: string }> = [
-      { done: quest.kills >= 3, label: `Chatouiller 3 Chatouilleux (${quest.kills}/3)` },
-      { done: quest.shells >= 3, label: `Ramasser 3 coquillages (${quest.shells}/3)` }
-    ];
-    for (const step of steps) {
-      ctx.fillStyle = step.done ? "rgba(140,230,150,0.95)" : "#ffffff";
-      ctx.fillText(`${step.done ? "✓" : "•"} ${step.label}`, x + 24, ly);
-      ly += 24;
+
+    // Quête du voyage
+    if (voyage.stage === "none") return;
+    ctx.fillStyle = voyage.stage === "done" ? "rgba(255,255,255,0.55)" : "#ffd76a";
+    ctx.font = "bold 15px monospace";
+    ctx.fillText("Cap sur l'île des Ronrons", x + 24, ly);
+    ly += 22;
+    ctx.font = "13px monospace";
+    if (voyage.stage === "done") {
+      ctx.fillStyle = "rgba(140,230,150,0.8)";
+      ctx.fillText("✓ Quête terminée, la Fête est sauvée !", x + 24, ly);
+      return;
     }
-    if (quest.kills >= 3 && quest.shells >= 3) {
+    const steps: Array<[boolean, string]> = [
+      [voyage.step > 1, "Aider Guili à préparer La Coquillette"],
+      [voyage.step > 2, "Saluer Tonton Ronron"],
+      [voyage.gloutonets >= 5, `Chasser les Gloutonets (${voyage.gloutonets}/5)`],
+      [voyage.sucrebulle >= 3, `Récolter du sucrebulle (${voyage.sucrebulle}/3)`],
+      [false, "Rapporter le sucrebulle à Guili"]
+    ];
+    // N'affiche que les étapes atteintes, pour ne pas spoiler
+    const visible = Math.min(steps.length, voyage.step + 1);
+    for (let i = 0; i < visible; i++) {
+      const [done, label] = steps[i];
+      ctx.fillStyle = done ? "rgba(140,230,150,0.95)" : "#ffffff";
+      ctx.fillText(`${done ? "✓" : "•"} ${label}`, x + 24, ly);
+      ly += 20;
+    }
+    if (voyage.step >= 4) {
       ctx.fillStyle = "#ffd76a";
-      ctx.fillText("→ Retourne voir Guili !", x + 24, ly);
+      ctx.fillText("→ Rentre voir Guili !", x + 24, ly);
     }
   }
 }

@@ -1,26 +1,58 @@
-import { GAME_VERSION, TILE, TILE_COLORS, Tile, VISIBLE_TILES_Y } from "./constants";
+import {
+  GAME_VERSION,
+  PORTAL_LOCK,
+  TILE,
+  TILE_COLORS,
+  Tile,
+  VISIBLE_TILES_Y
+} from "./constants";
+import { GameMap } from "./world/GameMap";
 import { GuilisIsland } from "./world/GuilisIsland";
-import { Player, DASH_COOLDOWN } from "./entities/Player";
+import { RonronsIsland } from "./world/RonronsIsland";
+import { HomeInterior } from "./world/HomeInterior";
+import { Player } from "./entities/Player";
 import { Npc } from "./entities/Npc";
 import { Monster, MONSTER_KINDS, rollLoot, type MonsterKindId } from "./entities/Monster";
+import { BubblePool } from "./entities/Bubble";
 import { TouchControls } from "./input/TouchControls";
 import { DialogueBox } from "./ui/DialogueBox";
 import { InventoryPanel } from "./ui/InventoryPanel";
-import { SaveManager, type QuestSave } from "./save/SaveManager";
+import { WorldMapPanel } from "./ui/WorldMapPanel";
+import { HousePanel } from "./ui/HousePanel";
+import { Audio } from "./audio";
+import {
+  SaveManager,
+  type MapId,
+  type SaveData,
+  type VoyageQuest,
+  type WelcomeQuest
+} from "./save/SaveManager";
 import { ITEMS, addItem, removeItem, type Inventory, type ItemId } from "./items";
+import { HOUSE_MAX_LEVEL, HOUSE_UPGRADES } from "./stats";
 
 const FIXED_DT = 1 / 60;
 const AUTOSAVE_INTERVAL = 5; // secondes
-const ALGAE_REGROW_MS = 120_000;
 const QUEST_TARGET = 3;
+const VOYAGE_GLOUTONETS = 5;
+const VOYAGE_SUCREBULLE = 3;
+
+/** Repousse des ressources ramassables (ms). */
+const REGROW_MS = { algue: 120_000, huitre: 180_000, sucrebulle: 240_000 };
 
 interface SpawnPoint {
+  key: string; // « carte:index », clé de sauvegarde
   kind: MonsterKindId;
   x: number;
   y: number;
   monster: Monster | null;
-  /** Temps restant avant réapparition (s), une fois le monstre vaincu. */
   timer: number;
+}
+
+interface GatherNode {
+  key: string; // « carte:type:index »
+  kind: "algue" | "huitre" | "sucrebulle";
+  x: number;
+  y: number;
 }
 
 interface FloatingText {
@@ -30,7 +62,8 @@ interface FloatingText {
   ttl: number;
 }
 
-/** Répliques de Guili selon l'avancement de la quête tutoriel. */
+// ------------------------------------------------------------------ dialogues
+
 const GUILI_INTRO = [
   "Bonjour Poulpette ! Les Chatouilleux embêtent toute la plage…",
   "Tapote le bouton épée pour les chatouiller. Élimine-en 3, veux-tu ?",
@@ -42,40 +75,107 @@ const GUILI_TURN_IN = [
   "Bravo Poulpette, tu es la fierté de l'île des Guilis !",
   "Tiens : deux beignets tout chauds, et plein d'expérience !"
 ];
-const GUILI_DONE = ["Repose-toi bien. De nouvelles aventures arrivent bientôt !"];
+const GUILI_VOYAGE_START = [
+  "Poulpette ! Grande nouvelle : la Fête des Bulles, c'est bientôt !",
+  "Mais mon four fait la tête : je n'ai plus une miette de sucrebulle.",
+  "Ça pousse en face, sur l'île des Ronrons. Prends La Coquillette au ponton !",
+  "Demande à Tonton Ronron, il en a tout un jardin. Salue-le de ma part !"
+];
+const GUILI_VOYAGE_PROGRESS = [
+  "Alors, ce sucrebulle ? Mon four ronronne déjà d'impatience !",
+  "La Coquillette t'attend au ponton. Elle adore la traversée !"
+];
+const GUILI_VOYAGE_TURN_IN = [
+  "Oooh, du sucrebulle tout frais ! Il sent encore les embruns.",
+  "Je lance la pâte tout de suite. La Fête des Bulles est sauvée !",
+  "Tiens, prends ce coussin et ces planches : ta maison sera plus douillette."
+];
+const GUILI_DONE = [
+  "Ça sent le beignet chaud dans toute l'île. Merci Poulpette !",
+  "Repasse quand tu veux, la marmite est toujours pleine."
+];
+
+const RONRON_INTRO = [
+  "Hmm… ? Oh, une petite bulle toute blanche. Bonjour, bonjour… Rrron.",
+  "Tonton Ronron, pour te servir. Après ma sieste. Ou pendant, au choix.",
+  "Du sucrebulle ? J'en ai un jardin entier… mais les Gloutonets s'en régalent.",
+  "Chasse-les gentiment, petite bulle, et cueille tout ce que tu veux."
+];
+const RONRON_PROGRESS = [
+  "Les Gloutonets sont gourmands, pas méchants. Chatouille-les, ils filent.",
+  "Le sucrebulle rose est le meilleur. Il sent la barbe à papa… Rrron."
+];
+const RONRON_TURN_IN = [
+  "Ton panier déborde, petite bulle ! Guili va en pleurer de joie.",
+  "Prends aussi cette perle. Elle dormait sous mon hamac depuis des lustres.",
+  "Reviens quand tu veux. Ma sieste et moi, on ne bouge pas d'ici… Rrron."
+];
+const RONRON_DONE = [
+  "Ah, ma petite bulle voyageuse ! Sers-toi au jardin, il repousse tout seul.",
+  "Un jour tu me rapporteras un beignet, hein ? …Rrron."
+];
+
+const BOAT_LOCKED = ["La Coquillette dort au ponton. Elle attend une bonne raison de partir."];
+const BOAT_DEPART = [
+  "Poulpette grimpe dans La Coquillette. Le vent sent le sucre chaud !",
+  "Cap sur la Mer des Bulles ! Les Guilis agitent leurs petites nageoires."
+];
+const HOME_AMBIANCE = [
+  "Un lit d'algues, une lampe-coquillage, et ça sent bon le sel.",
+  "C'est encore un peu vide… mais c'est déjà chez elle."
+];
+const HOME_AMBIANCE_UPGRADED = [
+  "Un lit d'algues, une lampe-coquillage, et ça sent bon le sel.",
+  "Poulpette range son butin : la maison a l'air toute contente."
+];
 
 export class Game {
   private ctx: CanvasRenderingContext2D;
-  private width = 0; // taille CSS px
+  private width = 0;
   private height = 0;
-  private scale = 1; // zoom monde -> écran
+  private scale = 1;
   private camera = { x: 0, y: 0 };
 
-  private map = new GuilisIsland();
+  private maps: { guilis: GuilisIsland; ronrons: RonronsIsland; maison: HomeInterior };
+  private currentMapId: MapId = "guilis";
+  private map: GameMap;
   private player: Player;
   private npcs: Npc[] = [];
   private spawns: SpawnPoint[] = [];
+  private nodes: GatherNode[] = [];
+  private bubbles = new BubblePool();
 
   private controls: TouchControls;
   private dialogue = new DialogueBox();
   private inventoryPanel = new InventoryPanel();
+  private worldMap = new WorldMapPanel();
+  private housePanel = new HousePanel();
   private saveManager = new SaveManager();
+  private audio = new Audio();
 
   private inventory: Inventory = {};
-  private quest: QuestSave = { stage: "none", kills: 0, shells: 0 };
+  private welcome: WelcomeQuest = { stage: "none", kills: 0, shells: 0 };
+  private voyage: VoyageQuest = { stage: "none", step: 0, gloutonets: 0, sucrebulle: 0 };
+  private houseLevel = 1;
   private talkedTo = new Set<string>();
   private seenSkillToast = false;
-  /** Index de touffe -> date de cueillette (epoch ms). */
-  private algaeTaken: Record<string, number> = {};
+  private boatUnlocked = false;
+  private nodesTaken: Record<string, number> = {};
+  private spawnsKilled: Record<string, number> = {};
+  private settings = { sound: true, vibration: true };
 
   private accumulator = 0;
   private lastTime = 0;
   private elapsed = 0;
   private autosaveTimer = 0;
+  private portalLock = 0;
+  /** Transition en cours : fondu au noir (s restantes). */
+  private fade = 0;
+  private fadeAction: (() => void) | null = null;
   private hint: { text: string; until: number } | null = null;
   private banner: { text: string; until: number } | null = null;
+  private mapTitle: { text: string; until: number } | null = null;
   private floatingTexts: FloatingText[] = [];
-  /** Action à exécuter à la fermeture du dialogue en cours. */
   private onDialogueEnd: (() => void) | null = null;
 
   constructor(private canvas: HTMLCanvasElement) {
@@ -83,9 +183,17 @@ export class Game {
     if (!ctx) throw new Error("Canvas 2D non disponible");
     this.ctx = ctx;
 
-    this.player = new Player(this.map.spawn.x, this.map.spawn.y);
-    this.spawnWorld();
-    this.loadSave();
+    this.maps = {
+      guilis: new GuilisIsland(),
+      ronrons: new RonronsIsland(),
+      maison: new HomeInterior(1)
+    };
+    this.map = this.maps.guilis;
+    this.player = new Player(this.maps.guilis.spawn.x, this.maps.guilis.spawn.y);
+
+    const save = this.saveManager.load();
+    if (save) this.applySave(save);
+    this.enterMap(this.currentMapId, null, false);
 
     this.controls = new TouchControls(canvas);
     this.controls.onAttack = () => this.handleAttack();
@@ -93,59 +201,48 @@ export class Game {
     this.controls.onInventory = () => this.toggleInventory();
     this.controls.onTap = (tap) => this.handleTap(tap.x, tap.y);
     this.inventoryPanel.onConsume = (id) => this.consumeItem(id);
+    this.inventoryPanel.onToggleSetting = (key) => this.toggleSetting(key);
+    this.worldMap.onTravel = (to) => this.travelTo(to);
+    this.housePanel.onUpgrade = () => this.upgradeHouse();
+
+    // L'audio ne peut démarrer qu'après un geste utilisateur
+    canvas.addEventListener("pointerdown", () => this.audio.unlock(), { once: true });
 
     window.addEventListener("resize", () => this.resize());
     this.resize();
 
-    // Sauvegarde quand l'appli passe en arrière-plan
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") this.saveNow();
     });
   }
 
-  private spawnWorld(): void {
-    this.npcs.push(new Npc("guili", 22 * TILE, 9 * TILE, "Guili", GUILI_INTRO));
-    const points: Array<[MonsterKindId, number, number]> = [
-      // Chatouilleux : herbe et plage (zone tutoriel)
-      ["chatouilleux", 13 * TILE, 16 * TILE],
-      ["chatouilleux", 28 * TILE, 15 * TILE],
-      ["chatouilleux", 12 * TILE, 9.5 * TILE],
-      ["chatouilleux", 25 * TILE, 18 * TILE],
-      // Pinceforts : la plage, plus risquée
-      ["pincefort", 5.5 * TILE, 12 * TILE],
-      ["pincefort", 34.5 * TILE, 12 * TILE],
-      ["pincefort", 24 * TILE, 20.5 * TILE],
-      // Piquotins : près des rochers
-      ["piquotin", 13 * TILE, 7 * TILE],
-      ["piquotin", 28.5 * TILE, 16.5 * TILE]
-    ];
-    for (const [kind, x, y] of points) {
-      this.spawns.push({ kind, x, y, monster: new Monster(kind, x, y), timer: 0 });
-    }
-  }
+  // ------------------------------------------------------------- sauvegarde
 
-  private loadSave(): void {
-    const save = this.saveManager.load();
-    if (!save) return;
+  private applySave(save: SaveData): void {
     this.player.x = save.player.x;
     this.player.y = save.player.y;
-    // Position corrompue ou incohérente avec la carte : retour au spawn
-    if (this.map.collides(this.player.x, this.player.y, this.player.radius)) {
-      this.player.x = this.map.spawn.x;
-      this.player.y = this.map.spawn.y;
-    }
     this.player.level = save.player.level;
     this.player.xp = save.player.xp;
+    this.houseLevel = save.house.level;
+    this.player.houseLevel = this.houseLevel;
     this.player.hp = Math.max(1, Math.min(save.player.hp, this.player.maxHp));
-    this.inventory = save.inventory ?? {};
-    this.quest = save.quest ?? { stage: "none", kills: 0, shells: 0 };
-    this.talkedTo = new Set(save.flags?.talkedTo ?? []);
-    this.seenSkillToast = save.flags?.seenSkillToast ?? false;
-    this.algaeTaken = save.algaeTaken ?? {};
+    this.inventory = save.inventory;
+    this.welcome = save.quests.welcome;
+    this.voyage = save.quests.voyage;
+    this.talkedTo = new Set(save.flags.talkedTo);
+    this.seenSkillToast = save.flags.seenSkillToast;
+    this.boatUnlocked = save.flags.boatUnlocked;
+    this.nodesTaken = save.nodesTaken;
+    this.spawnsKilled = save.spawnsKilled;
+    this.settings = save.settings;
+    this.currentMapId = save.currentMap;
+    if (this.houseLevel > 1) this.maps.maison = new HomeInterior(this.houseLevel);
+    this.applySettings();
   }
 
   private saveNow(): void {
     this.saveManager.save({
+      currentMap: this.currentMapId,
       player: {
         x: this.player.x,
         y: this.player.y,
@@ -154,13 +251,480 @@ export class Game {
         xp: this.player.xp
       },
       inventory: this.inventory,
-      quest: this.quest,
+      house: { level: this.houseLevel },
+      quests: { welcome: this.welcome, voyage: this.voyage },
+      nodesTaken: this.nodesTaken,
+      spawnsKilled: this.spawnsKilled,
       flags: {
         talkedTo: [...this.talkedTo],
-        seenSkillToast: this.seenSkillToast
+        seenSkillToast: this.seenSkillToast,
+        boatUnlocked: this.boatUnlocked
       },
-      algaeTaken: this.algaeTaken
+      settings: this.settings
     });
+  }
+
+  private applySettings(): void {
+    this.audio.muted = !this.settings.sound;
+    this.audio.vibrationEnabled = this.settings.vibration;
+    this.inventoryPanel.settings = this.settings;
+  }
+
+  private toggleSetting(key: "sound" | "vibration"): void {
+    this.settings[key] = !this.settings[key];
+    this.applySettings();
+    this.audio.play("pickup");
+    this.saveNow();
+  }
+
+  // ---------------------------------------------------------------- cartes
+
+  /** Peuple la carte courante : PNJ, points d'apparition, ressources. */
+  private enterMap(id: MapId, spawnAt: { x: number; y: number } | null, announce = true): void {
+    this.currentMapId = id;
+    this.map = this.maps[id];
+    this.npcs.length = 0;
+    this.spawns.length = 0;
+    this.nodes.length = 0;
+    this.bubbles.clear();
+    this.portalLock = PORTAL_LOCK;
+
+    if (spawnAt) {
+      this.player.x = spawnAt.x;
+      this.player.y = spawnAt.y;
+    }
+    // Position incohérente avec la carte : retour au point d'apparition
+    if (this.map.collides(this.player.x, this.player.y, this.player.radius)) {
+      this.player.x = this.map.spawn.x;
+      this.player.y = this.map.spawn.y;
+    }
+
+    if (id === "guilis") this.populateGuilis();
+    else if (id === "ronrons") this.populateRonrons();
+
+    this.worldMap.unlocked = new Set<MapId>(
+      this.boatUnlocked ? ["guilis", "ronrons"] : ["guilis"]
+    );
+
+    if (announce) {
+      this.mapTitle = { text: this.map.displayName, until: this.elapsed + 2.5 };
+    }
+  }
+
+  private populateGuilis(): void {
+    const m = this.maps.guilis;
+    this.npcs.push(new Npc("guili", 22 * TILE, 9 * TILE, "Guili", GUILI_INTRO));
+    const points: Array<[MonsterKindId, number, number]> = [
+      ["chatouilleux", 13 * TILE, 16 * TILE],
+      ["chatouilleux", 28 * TILE, 15 * TILE],
+      ["chatouilleux", 12 * TILE, 9.5 * TILE],
+      ["chatouilleux", 25 * TILE, 18 * TILE],
+      ["pincefort", 5.5 * TILE, 12 * TILE],
+      ["pincefort", 34.5 * TILE, 12 * TILE],
+      ["pincefort", 24 * TILE, 20.5 * TILE],
+      ["piquotin", 13 * TILE, 7 * TILE],
+      ["piquotin", 28.5 * TILE, 16.5 * TILE]
+    ];
+    this.addSpawns("guilis", points);
+    m.algaeSpots.forEach((s, i) =>
+      this.nodes.push({ key: `guilis:algue:${i}`, kind: "algue", x: s.x, y: s.y })
+    );
+    m.oysterSpots.forEach((s, i) =>
+      this.nodes.push({ key: `guilis:huitre:${i}`, kind: "huitre", x: s.x, y: s.y })
+    );
+  }
+
+  private populateRonrons(): void {
+    const m = this.maps.ronrons;
+    this.npcs.push(new Npc("ronron", 5.5 * TILE, 20.5 * TILE, "Tonton Ronron", RONRON_INTRO));
+    const points: Array<[MonsterKindId, number, number]> = [
+      ["pincefort", 9 * TILE, 14 * TILE],
+      ["pincefort", 18 * TILE, 22 * TILE],
+      ["pincefort", 30 * TILE, 14 * TILE],
+      ["piquotin", 10.5 * TILE, 6 * TILE],
+      ["piquotin", 30.5 * TILE, 18 * TILE],
+      ["piquotin", 22 * TILE, 6 * TILE],
+      // Gloutonets autour de la lagune, espacés d'au moins 6 tuiles
+      ["gloutonet", 14 * TILE, 12 * TILE],
+      ["gloutonet", 22 * TILE, 12 * TILE],
+      ["gloutonet", 14 * TILE, 18 * TILE],
+      ["gloutonet", 22 * TILE, 18 * TILE]
+    ];
+    this.addSpawns("ronrons", points);
+    m.sugarSpots.forEach((s, i) =>
+      this.nodes.push({ key: `ronrons:sucrebulle:${i}`, kind: "sucrebulle", x: s.x, y: s.y })
+    );
+  }
+
+  /** Crée les points d'apparition en tenant compte des morts déjà enregistrées. */
+  private addSpawns(mapId: string, points: Array<[MonsterKindId, number, number]>): void {
+    const now = Date.now();
+    points.forEach(([kind, x, y], i) => {
+      const key = `${mapId}:${i}`;
+      const killedAt = this.spawnsKilled[key] ?? 0;
+      const remaining = killedAt
+        ? MONSTER_KINDS[kind].respawn - (now - killedAt) / 1000
+        : 0;
+      const spawn: SpawnPoint = {
+        key,
+        kind,
+        x,
+        y,
+        monster: remaining > 0 ? null : this.makeMonster(kind, x, y),
+        timer: Math.max(0, remaining)
+      };
+      if (remaining <= 0) delete this.spawnsKilled[key];
+      this.spawns.push(spawn);
+    });
+  }
+
+  private makeMonster(kind: MonsterKindId, x: number, y: number): Monster {
+    const m = new Monster(kind, x, y);
+    if (kind === "gloutonet") {
+      m.onShoot = (sx, sy, dx, dy) => this.bubbles.spawn(sx, sy, dx, dy);
+    }
+    return m;
+  }
+
+  /** Voyage en bateau : fondu au noir puis changement de carte. */
+  private travelTo(to: MapId): void {
+    this.audio.play("travel");
+    this.startFade(() => {
+      const target = to === "ronrons" ? this.maps.ronrons.spawn : this.maps.guilis.boatSpot;
+      this.enterMap(to, { x: target.x, y: target.y - TILE });
+      // Étape 2 : première arrivée chez les Ronrons
+      if (to === "ronrons" && this.voyage.stage === "active" && this.voyage.step === 1) {
+        this.voyage.step = 2;
+        this.showHint("Trouve Tonton Ronron sur le ponton !", 4);
+      }
+      this.saveNow();
+    });
+  }
+
+  private startFade(action: () => void): void {
+    this.fade = 1.2;
+    this.fadeAction = action;
+  }
+
+  // ---------------------------------------------------------------- combat
+
+  private handleAttack(): void {
+    if (this.paused) return;
+    if (!this.player.attack()) return;
+    const range = this.player.radius + 26;
+    // Une attaque fait aussi éclater les bulles à portée
+    if (this.bubbles.popNear(this.player.x, this.player.y, range) > 0) {
+      this.audio.play("pop");
+    }
+    for (const spawn of this.spawns) {
+      const m = spawn.monster;
+      if (!m || !m.alive) continue;
+      const dx = m.x - this.player.x;
+      const dy = m.y - this.player.y;
+      const dist = Math.hypot(dx, dy);
+      const half = Math.max(m.def.width, m.def.height) / 2;
+      const facingDot = (dx * this.player.facing.x + dy * this.player.facing.y) / (dist || 1);
+      if (dist < range + half && facingDot > -0.2) {
+        m.takeHit(this.player.force, this.player.x, this.player.y);
+        this.audio.play(m.alive ? "hit" : "kill");
+        if (!m.alive) this.onMonsterKilled(spawn);
+      }
+    }
+  }
+
+  private handleDash(): void {
+    if (this.paused) return;
+    if (this.player.tryDash()) this.audio.play("dash");
+  }
+
+  private onMonsterKilled(spawn: SpawnPoint): void {
+    const m = spawn.monster;
+    if (!m) return;
+    const def = MONSTER_KINDS[spawn.kind];
+    this.addFloatingText(m.x, m.y - 18, `+${def.xp} XP`);
+    const gained = this.player.addXp(def.xp);
+    this.gainItem(rollLoot(spawn.kind), 1);
+
+    if (this.welcome.stage === "active" && spawn.kind === "chatouilleux" && this.welcome.kills < QUEST_TARGET) {
+      this.welcome.kills++;
+      this.showHint(`Chatouilleux ${this.welcome.kills}/${QUEST_TARGET}`, 4);
+      this.controls.inventoryBadge = true;
+    }
+    if (this.voyage.stage === "active" && this.voyage.step === 2 && spawn.kind === "gloutonet" && this.voyage.gloutonets < VOYAGE_GLOUTONETS) {
+      this.voyage.gloutonets++;
+      this.showHint(`Gloutonets ${this.voyage.gloutonets}/${VOYAGE_GLOUTONETS}`, 4);
+      this.controls.inventoryBadge = true;
+    }
+    if (gained > 0) this.onLevelUp();
+    spawn.monster = null;
+    spawn.timer = def.respawn;
+    this.spawnsKilled[spawn.key] = Date.now();
+    this.saveNow();
+  }
+
+  private onLevelUp(): void {
+    this.banner = { text: `Niveau ${this.player.level} !`, until: this.elapsed + 1.5 };
+    this.controls.inventoryBadge = true;
+    this.audio.play("levelUp");
+    if (this.player.skillUnlocked && !this.seenSkillToast) {
+      this.seenSkillToast = true;
+      this.showHint("Nouvelle capacité : Propulsion ! Maintiens ⚔ puis relâche.", 5);
+    }
+    this.saveNow();
+  }
+
+  private gainItem(id: ItemId, n: number): void {
+    addItem(this.inventory, id, n);
+    this.controls.inventoryBadge = true;
+    this.audio.play("pickup");
+    if (this.welcome.stage === "active" && id === "coquillage" && this.welcome.shells < QUEST_TARGET) {
+      this.welcome.shells = Math.min(QUEST_TARGET, this.welcome.shells + n);
+      this.showHint(`Coquillages ${this.welcome.shells}/${QUEST_TARGET}`, 4);
+    } else if (this.voyage.stage === "active" && this.voyage.step === 2 && id === "sucrebulle" && this.voyage.sucrebulle < VOYAGE_SUCREBULLE) {
+      this.voyage.sucrebulle = Math.min(VOYAGE_SUCREBULLE, this.voyage.sucrebulle + n);
+      this.showHint(`Sucrebulle ${this.voyage.sucrebulle}/${VOYAGE_SUCREBULLE}`, 4);
+    } else {
+      this.showHint(`${ITEMS[id].name} +${n} 🎒`, 2.5);
+    }
+  }
+
+  private consumeItem(id: ItemId): boolean {
+    const def = ITEMS[id];
+    if (def.heal === 0) return false;
+    if (this.player.hp >= this.player.maxHp) return false;
+    if (!removeItem(this.inventory, id, 1)) return false;
+    this.player.hp =
+      def.heal === -1 ? this.player.maxHp : Math.min(this.player.maxHp, this.player.hp + def.heal);
+    this.audio.play("pickup");
+    this.saveNow();
+    return true;
+  }
+
+  // ------------------------------------------------------------- interface
+
+  get paused(): boolean {
+    return (
+      this.dialogue.open ||
+      this.inventoryPanel.open ||
+      this.worldMap.open ||
+      this.housePanel.open ||
+      this.fade > 0
+    );
+  }
+
+  private toggleInventory(): void {
+    if (this.dialogue.open || this.worldMap.open || this.housePanel.open || this.fade > 0) return;
+    this.inventoryPanel.toggle();
+    this.audio.play("ui");
+    if (this.inventoryPanel.open) this.controls.inventoryBadge = false;
+  }
+
+  private handleTap(sx: number, sy: number): void {
+    if (this.fade > 0) return;
+    if (this.dialogue.open) {
+      this.dialogue.advance();
+      this.audio.play("dialogue");
+      if (!this.dialogue.open) {
+        const action = this.onDialogueEnd;
+        this.onDialogueEnd = null;
+        action?.();
+        this.saveNow();
+      }
+      return;
+    }
+    if (this.worldMap.open) {
+      this.worldMap.handleTap(sx, sy);
+      return;
+    }
+    if (this.housePanel.open) {
+      this.housePanel.handleTap(sx, sy);
+      return;
+    }
+    if (this.inventoryPanel.open) {
+      this.inventoryPanel.handleTap(sx, sy);
+      return;
+    }
+
+    const wx = this.camera.x + sx / this.scale;
+    const wy = this.camera.y + sy / this.scale;
+
+    // Meubles de la maison
+    if (this.currentMapId === "maison") {
+      const home = this.maps.maison;
+      if (this.nearTap(wx, wy, home.bed)) {
+        this.player.hp = this.player.maxHp;
+        this.audio.play("sleep");
+        this.showHint("Poulpette a fait une bonne sieste 💤", 2.5);
+        this.saveNow();
+        return;
+      }
+      if (this.nearTap(wx, wy, home.workbench)) {
+        this.housePanel.show();
+        this.audio.play("ui");
+        return;
+      }
+    }
+
+    for (const npc of this.npcs) {
+      if (npc.hitTest(wx, wy)) {
+        const dist = Math.hypot(npc.x - this.player.x, npc.y - this.player.y);
+        if (dist < TILE * 2.5) {
+          if (npc.id === "guili") this.talkToGuili(npc);
+          else this.talkToRonron(npc);
+        } else {
+          this.showHint(`Approche-toi de ${npc.name} pour lui parler`, 2.5);
+        }
+        return;
+      }
+    }
+  }
+
+  /** Le tap vise-t-il un meuble proche de Poulpette ? */
+  private nearTap(wx: number, wy: number, target: { x: number; y: number }): boolean {
+    if (Math.hypot(wx - target.x, wy - target.y) > TILE) return false;
+    return Math.hypot(this.player.x - target.x, this.player.y - target.y) < TILE * 2.5;
+  }
+
+  private talkToGuili(npc: Npc): void {
+    this.talkedTo.add(npc.id);
+    this.audio.play("dialogue");
+    // Quête tutoriel
+    if (this.welcome.stage === "none") {
+      this.dialogue.show(npc.name, GUILI_INTRO);
+      this.onDialogueEnd = () => {
+        this.welcome.stage = "active";
+        this.welcome.kills = 0;
+        this.welcome.shells = Math.min(this.inventory.coquillage ?? 0, QUEST_TARGET);
+        this.controls.inventoryBadge = true;
+        this.showHint("Nouvelle quête : Bienvenue chez les Guilis (voir 🎒)", 4);
+      };
+      return;
+    }
+    if (this.welcome.stage === "active") {
+      if (this.welcome.kills >= QUEST_TARGET && this.welcome.shells >= QUEST_TARGET) {
+        this.dialogue.show(npc.name, GUILI_TURN_IN);
+        this.onDialogueEnd = () => {
+          this.welcome.stage = "done";
+          addItem(this.inventory, "beignet", 2);
+          this.showHint("Récompense : 2 Beignets de Guili + 20 XP !", 4);
+          this.controls.inventoryBadge = true;
+          this.audio.play("quest");
+          if (this.player.addXp(20) > 0) this.onLevelUp();
+        };
+      } else {
+        this.dialogue.show(npc.name, GUILI_IN_PROGRESS);
+      }
+      return;
+    }
+
+    // Quête du voyage
+    if (this.voyage.stage === "none") {
+      this.dialogue.show(npc.name, GUILI_VOYAGE_START);
+      this.onDialogueEnd = () => {
+        this.voyage.stage = "active";
+        this.voyage.step = 1;
+        this.boatUnlocked = true;
+        this.worldMap.unlocked = new Set<MapId>(["guilis", "ronrons"]);
+        this.controls.inventoryBadge = true;
+        this.audio.play("quest");
+        this.showHint("Nouvelle quête : Cap sur l'île des Ronrons (voir 🎒)", 4);
+        if (this.player.addXp(25) > 0) this.onLevelUp();
+      };
+      return;
+    }
+    if (this.voyage.stage === "active") {
+      const ready =
+        this.voyage.step >= 4 ||
+        (this.voyage.gloutonets >= VOYAGE_GLOUTONETS &&
+          this.voyage.sucrebulle >= VOYAGE_SUCREBULLE &&
+          (this.inventory.sucrebulle ?? 0) >= VOYAGE_SUCREBULLE);
+      if (ready) {
+        this.dialogue.show(npc.name, GUILI_VOYAGE_TURN_IN);
+        this.onDialogueEnd = () => {
+          this.voyage.stage = "done";
+          this.voyage.step = 4;
+          removeItem(this.inventory, "sucrebulle", VOYAGE_SUCREBULLE);
+          addItem(this.inventory, "coquillage", 5);
+          addItem(this.inventory, "perle", 3);
+          this.controls.inventoryBadge = true;
+          this.audio.play("quest");
+          this.showHint("Récompense : 5 Coquillages, 3 Perles + 60 XP !", 4);
+          if (this.player.addXp(60) > 0) this.onLevelUp();
+        };
+      } else {
+        this.dialogue.show(npc.name, GUILI_VOYAGE_PROGRESS);
+      }
+      return;
+    }
+    this.dialogue.show(npc.name, GUILI_DONE);
+  }
+
+  private talkToRonron(npc: Npc): void {
+    this.talkedTo.add(npc.id);
+    this.audio.play("dialogue");
+    if (this.voyage.stage !== "active") {
+      this.dialogue.show(npc.name, RONRON_DONE);
+      return;
+    }
+    if (this.voyage.step <= 2 && !this.talkedTo.has("ronron_intro")) {
+      this.talkedTo.add("ronron_intro");
+      this.voyage.step = 2;
+      this.dialogue.show(npc.name, RONRON_INTRO);
+      this.onDialogueEnd = () => {
+        this.showHint("Le jardin de sucrebulle est au nord-est !", 4);
+        this.controls.inventoryBadge = true;
+      };
+      return;
+    }
+    if (this.voyage.gloutonets >= VOYAGE_GLOUTONETS && this.voyage.sucrebulle >= VOYAGE_SUCREBULLE) {
+      if (this.voyage.step < 3) {
+        this.dialogue.show(npc.name, RONRON_TURN_IN);
+        this.onDialogueEnd = () => {
+          this.voyage.step = 4;
+          addItem(this.inventory, "perle", 1);
+          addItem(this.inventory, "beignet", 2);
+          this.controls.inventoryBadge = true;
+          this.audio.play("quest");
+          this.showHint("Rentre voir Guili avec le sucrebulle !", 4);
+          if (this.player.addXp(40) > 0) this.onLevelUp();
+        };
+      } else {
+        this.dialogue.show(npc.name, RONRON_DONE);
+      }
+      return;
+    }
+    this.dialogue.show(npc.name, RONRON_PROGRESS);
+  }
+
+  private upgradeHouse(): boolean {
+    if (this.houseLevel >= HOUSE_MAX_LEVEL) return false;
+    const next = HOUSE_UPGRADES.find((u) => u.level === this.houseLevel + 1);
+    if (!next) return false;
+    for (const c of next.cost) {
+      if ((this.inventory[c.id as ItemId] ?? 0) < c.count) return false;
+    }
+    for (const c of next.cost) removeItem(this.inventory, c.id as ItemId, c.count);
+    this.houseLevel = next.level;
+    this.player.houseLevel = this.houseLevel;
+    this.player.hp = this.player.maxHp;
+    // La pièce s'agrandit : on régénère l'intérieur et on y replace Poulpette
+    this.maps.maison = new HomeInterior(this.houseLevel);
+    this.housePanel.open = false;
+    this.audio.play("upgrade");
+    this.startFade(() => {
+      this.enterMap("maison", this.maps.maison.spawn, false);
+      this.showHint(`Maison améliorée : ${next.name} !`, 4);
+      this.saveNow();
+    });
+    return true;
+  }
+
+  private showHint(text: string, seconds: number): void {
+    this.hint = { text, until: this.elapsed + seconds };
+  }
+
+  private addFloatingText(x: number, y: number, text: string): void {
+    this.floatingTexts.push({ x, y, text, ttl: 0.8 });
   }
 
   private resize(): void {
@@ -172,173 +736,6 @@ export class Game {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     this.scale = this.height / (VISIBLE_TILES_Y * TILE);
     this.controls.layout(this.width, this.height);
-  }
-
-  get paused(): boolean {
-    return this.dialogue.open || this.inventoryPanel.open;
-  }
-
-  // ---------------------------------------------------------------- combat
-
-  private handleAttack(): void {
-    if (this.paused) return;
-    if (!this.player.attack()) return;
-    const range = this.player.radius + 26;
-    for (const spawn of this.spawns) {
-      const m = spawn.monster;
-      if (!m || !m.alive) continue;
-      const dx = m.x - this.player.x;
-      const dy = m.y - this.player.y;
-      const dist = Math.hypot(dx, dy);
-      const half = Math.max(m.def.width, m.def.height) / 2;
-      // À portée et grossièrement dans la direction du regard
-      const facingDot = (dx * this.player.facing.x + dy * this.player.facing.y) / (dist || 1);
-      if (dist < range + half && facingDot > -0.2) {
-        m.takeHit(this.player.force, this.player.x, this.player.y);
-        if (!m.alive) this.onMonsterKilled(spawn);
-      }
-    }
-  }
-
-  private handleDash(): void {
-    if (this.paused) return;
-    this.player.tryDash();
-  }
-
-  private onMonsterKilled(spawn: SpawnPoint): void {
-    const m = spawn.monster;
-    if (!m) return;
-    const def = MONSTER_KINDS[spawn.kind];
-    // XP flottante
-    this.addFloatingText(m.x, m.y - 18, `+${def.xp} XP`);
-    const gained = this.player.addXp(def.xp);
-    // Butin (ramassé directement dans le sac)
-    const loot = rollLoot(spawn.kind);
-    this.gainItem(loot, 1);
-    // Quête : compter les Chatouilleux
-    if (this.quest.stage === "active" && spawn.kind === "chatouilleux" && this.quest.kills < QUEST_TARGET) {
-      this.quest.kills++;
-      this.showHint(`Chatouilleux ${this.quest.kills}/${QUEST_TARGET}`, 4);
-      this.controls.inventoryBadge = true;
-      this.saveNow();
-    }
-    if (gained > 0) this.onLevelUp();
-    spawn.monster = null;
-    spawn.timer = def.respawn;
-  }
-
-  private onLevelUp(): void {
-    this.banner = { text: `Niveau ${this.player.level} !`, until: this.elapsed + 1.5 };
-    this.controls.inventoryBadge = true;
-    if (this.player.skillUnlocked && !this.seenSkillToast) {
-      this.seenSkillToast = true;
-      this.showHint("Nouvelle capacité : Propulsion ! Maintiens ⚔ puis relâche.", 5);
-    }
-    this.saveNow();
-  }
-
-  private gainItem(id: ItemId, n: number): void {
-    addItem(this.inventory, id, n);
-    this.controls.inventoryBadge = true;
-    // Quête : compter les coquillages ramassés
-    if (this.quest.stage === "active" && id === "coquillage" && this.quest.shells < QUEST_TARGET) {
-      this.quest.shells += n;
-      if (this.quest.shells > QUEST_TARGET) this.quest.shells = QUEST_TARGET;
-      this.showHint(`Coquillages ${this.quest.shells}/${QUEST_TARGET}`, 4);
-      this.saveNow();
-    } else {
-      this.showHint(`${ITEMS[id].name} +${n} 🎒`, 2.5);
-    }
-  }
-
-  private consumeItem(id: ItemId): boolean {
-    const def = ITEMS[id];
-    if (def.heal === 0) return false;
-    if (this.player.hp >= this.player.maxHp) return false;
-    if (!removeItem(this.inventory, id, 1)) return false;
-    this.player.hp = def.heal === -1 ? this.player.maxHp : Math.min(this.player.maxHp, this.player.hp + def.heal);
-    this.saveNow();
-    return true;
-  }
-
-  // ------------------------------------------------------------- interface
-
-  private toggleInventory(): void {
-    if (this.dialogue.open) return; // le dialogue garde la main
-    this.inventoryPanel.toggle();
-    if (this.inventoryPanel.open) this.controls.inventoryBadge = false;
-  }
-
-  private handleTap(sx: number, sy: number): void {
-    // Le dialogue capte tous les taps
-    if (this.dialogue.open) {
-      this.dialogue.advance();
-      if (!this.dialogue.open) {
-        const action = this.onDialogueEnd;
-        this.onDialogueEnd = null;
-        action?.();
-        this.saveNow();
-      }
-      return;
-    }
-    if (this.inventoryPanel.open) {
-      this.inventoryPanel.handleTap(sx, sy);
-      return;
-    }
-
-    // Tap écran -> coordonnées monde
-    const wx = this.camera.x + sx / this.scale;
-    const wy = this.camera.y + sy / this.scale;
-    for (const npc of this.npcs) {
-      if (npc.hitTest(wx, wy)) {
-        const dist = Math.hypot(npc.x - this.player.x, npc.y - this.player.y);
-        if (dist < TILE * 2.5) {
-          this.talkToGuili(npc);
-        } else {
-          this.showHint(`Approche-toi de ${npc.name} pour lui parler`, 2.5);
-        }
-        return;
-      }
-    }
-  }
-
-  /** Dialogue de Guili selon l'état de la quête tutoriel. */
-  private talkToGuili(npc: Npc): void {
-    this.talkedTo.add(npc.id);
-    if (this.quest.stage === "none") {
-      this.dialogue.show(npc.name, GUILI_INTRO);
-      this.onDialogueEnd = () => {
-        this.quest.stage = "active";
-        this.quest.kills = 0;
-        this.quest.shells = Math.min(this.inventory.coquillage ?? 0, QUEST_TARGET);
-        this.controls.inventoryBadge = true;
-        this.showHint("Nouvelle quête : Bienvenue chez les Guilis (voir 🎒)", 4);
-      };
-    } else if (this.quest.stage === "active") {
-      if (this.quest.kills >= QUEST_TARGET && this.quest.shells >= QUEST_TARGET) {
-        this.dialogue.show(npc.name, GUILI_TURN_IN);
-        this.onDialogueEnd = () => {
-          this.quest.stage = "done";
-          addItem(this.inventory, "beignet", 2);
-          this.showHint("Récompense : 2 Beignets de Guili + 20 XP !", 4);
-          this.controls.inventoryBadge = true;
-          const gained = this.player.addXp(20);
-          if (gained > 0) this.onLevelUp();
-        };
-      } else {
-        this.dialogue.show(npc.name, GUILI_IN_PROGRESS);
-      }
-    } else {
-      this.dialogue.show(npc.name, GUILI_DONE);
-    }
-  }
-
-  private showHint(text: string, seconds: number): void {
-    this.hint = { text, until: this.elapsed + seconds };
-  }
-
-  private addFloatingText(x: number, y: number, text: string): void {
-    this.floatingTexts.push({ x, y, text, ttl: 0.8 });
   }
 
   // ----------------------------------------------------------------- boucle
@@ -361,7 +758,21 @@ export class Game {
 
   private update(dt: number): void {
     this.elapsed += dt;
+
+    // Transition en cours : la bascule se fait au milieu du fondu
+    if (this.fade > 0) {
+      const before = this.fade;
+      this.fade -= dt;
+      if (before > 0.6 && this.fade <= 0.6 && this.fadeAction) {
+        const action = this.fadeAction;
+        this.fadeAction = null;
+        action();
+      }
+      this.updateCamera();
+      return;
+    }
     if (this.paused) return;
+    if (this.portalLock > 0) this.portalLock -= dt;
 
     this.player.update(dt, this.controls.direction, this.map);
     for (const spawn of this.spawns) {
@@ -372,7 +783,9 @@ export class Game {
         this.updateRespawn(spawn, dt);
       }
     }
-    this.updateAlgae();
+    if (this.bubbles.update(dt, this.player, this.map)) this.audio.play("hurt");
+    this.updateNodes();
+    this.checkPortals();
 
     for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
       const ft = this.floatingTexts[i];
@@ -381,12 +794,12 @@ export class Game {
       if (ft.ttl <= 0) this.floatingTexts.splice(i, 1);
     }
 
-    // Défaite : Poulpette se réveille chez elle, sans aucune perte
     if (this.player.hp <= 0) {
-      this.player.x = this.map.homeSpawn.x;
-      this.player.y = this.map.homeSpawn.y;
+      this.player.x = this.map.respawn.x;
+      this.player.y = this.map.respawn.y;
       this.player.hp = this.player.maxHp;
       this.player.invulnTimer = 2;
+      this.audio.play("defeat");
       this.showHint("Poulpette se réveille chez elle…", 3);
       this.saveNow();
     }
@@ -397,24 +810,62 @@ export class Game {
       this.saveNow();
     }
 
-    // États affichés par les contrôles
     this.controls.dashUnlocked = this.player.skillUnlocked;
-    this.controls.dashCooldownFrac = Math.max(0, this.player.dashCooldown / DASH_COOLDOWN);
-
-    // Caméra centrée sur Poulpette, bornée à la carte
-    const viewW = this.width / this.scale;
-    const viewH = this.height / this.scale;
-    this.camera.x = Math.max(
+    this.controls.dashCooldownFrac = Math.max(
       0,
-      Math.min(this.player.x - viewW / 2, this.map.width * TILE - viewW)
+      this.player.dashCooldown / this.player.dashCooldownMax
     );
-    this.camera.y = Math.max(
-      0,
-      Math.min(this.player.y - viewH / 2, this.map.height * TILE - viewH)
-    );
+    this.updateCamera();
   }
 
-  /** Réapparition : délai écoulé, point hors écran et joueur à distance. */
+  private updateCamera(): void {
+    const viewW = this.width / this.scale;
+    const viewH = this.height / this.scale;
+    const worldW = this.map.width * TILE;
+    const worldH = this.map.height * TILE;
+    // Carte plus petite que l'écran (intérieurs) : on centre au lieu de borner
+    this.camera.x =
+      worldW < viewW ? (worldW - viewW) / 2 : Math.max(0, Math.min(this.player.x - viewW / 2, worldW - viewW));
+    this.camera.y =
+      worldH < viewH ? (worldH - viewH) / 2 : Math.max(0, Math.min(this.player.y - viewH / 2, worldH - viewH));
+  }
+
+  /** Portails : porte de la maison, sortie, bateau. */
+  private checkPortals(): void {
+    if (this.portalLock > 0) return;
+    const tile = this.map.get(Math.floor(this.player.x / TILE), Math.floor(this.player.y / TILE));
+    if (tile === Tile.Door) {
+      this.audio.play("portal");
+      this.startFade(() => {
+        this.enterMap("maison", this.maps.maison.spawn);
+        this.dialogue.show(
+          "Maison",
+          this.houseLevel > 1 ? HOME_AMBIANCE_UPGRADED : HOME_AMBIANCE
+        );
+        this.saveNow();
+      });
+    } else if (tile === Tile.Exit) {
+      this.audio.play("portal");
+      this.startFade(() => {
+        this.enterMap("guilis", this.maps.guilis.doorSpawn);
+        this.saveNow();
+      });
+    } else if (tile === Tile.Boat) {
+      if (!this.boatUnlocked) {
+        this.portalLock = PORTAL_LOCK * 3;
+        this.player.y -= TILE * 0.8; // repoussée d'une tuile vers le nord
+        this.dialogue.show("La Coquillette", BOAT_LOCKED);
+        return;
+      }
+      this.portalLock = PORTAL_LOCK * 3;
+      this.audio.play("portal");
+      this.dialogue.show("La Coquillette", BOAT_DEPART);
+      this.onDialogueEnd = () => {
+        this.worldMap.show(this.currentMapId);
+      };
+    }
+  }
+
   private updateRespawn(spawn: SpawnPoint, dt: number): void {
     spawn.timer -= dt;
     if (spawn.timer > 0) return;
@@ -427,23 +878,28 @@ export class Game {
       spawn.y < this.camera.y + viewH + TILE;
     const nearPlayer = Math.hypot(spawn.x - this.player.x, spawn.y - this.player.y) < 200;
     if (!onScreen && !nearPlayer) {
-      spawn.monster = new Monster(spawn.kind, spawn.x, spawn.y);
+      spawn.monster = this.makeMonster(spawn.kind, spawn.x, spawn.y);
+      delete this.spawnsKilled[spawn.key];
     }
   }
 
-  /** Cueillette des algues en marchant dessus + repousse après 120 s. */
-  private updateAlgae(): void {
+  /** Ramassage au contact et repousse des ressources. */
+  private updateNodes(): void {
     const now = Date.now();
-    for (let i = 0; i < this.map.algaeSpots.length; i++) {
-      const takenAt = this.algaeTaken[i] ?? 0;
+    for (const node of this.nodes) {
+      const takenAt = this.nodesTaken[node.key] ?? 0;
       if (takenAt !== 0) {
-        if (now - takenAt >= ALGAE_REGROW_MS) delete this.algaeTaken[i];
+        if (now - takenAt >= REGROW_MS[node.kind]) delete this.nodesTaken[node.key];
         continue;
       }
-      const spot = this.map.algaeSpots[i];
-      if (Math.hypot(spot.x - this.player.x, spot.y - this.player.y) < this.player.radius + 8) {
-        this.algaeTaken[i] = now;
-        this.gainItem("algue", 1);
+      if (Math.hypot(node.x - this.player.x, node.y - this.player.y) < this.player.radius + 8) {
+        this.nodesTaken[node.key] = now;
+        if (node.kind === "algue") this.gainItem("algue", 1);
+        else if (node.kind === "huitre") {
+          this.gainItem(Math.random() < 0.3 ? "perle" : "coquillage", 1);
+        } else {
+          this.gainItem("sucrebulle", Math.random() < 0.2 ? 2 : 1);
+        }
         this.saveNow();
       }
     }
@@ -453,7 +909,7 @@ export class Game {
 
   private render(): void {
     const ctx = this.ctx;
-    ctx.fillStyle = TILE_COLORS[Tile.Water];
+    ctx.fillStyle = this.currentMapId === "maison" ? "#0f1424" : TILE_COLORS[Tile.Water];
     ctx.fillRect(0, 0, this.width, this.height);
 
     ctx.save();
@@ -461,19 +917,36 @@ export class Game {
     ctx.translate(-this.camera.x, -this.camera.y);
 
     this.drawMap(ctx);
-    this.drawAlgae(ctx);
+    this.drawNodes(ctx);
     for (const npc of this.npcs) npc.draw(ctx, this.elapsed);
     for (const spawn of this.spawns) spawn.monster?.draw(ctx);
+    this.bubbles.draw(ctx, this.elapsed);
     this.player.draw(ctx);
     this.drawFloatingTexts(ctx);
 
     ctx.restore();
 
-    // Interface (coordonnées écran)
     this.drawHud(ctx);
-    this.controls.draw(ctx);
-    this.inventoryPanel.draw(ctx, this.width, this.height, this.inventory, this.player, this.quest);
+    if (!this.worldMap.open) this.controls.draw(ctx);
+    this.inventoryPanel.draw(
+      ctx,
+      this.width,
+      this.height,
+      this.inventory,
+      this.player,
+      this.welcome,
+      this.voyage
+    );
+    this.housePanel.draw(ctx, this.width, this.height, this.houseLevel, this.inventory);
+    this.worldMap.draw(ctx, this.width, this.height);
     this.dialogue.draw(ctx, this.width, this.height);
+
+    // Fondu de transition
+    if (this.fade > 0) {
+      const t = this.fade > 0.6 ? (1.2 - this.fade) / 0.6 : this.fade / 0.6;
+      ctx.fillStyle = `rgba(0,0,0,${Math.min(1, 1 - t)})`;
+      ctx.fillRect(0, 0, this.width, this.height);
+    }
   }
 
   private drawMap(ctx: CanvasRenderingContext2D): void {
@@ -490,31 +963,125 @@ export class Game {
         if (tile === Tile.Flower) {
           ctx.fillStyle = "#e577b0";
           ctx.fillRect(x * TILE + 13, y * TILE + 13, 6, 6);
+        } else if (tile === Tile.Shallow) {
+          // Ondulation : signale le ralentissement sans texte
+          ctx.fillStyle = "rgba(255,255,255,0.16)";
+          const w = 10 + Math.sin(this.elapsed * 2 + x + y) * 4;
+          ctx.fillRect(x * TILE + 6, y * TILE + 14, w, 3);
+        } else if (tile === Tile.Moss) {
+          ctx.fillStyle = "rgba(255,255,255,0.09)";
+          ctx.fillRect(x * TILE + 8, y * TILE + 8, 5, 5);
+        } else if (tile === Tile.Door || tile === Tile.Exit) {
+          ctx.fillStyle = "#e8c24a";
+          ctx.fillRect(x * TILE + 22, y * TILE + 14, 4, 4);
+          // Flèche d'appel quand Poulpette est proche
+          const near = Math.hypot(this.player.x - (x + 0.5) * TILE, this.player.y - (y + 0.5) * TILE) < TILE * 3;
+          if (near && Math.floor(this.elapsed / 0.6) % 2 === 0) {
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 12px monospace";
+            ctx.textAlign = "center";
+            ctx.fillText("↑", (x + 0.5) * TILE, y * TILE - 4);
+          }
+        } else if (tile === Tile.Boat) {
+          this.drawBoat(ctx, x, y);
         }
       }
     }
-    // Toit de la maison (placeholder)
-    ctx.fillStyle = "#c0392b";
-    ctx.fillRect(17 * TILE - 4, 6 * TILE - 10, 3 * TILE + 8, 12);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "10px monospace";
-    ctx.textAlign = "center";
-    ctx.fillText("Maison de Poulpette", 18.5 * TILE, 6 * TILE - 16);
+
+    if (this.currentMapId === "guilis") {
+      ctx.fillStyle = "#c0392b";
+      ctx.fillRect(17 * TILE - 4, 6 * TILE - 10, 3 * TILE + 8, 12);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "10px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("Maison de Poulpette", 18.5 * TILE, 6 * TILE - 16);
+    } else if (this.currentMapId === "maison") {
+      this.drawHomeDecor(ctx);
+    }
   }
 
-  private drawAlgae(ctx: CanvasRenderingContext2D): void {
-    for (let i = 0; i < this.map.algaeSpots.length; i++) {
-      if ((this.algaeTaken[i] ?? 0) !== 0) continue;
-      const spot = this.map.algaeSpots[i];
-      const sway = Math.sin(this.elapsed * 2 + i) * 2;
-      ctx.strokeStyle = "#2f8f3e";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(spot.x - 4, spot.y + 8);
-      ctx.quadraticCurveTo(spot.x - 6 + sway, spot.y - 4, spot.x - 2 + sway, spot.y - 10);
-      ctx.moveTo(spot.x + 4, spot.y + 8);
-      ctx.quadraticCurveTo(spot.x + 6 + sway, spot.y - 2, spot.x + 2 + sway, spot.y - 8);
-      ctx.stroke();
+  private drawBoat(ctx: CanvasRenderingContext2D, tx: number, ty: number): void {
+    const cx = (tx + 0.5) * TILE;
+    const cy = (ty + 0.5) * TILE + Math.sin(this.elapsed * 2.6) * 2;
+    // Coque
+    ctx.fillStyle = "#7a4f2a";
+    ctx.beginPath();
+    ctx.moveTo(cx - 13, cy + 2);
+    ctx.lineTo(cx + 13, cy + 2);
+    ctx.lineTo(cx + 8, cy + 11);
+    ctx.lineTo(cx - 8, cy + 11);
+    ctx.closePath();
+    ctx.fill();
+    // Voile
+    ctx.fillStyle = this.boatUnlocked ? "#f0f0e0" : "#9aa0a6";
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - 14);
+    ctx.lineTo(cx + 10, cy);
+    ctx.lineTo(cx, cy);
+    ctx.closePath();
+    ctx.fill();
+    if (!this.boatUnlocked) {
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "10px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("🔒", cx, cy - 16);
+    }
+  }
+
+  private drawHomeDecor(ctx: CanvasRenderingContext2D): void {
+    const home = this.maps.maison;
+    // Oreiller sur le lit
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(2 * TILE + 4, 2 * TILE + 8, 10, 10);
+    // Outils sur l'établi
+    ctx.fillStyle = "#b0b8c0";
+    for (let i = 0; i < 3; i++) {
+      ctx.fillRect((home.width - 4) * TILE + 6 + i * 10, 2 * TILE + 10, 6, 6);
+    }
+    // Fenêtres selon le niveau de la maison
+    for (let i = 0; i < home.windows; i++) {
+      ctx.fillStyle = "#a8d8f0";
+      ctx.fillRect((5 + i * 6) * TILE, 4, TILE, 18);
+    }
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("lit", 2.5 * TILE + 16, 2 * TILE - 4);
+    ctx.fillText("établi", (home.width - 3.5) * TILE, 2 * TILE - 4);
+  }
+
+  private drawNodes(ctx: CanvasRenderingContext2D): void {
+    for (const node of this.nodes) {
+      if ((this.nodesTaken[node.key] ?? 0) !== 0) continue;
+      const sway = Math.sin(this.elapsed * 2 + node.x) * 2;
+      if (node.kind === "algue") {
+        ctx.strokeStyle = "#2f8f3e";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(node.x - 4, node.y + 8);
+        ctx.quadraticCurveTo(node.x - 6 + sway, node.y - 4, node.x - 2 + sway, node.y - 10);
+        ctx.moveTo(node.x + 4, node.y + 8);
+        ctx.quadraticCurveTo(node.x + 6 + sway, node.y - 2, node.x + 2 + sway, node.y - 8);
+        ctx.stroke();
+      } else if (node.kind === "huitre") {
+        ctx.fillStyle = "#cbb994";
+        ctx.beginPath();
+        ctx.ellipse(node.x, node.y, 9, 6, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "#8d7f66";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      } else {
+        // Sucrebulle : petit corail rose pétillant
+        ctx.fillStyle = "#f2a3c7";
+        ctx.beginPath();
+        ctx.arc(node.x, node.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.85)";
+        ctx.beginPath();
+        ctx.arc(node.x + sway, node.y - 10, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
   }
 
@@ -528,19 +1095,20 @@ export class Game {
   }
 
   private drawHud(ctx: CanvasRenderingContext2D): void {
-    // Cœurs de vie
-    ctx.font = "20px monospace";
+    if (this.worldMap.open) return;
+    // Cœurs : l'espacement se resserre quand Poulpette a beaucoup de PV
+    const maxHp = this.player.maxHp;
+    const spacing = Math.max(14, Math.min(24, (this.width * 0.45) / maxHp));
+    ctx.font = `${Math.max(12, spacing - 4)}px monospace`;
     ctx.textAlign = "left";
-    for (let i = 0; i < this.player.maxHp; i++) {
+    for (let i = 0; i < maxHp; i++) {
       ctx.fillStyle = i < this.player.hp ? "#e64a4a" : "rgba(255,255,255,0.25)";
-      ctx.fillText("♥", 14 + i * 24, 32);
+      ctx.fillText("♥", 14 + i * spacing, 32);
     }
-    // Version
     ctx.fillStyle = "rgba(255,255,255,0.4)";
     ctx.font = "10px monospace";
     ctx.fillText(GAME_VERSION, 14, this.height - 10);
 
-    // Indication contextuelle (sous la ligne des cœurs pour ne pas la chevaucher)
     if (this.hint && this.elapsed < this.hint.until) {
       ctx.fillStyle = "rgba(20,25,50,0.85)";
       ctx.font = "14px monospace";
@@ -553,7 +1121,15 @@ export class Game {
       ctx.fillText(this.hint.text, this.width / 2, 64);
     }
 
-    // Bandeau de level-up
+    // Nom de la carte à l'arrivée
+    if (this.mapTitle && this.elapsed < this.mapTitle.until) {
+      const fade = Math.min(1, (this.mapTitle.until - this.elapsed) / 0.6);
+      ctx.fillStyle = `rgba(255,215,106,${fade})`;
+      ctx.font = "bold 22px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(this.mapTitle.text, this.width / 2, this.height / 2 - 70);
+    }
+
     if (this.banner && this.elapsed < this.banner.until) {
       ctx.fillStyle = "rgba(20,25,50,0.9)";
       ctx.font = "bold 26px monospace";
