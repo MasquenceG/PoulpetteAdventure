@@ -38,18 +38,35 @@ puis promue en production sur demande. Les agents Claude utiles sont notés par 
 **Agents utilisés** : game-master (spec chiffrée complète), senior-developer
 (implémentation), tech-lead (revue : 🔶 → correctifs de robustesse appliqués).
 
-## Itération 2 — Alpha 2 « le hub et le monde »
+## ✅ Itération 2 — Alpha 2 « le hub et le monde » (cette version)
 
 **Objectif : l'île des Guilis devient un vrai hub.**
 
-- [ ] Intérieur de la maison de Poulpette + premières améliorations de la maison.
-- [ ] Le bateau au ponton : écran de carte du monde, voyage vers une 2ᵉ carte.
-- [ ] Système multi-cartes (chargement, position de sortie/entrée, sauvegarde par carte).
-- [ ] 2ᵉ carte jouable avec ses monstres et un PNJ.
-- [ ] Sons placeholder (bips) et vibrations tactiles légères.
+- [x] Intérieur de la maison : lit (sieste), établi, pièce qui s'agrandit ;
+      améliorations niveaux 2 et 3 payées en coquillages, perles, algues et
+      sucrebulle (PV max +1 puis +3, Propulsion rechargée en 2,2 s).
+- [x] **La Coquillette** au ponton et la carte du monde « La Mer des Bulles » :
+      marqueurs tapables, fiche de destination, voyage gratuit dans les deux sens.
+- [x] Système multi-cartes : classe de base `GameMap`, tuiles-portails avec
+      verrou anti-rebond, fondu de transition, sauvegarde de la carte courante,
+      ressources et réapparitions suivies par carte.
+- [x] **Île des Ronrons** (36×26) : lagune de haut-fonds ralentissants, barrière
+      de récifs à passages, jardin de sucrebulle, **Tonton Ronron**, et le
+      **Gloutonet** — premier ennemi à distance (bulles télégraphiées).
+- [x] Sons placeholder WebAudio (15 bips, aucun asset) et vibrations limitées à
+      une toutes les 250 ms ; réglages Sons / Vibrations dans l'onglet Poulpette.
+- [x] Quête « Cap sur l'île des Ronrons » en 4 étapes ; cap de niveau porté à 8 ;
+      bancs d'huîtres sur l'île des Guilis ; migration de sauvegarde v2 → v3.
 
-**Agents** : game-master (design du hub et de la 2ᵉ carte), **narrative-designer**
-(histoire, dialogues, noms des lieux), senior-developer, tech-lead.
+**Agents utilisés** : game-master (spec chiffrée : cartes, monstre, équilibrage),
+**narrative-designer** (Fête des Bulles, noms des lieux, tous les dialogues),
+senior-developer (implémentation), tech-lead (revue avant merge).
+
+### Reporté de l'Alpha 2 vers plus tard
+
+- **Marmite et recettes** (cuisiner ses beignets) : proposé par le game-master,
+  hors périmètre de la feuille de route pour cette itération.
+- **Commande du jour** d'un PNJ (échange répétable avec cooldown réel).
 
 ## Itération 3 — Beta 1 « les vrais assets »
 

@@ -61,12 +61,16 @@ Règle du projet : **on déploie toujours d'abord sur staging** ; le passage en 
 src/
   main.ts                  # bootstrap + enregistrement du service worker
   game/
-    Game.ts                # boucle de jeu (60 Hz), caméra, orchestration
-    constants.ts           # tuiles, couleurs, version
-    world/GuilisIsland.ts  # carte de l'île des Guilis + collisions
-    entities/              # Player (Poulpette), Npc, Monster
+    Game.ts                # boucle de jeu (60 Hz), cartes, quêtes, HUD
+    constants.ts           # tuiles, couleurs, portails, version
+    stats.ts               # niveaux, courbe d'XP, améliorations de la maison
+    items.ts               # objets et piles d'inventaire
+    audio.ts               # bips WebAudio placeholder + vibrations
+    world/                 # GameMap (base), île des Guilis, île des Ronrons,
+                           #   intérieur de la maison
+    entities/              # Player (Poulpette), Npc, Monster, Bubble
     input/TouchControls.ts # joystick dynamique, boutons, taps
-    ui/                    # HUD, boîte de dialogue, inventaire
+    ui/                    # dialogue, inventaire, carte du monde, maison
     save/SaveManager.ts    # sauvegarde versionnée + migrations
 ```
 

@@ -16,7 +16,8 @@ Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Gui
 2. **Sauvegarde** : tout changement du format `SaveData`
    (`src/game/save/SaveManager.ts`) incrémente `SAVE_VERSION` et ajoute une migration
    dans `MIGRATIONS`. Ne jamais casser une sauvegarde existante.
-3. **100 % hors ligne** : aucun appel réseau au runtime du jeu.
+3. **100 % hors ligne** : aucun appel réseau au runtime du jeu. Les sons sont
+   synthétisés (WebAudio), jamais chargés depuis un fichier.
 4. **Performance mobile** : pas d'allocations dans la boucle de rendu, culling des
    tuiles, cible 60 fps sur Android milieu de gamme.
 5. **Déploiement** : branche `staging` → environnement staging de la SWA
@@ -35,14 +36,21 @@ Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Gui
 
 ## Architecture
 
-- `src/game/Game.ts` — boucle 60 Hz (timestep fixe), caméra, orchestration, HUD.
-- `src/game/world/GuilisIsland.ts` — carte en tuiles + collisions cercle/AABB,
-  points d'algues, spawn maison.
+- `src/game/Game.ts` — boucle 60 Hz (timestep fixe), caméra, orchestration des
+  cartes et des portails, quêtes, HUD.
+- `src/game/world/GameMap.ts` — classe de base des cartes (tuiles, collisions
+  cercle/AABB, génération d'île).
+- `src/game/world/` — `GuilisIsland` (hub : maison, ponton, algues, huîtres),
+  `RonronsIsland` (haut-fonds, récifs, jardin de sucrebulle), `HomeInterior`
+  (lit, établi, pièce qui s'agrandit avec le niveau de maison).
 - `src/game/stats.ts` — table de niveaux (PV/force/vitesse), courbe d'XP, cap.
 - `src/game/items.ts` — définitions d'objets et piles d'inventaire.
-- `src/game/entities/` — Player (stats par niveau, Propulsion), Npc,
-  Monster (3 types dont chargeur à télégraphe, loot).
+- `src/game/entities/` — Player (stats par niveau, Propulsion, vitesse selon le
+  terrain), Npc, Monster (4 types : chargeur télégraphié, tireur à distance),
+  Bubble (pool de projectiles pré-alloué).
+- `src/game/audio.ts` — bips WebAudio placeholder et vibrations throttlées.
 - `src/game/input/TouchControls.ts` — joystick dynamique, boutons attaque/inventaire, taps.
-- `src/game/ui/` — DialogueBox (pause le jeu), InventoryPanel (3 onglets
-  Sac/Poulpette/Quêtes, pause le jeu).
+- `src/game/ui/` — DialogueBox, InventoryPanel (3 onglets Sac/Poulpette/Quêtes
+  + réglages son/vibration), WorldMapPanel (carte du monde), HousePanel
+  (améliorations de la maison). Tous mettent le jeu en pause.
 - `src/game/save/SaveManager.ts` — localStorage versionné + migrations.
