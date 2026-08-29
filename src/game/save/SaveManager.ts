@@ -133,13 +133,30 @@ function sanitizeStage(v: unknown): QuestStage {
   return v === "active" || v === "done" ? v : "none";
 }
 
-/** Ne garde que les entrées « clé -> date » valides. */
+/** Quête du voyage : l'étape doit rester cohérente avec l'état. */
+function sanitizeVoyage(v: Record<string, unknown>): VoyageQuest {
+  const stage = sanitizeStage(v.stage);
+  let step = clampInt(v.step, 0, 4, 0);
+  if (stage === "none") step = 0;
+  else if (stage === "active" && step === 0) step = 1;
+  else if (stage === "done") step = 4;
+  return {
+    stage,
+    step,
+    gloutonets: clampInt(v.gloutonets, 0, 5, 0),
+    sucrebulle: clampInt(v.sucrebulle, 0, 3, 0)
+  };
+}
+
+/** Ne garde que les entrées « clé -> date » valides (dates futures ignorées). */
 function sanitizeTimestamps(raw: unknown): Record<string, number> {
   const out: Record<string, number> = {};
   if (!raw || typeof raw !== "object") return out;
+  const now = Date.now();
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
     const t = asNumber(value, 0);
-    if (t > 0) out[key] = t;
+    // Une date future (horloge de l'appareil reculée) bloquerait la repousse.
+    if (t > 0 && t <= now) out[key] = t;
   }
   return out;
 }
@@ -194,12 +211,7 @@ function sanitize(data: Record<string, unknown>): SaveData {
         kills: clampInt(w.kills, 0, 3, 0),
         shells: clampInt(w.shells, 0, 3, 0)
       },
-      voyage: {
-        stage: sanitizeStage(v.stage),
-        step: clampInt(v.step, 0, 4, 0),
-        gloutonets: clampInt(v.gloutonets, 0, 5, 0),
-        sucrebulle: clampInt(v.sucrebulle, 0, 3, 0)
-      }
+      voyage: sanitizeVoyage(v)
     },
     nodesTaken: sanitizeTimestamps(data.nodesTaken),
     spawnsKilled: sanitizeTimestamps(data.spawnsKilled),
@@ -222,7 +234,13 @@ export class SaveManager {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return null;
       let data = JSON.parse(raw) as Record<string, unknown>;
-      let version = typeof data.version === "number" ? data.version : 1;
+      // Un champ `version` absent ou aberrant ne doit JAMAIS être supposé v1 :
+      // rejouer la chaîne de migrations sur une sauvegarde récente la détruirait.
+      if (typeof data.version !== "number" || !Number.isInteger(data.version) || data.version < 1) {
+        this.backupRaw(raw, 0);
+        return null;
+      }
+      let version = data.version;
       if (version > SAVE_VERSION) {
         // Sauvegarde écrite par une version plus récente du jeu (rollback,
         // PWA en cache…) : on la met de côté avant qu'un autosave l'écrase.
@@ -236,7 +254,13 @@ export class SaveManager {
           return null; // migration manquante : repartir de zéro, sans détruire l'original
         }
         data = migrate(data);
-        version = data.version as number;
+        const next = data.version;
+        // Une migration qui n'incrémente pas la version figerait le démarrage.
+        if (typeof next !== "number" || next <= version) {
+          this.backupRaw(raw, version);
+          return null;
+        }
+        version = next;
       }
       return sanitize(data);
     } catch {
@@ -266,6 +290,10 @@ export class SaveManager {
   }
 
   clear(): void {
-    localStorage.removeItem(STORAGE_KEY);
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Stockage indisponible : rien à effacer.
+    }
   }
 }

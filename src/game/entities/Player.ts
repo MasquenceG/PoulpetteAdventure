@@ -95,8 +95,10 @@ export class Player {
       vx = dir.x * speed + this.knockback.x;
       vy = dir.y * speed + this.knockback.y;
       if (dir.x !== 0 || dir.y !== 0) {
+        // Muté en place : aucune allocation dans la boucle de jeu
         const len = Math.hypot(dir.x, dir.y);
-        this.facing = { x: dir.x / len, y: dir.y / len };
+        this.facing.x = dir.x / len;
+        this.facing.y = dir.y / len;
       }
     }
     this.knockback.x *= Math.pow(0.001, dt);
@@ -120,7 +122,8 @@ export class Player {
     if (!this.skillUnlocked || this.dashing || this.dashCooldown > 0) return false;
     this.dashTimer = DASH_DURATION;
     this.dashCooldown = this.dashCooldownMax;
-    this.dashDir = { x: this.facing.x, y: this.facing.y };
+    this.dashDir.x = this.facing.x;
+    this.dashDir.y = this.facing.y;
     // Nuage d'encre placeholder : 3 cercles derrière Poulpette
     for (let i = 0; i < 3; i++) {
       this.puffs.push({

@@ -85,6 +85,10 @@ const GUILI_VOYAGE_PROGRESS = [
   "Alors, ce sucrebulle ? Mon four ronronne déjà d'impatience !",
   "La Coquillette t'attend au ponton. Elle adore la traversée !"
 ];
+const GUILI_MISSING_SUGAR = [
+  "Il me faut trois sucrebulles pour lancer la pâte, Poulpette !",
+  "Retourne en cueillir dans le jardin de Tonton Ronron."
+];
 const GUILI_VOYAGE_TURN_IN = [
   "Oooh, du sucrebulle tout frais ! Il sent encore les embruns.",
   "Je lance la pâte tout de suite. La Fête des Bulles est sauvée !",
@@ -169,6 +173,13 @@ export class Game {
   private elapsed = 0;
   private autosaveTimer = 0;
   private portalLock = 0;
+  /**
+   * Un portail ne se redéclenche qu'après être sorti de sa tuile : évite la
+   * boucle « carte du monde qui se rouvre » quand on reste posé sur le bateau.
+   */
+  private portalArmed = true;
+  /** Une sauvegarde est en attente (écrite par l'autosave, pas dans la frame). */
+  private saveDirty = false;
   /** Transition en cours : fondu au noir (s restantes). */
   private fade = 0;
   private fadeAction: (() => void) | null = null;
@@ -203,6 +214,7 @@ export class Game {
     this.inventoryPanel.onConsume = (id) => this.consumeItem(id);
     this.inventoryPanel.onToggleSetting = (key) => this.toggleSetting(key);
     this.worldMap.onTravel = (to) => this.travelTo(to);
+    this.worldMap.onClose = () => this.pushBackFromBoat();
     this.housePanel.onUpgrade = () => this.upgradeHouse();
 
     // L'audio ne peut démarrer qu'après un geste utilisateur
@@ -240,7 +252,13 @@ export class Game {
     this.applySettings();
   }
 
+  /** Demande une sauvegarde : écrite par l'autosave, jamais dans la frame. */
+  private requestSave(): void {
+    this.saveDirty = true;
+  }
+
   private saveNow(): void {
+    this.saveDirty = false;
     this.saveManager.save({
       currentMap: this.currentMapId,
       player: {
@@ -287,6 +305,7 @@ export class Game {
     this.spawns.length = 0;
     this.nodes.length = 0;
     this.bubbles.clear();
+    this.floatingTexts.length = 0;
     this.portalLock = PORTAL_LOCK;
 
     if (spawnAt) {
@@ -362,9 +381,8 @@ export class Game {
     points.forEach(([kind, x, y], i) => {
       const key = `${mapId}:${i}`;
       const killedAt = this.spawnsKilled[key] ?? 0;
-      const remaining = killedAt
-        ? MONSTER_KINDS[kind].respawn - (now - killedAt) / 1000
-        : 0;
+      const remaining =
+        killedAt && killedAt <= now ? MONSTER_KINDS[kind].respawn - (now - killedAt) / 1000 : 0;
       const spawn: SpawnPoint = {
         key,
         kind,
@@ -459,18 +477,18 @@ export class Game {
     spawn.monster = null;
     spawn.timer = def.respawn;
     this.spawnsKilled[spawn.key] = Date.now();
-    this.saveNow();
+    this.requestSave();
   }
 
   private onLevelUp(): void {
     this.banner = { text: `Niveau ${this.player.level} !`, until: this.elapsed + 1.5 };
     this.controls.inventoryBadge = true;
     this.audio.play("levelUp");
+    this.requestSave();
     if (this.player.skillUnlocked && !this.seenSkillToast) {
       this.seenSkillToast = true;
       this.showHint("Nouvelle capacité : Propulsion ! Maintiens ⚔ puis relâche.", 5);
     }
-    this.saveNow();
   }
 
   private gainItem(id: ItemId, n: number): void {
@@ -496,7 +514,7 @@ export class Game {
     this.player.hp =
       def.heal === -1 ? this.player.maxHp : Math.min(this.player.maxHp, this.player.hp + def.heal);
     this.audio.play("pickup");
-    this.saveNow();
+    this.requestSave();
     return true;
   }
 
@@ -633,12 +651,13 @@ export class Game {
       return;
     }
     if (this.voyage.stage === "active") {
-      const ready =
-        this.voyage.step >= 4 ||
-        (this.voyage.gloutonets >= VOYAGE_GLOUTONETS &&
-          this.voyage.sucrebulle >= VOYAGE_SUCREBULLE &&
-          (this.inventory.sucrebulle ?? 0) >= VOYAGE_SUCREBULLE);
-      if (ready) {
+      // Il faut avoir vu Tonton Ronron (étape 4) ET avoir le sucrebulle en poche
+      const hasSugar = (this.inventory.sucrebulle ?? 0) >= VOYAGE_SUCREBULLE;
+      if (this.voyage.step >= 4 && !hasSugar) {
+        this.dialogue.show(npc.name, GUILI_MISSING_SUGAR);
+        return;
+      }
+      if (this.voyage.step >= 4 && hasSugar) {
         this.dialogue.show(npc.name, GUILI_VOYAGE_TURN_IN);
         this.onDialogueEnd = () => {
           this.voyage.stage = "done";
@@ -800,12 +819,17 @@ export class Game {
       this.player.hp = this.player.maxHp;
       this.player.invulnTimer = 2;
       this.audio.play("defeat");
-      this.showHint("Poulpette se réveille chez elle…", 3);
-      this.saveNow();
+      this.showHint(
+        this.currentMapId === "ronrons"
+          ? "Poulpette reprend son souffle au ponton…"
+          : "Poulpette se réveille chez elle…",
+        3
+      );
+      this.requestSave();
     }
 
     this.autosaveTimer += dt;
-    if (this.autosaveTimer >= AUTOSAVE_INTERVAL) {
+    if (this.autosaveTimer >= AUTOSAVE_INTERVAL || this.saveDirty) {
       this.autosaveTimer = 0;
       this.saveNow();
     }
@@ -834,6 +858,13 @@ export class Game {
   private checkPortals(): void {
     if (this.portalLock > 0) return;
     const tile = this.map.get(Math.floor(this.player.x / TILE), Math.floor(this.player.y / TILE));
+    if (tile !== Tile.Door && tile !== Tile.Exit && tile !== Tile.Boat) {
+      this.portalArmed = true; // sortie de la tuile : le portail se réarme
+      return;
+    }
+    if (!this.portalArmed) return;
+    this.portalArmed = false;
+
     if (tile === Tile.Door) {
       this.audio.play("portal");
       this.startFade(() => {
@@ -851,19 +882,24 @@ export class Game {
         this.saveNow();
       });
     } else if (tile === Tile.Boat) {
+      this.portalLock = PORTAL_LOCK * 3;
+      this.pushBackFromBoat();
       if (!this.boatUnlocked) {
-        this.portalLock = PORTAL_LOCK * 3;
-        this.player.y -= TILE * 0.8; // repoussée d'une tuile vers le nord
         this.dialogue.show("La Coquillette", BOAT_LOCKED);
         return;
       }
-      this.portalLock = PORTAL_LOCK * 3;
       this.audio.play("portal");
       this.dialogue.show("La Coquillette", BOAT_DEPART);
       this.onDialogueEnd = () => {
         this.worldMap.show(this.currentMapId);
       };
     }
+  }
+
+  /** Écarte Poulpette de la tuile du bateau, sans la pousser dans un mur. */
+  private pushBackFromBoat(): void {
+    const back = this.player.y - TILE * 0.8;
+    if (!this.map.collides(this.player.x, back, this.player.radius)) this.player.y = back;
   }
 
   private updateRespawn(spawn: SpawnPoint, dt: number): void {
@@ -889,7 +925,10 @@ export class Game {
     for (const node of this.nodes) {
       const takenAt = this.nodesTaken[node.key] ?? 0;
       if (takenAt !== 0) {
-        if (now - takenAt >= REGROW_MS[node.kind]) delete this.nodesTaken[node.key];
+        // Date future = horloge de l'appareil reculée : on repousse tout de suite
+        if (takenAt > now || now - takenAt >= REGROW_MS[node.kind]) {
+          delete this.nodesTaken[node.key];
+        }
         continue;
       }
       if (Math.hypot(node.x - this.player.x, node.y - this.player.y) < this.player.radius + 8) {
