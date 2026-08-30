@@ -1,5 +1,6 @@
 import { GameMap } from "../world/GameMap";
 import type { Player } from "./Player";
+import type { SpriteBank } from "../render/Sprites";
 
 const BUBBLE_SPEED = 90; // unités/s : esquivable même en haut-fond
 const BUBBLE_LIFE = 3; // s
@@ -83,9 +84,11 @@ export class BubblePool {
     return popped;
   }
 
-  draw(ctx: CanvasRenderingContext2D, time: number): void {
+  draw(ctx: CanvasRenderingContext2D, time: number, sprites?: SpriteBank): void {
+    const hasSprite = sprites?.has("fx_bubble") === true;
     for (const b of this.bubbles) {
       if (!b.active) continue;
+      if (hasSprite && sprites.draw(ctx, "fx_bubble", 0, b.x, b.y)) continue;
       const wobble = Math.sin(time * 8 + b.x) * 0.8;
       ctx.fillStyle = "rgba(191,230,224,0.75)";
       ctx.beginPath();

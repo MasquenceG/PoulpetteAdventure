@@ -18,6 +18,9 @@ Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Gui
    Les vrais assets arrivent en Beta (voir ROADMAP.md). Ils vivent dans
    `public/assets/`, avec leur provenance (graine, prompt) dans
    `public/assets/assets.json` — sans quoi ils ne sont pas reproductibles.
+   Le moteur bascule **tout seul** : un sprite déclaré dans `assets.json`
+   remplace son placeholder, sans aucune modification de code. Tout rendu
+   d'entité doit donc garder ses deux chemins (sprite et placeholder).
 2. **Sauvegarde** : tout changement du format `SaveData`
    (`src/game/save/SaveManager.ts`) incrémente `SAVE_VERSION` et ajoute une migration
    dans `MIGRATIONS`. Ne jamais casser une sauvegarde existante.
@@ -55,6 +58,9 @@ Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Gui
 - `src/game/entities/` — Player (stats par niveau, Propulsion, vitesse selon le
   terrain), Npc, Monster (4 types : chargeur télégraphié, tireur à distance),
   Bubble (pool de projectiles pré-alloué).
+- `src/game/render/Sprites.ts` — banc de sprites : charge les planches déclarées
+  dans `public/assets/assets.json` et les dessine, avec **repli automatique sur
+  les placeholders**. Aucun fichier déclaré = aucune requête, rendu Alpha inchangé.
 - `src/game/audio.ts` — bips WebAudio placeholder et vibrations throttlées.
 - `src/game/input/TouchControls.ts` — joystick dynamique, boutons attaque/inventaire, taps.
 - `src/game/ui/` — DialogueBox, InventoryPanel (3 onglets Sac/Poulpette/Quêtes

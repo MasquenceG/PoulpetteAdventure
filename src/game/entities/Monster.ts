@@ -1,6 +1,7 @@
 import { GameMap } from "../world/GameMap";
 import { Player } from "./Player";
 import type { ItemId } from "../items";
+import { frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
 
 export type MonsterKindId = "chatouilleux" | "pincefort" | "piquotin" | "gloutonet";
 
@@ -19,6 +20,14 @@ export interface MonsterKindDef {
   /** Délai de réapparition (s). */
   respawn: number;
 }
+
+/** Planche de sprites correspondant à chaque type de monstre. */
+const MONSTER_SPRITES: Record<MonsterKindId, SpriteId> = {
+  chatouilleux: "monster_chatouilleux",
+  pincefort: "monster_pincefort",
+  piquotin: "monster_piquotin",
+  gloutonet: "monster_gloutonet"
+};
 
 export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
   chatouilleux: {
@@ -294,8 +303,51 @@ export class Monster {
     if (this.hp <= 0) this.alive = false;
   }
 
-  draw(ctx: CanvasRenderingContext2D): void {
+  draw(ctx: CanvasRenderingContext2D, sprites?: SpriteBank, time = 0): void {
     if (!this.alive) return;
+    if (sprites && this.drawSprite(ctx, sprites, time)) {
+      this.drawHealthBar(ctx, this.def.width, this.def.height);
+      return;
+    }
+    this.drawPlaceholder(ctx);
+  }
+
+  /** Le télégraphe (gonflement) est rejoué à l'identique avec les sprites. */
+  private drawSprite(ctx: CanvasRenderingContext2D, sprites: SpriteBank, time: number): boolean {
+    const id = MONSTER_SPRITES[this.kind];
+    if (!sprites.has(id)) return false;
+    // Le Gloutonet a une frame de télégraphe dédiée
+    const frame = this.kind === "gloutonet" ? (this.state === "telegraph" ? 1 : 0) : frameAt(time, 1);
+    const telegraphing = this.state === "telegraph";
+    if (telegraphing && this.kind !== "gloutonet") {
+      ctx.save();
+      ctx.translate(this.x, this.y);
+      ctx.scale(1.2, 1.2);
+      ctx.translate(-this.x, -this.y);
+    }
+    const drawn = sprites.draw(ctx, id, frame, this.x, this.y);
+    if (telegraphing && this.kind !== "gloutonet") ctx.restore();
+    // Éclair blanc au moment du coup
+    if (drawn && this.hurtTimer > 0) {
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      ctx.globalAlpha = 0.6;
+      sprites.draw(ctx, id, frame, this.x, this.y);
+      ctx.restore();
+    }
+    return drawn;
+  }
+
+  private drawHealthBar(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    if (this.hp >= this.def.hp) return;
+    ctx.fillStyle = "#00000088";
+    ctx.fillRect(this.x - w / 2, this.y - h / 2 - 8, w, 4);
+    ctx.fillStyle = "#4caf50";
+    ctx.fillRect(this.x - w / 2, this.y - h / 2 - 8, (w * this.hp) / this.def.hp, 4);
+  }
+
+  /** Rendu placeholder : carré, rectangle ou losange coloré. */
+  private drawPlaceholder(ctx: CanvasRenderingContext2D): void {
     let w = this.def.width;
     let h = this.def.height;
     // Télégraphe du Piquotin : il gonfle de 20 %
@@ -325,12 +377,6 @@ export class Monster {
     } else {
       ctx.fillRect(this.x - w / 2, this.y - h / 2, w, h);
     }
-    // Barre de vie
-    if (this.hp < this.def.hp) {
-      ctx.fillStyle = "#00000088";
-      ctx.fillRect(this.x - w / 2, this.y - h / 2 - 8, w, 4);
-      ctx.fillStyle = "#4caf50";
-      ctx.fillRect(this.x - w / 2, this.y - h / 2 - 8, (w * this.hp) / this.def.hp, 4);
-    }
+    this.drawHealthBar(ctx, w, h);
   }
 }

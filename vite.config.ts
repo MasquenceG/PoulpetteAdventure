@@ -27,7 +27,8 @@ export default defineConfig({
         ]
       },
       workbox: {
-        globPatterns: ["**/*.{js,css,html,png,webmanifest}"]
+        // Les JSON sont précachés aussi : assets.json pilote le chargement des sprites
+        globPatterns: ["**/*.{js,css,html,png,json,webmanifest}"]
       }
     })
   ]

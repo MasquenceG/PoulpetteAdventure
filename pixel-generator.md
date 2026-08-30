@@ -327,7 +327,13 @@ n'a pas été démarrée.
 3. `npm run build` doit passer.
 4. Commit sur une branche **`assets/<lot>`** (ex. `assets/poulpette-marche`),
    puis push.
-5. La session cloud relit, intègre au moteur et déploie sur staging.
+5. La session cloud relit et déploie sur staging.
+
+**Le moteur bascule tout seul.** Dès qu'un fichier figure dans `assets.json`,
+il remplace son placeholder au prochain chargement — aucune modification de
+code n'est nécessaire, ni de ton côté ni du mien. Un sprite absent, mal
+dimensionné ou non déclaré laisse simplement le placeholder en place : le jeu
+ne casse jamais en cours de livraison.
 
 Le message de commit mentionne le lot livré ; le détail reproductible (graine,
 prompt, réglages) vit dans `assets.json`, pas dans le message.

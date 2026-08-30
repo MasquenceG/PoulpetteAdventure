@@ -76,7 +76,12 @@ senior-developer (implémentation), tech-lead (revue avant merge).
       piloté par un script unique — voir **[pixel-generator.md](pixel-generator.md)**.
 - [ ] Sprites de Poulpette avec animations (marche 4 directions, combat, manger…),
       tileset des deux îles, PNJ, monstres.
-- [ ] Système d'animation par spritesheet dans le moteur.
+- [x] Système d'animation par spritesheet dans le moteur : `SpriteBank`
+      (`src/game/render/Sprites.ts`), bascule automatique placeholder → sprite
+      pilotée par `public/assets/assets.json`, marche 4 directions, attaque,
+      Propulsion, télégraphe des monstres, tuiles, décor, cœurs du HUD.
+- [x] Liste de courses `assets-manifest.json` (10 lots, 41 fichiers) et
+      validateur `npm run assets:check`.
 - [ ] UI habillée (cadres, boutons, cœurs pixel art).
 - [ ] Écran titre + écran « installe-moi » PWA.
 

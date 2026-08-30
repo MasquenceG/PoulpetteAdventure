@@ -1,3 +1,11 @@
+import { frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
+
+/** Planche de sprites par PNJ. */
+const NPC_SPRITES: Record<string, SpriteId> = {
+  guili: "npc_guili",
+  ronron: "npc_ronron"
+};
+
 /** PNJ — placeholder : cercle vert. Cliquer dessus ouvre un dialogue. */
 export class Npc {
   readonly radius = 12;
@@ -15,7 +23,13 @@ export class Npc {
     return Math.hypot(wx - this.x, wy - this.y) < this.radius + 14;
   }
 
-  draw(ctx: CanvasRenderingContext2D, time: number): void {
+  draw(ctx: CanvasRenderingContext2D, time: number, sprites?: SpriteBank): void {
+    const id = NPC_SPRITES[this.id];
+    if (sprites && id && sprites.has(id)) {
+      sprites.draw(ctx, id, frameAt(time, 2, 2), this.x, this.y);
+      this.drawMarker(ctx, this.radius + 4);
+      return;
+    }
     // Corps : cercle vert qui "respire" légèrement
     const r = this.radius + Math.sin(time * 2) * 1.2;
     ctx.fillStyle = "#7ed957";
@@ -27,7 +41,11 @@ export class Npc {
     ctx.arc(this.x - 3, this.y - 3, 1.8, 0, Math.PI * 2);
     ctx.arc(this.x + 3, this.y - 3, 1.8, 0, Math.PI * 2);
     ctx.fill();
-    // Indicateur de discussion
+    this.drawMarker(ctx, r);
+  }
+
+  /** Le « ! » qui signale qu'on peut parler : commun aux deux rendus. */
+  private drawMarker(ctx: CanvasRenderingContext2D, r: number): void {
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 12px monospace";
     ctx.textAlign = "center";

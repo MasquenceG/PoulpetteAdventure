@@ -20,6 +20,7 @@ import { InventoryPanel } from "./ui/InventoryPanel";
 import { WorldMapPanel } from "./ui/WorldMapPanel";
 import { HousePanel } from "./ui/HousePanel";
 import { Audio } from "./audio";
+import { SpriteBank, type SpriteId } from "./render/Sprites";
 import {
   SaveManager,
   type MapId,
@@ -35,6 +36,29 @@ const AUTOSAVE_INTERVAL = 5; // secondes
 const QUEST_TARGET = 3;
 const VOYAGE_GLOUTONETS = 5;
 const VOYAGE_SUCREBULLE = 3;
+
+/** Planche de sprites correspondant à chaque tuile (celles qui en ont une). */
+const TILE_SPRITES: Partial<Record<Tile, SpriteId>> = {
+  [Tile.Grass]: "tile_grass",
+  [Tile.Flower]: "tile_flower",
+  [Tile.Sand]: "tile_sand",
+  [Tile.Water]: "tile_water",
+  [Tile.Rock]: "tile_rock",
+  [Tile.Pontoon]: "tile_pontoon",
+  [Tile.Shallow]: "tile_shallow",
+  [Tile.Reef]: "tile_reef",
+  [Tile.Moss]: "tile_moss",
+  [Tile.Floor]: "tile_floor",
+  [Tile.Wall]: "tile_wall",
+  [Tile.Rug]: "tile_rug"
+};
+
+/** Planche de sprites par type de ressource ramassable. */
+const NODE_SPRITES: Record<GatherNode["kind"], SpriteId> = {
+  algue: "node_algue",
+  huitre: "node_huitre",
+  sucrebulle: "node_sucrebulle"
+};
 
 /** Repousse des ressources ramassables (ms). */
 const REGROW_MS = { algue: 120_000, huitre: 180_000, sucrebulle: 240_000 };
@@ -156,6 +180,7 @@ export class Game {
   private housePanel = new HousePanel();
   private saveManager = new SaveManager();
   private audio = new Audio();
+  private sprites = new SpriteBank();
 
   private inventory: Inventory = {};
   private welcome: WelcomeQuest = { stage: "none", kills: 0, shells: 0 };
@@ -219,6 +244,9 @@ export class Game {
 
     // L'audio ne peut démarrer qu'après un geste utilisateur
     canvas.addEventListener("pointerdown", () => this.audio.unlock(), { once: true });
+
+    // Précharge les planches livrées ; sans elles, le jeu reste en placeholders
+    void this.sprites.load();
 
     window.addEventListener("resize", () => this.resize());
     this.resize();
@@ -753,6 +781,8 @@ export class Game {
     this.canvas.width = Math.round(this.width * dpr);
     this.canvas.height = Math.round(this.height * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    // Pixel art : pas de lissage, sinon les sprites deviennent flous
+    this.ctx.imageSmoothingEnabled = false;
     this.scale = this.height / (VISIBLE_TILES_Y * TILE);
     this.controls.layout(this.width, this.height);
   }
@@ -957,10 +987,10 @@ export class Game {
 
     this.drawMap(ctx);
     this.drawNodes(ctx);
-    for (const npc of this.npcs) npc.draw(ctx, this.elapsed);
-    for (const spawn of this.spawns) spawn.monster?.draw(ctx);
-    this.bubbles.draw(ctx, this.elapsed);
-    this.player.draw(ctx);
+    for (const npc of this.npcs) npc.draw(ctx, this.elapsed, this.sprites);
+    for (const spawn of this.spawns) spawn.monster?.draw(ctx, this.sprites, this.elapsed);
+    this.bubbles.draw(ctx, this.elapsed, this.sprites);
+    this.player.draw(ctx, this.sprites);
     this.drawFloatingTexts(ctx);
 
     ctx.restore();
@@ -997,9 +1027,15 @@ export class Game {
     for (let y = startY; y < endY; y++) {
       for (let x = startX; x < endX; x++) {
         const tile = this.map.get(x, y);
-        ctx.fillStyle = TILE_COLORS[tile];
-        ctx.fillRect(x * TILE, y * TILE, TILE + 1, TILE + 1);
-        if (tile === Tile.Flower) {
+        const tileSprite = TILE_SPRITES[tile];
+        const drawn =
+          tileSprite !== undefined &&
+          this.sprites.drawTile(ctx, tileSprite, x * TILE, y * TILE, TILE);
+        if (!drawn) {
+          ctx.fillStyle = TILE_COLORS[tile];
+          ctx.fillRect(x * TILE, y * TILE, TILE + 1, TILE + 1);
+        }
+        if (tile === Tile.Flower && !drawn) {
           ctx.fillStyle = "#e577b0";
           ctx.fillRect(x * TILE + 13, y * TILE + 13, 6, 6);
         } else if (tile === Tile.Shallow) {
@@ -1011,8 +1047,10 @@ export class Game {
           ctx.fillStyle = "rgba(255,255,255,0.09)";
           ctx.fillRect(x * TILE + 8, y * TILE + 8, 5, 5);
         } else if (tile === Tile.Door || tile === Tile.Exit) {
-          ctx.fillStyle = "#e8c24a";
-          ctx.fillRect(x * TILE + 22, y * TILE + 14, 4, 4);
+          if (!this.sprites.drawTile(ctx, "prop_door", x * TILE, y * TILE, TILE)) {
+            ctx.fillStyle = "#e8c24a";
+            ctx.fillRect(x * TILE + 22, y * TILE + 14, 4, 4);
+          }
           // Flèche d'appel quand Poulpette est proche
           const near = Math.hypot(this.player.x - (x + 0.5) * TILE, this.player.y - (y + 0.5) * TILE) < TILE * 3;
           if (near && Math.floor(this.elapsed / 0.6) % 2 === 0) {
@@ -1028,8 +1066,10 @@ export class Game {
     }
 
     if (this.currentMapId === "guilis") {
-      ctx.fillStyle = "#c0392b";
-      ctx.fillRect(17 * TILE - 4, 6 * TILE - 10, 3 * TILE + 8, 12);
+      if (!this.sprites.draw(ctx, "prop_house", 0, 18.5 * TILE, 7 * TILE)) {
+        ctx.fillStyle = "#c0392b";
+        ctx.fillRect(17 * TILE - 4, 6 * TILE - 10, 3 * TILE + 8, 12);
+      }
       ctx.fillStyle = "#ffffff";
       ctx.font = "10px monospace";
       ctx.textAlign = "center";
@@ -1042,6 +1082,15 @@ export class Game {
   private drawBoat(ctx: CanvasRenderingContext2D, tx: number, ty: number): void {
     const cx = (tx + 0.5) * TILE;
     const cy = (ty + 0.5) * TILE + Math.sin(this.elapsed * 2.6) * 2;
+    if (this.sprites.draw(ctx, "prop_boat", 0, cx, cy)) {
+      if (!this.boatUnlocked) {
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "10px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("🔒", cx, cy - 16);
+      }
+      return;
+    }
     // Coque
     ctx.fillStyle = "#7a4f2a";
     ctx.beginPath();
@@ -1069,13 +1118,17 @@ export class Game {
 
   private drawHomeDecor(ctx: CanvasRenderingContext2D): void {
     const home = this.maps.maison;
-    // Oreiller sur le lit
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(2 * TILE + 4, 2 * TILE + 8, 10, 10);
-    // Outils sur l'établi
-    ctx.fillStyle = "#b0b8c0";
-    for (let i = 0; i < 3; i++) {
-      ctx.fillRect((home.width - 4) * TILE + 6 + i * 10, 2 * TILE + 10, 6, 6);
+    // Lit : sprite ou oreiller blanc sur la tuile rose
+    if (!this.sprites.draw(ctx, "prop_bed", 0, 3 * TILE, 2.5 * TILE)) {
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(2 * TILE + 4, 2 * TILE + 8, 10, 10);
+    }
+    // Établi : sprite ou petits outils gris
+    if (!this.sprites.draw(ctx, "prop_workbench", 0, (home.width - 3) * TILE, 2.5 * TILE)) {
+      ctx.fillStyle = "#b0b8c0";
+      for (let i = 0; i < 3; i++) {
+        ctx.fillRect((home.width - 4) * TILE + 6 + i * 10, 2 * TILE + 10, 6, 6);
+      }
     }
     // Fenêtres selon le niveau de la maison
     for (let i = 0; i < home.windows; i++) {
@@ -1092,6 +1145,7 @@ export class Game {
   private drawNodes(ctx: CanvasRenderingContext2D): void {
     for (const node of this.nodes) {
       if ((this.nodesTaken[node.key] ?? 0) !== 0) continue;
+      if (this.sprites.draw(ctx, NODE_SPRITES[node.kind], 0, node.x, node.y)) continue;
       const sway = Math.sin(this.elapsed * 2 + node.x) * 2;
       if (node.kind === "algue") {
         ctx.strokeStyle = "#2f8f3e";
@@ -1140,9 +1194,14 @@ export class Game {
     const spacing = Math.max(14, Math.min(24, (this.width * 0.45) / maxHp));
     ctx.font = `${Math.max(12, spacing - 4)}px monospace`;
     ctx.textAlign = "left";
+    const heartSprite = this.sprites.has("ui_heart");
     for (let i = 0; i < maxHp; i++) {
-      ctx.fillStyle = i < this.player.hp ? "#e64a4a" : "rgba(255,255,255,0.25)";
-      ctx.fillText("♥", 14 + i * spacing, 32);
+      if (heartSprite) {
+        this.sprites.draw(ctx, "ui_heart", i < this.player.hp ? 0 : 1, 22 + i * spacing, 24);
+      } else {
+        ctx.fillStyle = i < this.player.hp ? "#e64a4a" : "rgba(255,255,255,0.25)";
+        ctx.fillText("♥", 14 + i * spacing, 32);
+      }
     }
     ctx.fillStyle = "rgba(255,255,255,0.4)";
     ctx.font = "10px monospace";

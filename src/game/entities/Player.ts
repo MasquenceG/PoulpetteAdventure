@@ -1,4 +1,5 @@
 import { GameMap } from "../world/GameMap";
+import { frameAt, frameOnce, type SpriteBank } from "../render/Sprites";
 import { TILE, TILE_SPEED } from "../constants";
 import {
   HOUSE_DASH_COOLDOWN,
@@ -73,6 +74,8 @@ export class Player {
   }
 
   update(dt: number, dir: { x: number; y: number }, map: GameMap): void {
+    this.animTime += dt;
+    this.moving = dir.x !== 0 || dir.y !== 0;
     if (this.invulnTimer > 0) this.invulnTimer -= dt;
     if (this.attackTimer > 0) this.attackTimer -= dt;
     if (this.dashCooldown > 0) this.dashCooldown -= dt;
@@ -168,7 +171,52 @@ export class Player {
     return true;
   }
 
-  draw(ctx: CanvasRenderingContext2D): void {
+  /** Temps de vie, pour cadencer les animations. */
+  private animTime = 0;
+  /** Vrai quand le joystick demande un déplacement (anime la marche). */
+  private moving = false;
+
+  /**
+   * Dessine Poulpette : sprite si la planche est livrée, sinon le placeholder
+   * géométrique. Les deux rendus partagent exactement la même position.
+   */
+  draw(ctx: CanvasRenderingContext2D, sprites?: SpriteBank): void {
+    this.drawEffects(ctx);
+    // Clignote pendant l'invulnérabilité
+    if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 10) % 2 === 0) return;
+    if (sprites && this.drawSprite(ctx, sprites)) return;
+    this.drawPlaceholder(ctx);
+  }
+
+  /** Choisit la planche et la frame selon l'état courant. */
+  private drawSprite(ctx: CanvasRenderingContext2D, sprites: SpriteBank): boolean {
+    const horizontal = Math.abs(this.facing.x) > Math.abs(this.facing.y);
+    const flip = horizontal && this.facing.x < 0;
+
+    if (this.dashing && sprites.has("poulpette_dash")) {
+      const progress = 1 - this.dashTimer / 0.18;
+      return sprites.draw(ctx, "poulpette_dash", frameOnce(progress, 4), this.x, this.y, flip);
+    }
+    if (this.attackTimer > 0 && sprites.has("poulpette_attack")) {
+      const progress = 1 - this.attackTimer / 0.3;
+      return sprites.draw(ctx, "poulpette_attack", frameOnce(progress, 4), this.x, this.y, flip);
+    }
+
+    const id = horizontal
+      ? "poulpette_walk_side"
+      : this.facing.y < 0
+        ? "poulpette_walk_up"
+        : "poulpette_walk_down";
+    if (!this.moving && sprites.has("poulpette_idle")) {
+      return sprites.draw(ctx, "poulpette_idle", frameAt(this.animTime, 4, 4), this.x, this.y, flip);
+    }
+    // Immobile sans planche « idle » : on fige la première frame de marche
+    const frame = this.moving ? frameAt(this.animTime, 4, 8) : 0;
+    return sprites.draw(ctx, id, frame, this.x, this.y, flip);
+  }
+
+  /** Nuage d'encre et anneau de level-up : communs aux deux rendus. */
+  private drawEffects(ctx: CanvasRenderingContext2D): void {
     // Nuage d'encre de la Propulsion
     for (const p of this.puffs) {
       ctx.fillStyle = `rgba(90,90,110,${(p.ttl / 0.4) * 0.5})`;
@@ -186,10 +234,10 @@ export class Player {
       ctx.arc(this.x, this.y, this.radius + 4 + t * 18, 0, Math.PI * 2);
       ctx.stroke();
     }
+  }
 
-    // Clignote pendant l'invulnérabilité
-    if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 10) % 2 === 0) return;
-
+  /** Rendu placeholder (pre-Alpha/Alpha) : cercle blanc et arc d'attaque. */
+  private drawPlaceholder(ctx: CanvasRenderingContext2D): void {
     // Corps : cercle blanc
     ctx.fillStyle = "#ffffff";
     ctx.beginPath();
