@@ -8,6 +8,9 @@ Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Gui
 - `npm run dev` — serveur de dev (ajouter `-- --host` pour tester sur téléphone).
 - `npm run build` — typecheck TypeScript **puis** build Vite. Doit passer avant tout commit.
 - `npm run icons` — régénère les icônes PWA placeholder (`public/icons/`).
+- `npm run assets:check` — valide les sprites livrés dans `public/assets/` contre
+  la liste de courses `assets-manifest.json` (dimensions, frames, transparence,
+  couleurs, provenance). `-- --batch <id>` pour un seul lot.
 
 ## Règles du projet
 

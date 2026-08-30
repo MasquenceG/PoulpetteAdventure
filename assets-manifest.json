@@ -1,0 +1,622 @@
+{
+  "$comment": "Liste de courses des assets. Un lot à la fois, dans l'ordre. Voir pixel-generator.md.",
+  "tile": 32,
+  "defaults": {
+    "frameWidth": 32,
+    "frameHeight": 32,
+    "maxColors": 16
+  },
+  "palette": {
+    "reference": "poulpette_walk_down.png",
+    "instruction": "Verrouiller la palette sur la première frame de Poulpette validée, AVANT de produire les autres lots. Reporter le nom et les couleurs dans public/assets/assets.json."
+  },
+  "batches": [
+    {
+      "id": "poulpette-marche",
+      "order": 1,
+      "title": "Poulpette — marche 4 directions",
+      "status": "todo",
+      "why": "Le personnage donne le style de tout le jeu et sert de référence de palette. À faire en premier, et à valider en jeu avant tout le reste.",
+      "items": [
+        {
+          "file": "poulpette_walk_down.png",
+          "kind": "animation",
+          "frames": 4,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 16,
+          "prompt": "a cute small white octopus with big round eyes, facing the viewer, walking",
+          "framePrompts": [
+            "a cute small white octopus with big round eyes, facing the viewer, standing still",
+            "a cute small white octopus with big round eyes, facing the viewer, walking, left tentacle forward",
+            "a cute small white octopus with big round eyes, facing the viewer, standing still",
+            "a cute small white octopus with big round eyes, facing the viewer, walking, right tentacle forward"
+          ],
+          "replaces": "cercle blanc dessine dans Player.draw() (src/game/entities/Player.ts)",
+          "notes": "Meme graine pour les 4 frames. Generer separement puis assembler avec « sheet »."
+        },
+        {
+          "file": "poulpette_walk_up.png",
+          "kind": "animation",
+          "frames": 4,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 16,
+          "prompt": "a cute small white octopus with big round eyes, seen from behind, walking",
+          "framePrompts": [
+            "a cute small white octopus with big round eyes, seen from behind, standing still",
+            "a cute small white octopus with big round eyes, seen from behind, walking, left tentacle forward",
+            "a cute small white octopus with big round eyes, seen from behind, standing still",
+            "a cute small white octopus with big round eyes, seen from behind, walking, right tentacle forward"
+          ],
+          "replaces": "meme cercle, oriente vers le haut",
+          "notes": "Meme graine que walk_down."
+        },
+        {
+          "file": "poulpette_walk_side.png",
+          "kind": "animation",
+          "frames": 4,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 16,
+          "prompt": "a cute small white octopus with big round eyes, side view, walking",
+          "framePrompts": [
+            "a cute small white octopus with big round eyes, side view facing right, standing still",
+            "a cute small white octopus with big round eyes, side view facing right, walking, front tentacle forward",
+            "a cute small white octopus with big round eyes, side view facing right, standing still",
+            "a cute small white octopus with big round eyes, side view facing right, walking, back tentacle forward"
+          ],
+          "replaces": "meme cercle, oriente sur le cote",
+          "notes": "Une seule planche : le moteur la retournera horizontalement pour la gauche."
+        }
+      ]
+    },
+    {
+      "id": "poulpette-actions",
+      "order": 2,
+      "title": "Poulpette — attaque, propulsion, repos",
+      "status": "todo",
+      "why": "Les actions que le joueur declenche le plus souvent : l'attaque et la Propulsion doivent rester lisibles a taille reelle.",
+      "items": [
+        {
+          "file": "poulpette_attack.png",
+          "kind": "animation",
+          "frames": 4,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 16,
+          "prompt": "a cute small white octopus with big round eyes, swinging a tentacle forward",
+          "framePrompts": [
+            "a cute small white octopus with big round eyes, facing the viewer, raising one tentacle",
+            "a cute small white octopus with big round eyes, facing the viewer, tentacle swung wide to the side",
+            "a cute small white octopus with big round eyes, facing the viewer, tentacle extended forward",
+            "a cute small white octopus with big round eyes, facing the viewer, tentacle back at rest"
+          ],
+          "replaces": "arc blanc dessine dans Player.draw()"
+        },
+        {
+          "file": "poulpette_dash.png",
+          "kind": "animation",
+          "frames": 4,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 16,
+          "prompt": "a cute small white octopus with big round eyes, squeezed and streamlined, propelling forward",
+          "framePrompts": [
+            "a cute small white octopus with big round eyes, body compressed, tentacles gathered back",
+            "a cute small white octopus with big round eyes, body stretched forward, tentacles trailing",
+            "a cute small white octopus with big round eyes, body stretched forward, tentacles trailing, motion blur",
+            "a cute small white octopus with big round eyes, body relaxing, tentacles spreading"
+          ],
+          "replaces": "nuage d'encre gris dans Player.draw()",
+          "notes": "La Propulsion dure 0,18 s : privilegier une silhouette tres etiree, lisible en 3 frames."
+        },
+        {
+          "file": "poulpette_idle.png",
+          "kind": "animation",
+          "frames": 4,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 16,
+          "prompt": "a cute small white octopus with big round eyes, standing, breathing gently",
+          "framePrompts": [
+            "a cute small white octopus with big round eyes, facing the viewer, standing, tentacles relaxed",
+            "a cute small white octopus with big round eyes, facing the viewer, standing, tentacles slightly raised",
+            "a cute small white octopus with big round eyes, facing the viewer, standing, tentacles relaxed",
+            "a cute small white octopus with big round eyes, facing the viewer, standing, tentacles slightly lowered"
+          ],
+          "replaces": "aucun placeholder (Poulpette est immobile aujourd'hui)"
+        }
+      ]
+    },
+    {
+      "id": "tileset-guilis",
+      "order": 3,
+      "title": "Tileset — ile des Guilis",
+      "status": "todo",
+      "why": "La carte occupe tout l'ecran : c'est ce qui change le plus la perception du jeu apres le personnage.",
+      "items": [
+        {
+          "file": "tile_grass.png",
+          "kind": "tile",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": false,
+          "maxColors": 12,
+          "prompt": "lush green grass with a few tiny flowers, seamless texture",
+          "generate": "--background none --no-trim",
+          "replaces": "Tile.Grass (#5aa84e)"
+        },
+        {
+          "file": "tile_flower.png",
+          "kind": "tile",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": false,
+          "maxColors": 12,
+          "prompt": "green grass with small pink blossoms, seamless texture",
+          "generate": "--background none --no-trim",
+          "replaces": "Tile.Flower (#6cb85e) + carre rose"
+        },
+        {
+          "file": "tile_sand.png",
+          "kind": "tile",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": false,
+          "maxColors": 12,
+          "prompt": "pale golden beach sand with fine grain, seamless texture",
+          "generate": "--background none --no-trim",
+          "replaces": "Tile.Sand (#e8d28a)"
+        },
+        {
+          "file": "tile_water.png",
+          "kind": "tile",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": false,
+          "maxColors": 12,
+          "prompt": "calm blue sea water with gentle ripples, seamless texture",
+          "generate": "--background none --no-trim",
+          "replaces": "Tile.Water (#2a6db5)"
+        },
+        {
+          "file": "tile_rock.png",
+          "kind": "tile",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": false,
+          "maxColors": 12,
+          "prompt": "grey weathered rock surface, seamless texture",
+          "generate": "--background none --no-trim",
+          "replaces": "Tile.Rock (#8d9299)"
+        },
+        {
+          "file": "tile_pontoon.png",
+          "kind": "tile",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": false,
+          "maxColors": 12,
+          "prompt": "worn wooden dock planks, seamless texture",
+          "generate": "--background none --no-trim",
+          "replaces": "Tile.Pontoon (#a3763f)"
+        }
+      ]
+    },
+    {
+      "id": "tileset-ronrons",
+      "order": 4,
+      "title": "Tileset — ile des Ronrons",
+      "status": "todo",
+      "why": "Les haut-fonds doivent se lire comme un terrain qui ralentit, pas comme un bug d'affichage.",
+      "items": [
+        {
+          "file": "tile_shallow.png",
+          "kind": "tile",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": false,
+          "maxColors": 12,
+          "prompt": "shallow turquoise lagoon water over pale sand, seamless texture",
+          "generate": "--background none --no-trim",
+          "replaces": "Tile.Shallow (#4a90d9), ralentit le joueur a 72 %"
+        },
+        {
+          "file": "tile_reef.png",
+          "kind": "tile",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": false,
+          "maxColors": 12,
+          "prompt": "rough coral reef rock, blue grey, seamless texture",
+          "generate": "--background none --no-trim",
+          "replaces": "Tile.Reef (#6f7f86), solide"
+        },
+        {
+          "file": "tile_moss.png",
+          "kind": "tile",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": false,
+          "maxColors": 12,
+          "prompt": "damp dark green moss ground, seamless texture",
+          "generate": "--background none --no-trim",
+          "replaces": "Tile.Moss (#3f7a5a), le jardin de Tonton Ronron"
+        }
+      ]
+    },
+    {
+      "id": "tileset-maison",
+      "order": 5,
+      "title": "Tileset — interieur de la maison",
+      "status": "todo",
+      "why": "Petite piece vue en entier : chaque tuile compte.",
+      "items": [
+        {
+          "file": "tile_floor.png",
+          "kind": "tile",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": false,
+          "maxColors": 12,
+          "prompt": "warm wooden plank floor, seamless texture",
+          "generate": "--background none --no-trim",
+          "replaces": "Tile.Floor (#c8a878)"
+        },
+        {
+          "file": "tile_wall.png",
+          "kind": "tile",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": false,
+          "maxColors": 12,
+          "prompt": "dark wooden cabin wall, seamless texture",
+          "generate": "--background none --no-trim",
+          "replaces": "Tile.Wall (#6b4a2e), solide"
+        },
+        {
+          "file": "tile_rug.png",
+          "kind": "tile",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": false,
+          "maxColors": 12,
+          "prompt": "soft purple woven rug with a simple pattern, seamless texture",
+          "generate": "--background none --no-trim",
+          "replaces": "Tile.Rug (#8a5f9e)"
+        },
+        {
+          "file": "prop_bed.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 14,
+          "prompt": "a small cosy bed made of seaweed with a white pillow, top down view",
+          "replaces": "Tile.Bed (#d96b8a) + oreiller blanc"
+        },
+        {
+          "file": "prop_workbench.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 14,
+          "prompt": "a small wooden workbench with tools on top, top down view",
+          "replaces": "Tile.Workbench (#8a6a3a) + carres gris"
+        }
+      ]
+    },
+    {
+      "id": "monstres",
+      "order": 6,
+      "title": "Monstres",
+      "status": "todo",
+      "why": "Chaque monstre doit rester reconnaissable au premier coup d'oeil : c'est ce qui rend le combat lisible.",
+      "items": [
+        {
+          "file": "monster_chatouilleux.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 16,
+          "prompt": "a small round pink blob creature with a cheeky smile",
+          "replaces": "carre rose-rouge 22x22 (#e04a6a)"
+        },
+        {
+          "file": "monster_pincefort.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 16,
+          "prompt": "a sturdy orange crab with big pincers",
+          "replaces": "rectangle orange 26x18 (#e08a2e)"
+        },
+        {
+          "file": "monster_piquotin.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 16,
+          "prompt": "a small purple spiky sea urchin creature",
+          "replaces": "losange violet 20x20 (#8a4ae0)"
+        },
+        {
+          "file": "monster_gloutonet.png",
+          "kind": "animation",
+          "frames": 2,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 16,
+          "prompt": "a chubby round blue-green creature with a big mouth",
+          "framePrompts": [
+            "a chubby round blue-green creature with a big mouth, closed, calm",
+            "a chubby round blue-green creature with a big mouth, cheeks puffed up, about to spit"
+          ],
+          "replaces": "cercle cyan 26x26 (#6fa8c4) qui gonfle de 25 % au telegraphe",
+          "notes": "La frame 2 est le telegraphe de 0,45 s avant le tir : elle doit se voir immediatement."
+        },
+        {
+          "file": "fx_bubble.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 8,
+          "prompt": "a single translucent soap bubble with a highlight",
+          "replaces": "cercle clair dessine dans Bubble.ts"
+        }
+      ]
+    },
+    {
+      "id": "pnj",
+      "order": 7,
+      "title": "PNJ",
+      "status": "todo",
+      "why": "Guili et Tonton Ronron portent toute la narration : ils doivent avoir une silhouette distincte.",
+      "items": [
+        {
+          "file": "npc_guili.png",
+          "kind": "animation",
+          "frames": 2,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 16,
+          "prompt": "a small round friendly green creature with big eyes",
+          "framePrompts": [
+            "a small round friendly green creature with big eyes, standing",
+            "a small round friendly green creature with big eyes, standing, slightly taller"
+          ],
+          "replaces": "cercle vert 12 de rayon (#7ed957) qui respire"
+        },
+        {
+          "file": "npc_ronron.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 16,
+          "prompt": "a large sleepy round grey cat-like creature, eyes closed, sitting",
+          "replaces": "PNJ de l'ile des Ronrons (pas encore de placeholder dedie)"
+        }
+      ]
+    },
+    {
+      "id": "objets",
+      "order": 8,
+      "title": "Objets et ressources",
+      "status": "todo",
+      "why": "Affiches en 20x20 dans le sac : la silhouette prime largement sur le detail.",
+      "items": [
+        {
+          "file": "item_coquillage.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 10,
+          "prompt": "a small beige spiral seashell",
+          "replaces": "pastille #e8d0a8"
+        },
+        {
+          "file": "item_algue.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 10,
+          "prompt": "a bundle of crisp green seaweed",
+          "replaces": "pastille #3f9e4d"
+        },
+        {
+          "file": "item_beignet.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 10,
+          "prompt": "a golden ring shaped doughnut",
+          "replaces": "pastille #e8b04a"
+        },
+        {
+          "file": "item_perle.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 10,
+          "prompt": "a shiny white pearl",
+          "replaces": "pastille #dfe8f0"
+        },
+        {
+          "file": "item_sucrebulle.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 10,
+          "prompt": "a pink sugary coral branch with tiny sparkles",
+          "replaces": "pastille #f2a3c7"
+        }
+      ]
+    },
+    {
+      "id": "decor",
+      "order": 9,
+      "title": "Decor et ressources sur la carte",
+      "status": "todo",
+      "why": "Les points de recolte doivent se reperer de loin, sinon le joueur tourne en rond.",
+      "items": [
+        {
+          "file": "prop_boat.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 14,
+          "prompt": "a small wooden sailing boat shaped like a shell, top down view",
+          "replaces": "trapeze brun + voile blanche dessines dans Game.ts"
+        },
+        {
+          "file": "prop_house.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 16,
+          "prompt": "a small cosy cottage with a red roof, top down view",
+          "replaces": "rectangle brun + bandeau rouge"
+        },
+        {
+          "file": "node_algue.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 10,
+          "prompt": "a small clump of green seaweed growing from the ground",
+          "replaces": "deux courbes vertes dessinees dans drawNodes()"
+        },
+        {
+          "file": "node_huitre.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 10,
+          "prompt": "a closed oyster shell on sand",
+          "replaces": "ellipse beige dans drawNodes()"
+        },
+        {
+          "file": "node_sucrebulle.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 12,
+          "prompt": "a small pink coral plant with a floating bubble above it",
+          "replaces": "cercle rose + bulle dans drawNodes()"
+        },
+        {
+          "file": "prop_door.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 10,
+          "prompt": "a small wooden door with a golden handle, front view",
+          "replaces": "Tile.Door (#5a3a20) + poignee doree"
+        }
+      ]
+    },
+    {
+      "id": "interface",
+      "order": 10,
+      "title": "Interface",
+      "status": "todo",
+      "why": "En dernier : l'interface actuelle est deja lisible, c'est le lot le moins urgent.",
+      "items": [
+        {
+          "file": "ui_heart.png",
+          "kind": "animation",
+          "frames": 2,
+          "frameWidth": 16,
+          "frameHeight": 16,
+          "transparent": true,
+          "maxColors": 8,
+          "prompt": "a small red heart icon",
+          "framePrompts": [
+            "a small bright red heart icon, full",
+            "a small dark grey empty heart outline"
+          ],
+          "replaces": "caracteres ♥ dessines dans drawHud()",
+          "notes": "16x16 et non 32x32 : les coeurs se resserrent jusqu'a 15 PV."
+        },
+        {
+          "file": "ui_button_attack.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 10,
+          "prompt": "a round button with a white sword icon",
+          "replaces": "cercle translucide + caractere ⚔"
+        },
+        {
+          "file": "ui_button_bag.png",
+          "kind": "sprite",
+          "frames": 1,
+          "frameWidth": 32,
+          "frameHeight": 32,
+          "transparent": true,
+          "maxColors": 10,
+          "prompt": "a round button with a small backpack icon",
+          "replaces": "cercle translucide + emoji 🎒"
+        }
+      ]
+    }
+  ]
+}

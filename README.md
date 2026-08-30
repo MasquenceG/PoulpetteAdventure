@@ -35,6 +35,7 @@ npm install
 npm run dev        # serveur de dev (ouvrir sur le téléphone via l'IP locale)
 npm run build      # typecheck + build de production dans dist/
 npm run preview    # prévisualiser le build
+npm run assets:check  # valide les sprites livrés contre la liste de courses
 ```
 
 Pour tester sur mobile : lancer `npm run dev -- --host` puis ouvrir
@@ -96,6 +97,8 @@ décrite dans deux documents complémentaires :
   (pilotes RTX 5080, Docker, ComfyUI, LoRA pixel art).
 - **[pixel-generator.md](pixel-generator.md)** — le mode d'emploi au quotidien :
   commandes, écriture des prompts, palette partagée, livraison dans le dépôt.
+- **`assets-manifest.json`** — la « liste de courses » : 10 lots ordonnés, 41
+  fichiers, prompts déjà écrits. Validée par `npm run assets:check`.
 
 ⚠️ Le générateur tourne **sur la machine de l'utilisateur**. Les sessions Claude
 Code lancées depuis le web n'y ont pas accès : la production d'assets se fait

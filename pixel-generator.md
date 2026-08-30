@@ -42,7 +42,31 @@ d'autres commandes tant que `health` échoue : elles échoueront toutes.
 
 ---
 
-## 2. Le cycle de travail
+## 2. Ta liste de courses
+
+**`assets-manifest.json`, à la racine du dépôt, dit quoi produire.** C'est le
+contrat entre la session locale (qui génère) et la session cloud (qui intègre).
+Tu n'as pas à inventer les sujets ni les tailles : tout y est.
+
+Il est découpé en **lots ordonnés** (`batches`). Chaque entrée donne le nom de
+fichier attendu, les dimensions, le nombre de frames, le nombre de couleurs
+maximum, un **prompt déjà écrit**, et ce que le sprite remplace dans le code.
+Les animations ont un `framePrompts` : une pose par frame, à générer **avec la
+même graine**.
+
+```powershell
+# Ce qu'il reste à faire, et l'état de ce qui est déjà livré
+npm run assets:check
+
+# Se concentrer sur un lot
+npm run assets:check -- --batch poulpette-marche
+```
+
+**Traite un lot à la fois, dans l'ordre.** Le premier lot (Poulpette) sert de
+référence de palette pour tous les autres : ne passe à la suite qu'une fois
+qu'il est validé en jeu.
+
+## 3. Le cycle de travail
 
 ### Générer
 
@@ -109,7 +133,7 @@ reproductible et personne ne pourra générer une frame assortie dans six mois.
 
 ---
 
-## 3. Écrire un bon prompt
+## 4. Écrire un bon prompt
 
 Le prompt part **en anglais**. **N'écris que le sujet** : le style pixel art, la
 vue de dessus, la demande de fond uni et le négatif sont ajoutés
@@ -160,7 +184,7 @@ décalées.
 
 ---
 
-## 4. La palette partagée
+## 5. La palette partagée
 
 Ce qui fait qu'un jeu « tient ensemble » visuellement, ce n'est pas la qualité
 d'un sprite isolé : c'est que **tous les assets partagent les mêmes couleurs**.
@@ -182,7 +206,7 @@ cause soit évidente.
 
 ---
 
-## 5. Réglages fins de `repixel`
+## 6. Réglages fins de `repixel`
 
 | Symptôme | Réglage |
 | --- | --- |
@@ -208,7 +232,7 @@ l'intérieur du sujet par ses bords les moins contrastés, et le sprite se vide.
 
 ---
 
-## 6. Modèles
+## 7. Modèles
 
 ```powershell
 & $pixel models
@@ -235,7 +259,7 @@ compare **à graine identique**, sinon tu compares du hasard.
 
 ---
 
-## 7. Ce que le moteur de jeu attend
+## 8. Ce que le moteur de jeu attend
 
 - **Tuiles : 32×32** (constante `TILE` dans `src/game/constants.ts`).
 - **Personnages** : tenant dans ~32×32.
@@ -255,7 +279,7 @@ ont été choisies pour être lisibles sur petit écran.
 
 ---
 
-## 8. Ce qu'il ne faut pas faire
+## 9. Ce qu'il ne faut pas faire
 
 - **N'enchaîne pas dix générations sans regarder.** Chacune monopolise le GPU
   de l'utilisateur ~20 s. Génère, ouvre l'aperçu, ajuste.
@@ -269,7 +293,7 @@ ont été choisies pour être lisibles sur petit écran.
 
 ---
 
-## 9. Si quelque chose cloche
+## 10. Si quelque chose cloche
 
 | Commande | Ce qu'elle vérifie |
 | --- | --- |
@@ -293,13 +317,24 @@ n'a pas été démarrée.
 
 ---
 
-## 10. Livrer dans le dépôt
+## 11. Livrer dans le dépôt
 
 1. Sprites dans `public/assets/`, provenance dans `public/assets/assets.json`.
-2. `npm run build` doit passer.
-3. Commit sur une branche **`assets/<lot>`** (ex. `assets/poulpette-marche`),
+2. **`npm run assets:check` doit être vert.** C'est ta boucle de retour : il
+   vérifie les dimensions, le découpage des frames, la transparence, les bords
+   lissés, le nombre de couleurs, la conformité à la palette verrouillée et la
+   présence de la provenance — et il te dit quel réglage corriger.
+3. `npm run build` doit passer.
+4. Commit sur une branche **`assets/<lot>`** (ex. `assets/poulpette-marche`),
    puis push.
-4. La session cloud relit, intègre au moteur et déploie sur staging.
+5. La session cloud relit, intègre au moteur et déploie sur staging.
 
 Le message de commit mentionne le lot livré ; le détail reproductible (graine,
 prompt, réglages) vit dans `assets.json`, pas dans le message.
+
+### Ce que `assets:check` ne peut pas voir
+
+Il vérifie la **conformité technique**, pas la beauté ni la lisibilité. Un
+sprite peut être parfaitement conforme et complètement raté. Le jugement
+visuel reste le tien : ouvre l'aperçu, et fais confiance au rendu à taille
+réelle dans le jeu plutôt qu'à l'agrandissement.

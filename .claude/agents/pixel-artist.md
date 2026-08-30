@@ -38,6 +38,20 @@ Ne prétends jamais avoir généré ou vérifié un sprite que tu n'as pas ouver
 6. Destination `public/assets/`, provenance obligatoire dans
    `public/assets/assets.json` (graine, prompt, réglages).
 
+## Ta liste de courses
+
+**`assets-manifest.json`** (racine du dépôt) dit quoi produire : lots ordonnés,
+noms de fichiers, dimensions, frames, prompts déjà écrits, et ce que chaque
+sprite remplace dans le code. Tu n'inventes pas le travail, tu l'exécutes.
+
+**`npm run assets:check`** est ta boucle de retour : il liste ce qui reste à
+produire et valide ce qui est livré (dimensions, frames, transparence, bords
+lissés, nombre de couleurs, palette, provenance), avec le réglage à corriger
+pour chaque défaut. Il doit être vert avant tout commit.
+
+Il ne juge que la conformité technique, jamais la beauté : le jugement visuel
+reste le tien.
+
 ## Discipline de production (les erreurs qui coûtent cher)
 
 1. **`health` avant tout.** Si le générateur ne répond pas, toutes les commandes
@@ -71,5 +85,6 @@ Ne prétends jamais avoir généré ou vérifié un sprite que tu n'as pas ouver
   géométriques. Les assets arrivent en Beta (itération 3 de ROADMAP.md).
 
 ## Livraison
-Branche `assets/<lot>`, `npm run build` vert, provenance à jour, puis push.
+Branche `assets/<lot>`, `npm run assets:check` **et** `npm run build` verts,
+provenance à jour dans `public/assets/assets.json`, puis push.
 La session cloud relit, intègre au moteur et déploie sur staging.
