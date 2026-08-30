@@ -90,4 +90,13 @@ Le projet est accompagné d'agents spécialisés (`.claude/agents/`) :
 Voir **[ROADMAP.md](ROADMAP.md)** pour le plan par itérations (pre-Alpha → Beta).
 
 La génération des assets pixel art (prévue en Beta, en local sur RTX 5080) est
-décrite pas à pas dans **[assets-pipeline.md](assets-pipeline.md)**.
+décrite dans deux documents complémentaires :
+
+- **[assets-pipeline.md](assets-pipeline.md)** — l'installation de la pile
+  (pilotes RTX 5080, Docker, ComfyUI, LoRA pixel art).
+- **[pixel-generator.md](pixel-generator.md)** — le mode d'emploi au quotidien :
+  commandes, écriture des prompts, palette partagée, livraison dans le dépôt.
+
+⚠️ Le générateur tourne **sur la machine de l'utilisateur**. Les sessions Claude
+Code lancées depuis le web n'y ont pas accès : la production d'assets se fait
+depuis une session locale, qui livre les sprites par une branche `assets/*`.

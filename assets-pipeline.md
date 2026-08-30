@@ -1,5 +1,10 @@
 # 🎨 Générer les assets pixel art en local (RTX 5080)
 
+> **Ce document décrit l'INSTALLATION du générateur.**
+> Une fois la pile en place, le mode d'emploi au quotidien est dans
+> **[pixel-generator.md](pixel-generator.md)** : commandes, écriture des
+> prompts, réglages de `repixel`, palette partagée, livraison dans le dépôt.
+
 Guide de mise en place de la chaîne de génération d'assets pour PoulpetteAdventure :
 **100 % local, 100 % gratuit**, piloté depuis **Claude Desktop**.
 

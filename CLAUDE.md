@@ -12,7 +12,9 @@ Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Gui
 ## Règles du projet
 
 1. **Placeholders uniquement** en pre-Alpha/Alpha : formes géométriques, pas d'assets.
-   Les vrais assets arrivent en Beta (voir ROADMAP.md).
+   Les vrais assets arrivent en Beta (voir ROADMAP.md). Ils vivent dans
+   `public/assets/`, avec leur provenance (graine, prompt) dans
+   `public/assets/assets.json` — sans quoi ils ne sont pas reproductibles.
 2. **Sauvegarde** : tout changement du format `SaveData`
    (`src/game/save/SaveManager.ts`) incrémente `SAVE_VERSION` et ajoute une migration
    dans `MIGRATIONS`. Ne jamais casser une sauvegarde existante.
@@ -33,6 +35,8 @@ Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Gui
 - `tech-lead` — revue de code et de PR (à solliciter avant merge).
 - `narrative-designer` — histoire, dialogues, noms des lieux et objets.
 - `pixel-artist` — style visuel, palettes, sprites et animations (à partir de la Beta).
+  Le générateur tourne **en local** sur la machine de l'utilisateur : seule une
+  session locale peut l'exécuter (voir `pixel-generator.md`).
 
 ## Architecture
 

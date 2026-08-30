@@ -72,8 +72,10 @@ senior-developer (implémentation), tech-lead (revue avant merge).
 
 **Objectif : remplacer les placeholders par du pixel art style Stardew Valley.**
 
-- [ ] Pipeline d'assets (voir notes ci-dessous) : sprites de Poulpette avec animations
-      (marche, combat, manger…), tileset de l'île, PNJ, monstres.
+- [x] Générateur local opérationnel (RTX 5080, Docker, ComfyUI + LoRA pixel art),
+      piloté par un script unique — voir **[pixel-generator.md](pixel-generator.md)**.
+- [ ] Sprites de Poulpette avec animations (marche 4 directions, combat, manger…),
+      tileset des deux îles, PNJ, monstres.
 - [ ] Système d'animation par spritesheet dans le moteur.
 - [ ] UI habillée (cadres, boutons, cœurs pixel art).
 - [ ] Écran titre + écran « installe-moi » PWA.
@@ -112,7 +114,17 @@ CC0) comme base, retouchés pour coller au style.
 Décision à prendre au début de l'itération 3, avec l'agent `pixel-artist`
 (voir `.claude/agents/pixel-artist.md`, qui détaille déjà le pipeline envisagé).
 
-👉 **Le guide de mise en place complet est dans [assets-pipeline.md](assets-pipeline.md)** :
-préparation d'une RTX 5080 (Blackwell), ComfyUI, LoRA pixel art, pilotage depuis
-Claude Desktop via MCP, et surtout le post-traitement qui transforme une image
-« style pixel » en véritable sprite 32×32.
+👉 **Installation** : [assets-pipeline.md](assets-pipeline.md) — préparation d'une
+RTX 5080 (Blackwell), ComfyUI, LoRA pixel art, et le post-traitement qui
+transforme une image « style pixel » en véritable sprite 32×32.
+
+👉 **Mode d'emploi** : [pixel-generator.md](pixel-generator.md) — les commandes,
+l'écriture des prompts, les réglages de `repixel`, la palette partagée et la
+livraison dans le dépôt.
+
+**Répartition du travail** : le générateur tourne sur la machine de
+l'utilisateur, donc une **session Claude Code locale** produit les sprites et
+les pousse sur une branche `assets/*` ; la **session cloud** relit, intègre au
+moteur et déploie sur staging. Le dépôt sert de contrat entre les deux — il
+transporte `CLAUDE.md` et les agents, donc la session locale hérite des mêmes
+règles sans qu'on ait à les lui réexpliquer.

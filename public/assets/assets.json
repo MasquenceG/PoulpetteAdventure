@@ -1,0 +1,5 @@
+{
+  "$comment": "Registre de provenance des sprites. Une entrée par fichier livré dans public/assets/. Voir README.md de ce dossier.",
+  "palette": null,
+  "assets": {}
+}
