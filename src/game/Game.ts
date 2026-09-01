@@ -32,6 +32,9 @@ import { ITEMS, addItem, removeItem, type Inventory, type ItemId } from "./items
 import { HOUSE_MAX_LEVEL, HOUSE_UPGRADES } from "./stats";
 
 const FIXED_DT = 1 / 60;
+/** Durée totale d'un fondu de transition (s), moitié pour assombrir, moitié pour éclaircir. */
+const FADE_DURATION = 0.9;
+const FADE_HALF = FADE_DURATION / 2;
 const AUTOSAVE_INTERVAL = 5; // secondes
 const QUEST_TARGET = 3;
 const VOYAGE_GLOUTONETS = 5;
@@ -189,6 +192,8 @@ export class Game {
   private talkedTo = new Set<string>();
   private seenSkillToast = false;
   private boatUnlocked = false;
+  /** Messages d'ambiance déjà vus : ils ne se rejouent jamais. */
+  private seen = new Set<string>();
   private nodesTaken: Record<string, number> = {};
   private spawnsKilled: Record<string, number> = {};
   private settings = { sound: true, vibration: true };
@@ -272,6 +277,7 @@ export class Game {
     this.talkedTo = new Set(save.flags.talkedTo);
     this.seenSkillToast = save.flags.seenSkillToast;
     this.boatUnlocked = save.flags.boatUnlocked;
+    this.seen = new Set(save.flags.seen);
     this.nodesTaken = save.nodesTaken;
     this.spawnsKilled = save.spawnsKilled;
     this.settings = save.settings;
@@ -304,7 +310,8 @@ export class Game {
       flags: {
         talkedTo: [...this.talkedTo],
         seenSkillToast: this.seenSkillToast,
-        boatUnlocked: this.boatUnlocked
+        boatUnlocked: this.boatUnlocked,
+        seen: [...this.seen]
       },
       settings: this.settings
     });
@@ -353,7 +360,8 @@ export class Game {
       this.boatUnlocked ? ["guilis", "ronrons"] : ["guilis"]
     );
 
-    if (announce) {
+    // Le nom du lieu ne s'affiche qu'à la première visite
+    if (announce && this.firstTime(`map:${id}`)) {
       this.mapTitle = { text: this.map.displayName, until: this.elapsed + 2.5 };
     }
   }
@@ -448,7 +456,7 @@ export class Game {
   }
 
   private startFade(action: () => void): void {
-    this.fade = 1.2;
+    this.fade = FADE_DURATION;
     this.fadeAction = action;
   }
 
@@ -766,6 +774,18 @@ export class Game {
     return true;
   }
 
+  /**
+   * Vrai une seule fois par clé, pour de bon : les messages d'ambiance
+   * (nom du lieu, entrée dans la maison, embarquement) ne se répètent pas
+   * à chaque passage. Mémorisé dans la sauvegarde.
+   */
+  private firstTime(key: string): boolean {
+    if (this.seen.has(key)) return false;
+    this.seen.add(key);
+    this.requestSave();
+    return true;
+  }
+
   private showHint(text: string, seconds: number): void {
     this.hint = { text, until: this.elapsed + seconds };
   }
@@ -812,7 +832,8 @@ export class Game {
     if (this.fade > 0) {
       const before = this.fade;
       this.fade -= dt;
-      if (before > 0.6 && this.fade <= 0.6 && this.fadeAction) {
+      // La carte bascule pile au milieu, quand l'écran est entièrement noir
+      if (before > FADE_HALF && this.fade <= FADE_HALF && this.fadeAction) {
         const action = this.fadeAction;
         this.fadeAction = null;
         action();
@@ -899,10 +920,15 @@ export class Game {
       this.audio.play("portal");
       this.startFade(() => {
         this.enterMap("maison", this.maps.maison.spawn);
-        this.dialogue.show(
-          "Maison",
-          this.houseLevel > 1 ? HOME_AMBIANCE_UPGRADED : HOME_AMBIANCE
-        );
+        // Les lignes d'ambiance ne se rejouent pas à chaque entrée ; la
+        // version « maison améliorée » a droit à son propre passage.
+        const key = this.houseLevel > 1 ? "home:upgraded" : "home:first";
+        if (this.firstTime(key)) {
+          this.dialogue.show(
+            "Maison",
+            this.houseLevel > 1 ? HOME_AMBIANCE_UPGRADED : HOME_AMBIANCE
+          );
+        }
         this.saveNow();
       });
     } else if (tile === Tile.Exit) {
@@ -919,10 +945,13 @@ export class Game {
         return;
       }
       this.audio.play("portal");
-      this.dialogue.show("La Coquillette", BOAT_DEPART);
-      this.onDialogueEnd = () => {
+      if (this.firstTime("boat:depart")) {
+        this.dialogue.show("La Coquillette", BOAT_DEPART);
+        this.onDialogueEnd = () => this.worldMap.show(this.currentMapId);
+      } else {
+        // Ensuite, on va droit à la carte du monde
         this.worldMap.show(this.currentMapId);
-      };
+      }
     }
   }
 
@@ -1010,10 +1039,13 @@ export class Game {
     this.worldMap.draw(ctx, this.width, this.height);
     this.dialogue.draw(ctx, this.width, this.height);
 
-    // Fondu de transition
+    // Fondu de transition : transparent -> noir (la carte bascule au plus
+    // sombre) -> transparent. Un seul aller-retour, jamais deux.
     if (this.fade > 0) {
-      const t = this.fade > 0.6 ? (1.2 - this.fade) / 0.6 : this.fade / 0.6;
-      ctx.fillStyle = `rgba(0,0,0,${Math.min(1, 1 - t)})`;
+      const alpha = this.fade > FADE_HALF
+        ? (FADE_DURATION - this.fade) / FADE_HALF // on assombrit
+        : this.fade / FADE_HALF; // on éclaircit
+      ctx.fillStyle = `rgba(0,0,0,${Math.min(1, alpha)})`;
       ctx.fillRect(0, 0, this.width, this.height);
     }
   }

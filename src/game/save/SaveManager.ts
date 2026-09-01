@@ -41,6 +41,8 @@ export interface SaveData {
     talkedTo: string[];
     seenSkillToast: boolean;
     boatUnlocked: boolean;
+    /** Clés des messages d'ambiance déjà vus : ils ne se rejouent jamais. */
+    seen: string[];
   };
   settings: { sound: boolean; vibration: boolean };
   savedAt: string;
@@ -49,7 +51,7 @@ export interface SaveData {
 const STORAGE_KEY = "poulpette_save";
 
 /** Version courante du format de sauvegarde. */
-export const SAVE_VERSION = 3;
+export const SAVE_VERSION = 4;
 
 /**
  * Migrations : à chaque changement de format, ajouter une entrée
@@ -118,8 +120,31 @@ const MIGRATIONS: Record<number, Migration> = {
       settings: { sound: true, vibration: true },
       savedAt: typeof old.savedAt === "string" ? old.savedAt : new Date().toISOString()
     };
+  },
+  // v3 -> v4 : les messages d'ambiance deviennent des messages à usage unique.
+  3: (old) => {
+    const oldFlags = (old.flags ?? {}) as Record<string, unknown>;
+    return {
+      ...old,
+      version: 4,
+      flags: { ...oldFlags, seen: ONE_SHOT_KEYS }
+    };
   }
 };
+
+/**
+ * Messages d'ambiance à usage unique. Une sauvegarde antérieure à la v4 vient
+ * d'un joueur qui les a forcément déjà vus : on les marque tous comme vus pour
+ * qu'ils cessent immédiatement, plutôt que de lui en imposer un dernier tour.
+ */
+const ONE_SHOT_KEYS = [
+  "map:guilis",
+  "map:ronrons",
+  "map:maison",
+  "home:first",
+  "home:upgraded",
+  "boat:depart"
+];
 
 function asNumber(v: unknown, fallback: number): number {
   return typeof v === "number" && Number.isFinite(v) ? v : fallback;
@@ -187,6 +212,9 @@ function sanitize(data: Record<string, unknown>): SaveData {
   const talkedTo = Array.isArray(f.talkedTo)
     ? f.talkedTo.filter((s): s is string => typeof s === "string")
     : [];
+  const seen = Array.isArray(f.seen)
+    ? f.seen.filter((s): s is string => typeof s === "string")
+    : [];
 
   const settings = (data.settings ?? {}) as Record<string, unknown>;
   const currentMap = data.currentMap;
@@ -218,7 +246,8 @@ function sanitize(data: Record<string, unknown>): SaveData {
     flags: {
       talkedTo,
       seenSkillToast: f.seenSkillToast === true,
-      boatUnlocked: f.boatUnlocked === true
+      boatUnlocked: f.boatUnlocked === true,
+      seen
     },
     settings: {
       sound: settings.sound !== false,
