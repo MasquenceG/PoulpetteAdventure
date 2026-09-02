@@ -108,7 +108,7 @@ avant tout geste utilisateur).
 Le système est déjà en place, il ne manque que les fichiers :
 
 - `assets-manifest.json` — la **liste de courses** : 10 lots ordonnés, 36
-  fichiers, 56 frames, prompts déjà écrits.
+  fichiers, 57 frames, prompts déjà écrits.
 - `npm run assets:check` — le validateur : chaque échec affiche le réglage
   `repixel` qui corrige le problème.
 - `src/game/render/Sprites.ts` — le banc de sprites. Il ne charge **que** les
