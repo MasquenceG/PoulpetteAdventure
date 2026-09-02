@@ -35,6 +35,9 @@ const FIXED_DT = 1 / 60;
 /** Durée totale d'un fondu de transition (s), moitié pour assombrir, moitié pour éclaircir. */
 const FADE_DURATION = 0.9;
 const FADE_HALF = FADE_DURATION / 2;
+/** Durée totale de l'effet de sieste (s), moitié pour s'endormir, moitié pour se réveiller. */
+const SLEEP_DURATION = 1.4;
+const SLEEP_HALF = SLEEP_DURATION / 2;
 const AUTOSAVE_INTERVAL = 5; // secondes
 const QUEST_TARGET = 3;
 const VOYAGE_CASSONADE = 3;
@@ -211,6 +214,8 @@ export class Game {
   /** Transition en cours : fondu au noir (s restantes). */
   private fade = 0;
   private fadeAction: (() => void) | null = null;
+  /** Sieste en cours : fondu bleuté + 💤 au-dessus du lit (s restantes). */
+  private sleep = 0;
   private hint: { text: string; until: number } | null = null;
   private banner: { text: string; until: number } | null = null;
   private mapTitle: { text: string; until: number } | null = null;
@@ -551,7 +556,8 @@ export class Game {
       this.inventoryPanel.open ||
       this.worldMap.open ||
       this.housePanel.open ||
-      this.fade > 0
+      this.fade > 0 ||
+      this.sleep > 0
     );
   }
 
@@ -563,7 +569,7 @@ export class Game {
   }
 
   private handleTap(sx: number, sy: number): void {
-    if (this.fade > 0) return;
+    if (this.fade > 0 || this.sleep > 0) return;
     if (this.dialogue.open) {
       this.dialogue.advance();
       this.audio.play("dialogue");
@@ -597,7 +603,7 @@ export class Game {
       if (this.nearTap(wx, wy, home.bed)) {
         this.player.hp = this.player.maxHp;
         this.audio.play("sleep");
-        this.showHint("Poulpette a fait une bonne sieste 💤", 2.5);
+        this.sleep = SLEEP_DURATION;
         this.saveNow();
         return;
       }
@@ -818,7 +824,7 @@ export class Game {
     this.elapsed += dt;
     // Renseigné à chaque tick, y compris en pause : un panneau ouvert doit
     // recevoir tous les taps, boutons du HUD compris.
-    this.controls.inputMode = this.dialogue.open || this.worldMap.open || this.housePanel.open || this.fade > 0
+    this.controls.inputMode = this.dialogue.open || this.worldMap.open || this.housePanel.open || this.fade > 0 || this.sleep > 0
       ? "panel"
       : this.inventoryPanel.open
         ? "inventory"
@@ -834,6 +840,13 @@ export class Game {
         this.fadeAction = null;
         action();
       }
+      this.updateCamera();
+      return;
+    }
+    // Sieste en cours : Poulpette ne bouge pas, seul l'effet visuel avance
+    if (this.sleep > 0) {
+      this.sleep = Math.max(0, this.sleep - dt);
+      if (this.sleep === 0) this.showHint("Poulpette a fait une bonne sieste 💤", 2.5);
       this.updateCamera();
       return;
     }
@@ -1016,6 +1029,7 @@ export class Game {
     this.bubbles.draw(ctx, this.elapsed, this.sprites);
     this.player.draw(ctx, this.sprites);
     this.drawFloatingTexts(ctx);
+    if (this.sleep > 0) this.drawSleepFx(ctx);
 
     ctx.restore();
 
@@ -1043,6 +1057,30 @@ export class Game {
       ctx.fillStyle = `rgba(0,0,0,${Math.min(1, alpha)})`;
       ctx.fillRect(0, 0, this.width, this.height);
     }
+
+    // Sieste : fondu bleu nuit (jamais tout à fait opaque, Poulpette reste
+    // visible) qui monte puis redescend, pour montrer qu'elle dort.
+    if (this.sleep > 0) {
+      const alpha = this.sleep > SLEEP_HALF
+        ? (SLEEP_DURATION - this.sleep) / SLEEP_HALF
+        : this.sleep / SLEEP_HALF;
+      ctx.fillStyle = `rgba(10,16,42,${Math.min(0.75, alpha)})`;
+      ctx.fillRect(0, 0, this.width, this.height);
+    }
+  }
+
+  /** Un 💤 qui monte et s'estompe au-dessus de Poulpette pendant la sieste. */
+  private drawSleepFx(ctx: CanvasRenderingContext2D): void {
+    const progress = 1 - this.sleep / SLEEP_DURATION; // 0 -> 1
+    const alpha =
+      progress < 0.15 ? progress / 0.15 : progress > 0.85 ? (1 - progress) / 0.15 : 1;
+    const bob = Math.sin(progress * Math.PI * 3) * 3;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.font = "20px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("💤", this.player.x + 16, this.player.y - 22 - progress * 10 + bob);
+    ctx.restore();
   }
 
   private drawMap(ctx: CanvasRenderingContext2D): void {
