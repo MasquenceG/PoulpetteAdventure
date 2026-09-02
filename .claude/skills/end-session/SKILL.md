@@ -59,6 +59,9 @@ pouvoir reprendre le travail sans avoir à relire tout le code.
 - Ne rien laisser uniquement « dans la tête » de la session : toute décision de
   design/archi prise en cours de route, tout compromis, toute limitation connue
   doit finir dans un `.md` ou dans la description de la PR (étape 5).
+- **`CHANGELOG.md`** : ajouter une entrée sous `## [Non publié]` résumant les
+  changements de la session (ce qui a été ajouté/changé/corrigé), datée du jour.
+  Une entrée par PR, écrite pour quelqu'un qui ne lira pas le diff.
 
 ## 4. Solliciter une revue si pertinent
 
