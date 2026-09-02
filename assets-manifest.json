@@ -257,7 +257,7 @@
           "maxColors": 12,
           "prompt": "damp dark green moss ground, seamless texture",
           "generate": "--background none --no-trim",
-          "replaces": "Tile.Moss (#3f7a5a), le jardin de Tonton Ronron"
+          "replaces": "Tile.Moss (#3f7a5a), le jardin de la Petite chouette qui chante"
         }
       ]
     },

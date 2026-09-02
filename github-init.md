@@ -4,6 +4,11 @@ Ce guide explique comment relier ce dépôt GitHub à ta Static Web App Azure
 `swa-poulpetteadventure` (groupe de ressources `rg-minisites`) pour que les
 déploiements se fassent automatiquement. **À faire une seule fois, ~10 minutes.**
 
+> ✅ **C'est déjà fait.** Le secret est en place et les deux environnements sont
+> alimentés : `staging` depuis le 29 août 2026, `main` (production) depuis le
+> 2 septembre 2026. Ce guide reste ici pour référence — utile si le jeton doit
+> être réinitialisé, ou si le dépôt est recréé un jour.
+
 ## Comment ça marche (en 2 phrases)
 
 À chaque push sur les branches `staging` ou `main`, GitHub Actions (la « pipeline »,
@@ -59,3 +64,8 @@ C'est tout pour la connexion ! 🎉
 - `staging` → environnement **staging** (on y déploie toujours en premier).
 - `main` → **production** (uniquement quand tu me demandes de passer en prod ;
   je fusionnerai alors `staging` dans `main`).
+- Les branches `claude/...` sont les branches de travail des sessions Claude
+  Code : elles ne déclenchent aucun déploiement, elles sont mergées dans
+  `staging` une fois le travail validé.
+- Les branches `assets/...` transportent les sprites produits par la session
+  locale ; elles ne déploient rien non plus.

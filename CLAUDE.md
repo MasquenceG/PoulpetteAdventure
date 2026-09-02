@@ -3,6 +3,23 @@
 RPG temps réel mobile (Chrome Android, paysage) en pixel art façon Stardew Valley.
 Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Guilis.
 
+## Où en est le projet (2 septembre 2026)
+
+**L'Alpha est terminée et déployée en production.** Itérations 0 (pre-Alpha),
+1 (Alpha 1) et 2 (Alpha 2) livrées, testées sur téléphone par l'utilisateur et
+promues sur `main`. Le jeu est jouable de bout en bout : deux îles, une maison
+améliorable, quêtes, combat, sauvegarde migrée, PWA installable.
+
+| Repère | Valeur |
+| --- | --- |
+| `GAME_VERSION` (`src/game/constants.ts`) | `0.3.0-alpha2` |
+| `SAVE_VERSION` (`src/game/save/SaveManager.ts`) | `5` |
+| Dernier commit en production | `af3f8be` |
+| Prochaine itération | **Beta 1 — les vrais assets** (voir ROADMAP.md) |
+
+Le moteur est **prêt à recevoir les sprites** : tout est déjà branché, il ne
+manque que les PNG (voir « Livraison des assets » plus bas).
+
 ## Commandes
 
 - `npm run dev` — serveur de dev (ajouter `-- --host` pour tester sur téléphone).
@@ -33,6 +50,95 @@ Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Gui
    explicite de l'utilisateur. Toujours staging d'abord.
 6. Textes du jeu et docs en français ; identifiants de code en anglais.
 
+## Déroulé d'une session
+
+1. **Travailler sur la branche de session** (`claude/...`), pas directement sur
+   `staging`.
+2. **Valider avant de proposer quoi que ce soit** :
+   - `npm run build` (typecheck + build) ;
+   - `npm run assets:check` si des assets sont concernés ;
+   - un **test de fumée sous Chromium** (recette ci-dessous) avec de vraies
+     assertions, pas seulement « la page s'affiche » ;
+   - une **revue par l'agent `tech-lead`** avant tout merge. Corriger ce qu'il
+     classe 🔴/🔶 avant de déployer.
+3. **Merger dans `staging`** et pousser → déploiement staging automatique.
+   Vérifier que le workflow GitHub Actions passe au vert avant d'annoncer.
+4. **Attendre le retour de l'utilisateur** (il teste sur son téléphone), puis
+   promouvoir en production **seulement s'il le demande explicitement**
+   (`git checkout main && git merge --ff-only staging && git push`).
+
+### Test de fumée sous Chromium
+
+Aucun harnais de test n'est committé (le projet n'a aucune dépendance de
+runtime). La recette utilisée jusqu'ici, à recréer dans le scratchpad :
+
+```bash
+npm run build
+npm run preview -- --port 4173 &        # servir le build (garder le PID)
+npm i --no-save playwright-core         # pilote le Chromium préinstallé
+# puis un script node qui fait :
+#   chromium.launch({ executablePath: "/opt/pw-browsers/chromium" })
+#   page.setViewportSize({ width: 800, height: 400 })   // paysage mobile
+#   page.on("console") / page.on("pageerror") → échouer sur toute erreur
+#   page.evaluate(...) pour injecter une sauvegarde de test dans localStorage
+#   page.screenshot(...) pour les captures envoyées à l'utilisateur
+```
+
+Points qui ont réellement attrapé des bugs : injecter une sauvegarde de la
+**version précédente** et vérifier après migration que la progression est
+intacte ; taper aux coordonnées d'un bouton et vérifier l'**effet**, pas juste
+l'absence d'erreur ; surveiller la console (Chrome refuse `navigator.vibrate`
+avant tout geste utilisateur).
+
+⚠️ `pkill -f "vite preview"` tue aussi la commande Bash qui l'exécute
+(code de sortie 144) : viser un PID explicite.
+
+## Ce qui reste à faire
+
+### Beta 1 — les vrais assets (prochaine itération)
+
+Le système est déjà en place, il ne manque que les fichiers :
+
+- `assets-manifest.json` — la **liste de courses** : 10 lots ordonnés, 41
+  fichiers, 62 frames, prompts déjà écrits.
+- `npm run assets:check` — le validateur : chaque échec affiche le réglage
+  `repixel` qui corrige le problème.
+- `src/game/render/Sprites.ts` — le banc de sprites. Il ne charge **que** les
+  fichiers déclarés dans `public/assets/assets.json` : livraison partielle =
+  aucun 404, les entités non livrées gardent leur placeholder.
+
+Reste ensuite : UI habillée (cadres, boutons, cœurs pixel art), écran titre et
+écran « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1`.
+
+### Livraison des assets : session cloud ↔ session locale
+
+Le générateur de pixel art tourne **sur la machine de l'utilisateur** (RTX 5080).
+Une session Claude Code lancée depuis le web **n'y a pas accès** : la connexion
+MCP au générateur est bloquée par la politique réseau de l'environnement cloud
+(`AUTH_HEADER_REJECTED` sur le tunnel Cloudflare), et la messagerie entre
+sessions n'a jamais vu la session locale. **Ne pas retenter, c'est structurel.**
+
+Le contrat est donc **le dépôt git** :
+
+| Session | Rôle |
+| --- | --- |
+| locale (machine de l'utilisateur) | génère les sprites, remplit `public/assets/assets.json`, pousse sur une branche `assets/*` |
+| cloud (ici) | écrit la liste de courses et le moteur, relit la livraison, merge, déploie |
+
+**⏳ Livraison en attente** : la branche `origin/assets/poulpette-marche`
+(commit `c1557fb`) contient les deux premières planches de Poulpette —
+`poulpette_walk_down.png` et `poulpette_walk_up.png` (4 frames de 32×32 chacune,
+palette verrouillée `poulpette` de 16 couleurs). `walk_side` manquait encore.
+Elle part de `f76ca65`, donc **avant** le système de sprites et les renommages :
+un simple merge ferait régresser le moteur. La reprendre en n'y prenant que
+`public/assets/` (`git checkout origin/assets/poulpette-marche -- public/assets/`),
+puis `npm run assets:check`, puis vérifier le rendu sous Chromium.
+
+### Reporté volontairement de l'Alpha 2
+
+- **Marmite et recettes** (cuisiner ses beignets) — proposé par le game-master.
+- **Commande du jour** d'un PNJ (échange répétable avec cooldown réel).
+
 ## Agents disponibles (.claude/agents/)
 
 - `game-master` — jouabilité, équilibrage, design de quêtes/PNJ.
@@ -47,7 +153,9 @@ Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Gui
 ## Architecture
 
 - `src/game/Game.ts` — boucle 60 Hz (timestep fixe), caméra, orchestration des
-  cartes et des portails, quêtes, HUD.
+  cartes et des portails, quêtes, HUD. Porte aussi `firstTime(clé)` (messages à
+  usage unique, mémorisés dans la sauvegarde), `requestSave()` (aucune écriture
+  localStorage dans la boucle) et le fondu de transition entre cartes.
 - `src/game/world/GameMap.ts` — classe de base des cartes (tuiles, collisions
   cercle/AABB, génération d'île).
 - `src/game/world/` — `GuilisIsland` (hub : maison, ponton, algues, huîtres),
@@ -56,8 +164,8 @@ Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Gui
 - `src/game/stats.ts` — table de niveaux (PV/force/vitesse), courbe d'XP, cap.
 - `src/game/items.ts` — définitions d'objets et piles d'inventaire.
 - `src/game/entities/` — Player (stats par niveau, Propulsion, vitesse selon le
-  terrain), Npc, Monster (4 types : chargeur télégraphié, tireur à distance),
-  Bubble (pool de projectiles pré-alloué).
+  terrain), Npc (couleur de placeholder par PNJ), Monster (4 types : chargeur
+  télégraphié, tireur à distance), Bubble (pool de projectiles pré-alloué).
 - `src/game/render/Sprites.ts` — banc de sprites : charge les planches déclarées
   dans `public/assets/assets.json` et les dessine, avec **repli automatique sur
   les placeholders**. Aucun fichier déclaré = aucune requête, rendu Alpha inchangé.
@@ -69,3 +177,17 @@ Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Gui
   + réglages son/vibration), WorldMapPanel (carte du monde), HousePanel
   (améliorations de la maison). Tous mettent le jeu en pause.
 - `src/game/save/SaveManager.ts` — localStorage versionné + migrations.
+
+## Personnages et lieux (noms figés)
+
+- **Poulpette** — l'héroïne, petite pieuvre blanche.
+- **Île des Guilis** — carte de départ et hub. Habitants : les Guilis.
+- **Grosse Marmotte** — PNJ de l'île des Guilis, placeholder marron. Voix de
+  boulangère enjouée.
+- **Île du Dodo** — deuxième île, difficulté ★☆☆.
+- **Petite chouette qui chante** — PNJ de l'île du Dodo, placeholder rose. Elle
+  chante pour endormir l'île, ce qui lui donne son nom (« hou-hou »).
+- **La Coquillette** — le bateau, au ponton. **La Mer des Bulles** — la carte du monde.
+- Monstres : **Chatouilleux**, **Pincefort**, **Piquotin** (chargeur télégraphié),
+  **Gloutonet** (tireur à distance, île du Dodo).
+- Objets : algue, beignet, coquillage, perle, **sucrebulle**.

@@ -5,6 +5,11 @@ On y incarne **Poulpette**, une petite pieuvre blanche toute mignonne, qui appar
 **l'île des Guilis** — d'abord tutoriel, puis hub du jeu (maison à améliorer + bateau vers
 les autres cartes du monde).
 
+> **État : Alpha terminée et déployée en production** (2 septembre 2026).
+> Deux îles jouables, maison améliorable, quêtes, combat, sauvegarde migrée,
+> PWA installable — le tout encore en formes placeholder. La suite, c'est la
+> **Beta 1 : les vrais sprites** (voir [ROADMAP.md](ROADMAP.md)).
+
 ## Caractéristiques
 
 - 🎯 **Cible unique** : Chrome sur Android, en mode paysage.
@@ -14,8 +19,10 @@ les autres cartes du monde).
 - 📴 **100 % hors ligne** : PWA installable, la progression est sauvegardée dans le
   navigateur (localStorage) avec un système de **migrations de sauvegarde** pour les
   futures mises à jour.
-- 🟦 **Pre-Alpha / Alpha** : aucun asset graphique, uniquement des formes placeholder
-  (carrés et ronds). Les vrais assets pixel art arriveront en Beta.
+- 🟦 **Alpha** : aucun asset graphique, uniquement des formes placeholder (carrés
+  et ronds). Le moteur sait déjà afficher des sprites : dès qu'une planche est
+  déclarée dans `public/assets/assets.json`, elle remplace son placeholder sans
+  la moindre modification de code.
 
 ## Stack technique
 
@@ -50,7 +57,9 @@ Une seule Static Web App, deux environnements :
 | `staging` | staging (environnement nommé SWA) | `https://<nom-swa>-staging.<region>.azurestaticapps.net` |
 | `main` | production | `https://<nom-swa>.<region>.azurestaticapps.net` |
 
-Le déploiement est automatique à chaque push sur ces branches.
+Le travail se fait sur une branche de session (`claude/...`), qui est mergée dans
+`staging` une fois validée (build, test de fumée Chromium, revue `tech-lead`).
+Le déploiement est automatique à chaque push sur `staging` et `main`.
 👉 La configuration initiale GitHub ↔ Azure est décrite dans **[github-init.md](github-init.md)**.
 
 Règle du projet : **on déploie toujours d'abord sur staging** ; le passage en production
@@ -103,3 +112,11 @@ décrite dans deux documents complémentaires :
 ⚠️ Le générateur tourne **sur la machine de l'utilisateur**. Les sessions Claude
 Code lancées depuis le web n'y ont pas accès : la production d'assets se fait
 depuis une session locale, qui livre les sprites par une branche `assets/*`.
+Une première livraison attend sur `assets/poulpette-marche` — comment la
+reprendre est expliqué dans [CLAUDE.md](CLAUDE.md).
+
+## Reprendre le projet
+
+**[CLAUDE.md](CLAUDE.md)** est le point d'entrée : état du projet, règles,
+déroulé d'une session, recette de test, et ce qui reste à faire. Claude Code le
+lit automatiquement au démarrage d'une session.
