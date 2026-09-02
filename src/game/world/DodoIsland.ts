@@ -21,7 +21,9 @@ export class DodoIsland extends GameMap {
   readonly sugarSpots: ReadonlyArray<{ x: number; y: number }> = [
     { x: 27.5 * TILE, y: 5.5 * TILE },
     { x: 30.5 * TILE, y: 7.5 * TILE },
-    { x: 32.5 * TILE, y: 4.5 * TILE },
+    // Repositionné : (32.5, 4.5) tombait sur de l'eau profonde (tuile solide),
+    // rendant ce plant inatteignable — signalé par l'utilisateur en test.
+    { x: 29.5 * TILE, y: 4.5 * TILE },
     { x: 28.5 * TILE, y: 9.5 * TILE },
     { x: 33.5 * TILE, y: 8.5 * TILE }
   ];

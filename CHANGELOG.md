@@ -9,6 +9,15 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-02 — Cassonade inatteignable sur l'île du Dodo
+
+- **Corrige un plant de cassonade placé sur une tuile d'eau profonde**
+  (`DodoIsland.sugarSpots[2]`, signalé par l'utilisateur en test sur
+  téléphone : le nœud était visible mais impossible à ramasser, coincé dans
+  la bordure de la carte). Repositionné sur une tuile de mousse accessible
+  (29.5, 4.5) au lieu de (32.5, 4.5). Vérification systématique des autres
+  points fixes (monstres, PNJ, huîtres) : aucun autre cas.
+
 ### 2026-09-02 — branche `claude/disable-house-upgrade-jj9qvf`
 
 - **Amélioration de la maison désactivée** : trop facile à obtenir avec
