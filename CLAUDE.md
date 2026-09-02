@@ -52,20 +52,26 @@ manque que les PNG (voir « Livraison des assets » plus bas).
 
 ## Déroulé d'une session
 
-1. **Travailler sur la branche de session** (`claude/...`), pas directement sur
-   `staging`.
+0. **Créer une branche dédiée** en tout début de session, à partir de `staging`
+   (jamais de commit direct sur `main` ou `staging` — les deux sont protégées
+   côté GitHub, seule une PR peut y intégrer du travail).
+1. **Travailler sur la branche de session** (`claude/...`).
 2. **Valider avant de proposer quoi que ce soit** :
    - `npm run build` (typecheck + build) ;
    - `npm run assets:check` si des assets sont concernés ;
    - un **test de fumée sous Chromium** (recette ci-dessous) avec de vraies
      assertions, pas seulement « la page s'affiche » ;
-   - une **revue par l'agent `tech-lead`** avant tout merge. Corriger ce qu'il
+   - une **revue par l'agent `tech-lead`** avant toute PR. Corriger ce qu'il
      classe 🔴/🔶 avant de déployer.
-3. **Merger dans `staging`** et pousser → déploiement staging automatique.
-   Vérifier que le workflow GitHub Actions passe au vert avant d'annoncer.
-4. **Attendre le retour de l'utilisateur** (il teste sur son téléphone), puis
-   promouvoir en production **seulement s'il le demande explicitement**
-   (`git checkout main && git merge --ff-only staging && git push`).
+3. **En fin de session, utiliser le skill `end-session`** (`/end-session`) : il
+   met à jour la documentation, pousse la branche, ouvre une **PR vers `staging`**
+   (jamais de merge direct) et archive proprement la session. Ne jamais laisser
+   une session se terminer avec du travail non poussé ou non documenté.
+   Vérifier que le workflow GitHub Actions passe au vert sur la PR avant de
+   l'annoncer comme prête.
+4. **Attendre le retour de l'utilisateur** (il teste sur son téléphone après
+   merge sur `staging`), puis promouvoir en production **seulement s'il le
+   demande explicitement** (PR de `staging` vers `main`).
 
 ### Test de fumée sous Chromium
 
