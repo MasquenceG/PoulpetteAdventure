@@ -63,14 +63,15 @@ manque que les PNG (voir « Livraison des assets » plus bas).
      assertions, pas seulement « la page s'affiche » ;
    - une **revue par l'agent `tech-lead`** avant toute PR. Corriger ce qu'il
      classe 🔴/🔶 avant de déployer.
-3. **En fin de session, utiliser le skill `end-session`** (`/end-session`) : il
-   met à jour la documentation, pousse la branche, ouvre une **PR vers `staging`**
-   (jamais de merge direct) et archive proprement la session. Ne jamais laisser
-   une session se terminer avec du travail non poussé ou non documenté.
-   ⚠️ Ce skill ne s'invoque que sur demande explicite de l'utilisateur — jamais
-   de sa propre initiative, même si le travail semble terminé.
-   Vérifier que le workflow GitHub Actions passe au vert sur la PR avant de
-   l'annoncer comme prête.
+3. **Ne jamais laisser du travail non poussé ou non documenté** : committer et
+   pousser la branche de session au fil de l'eau. Si l'utilisateur demande
+   d'ouvrir une PR (« ouvre une PR », « propose ça », etc.), le faire
+   directement (`git push`, mise à jour de la doc si besoin, PR vers `staging`
+   — jamais de merge direct).
+   ⚠️ Le skill `end-session` ne s'invoque **que** si l'utilisateur tape
+   littéralement `/end-session` (ou dit explicitement « termine/clos la
+   session ») — jamais pour une simple demande de PR, et jamais de sa propre
+   initiative. C'est un skill que l'utilisateur seul déclenche.
 4. **Attendre le retour de l'utilisateur** (il teste sur son téléphone après
    merge sur `staging`), puis promouvoir en production **seulement s'il le
    demande explicitement** (PR de `staging` vers `main`).
