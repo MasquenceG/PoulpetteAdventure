@@ -3,7 +3,12 @@
 Plan par itérations. Chaque itération est jouable, déployée sur **staging** d'abord,
 puis promue en production sur demande. Les agents Claude utiles sont notés par phase.
 
-## ✅ Itération 0 — Pre-Alpha « ça bouge » (cette version)
+> **État au 2 septembre 2026 — l'Alpha est terminée et en production.**
+> Les itérations 0, 1 et 2 sont livrées, testées sur téléphone et promues sur
+> `main` (commit `af3f8be`, `GAME_VERSION` 0.3.0-alpha2, `SAVE_VERSION` 5).
+> La suite du travail commence à l'**itération 3 — Beta 1**.
+
+## ✅ Itération 0 — Pre-Alpha « ça bouge »
 
 **Objectif : une boucle de jeu jouable de bout en bout, uniquement en placeholders.**
 
@@ -19,7 +24,7 @@ puis promue en production sur demande. Les agents Claude utiles sont notés par 
 
 **Agents utilisés** : cloud-architect (pipeline), senior-developer (implémentation).
 
-## ✅ Itération 1 — Alpha 1 « le cœur du RPG » (cette version)
+## ✅ Itération 1 — Alpha 1 « le cœur du RPG »
 
 **Objectif : les systèmes RPG de base, toujours en placeholders.**
 
@@ -38,7 +43,7 @@ puis promue en production sur demande. Les agents Claude utiles sont notés par 
 **Agents utilisés** : game-master (spec chiffrée complète), senior-developer
 (implémentation), tech-lead (revue : 🔶 → correctifs de robustesse appliqués).
 
-## ✅ Itération 2 — Alpha 2 « le hub et le monde » (cette version)
+## ✅ Itération 2 — Alpha 2 « le hub et le monde »
 
 **Objectif : l'île des Guilis devient un vrai hub.**
 
@@ -62,6 +67,23 @@ puis promue en production sur demande. Les agents Claude utiles sont notés par 
 **narrative-designer** (Fête des Bulles, noms des lieux, tous les dialogues),
 senior-developer (implémentation), tech-lead (revue avant merge).
 
+### ✅ Finition de l'Alpha (retours de test sur téléphone)
+
+- [x] **Un seul fondu** au changement de carte : la courbe alpha était inversée,
+      l'écran révélait l'ancienne carte avant de re-noircir. Durée 0,9 s.
+- [x] **Messages de zone à usage unique** (nom du lieu, ambiance de la maison,
+      embarquement) mémorisés dans la sauvegarde ; migration v3 → v4. Le message
+      du bateau verrouillé, lui, se répète : il explique pourquoi rien ne se passe.
+- [x] **Bouton de fermeture des panneaux réparé** : les boutons ⚔ et 🎒,
+      invisibles mais toujours à l'écoute, avalaient les taps destinés au panneau
+      (le ✕ de la carte du monde tombait pile sous 🎒). `TouchControls.inputMode`
+      neutralise le HUD selon ce qui est ouvert.
+- [x] **Renommages** : Guili → **Grosse Marmotte** (marron), île des Ronrons →
+      **île du Dodo**, Tonton Ronron → **Petite chouette qui chante** (rose),
+      Dodo en difficulté ★☆☆. Migration v4 → v5 (les identifiants renommés
+      vivaient dans la sauvegarde).
+- [x] Promotion en **production** (`staging` → `main`) sur demande de l'utilisateur.
+
 ### Reporté de l'Alpha 2 vers plus tard
 
 - **Marmite et recettes** (cuisiner ses beignets) : proposé par le game-master,
@@ -76,6 +98,12 @@ senior-developer (implémentation), tech-lead (revue avant merge).
       piloté par un script unique — voir **[pixel-generator.md](pixel-generator.md)**.
 - [ ] Sprites de Poulpette avec animations (marche 4 directions, combat, manger…),
       tileset des deux îles, PNJ, monstres.
+      ⏳ **Livraison en cours** : la branche `origin/assets/poulpette-marche`
+      (`c1557fb`) apporte `poulpette_walk_down.png` et `poulpette_walk_up.png`
+      (4 frames de 32×32, palette verrouillée de 16 couleurs) ; `walk_side`
+      manque encore. Cette branche part d'un commit **antérieur** au système de
+      sprites et aux renommages : n'en reprendre que `public/assets/`, jamais
+      merger telle quelle. Détail dans CLAUDE.md.
 - [x] Système d'animation par spritesheet dans le moteur : `SpriteBank`
       (`src/game/render/Sprites.ts`), bascule automatique placeholder → sprite
       pilotée par `public/assets/assets.json`, marche 4 directions, attaque,
@@ -84,6 +112,12 @@ senior-developer (implémentation), tech-lead (revue avant merge).
       validateur `npm run assets:check`.
 - [ ] UI habillée (cadres, boutons, cœurs pixel art).
 - [ ] Écran titre + écran « installe-moi » PWA.
+- [ ] Passer `GAME_VERSION` à `0.4.0-beta1` quand l'itération démarre.
+
+**Ordre conseillé** : suivre l'ordre des lots d'`assets-manifest.json` — Poulpette
+d'abord (c'est elle qu'on regarde tout le temps), puis les monstres, puis les
+tuiles, puis le décor et l'UI. Chaque lot livré est immédiatement visible dans le
+jeu sans toucher au code : c'est `public/assets/assets.json` qui commande.
 
 **Agents** : **pixel-artist** (prompts de génération, palettes, contrôle qualité des
 sprites), game-master (cohérence visuelle/lisibilité), senior-developer, tech-lead.

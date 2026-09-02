@@ -40,7 +40,7 @@ export const SPRITES = {
   poulpette_attack: S("poulpette_attack.png", 4),
   poulpette_dash: S("poulpette_dash.png", 4),
   // Monstres
-  monster_chatouilleux: S("monster_chatouilleux.png"),
+  monster_chat: S("monster_chat.png"),
   monster_pincefort: S("monster_pincefort.png"),
   monster_piquotin: S("monster_piquotin.png"),
   monster_gloutonet: S("monster_gloutonet.png", 2),
@@ -69,13 +69,13 @@ export const SPRITES = {
   prop_door: S("prop_door.png"),
   node_algue: S("node_algue.png"),
   node_huitre: S("node_huitre.png"),
-  node_sucrebulle: S("node_sucrebulle.png"),
+  node_cassonade: S("node_cassonade.png"),
   // Objets
   item_coquillage: S("item_coquillage.png"),
   item_algue: S("item_algue.png"),
   item_beignet: S("item_beignet.png"),
   item_perle: S("item_perle.png"),
-  item_sucrebulle: S("item_sucrebulle.png"),
+  item_cassonade: S("item_cassonade.png"),
   // Interface
   ui_heart: S("ui_heart.png", 2, 16, 16)
 } as const;

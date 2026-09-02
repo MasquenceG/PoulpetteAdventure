@@ -3,7 +3,7 @@ import { Player } from "./Player";
 import type { ItemId } from "../items";
 import { frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
 
-export type MonsterKindId = "chatouilleux" | "pincefort" | "piquotin" | "gloutonet";
+export type MonsterKindId = "chat" | "pincefort" | "piquotin" | "gloutonet";
 
 export interface MonsterKindDef {
   id: MonsterKindId;
@@ -23,16 +23,16 @@ export interface MonsterKindDef {
 
 /** Planche de sprites correspondant à chaque type de monstre. */
 const MONSTER_SPRITES: Record<MonsterKindId, SpriteId> = {
-  chatouilleux: "monster_chatouilleux",
+  chat: "monster_chat",
   pincefort: "monster_pincefort",
   piquotin: "monster_piquotin",
   gloutonet: "monster_gloutonet"
 };
 
 export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
-  chatouilleux: {
-    id: "chatouilleux",
-    name: "Chatouilleux",
+  chat: {
+    id: "chat",
+    name: "Chat",
     color: "#e04a6a",
     width: 22,
     height: 22,
@@ -95,7 +95,7 @@ export function rollLoot(kind: MonsterKindId): ItemId {
   if (kind === "piquotin") return r < 0.3 ? "perle" : "coquillage";
   if (kind === "gloutonet") {
     if (r < 0.4) return "perle";
-    return r < 0.7 ? "sucrebulle" : "coquillage";
+    return r < 0.7 ? "cassonade" : "coquillage";
   }
   return "coquillage";
 }

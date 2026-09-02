@@ -257,7 +257,7 @@
           "maxColors": 12,
           "prompt": "damp dark green moss ground, seamless texture",
           "generate": "--background none --no-trim",
-          "replaces": "Tile.Moss (#3f7a5a), le jardin de Tonton Ronron"
+          "replaces": "Tile.Moss (#3f7a5a), le jardin de la Petite chouette qui chante"
         }
       ]
     },
@@ -336,7 +336,7 @@
       "why": "Chaque monstre doit rester reconnaissable au premier coup d'oeil : c'est ce qui rend le combat lisible.",
       "items": [
         {
-          "file": "monster_chatouilleux.png",
+          "file": "monster_chat.png",
           "kind": "sprite",
           "frames": 1,
           "frameWidth": 32,
@@ -488,7 +488,7 @@
           "replaces": "pastille #dfe8f0"
         },
         {
-          "file": "item_sucrebulle.png",
+          "file": "item_cassonade.png",
           "kind": "sprite",
           "frames": 1,
           "frameWidth": 32,
@@ -552,7 +552,7 @@
           "replaces": "ellipse beige dans drawNodes()"
         },
         {
-          "file": "node_sucrebulle.png",
+          "file": "node_cassonade.png",
           "kind": "sprite",
           "frames": 1,
           "frameWidth": 32,

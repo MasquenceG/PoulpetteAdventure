@@ -1,6 +1,6 @@
 /** Objets de l'Alpha 1 (spec game-master). Piles max 99. */
 
-export type ItemId = "coquillage" | "algue" | "beignet" | "perle" | "sucrebulle";
+export type ItemId = "coquillage" | "algue" | "beignet" | "perle" | "cassonade";
 
 export interface ItemDef {
   id: ItemId;
@@ -17,7 +17,7 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   algue: { id: "algue", name: "Algue croquante", color: "#3f9e4d", heal: 1 },
   beignet: { id: "beignet", name: "Beignet de Guili", color: "#e8b04a", heal: -1 },
   perle: { id: "perle", name: "Perle", color: "#dfe8f0", heal: 0 },
-  sucrebulle: { id: "sucrebulle", name: "Sucrebulle", color: "#f2a3c7", heal: 0 }
+  cassonade: { id: "cassonade", name: "Cassonade", color: "#f2a3c7", heal: 0 }
 };
 
 export type Inventory = Partial<Record<ItemId, number>>;
