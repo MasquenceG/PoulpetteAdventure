@@ -33,6 +33,15 @@ Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Gui
    explicite de l'utilisateur. Toujours staging d'abord.
 6. Textes du jeu et docs en français ; identifiants de code en anglais.
 
+## Convention de session
+
+- Chaque session Claude Code **crée sa propre branche** en tout début de travail
+  (à partir de `staging`), jamais de commit direct sur `main` ou `staging`.
+- En fin de session, utiliser le skill **`end-session`** (`/end-session`) : il met
+  à jour la documentation, ouvre une PR vers `staging` et archive proprement la
+  session. Ne jamais laisser une session se terminer avec du travail non poussé
+  ou non documenté.
+
 ## Agents disponibles (.claude/agents/)
 
 - `game-master` — jouabilité, équilibrage, design de quêtes/PNJ.
