@@ -562,7 +562,7 @@ export class Game {
   }
 
   private toggleInventory(): void {
-    if (this.dialogue.open || this.worldMap.open || this.housePanel.open || this.fade > 0) return;
+    if (this.dialogue.open || this.worldMap.open || this.housePanel.open || this.fade > 0 || this.sleep > 0) return;
     this.inventoryPanel.toggle();
     this.audio.play("ui");
     if (this.inventoryPanel.open) this.controls.inventoryBadge = false;
