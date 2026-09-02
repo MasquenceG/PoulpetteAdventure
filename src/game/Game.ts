@@ -37,7 +37,6 @@ const FADE_DURATION = 0.9;
 const FADE_HALF = FADE_DURATION / 2;
 const AUTOSAVE_INTERVAL = 5; // secondes
 const QUEST_TARGET = 3;
-const VOYAGE_GLOUTONETS = 5;
 const VOYAGE_CASSONADE = 3;
 
 /** Planche de sprites correspondant à chaque tuile (celles qui en ont une). */
@@ -58,13 +57,12 @@ const TILE_SPRITES: Partial<Record<Tile, SpriteId>> = {
 
 /** Planche de sprites par type de ressource ramassable. */
 const NODE_SPRITES: Record<GatherNode["kind"], SpriteId> = {
-  algue: "node_algue",
   huitre: "node_huitre",
   cassonade: "node_cassonade"
 };
 
 /** Repousse des ressources ramassables (ms). */
-const REGROW_MS = { algue: 120_000, huitre: 180_000, cassonade: 240_000 };
+const REGROW_MS = { huitre: 180_000, cassonade: 240_000 };
 
 interface SpawnPoint {
   key: string; // « carte:index », clé de sauvegarde
@@ -77,7 +75,7 @@ interface SpawnPoint {
 
 interface GatherNode {
   key: string; // « carte:type:index »
-  kind: "algue" | "huitre" | "cassonade";
+  kind: "huitre" | "cassonade";
   x: number;
   y: number;
 }
@@ -95,7 +93,7 @@ const MARMOTTE_INTRO = [
   "Bonjour Poulpette ! Les Chats embêtent toute la plage…",
   "Tapote le bouton épée pour les chatouiller. Élimine-en 3, veux-tu ?",
   "Ramasse aussi 3 coquillages, ils en laissent tomber en partant.",
-  "Si tu as bobo, mange une algue croquante depuis ton sac !"
+  "Si tu as bobo, va faire une sieste dans ton lit : ça soigne tout !"
 ];
 const MARMOTTE_IN_PROGRESS = ["Alors, ces Chats ? Il t'en reste à chatouiller sur la plage !"];
 const MARMOTTE_TURN_IN = [
@@ -129,16 +127,16 @@ const MARMOTTE_DONE = [
 const CHOUETTE_INTRO = [
   "Hou-hou… ? Oh, une petite bulle toute blanche. Bienvenue, bienvenue.",
   "Je chante pour endormir l'île. C'est pour ça qu'on l'appelle le Dodo.",
-  "De la cassonade ? J'en ai un jardin entier… mais les Gloutonets s'en régalent.",
-  "Chasse-les gentiment, petite bulle, et cueille tout ce que tu veux."
+  "De la cassonade ? J'en ai un jardin entier, au nord-est. Sers-toi !",
+  "Elle repousse toute seule, alors cueille tout ce que tu veux."
 ];
 const CHOUETTE_PROGRESS = [
-  "Les Gloutonets sont gourmands, pas méchants. Chatouille-les, ils filent.",
-  "La cassonade rose est la meilleure. Elle sent la barbe à papa… hou-hou."
+  "La cassonade rose est la meilleure. Elle sent la barbe à papa… hou-hou.",
+  "Le jardin est au nord-est, sur la mousse. Continue, petite bulle !"
 ];
 const CHOUETTE_TURN_IN = [
   "Ton panier déborde, petite bulle ! La Marmotte va en pleurer de joie.",
-  "Prends aussi cette perle. Elle dormait sous mon nid depuis des lustres.",
+  "Tiens, prends aussi ces beignets pour la route.",
   "Reviens quand tu veux. Je serai là, à chanter pour les endormis."
 ];
 const CHOUETTE_DONE = [
@@ -377,16 +375,10 @@ export class Game {
       ["chat", 28 * TILE, 15 * TILE],
       ["chat", 12 * TILE, 9.5 * TILE],
       ["chat", 25 * TILE, 18 * TILE],
-      ["pincefort", 5.5 * TILE, 12 * TILE],
-      ["pincefort", 34.5 * TILE, 12 * TILE],
-      ["pincefort", 24 * TILE, 20.5 * TILE],
       ["piquotin", 13 * TILE, 7 * TILE],
       ["piquotin", 28.5 * TILE, 16.5 * TILE]
     ];
     this.addSpawns("guilis", points);
-    m.algaeSpots.forEach((s, i) =>
-      this.nodes.push({ key: `guilis:algue:${i}`, kind: "algue", x: s.x, y: s.y })
-    );
     m.oysterSpots.forEach((s, i) =>
       this.nodes.push({ key: `guilis:huitre:${i}`, kind: "huitre", x: s.x, y: s.y })
     );
@@ -407,17 +399,9 @@ export class Game {
       )
     );
     const points: Array<[MonsterKindId, number, number]> = [
-      ["pincefort", 9 * TILE, 14 * TILE],
-      ["pincefort", 18 * TILE, 22 * TILE],
-      ["pincefort", 30 * TILE, 14 * TILE],
       ["piquotin", 10.5 * TILE, 6 * TILE],
       ["piquotin", 30.5 * TILE, 18 * TILE],
-      ["piquotin", 22 * TILE, 6 * TILE],
-      // Gloutonets autour de la lagune, espacés d'au moins 6 tuiles
-      ["gloutonet", 14 * TILE, 12 * TILE],
-      ["gloutonet", 22 * TILE, 12 * TILE],
-      ["gloutonet", 14 * TILE, 18 * TILE],
-      ["gloutonet", 22 * TILE, 18 * TILE]
+      ["piquotin", 22 * TILE, 6 * TILE]
     ];
     this.addSpawns("dodo", points);
     m.sugarSpots.forEach((s, i) =>
@@ -447,11 +431,7 @@ export class Game {
   }
 
   private makeMonster(kind: MonsterKindId, x: number, y: number): Monster {
-    const m = new Monster(kind, x, y);
-    if (kind === "gloutonet") {
-      m.onShoot = (sx, sy, dx, dy) => this.bubbles.spawn(sx, sy, dx, dy);
-    }
-    return m;
+    return new Monster(kind, x, y);
   }
 
   /** Voyage en bateau : fondu au noir puis changement de carte. */
@@ -516,11 +496,6 @@ export class Game {
     if (this.welcome.stage === "active" && spawn.kind === "chat" && this.welcome.kills < QUEST_TARGET) {
       this.welcome.kills++;
       this.showHint(`Chats ${this.welcome.kills}/${QUEST_TARGET}`, 4);
-      this.controls.inventoryBadge = true;
-    }
-    if (this.voyage.stage === "active" && this.voyage.step === 2 && spawn.kind === "gloutonet" && this.voyage.gloutonets < VOYAGE_GLOUTONETS) {
-      this.voyage.gloutonets++;
-      this.showHint(`Gloutonets ${this.voyage.gloutonets}/${VOYAGE_GLOUTONETS}`, 4);
       this.controls.inventoryBadge = true;
     }
     if (gained > 0) this.onLevelUp();
@@ -627,7 +602,9 @@ export class Game {
         return;
       }
       if (this.nearTap(wx, wy, home.workbench)) {
-        this.housePanel.show();
+        // Amélioration de la maison désactivée pour l'instant : elle reviendra
+        // avec de nouvelles cartes et de nouveaux objets.
+        this.showHint("L'établi est en pause. Reviens avec de nouvelles cartes explorées !", 3);
         this.audio.play("ui");
         return;
       }
@@ -713,11 +690,10 @@ export class Game {
           this.voyage.stage = "done";
           this.voyage.step = 4;
           removeItem(this.inventory, "cassonade", VOYAGE_CASSONADE);
-          addItem(this.inventory, "coquillage", 5);
-          addItem(this.inventory, "perle", 3);
+          addItem(this.inventory, "coquillage", 8);
           this.controls.inventoryBadge = true;
           this.audio.play("quest");
-          this.showHint("Récompense : 5 Coquillages, 3 Perles + 60 XP !", 4);
+          this.showHint("Récompense : 8 Coquillages + 60 XP !", 4);
           if (this.player.addXp(60) > 0) this.onLevelUp();
         };
       } else {
@@ -745,12 +721,11 @@ export class Game {
       };
       return;
     }
-    if (this.voyage.gloutonets >= VOYAGE_GLOUTONETS && this.voyage.cassonade >= VOYAGE_CASSONADE) {
+    if (this.voyage.cassonade >= VOYAGE_CASSONADE) {
       if (this.voyage.step < 3) {
         this.dialogue.show(npc.name, CHOUETTE_TURN_IN);
         this.onDialogueEnd = () => {
           this.voyage.step = 4;
-          addItem(this.inventory, "perle", 1);
           addItem(this.inventory, "beignet", 2);
           this.controls.inventoryBadge = true;
           this.audio.play("quest");
@@ -1013,9 +988,8 @@ export class Game {
       }
       if (Math.hypot(node.x - this.player.x, node.y - this.player.y) < this.player.radius + 8) {
         this.nodesTaken[node.key] = now;
-        if (node.kind === "algue") this.gainItem("algue", 1);
-        else if (node.kind === "huitre") {
-          this.gainItem(Math.random() < 0.3 ? "perle" : "coquillage", 1);
+        if (node.kind === "huitre") {
+          this.gainItem("coquillage", 1);
         } else {
           this.gainItem("cassonade", Math.random() < 0.2 ? 2 : 1);
         }
@@ -1200,16 +1174,7 @@ export class Game {
       if ((this.nodesTaken[node.key] ?? 0) !== 0) continue;
       if (this.sprites.draw(ctx, NODE_SPRITES[node.kind], 0, node.x, node.y)) continue;
       const sway = Math.sin(this.elapsed * 2 + node.x) * 2;
-      if (node.kind === "algue") {
-        ctx.strokeStyle = "#2f8f3e";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.moveTo(node.x - 4, node.y + 8);
-        ctx.quadraticCurveTo(node.x - 6 + sway, node.y - 4, node.x - 2 + sway, node.y - 10);
-        ctx.moveTo(node.x + 4, node.y + 8);
-        ctx.quadraticCurveTo(node.x + 6 + sway, node.y - 2, node.x + 2 + sway, node.y - 8);
-        ctx.stroke();
-      } else if (node.kind === "huitre") {
+      if (node.kind === "huitre") {
         ctx.fillStyle = "#cbb994";
         ctx.beginPath();
         ctx.ellipse(node.x, node.y, 9, 6, 0, 0, Math.PI * 2);

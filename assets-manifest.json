@@ -347,17 +347,6 @@
           "replaces": "carre rose-rouge 22x22 (#e04a6a)"
         },
         {
-          "file": "monster_pincefort.png",
-          "kind": "sprite",
-          "frames": 1,
-          "frameWidth": 32,
-          "frameHeight": 32,
-          "transparent": true,
-          "maxColors": 16,
-          "prompt": "a sturdy orange crab with big pincers",
-          "replaces": "rectangle orange 26x18 (#e08a2e)"
-        },
-        {
           "file": "monster_piquotin.png",
           "kind": "sprite",
           "frames": 1,
@@ -367,22 +356,6 @@
           "maxColors": 16,
           "prompt": "a small purple spiky sea urchin creature",
           "replaces": "losange violet 20x20 (#8a4ae0)"
-        },
-        {
-          "file": "monster_gloutonet.png",
-          "kind": "animation",
-          "frames": 2,
-          "frameWidth": 32,
-          "frameHeight": 32,
-          "transparent": true,
-          "maxColors": 16,
-          "prompt": "a chubby round blue-green creature with a big mouth",
-          "framePrompts": [
-            "a chubby round blue-green creature with a big mouth, closed, calm",
-            "a chubby round blue-green creature with a big mouth, cheeks puffed up, about to spit"
-          ],
-          "replaces": "cercle cyan 26x26 (#6fa8c4) qui gonfle de 25 % au telegraphe",
-          "notes": "La frame 2 est le telegraphe de 0,45 s avant le tir : elle doit se voir immediatement."
         },
         {
           "file": "fx_bubble.png",
@@ -455,17 +428,6 @@
           "replaces": "pastille #e8d0a8"
         },
         {
-          "file": "item_algue.png",
-          "kind": "sprite",
-          "frames": 1,
-          "frameWidth": 32,
-          "frameHeight": 32,
-          "transparent": true,
-          "maxColors": 10,
-          "prompt": "a bundle of crisp green seaweed",
-          "replaces": "pastille #3f9e4d"
-        },
-        {
           "file": "item_beignet.png",
           "kind": "sprite",
           "frames": 1,
@@ -475,17 +437,6 @@
           "maxColors": 10,
           "prompt": "a golden ring shaped doughnut",
           "replaces": "pastille #e8b04a"
-        },
-        {
-          "file": "item_perle.png",
-          "kind": "sprite",
-          "frames": 1,
-          "frameWidth": 32,
-          "frameHeight": 32,
-          "transparent": true,
-          "maxColors": 10,
-          "prompt": "a shiny white pearl",
-          "replaces": "pastille #dfe8f0"
         },
         {
           "file": "item_cassonade.png",
@@ -528,17 +479,6 @@
           "maxColors": 16,
           "prompt": "a small cosy cottage with a red roof, top down view",
           "replaces": "rectangle brun + bandeau rouge"
-        },
-        {
-          "file": "node_algue.png",
-          "kind": "sprite",
-          "frames": 1,
-          "frameWidth": 32,
-          "frameHeight": 32,
-          "transparent": true,
-          "maxColors": 10,
-          "prompt": "a small clump of green seaweed growing from the ground",
-          "replaces": "deux courbes vertes dessinees dans drawNodes()"
         },
         {
           "file": "node_huitre.png",
