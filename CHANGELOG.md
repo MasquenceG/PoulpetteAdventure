@@ -9,6 +9,30 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-02 — branche `claude/disable-house-upgrade-jj9qvf`
+
+- **Amélioration de la maison désactivée** : trop facile à obtenir avec
+  seulement deux îles. Le code reste en place (`HousePanel`, `upgradeHouse()`,
+  `HOUSE_UPGRADES`) mais l'établi affiche désormais un message d'attente au
+  lieu d'ouvrir le panneau. `houseLevel` reste bloqué à 1.
+- **Pincefort, Gloutonet, Perle et Algue croquante retirés du jeu** (code,
+  sprites du manifest et références supprimés, pas juste désactivés). Ces
+  noms sont libres pour de futurs ennemis/objets. La quête « Cap sur l'île du
+  Dodo » ne demande plus que de récolter la cassonade (ne demande plus de
+  chasser de Gloutonets). Dialogues et récompenses ajustés en conséquence.
+- `assets-manifest.json` réduit à 36 fichiers / 57 frames (suppression des
+  entrées des sprites retirés).
+- Aucun changement de `SaveData` / `SAVE_VERSION` : le champ
+  `VoyageQuest.gloutonets` reste dans le format de sauvegarde (toujours à 0,
+  ignoré par le jeu) pour ne pas casser les sauvegardes existantes ; les
+  anciens objets `algue`/`perle` en inventaire sont silencieusement ignorés
+  au chargement.
+- **Nouvel effet de sieste** : taper sur le lit déclenche désormais un fondu
+  bleu nuit (jamais totalement opaque) avec un 💤 qui monte au-dessus de
+  Poulpette pendant ~1,4 s, avant de restaurer les PV au max. Contrôles
+  neutralisés pendant l'effet, sur le même modèle que le fondu de transition
+  entre cartes.
+
 ### 2026-09-02 — branche `claude/game-names-list-pug0fa`
 
 - Renommage de trois noms figés du jeu : le monstre « Chatouilleux » devient

@@ -21,21 +21,12 @@ export class GuilisIsland extends GameMap {
   /** Bout du ponton : embarquement sur Le Bato. */
   readonly boatSpot = { x: 20.5 * TILE, y: 22 * TILE };
 
-  /** Bancs d'huîtres : coquillages, parfois une perle (repousse 180 s). */
+  /** Bancs d'huîtres : coquillages (repousse 180 s). */
   readonly oysterSpots: ReadonlyArray<{ x: number; y: number }> = [
     { x: 7.5 * TILE, y: 15.5 * TILE },
     { x: 32.5 * TILE, y: 10.5 * TILE },
     { x: 14.5 * TILE, y: 20.5 * TILE },
     { x: 27.5 * TILE, y: 6.5 * TILE }
-  ];
-
-  /** Touffes d'algues croquantes (positions fixes, repousse gérée par le jeu). */
-  readonly algaeSpots: ReadonlyArray<{ x: number; y: number }> = [
-    { x: 15.5 * TILE, y: 12.5 * TILE },
-    { x: 23.5 * TILE, y: 10.5 * TILE },
-    { x: 17.5 * TILE, y: 17.5 * TILE },
-    { x: 26.5 * TILE, y: 13.5 * TILE },
-    { x: 21.5 * TILE, y: 16.5 * TILE }
   ];
 
   constructor() {

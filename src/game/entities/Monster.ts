@@ -3,7 +3,7 @@ import { Player } from "./Player";
 import type { ItemId } from "../items";
 import { frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
 
-export type MonsterKindId = "chat" | "pincefort" | "piquotin" | "gloutonet";
+export type MonsterKindId = "chat" | "piquotin";
 
 export interface MonsterKindDef {
   id: MonsterKindId;
@@ -24,9 +24,7 @@ export interface MonsterKindDef {
 /** Planche de sprites correspondant à chaque type de monstre. */
 const MONSTER_SPRITES: Record<MonsterKindId, SpriteId> = {
   chat: "monster_chat",
-  pincefort: "monster_pincefort",
-  piquotin: "monster_piquotin",
-  gloutonet: "monster_gloutonet"
+  piquotin: "monster_piquotin"
 };
 
 export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
@@ -44,20 +42,6 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
     xp: 5,
     respawn: 45
   },
-  pincefort: {
-    id: "pincefort",
-    name: "Pincefort",
-    color: "#e08a2e",
-    width: 26,
-    height: 18,
-    hp: 5,
-    patrolSpeed: 40,
-    chaseSpeed: 75,
-    detectRange: 90,
-    contactDamage: 2,
-    xp: 10,
-    respawn: 90
-  },
   piquotin: {
     id: "piquotin",
     name: "Piquotin",
@@ -71,48 +55,19 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
     contactDamage: 1, // 2 pendant la charge
     xp: 15,
     respawn: 120
-  },
-  gloutonet: {
-    id: "gloutonet",
-    name: "Gloutonet",
-    color: "#6fa8c4",
-    width: 26,
-    height: 26,
-    hp: 8,
-    patrolSpeed: 18,
-    chaseSpeed: 0, // ne poursuit jamais : il recule et crache des bulles
-    detectRange: 200,
-    contactDamage: 1,
-    xp: 25,
-    respawn: 100
   }
 };
 
 /** Tire le butin d'un monstre (spec game-master). */
-export function rollLoot(kind: MonsterKindId): ItemId {
-  const r = Math.random();
-  if (kind === "pincefort") return r < 0.6 ? "algue" : "coquillage";
-  if (kind === "piquotin") return r < 0.3 ? "perle" : "coquillage";
-  if (kind === "gloutonet") {
-    if (r < 0.4) return "perle";
-    return r < 0.7 ? "cassonade" : "coquillage";
-  }
+export function rollLoot(_kind: MonsterKindId): ItemId {
   return "coquillage";
 }
 
-type MonsterState = "idle" | "telegraph" | "charge" | "rest" | "kite";
+type MonsterState = "idle" | "telegraph" | "charge" | "rest";
 
 const TELEGRAPH_TIME = 0.5;
 const CHARGE_MAX_DIST = 60;
 const REST_TIME = 1.5;
-const TILE_OFFSET = 32;
-
-// Gloutonet (ennemi à distance)
-const GLOUTONET_TELEGRAPH = 0.45;
-const GLOUTONET_SHOT_COOLDOWN = 2.2;
-const GLOUTONET_KITE_RANGE = 60; // en deçà, il recule
-const GLOUTONET_KITE_SPEED = 45;
-const GLOUTONET_KITE_TIME = 1;
 
 /** Monstre — placeholders : carré, rectangle ou losange coloré. */
 export class Monster {
@@ -129,10 +84,6 @@ export class Monster {
   private stateTimer = 0;
   private chargeDir = { x: 0, y: 1 };
   private chargeTraveled = 0;
-  /** Gloutonet : temps restant avant de pouvoir recracher une bulle. */
-  private shotTimer = 0;
-  /** Appelé quand le Gloutonet tire (le jeu fournit le pool de bulles). */
-  onShoot: ((x: number, y: number, dirX: number, dirY: number) => void) | null = null;
 
   constructor(
     readonly kind: MonsterKindId,
@@ -144,8 +95,6 @@ export class Monster {
     this.originX = x;
     this.originY = y;
     this.patrolAngle = (x * 7 + y * 13) % (Math.PI * 2);
-    // Désynchronise les tirs des Gloutonets voisins (0 / 0,55 / 1,1 / 1,65 s)
-    if (kind === "gloutonet") this.shotTimer = ((x + y) / TILE_OFFSET) % 4 * 0.55;
   }
 
   update(dt: number, player: Player, map: GameMap): void {
@@ -158,9 +107,6 @@ export class Monster {
 
     if (this.kind === "piquotin") {
       vx = this.updatePiquotin(dt, player, distToPlayer);
-      vy = this.pendingVy;
-    } else if (this.kind === "gloutonet") {
-      vx = this.updateGloutonet(dt, player, distToPlayer);
       vy = this.pendingVy;
     } else if (distToPlayer < this.def.detectRange) {
       // Poursuite du joueur
@@ -244,53 +190,6 @@ export class Monster {
     return vx;
   }
 
-  /**
-   * Gloutonet : il ne poursuit jamais. Il recule si on l'approche,
-   * et crache une bulle télégraphiée quand le joueur est à portée.
-   */
-  private updateGloutonet(dt: number, player: Player, distToPlayer: number): number {
-    if (this.shotTimer > 0) this.shotTimer -= dt;
-    this.stateTimer -= dt;
-    let vx = 0;
-    this.pendingVy = 0;
-
-    switch (this.state) {
-      case "telegraph":
-        if (this.stateTimer <= 0) {
-          const len = distToPlayer || 1;
-          this.onShoot?.(this.x, this.y, (player.x - this.x) / len, (player.y - this.y) / len);
-          this.shotTimer = GLOUTONET_SHOT_COOLDOWN;
-          this.state = "idle";
-        }
-        break;
-      case "kite": {
-        // Recule en s'éloignant du joueur
-        const len = distToPlayer || 1;
-        vx = ((this.x - player.x) / len) * GLOUTONET_KITE_SPEED;
-        this.pendingVy = ((this.y - player.y) / len) * GLOUTONET_KITE_SPEED;
-        if (this.stateTimer <= 0) this.state = "idle";
-        break;
-      }
-      default:
-        if (distToPlayer < GLOUTONET_KITE_RANGE) {
-          this.state = "kite";
-          this.stateTimer = GLOUTONET_KITE_TIME;
-        } else if (distToPlayer < this.def.detectRange && this.shotTimer <= 0) {
-          this.state = "telegraph";
-          this.stateTimer = GLOUTONET_TELEGRAPH;
-        } else {
-          // Dérive lente autour du point d'origine
-          this.patrolAngle += dt * 0.5;
-          const tx = this.originX + Math.cos(this.patrolAngle) * 24;
-          const ty = this.originY + Math.sin(this.patrolAngle) * 24;
-          vx = (tx - this.x) * (this.def.patrolSpeed / 15);
-          this.pendingVy = (ty - this.y) * (this.def.patrolSpeed / 15);
-        }
-        break;
-    }
-    return vx;
-  }
-
   takeHit(damage: number, fromX: number, fromY: number): void {
     if (!this.alive) return;
     this.hp -= damage;
@@ -316,17 +215,16 @@ export class Monster {
   private drawSprite(ctx: CanvasRenderingContext2D, sprites: SpriteBank, time: number): boolean {
     const id = MONSTER_SPRITES[this.kind];
     if (!sprites.has(id)) return false;
-    // Le Gloutonet a une frame de télégraphe dédiée
-    const frame = this.kind === "gloutonet" ? (this.state === "telegraph" ? 1 : 0) : frameAt(time, 1);
+    const frame = frameAt(time, 1);
     const telegraphing = this.state === "telegraph";
-    if (telegraphing && this.kind !== "gloutonet") {
+    if (telegraphing) {
       ctx.save();
       ctx.translate(this.x, this.y);
       ctx.scale(1.2, 1.2);
       ctx.translate(-this.x, -this.y);
     }
     const drawn = sprites.draw(ctx, id, frame, this.x, this.y);
-    if (telegraphing && this.kind !== "gloutonet") ctx.restore();
+    if (telegraphing) ctx.restore();
     // Éclair blanc au moment du coup
     if (drawn && this.hurtTimer > 0) {
       ctx.save();
@@ -356,16 +254,7 @@ export class Monster {
       h *= 1.2;
     }
     ctx.fillStyle = this.hurtTimer > 0 ? "#ffffff" : this.def.color;
-    if (this.kind === "gloutonet") {
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, w / 2, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = "#bfe6e0";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, w / 4, 0, Math.PI * 2);
-      ctx.stroke();
-    } else if (this.kind === "piquotin") {
+    if (this.kind === "piquotin") {
       // Losange
       ctx.beginPath();
       ctx.moveTo(this.x, this.y - h / 2);

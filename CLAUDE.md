@@ -63,14 +63,15 @@ manque que les PNG (voir « Livraison des assets » plus bas).
      assertions, pas seulement « la page s'affiche » ;
    - une **revue par l'agent `tech-lead`** avant toute PR. Corriger ce qu'il
      classe 🔴/🔶 avant de déployer.
-3. **En fin de session, utiliser le skill `end-session`** (`/end-session`) : il
-   met à jour la documentation, pousse la branche, ouvre une **PR vers `staging`**
-   (jamais de merge direct) et archive proprement la session. Ne jamais laisser
-   une session se terminer avec du travail non poussé ou non documenté.
-   ⚠️ Ce skill ne s'invoque que sur demande explicite de l'utilisateur — jamais
-   de sa propre initiative, même si le travail semble terminé.
-   Vérifier que le workflow GitHub Actions passe au vert sur la PR avant de
-   l'annoncer comme prête.
+3. **Ne jamais laisser du travail non poussé ou non documenté** : committer et
+   pousser la branche de session au fil de l'eau. Si l'utilisateur demande
+   d'ouvrir une PR (« ouvre une PR », « propose ça », etc.), le faire
+   directement (`git push`, mise à jour de la doc si besoin, PR vers `staging`
+   — jamais de merge direct).
+   ⚠️ Le skill `end-session` ne s'invoque **que** si l'utilisateur tape
+   littéralement `/end-session` (ou dit explicitement « termine/clos la
+   session ») — jamais pour une simple demande de PR, et jamais de sa propre
+   initiative. C'est un skill que l'utilisateur seul déclenche.
 4. **Attendre le retour de l'utilisateur** (il teste sur son téléphone après
    merge sur `staging`), puis promouvoir en production **seulement s'il le
    demande explicitement** (PR de `staging` vers `main`).
@@ -107,8 +108,8 @@ avant tout geste utilisateur).
 
 Le système est déjà en place, il ne manque que les fichiers :
 
-- `assets-manifest.json` — la **liste de courses** : 10 lots ordonnés, 41
-  fichiers, 62 frames, prompts déjà écrits.
+- `assets-manifest.json` — la **liste de courses** : 10 lots ordonnés, 36
+  fichiers, 57 frames, prompts déjà écrits.
 - `npm run assets:check` — le validateur : chaque échec affiche le réglage
   `repixel` qui corrige le problème.
 - `src/game/render/Sprites.ts` — le banc de sprites. Il ne charge **que** les
@@ -142,6 +143,23 @@ un simple merge ferait régresser le moteur. La reprendre en n'y prenant que
 `public/assets/` (`git checkout origin/assets/poulpette-marche -- public/assets/`),
 puis `npm run assets:check`, puis vérifier le rendu sous Chromium.
 
+### Contenu retiré (session du 2 septembre 2026)
+
+- **Amélioration de la maison désactivée** : trop facile à obtenir avec
+  seulement deux îles. Le code reste en place (`HousePanel`, `upgradeHouse()`
+  dans `Game.ts`, `HOUSE_UPGRADES` dans `stats.ts`) mais l'établi n'ouvre plus
+  le panneau — il affiche juste un message. `houseLevel` reste bloqué à 1.
+  À réactiver quand il y aura assez de cartes pour justifier une vraie
+  progression (retirer le message dans `handleTap`, redonner `this.housePanel.show()`).
+- **Pincefort, Gloutonet, Perle et Algue croquante retirés** (pas juste
+  désactivés — code, sprites du manifest et références supprimés). Ces noms
+  sont libres pour de nouveaux ennemis/objets qui arriveront avec de
+  nouvelles cartes. La quête « Cap sur l'île du Dodo » ne demande plus de
+  chasser de Gloutonets, seulement de récolter la cassonade.
+  `VoyageQuest.gloutonets` reste dans le format de sauvegarde (toujours à 0,
+  ignoré par le jeu) pour ne pas casser les sauvegardes existantes — pas
+  besoin de bump de `SAVE_VERSION`.
+
 ### Reporté volontairement de l'Alpha 2
 
 - **Marmite et recettes** (cuisiner ses beignets) — proposé par le game-master.
@@ -163,17 +181,20 @@ puis `npm run assets:check`, puis vérifier le rendu sous Chromium.
 - `src/game/Game.ts` — boucle 60 Hz (timestep fixe), caméra, orchestration des
   cartes et des portails, quêtes, HUD. Porte aussi `firstTime(clé)` (messages à
   usage unique, mémorisés dans la sauvegarde), `requestSave()` (aucune écriture
-  localStorage dans la boucle) et le fondu de transition entre cartes.
+  localStorage dans la boucle), le fondu de transition entre cartes et le fondu
+  de sieste (tap sur le lit : `this.sleep`, même modèle que le fondu de
+  transition — jamais les deux en même temps).
 - `src/game/world/GameMap.ts` — classe de base des cartes (tuiles, collisions
   cercle/AABB, génération d'île).
-- `src/game/world/` — `GuilisIsland` (hub : maison, ponton, algues, huîtres),
+- `src/game/world/` — `GuilisIsland` (hub : maison, ponton, huîtres),
   `DodoIsland` (haut-fonds, récifs, jardin de cassonade), `HomeInterior`
-  (lit, établi, pièce qui s'agrandit avec le niveau de maison).
+  (lit, établi — amélioration désactivée pour l'instant, voir « Contenu retiré »).
 - `src/game/stats.ts` — table de niveaux (PV/force/vitesse), courbe d'XP, cap.
 - `src/game/items.ts` — définitions d'objets et piles d'inventaire.
 - `src/game/entities/` — Player (stats par niveau, Propulsion, vitesse selon le
-  terrain), Npc (couleur de placeholder par PNJ), Monster (4 types : chargeur
-  télégraphié, tireur à distance), Bubble (pool de projectiles pré-alloué).
+  terrain), Npc (couleur de placeholder par PNJ), Monster (2 types : Chat et
+  Piquotin, chargeur télégraphié), Bubble (pool de projectiles pré-alloué,
+  inutilisé depuis le retrait du Gloutonet — prêt pour un futur ennemi à distance).
 - `src/game/render/Sprites.ts` — banc de sprites : charge les planches déclarées
   dans `public/assets/assets.json` et les dessine, avec **repli automatique sur
   les placeholders**. Aucun fichier déclaré = aucune requête, rendu Alpha inchangé.
@@ -183,7 +204,8 @@ puis `npm run assets:check`, puis vérifier le rendu sous Chromium.
   sinon leurs zones invisibles avalent les taps destinés au panneau.
 - `src/game/ui/` — DialogueBox, InventoryPanel (3 onglets Sac/Poulpette/Quêtes
   + réglages son/vibration), WorldMapPanel (carte du monde), HousePanel
-  (améliorations de la maison). Tous mettent le jeu en pause.
+  (améliorations de la maison — code conservé mais son déclencheur est
+  désactivé, voir « Contenu retiré »). Tous mettent le jeu en pause.
 - `src/game/save/SaveManager.ts` — localStorage versionné + migrations.
 
 ## Personnages et lieux (noms figés)
@@ -203,11 +225,12 @@ ajouté à cette liste : c'est la seule source canonique des noms figés.
   **La Mer des Bulles** — la carte du monde.
 - Monstres (id de code entre parenthèses) : **Chat** (`chat`, anciennement
   « Chatouilleux » — de simples chats, Poulpette n'aime pas les chats),
-  **Pincefort** (`pincefort`), **Piquotin** (`piquotin`, chargeur télégraphié),
-  **Gloutonet** (`gloutonet`, tireur à distance, île du Dodo).
+  **Piquotin** (`piquotin`, chargeur télégraphié).
+  Pincefort et Gloutonet ont été retirés (voir « Contenu retiré » plus bas) ;
+  ces noms sont libres pour de futurs monstres.
 - Objets (id de code entre parenthèses, nom d'affichage complet) :
   - Coquillage (`coquillage`)
-  - Algue croquante (`algue`)
   - Beignet de Guili (`beignet`)
-  - Perle (`perle`)
   - **Cassonade** (`cassonade`, anciennement « Sucrebulle »)
+  - Perle et Algue croquante ont été retirées (voir « Contenu retiré » plus bas) ;
+    ces noms sont libres pour de futurs objets.

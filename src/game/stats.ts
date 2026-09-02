@@ -56,8 +56,7 @@ export const HOUSE_UPGRADES: HouseUpgrade[] = [
     name: "Maison douillette",
     cost: [
       { id: "coquillage", count: 12 },
-      { id: "perle", count: 3 },
-      { id: "algue", count: 4 }
+      { id: "cassonade", count: 4 }
     ],
     effects: ["PV max +1", "Pièce agrandie et fenêtre"]
   },
@@ -66,7 +65,6 @@ export const HOUSE_UPGRADES: HouseUpgrade[] = [
     name: "Maison de l'exploratrice",
     cost: [
       { id: "coquillage", count: 30 },
-      { id: "perle", count: 10 },
       { id: "cassonade", count: 8 }
     ],
     effects: ["PV max +2 (cumul +3)", "Propulsion rechargée en 2,2 s"]
