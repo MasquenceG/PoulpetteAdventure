@@ -75,5 +75,8 @@ export class DodoIsland extends GameMap {
     this.set(11, 5, Tile.Rock);
     this.set(20, 23, Tile.Rock);
     this.set(31, 18, Tile.Rock);
+
+    // Bordure de la carte : plage puis eau peu profonde avant l'eau profonde
+    this.addShallowShoreline();
   }
 }
