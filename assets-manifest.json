@@ -217,9 +217,9 @@
       ]
     },
     {
-      "id": "tileset-ronrons",
+      "id": "tileset-dodo",
       "order": 4,
-      "title": "Tileset — ile des Ronrons",
+      "title": "Tileset — ile du Dodo",
       "status": "todo",
       "why": "Les haut-fonds doivent se lire comme un terrain qui ralentit, pas comme un bug d'affichage.",
       "items": [
@@ -402,33 +402,37 @@
       "order": 7,
       "title": "PNJ",
       "status": "todo",
-      "why": "Guili et Tonton Ronron portent toute la narration : ils doivent avoir une silhouette distincte.",
+      "why": "La Grosse Marmotte et la Petite chouette qui chante portent toute la narration : elles doivent avoir une silhouette distincte.",
       "items": [
         {
-          "file": "npc_guili.png",
+          "file": "npc_marmotte.png",
           "kind": "animation",
           "frames": 2,
           "frameWidth": 32,
           "frameHeight": 32,
           "transparent": true,
           "maxColors": 16,
-          "prompt": "a small round friendly green creature with big eyes",
+          "prompt": "a plump friendly brown marmot with round cheeks",
           "framePrompts": [
-            "a small round friendly green creature with big eyes, standing",
-            "a small round friendly green creature with big eyes, standing, slightly taller"
+            "a plump friendly brown marmot with round cheeks, standing",
+            "a plump friendly brown marmot with round cheeks, standing, slightly taller"
           ],
-          "replaces": "cercle vert 12 de rayon (#7ed957) qui respire"
+          "replaces": "cercle marron 12 de rayon (#8a6242) qui respire"
         },
         {
-          "file": "npc_ronron.png",
-          "kind": "sprite",
-          "frames": 1,
+          "file": "npc_chouette.png",
+          "kind": "animation",
+          "frames": 2,
           "frameWidth": 32,
           "frameHeight": 32,
           "transparent": true,
           "maxColors": 16,
-          "prompt": "a large sleepy round grey cat-like creature, eyes closed, sitting",
-          "replaces": "PNJ de l'ile des Ronrons (pas encore de placeholder dedie)"
+          "prompt": "a small pink owl with big round eyes, singing",
+          "replaces": "cercle rose 12 de rayon (#e8a0c4) qui respire",
+          "framePrompts": [
+            "a small pink owl with big round eyes, perched, beak closed",
+            "a small pink owl with big round eyes, perched, beak open singing"
+          ]
         }
       ]
     },

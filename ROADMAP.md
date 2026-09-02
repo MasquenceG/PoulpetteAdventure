@@ -50,12 +50,12 @@ puis promue en production sur demande. Les agents Claude utiles sont notés par 
 - [x] Système multi-cartes : classe de base `GameMap`, tuiles-portails avec
       verrou anti-rebond, fondu de transition, sauvegarde de la carte courante,
       ressources et réapparitions suivies par carte.
-- [x] **Île des Ronrons** (36×26) : lagune de haut-fonds ralentissants, barrière
-      de récifs à passages, jardin de sucrebulle, **Tonton Ronron**, et le
+- [x] **Île du Dodo** (36×26) : lagune de haut-fonds ralentissants, barrière
+      de récifs à passages, jardin de sucrebulle, la **Petite chouette qui chante**, et le
       **Gloutonet** — premier ennemi à distance (bulles télégraphiées).
 - [x] Sons placeholder WebAudio (15 bips, aucun asset) et vibrations limitées à
       une toutes les 250 ms ; réglages Sons / Vibrations dans l'onglet Poulpette.
-- [x] Quête « Cap sur l'île des Ronrons » en 4 étapes ; cap de niveau porté à 8 ;
+- [x] Quête « Cap sur l'île du Dodo » en 4 étapes ; cap de niveau porté à 8 ;
       bancs d'huîtres sur l'île des Guilis ; migration de sauvegarde v2 → v3.
 
 **Agents utilisés** : game-master (spec chiffrée : cartes, monstre, équilibrage),

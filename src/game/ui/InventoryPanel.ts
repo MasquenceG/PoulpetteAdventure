@@ -284,7 +284,7 @@ export class InventoryPanel {
     if (voyage.stage === "none") return;
     ctx.fillStyle = voyage.stage === "done" ? "rgba(255,255,255,0.55)" : "#ffd76a";
     ctx.font = "bold 15px monospace";
-    ctx.fillText("Cap sur l'île des Ronrons", x + 24, ly);
+    ctx.fillText("Cap sur l'île du Dodo", x + 24, ly);
     ly += 22;
     ctx.font = "13px monospace";
     if (voyage.stage === "done") {
@@ -294,7 +294,7 @@ export class InventoryPanel {
     }
     const steps: Array<[boolean, string]> = [
       [voyage.step > 1, "Aider Guili à préparer La Coquillette"],
-      [voyage.step > 2, "Saluer Tonton Ronron"],
+      [voyage.step > 2, "Saluer la Petite chouette qui chante"],
       [voyage.gloutonets >= 5, `Chasser les Gloutonets (${voyage.gloutonets}/5)`],
       [voyage.sucrebulle >= 3, `Récolter du sucrebulle (${voyage.sucrebulle}/3)`],
       [false, "Rapporter le sucrebulle à Guili"]

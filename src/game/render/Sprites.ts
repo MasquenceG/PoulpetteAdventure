@@ -46,8 +46,8 @@ export const SPRITES = {
   monster_gloutonet: S("monster_gloutonet.png", 2),
   fx_bubble: S("fx_bubble.png"),
   // PNJ
-  npc_guili: S("npc_guili.png", 2),
-  npc_ronron: S("npc_ronron.png"),
+  npc_marmotte: S("npc_marmotte.png", 2),
+  npc_chouette: S("npc_chouette.png", 2),
   // Tuiles
   tile_grass: S("tile_grass.png"),
   tile_flower: S("tile_flower.png"),

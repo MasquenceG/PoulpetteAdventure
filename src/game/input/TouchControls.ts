@@ -20,6 +20,17 @@ interface ButtonZone {
 
 const HOLD_THRESHOLD_MS = 300;
 
+/**
+ * Ce qui est actif selon ce qui est ouvert par-dessus le jeu.
+ * - `game` : joystick et boutons ⚔ / 🎒 répondent normalement.
+ * - `inventory` : seul 🎒 reste actif, c'est lui qui referme le sac.
+ * - `panel` : plus aucun bouton. Un panneau plein écran (carte du monde,
+ *   maison) ou un dialogue occupe l'écran, et **tout tap doit lui parvenir** —
+ *   sans quoi les boutons du HUD, invisibles mais toujours à l'écoute,
+ *   avalent les taps qui tombent sur leur ancienne zone.
+ */
+export type InputMode = "game" | "inventory" | "panel";
+
 export class TouchControls {
   /** Direction normalisée du joystick (0,0 si inactif). */
   direction = { x: 0, y: 0 };
@@ -29,6 +40,9 @@ export class TouchControls {
   onDash: (() => void) | null = null;
   onInventory: (() => void) | null = null;
   onTap: ((tap: TapEvent) => void) | null = null;
+
+  /** Renseigné par le jeu à chaque frame : voir InputMode. */
+  inputMode: InputMode = "game";
 
   /** États alimentés par le jeu pour l'affichage (mutés, pas réalloués). */
   dashUnlocked = false;
@@ -74,20 +88,20 @@ export class TouchControls {
     }
     const x = e.offsetX;
     const y = e.offsetY;
-    if (this.inZone(x, y, this.attackZone)) {
+    if (this.inputMode === "game" && this.inZone(x, y, this.attackZone)) {
       // L'attaque part à l'appui : le maintien n'ajoute aucune latence.
       this.attackPressed = performance.now();
       this.attackHold = { id: e.pointerId, start: this.attackPressed };
       this.onAttack?.();
       return;
     }
-    if (this.inZone(x, y, this.inventoryZone)) {
+    if (this.inputMode !== "panel" && this.inZone(x, y, this.inventoryZone)) {
       this.onInventory?.();
       return;
     }
     // Candidat tap + joystick
     this.tapStart = { id: e.pointerId, x, y, time: performance.now() };
-    if (this.joystickPointerId === null) {
+    if (this.inputMode === "game" && this.joystickPointerId === null) {
       this.joystickPointerId = e.pointerId;
       this.joystickOrigin = { x, y };
       this.joystickPos = { x, y };
@@ -95,7 +109,7 @@ export class TouchControls {
   }
 
   private onPointerMove(e: PointerEvent): void {
-    if (e.pointerId !== this.joystickPointerId) return;
+    if (e.pointerId !== this.joystickPointerId || this.inputMode !== "game") return;
     const x = e.offsetX;
     const y = e.offsetY;
     let dx = x - this.joystickOrigin.x;
@@ -148,6 +162,12 @@ export class TouchControls {
 
   /** Dessine le joystick et les boutons (coordonnées écran). */
   draw(ctx: CanvasRenderingContext2D): void {
+    // Un panneau couvre le jeu : aucun contrôle affiché ni actif
+    if (this.inputMode === "panel") return;
+    if (this.inputMode === "inventory") {
+      this.drawBagButton(ctx);
+      return;
+    }
     // Joystick dynamique
     if (this.joystickPointerId !== null) {
       ctx.fillStyle = "rgba(255,255,255,0.15)";
@@ -208,7 +228,15 @@ export class TouchControls {
     ctx.textBaseline = "middle";
     ctx.fillText("⚔", this.attackZone.cx, this.attackZone.cy);
 
-    // Bouton d'inventaire
+    this.drawBagButton(ctx);
+    ctx.textBaseline = "alphabetic";
+  }
+
+  /** Bouton 🎒 : le seul qui reste actif quand le sac est ouvert. */
+  private drawBagButton(ctx: CanvasRenderingContext2D): void {
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = "bold 20px monospace";
     ctx.fillStyle = "rgba(255,255,255,0.25)";
     ctx.beginPath();
     ctx.arc(this.inventoryZone.cx, this.inventoryZone.cy, this.inventoryZone.r, 0, Math.PI * 2);

@@ -24,7 +24,7 @@ export interface VoyageQuest {
   sucrebulle: number;
 }
 
-export type MapId = "guilis" | "ronrons" | "maison";
+export type MapId = "guilis" | "dodo" | "maison";
 
 export interface SaveData {
   version: number;
@@ -51,7 +51,7 @@ export interface SaveData {
 const STORAGE_KEY = "poulpette_save";
 
 /** Version courante du format de sauvegarde. */
-export const SAVE_VERSION = 4;
+export const SAVE_VERSION = 5;
 
 /**
  * Migrations : à chaque changement de format, ajouter une entrée
@@ -121,6 +121,35 @@ const MIGRATIONS: Record<number, Migration> = {
       savedAt: typeof old.savedAt === "string" ? old.savedAt : new Date().toISOString()
     };
   },
+  // v4 -> v5 : l'île des Ronrons devient l'île du Dodo, et les PNJ changent de
+  // nom. Les identifiants figurant dans la sauvegarde sont donc réécrits.
+  4: (old) => {
+    const rename = (obj: unknown): Record<string, number> => {
+      const out: Record<string, number> = {};
+      if (!obj || typeof obj !== "object") return out;
+      for (const [key, value] of Object.entries(obj as Record<string, unknown>)) {
+        if (typeof value === "number") out[key.replace(/^ronrons:/, "dodo:")] = value;
+      }
+      return out;
+    };
+    const oldFlags = (old.flags ?? {}) as Record<string, unknown>;
+    const swapId = (v: unknown) =>
+      typeof v === "string"
+        ? v.replace(/^guili$/, "marmotte").replace(/^ronron$/, "chouette").replace(/^ronron_intro$/, "chouette_intro").replace(/^map:ronrons$/, "map:dodo")
+        : v;
+    return {
+      ...old,
+      version: 5,
+      currentMap: old.currentMap === "ronrons" ? "dodo" : old.currentMap,
+      nodesTaken: rename(old.nodesTaken),
+      spawnsKilled: rename(old.spawnsKilled),
+      flags: {
+        ...oldFlags,
+        talkedTo: Array.isArray(oldFlags.talkedTo) ? oldFlags.talkedTo.map(swapId) : [],
+        seen: Array.isArray(oldFlags.seen) ? oldFlags.seen.map(swapId) : []
+      }
+    };
+  },
   // v3 -> v4 : les messages d'ambiance deviennent des messages à usage unique.
   3: (old) => {
     const oldFlags = (old.flags ?? {}) as Record<string, unknown>;
@@ -139,7 +168,7 @@ const MIGRATIONS: Record<number, Migration> = {
  */
 const ONE_SHOT_KEYS = [
   "map:guilis",
-  "map:ronrons",
+  "map:dodo",
   "map:maison",
   "home:first",
   "home:upgraded",
@@ -221,8 +250,7 @@ function sanitize(data: Record<string, unknown>): SaveData {
 
   return {
     version: SAVE_VERSION,
-    currentMap:
-      currentMap === "ronrons" || currentMap === "maison" ? currentMap : "guilis",
+    currentMap: currentMap === "dodo" || currentMap === "maison" ? currentMap : "guilis",
     player: {
       x: asNumber(p.x, 20 * 32),
       y: asNumber(p.y, 14 * 32),

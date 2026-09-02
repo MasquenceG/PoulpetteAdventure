@@ -12,7 +12,7 @@ interface Destination {
 
 const DESTINATIONS: Destination[] = [
   { id: "guilis", name: "Île des Guilis", fx: 0.28, fy: 0.58, stars: 1, info: "Ta maison, Guili et la plage." },
-  { id: "ronrons", name: "Île des Ronrons", fx: 0.72, fy: 0.32, stars: 2, info: "Le jardin de sucrebulle de Tonton Ronron." }
+  { id: "dodo", name: "Île du Dodo", fx: 0.72, fy: 0.32, stars: 1, info: "Le jardin de sucrebulle de la Petite chouette." }
 ];
 
 const MARKER_R = 34;
@@ -111,7 +111,7 @@ export class WorldMapPanel {
     for (const d of DESTINATIONS) {
       const p = this.markerPos(d);
       const locked = !this.unlocked.has(d.id);
-      ctx.fillStyle = locked ? "#5a6470" : d.id === "ronrons" ? "#d9a3b8" : "#5aa84e";
+      ctx.fillStyle = locked ? "#5a6470" : d.id === "dodo" ? "#d9a3b8" : "#5aa84e";
       ctx.beginPath();
       ctx.arc(p.x, p.y, MARKER_R, 0, Math.PI * 2);
       ctx.fill();

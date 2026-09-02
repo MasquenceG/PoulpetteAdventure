@@ -51,7 +51,7 @@ Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Gui
 - `src/game/world/GameMap.ts` — classe de base des cartes (tuiles, collisions
   cercle/AABB, génération d'île).
 - `src/game/world/` — `GuilisIsland` (hub : maison, ponton, algues, huîtres),
-  `RonronsIsland` (haut-fonds, récifs, jardin de sucrebulle), `HomeInterior`
+  `DodoIsland` (haut-fonds, récifs, jardin de sucrebulle), `HomeInterior`
   (lit, établi, pièce qui s'agrandit avec le niveau de maison).
 - `src/game/stats.ts` — table de niveaux (PV/force/vitesse), courbe d'XP, cap.
 - `src/game/items.ts` — définitions d'objets et piles d'inventaire.
@@ -62,7 +62,9 @@ Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Gui
   dans `public/assets/assets.json` et les dessine, avec **repli automatique sur
   les placeholders**. Aucun fichier déclaré = aucune requête, rendu Alpha inchangé.
 - `src/game/audio.ts` — bips WebAudio placeholder et vibrations throttlées.
-- `src/game/input/TouchControls.ts` — joystick dynamique, boutons attaque/inventaire, taps.
+- `src/game/input/TouchControls.ts` — joystick dynamique, boutons attaque/inventaire,
+  taps. `inputMode` neutralise les boutons du HUD quand un panneau couvre le jeu,
+  sinon leurs zones invisibles avalent les taps destinés au panneau.
 - `src/game/ui/` — DialogueBox, InventoryPanel (3 onglets Sac/Poulpette/Quêtes
   + réglages son/vibration), WorldMapPanel (carte du monde), HousePanel
   (améliorations de la maison). Tous mettent le jeu en pause.

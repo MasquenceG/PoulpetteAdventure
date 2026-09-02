@@ -8,7 +8,7 @@ import {
 } from "./constants";
 import { GameMap } from "./world/GameMap";
 import { GuilisIsland } from "./world/GuilisIsland";
-import { RonronsIsland } from "./world/RonronsIsland";
+import { DodoIsland } from "./world/DodoIsland";
 import { HomeInterior } from "./world/HomeInterior";
 import { Player } from "./entities/Player";
 import { Npc } from "./entities/Npc";
@@ -91,59 +91,59 @@ interface FloatingText {
 
 // ------------------------------------------------------------------ dialogues
 
-const GUILI_INTRO = [
+const MARMOTTE_INTRO = [
   "Bonjour Poulpette ! Les Chatouilleux embêtent toute la plage…",
   "Tapote le bouton épée pour les chatouiller. Élimine-en 3, veux-tu ?",
   "Ramasse aussi 3 coquillages, ils en laissent tomber en partant.",
   "Si tu as bobo, mange une algue croquante depuis ton sac !"
 ];
-const GUILI_IN_PROGRESS = ["Alors, ces Chatouilleux ? Il t'en reste à chatouiller sur la plage !"];
-const GUILI_TURN_IN = [
+const MARMOTTE_IN_PROGRESS = ["Alors, ces Chatouilleux ? Il t'en reste à chatouiller sur la plage !"];
+const MARMOTTE_TURN_IN = [
   "Bravo Poulpette, tu es la fierté de l'île des Guilis !",
   "Tiens : deux beignets tout chauds, et plein d'expérience !"
 ];
-const GUILI_VOYAGE_START = [
+const MARMOTTE_VOYAGE_START = [
   "Poulpette ! Grande nouvelle : la Fête des Bulles, c'est bientôt !",
   "Mais mon four fait la tête : je n'ai plus une miette de sucrebulle.",
-  "Ça pousse en face, sur l'île des Ronrons. Prends La Coquillette au ponton !",
-  "Demande à Tonton Ronron, il en a tout un jardin. Salue-le de ma part !"
+  "Ça pousse en face, sur l'île du Dodo. Prends La Coquillette au ponton !",
+  "Demande à la Petite chouette qui chante, elle en a tout un jardin !"
 ];
-const GUILI_VOYAGE_PROGRESS = [
+const MARMOTTE_VOYAGE_PROGRESS = [
   "Alors, ce sucrebulle ? Mon four ronronne déjà d'impatience !",
   "La Coquillette t'attend au ponton. Elle adore la traversée !"
 ];
-const GUILI_MISSING_SUGAR = [
+const MARMOTTE_MISSING_SUGAR = [
   "Il me faut trois sucrebulles pour lancer la pâte, Poulpette !",
-  "Retourne en cueillir dans le jardin de Tonton Ronron."
+  "Retourne en cueillir dans le jardin de la Petite chouette."
 ];
-const GUILI_VOYAGE_TURN_IN = [
+const MARMOTTE_VOYAGE_TURN_IN = [
   "Oooh, du sucrebulle tout frais ! Il sent encore les embruns.",
   "Je lance la pâte tout de suite. La Fête des Bulles est sauvée !",
   "Tiens, prends ce coussin et ces planches : ta maison sera plus douillette."
 ];
-const GUILI_DONE = [
+const MARMOTTE_DONE = [
   "Ça sent le beignet chaud dans toute l'île. Merci Poulpette !",
   "Repasse quand tu veux, la marmite est toujours pleine."
 ];
 
-const RONRON_INTRO = [
-  "Hmm… ? Oh, une petite bulle toute blanche. Bonjour, bonjour… Rrron.",
-  "Tonton Ronron, pour te servir. Après ma sieste. Ou pendant, au choix.",
+const CHOUETTE_INTRO = [
+  "Hou-hou… ? Oh, une petite bulle toute blanche. Bienvenue, bienvenue.",
+  "Je chante pour endormir l'île. C'est pour ça qu'on l'appelle le Dodo.",
   "Du sucrebulle ? J'en ai un jardin entier… mais les Gloutonets s'en régalent.",
   "Chasse-les gentiment, petite bulle, et cueille tout ce que tu veux."
 ];
-const RONRON_PROGRESS = [
+const CHOUETTE_PROGRESS = [
   "Les Gloutonets sont gourmands, pas méchants. Chatouille-les, ils filent.",
-  "Le sucrebulle rose est le meilleur. Il sent la barbe à papa… Rrron."
+  "Le sucrebulle rose est le meilleur. Il sent la barbe à papa… hou-hou."
 ];
-const RONRON_TURN_IN = [
-  "Ton panier déborde, petite bulle ! Guili va en pleurer de joie.",
-  "Prends aussi cette perle. Elle dormait sous mon hamac depuis des lustres.",
-  "Reviens quand tu veux. Ma sieste et moi, on ne bouge pas d'ici… Rrron."
+const CHOUETTE_TURN_IN = [
+  "Ton panier déborde, petite bulle ! La Marmotte va en pleurer de joie.",
+  "Prends aussi cette perle. Elle dormait sous mon nid depuis des lustres.",
+  "Reviens quand tu veux. Je serai là, à chanter pour les endormis."
 ];
-const RONRON_DONE = [
+const CHOUETTE_DONE = [
   "Ah, ma petite bulle voyageuse ! Sers-toi au jardin, il repousse tout seul.",
-  "Un jour tu me rapporteras un beignet, hein ? …Rrron."
+  "Un jour tu me rapporteras un beignet, hein ? …Hou-hou."
 ];
 
 const BOAT_LOCKED = ["La Coquillette dort au ponton. Elle attend une bonne raison de partir."];
@@ -167,7 +167,7 @@ export class Game {
   private scale = 1;
   private camera = { x: 0, y: 0 };
 
-  private maps: { guilis: GuilisIsland; ronrons: RonronsIsland; maison: HomeInterior };
+  private maps: { guilis: GuilisIsland; dodo: DodoIsland; maison: HomeInterior };
   private currentMapId: MapId = "guilis";
   private map: GameMap;
   private player: Player;
@@ -226,7 +226,7 @@ export class Game {
 
     this.maps = {
       guilis: new GuilisIsland(),
-      ronrons: new RonronsIsland(),
+      dodo: new DodoIsland(),
       maison: new HomeInterior(1)
     };
     this.map = this.maps.guilis;
@@ -354,10 +354,10 @@ export class Game {
     }
 
     if (id === "guilis") this.populateGuilis();
-    else if (id === "ronrons") this.populateRonrons();
+    else if (id === "dodo") this.populateDodo();
 
     this.worldMap.unlocked = new Set<MapId>(
-      this.boatUnlocked ? ["guilis", "ronrons"] : ["guilis"]
+      this.boatUnlocked ? ["guilis", "dodo"] : ["guilis"]
     );
 
     // Le nom du lieu ne s'affiche qu'à la première visite
@@ -368,7 +368,10 @@ export class Game {
 
   private populateGuilis(): void {
     const m = this.maps.guilis;
-    this.npcs.push(new Npc("guili", 22 * TILE, 9 * TILE, "Guili", GUILI_INTRO));
+    // Placeholder marron en attendant le sprite de marmotte
+    this.npcs.push(
+      new Npc("marmotte", 22 * TILE, 9 * TILE, "Grosse Marmotte", MARMOTTE_INTRO, "#8a6242", "#3a2617")
+    );
     const points: Array<[MonsterKindId, number, number]> = [
       ["chatouilleux", 13 * TILE, 16 * TILE],
       ["chatouilleux", 28 * TILE, 15 * TILE],
@@ -389,9 +392,20 @@ export class Game {
     );
   }
 
-  private populateRonrons(): void {
-    const m = this.maps.ronrons;
-    this.npcs.push(new Npc("ronron", 5.5 * TILE, 20.5 * TILE, "Tonton Ronron", RONRON_INTRO));
+  private populateDodo(): void {
+    const m = this.maps.dodo;
+    // Placeholder rose en attendant le sprite de chouette
+    this.npcs.push(
+      new Npc(
+        "chouette",
+        5.5 * TILE,
+        20.5 * TILE,
+        "Petite chouette qui chante",
+        CHOUETTE_INTRO,
+        "#e8a0c4",
+        "#5a2a44"
+      )
+    );
     const points: Array<[MonsterKindId, number, number]> = [
       ["pincefort", 9 * TILE, 14 * TILE],
       ["pincefort", 18 * TILE, 22 * TILE],
@@ -405,9 +419,9 @@ export class Game {
       ["gloutonet", 14 * TILE, 18 * TILE],
       ["gloutonet", 22 * TILE, 18 * TILE]
     ];
-    this.addSpawns("ronrons", points);
+    this.addSpawns("dodo", points);
     m.sugarSpots.forEach((s, i) =>
-      this.nodes.push({ key: `ronrons:sucrebulle:${i}`, kind: "sucrebulle", x: s.x, y: s.y })
+      this.nodes.push({ key: `dodo:sucrebulle:${i}`, kind: "sucrebulle", x: s.x, y: s.y })
     );
   }
 
@@ -444,12 +458,12 @@ export class Game {
   private travelTo(to: MapId): void {
     this.audio.play("travel");
     this.startFade(() => {
-      const target = to === "ronrons" ? this.maps.ronrons.spawn : this.maps.guilis.boatSpot;
+      const target = to === "dodo" ? this.maps.dodo.spawn : this.maps.guilis.boatSpot;
       this.enterMap(to, { x: target.x, y: target.y - TILE });
       // Étape 2 : première arrivée chez les Ronrons
-      if (to === "ronrons" && this.voyage.stage === "active" && this.voyage.step === 1) {
+      if (to === "dodo" && this.voyage.stage === "active" && this.voyage.step === 1) {
         this.voyage.step = 2;
-        this.showHint("Trouve Tonton Ronron sur le ponton !", 4);
+        this.showHint("Trouve la Petite chouette sur le ponton !", 4);
       }
       this.saveNow();
     });
@@ -623,8 +637,8 @@ export class Game {
       if (npc.hitTest(wx, wy)) {
         const dist = Math.hypot(npc.x - this.player.x, npc.y - this.player.y);
         if (dist < TILE * 2.5) {
-          if (npc.id === "guili") this.talkToGuili(npc);
-          else this.talkToRonron(npc);
+          if (npc.id === "marmotte") this.talkToMarmotte(npc);
+          else this.talkToChouette(npc);
         } else {
           this.showHint(`Approche-toi de ${npc.name} pour lui parler`, 2.5);
         }
@@ -639,12 +653,12 @@ export class Game {
     return Math.hypot(this.player.x - target.x, this.player.y - target.y) < TILE * 2.5;
   }
 
-  private talkToGuili(npc: Npc): void {
+  private talkToMarmotte(npc: Npc): void {
     this.talkedTo.add(npc.id);
     this.audio.play("dialogue");
     // Quête tutoriel
     if (this.welcome.stage === "none") {
-      this.dialogue.show(npc.name, GUILI_INTRO);
+      this.dialogue.show(npc.name, MARMOTTE_INTRO);
       this.onDialogueEnd = () => {
         this.welcome.stage = "active";
         this.welcome.kills = 0;
@@ -656,7 +670,7 @@ export class Game {
     }
     if (this.welcome.stage === "active") {
       if (this.welcome.kills >= QUEST_TARGET && this.welcome.shells >= QUEST_TARGET) {
-        this.dialogue.show(npc.name, GUILI_TURN_IN);
+        this.dialogue.show(npc.name, MARMOTTE_TURN_IN);
         this.onDialogueEnd = () => {
           this.welcome.stage = "done";
           addItem(this.inventory, "beignet", 2);
@@ -666,19 +680,19 @@ export class Game {
           if (this.player.addXp(20) > 0) this.onLevelUp();
         };
       } else {
-        this.dialogue.show(npc.name, GUILI_IN_PROGRESS);
+        this.dialogue.show(npc.name, MARMOTTE_IN_PROGRESS);
       }
       return;
     }
 
     // Quête du voyage
     if (this.voyage.stage === "none") {
-      this.dialogue.show(npc.name, GUILI_VOYAGE_START);
+      this.dialogue.show(npc.name, MARMOTTE_VOYAGE_START);
       this.onDialogueEnd = () => {
         this.voyage.stage = "active";
         this.voyage.step = 1;
         this.boatUnlocked = true;
-        this.worldMap.unlocked = new Set<MapId>(["guilis", "ronrons"]);
+        this.worldMap.unlocked = new Set<MapId>(["guilis", "dodo"]);
         this.controls.inventoryBadge = true;
         this.audio.play("quest");
         this.showHint("Nouvelle quête : Cap sur l'île des Ronrons (voir 🎒)", 4);
@@ -690,11 +704,11 @@ export class Game {
       // Il faut avoir vu Tonton Ronron (étape 4) ET avoir le sucrebulle en poche
       const hasSugar = (this.inventory.sucrebulle ?? 0) >= VOYAGE_SUCREBULLE;
       if (this.voyage.step >= 4 && !hasSugar) {
-        this.dialogue.show(npc.name, GUILI_MISSING_SUGAR);
+        this.dialogue.show(npc.name, MARMOTTE_MISSING_SUGAR);
         return;
       }
       if (this.voyage.step >= 4 && hasSugar) {
-        this.dialogue.show(npc.name, GUILI_VOYAGE_TURN_IN);
+        this.dialogue.show(npc.name, MARMOTTE_VOYAGE_TURN_IN);
         this.onDialogueEnd = () => {
           this.voyage.stage = "done";
           this.voyage.step = 4;
@@ -707,24 +721,24 @@ export class Game {
           if (this.player.addXp(60) > 0) this.onLevelUp();
         };
       } else {
-        this.dialogue.show(npc.name, GUILI_VOYAGE_PROGRESS);
+        this.dialogue.show(npc.name, MARMOTTE_VOYAGE_PROGRESS);
       }
       return;
     }
-    this.dialogue.show(npc.name, GUILI_DONE);
+    this.dialogue.show(npc.name, MARMOTTE_DONE);
   }
 
-  private talkToRonron(npc: Npc): void {
+  private talkToChouette(npc: Npc): void {
     this.talkedTo.add(npc.id);
     this.audio.play("dialogue");
     if (this.voyage.stage !== "active") {
-      this.dialogue.show(npc.name, RONRON_DONE);
+      this.dialogue.show(npc.name, CHOUETTE_DONE);
       return;
     }
-    if (this.voyage.step <= 2 && !this.talkedTo.has("ronron_intro")) {
-      this.talkedTo.add("ronron_intro");
+    if (this.voyage.step <= 2 && !this.talkedTo.has("chouette_intro")) {
+      this.talkedTo.add("chouette_intro");
       this.voyage.step = 2;
-      this.dialogue.show(npc.name, RONRON_INTRO);
+      this.dialogue.show(npc.name, CHOUETTE_INTRO);
       this.onDialogueEnd = () => {
         this.showHint("Le jardin de sucrebulle est au nord-est !", 4);
         this.controls.inventoryBadge = true;
@@ -733,7 +747,7 @@ export class Game {
     }
     if (this.voyage.gloutonets >= VOYAGE_GLOUTONETS && this.voyage.sucrebulle >= VOYAGE_SUCREBULLE) {
       if (this.voyage.step < 3) {
-        this.dialogue.show(npc.name, RONRON_TURN_IN);
+        this.dialogue.show(npc.name, CHOUETTE_TURN_IN);
         this.onDialogueEnd = () => {
           this.voyage.step = 4;
           addItem(this.inventory, "perle", 1);
@@ -744,11 +758,11 @@ export class Game {
           if (this.player.addXp(40) > 0) this.onLevelUp();
         };
       } else {
-        this.dialogue.show(npc.name, RONRON_DONE);
+        this.dialogue.show(npc.name, CHOUETTE_DONE);
       }
       return;
     }
-    this.dialogue.show(npc.name, RONRON_PROGRESS);
+    this.dialogue.show(npc.name, CHOUETTE_PROGRESS);
   }
 
   private upgradeHouse(): boolean {
@@ -827,6 +841,13 @@ export class Game {
 
   private update(dt: number): void {
     this.elapsed += dt;
+    // Renseigné à chaque tick, y compris en pause : un panneau ouvert doit
+    // recevoir tous les taps, boutons du HUD compris.
+    this.controls.inputMode = this.dialogue.open || this.worldMap.open || this.housePanel.open || this.fade > 0
+      ? "panel"
+      : this.inventoryPanel.open
+        ? "inventory"
+        : "game";
 
     // Transition en cours : la bascule se fait au milieu du fondu
     if (this.fade > 0) {
@@ -871,7 +892,7 @@ export class Game {
       this.player.invulnTimer = 2;
       this.audio.play("defeat");
       this.showHint(
-        this.currentMapId === "ronrons"
+        this.currentMapId === "dodo"
           ? "Poulpette reprend son souffle au ponton…"
           : "Poulpette se réveille chez elle…",
         3
@@ -1025,7 +1046,7 @@ export class Game {
     ctx.restore();
 
     this.drawHud(ctx);
-    if (!this.worldMap.open) this.controls.draw(ctx);
+    this.controls.draw(ctx);
     this.inventoryPanel.draw(
       ctx,
       this.width,

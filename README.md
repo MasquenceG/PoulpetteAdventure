@@ -67,7 +67,7 @@ src/
     stats.ts               # niveaux, courbe d'XP, améliorations de la maison
     items.ts               # objets et piles d'inventaire
     audio.ts               # bips WebAudio placeholder + vibrations
-    world/                 # GameMap (base), île des Guilis, île des Ronrons,
+    world/                 # GameMap (base), île des Guilis, île du Dodo,
                            #   intérieur de la maison
     entities/              # Player (Poulpette), Npc, Monster, Bubble
     input/TouchControls.ts # joystick dynamique, boutons, taps

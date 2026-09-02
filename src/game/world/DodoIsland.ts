@@ -2,13 +2,13 @@ import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
 
 /**
- * L'île des Ronrons — deuxième carte, plus vaste et plus risquée.
- * Lagune de haut-fonds (ralentissants), barrière de récifs, et au nord-est
- * le jardin de sucrebulle de Tonton Ronron.
+ * L'île du Dodo — deuxième carte, plus vaste. Lagune de haut-fonds
+ * (ralentissants), barrière de récifs, et au nord-est le jardin de sucrebulle
+ * de la Petite chouette qui chante.
  */
-export class RonronsIsland extends GameMap {
-  readonly id = "ronrons";
-  readonly displayName = "Île des Ronrons";
+export class DodoIsland extends GameMap {
+  readonly id = "dodo";
+  readonly displayName = "Île du Dodo";
 
   /** Arrivée sur le ponton, au sud-ouest. */
   readonly spawn = { x: 4.5 * TILE, y: 20.5 * TILE };
@@ -53,7 +53,7 @@ export class RonronsIsland extends GameMap {
       if (this.get(x, y) !== Tile.Water) this.set(x, y, Tile.Reef);
     }
 
-    // Plateau de mousse au nord-est : le jardin de Tonton Ronron
+    // Plateau de mousse au nord-est : le jardin de la Petite chouette
     for (let y = 3; y <= 11; y++) {
       for (let x = 26; x <= 34; x++) {
         if (this.get(x, y) !== Tile.Water) this.set(x, y, Tile.Moss);

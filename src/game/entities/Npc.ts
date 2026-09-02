@@ -2,8 +2,8 @@ import { frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
 
 /** Planche de sprites par PNJ. */
 const NPC_SPRITES: Record<string, SpriteId> = {
-  guili: "npc_guili",
-  ronron: "npc_ronron"
+  marmotte: "npc_marmotte",
+  chouette: "npc_chouette"
 };
 
 /** PNJ — placeholder : cercle vert. Cliquer dessus ouvre un dialogue. */
@@ -15,7 +15,11 @@ export class Npc {
     public x: number,
     public y: number,
     readonly name: string,
-    readonly dialogue: string[]
+    readonly dialogue: string[],
+    /** Couleur du placeholder, en attendant le sprite. */
+    readonly color = "#7ed957",
+    /** Couleur des yeux, choisie pour rester lisible sur le corps. */
+    readonly eyeColor = "#2c4a1e"
   ) {}
 
   /** La position (monde) est-elle sur le PNJ (zone de tap élargie) ? */
@@ -32,11 +36,11 @@ export class Npc {
     }
     // Corps : cercle vert qui "respire" légèrement
     const r = this.radius + Math.sin(time * 2) * 1.2;
-    ctx.fillStyle = "#7ed957";
+    ctx.fillStyle = this.color;
     ctx.beginPath();
     ctx.arc(this.x, this.y, r, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#2c4a1e";
+    ctx.fillStyle = this.eyeColor;
     ctx.beginPath();
     ctx.arc(this.x - 3, this.y - 3, 1.8, 0, Math.PI * 2);
     ctx.arc(this.x + 3, this.y - 3, 1.8, 0, Math.PI * 2);
