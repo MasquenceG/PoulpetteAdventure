@@ -21,6 +21,18 @@ adapté à un projet solo : date, branche/PR, résumé.
   (PNJ, monstres, objets, cartes) avec leurs ids de code, pour éviter les
   divergences lors de futurs renommages.
 
+### 2026-09-02 — Dégradé de la bordure des cartes
+
+- Adoucit la bordure des cartes (Île des Guilis, Île du Dodo) : l'eau
+  profonde (bloquante) touchait directement le sable, créant une limite
+  brutale. Ajout de `GameMap.addShallowShoreline()` : convertit en eau peu
+  profonde (praticable, ralentissante — comme la lagune de l'île du Dodo)
+  toute eau profonde à 2 tuiles ou moins de la terre ; les récifs restent
+  une barrière solide et ne sont jamais adoucis. L'eau profonde plus au
+  large reste la vraie limite infranchissable.
+- Aucun changement de `SaveData` / `SAVE_VERSION` (génération procédurale
+  uniquement, pas de format de sauvegarde touché).
+
 ### 2026-09-02
 
 - Ajout de la convention de session dans `CLAUDE.md` (branche dédiée par

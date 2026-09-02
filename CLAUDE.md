@@ -67,6 +67,8 @@ manque que les PNG (voir « Livraison des assets » plus bas).
    met à jour la documentation, pousse la branche, ouvre une **PR vers `staging`**
    (jamais de merge direct) et archive proprement la session. Ne jamais laisser
    une session se terminer avec du travail non poussé ou non documenté.
+   ⚠️ Ce skill ne s'invoque que sur demande explicite de l'utilisateur — jamais
+   de sa propre initiative, même si le travail semble terminé.
    Vérifier que le workflow GitHub Actions passe au vert sur la PR avant de
    l'annoncer comme prête.
 4. **Attendre le retour de l'utilisateur** (il teste sur son téléphone après
