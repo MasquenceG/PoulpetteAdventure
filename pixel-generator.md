@@ -319,14 +319,21 @@ n'a pas été démarrée.
 
 ## 11. Livrer dans le dépôt
 
+0. **Pars de `origin/staging` à jour** :
+   `git fetch origin staging && git checkout -b assets/<lot> origin/staging`.
+   La première livraison est partie d'un commit vieux de plusieurs jours : la
+   branche « supprimait » alors tout le travail fait entre-temps, et la session
+   cloud a dû en extraire `public/assets/` à la main au lieu de merger.
 1. Sprites dans `public/assets/`, provenance dans `public/assets/assets.json`.
 2. **`npm run assets:check` doit être vert.** C'est ta boucle de retour : il
    vérifie les dimensions, le découpage des frames, la transparence, les bords
    lissés, le nombre de couleurs, la conformité à la palette verrouillée et la
    présence de la provenance — et il te dit quel réglage corriger.
 3. `npm run build` doit passer.
-4. Commit sur une branche **`assets/<lot>`** (ex. `assets/poulpette-marche`),
-   puis push.
+4. Commit sur la branche **`assets/<lot>`** (ex. `assets/poulpette-marche`),
+   puis push. **Ne toucher qu'à `public/assets/`** (et à `assets-manifest.json`
+   s'il faut corriger une entrée) : le code du moteur appartient à la session
+   cloud, sans quoi les deux branches se marchent dessus.
 5. La session cloud relit et déploie sur staging.
 
 **Le moteur bascule tout seul.** Dès qu'un fichier figure dans `assets.json`,
