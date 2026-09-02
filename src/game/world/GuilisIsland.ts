@@ -64,6 +64,9 @@ export class GuilisIsland extends GameMap {
     this.set(12, 6, Tile.Rock);
     this.set(29, 16, Tile.Rock);
     this.set(30, 17, Tile.Rock);
+
+    // Bordure de la carte : plage puis eau peu profonde avant l'eau profonde
+    this.addShallowShoreline();
   }
 
 }

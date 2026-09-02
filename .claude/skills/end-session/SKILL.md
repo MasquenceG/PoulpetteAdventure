@@ -1,9 +1,16 @@
 ---
 name: end-session
-description: Termine proprement une session Claude Code sur PoulpetteAdventure — met à jour la documentation, pousse la branche de travail, ouvre une PR vers staging avec des notes pour les prochaines sessions, puis archive la session. À utiliser en fin de session, ou quand l'utilisateur demande de "terminer", "clore", "wrap up" la session, ou tape /end-session.
+description: Termine proprement une session Claude Code sur PoulpetteAdventure — met à jour la documentation, pousse la branche de travail, ouvre une PR vers staging avec des notes pour les prochaines sessions, puis archive la session. Uniquement sur demande explicite de l'utilisateur (il dit "terminer", "clore", "wrap up" la session, ou tape /end-session) — ne jamais l'invoquer de sa propre initiative.
 ---
 
 # End Session — PoulpetteAdventure
+
+⚠️ **Ce skill ne s'invoque jamais tout seul.** Même quand toutes les conditions
+semblent réunies (travail terminé, build vert, PR prête), une session n'a pas
+le droit d'appeler `end-session` de sa propre initiative : il faut attendre que
+l'utilisateur le demande explicitement. Si le travail est fini avant que
+l'utilisateur ne demande de clore, dis-le et attends — ne lance pas la
+checklist ci-dessous sans instruction claire.
 
 Objectif : ne jamais laisser une session se terminer avec du travail perdu, non
 documenté ou non poussé. Ce skill s'exécute en fin de session, sur la branche de
