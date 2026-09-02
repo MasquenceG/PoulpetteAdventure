@@ -13,7 +13,7 @@ const TAB_LABELS: Record<Tab, string> = {
 const TABS: Tab[] = ["sac", "poulpette", "quetes"];
 
 /** Ordre d'affichage des objets dans le Sac. */
-const ITEM_ORDER: ItemId[] = ["algue", "beignet", "coquillage", "perle", "cassonade"];
+const ITEM_ORDER: ItemId[] = ["beignet", "coquillage", "cassonade"];
 
 /**
  * Panneau du sac : 3 onglets (Sac / Poulpette / Quêtes).
@@ -295,7 +295,6 @@ export class InventoryPanel {
     const steps: Array<[boolean, string]> = [
       [voyage.step > 1, "Aider Guili à préparer Le Bato"],
       [voyage.step > 2, "Saluer la Petite chouette qui chante"],
-      [voyage.gloutonets >= 5, `Chasser les Gloutonets (${voyage.gloutonets}/5)`],
       [voyage.cassonade >= 3, `Récolter de la cassonade (${voyage.cassonade}/3)`],
       [false, "Rapporter la cassonade à Guili"]
     ];
