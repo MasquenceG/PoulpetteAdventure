@@ -9,6 +9,18 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-02 — branche `claude/game-names-list-pug0fa`
+
+- Renommage de trois noms figés du jeu : le monstre « Chatouilleux » devient
+  « Chat » (id `chat`), le bateau « La Coquillette » devient « Le Bato »,
+  l'objet « Sucrebulle » devient « Cassonade » (id `cassonade`).
+- Migration de sauvegarde v5 → v6 (`SaveManager.ts`) : réécrit les anciennes
+  clés `sucrebulle` (inventaire, quête du voyage, repousse des nœuds de
+  récolte) vers `cassonade`.
+- Documentation dans `CLAUDE.md` de la liste exhaustive des noms figés du jeu
+  (PNJ, monstres, objets, cartes) avec leurs ids de code, pour éviter les
+  divergences lors de futurs renommages.
+
 ### 2026-09-02 — Dégradé de la bordure des cartes
 
 - Adoucit la bordure des cartes (Île des Guilis, Île du Dodo) : l'eau

@@ -18,7 +18,7 @@ export class GuilisIsland extends GameMap {
   /** Devant la porte de la maison (retour depuis l'intérieur). */
   readonly doorSpawn = { x: 18.5 * TILE, y: 8.7 * TILE };
 
-  /** Bout du ponton : embarquement sur La Coquillette. */
+  /** Bout du ponton : embarquement sur Le Bato. */
   readonly boatSpot = { x: 20.5 * TILE, y: 22 * TILE };
 
   /** Bancs d'huîtres : coquillages, parfois une perle (repousse 180 s). */
@@ -56,7 +56,7 @@ export class GuilisIsland extends GameMap {
       for (let x = 17; x < 20; x++) this.set(x, y, Tile.House);
     }
     this.set(18, 7, Tile.Door);
-    // Ponton et La Coquillette (au sud)
+    // Ponton et Le Bato (au sud)
     for (let y = 19; y < 23; y++) this.set(20, y, Tile.Pontoon);
     this.set(20, 23, Tile.Boat);
     // Rochers : repaires des Piquotins

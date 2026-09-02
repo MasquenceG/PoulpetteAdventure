@@ -21,7 +21,7 @@ export interface VoyageQuest {
   /** 0 : pas commencée, 1 : amarre, 2 : rencontrer Ronron, 3 : récolte, 4 : retour. */
   step: number;
   gloutonets: number;
-  sucrebulle: number;
+  cassonade: number;
 }
 
 export type MapId = "guilis" | "dodo" | "maison";
@@ -51,7 +51,7 @@ export interface SaveData {
 const STORAGE_KEY = "poulpette_save";
 
 /** Version courante du format de sauvegarde. */
-export const SAVE_VERSION = 5;
+export const SAVE_VERSION = 6;
 
 /**
  * Migrations : à chaque changement de format, ajouter une entrée
@@ -108,7 +108,7 @@ const MIGRATIONS: Record<number, Migration> = {
           kills: oldQuest.kills ?? 0,
           shells: oldQuest.shells ?? 0
         },
-        voyage: { stage: "none", step: 0, gloutonets: 0, sucrebulle: 0 }
+        voyage: { stage: "none", step: 0, gloutonets: 0, cassonade: 0 }
       },
       nodesTaken,
       spawnsKilled: {},
@@ -158,6 +158,38 @@ const MIGRATIONS: Record<number, Migration> = {
       version: 4,
       flags: { ...oldFlags, seen: ONE_SHOT_KEYS }
     };
+  },
+  // v5 -> v6 : le Chatouilleux devient le Chat, et le sucrebulle devient la
+  // cassonade. Les identifiants figurant dans la sauvegarde sont réécrits.
+  5: (old) => {
+    const oldInv = (old.inventory ?? {}) as Record<string, unknown>;
+    const inventory: Record<string, unknown> = { ...oldInv };
+    if ("sucrebulle" in inventory) {
+      inventory.cassonade = inventory.sucrebulle;
+      delete inventory.sucrebulle;
+    }
+    const oldQuests = (old.quests ?? {}) as Record<string, unknown>;
+    const oldVoyage = (oldQuests.voyage ?? {}) as Record<string, unknown>;
+    const voyage: Record<string, unknown> = { ...oldVoyage };
+    if ("sucrebulle" in voyage) {
+      voyage.cassonade = voyage.sucrebulle;
+      delete voyage.sucrebulle;
+    }
+    const renameNodes = (obj: unknown): Record<string, number> => {
+      const out: Record<string, number> = {};
+      if (!obj || typeof obj !== "object") return out;
+      for (const [key, value] of Object.entries(obj as Record<string, unknown>)) {
+        if (typeof value === "number") out[key.replace(/^dodo:sucrebulle:/, "dodo:cassonade:")] = value;
+      }
+      return out;
+    };
+    return {
+      ...old,
+      version: 6,
+      inventory,
+      quests: { ...oldQuests, voyage },
+      nodesTaken: renameNodes(old.nodesTaken)
+    };
   }
 };
 
@@ -198,7 +230,7 @@ function sanitizeVoyage(v: Record<string, unknown>): VoyageQuest {
     stage,
     step,
     gloutonets: clampInt(v.gloutonets, 0, 5, 0),
-    sucrebulle: clampInt(v.sucrebulle, 0, 3, 0)
+    cassonade: clampInt(v.cassonade, 0, 3, 0)
   };
 }
 

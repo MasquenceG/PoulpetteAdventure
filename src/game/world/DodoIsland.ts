@@ -3,7 +3,7 @@ import { GameMap } from "./GameMap";
 
 /**
  * L'île du Dodo — deuxième carte, plus vaste. Lagune de haut-fonds
- * (ralentissants), barrière de récifs, et au nord-est le jardin de sucrebulle
+ * (ralentissants), barrière de récifs, et au nord-est le jardin de cassonade
  * de la Petite chouette qui chante.
  */
 export class DodoIsland extends GameMap {
@@ -14,10 +14,10 @@ export class DodoIsland extends GameMap {
   readonly spawn = { x: 4.5 * TILE, y: 20.5 * TILE };
   readonly respawn = { x: 4.5 * TILE, y: 20.5 * TILE };
 
-  /** La Coquillette, pour rentrer chez les Guilis. */
+  /** Le Bato, pour rentrer chez les Guilis. */
   readonly boatSpot = { x: 4.5 * TILE, y: 23.5 * TILE };
 
-  /** Plants de sucrebulle du jardin (repousse 240 s). */
+  /** Plants de cassonade du jardin (repousse 240 s). */
   readonly sugarSpots: ReadonlyArray<{ x: number; y: number }> = [
     { x: 27.5 * TILE, y: 5.5 * TILE },
     { x: 30.5 * TILE, y: 7.5 * TILE },
@@ -60,7 +60,7 @@ export class DodoIsland extends GameMap {
       }
     }
 
-    // Ponton d'arrivée au sud-ouest, avec La Coquillette au bout
+    // Ponton d'arrivée au sud-ouest, avec Le Bato au bout
     for (let y = 19; y <= 23; y++) this.set(4, y, Tile.Pontoon);
     this.set(4, 23, Tile.Boat);
     // Petite plage autour du ponton pour ne jamais arriver dans l'eau
