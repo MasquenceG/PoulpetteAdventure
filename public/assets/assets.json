@@ -1,5 +1,38 @@
 {
   "$comment": "Registre de provenance des sprites. Une entrée par fichier livré dans public/assets/. Voir README.md de ce dossier.",
-  "palette": null,
-  "assets": {}
+  "palette": { "name": "poulpette", "from": "a-20260830-075842-703" },
+  "assets": {
+    "poulpette_walk_down.png": {
+      "asset_ids": [
+        "a-20260830-081745-433",
+        "a-20260830-081806-429",
+        "a-20260830-081827-109",
+        "a-20260830-081845-878"
+      ],
+      "prompt": "a cute small white octopus character, chubby round body, short tentacles, big round eyes, facing the viewer, walking",
+      "seed": 4242,
+      "checkpoint": "sd_xl_base_1.0.safetensors",
+      "lora": "pixel-art-xl.safetensors",
+      "repixel": "--bg-tol 115 --opaque-cut 0.45 --merge 8",
+      "frames": 4,
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "poulpette_walk_up.png": {
+      "asset_ids": [
+        "a-20260830-081937-769",
+        "a-20260830-081950-072",
+        "a-20260830-082001-481",
+        "a-20260830-082027-918"
+      ],
+      "prompt": "a cute small white octopus character, chubby round body, short tentacles, walking away from viewer, blank smooth head with no eyes",
+      "seed": 9090,
+      "checkpoint": "sd_xl_base_1.0.safetensors",
+      "lora": "pixel-art-xl.safetensors",
+      "repixel": "palette forcee (poulpette)",
+      "frames": 4,
+      "frameWidth": 32,
+      "frameHeight": 32
+    }
+  }
 }
