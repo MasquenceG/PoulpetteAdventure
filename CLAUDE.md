@@ -180,7 +180,9 @@ puis `npm run assets:check`, puis vérifier le rendu sous Chromium.
 - `src/game/Game.ts` — boucle 60 Hz (timestep fixe), caméra, orchestration des
   cartes et des portails, quêtes, HUD. Porte aussi `firstTime(clé)` (messages à
   usage unique, mémorisés dans la sauvegarde), `requestSave()` (aucune écriture
-  localStorage dans la boucle) et le fondu de transition entre cartes.
+  localStorage dans la boucle), le fondu de transition entre cartes et le fondu
+  de sieste (tap sur le lit : `this.sleep`, même modèle que le fondu de
+  transition — jamais les deux en même temps).
 - `src/game/world/GameMap.ts` — classe de base des cartes (tuiles, collisions
   cercle/AABB, génération d'île).
 - `src/game/world/` — `GuilisIsland` (hub : maison, ponton, huîtres),
