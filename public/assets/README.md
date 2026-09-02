@@ -53,8 +53,8 @@ dans une autre direction. Chaque fichier livré doit donc avoir son entrée.
 | Animation | `<sujet>_<action>_<direction>.png` | `poulpette_walk_down.png` |
 | Sprite fixe | `<sujet>_<état>.png` | `guili_idle.png` |
 | Tuile | `tile_<nom>.png` | `tile_grass.png` |
-| Objet | `item_<id>.png` | `item_sucrebulle.png` |
+| Objet | `item_<id>.png` | `item_cassonade.png` |
 
 Les identifiants d'objets et de monstres suivent ceux du code
-(`src/game/items.ts`, `src/game/entities/Monster.ts`) : `sucrebulle`,
-`gloutonet`, `chatouilleux`…
+(`src/game/items.ts`, `src/game/entities/Monster.ts`) : `cassonade`,
+`gloutonet`, `chat`…

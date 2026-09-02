@@ -38,7 +38,7 @@ const FADE_HALF = FADE_DURATION / 2;
 const AUTOSAVE_INTERVAL = 5; // secondes
 const QUEST_TARGET = 3;
 const VOYAGE_GLOUTONETS = 5;
-const VOYAGE_SUCREBULLE = 3;
+const VOYAGE_CASSONADE = 3;
 
 /** Planche de sprites correspondant à chaque tuile (celles qui en ont une). */
 const TILE_SPRITES: Partial<Record<Tile, SpriteId>> = {
@@ -60,11 +60,11 @@ const TILE_SPRITES: Partial<Record<Tile, SpriteId>> = {
 const NODE_SPRITES: Record<GatherNode["kind"], SpriteId> = {
   algue: "node_algue",
   huitre: "node_huitre",
-  sucrebulle: "node_sucrebulle"
+  cassonade: "node_cassonade"
 };
 
 /** Repousse des ressources ramassables (ms). */
-const REGROW_MS = { algue: 120_000, huitre: 180_000, sucrebulle: 240_000 };
+const REGROW_MS = { algue: 120_000, huitre: 180_000, cassonade: 240_000 };
 
 interface SpawnPoint {
   key: string; // « carte:index », clé de sauvegarde
@@ -77,7 +77,7 @@ interface SpawnPoint {
 
 interface GatherNode {
   key: string; // « carte:type:index »
-  kind: "algue" | "huitre" | "sucrebulle";
+  kind: "algue" | "huitre" | "cassonade";
   x: number;
   y: number;
 }
@@ -92,32 +92,32 @@ interface FloatingText {
 // ------------------------------------------------------------------ dialogues
 
 const MARMOTTE_INTRO = [
-  "Bonjour Poulpette ! Les Chatouilleux embêtent toute la plage…",
+  "Bonjour Poulpette ! Les Chats embêtent toute la plage…",
   "Tapote le bouton épée pour les chatouiller. Élimine-en 3, veux-tu ?",
   "Ramasse aussi 3 coquillages, ils en laissent tomber en partant.",
   "Si tu as bobo, mange une algue croquante depuis ton sac !"
 ];
-const MARMOTTE_IN_PROGRESS = ["Alors, ces Chatouilleux ? Il t'en reste à chatouiller sur la plage !"];
+const MARMOTTE_IN_PROGRESS = ["Alors, ces Chats ? Il t'en reste à chatouiller sur la plage !"];
 const MARMOTTE_TURN_IN = [
   "Bravo Poulpette, tu es la fierté de l'île des Guilis !",
   "Tiens : deux beignets tout chauds, et plein d'expérience !"
 ];
 const MARMOTTE_VOYAGE_START = [
   "Poulpette ! Grande nouvelle : la Fête des Bulles, c'est bientôt !",
-  "Mais mon four fait la tête : je n'ai plus une miette de sucrebulle.",
-  "Ça pousse en face, sur l'île du Dodo. Prends La Coquillette au ponton !",
+  "Mais mon four fait la tête : je n'ai plus une miette de cassonade.",
+  "Ça pousse en face, sur l'île du Dodo. Prends Le Bato au ponton !",
   "Demande à la Petite chouette qui chante, elle en a tout un jardin !"
 ];
 const MARMOTTE_VOYAGE_PROGRESS = [
-  "Alors, ce sucrebulle ? Mon four ronronne déjà d'impatience !",
-  "La Coquillette t'attend au ponton. Elle adore la traversée !"
+  "Alors, cette cassonade ? Mon four ronronne déjà d'impatience !",
+  "Le Bato t'attend au ponton. Il adore la traversée !"
 ];
 const MARMOTTE_MISSING_SUGAR = [
-  "Il me faut trois sucrebulles pour lancer la pâte, Poulpette !",
+  "Il me faut trois cassonades pour lancer la pâte, Poulpette !",
   "Retourne en cueillir dans le jardin de la Petite chouette."
 ];
 const MARMOTTE_VOYAGE_TURN_IN = [
-  "Oooh, du sucrebulle tout frais ! Il sent encore les embruns.",
+  "Oooh, de la cassonade toute fraîche ! Elle sent encore les embruns.",
   "Je lance la pâte tout de suite. La Fête des Bulles est sauvée !",
   "Tiens, prends ce coussin et ces planches : ta maison sera plus douillette."
 ];
@@ -129,12 +129,12 @@ const MARMOTTE_DONE = [
 const CHOUETTE_INTRO = [
   "Hou-hou… ? Oh, une petite bulle toute blanche. Bienvenue, bienvenue.",
   "Je chante pour endormir l'île. C'est pour ça qu'on l'appelle le Dodo.",
-  "Du sucrebulle ? J'en ai un jardin entier… mais les Gloutonets s'en régalent.",
+  "De la cassonade ? J'en ai un jardin entier… mais les Gloutonets s'en régalent.",
   "Chasse-les gentiment, petite bulle, et cueille tout ce que tu veux."
 ];
 const CHOUETTE_PROGRESS = [
   "Les Gloutonets sont gourmands, pas méchants. Chatouille-les, ils filent.",
-  "Le sucrebulle rose est le meilleur. Il sent la barbe à papa… hou-hou."
+  "La cassonade rose est la meilleure. Elle sent la barbe à papa… hou-hou."
 ];
 const CHOUETTE_TURN_IN = [
   "Ton panier déborde, petite bulle ! La Marmotte va en pleurer de joie.",
@@ -146,9 +146,9 @@ const CHOUETTE_DONE = [
   "Un jour tu me rapporteras un beignet, hein ? …Hou-hou."
 ];
 
-const BOAT_LOCKED = ["La Coquillette dort au ponton. Elle attend une bonne raison de partir."];
+const BOAT_LOCKED = ["Le Bato dort au ponton. Il attend une bonne raison de partir."];
 const BOAT_DEPART = [
-  "Poulpette grimpe dans La Coquillette. Le vent sent le sucre chaud !",
+  "Poulpette grimpe dans Le Bato. Le vent sent le sucre chaud !",
   "Cap sur la Mer des Bulles ! Les Guilis agitent leurs petites nageoires."
 ];
 const HOME_AMBIANCE = [
@@ -187,7 +187,7 @@ export class Game {
 
   private inventory: Inventory = {};
   private welcome: WelcomeQuest = { stage: "none", kills: 0, shells: 0 };
-  private voyage: VoyageQuest = { stage: "none", step: 0, gloutonets: 0, sucrebulle: 0 };
+  private voyage: VoyageQuest = { stage: "none", step: 0, gloutonets: 0, cassonade: 0 };
   private houseLevel = 1;
   private talkedTo = new Set<string>();
   private seenSkillToast = false;
@@ -373,10 +373,10 @@ export class Game {
       new Npc("marmotte", 22 * TILE, 9 * TILE, "Grosse Marmotte", MARMOTTE_INTRO, "#8a6242", "#3a2617")
     );
     const points: Array<[MonsterKindId, number, number]> = [
-      ["chatouilleux", 13 * TILE, 16 * TILE],
-      ["chatouilleux", 28 * TILE, 15 * TILE],
-      ["chatouilleux", 12 * TILE, 9.5 * TILE],
-      ["chatouilleux", 25 * TILE, 18 * TILE],
+      ["chat", 13 * TILE, 16 * TILE],
+      ["chat", 28 * TILE, 15 * TILE],
+      ["chat", 12 * TILE, 9.5 * TILE],
+      ["chat", 25 * TILE, 18 * TILE],
       ["pincefort", 5.5 * TILE, 12 * TILE],
       ["pincefort", 34.5 * TILE, 12 * TILE],
       ["pincefort", 24 * TILE, 20.5 * TILE],
@@ -421,7 +421,7 @@ export class Game {
     ];
     this.addSpawns("dodo", points);
     m.sugarSpots.forEach((s, i) =>
-      this.nodes.push({ key: `dodo:sucrebulle:${i}`, kind: "sucrebulle", x: s.x, y: s.y })
+      this.nodes.push({ key: `dodo:cassonade:${i}`, kind: "cassonade", x: s.x, y: s.y })
     );
   }
 
@@ -513,9 +513,9 @@ export class Game {
     const gained = this.player.addXp(def.xp);
     this.gainItem(rollLoot(spawn.kind), 1);
 
-    if (this.welcome.stage === "active" && spawn.kind === "chatouilleux" && this.welcome.kills < QUEST_TARGET) {
+    if (this.welcome.stage === "active" && spawn.kind === "chat" && this.welcome.kills < QUEST_TARGET) {
       this.welcome.kills++;
-      this.showHint(`Chatouilleux ${this.welcome.kills}/${QUEST_TARGET}`, 4);
+      this.showHint(`Chats ${this.welcome.kills}/${QUEST_TARGET}`, 4);
       this.controls.inventoryBadge = true;
     }
     if (this.voyage.stage === "active" && this.voyage.step === 2 && spawn.kind === "gloutonet" && this.voyage.gloutonets < VOYAGE_GLOUTONETS) {
@@ -548,9 +548,9 @@ export class Game {
     if (this.welcome.stage === "active" && id === "coquillage" && this.welcome.shells < QUEST_TARGET) {
       this.welcome.shells = Math.min(QUEST_TARGET, this.welcome.shells + n);
       this.showHint(`Coquillages ${this.welcome.shells}/${QUEST_TARGET}`, 4);
-    } else if (this.voyage.stage === "active" && this.voyage.step === 2 && id === "sucrebulle" && this.voyage.sucrebulle < VOYAGE_SUCREBULLE) {
-      this.voyage.sucrebulle = Math.min(VOYAGE_SUCREBULLE, this.voyage.sucrebulle + n);
-      this.showHint(`Sucrebulle ${this.voyage.sucrebulle}/${VOYAGE_SUCREBULLE}`, 4);
+    } else if (this.voyage.stage === "active" && this.voyage.step === 2 && id === "cassonade" && this.voyage.cassonade < VOYAGE_CASSONADE) {
+      this.voyage.cassonade = Math.min(VOYAGE_CASSONADE, this.voyage.cassonade + n);
+      this.showHint(`Cassonade ${this.voyage.cassonade}/${VOYAGE_CASSONADE}`, 4);
     } else {
       this.showHint(`${ITEMS[id].name} +${n} 🎒`, 2.5);
     }
@@ -701,8 +701,8 @@ export class Game {
       return;
     }
     if (this.voyage.stage === "active") {
-      // Il faut avoir vu Tonton Ronron (étape 4) ET avoir le sucrebulle en poche
-      const hasSugar = (this.inventory.sucrebulle ?? 0) >= VOYAGE_SUCREBULLE;
+      // Il faut avoir vu Tonton Ronron (étape 4) ET avoir la cassonade en poche
+      const hasSugar = (this.inventory.cassonade ?? 0) >= VOYAGE_CASSONADE;
       if (this.voyage.step >= 4 && !hasSugar) {
         this.dialogue.show(npc.name, MARMOTTE_MISSING_SUGAR);
         return;
@@ -712,7 +712,7 @@ export class Game {
         this.onDialogueEnd = () => {
           this.voyage.stage = "done";
           this.voyage.step = 4;
-          removeItem(this.inventory, "sucrebulle", VOYAGE_SUCREBULLE);
+          removeItem(this.inventory, "cassonade", VOYAGE_CASSONADE);
           addItem(this.inventory, "coquillage", 5);
           addItem(this.inventory, "perle", 3);
           this.controls.inventoryBadge = true;
@@ -740,12 +740,12 @@ export class Game {
       this.voyage.step = 2;
       this.dialogue.show(npc.name, CHOUETTE_INTRO);
       this.onDialogueEnd = () => {
-        this.showHint("Le jardin de sucrebulle est au nord-est !", 4);
+        this.showHint("Le jardin de cassonade est au nord-est !", 4);
         this.controls.inventoryBadge = true;
       };
       return;
     }
-    if (this.voyage.gloutonets >= VOYAGE_GLOUTONETS && this.voyage.sucrebulle >= VOYAGE_SUCREBULLE) {
+    if (this.voyage.gloutonets >= VOYAGE_GLOUTONETS && this.voyage.cassonade >= VOYAGE_CASSONADE) {
       if (this.voyage.step < 3) {
         this.dialogue.show(npc.name, CHOUETTE_TURN_IN);
         this.onDialogueEnd = () => {
@@ -754,7 +754,7 @@ export class Game {
           addItem(this.inventory, "beignet", 2);
           this.controls.inventoryBadge = true;
           this.audio.play("quest");
-          this.showHint("Rentre voir Guili avec le sucrebulle !", 4);
+          this.showHint("Rentre voir Guili avec la cassonade !", 4);
           if (this.player.addXp(40) > 0) this.onLevelUp();
         };
       } else {
@@ -962,12 +962,12 @@ export class Game {
       this.portalLock = PORTAL_LOCK * 3;
       this.pushBackFromBoat();
       if (!this.boatUnlocked) {
-        this.dialogue.show("La Coquillette", BOAT_LOCKED);
+        this.dialogue.show("Le Bato", BOAT_LOCKED);
         return;
       }
       this.audio.play("portal");
       if (this.firstTime("boat:depart")) {
-        this.dialogue.show("La Coquillette", BOAT_DEPART);
+        this.dialogue.show("Le Bato", BOAT_DEPART);
         this.onDialogueEnd = () => this.worldMap.show(this.currentMapId);
       } else {
         // Ensuite, on va droit à la carte du monde
@@ -1017,7 +1017,7 @@ export class Game {
         else if (node.kind === "huitre") {
           this.gainItem(Math.random() < 0.3 ? "perle" : "coquillage", 1);
         } else {
-          this.gainItem("sucrebulle", Math.random() < 0.2 ? 2 : 1);
+          this.gainItem("cassonade", Math.random() < 0.2 ? 2 : 1);
         }
         this.saveNow();
       }
@@ -1218,7 +1218,7 @@ export class Game {
         ctx.lineWidth = 1.5;
         ctx.stroke();
       } else {
-        // Sucrebulle : petit corail rose pétillant
+        // Cassonade : petit corail rose pétillant
         ctx.fillStyle = "#f2a3c7";
         ctx.beginPath();
         ctx.arc(node.x, node.y, 7, 0, Math.PI * 2);

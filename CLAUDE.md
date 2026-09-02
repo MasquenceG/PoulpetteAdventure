@@ -13,7 +13,7 @@ améliorable, quêtes, combat, sauvegarde migrée, PWA installable.
 | Repère | Valeur |
 | --- | --- |
 | `GAME_VERSION` (`src/game/constants.ts`) | `0.3.0-alpha2` |
-| `SAVE_VERSION` (`src/game/save/SaveManager.ts`) | `5` |
+| `SAVE_VERSION` (`src/game/save/SaveManager.ts`) | `6` |
 | Dernier commit en production | `af3f8be` |
 | Prochaine itération | **Beta 1 — les vrais assets** (voir ROADMAP.md) |
 
@@ -165,7 +165,7 @@ puis `npm run assets:check`, puis vérifier le rendu sous Chromium.
 - `src/game/world/GameMap.ts` — classe de base des cartes (tuiles, collisions
   cercle/AABB, génération d'île).
 - `src/game/world/` — `GuilisIsland` (hub : maison, ponton, algues, huîtres),
-  `DodoIsland` (haut-fonds, récifs, jardin de sucrebulle), `HomeInterior`
+  `DodoIsland` (haut-fonds, récifs, jardin de cassonade), `HomeInterior`
   (lit, établi, pièce qui s'agrandit avec le niveau de maison).
 - `src/game/stats.ts` — table de niveaux (PV/force/vitesse), courbe d'XP, cap.
 - `src/game/items.ts` — définitions d'objets et piles d'inventaire.
@@ -186,14 +186,26 @@ puis `npm run assets:check`, puis vérifier le rendu sous Chromium.
 
 ## Personnages et lieux (noms figés)
 
+Tout nom de personnage, lieu, monstre ou objet utilisé dans le jeu doit être
+ajouté à cette liste : c'est la seule source canonique des noms figés.
+
 - **Poulpette** — l'héroïne, petite pieuvre blanche.
 - **Île des Guilis** — carte de départ et hub. Habitants : les Guilis.
-- **Grosse Marmotte** — PNJ de l'île des Guilis, placeholder marron. Voix de
-  boulangère enjouée.
+- **Grosse Marmotte** — PNJ de l'île des Guilis, placeholder marron (id `marmotte`).
+  Voix de boulangère enjouée.
 - **Île du Dodo** — deuxième île, difficulté ★☆☆.
-- **Petite chouette qui chante** — PNJ de l'île du Dodo, placeholder rose. Elle
-  chante pour endormir l'île, ce qui lui donne son nom (« hou-hou »).
-- **La Coquillette** — le bateau, au ponton. **La Mer des Bulles** — la carte du monde.
-- Monstres : **Chatouilleux**, **Pincefort**, **Piquotin** (chargeur télégraphié),
-  **Gloutonet** (tireur à distance, île du Dodo).
-- Objets : algue, beignet, coquillage, perle, **sucrebulle**.
+- **Petite chouette qui chante** — PNJ de l'île du Dodo, placeholder rose
+  (id `chouette`). Elle chante pour endormir l'île, ce qui lui donne son nom
+  (« hou-hou »).
+- **Le Bato** — le bateau, au ponton (anciennement « La Coquillette »).
+  **La Mer des Bulles** — la carte du monde.
+- Monstres (id de code entre parenthèses) : **Chat** (`chat`, anciennement
+  « Chatouilleux » — de simples chats, Poulpette n'aime pas les chats),
+  **Pincefort** (`pincefort`), **Piquotin** (`piquotin`, chargeur télégraphié),
+  **Gloutonet** (`gloutonet`, tireur à distance, île du Dodo).
+- Objets (id de code entre parenthèses, nom d'affichage complet) :
+  - Coquillage (`coquillage`)
+  - Algue croquante (`algue`)
+  - Beignet de Guili (`beignet`)
+  - Perle (`perle`)
+  - **Cassonade** (`cassonade`, anciennement « Sucrebulle »)

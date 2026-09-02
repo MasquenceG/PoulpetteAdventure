@@ -13,7 +13,7 @@ const TAB_LABELS: Record<Tab, string> = {
 const TABS: Tab[] = ["sac", "poulpette", "quetes"];
 
 /** Ordre d'affichage des objets dans le Sac. */
-const ITEM_ORDER: ItemId[] = ["algue", "beignet", "coquillage", "perle", "sucrebulle"];
+const ITEM_ORDER: ItemId[] = ["algue", "beignet", "coquillage", "perle", "cassonade"];
 
 /**
  * Panneau du sac : 3 onglets (Sac / Poulpette / Quêtes).
@@ -264,7 +264,7 @@ export class InventoryPanel {
       ly += 24;
     } else {
       const steps: Array<[boolean, string]> = [
-        [welcome.kills >= 3, `Chatouiller 3 Chatouilleux (${welcome.kills}/3)`],
+        [welcome.kills >= 3, `Chatouiller 3 Chats (${welcome.kills}/3)`],
         [welcome.shells >= 3, `Ramasser 3 coquillages (${welcome.shells}/3)`]
       ];
       for (const [done, label] of steps) {
@@ -293,11 +293,11 @@ export class InventoryPanel {
       return;
     }
     const steps: Array<[boolean, string]> = [
-      [voyage.step > 1, "Aider Guili à préparer La Coquillette"],
+      [voyage.step > 1, "Aider Guili à préparer Le Bato"],
       [voyage.step > 2, "Saluer la Petite chouette qui chante"],
       [voyage.gloutonets >= 5, `Chasser les Gloutonets (${voyage.gloutonets}/5)`],
-      [voyage.sucrebulle >= 3, `Récolter du sucrebulle (${voyage.sucrebulle}/3)`],
-      [false, "Rapporter le sucrebulle à Guili"]
+      [voyage.cassonade >= 3, `Récolter de la cassonade (${voyage.cassonade}/3)`],
+      [false, "Rapporter la cassonade à Guili"]
     ];
     // N'affiche que les étapes atteintes, pour ne pas spoiler
     const visible = Math.min(steps.length, voyage.step + 1);

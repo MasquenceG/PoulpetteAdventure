@@ -12,7 +12,7 @@ interface Destination {
 
 const DESTINATIONS: Destination[] = [
   { id: "guilis", name: "Île des Guilis", fx: 0.28, fy: 0.58, stars: 1, info: "Ta maison, Guili et la plage." },
-  { id: "dodo", name: "Île du Dodo", fx: 0.72, fy: 0.32, stars: 1, info: "Le jardin de sucrebulle de la Petite chouette." }
+  { id: "dodo", name: "Île du Dodo", fx: 0.72, fy: 0.32, stars: 1, info: "Le jardin de cassonade de la Petite chouette." }
 ];
 
 const MARKER_R = 34;
