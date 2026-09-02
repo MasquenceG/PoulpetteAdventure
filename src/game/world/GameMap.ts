@@ -81,9 +81,11 @@ export abstract class GameMap {
    * Adoucit la bordure de la carte : transforme en eau peu profonde
    * (praticable, ralentissante) l'eau profonde située à `distance` tuiles
    * ou moins de la terre. L'eau profonde restante, plus loin du rivage,
-   * reste la vraie limite infranchissable de la carte. À appeler en dernier
-   * dans `generate()`, une fois tous les autres éléments posés (les récifs
-   * gardent leur rôle de barrière solide et ne sont jamais adoucis).
+   * reste la vraie limite infranchissable de la carte. Ne touche que des
+   * tuiles `Water` : les récifs (`Reef`) ne sont jamais réécrits et ne
+   * comptent pas non plus comme « terre » pour ce calcul, donc ils gardent
+   * leur eau profonde adjacente et restent une barrière solide. À appeler
+   * en dernier dans `generate()`, une fois tous les autres éléments posés.
    */
   protected addShallowShoreline(distance = 2): void {
     const toShallow: Point[] = [];
