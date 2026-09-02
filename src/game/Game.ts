@@ -64,9 +64,6 @@ const NODE_SPRITES: Record<GatherNode["kind"], SpriteId> = {
   cassonade: "node_cassonade"
 };
 
-/** Repousse des ressources ramassables (ms). */
-const REGROW_MS = { huitre: 180_000, cassonade: 240_000 };
-
 interface SpawnPoint {
   key: string; // « carte:index », clé de sauvegarde
   kind: MonsterKindId;
@@ -131,7 +128,7 @@ const CHOUETTE_INTRO = [
   "Hou-hou… ? Oh, une petite bulle toute blanche. Bienvenue, bienvenue.",
   "Je chante pour endormir l'île. C'est pour ça qu'on l'appelle le Dodo.",
   "De la cassonade ? J'en ai un jardin entier, au nord-est. Sers-toi !",
-  "Elle repousse toute seule, alors cueille tout ce que tu veux."
+  "Elle ne pousse qu'une fois par plant, alors cueille-la bien."
 ];
 const CHOUETTE_PROGRESS = [
   "La cassonade rose est la meilleure. Elle sent la barbe à papa… hou-hou.",
@@ -143,7 +140,7 @@ const CHOUETTE_TURN_IN = [
   "Reviens quand tu veux. Je serai là, à chanter pour les endormis."
 ];
 const CHOUETTE_DONE = [
-  "Ah, ma petite bulle voyageuse ! Sers-toi au jardin, il repousse tout seul.",
+  "Ah, ma petite bulle voyageuse ! Repasse me voir quand tu veux.",
   "Un jour tu me rapporteras un beignet, hein ? …Hou-hou."
 ];
 
@@ -417,9 +414,16 @@ export class Game {
   /** Crée les points d'apparition en tenant compte des morts déjà enregistrées. */
   private addSpawns(mapId: string, points: Array<[MonsterKindId, number, number]>): void {
     const now = Date.now();
+    // L'île des Guilis est le tutoriel : une fois nettoyée, elle ne réarme
+    // plus ses monstres — contrairement à l'île du Dodo qui continue à respawn.
+    const permanent = mapId === "guilis";
     points.forEach(([kind, x, y], i) => {
       const key = `${mapId}:${i}`;
       const killedAt = this.spawnsKilled[key] ?? 0;
+      if (permanent && killedAt) {
+        this.spawns.push({ key, kind, x, y, monster: null, timer: Infinity });
+        return;
+      }
       const remaining =
         killedAt && killedAt <= now ? MONSTER_KINDS[kind].respawn - (now - killedAt) / 1000 : 0;
       const spawn: SpawnPoint = {
@@ -505,7 +509,8 @@ export class Game {
     }
     if (gained > 0) this.onLevelUp();
     spawn.monster = null;
-    spawn.timer = def.respawn;
+    // L'île des Guilis (tutoriel) ne réarme plus ses monstres une fois tués.
+    spawn.timer = this.currentMapId === "guilis" ? Infinity : def.respawn;
     this.spawnsKilled[spawn.key] = Date.now();
     this.requestSave();
   }
@@ -644,7 +649,13 @@ export class Game {
       this.dialogue.show(npc.name, MARMOTTE_INTRO);
       this.onDialogueEnd = () => {
         this.welcome.stage = "active";
-        this.welcome.kills = 0;
+        // Rattrapage : les Chats de l'île des Guilis ne repoussant plus, un
+        // joueur qui en aurait tué avant de parler à la Marmotte doit quand
+        // même voir sa quête progresser (même logique que les coquillages).
+        this.welcome.kills = Math.min(
+          this.spawns.filter((s) => s.kind === "chat" && s.monster === null).length,
+          QUEST_TARGET
+        );
         this.welcome.shells = Math.min(this.inventory.coquillage ?? 0, QUEST_TARGET);
         this.controls.inventoryBadge = true;
         this.showHint("Nouvelle quête : Bienvenue chez les Guilis (voir 🎒)", 4);
@@ -987,20 +998,12 @@ export class Game {
     }
   }
 
-  /** Ramassage au contact et repousse des ressources. */
+  /** Ramassage au contact des ressources : une fois prise, une ressource ne repousse plus. */
   private updateNodes(): void {
-    const now = Date.now();
     for (const node of this.nodes) {
-      const takenAt = this.nodesTaken[node.key] ?? 0;
-      if (takenAt !== 0) {
-        // Date future = horloge de l'appareil reculée : on repousse tout de suite
-        if (takenAt > now || now - takenAt >= REGROW_MS[node.kind]) {
-          delete this.nodesTaken[node.key];
-        }
-        continue;
-      }
+      if ((this.nodesTaken[node.key] ?? 0) !== 0) continue;
       if (Math.hypot(node.x - this.player.x, node.y - this.player.y) < this.player.radius + 8) {
-        this.nodesTaken[node.key] = now;
+        this.nodesTaken[node.key] = Date.now();
         if (node.kind === "huitre") {
           this.gainItem("coquillage", 1);
         } else {

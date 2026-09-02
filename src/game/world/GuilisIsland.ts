@@ -21,7 +21,7 @@ export class GuilisIsland extends GameMap {
   /** Bout du ponton : embarquement sur Le Bato. */
   readonly boatSpot = { x: 20.5 * TILE, y: 22 * TILE };
 
-  /** Bancs d'huîtres : coquillages (repousse 180 s). */
+  /** Bancs d'huîtres : coquillages, à usage unique (ne repoussent pas). */
   readonly oysterSpots: ReadonlyArray<{ x: number; y: number }> = [
     { x: 7.5 * TILE, y: 15.5 * TILE },
     { x: 32.5 * TILE, y: 10.5 * TILE },

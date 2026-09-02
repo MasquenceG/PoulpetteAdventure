@@ -33,9 +33,13 @@ export interface SaveData {
   inventory: Inventory;
   house: { level: number };
   quests: { welcome: WelcomeQuest; voyage: VoyageQuest };
-  /** Clé « carte:index » -> date de cueillette (epoch ms), pour la repousse. */
+  /** Clé « carte:index » -> date de cueillette (epoch ms) : une ressource prise ne repousse plus. */
   nodesTaken: Record<string, number>;
-  /** Clé « carte:index » -> date de mort (epoch ms), pour la réapparition. */
+  /**
+   * Clé « carte:index » -> date de mort (epoch ms), pour la réapparition —
+   * sauf sur l'île des Guilis (tutoriel), où un monstre tué ne réapparaît
+   * jamais : la clé y reste, mais sans effet sur le respawn.
+   */
   spawnsKilled: Record<string, number>;
   flags: {
     talkedTo: string[];
@@ -234,15 +238,19 @@ function sanitizeVoyage(v: Record<string, unknown>): VoyageQuest {
   };
 }
 
-/** Ne garde que les entrées « clé -> date » valides (dates futures ignorées). */
+/**
+ * Ne garde que les entrées « clé -> date » valides. Une date future (horloge
+ * de l'appareil reculée) est ramenée à maintenant plutôt que supprimée : ces
+ * clés marquent une ressource prise ou un monstre tué pour de bon, la clé ne
+ * doit jamais disparaître au chargement.
+ */
 function sanitizeTimestamps(raw: unknown): Record<string, number> {
   const out: Record<string, number> = {};
   if (!raw || typeof raw !== "object") return out;
   const now = Date.now();
   for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
     const t = asNumber(value, 0);
-    // Une date future (horloge de l'appareil reculée) bloquerait la repousse.
-    if (t > 0 && t <= now) out[key] = t;
+    if (t > 0) out[key] = Math.min(t, now);
   }
   return out;
 }

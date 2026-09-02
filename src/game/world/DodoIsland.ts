@@ -17,7 +17,7 @@ export class DodoIsland extends GameMap {
   /** Le Bato, pour rentrer chez les Guilis. */
   readonly boatSpot = { x: 4.5 * TILE, y: 23.5 * TILE };
 
-  /** Plants de cassonade du jardin (repousse 240 s). */
+  /** Plants de cassonade du jardin, à usage unique (ne repoussent pas). */
   readonly sugarSpots: ReadonlyArray<{ x: number; y: number }> = [
     { x: 27.5 * TILE, y: 5.5 * TILE },
     { x: 30.5 * TILE, y: 7.5 * TILE },

@@ -189,6 +189,11 @@ puis `npm run assets:check`, puis vérifier le rendu sous Chromium.
 - `src/game/world/` — `GuilisIsland` (hub : maison, ponton, huîtres),
   `DodoIsland` (haut-fonds, récifs, jardin de cassonade), `HomeInterior`
   (lit, établi — amélioration désactivée pour l'instant, voir « Contenu retiré »).
+  Les ressources ramassables (huîtres, cassonade) sont à usage unique : une
+  fois prises, elles ne repoussent jamais (`Game.updateNodes()`). Les
+  monstres de l'île des Guilis (tutoriel) ne réapparaissent pas non plus une
+  fois tués (`Game.addSpawns()`/`onMonsterKilled()`, `spawn.timer = Infinity`)
+  — contrairement à l'île du Dodo, qui garde son respawn habituel.
 - `src/game/stats.ts` — table de niveaux (PV/force/vitesse), courbe d'XP, cap.
 - `src/game/items.ts` — définitions d'objets et piles d'inventaire.
 - `src/game/entities/` — Player (stats par niveau, Propulsion, vitesse selon le
