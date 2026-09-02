@@ -32,6 +32,20 @@ adapté à un projet solo : date, branche/PR, résumé.
   Poulpette pendant ~1,4 s, avant de restaurer les PV au max. Contrôles
   neutralisés pendant l'effet, sur le même modèle que le fondu de transition
   entre cartes.
+- **Ressources et monstres à usage unique** : les ressources ramassables
+  (huîtres, cassonade) ne repoussent plus jamais une fois prises. Les
+  monstres de l'île des Guilis (le tutoriel) ne réapparaissent plus une fois
+  tués — l'île du Dodo garde son respawn habituel. Aucun changement de
+  `SaveData` : `nodesTaken`/`spawnsKilled` gardent le même format, seule la
+  logique de relecture change.
+  - Rattrapage de la quête tutoriel : un joueur qui tue des Chats avant de
+    parler à la Grosse Marmotte voit désormais ses kills comptés au démarrage
+    de la quête (les Chats ne repoussant plus, sans ce rattrapage la quête
+    pouvait devenir incomplétable — trouvé en revue `tech-lead`).
+  - `SaveManager.sanitizeTimestamps` clampe désormais une date future
+    (horloge d'appareil mal réglée) à « maintenant » au lieu de supprimer la
+    clé, pour ne jamais faire réapparaître une ressource/un monstre censé
+    être définitivement pris/tué.
 
 ### 2026-09-02 — branche `claude/game-names-list-pug0fa`
 
