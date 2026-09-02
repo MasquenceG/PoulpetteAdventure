@@ -134,14 +134,14 @@ Le contrat est donc **le dépôt git** :
 | locale (machine de l'utilisateur) | génère les sprites, remplit `public/assets/assets.json`, pousse sur une branche `assets/*` |
 | cloud (ici) | écrit la liste de courses et le moteur, relit la livraison, merge, déploie |
 
-**⏳ Livraison en attente** : la branche `origin/assets/poulpette-marche`
-(commit `c1557fb`) contient les deux premières planches de Poulpette —
-`poulpette_walk_down.png` et `poulpette_walk_up.png` (4 frames de 32×32 chacune,
-palette verrouillée `poulpette` de 16 couleurs). `walk_side` manquait encore.
-Elle part de `f76ca65`, donc **avant** le système de sprites et les renommages :
-un simple merge ferait régresser le moteur. La reprendre en n'y prenant que
-`public/assets/` (`git checkout origin/assets/poulpette-marche -- public/assets/`),
-puis `npm run assets:check`, puis vérifier le rendu sous Chromium.
+**⏳ Livraison en attente** : la branche `origin/assets/poulpette-marche` a
+disparu du remote (supprimée ou jamais poussée durablement) et
+`public/assets/assets.json` est vide — aucun asset n'est encore livré. Le lot 1
+(`poulpette-marche` dans `assets-manifest.json` : `poulpette_walk_down.png`,
+`poulpette_walk_up.png`, `poulpette_walk_side.png`, 4 frames de 32×32 chacune)
+a été redemandé le 2 septembre 2026. À la livraison : merger uniquement
+`public/assets/`, puis `npm run assets:check`, puis vérifier le rendu sous
+Chromium.
 
 ### Contenu retiré (session du 2 septembre 2026)
 
