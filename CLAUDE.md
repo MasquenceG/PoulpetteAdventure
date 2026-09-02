@@ -134,14 +134,19 @@ Le contrat est donc **le dépôt git** :
 | locale (machine de l'utilisateur) | génère les sprites, remplit `public/assets/assets.json`, pousse sur une branche `assets/*` |
 | cloud (ici) | écrit la liste de courses et le moteur, relit la livraison, merge, déploie |
 
-**⏳ Livraison en attente** : la branche `origin/assets/poulpette-marche` a
-disparu du remote (supprimée ou jamais poussée durablement) et
-`public/assets/assets.json` est vide — aucun asset n'est encore livré. Le lot 1
-(`poulpette-marche` dans `assets-manifest.json` : `poulpette_walk_down.png`,
-`poulpette_walk_up.png`, `poulpette_walk_side.png`, 4 frames de 32×32 chacune)
-a été redemandé le 2 septembre 2026. À la livraison : merger uniquement
-`public/assets/`, puis `npm run assets:check`, puis vérifier le rendu sous
-Chromium.
+**✅ Partiellement livré (2 septembre 2026, branche `assets/poulpette-marche`)** :
+`poulpette_walk_down.png` et `poulpette_walk_up.png` sont dans
+`public/assets/`, provenance dans `assets.json`, validés par `assets:check` et
+par un test de fumée Chromium (Poulpette s'anime en pixel art dans les deux
+directions). **`poulpette_walk_side.png` manque toujours** — 14 essais de
+génération épuisés sans obtenir une vraie vue de profil (le modèle local
+revient systématiquement à une pose frontale symétrique sur ce sujet ; détail
+dans le `CLAUDE.md` de `source/claude-code/pixel-art`, section « Limite connue
+: vue de profil d'un personnage mascotte »). Le moteur garde donc le
+placeholder (cercle blanc) pour les déplacements latéraux en attendant une
+prochaine tentative — pas de régression, juste un lot incomplet. Le batch
+`poulpette-marche` reste `"status": "todo"` dans `assets-manifest.json` tant
+que ce fichier manque.
 
 ### Contenu retiré (session du 2 septembre 2026)
 
