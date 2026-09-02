@@ -16,3 +16,6 @@ adapté à un projet solo : date, branche/PR, résumé.
 - Ajout du skill `end-session` : checklist de clôture propre d'une session
   (doc à jour, `CHANGELOG.md`, build, PR, archivage).
 - Ajout de ce `CHANGELOG.md`.
+- Merge de `staging` (clôture de l'Alpha) dans la branche de session ; fusion
+  de la section « Déroulé d'une session » de `CLAUDE.md` avec la nouvelle
+  convention (PR obligatoire vers `staging`, plus de merge direct).
