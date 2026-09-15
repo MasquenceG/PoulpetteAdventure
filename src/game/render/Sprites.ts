@@ -192,12 +192,38 @@ export class SpriteBank {
     return true;
   }
 
-  /** Dessine une tuile alignée sur la grille (coin haut-gauche). */
-  drawTile(ctx: CanvasRenderingContext2D, id: SpriteId, x: number, y: number, size: number): boolean {
+  /**
+   * Dessine une tuile alignée sur la grille (coin haut-gauche).
+   *
+   * `variant` retourne la tuile horizontalement et/ou verticalement selon sa
+   * position : une texture de sol répétée telle quelle sur toute la carte laisse
+   * lire son motif en bandes, alors que quatre orientations tirées de la même
+   * image suffisent à le casser — sans coûter un octet de plus.
+   */
+  drawTile(
+    ctx: CanvasRenderingContext2D,
+    id: SpriteId,
+    x: number,
+    y: number,
+    size: number,
+    variant = 0
+  ): boolean {
     const sheet = this.sheets.get(id);
     if (!sheet?.ready) return false;
+    const { frameWidth: w, frameHeight: h } = sheet.def;
     // +1 px comme les rectangles placeholder, pour ne pas laisser de liseré
-    ctx.drawImage(sheet.image, 0, 0, sheet.def.frameWidth, sheet.def.frameHeight, x, y, size + 1, size + 1);
+    const d = size + 1;
+    if (variant === 0) {
+      ctx.drawImage(sheet.image, 0, 0, w, h, x, y, d, d);
+      return true;
+    }
+    const flipX = (variant & 1) !== 0;
+    const flipY = (variant & 2) !== 0;
+    ctx.save();
+    ctx.translate(flipX ? x + d : x, flipY ? y + d : y);
+    ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+    ctx.drawImage(sheet.image, 0, 0, w, h, 0, 0, d, d);
+    ctx.restore();
     return true;
   }
 }

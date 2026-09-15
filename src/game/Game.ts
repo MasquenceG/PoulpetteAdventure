@@ -60,6 +60,18 @@ const TILE_SPRITES: Partial<Record<Tile, SpriteId>> = {
   [Tile.Rug]: "tile_rug"
 };
 
+/**
+ * Orientation de la tuile en (x, y), parmi les quatre miroirs possibles.
+ *
+ * Purement déterministe : la même case garde toujours la même orientation d'une
+ * image à l'autre, sinon le sol scintillerait. Le brassage évite que le motif
+ * ne se lise en damier ou en bandes.
+ */
+function tileVariant(x: number, y: number): number {
+  const h = (x * 73856093) ^ (y * 19349663);
+  return (h >>> 3) & 3;
+}
+
 /** Planche de sprites par type de ressource ramassable. */
 const NODE_SPRITES: Record<GatherNode["kind"], SpriteId> = {
   huitre: "node_huitre",
@@ -1106,7 +1118,7 @@ export class Game {
         const tileSprite = TILE_SPRITES[tile];
         const drawn =
           tileSprite !== undefined &&
-          this.sprites.drawTile(ctx, tileSprite, x * TILE, y * TILE, TILE);
+          this.sprites.drawTile(ctx, tileSprite, x * TILE, y * TILE, TILE, tileVariant(x, y));
         if (!drawn) {
           ctx.fillStyle = TILE_COLORS[tile];
           ctx.fillRect(x * TILE, y * TILE, TILE + 1, TILE + 1);
