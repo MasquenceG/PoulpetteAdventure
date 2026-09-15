@@ -1,38 +1,49 @@
 {
   "$comment": "Registre de provenance des sprites. Une entrée par fichier livré dans public/assets/. Voir README.md de ce dossier.",
-  "palette": { "name": "poulpette", "from": "a-20260830-075842-703" },
   "assets": {
-    "poulpette_walk_down.png": {
-      "asset_ids": [
-        "a-20260830-081745-433",
-        "a-20260830-081806-429",
-        "a-20260830-081827-109",
-        "a-20260830-081845-878"
-      ],
-      "prompt": "a cute small white octopus character, chubby round body, short tentacles, big round eyes, facing the viewer, walking",
-      "seed": 4242,
+    "poulpette_body.png": {
+      "asset_ids": ["a-20260915-193317-626"],
+      "prompt": "a cute white plush octopus soft toy, perfectly smooth round dome head, solid black round eyes, tiny simple embroidered smile, rosy cheeks, eight short thick tentacles curled into tight spirals lifted up, ribbed corduroy texture on tentacles, fluffy fleece fabric, cream white, compact round silhouette, clear readable shape, facing the viewer, Felted Doll",
+      "seed": 2024,
       "checkpoint": "sd_xl_base_1.0.safetensors",
-      "lora": "pixel-art-xl.safetensors",
-      "repixel": "--bg-tol 115 --opaque-cut 0.45 --merge 8",
-      "frames": 4,
-      "frameWidth": 32,
-      "frameHeight": 32
+      "lora": "felted-doll-xl.safetensors @ 0.8",
+      "repixel": "detourage BiRefNet (segmentation) puis decoupe LANCZOS - voir assets-local-creation/make_pieces.py",
+      "frames": 1,
+      "frameWidth": 24,
+      "frameHeight": 22
     },
-    "poulpette_walk_up.png": {
-      "asset_ids": [
-        "a-20260830-081937-769",
-        "a-20260830-081950-072",
-        "a-20260830-082001-481",
-        "a-20260830-082027-918"
-      ],
-      "prompt": "a cute small white octopus character, chubby round body, short tentacles, walking away from viewer, blank smooth head with no eyes",
-      "seed": 9090,
+    "poulpette_tentacle.png": {
+      "asset_ids": ["a-20260915-193317-626"],
+      "prompt": "idem poulpette_body.png (meme image source, region des tentacules)",
+      "seed": 2024,
       "checkpoint": "sd_xl_base_1.0.safetensors",
-      "lora": "pixel-art-xl.safetensors",
-      "repixel": "palette forcee (poulpette)",
-      "frames": 4,
-      "frameWidth": 32,
-      "frameHeight": 32
+      "lora": "felted-doll-xl.safetensors @ 0.8",
+      "repixel": "detourage BiRefNet (segmentation) puis decoupe LANCZOS - voir assets-local-creation/make_pieces.py",
+      "frames": 1,
+      "frameWidth": 8,
+      "frameHeight": 14
+    },
+    "poulpette_face_down.png": {
+      "asset_ids": ["a-20260915-193317-626"],
+      "prompt": "idem poulpette_body.png (meme image source, region du visage)",
+      "seed": 2024,
+      "checkpoint": "sd_xl_base_1.0.safetensors",
+      "lora": "felted-doll-xl.safetensors @ 0.8",
+      "repixel": "detourage BiRefNet (segmentation) puis decoupe LANCZOS - voir assets-local-creation/make_pieces.py",
+      "frames": 1,
+      "frameWidth": 20,
+      "frameHeight": 14
+    },
+    "poulpette_face_side.png": {
+      "asset_ids": ["a-20260915-193317-626", "rotate/profil_gauche_0"],
+      "prompt": "vue de profil derivee de l'image de face par instruction de rotation (Qwen-Image-Edit-2511) : \"Rotate the character to show an exact side profile view, facing left. Keep the same character, same colors, same paper craft style, same materials. Only one eye visible.\"",
+      "seed": 4242,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune",
+      "repixel": "detourage BiRefNet (segmentation) puis decoupe LANCZOS - voir assets-local-creation/make_pieces.py",
+      "frames": 1,
+      "frameWidth": 20,
+      "frameHeight": 14
     }
   }
 }

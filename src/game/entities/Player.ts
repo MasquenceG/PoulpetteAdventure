@@ -1,5 +1,7 @@
 import { GameMap } from "../world/GameMap";
 import { frameAt, frameOnce, type SpriteBank } from "../render/Sprites";
+import type { CutoutBank } from "../render/CutoutBank";
+import type { CutoutPose, CutoutView } from "../render/Cutout";
 import { TILE, TILE_SPEED } from "../constants";
 import {
   HOUSE_DASH_COOLDOWN,
@@ -175,6 +177,9 @@ export class Player {
   private animTime = 0;
   /** Vrai quand le joystick demande un déplacement (anime la marche). */
   private moving = false;
+  /** Renseignés seulement si le pantin est entièrement livré. */
+  private cutouts: CutoutBank | null = null;
+  private cutoutPose: CutoutPose | null = null;
 
   /**
    * Dessine Poulpette : sprite si la planche est livrée, sinon le placeholder
@@ -184,8 +189,44 @@ export class Player {
     this.drawEffects(ctx);
     // Clignote pendant l'invulnérabilité
     if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 10) % 2 === 0) return;
+    if (this.drawCutout(ctx)) return;
     if (sprites && this.drawSprite(ctx, sprites)) return;
     this.drawPlaceholder(ctx);
+  }
+
+  /**
+   * Branche le banc de pantins une fois les pièces chargées. Le tampon de pose
+   * est alloué ici, jamais dans la boucle de rendu.
+   */
+  attachCutouts(bank: CutoutBank): void {
+    if (!bank.has("poulpette")) return;
+    this.cutouts = bank;
+    this.cutoutPose = bank.createPose("poulpette");
+  }
+
+  /** Rendu marionnette : prioritaire sur les planches de sprites. */
+  private drawCutout(ctx: CanvasRenderingContext2D): boolean {
+    if (!this.cutouts || !this.cutoutPose) return false;
+    const horizontal = Math.abs(this.facing.x) > Math.abs(this.facing.y);
+    const view: CutoutView = horizontal ? "side" : this.facing.y < 0 ? "up" : "down";
+    const flip = horizontal && this.facing.x < 0;
+
+    let animation: string;
+    let time: number;
+    if (this.dashing) {
+      animation = "dash";
+      time = DASH_DURATION - this.dashTimer;
+    } else if (this.attackTimer > 0) {
+      animation = "attack";
+      time = 0.3 - this.attackTimer;
+    } else if (this.moving) {
+      animation = "walk";
+      time = this.animTime;
+    } else {
+      animation = "idle";
+      time = this.animTime;
+    }
+    return this.cutouts.draw(ctx, "poulpette", this.cutoutPose, animation, time, this.x, this.y, view, flip);
   }
 
   /** Choisit la planche et la frame selon l'état courant. */

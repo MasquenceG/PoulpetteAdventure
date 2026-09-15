@@ -21,6 +21,8 @@ import { WorldMapPanel } from "./ui/WorldMapPanel";
 import { HousePanel } from "./ui/HousePanel";
 import { Audio } from "./audio";
 import { SpriteBank, type SpriteId } from "./render/Sprites";
+import { CutoutBank } from "./render/CutoutBank";
+import { CUTOUT_RIGS } from "./render/rigs/poulpette";
 import {
   SaveManager,
   type MapId,
@@ -182,6 +184,7 @@ export class Game {
   private saveManager = new SaveManager();
   private audio = new Audio();
   private sprites = new SpriteBank();
+  private cutouts = new CutoutBank();
 
   private inventory: Inventory = {};
   private welcome: WelcomeQuest = { stage: "none", kills: 0, shells: 0 };
@@ -250,8 +253,13 @@ export class Game {
     // L'audio ne peut démarrer qu'après un geste utilisateur
     canvas.addEventListener("pointerdown", () => this.audio.unlock(), { once: true });
 
-    // Précharge les planches livrées ; sans elles, le jeu reste en placeholders
-    void this.sprites.load();
+    // Précharge les planches livrées ; sans elles, le jeu reste en placeholders.
+    // Les pantins réutilisent le registre déjà lu par le banc de sprites.
+    void this.sprites.load().then(() => {
+      void this.cutouts.load(CUTOUT_RIGS, this.sprites.delivered).then(() => {
+        this.player.attachCutouts(this.cutouts);
+      });
+    });
 
     window.addEventListener("resize", () => this.resize());
     this.resize();

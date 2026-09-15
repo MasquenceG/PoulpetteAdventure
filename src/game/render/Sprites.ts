@@ -98,6 +98,8 @@ export class SpriteBank {
   private sheets = new Map<SpriteId, LoadedSheet>();
   /** Vrai dès qu'au moins une planche est utilisable. */
   private anyReady = false;
+  /** Fichiers présents dans le registre : partagé avec le banc de pantins. */
+  readonly delivered = new Set<string>();
 
   /**
    * Lit le registre de provenance et précharge les planches qui y figurent.
@@ -113,6 +115,7 @@ export class SpriteBank {
     } catch {
       return; // registre absent ou illisible : mode placeholder
     }
+    for (const file of delivered) this.delivered.add(file);
     if (delivered.length === 0) return;
 
     const byFile = new Map<string, SpriteId>();
