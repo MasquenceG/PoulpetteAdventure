@@ -1,0 +1,174 @@
+# Générer les assets de PoulpetteAdventure
+
+Guide pour Claude Code, qui produit **tous** les assets du jeu en local, sur la
+machine de l'utilisateur (RTX 5080, 16 Go de VRAM), en dialogue direct avec
+lui. Il n'y a plus de session cloud ni de liste de courses : c'est l'utilisateur
+qui dit quoi produire, et **lui seul juge si c'est beau**.
+
+> **La règle d'or : montrer, puis demander l'avis avant de considérer un asset
+> comme fini.** La joueuse visée est la compagne de l'utilisateur (25 ans, fan
+> de Stardew Valley et de choses mignonnes). Deux directions artistiques ont été
+> jetées après coup ; une Poulpette ratée l'a fait pleurer de peur.
+
+---
+
+## 1. La direction artistique
+
+**Pixel art cozy en vue 3/4 (« 2.5D ») façon Stardew Valley** : couleurs
+chaudes et saturées, ombrages riches, contours sombres nets, beaucoup de petits
+détails. Le modèle visé est `output/map/brut_11.png` : gros arbres touffus,
+maison détaillée, objets de grande taille.
+
+Abandonné, ne pas reproposer :
+
+| Piste | Pourquoi |
+| --- | --- |
+| Sprites pixel art 32×32 (SDXL + LoRA pixel-art-xl, `pixel.ps1`) | vues de profil et animations impossibles à obtenir, rendu pauvre |
+| Papier découpé / feutrine (LoRA Felt Puppet, felted-doll-xl) | Poulpette effrayante (bouche, dents), style jugé « atroce » |
+
+Les personnages sont **encore les placeholders de l'Alpha**. Photos de la
+vraie peluche Poulpette : `reference/`. Poulpette et les ennemis devront être
+**animés** (marche, attaque).
+
+---
+
+## 2. La pile
+
+Tout tourne dans Docker. **Ne jamais proposer d'installer un runtime sur
+Windows** ; `python`, `npm` et `bash` sont bloqués sur l'hôte, c'est voulu.
+
+| Élément | Où |
+| --- | --- |
+| Pile Docker (compose, Dockerfiles, modèles) | `C:\Users\maxgo\source\claude-code\pixel-art` — son `CLAUDE.md` documente l'installation et toute modification du générateur (**à tenir à jour**) |
+| `pixelart-comfyui` | ComfyUI + GPU, joignable en `http://comfyui:8188` depuis l'autre conteneur |
+| `pixelart-tools` | Python + numpy, PIL, scipy : exécute nos scripts |
+| Sorties | `/data/output` dans les conteneurs = `pixel-art\output` sur l'hôte |
+| Nos scripts | ce dossier, copiés dans le conteneur avant chaque lancement |
+
+Démarrer la pile (si `docker ps` ne montre pas les deux conteneurs) :
+`& "C:\Users\maxgo\source\claude-code\pixel-art\scripts\start.ps1"`
+
+Lancer un script :
+
+```powershell
+docker cp assets-local-creation\gen_map.py pixelart-tools:/app/; docker exec pixelart-tools python /app/gen_map.py <commande>
+```
+
+**`C:\Users\maxgo\.wslconfig` doit garder `memory=24GB` et `swap=16GB`.** Sans
+ça, ComfyUI est tué en chargeant le modèle (code 137, déguisé en erreur DNS).
+
+### Modèles (ComfyUI)
+
+| Rôle | Fichier |
+| --- | --- |
+| Modèle d'édition d'image | `qwen-image-edit-2511-Q4_K_M.gguf` (unsloth, 12,3 Go, `UnetLoaderGGUF`) |
+| Encodeur de texte | `qwen_2.5_vl_7b_fp8_scaled` (`CLIPLoader` type `qwen_image`) |
+| VAE | `qwen_image_vae` |
+| Accélérateur | LoRA `Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16` : 4 steps, cfg 1 |
+| Détourage | BiRefNet via `RemoveBackground` — **renvoie le masque du fond** : `InvertMask` avant `JoinImageWithAlpha` |
+
+La version NVFP4 (18,4 Go) ne tient pas en VRAM : ne pas y revenir.
+
+### Temps mesurés
+
+| Génération | Durée |
+| --- | --- |
+| Image ~1,7 Mpx, 24 steps, cfg 4 | ~400 s |
+| Carte entière 2016×1248 d'un coup, 24 steps | ~480 s |
+| Même chose en Lightning | ~60 s d'échantillonnage + ~130 s de rechargement |
+
+Le modèle et l'encodeur de texte ne tiennent pas ensemble en VRAM : **chaque
+prompt différent recharge les deux**. Le GPU plafonne vers 225 W sur 360 W : la
+déquantification GGUF est limitée par la mémoire, c'est normal.
+
+### Travaux longs
+
+Lancer en arrière-plan et prévenir l'utilisateur de l'heure de fin. **Arrêter
+la tâche côté hôte ne tue pas le processus dans le conteneur** : utiliser
+`stop_gen.py`, qui tue `gen_map.py` et vide la file ComfyUI.
+
+```powershell
+docker cp assets-local-creation\stop_gen.py pixelart-tools:/app/; docker exec pixelart-tools python /app/stop_gen.py
+```
+
+---
+
+## 3. Les cartes peintes (`gen_map.py`)
+
+Une île n'est plus dessinée tuile par tuile mais par **une image de fond
+unique**. **La grille de tuiles reste la vérité des collisions**, et la carte est
+générée *à partir d'elle*, jamais l'inverse.
+
+1. `dump_map.ts` exporte la grille réelle (`guilis.json`) :
+   `docker run --rm -v "${PWD}:/app" -w /app node:20-slim npx -y tsx assets-local-creation/dump_map.ts > assets-local-creation/guilis.json`,
+   puis la copier dans `pixel-art\output\map\`.
+2. `plan` dessine une **maquette 2.5D** colorée : sol lissé (masques flous par
+   type de sol, sinon la côte sort en escalier), toit et houppiers qui débordent
+   au-dessus de leur case, rochers arrondis. `plan_hd.png` à 64 px/case, bordé
+   d'une case de mer.
+3. Qwen redessine la maquette (image 1) dans le style de la référence
+   (`style_crop.png`, image 2). La maquette est **floutée** : nette, le modèle
+   recopie les aplats ; floue, elle ne dit plus que *où* sont les choses.
+4. `controle <fichier>` superpose la grille (troncs, maison et rochers en rouge,
+   porte en jaune, bord de l'eau profonde en rose) et mesure l'accord case par
+   case. **Toujours ouvrir l'image de contrôle** : le score ne voit pas un arbre
+   inventé sur l'herbe.
+5. `pixel <fichier> <facteur> <couleurs>` : réduction par blocs puis palette
+   octree + k-means. **Pas de median cut** : il rend le toit rouge brun.
+
+Commandes de génération :
+
+| Commande | Ce qu'elle fait |
+| --- | --- |
+| `unique <graine> [px_case]` | toute la carte d'un coup (48 px/case par défaut). **Meilleure piste actuelle** : style le plus proche de `brut_11`, aucune couture |
+| `regions <graine> <lightning 0\|1>` puis `assemble <nom> [Qa Qb Qc Qd]` | 4 régions à 64 px/case recousues ; `assemble` peut prendre chaque région d'une graine différente |
+| `gen <denoise> <lightning> <graines…>` | ancienne génération à 32 px/case (carte livrée actuelle) |
+
+Leçons apprises, chacune payée par un essai raté :
+
+- **L'échelle compte plus que le prompt.** À 32 px/case, le modèle zoome et
+  invente un village. Vers 48–64 px/case, il peint à la bonne échelle.
+- **Tout décor peint qui bloque doit exister dans la grille** (d'où la tuile
+  `Tree`, dont seul le tronc est solide). Sinon Poulpette traverse un arbre.
+- **Le prompt ne décrit que ce qui est présent**, et le négatif nomme ce qui
+  est absent : annoncer un ponton fait apparaître un ponton. Malgré ça, le
+  modèle invente parfois un arbre ou un rocher : essayer plusieurs graines.
+- **Les régions se contredisent** sur la côte (jusqu'à ½ case) et sur la teinte.
+  Le recalage des teintes et les coutures qui contournent les objets aident
+  sans suffire : préférer `unique`.
+- **Lightning** est parfait pour tester une disposition en 25 s, mais aplatit
+  le style et dérive en haute définition. Rendu final : 24 steps, cfg 4.
+
+---
+
+## 4. Livrer dans le jeu
+
+1. Le PNG dans `public/assets/` (ex. `map_guilis.png`).
+2. **Sa provenance dans `public/assets/assets.json`** : graine, modèle, LoRA,
+   réglages, commande `gen_map.py` utilisée. Sans elle, l'asset n'est pas
+   reproductible.
+3. **Sa taille exacte dans `SPRITES` (`src/game/render/Sprites.ts`)** : une
+   image aux mauvaises dimensions est ignorée et le placeholder reste. Une carte
+   peinte est étirée sur toute la carte (`MAP_BACKGROUNDS` dans `Game.ts`) :
+   40×24 cases = 1280×768 unités monde.
+4. `npm run build` dans un conteneur :
+   `docker run --rm -v "${PWD}:/app" -w /app node:20-slim sh -c "npm run build"`
+5. **Test de fumée sous Chromium** avec `smoke_carte.mjs` : captures, assets
+   réellement chargés, erreurs console, et collision contre l'arbre (24, 5)
+   (Poulpette doit s'arrêter vers y ≈ 205) :
+   `docker run --rm -v "${PWD}:/app" -v "${PWD}\assets-local-creation\shots:/out" -w /app mcr.microsoft.com/playwright:v1.48.0-jammy sh -c "npm install --silent --no-save playwright-core@1.48.0 >/dev/null 2>&1; npm run build; npx vite preview --port 4173 --host 127.0.0.1 >/tmp/v.log 2>&1 & sleep 6; node assets-local-creation/smoke_carte.mjs"`
+   (le dossier `shots/` est ignoré par git).
+6. Montrer les captures à l'utilisateur, **demander son avis**, puis committer
+   et pousser sur la branche de session.
+
+Le moteur garde toujours son repli : sans fichier déclaré, le rendu Alpha
+revient tout seul.
+
+---
+
+## 5. Les autres scripts de ce dossier
+
+`make_tiles.py`, `make_pieces.py`, `make_pieces_edit.py`, `make_faces.py` et
+`rotate_test.py` datent de la phase feutrine (tuiles tissées, pantins découpés,
+rotation par instruction). Style abandonné, mais leurs graphes ComfyUI (Qwen
+Edit, détourage BiRefNet) restent de bons exemples pour les personnages.

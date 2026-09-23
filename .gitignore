@@ -3,6 +3,8 @@ dist/
 *.log
 .DS_Store
 .vite/
+# Captures du test de fumée des assets
+assets-local-creation/shots/
 
 # Configuration MCP locale : contient un jeton, ne pas committer
 .mcp.json
