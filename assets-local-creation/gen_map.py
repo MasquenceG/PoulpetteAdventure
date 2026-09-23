@@ -53,9 +53,16 @@ PROMPT = (
     "of image 2: cozy cute pixel art like Stardew Valley, three-quarter top-down "
     "view where buildings show their front wall and roof and trees have round "
     "leafy volume, warm saturated colors, soft shading, clean pixel outlines. "
+    "Rich hand-made pixel detail everywhere like image 2: grass with tufts and "
+    "several shades of green, sand with small pebbles and seashells, water with "
+    "light sparkles and foam along the shore, a cottage with visible wood planks, "
+    "stone base, flower boxes under the windows and a small path of stepping "
+    "stones to its door. "
     "Keep the exact layout, scale and framing of image 1, do not zoom: a small "
     "round island seen whole, surrounded by sea on all sides. The green area is an "
-    "open grassy meadow with only tiny flowers and a few low bushes, no big trees. "
+    "open grassy meadow with tiny flowers. Each dark green round blob with a brown "
+    "trunk is one round leafy tree standing exactly there; draw no other trees, no "
+    "bushes and no rocks anywhere else. "
     "The beige ring is a sandy beach, the light blue band is shallow sparkling "
     "water, the dark blue is the sea. The red and cream shape is the only building: "
     "one small cozy cottage with a red tiled roof, cream walls, two windows and a "
@@ -80,11 +87,15 @@ def plan() -> Path:
     img = Image.new("RGB", (w * t, h * t))
     d = ImageDraw.Draw(img)
     maison: list[tuple[int, int]] = []
+    arbres: list[tuple[int, int]] = []
     for i, v in enumerate(data["tiles"]):
         x, y = (i % w) * t, (i // w) * t
         nom = noms[v]
         if nom in ("House", "Door"):
             maison.append((i % w, i // w))
+            nom = "Grass"
+        elif nom == "Tree":
+            arbres.append((x, y))
             nom = "Grass"
         d.rectangle([x, y, x + t - 1, y + t - 1], fill=COULEURS.get(nom, (255, 0, 255)))
         if nom == "Flower":
@@ -108,6 +119,11 @@ def plan() -> Path:
             d.rectangle([px + 9, y1 - 22, px + 22, y1 - 1], fill=(110, 68, 36))
         for fx in (x0 + 8, x1 - 22):
             d.rectangle([fx, y0 + 16, fx + 13, y0 + 28], fill=(120, 170, 210))
+
+    # Arbres en 3/4 : le tronc sur la case solide, le houppier au-dessus.
+    for x, y in arbres:
+        d.rectangle([x + 12, y + 10, x + 19, y + t - 2], fill=(110, 70, 40))
+        d.ellipse([x - 6, y - 30, x + t + 6, y + 16], fill=(38, 110, 48))
 
     sortie = DOSSIER / "plan.png"
     img.save(sortie)
@@ -220,6 +236,60 @@ def gen(seeds: list[int], denoise: float, lightning: bool, tag: str) -> None:
         print(f"  {sortie.name}  ({time.time() - debut:.0f} s)")
 
 
+# ---------------------------------------------------------------- contrôle
+
+# Teintes de référence pour classer chaque case peinte (mesure grossière mais
+# suffisante : on veut savoir si l'eau est peinte là où Poulpette ne peut pas
+# aller, pas juger la couleur exacte).
+TEINTES = {"Water": (30, 80, 180), "Shallow": (60, 190, 230),
+           "Sand": (235, 205, 150), "Grass": (95, 175, 75)}
+FAMILLE = {"Water": "Water", "Shallow": "Shallow", "Sand": "Sand", "Grass": "Grass",
+           "Flower": "Grass", "Pontoon": None, "Boat": None, "House": None,
+           "Door": None, "Rock": None, "Tree": None}
+
+
+def controle(nom: str) -> None:
+    """Superpose la grille de collision et mesure l'accord case par case."""
+    data = json.loads((DOSSIER / "guilis.json").read_text())
+    w, h, t = data["width"], data["height"], data["tile"]
+    noms = {int(k): v for k, v in data["legend"].items()}
+    img = Image.open(DOSSIER / nom).convert("RGB").resize((w * t, h * t), Image.Resampling.BOX)
+    a = np.asarray(img).astype(np.float32)
+
+    bons: dict[str, list[int]] = {}
+    for i, v in enumerate(data["tiles"]):
+        attendu = FAMILLE.get(noms[v])
+        if attendu is None:
+            continue
+        x, y = (i % w) * t, (i // w) * t
+        moy = a[y + 4:y + t - 4, x + 4:x + t - 4].reshape(-1, 3).mean(axis=0)
+        proche = min(TEINTES, key=lambda k: float(((moy - np.array(TEINTES[k])) ** 2).sum()))
+        bons.setdefault(attendu, []).append(int(proche == attendu))
+
+    total = sum(sum(v) for v in bons.values()) / sum(len(v) for v in bons.values())
+    detail = "  ".join(f"{k} {100 * sum(v) / len(v):.0f}%" for k, v in bons.items())
+    print(f"  {nom}  accord {100 * total:.0f}%   ({detail})")
+
+    # Calque : contour des cases solides (eau profonde, maison, rochers).
+    calque = img.copy()
+    d = ImageDraw.Draw(calque)
+    for i, v in enumerate(data["tiles"]):
+        n = noms[v]
+        x, y = (i % w) * t, (i // w) * t
+        if n in ("House", "Rock", "Tree"):
+            d.rectangle([x, y, x + t - 1, y + t - 1], outline=(255, 0, 0), width=2)
+        elif n == "Door":
+            d.rectangle([x, y, x + t - 1, y + t - 1], outline=(255, 255, 0), width=2)
+        elif n == "Water":
+            # Bord de l'eau profonde seulement, pour garder l'image lisible.
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                j = (i // w + dy) * w + (i % w + dx)
+                if 0 <= i % w + dx < w and 0 <= i // w + dy < h and noms[data["tiles"][j]] != "Water":
+                    d.rectangle([x, y, x + t - 1, y + t - 1], outline=(255, 60, 200), width=1)
+                    break
+    calque.save(DOSSIER / f"controle_{Path(nom).stem}.png")
+
+
 # --------------------------------------------------------------- pixelisation
 
 def pixel(chemin: Path, facteur: int = 2, couleurs: int = 64) -> Path:
@@ -231,8 +301,11 @@ def pixel(chemin: Path, facteur: int = 2, couleurs: int = 64) -> Path:
     """
     img = Image.open(chemin).convert("RGB")
     petit = img.resize((img.width // facteur, img.height // facteur), Image.Resampling.BOX)
-    q = petit.quantize(colors=couleurs, method=Image.Quantize.MEDIANCUT,
-                       dither=Image.Dither.NONE).convert("RGB")
+    # Octree + affinage k-means, et non median cut : ce dernier répartit la
+    # palette au prorata des surfaces, donc l'herbe, l'eau et le sable
+    # raflent tout et le toit rouge ressort brun, les rochers beiges.
+    q = petit.quantize(colors=couleurs, method=Image.Quantize.FASTOCTREE,
+                       kmeans=4, dither=Image.Dither.NONE).convert("RGB")
     sortie = chemin.with_name(chemin.stem.replace("brut", "pixel") + ".png")
     q.save(sortie)
     # Aperçu à l'échelle du jeu (x facteur, plus proche voisin).
@@ -250,6 +323,9 @@ if __name__ == "__main__":
         # gen <denoise> <lightning 0|1> <graine>...
         dn, li = float(sys.argv[2]), sys.argv[3] == "1"
         gen([int(s) for s in sys.argv[4:]] or [11], dn, li, f"d{int(dn * 100)}{'L' if li else ''}_")
+    elif cmd == "controle":
+        for f in sys.argv[2:]:
+            controle(f)
     elif cmd == "pixel":
         pixel(DOSSIER / sys.argv[2], *(int(a) for a in sys.argv[3:5]))
     else:

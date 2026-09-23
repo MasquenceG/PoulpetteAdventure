@@ -47,6 +47,10 @@ export const SPRITES = {
   npc_marmotte: S("npc_marmotte.png", 2),
   npc_chouette: S("npc_chouette.png", 2),
   // Tuiles
+  // Cartes peintes : une image de fond par île, alignée sur sa grille de
+  // tuiles (1 pixel de carte = 2 unités monde). La grille garde les collisions.
+  map_guilis: S("map_guilis.png", 1, 640, 384),
+
   tile_grass: S("tile_grass.png"),
   tile_flower: S("tile_flower.png"),
   tile_sand: S("tile_sand.png"),
@@ -189,6 +193,34 @@ export class SpriteBank {
     } else {
       ctx.drawImage(sheet.image, sx, 0, w, h, dx, dy, w, h);
     }
+    return true;
+  }
+
+  /**
+   * Dessine la partie visible d'une carte peinte étirée sur `worldW` x `worldH`.
+   * Seul le rectangle vu par la caméra est échantillonné : sur mobile, faire
+   * redimensionner l'image entière à chaque image coûterait pour rien.
+   */
+  drawBackground(
+    ctx: CanvasRenderingContext2D,
+    id: SpriteId,
+    worldW: number,
+    worldH: number,
+    viewX: number,
+    viewY: number,
+    viewW: number,
+    viewH: number
+  ): boolean {
+    const sheet = this.sheets.get(id);
+    if (!sheet?.ready) return false;
+    const kx = sheet.def.frameWidth / worldW;
+    const ky = sheet.def.frameHeight / worldH;
+    const x0 = Math.max(0, Math.floor(viewX * kx));
+    const y0 = Math.max(0, Math.floor(viewY * ky));
+    const x1 = Math.min(sheet.def.frameWidth, Math.ceil((viewX + viewW) * kx) + 1);
+    const y1 = Math.min(sheet.def.frameHeight, Math.ceil((viewY + viewH) * ky) + 1);
+    if (x1 <= x0 || y1 <= y0) return true;
+    ctx.drawImage(sheet.image, x0, y0, x1 - x0, y1 - y0, x0 / kx, y0 / ky, (x1 - x0) / kx, (y1 - y0) / ky);
     return true;
   }
 

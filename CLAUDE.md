@@ -134,19 +134,36 @@ Le contrat est donc **le dépôt git** :
 | locale (machine de l'utilisateur) | génère les sprites, remplit `public/assets/assets.json`, pousse sur une branche `assets/*` |
 | cloud (ici) | écrit la liste de courses et le moteur, relit la livraison, merge, déploie |
 
-**✅ Partiellement livré (2 septembre 2026, branche `assets/poulpette-marche`)** :
-`poulpette_walk_down.png` et `poulpette_walk_up.png` sont dans
-`public/assets/`, provenance dans `assets.json`, validés par `assets:check` et
-par un test de fumée Chromium (Poulpette s'anime en pixel art dans les deux
-directions). **`poulpette_walk_side.png` manque toujours** — 14 essais de
-génération épuisés sans obtenir une vraie vue de profil (le modèle local
-revient systématiquement à une pose frontale symétrique sur ce sujet ; détail
-dans le `CLAUDE.md` de `source/claude-code/pixel-art`, section « Limite connue
-: vue de profil d'un personnage mascotte »). Le moteur garde donc le
-placeholder (cercle blanc) pour les déplacements latéraux en attendant une
-prochaine tentative — pas de régression, juste un lot incomplet. Le batch
-`poulpette-marche` reste `"status": "todo"` dans `assets-manifest.json` tant
-que ce fichier manque.
+**Direction artistique retenue (23 septembre 2026, branche `assets/poulpette-marche`)** :
+pixel art cozy en vue 3/4 (« 2.5D ») façon Stardew. Deux pistes précédentes
+ont été abandonnées par l'utilisateur : le pixel art en sprites 32×32 (vue de
+profil impossible à générer), puis la feutrine / peluche (jugée « atroce »).
+Les personnages restent **placeholders de l'Alpha** en attendant ; le travail
+porte sur les cartes.
+
+**Cartes peintes** : une île n'est plus dessinée tuile par tuile mais par une
+image de fond unique (`map_guilis.png`, 640×384, affichée ×2 : un pixel de
+carte = 2 unités monde). **La grille de tuiles reste la vérité des
+collisions** — la carte est générée *à partir d'elle* :
+1. `assets-local-creation/dump_map.ts` exporte la grille réelle de l'île ;
+2. `gen_map.py plan` la rend en maquette colorée 2.5D (toit et houppiers qui
+   débordent au-dessus de leur case) ;
+3. `gen_map.py gen` la fait redessiner par Qwen-Image-Edit-2511 (maquette en
+   image1, référence de style en image2, LoRA Lightning 4 steps : ~25 s/carte) ;
+4. `gen_map.py controle` superpose la grille et mesure l'accord case par case
+   (carte livrée : 94 %) ;
+5. `gen_map.py pixel` réduit ×2 et limite la palette (octree + k-means, 96
+   couleurs — pas median cut, qui rend le toit rouge brun).
+Tout décor peint qui bloque le passage doit exister dans la grille : d'où la
+tuile `Tree` (tronc solide) ajoutée à l'île des Guilis, dessinée sur la
+maquette, et le prompt qui interdit tout arbre ou rocher en plus. Rendu :
+`MAP_BACKGROUNDS` dans `Game.ts` + `SpriteBank.drawBackground` ; sans carte
+livrée, le rendu par tuiles de l'Alpha reprend tout seul.
+
+Reste à faire : `assets-manifest.json` et `assets:check` décrivent encore les
+lots pixel art et ignorent les cartes peintes ; l'effet 2.5D complet (Poulpette
+qui passe *derrière* un toit ou un feuillage) demande un calque de premier
+plan découpé depuis la maquette, avec tri en Y.
 
 ### Contenu retiré (session du 2 septembre 2026)
 

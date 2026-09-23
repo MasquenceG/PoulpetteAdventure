@@ -72,6 +72,11 @@ function tileVariant(x: number, y: number): number {
   return (h >>> 3) & 3;
 }
 
+/** Carte peinte par île : remplace les tuiles au rendu, jamais les collisions. */
+const MAP_BACKGROUNDS: Partial<Record<MapId, SpriteId>> = {
+  guilis: "map_guilis"
+};
+
 /** Planche de sprites par type de ressource ramassable. */
 const NODE_SPRITES: Record<GatherNode["kind"], SpriteId> = {
   huitre: "node_huitre",
@@ -1112,6 +1117,24 @@ export class Game {
     const endX = Math.min(this.map.width, Math.ceil((this.camera.x + this.width / this.scale) / TILE) + 1);
     const endY = Math.min(this.map.height, Math.ceil((this.camera.y + this.height / this.scale) / TILE) + 1);
 
+    const background = MAP_BACKGROUNDS[this.currentMapId];
+    if (
+      background !== undefined &&
+      this.sprites.drawBackground(
+        ctx,
+        background,
+        this.map.width * TILE,
+        this.map.height * TILE,
+        this.camera.x,
+        this.camera.y,
+        this.width / this.scale,
+        this.height / this.scale
+      )
+    ) {
+      this.drawPaintedMapOverlays(ctx, startX, startY, endX, endY);
+      return;
+    }
+
     for (let y = startY; y < endY; y++) {
       for (let x = startX; x < endX; x++) {
         const tile = this.map.get(x, y);
@@ -1164,6 +1187,37 @@ export class Game {
       ctx.fillText("Maison de Poulpette", 18.5 * TILE, 6 * TILE - 16);
     } else if (this.currentMapId === "maison") {
       this.drawHomeDecor(ctx);
+    }
+  }
+
+  /**
+   * Sur une carte peinte, la maison, l'eau et le bateau sont dans l'image : on
+   * ne garde que les indices de jeu qu'elle ne peut pas porter (flèche d'appel
+   * de la porte, cadenas du Bato tant qu'il n'est pas débloqué).
+   */
+  private drawPaintedMapOverlays(
+    ctx: CanvasRenderingContext2D,
+    startX: number,
+    startY: number,
+    endX: number,
+    endY: number
+  ): void {
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    for (let y = startY; y < endY; y++) {
+      for (let x = startX; x < endX; x++) {
+        const tile = this.map.get(x, y);
+        if (tile === Tile.Door || tile === Tile.Exit) {
+          const near = Math.hypot(this.player.x - (x + 0.5) * TILE, this.player.y - (y + 0.5) * TILE) < TILE * 3;
+          if (near && Math.floor(this.elapsed / 0.6) % 2 === 0) {
+            ctx.font = "bold 12px monospace";
+            ctx.fillText("↑", (x + 0.5) * TILE, y * TILE - 4);
+          }
+        } else if (tile === Tile.Boat && !this.boatUnlocked) {
+          ctx.font = "10px monospace";
+          ctx.fillText("🔒", (x + 0.5) * TILE, y * TILE - 2);
+        }
+      }
     }
   }
 

@@ -1,4 +1,16 @@
 {
   "$comment": "Registre de provenance des sprites. Une entrée par fichier livré dans public/assets/. Voir README.md de ce dossier.",
-  "assets": {}
+  "assets": {
+    "map_guilis.png": {
+      "asset_ids": ["map/brut_d100L_101.png"],
+      "prompt": "Qwen-Image-Edit : image1 = plan colore de la grille reelle (assets-local-creation/dump_map.ts + gen_map.py plan), image2 = reference de style (pixel art cozy 3/4 facon Stardew). Prompt complet dans assets-local-creation/gen_map.py (PROMPT).",
+      "seed": 101,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors (4 steps, cfg 1.0, denoise 1.0)",
+      "repixel": "reduction BOX x2 (1280x768 -> 640x384) puis palette 96 couleurs octree + k-means, sans tramage - gen_map.py pixel",
+      "frames": 1,
+      "frameWidth": 640,
+      "frameHeight": 384
+    }
+  }
 }
