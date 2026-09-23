@@ -14,6 +14,7 @@ Usage (conteneur tools) :
 from __future__ import annotations
 
 import json
+import os
 import sys
 import time
 import urllib.error
@@ -470,16 +471,36 @@ def chemin_couture(cout: np.ndarray) -> np.ndarray:
     return chemin
 
 
-def recoud(a: np.ndarray, b: np.ndarray, x0: int, x1: int, obstacles: np.ndarray) -> np.ndarray:
+def recoud(a: np.ndarray, b: np.ndarray, x0: int, x1: int, obstacles: np.ndarray,
+           maquette: np.ndarray) -> np.ndarray:
     """Coud a (à gauche) et b (à droite) dans la bande de colonnes [x0, x1).
 
     Les objets de la maquette (et une case contre chaque bord de la bande, là
-    où le modèle invente) sont interdits à la couture : elle les contourne.
+    où le modèle invente) sont interdits à la couture : elle les contourne, du
+    côté qui garde la version la plus fidèle à la maquette de chaque objet.
     """
-    flou = lambda z: np.asarray(Image.fromarray(np.clip(z, 0, 255).astype(np.uint8))
-                                .filter(ImageFilter.GaussianBlur(3)), np.float32)
-    cout = np.abs(flou(a[:, x0:x1]) - flou(b[:, x0:x1])).sum(axis=2) + 1.0
-    cout[obstacles[:, x0:x1]] += 1e5
+    from scipy import ndimage
+    flou = lambda z, r=3: np.asarray(Image.fromarray(np.clip(z, 0, 255).astype(np.uint8))
+                                     .filter(ImageFilter.GaussianBlur(r)), np.float32)
+    ba, bb = a[:, x0:x1], b[:, x0:x1]
+    cout = np.abs(flou(ba) - flou(bb)).sum(axis=2) + 1.0
+    obs = obstacles[:, x0:x1]
+    cout[obs] += 1e5
+    lab, _ = ndimage.label(obs)
+    fa, fb, fm = flou(ba, 8), flou(bb, 8), flou(maquette[:, x0:x1], 8)
+    for k, (ys, xs) in enumerate(ndimage.find_objects(lab), 1):
+        zone = lab[ys, xs] == k
+        ea = np.abs(fa[ys, xs] - fm[ys, xs]).sum(axis=2)[zone].mean()
+        eb = np.abs(fb[ys, xs] - fm[ys, xs]).sum(axis=2)[zone].mean()
+        # Un objet coupé par le bord de la bande appartient au côté opposé.
+        garde_a = xs.start == 0 or (xs.stop < cout.shape[1] and ea <= eb)
+        if os.environ.get("DEBUG_COUTURE"):
+            print(f"    objet x{(x0 + xs.start) / PX_HD:.1f}-{(x0 + xs.stop) / PX_HD:.1f} "
+                  f"y{ys.start / PX_HD:.1f}-{ys.stop / PX_HD:.1f}  a={ea:.0f} b={eb:.0f} -> {'a' if garde_a else 'b'}")
+        if garde_a:
+            cout[ys, :xs.stop] += 1e5   # couture à droite de l'objet
+        else:
+            cout[ys, xs.start:] += 1e5  # couture à gauche de l'objet
     cout[:, :PX_HD] += 1e5
     cout[:, -PX_HD:] += 1e5
     chemin = x0 + chemin_couture(cout)
@@ -532,11 +553,13 @@ def assemble(tag: str, tags: list[str] | None = None) -> None:
                            .filter(ImageFilter.MaxFilter(17))) > 0
     bx0, bx1 = REGIONS[1][0] * PX_HD, (REGIONS[0][0] + REGIONS[0][2]) * PX_HD
     by0, by1 = REGIONS[2][1] * PX_HD, (REGIONS[0][1] + REGIONS[0][3]) * PX_HD
-    haut = recoud(toiles[0], toiles[1], bx0, bx1, obstacles)
-    bas = recoud(toiles[2], toiles[3], bx0, bx1, obstacles)
+    maquette = np.asarray(Image.open(DOSSIER / "plan_hd.png").convert("RGB"),
+                          np.float32)[m:m + H, m:m + W]
+    haut = recoud(toiles[0], toiles[1], bx0, bx1, obstacles, maquette)
+    bas = recoud(toiles[2], toiles[3], bx0, bx1, obstacles, maquette)
     # Couture horizontale : même calcul sur les images transposées.
     carte = recoud(haut.transpose(1, 0, 2), bas.transpose(1, 0, 2), by0, by1,
-                   obstacles.T).transpose(1, 0, 2)
+                   obstacles.T, maquette.transpose(1, 0, 2)).transpose(1, 0, 2)
     carte = Image.fromarray(np.clip(carte, 0, 255).astype(np.uint8))
     carte.save(DOSSIER / f"brut_hd_{tag}.png")
     # Version à l'échelle du plan (32 px/case) pour le contrôle d'alignement.
