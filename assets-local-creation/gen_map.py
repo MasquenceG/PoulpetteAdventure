@@ -24,7 +24,7 @@ from io import BytesIO
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 COMFY = "http://comfyui:8188"
 DOSSIER = Path("/data/output/map")
@@ -77,6 +77,73 @@ NEGATIF = (
     "blurry, photorealistic, 3d render, grey, monochrome"
 )
 
+# Carte haute définition : chaque région est un morceau de maquette à 64 px par
+# case. C'est l'échelle « naturelle » du modèle pour ce style — à 32 px par
+# case il zoomait de lui-même et inventait un village autour de la maison.
+PX_HD = 64
+PROMPT_REGION_DEBUT = (
+    "Redraw image 1 as one part of a finished top-down video game map in the exact "
+    "art style of image 2: cozy cute pixel art like Stardew Valley, three-quarter "
+    "top-down view, warm saturated colors, rich shading with highlights and "
+    "shadows, clean dark pixel outlines, lots of small hand-made details. Image 1 "
+    "is a soft colored layout sketch of a part of an island: its color patches only "
+    "say WHERE things are; keep that exact placement, scale and framing, but paint "
+    "every surface with rich texture instead of flat color. "
+)
+# Une phrase par élément, n'entrant dans le prompt que si la région le montre :
+# annoncer un ponton à une région qui n'en a pas le fait apparaître.
+ELEMENTS_REGION = {
+    "Grass": "The green area is a grassy meadow with several shades of green, grass tufts and tiny flowers.",
+    "Sand": "The beige area is a sandy beach with pebbles and seashells.",
+    "Shallow": "The light blue band is shallow sparkling water with white foam along the shore.",
+    "Water": "The dark blue is the deep sea with small light sparkles.",
+    "Tree": "Each dark green round blob with a brown trunk is one big bushy leafy tree: a full canopy made of many clustered leaf clumps in several greens, light green highlights on top, a thick brown trunk and a soft round shadow on the ground, standing exactly there.",
+    "House": "The red roof with cream walls is one small cozy cottage with a red tiled roof, wooden door, windows, flower boxes and a stone base.",
+    "Rock": "Each grey rounded shape is one mossy grey boulder with shading and a small shadow.",
+    "Pontoon": "The thin brown strip is a wooden pier made of planks.",
+    "Boat": "The dark brown shape at the end of the pier is a small wooden rowing boat.",
+}
+PROMPT_REGION_FIN = (
+    " Draw nothing else: no other trees, rocks, piers, boats or buildings, no "
+    "village, no roads, no text, no characters, no vehicles, no frame, no border."
+)
+NEGATIF_REGION = (
+    "text, letters, logo, watermark, user interface, people, characters, truck, "
+    "car, village, extra houses, extra trees, bushes, extra rocks, road, frame, "
+    "border, blurry, photorealistic, "
+    "3d render, monochrome, flat colors, flat shapes, simple"
+)
+
+
+def prompts_region(x0: int, y0: int, rw: int, rh: int) -> tuple[str, str]:
+    """Prompt et négatif limités à ce que la région contient vraiment."""
+    data = json.loads((DOSSIER / "guilis.json").read_text())
+    w = data["width"]
+    noms = {int(k): v for k, v in data["legend"].items()}
+    presents = set()
+    for y in range(y0, y0 + rh):
+        for x in range(x0, x0 + rw):
+            n = noms[data["tiles"][y * w + x]]
+            presents.add({"Flower": "Grass", "Door": "House"}.get(n, n))
+    phrases = [ELEMENTS_REGION[k] for k in ELEMENTS_REGION if k in presents]
+    absents = [mot for k, mot in (("Pontoon", "pier"), ("Boat", "boat"),
+                                   ("House", "house, cottage"), ("Tree", "trees"))
+               if k not in presents]
+    negatif = NEGATIF_REGION + (", " + ", ".join(absents) if absents else "")
+    return PROMPT_REGION_DEBUT + " ".join(phrases) + PROMPT_REGION_FIN, negatif
+
+# Régions en cases (x0, y0, largeur, hauteur), toutes de la même taille : une
+# région plus petite que les autres était peinte à une autre échelle et dans
+# une autre teinte. Chacune reçoit en plus MARGE cases de mer sur ses bords
+# extérieurs.
+REGIONS = [
+    (0, 0, 24, 16),    # nord-ouest : maison, rochers, arbres ouest
+    (16, 0, 24, 16),   # nord-est
+    (0, 8, 24, 16),    # sud-ouest : ponton et bateau
+    (16, 8, 24, 16),   # sud-est : rochers
+]
+MARGE = 1
+
 
 # --------------------------------------------------------------- plan coloré
 
@@ -85,9 +152,15 @@ def plan() -> Path:
     w, h, t = data["width"], data["height"], data["tile"]
     noms = {int(k): v for k, v in data["legend"].items()}
     img = Image.new("RGB", (w * t, h * t))
-    d = ImageDraw.Draw(img)
+    dt = ImageDraw.Draw(img)
+    # Les objets (maison, arbres, rochers, ponton, bateau, fleurs) vont sur un
+    # calque à part : la maquette HD lisse le terrain dessous sans les déformer.
+    calque = Image.new("RGBA", (w * t, h * t), (0, 0, 0, 0))
+    d = ImageDraw.Draw(calque)
     maison: list[tuple[int, int]] = []
     arbres: list[tuple[int, int]] = []
+    SOL = ("Water", "Shallow", "Sand", "Grass")
+    sol = np.full((h, w), -1, np.int8)
     for i, v in enumerate(data["tiles"]):
         x, y = (i % w) * t, (i // w) * t
         nom = noms[v]
@@ -97,9 +170,25 @@ def plan() -> Path:
         elif nom == "Tree":
             arbres.append((x, y))
             nom = "Grass"
-        d.rectangle([x, y, x + t - 1, y + t - 1], fill=COULEURS.get(nom, (255, 0, 255)))
-        if nom == "Flower":
+        elif nom == "Rock":
+            # Bloc arrondi éclairé par le haut : un carré plat était recopié
+            # tel quel en dalle grise.
+            d.ellipse([x - 2, y + 2, x + t + 1, y + t], fill=(108, 112, 120))
+            d.ellipse([x + 3, y + 3, x + t - 5, y + t - 9], fill=COULEURS["Rock"])
+            d.ellipse([x + 8, y + 5, x + 17, y + 11], fill=(170, 174, 180))
+            nom = "Grass"
+        elif nom in ("Pontoon", "Boat"):
+            # Sol sous le ponton : laissé aux voisins (le lissage le comble).
+            d.rectangle([x + (6 if nom == "Pontoon" else 0), y, x + t - 1 - (6 if nom == "Pontoon" else 0), y + t - 1],
+                        fill=COULEURS[nom])
+            dt.rectangle([x, y, x + t - 1, y + t - 1], fill=COULEURS["Shallow"])
+            continue
+        elif nom == "Flower":
             d.ellipse([x + 12, y + 12, x + 19, y + 19], fill=(236, 120, 170))
+            nom = "Grass"
+        dt.rectangle([x, y, x + t - 1, y + t - 1], fill=COULEURS.get(nom, (255, 0, 255)))
+        if nom in SOL:
+            sol[i // w, i % w] = SOL.index(nom)
 
     # La maison en 2.5D : sa façade occupe l'emprise de collision, et son toit
     # déborde au-dessus, sur des cases où Poulpette peut passer derrière. Un
@@ -123,10 +212,37 @@ def plan() -> Path:
     # Arbres en 3/4 : le tronc sur la case solide, le houppier au-dessus.
     for x, y in arbres:
         d.rectangle([x + 12, y + 10, x + 19, y + t - 2], fill=(110, 70, 40))
-        d.ellipse([x - 6, y - 30, x + t + 6, y + 16], fill=(38, 110, 48))
+        # Houppier large (~2 cases) : c'est la taille des arbres de la
+        # référence. Il déborde sur des cases praticables, seul le tronc bloque.
+        d.ellipse([x - 18, y - 46, x + t + 18, y + 14], fill=(38, 110, 48))
+        d.ellipse([x - 8, y - 40, x + t - 2, y - 8], fill=(70, 150, 70))
 
     sortie = DOSSIER / "plan.png"
-    img.save(sortie)
+    Image.alpha_composite(img.convert("RGBA"), calque).convert("RGB").save(sortie)
+
+    # Terrain HD lissé : chaque type de sol devient un masque flouté, et chaque
+    # pixel prend le type le plus fort. Les marches de la grille deviennent des
+    # courbes — sans ça le modèle peint une côte en escalier.
+    W, H = w * PX_HD, h * PX_HD
+    forces = []
+    for k in range(len(SOL)):
+        m = Image.fromarray(((sol == k) * 255).astype(np.uint8)).resize((W, H), Image.Resampling.NEAREST)
+        forces.append(np.asarray(m.filter(ImageFilter.GaussianBlur(radius=PX_HD * 0.55)), np.float32))
+    choix = np.argmax(np.stack(forces), axis=0)
+    palette = np.array([COULEURS[n] for n in SOL], np.uint8)
+    terrain = Image.fromarray(palette[choix]).convert("RGBA")
+    objets = calque.resize((W, H), Image.Resampling.NEAREST)
+    # Classe de sol de chaque pixel HD (-1 sous un objet) : sert à recaler les
+    # teintes des régions entre elles à l'assemblage.
+    classes = choix.astype(np.int8)
+    classes[np.asarray(objets)[:, :, 3] > 0] = -1
+    np.save(DOSSIER / "classes_hd.npy", classes)
+    # Marge de mer tout autour : ce que le modèle invente contre le bord d'une
+    # image (bande d'herbe, liseré) tombe dans la marge, rognée à l'assemblage.
+    m = MARGE * PX_HD
+    hd = Image.new("RGB", (W + 2 * m, H + 2 * m), COULEURS["Water"])
+    hd.paste(Image.alpha_composite(terrain, objets).convert("RGB"), (m, m))
+    hd.save(DOSSIER / "plan_hd.png")
 
     ref = Image.open(DOSSIER / "style_ref.png").convert("RGB")
     # Seule la partie colorée de la vignette : le titre et le triangle en
@@ -161,7 +277,8 @@ LIGHTNING = "Qwen-Image-Edit-2511-Lightning-4steps-V1.0-bf16.safetensors"
 
 
 def graphe(plan_nom: str, style_nom: str, seed: int, steps: int, cfg: float,
-           denoise: float, lightning: bool) -> dict:
+           denoise: float, lightning: bool,
+           prompt: str = PROMPT, negatif: str = NEGATIF) -> dict:
     wf = {
         "1": {"class_type": "UnetLoaderGGUF", "inputs": {"unet_name": UNET}},
         "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": CLIP, "type": "qwen_image"}},
@@ -169,10 +286,10 @@ def graphe(plan_nom: str, style_nom: str, seed: int, steps: int, cfg: float,
         "4": {"class_type": "LoadImage", "inputs": {"image": plan_nom}},
         "5": {"class_type": "LoadImage", "inputs": {"image": style_nom}},
         "6": {"class_type": "TextEncodeQwenImageEditPlus",
-              "inputs": {"clip": ["2", 0], "prompt": PROMPT, "vae": ["3", 0],
+              "inputs": {"clip": ["2", 0], "prompt": prompt, "vae": ["3", 0],
                          "image1": ["4", 0], "image2": ["5", 0]}},
         "7": {"class_type": "TextEncodeQwenImageEditPlus",
-              "inputs": {"clip": ["2", 0], "prompt": NEGATIF, "vae": ["3", 0],
+              "inputs": {"clip": ["2", 0], "prompt": negatif, "vae": ["3", 0],
                          "image1": ["4", 0], "image2": ["5", 0]}},
         # Le latent part du plan : la sortie a sa taille exacte (1280x768).
         "8": {"class_type": "VAEEncode", "inputs": {"pixels": ["4", 0], "vae": ["3", 0]}},
@@ -234,6 +351,198 @@ def gen(seeds: list[int], denoise: float, lightning: bool, tag: str) -> None:
         sortie = DOSSIER / f"brut_{tag}{seed}.png"
         sortie.write_bytes(brut)
         print(f"  {sortie.name}  ({time.time() - debut:.0f} s)")
+
+
+# ------------------------------------------------------------- carte HD
+
+def regions(seed: int, lightning: bool, quelles: list[int], cfg_q: float = 4.0,
+            flou: float = 6.0) -> None:
+    """Génère chaque région de la carte HD à partir de son bout de maquette.
+
+    La maquette est floutée : en aplats nets, le modèle recopie les aplats (un
+    houppier plat donne un arbre plat). Floue, elle ne dit plus que où sont
+    les choses, et le modèle peint la matière lui-même.
+    """
+    plan()
+    hd = Image.open(DOSSIER / "plan_hd.png")
+    if flou > 0:
+        hd = hd.filter(ImageFilter.GaussianBlur(radius=flou))
+    style_nom = envoie(DOSSIER / "style_crop.png")
+    steps, cfg = (4, 1.0) if lightning else (24, cfg_q)
+    tag = f"{'L' if lightning else 'Q'}{seed}"
+    for i in quelles:
+        x0, y0, rw, rh = REGIONS[i]
+        morceau = hd.crop(cadre_region(i))
+        chemin = DOSSIER / f"plan_r{i}.png"
+        morceau.save(chemin)
+        prompt, negatif = prompts_region(x0, y0, rw, rh)
+        debut = time.time()
+        brut = execute(graphe(envoie(chemin), style_nom, seed, steps, cfg, 1.0, lightning,
+                              prompt, negatif))
+        (DOSSIER / f"reg_{tag}_{i}.png").write_bytes(brut)
+        print(f"  reg_{tag}_{i}.png  {morceau.width}x{morceau.height}  ({time.time() - debut:.0f} s)")
+
+
+def unique(seed: int, px_case: int = 48, cfg_q: float = 4.0, flou: float = 6.0) -> None:
+    """Toute la carte d'un seul coup, sans régions donc sans coutures.
+
+    À 48 px par case, l'image (2016x1248 marge comprise) reste dans ce que le
+    modèle sait peindre d'une traite, tout en gardant des objets assez gros
+    pour le style détaillé recherché.
+    """
+    plan()
+    data = json.loads((DOSSIER / "guilis.json").read_text())
+    w, h = data["width"], data["height"]
+    hd = Image.open(DOSSIER / "plan_hd.png").filter(ImageFilter.GaussianBlur(radius=flou))
+    hd = hd.resize(((w + 2 * MARGE) * px_case, (h + 2 * MARGE) * px_case), Image.Resampling.LANCZOS)
+    chemin = DOSSIER / f"plan_u{px_case}.png"
+    hd.save(chemin)
+    prompt, negatif = prompts_region(0, 0, w, h)
+    prompt = (prompt.replace("as one part of a finished", "as a finished")
+              .replace("of a part of an island", "of a whole small island"))
+    debut = time.time()
+    brut = execute(graphe(envoie(chemin), envoie(DOSSIER / "style_crop.png"), seed, 24, cfg_q,
+                          1.0, False, prompt, negatif))
+    tag = f"U{px_case}_{seed}"
+    (DOSSIER / f"reg_{tag}.png").write_bytes(brut)
+    img = Image.open(DOSSIER / f"reg_{tag}.png").convert("RGB").resize(hd.size, Image.Resampling.LANCZOS)
+    m = MARGE * px_case
+    carte = img.crop((m, m, m + w * px_case, m + h * px_case))
+    carte.resize((w * PX_HD, h * PX_HD), Image.Resampling.LANCZOS).save(DOSSIER / f"brut_hd_{tag}.png")
+    carte.resize((w * data["tile"], h * data["tile"]), Image.Resampling.BOX).save(DOSSIER / f"brut_{tag}.png")
+    print(f"  brut_{tag}.png  {hd.width}x{hd.height}  ({time.time() - debut:.0f} s)")
+
+
+def cadre_region(i: int) -> tuple[int, int, int, int]:
+    """Rectangle de la région i dans plan_hd.png (marge comprise), en pixels.
+
+    La marge n'est ajoutée que côté bord de carte : toutes les régions gardent
+    ainsi la même taille (24+1 x 16+1 cases).
+    """
+    x0, y0, rw, rh = REGIONS[i]
+    data = json.loads((DOSSIER / "guilis.json").read_text())
+    gx0 = x0 if x0 > 0 else x0 - MARGE
+    gy0 = y0 if y0 > 0 else y0 - MARGE
+    gx1 = x0 + rw if x0 + rw < data["width"] else x0 + rw + MARGE
+    gy1 = y0 + rh if y0 + rh < data["height"] else y0 + rh + MARGE
+    return tuple((v + MARGE) * PX_HD for v in (gx0, gy0, gx1, gy1))
+
+
+def recale_teintes(a: np.ndarray, classes: np.ndarray, cibles: dict[int, np.ndarray],
+                   moyennes: dict[int, np.ndarray]) -> np.ndarray:
+    """Décale chaque type de sol de la région vers la teinte commune.
+
+    Chaque région est peinte séparément et dérive un peu (une mer plus claire,
+    une herbe plus jaune) : la couture se voit. Le décalage est lissé pour ne
+    pas dessiner la frontière entre deux sols.
+    """
+    decalage = np.zeros(a.shape, np.float32)
+    total = np.zeros(a.shape[:2] + (1,), np.float32)
+    for k, cible in cibles.items():
+        if k not in moyennes:
+            continue
+        masque = Image.fromarray(((classes == k) * 255).astype(np.uint8))
+        masque = np.asarray(masque.filter(ImageFilter.GaussianBlur(PX_HD)), np.float32)[:, :, None] / 255
+        decalage += masque * (cible - moyennes[k])
+        total += masque
+    return a + decalage / np.maximum(total, 1e-3) * np.minimum(total, 1)
+
+
+def chemin_couture(cout: np.ndarray) -> np.ndarray:
+    """Chemin vertical de coût minimal (une colonne par ligne, pas de ±1).
+
+    Programmation dynamique classique du « image quilting » : la couture passe
+    là où les deux régions se ressemblent le plus au lieu d'une ligne droite.
+    """
+    h, w = cout.shape
+    cumul = cout.copy()
+    for y in range(1, h):
+        prec = cumul[y - 1]
+        gauche = np.concatenate(([np.inf], prec[:-1]))
+        droite = np.concatenate((prec[1:], [np.inf]))
+        cumul[y] += np.minimum(prec, np.minimum(gauche, droite))
+    chemin = np.zeros(h, np.int64)
+    chemin[-1] = int(np.argmin(cumul[-1]))
+    for y in range(h - 2, -1, -1):
+        x = chemin[y + 1]
+        lo, hi = max(0, x - 1), min(w, x + 2)
+        chemin[y] = lo + int(np.argmin(cumul[y, lo:hi]))
+    return chemin
+
+
+def recoud(a: np.ndarray, b: np.ndarray, x0: int, x1: int, obstacles: np.ndarray) -> np.ndarray:
+    """Coud a (à gauche) et b (à droite) dans la bande de colonnes [x0, x1).
+
+    Les objets de la maquette (et une case contre chaque bord de la bande, là
+    où le modèle invente) sont interdits à la couture : elle les contourne.
+    """
+    flou = lambda z: np.asarray(Image.fromarray(np.clip(z, 0, 255).astype(np.uint8))
+                                .filter(ImageFilter.GaussianBlur(3)), np.float32)
+    cout = np.abs(flou(a[:, x0:x1]) - flou(b[:, x0:x1])).sum(axis=2) + 1.0
+    cout[obstacles[:, x0:x1]] += 1e5
+    cout[:, :PX_HD] += 1e5
+    cout[:, -PX_HD:] += 1e5
+    chemin = x0 + chemin_couture(cout)
+    f = 6  # fondu de ±6 px HD (±3 px sur la carte livrée)
+    X = np.arange(a.shape[1], dtype=np.float32)[None, :]
+    w = np.clip((X - chemin[:, None] + f) / (2 * f), 0, 1)[:, :, None]
+    return a * (1 - w) + b * w
+
+
+def assemble(tag: str, tags: list[str] | None = None) -> None:
+    """Recolle les régions le long de coutures qui contournent les objets.
+
+    `tags` choisit la graine de chaque région (ex. Q11 Q202 Q11 Q202) : on garde
+    pour chaque région la version qui n'invente rien.
+    """
+    data = json.loads((DOSSIER / "guilis.json").read_text())
+    W, H = data["width"] * PX_HD, data["height"] * PX_HD
+    m = MARGE * PX_HD
+    classes_hd = np.load(DOSSIER / "classes_hd.npy")
+    tags = tags or [tag] * len(REGIONS)
+    morceaux = []
+    for i, (x0, y0, rw, rh) in enumerate(REGIONS):
+        cx0, cy0, cx1, cy1 = cadre_region(i)
+        img = Image.open(DOSSIER / f"reg_{tags[i]}_{i}.png").convert("RGB")
+        img = img.resize((cx1 - cx0, cy1 - cy0), Image.Resampling.LANCZOS)
+        # Rogne la marge : on ne garde que la partie de la région dans la carte.
+        px, py = x0 * PX_HD, y0 * PX_HD
+        a = np.asarray(img).astype(np.float32)[py + m - cy0:py + m - cy0 + rh * PX_HD,
+                                               px + m - cx0:px + m - cx0 + rw * PX_HD]
+        cl = classes_hd[py:py + rh * PX_HD, px:px + rw * PX_HD]
+        moy = {k: a[cl == k].mean(axis=0) for k in range(4) if (cl == k).sum() > PX_HD * PX_HD}
+        morceaux.append((px, py, a, cl, moy))
+    # Teinte commune de chaque sol : moyenne des régions, pondérée par surface.
+    cibles = {}
+    for k in range(4):
+        vals = [(mo[k], (cl == k).sum()) for _, _, _, cl, mo in morceaux if k in mo]
+        cibles[k] = sum(v * n for v, n in vals) / sum(n for _, n in vals)
+
+    # Chaque région recalée, posée sur une toile pleine carte.
+    toiles = []
+    for px, py, a, cl, moy in morceaux:
+        ph, pw = a.shape[:2]
+        t = np.zeros((H, W, 3), np.float32)
+        t[py:py + ph, px:px + pw] = recale_teintes(a, cl, cibles, moy)
+        toiles.append(t)
+    # Coutures « image quilting » plutôt qu'un fondu : un fondu superpose deux
+    # versions et laisse des objets fantômes à demi-opacité. Les objets de la
+    # maquette (houppiers, toit, rochers) sont élargis de 8 px et évités.
+    obstacles = np.asarray(Image.fromarray(((classes_hd < 0) * 255).astype(np.uint8))
+                           .filter(ImageFilter.MaxFilter(17))) > 0
+    bx0, bx1 = REGIONS[1][0] * PX_HD, (REGIONS[0][0] + REGIONS[0][2]) * PX_HD
+    by0, by1 = REGIONS[2][1] * PX_HD, (REGIONS[0][1] + REGIONS[0][3]) * PX_HD
+    haut = recoud(toiles[0], toiles[1], bx0, bx1, obstacles)
+    bas = recoud(toiles[2], toiles[3], bx0, bx1, obstacles)
+    # Couture horizontale : même calcul sur les images transposées.
+    carte = recoud(haut.transpose(1, 0, 2), bas.transpose(1, 0, 2), by0, by1,
+                   obstacles.T).transpose(1, 0, 2)
+    carte = Image.fromarray(np.clip(carte, 0, 255).astype(np.uint8))
+    carte.save(DOSSIER / f"brut_hd_{tag}.png")
+    # Version à l'échelle du plan (32 px/case) pour le contrôle d'alignement.
+    carte.resize((data["width"] * data["tile"], data["height"] * data["tile"]),
+                 Image.Resampling.BOX).save(DOSSIER / f"brut_{tag}.png")
+    print(f"  brut_hd_{tag}.png  {W}x{H}")
 
 
 # ---------------------------------------------------------------- contrôle
@@ -323,6 +632,16 @@ if __name__ == "__main__":
         # gen <denoise> <lightning 0|1> <graine>...
         dn, li = float(sys.argv[2]), sys.argv[3] == "1"
         gen([int(s) for s in sys.argv[4:]] or [11], dn, li, f"d{int(dn * 100)}{'L' if li else ''}_")
+    elif cmd == "regions":
+        # regions <graine> <lightning 0|1> [indices...]
+        regions(int(sys.argv[2]), sys.argv[3] == "1",
+                [int(s) for s in sys.argv[4:]] or list(range(len(REGIONS))))
+    elif cmd == "unique":
+        # unique <graine> [px par case]
+        unique(int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 48)
+    elif cmd == "assemble":
+        # assemble <nom> [graine de chaque région, ex. Q11 Q202 Q11 Q202]
+        assemble(sys.argv[2], sys.argv[3:] or None)
     elif cmd == "controle":
         for f in sys.argv[2:]:
             controle(f)
