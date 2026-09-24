@@ -3,6 +3,13 @@
 RPG temps réel mobile (Chrome Android, paysage) en pixel art façon Stardew Valley.
 Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Guilis.
 
+📖 **[`GAME_DESIGN.md`](GAME_DESIGN.md)** est la référence canonique du game
+design (histoire, personnages, objets, cartes, liaisons entre cartes, quêtes,
+noms figés). Ce document-ci (CLAUDE.md) décrit comment on travaille ;
+GAME_DESIGN.md décrit ce qu'on raconte et à qui. **Tout agent doit le lire**
+avant de nommer un personnage/lieu/monstre/objet, d'écrire une quête ou un
+dialogue, ou de modifier une carte — et l'enrichir dès qu'un nom se fige.
+
 ## Où en est le projet (2 septembre 2026)
 
 **L'Alpha est terminée et déployée en production.** Itérations 0 (pre-Alpha),
@@ -190,7 +197,7 @@ en `0.4.0-beta1`.
 - `src/game/items.ts` — définitions d'objets et piles d'inventaire.
 - `src/game/entities/` — Player (stats par niveau, Propulsion, vitesse selon le
   terrain), Npc (couleur de placeholder par PNJ), Monster (2 types : Chat et
-  Piquotin, chargeur télégraphié), Bubble (pool de projectiles pré-alloué,
+  Crabe, chargeur télégraphié), Bubble (pool de projectiles pré-alloué,
   inutilisé depuis le retrait du Gloutonet — prêt pour un futur ennemi à distance).
 - `src/game/render/Sprites.ts` — banc de sprites : charge les planches déclarées
   dans `public/assets/assets.json` et les dessine, avec **repli automatique sur
@@ -205,31 +212,9 @@ en `0.4.0-beta1`.
   désactivé, voir « Contenu retiré »). Tous mettent le jeu en pause.
 - `src/game/save/SaveManager.ts` — localStorage versionné + migrations.
 
-## Personnages et lieux (noms figés)
+## Personnages, lieux et noms figés
 
-Tout nom de personnage, lieu, monstre ou objet utilisé dans le jeu doit être
-ajouté à cette liste : c'est la seule source canonique des noms figés.
-
-- **Poulpette** — l'héroïne, petite pieuvre blanche.
-- **Île des Guilis** — carte de départ et hub. Habitants : les Guilis.
-- **Grosse Marmotte** — PNJ de l'île des Guilis, placeholder marron (id `marmotte`).
-  Voix de boulangère enjouée.
-- **Île du Dodo** — deuxième île, difficulté ★☆☆.
-- **Petite chouette qui chante** — PNJ de l'île du Dodo, placeholder rose
-  (id `chouette`). Elle chante pour endormir l'île, ce qui lui donne son nom
-  (« hou-hou »).
-- **Le Bato** — le bateau, au ponton (anciennement « La Coquillette »).
-  **La Mer des Bulles** — la carte du monde.
-- Monstres (id de code entre parenthèses) : **Chat** (`chat`, anciennement
-  « Chatouilleux » — de simples chats, Poulpette n'aime pas les chats),
-  **Piquotin** (`piquotin`, chargeur télégraphié) — **va changer de nom et de
-  direction artistique (annoncé le 24/09/2026) : ne produire aucun asset pour
-  lui d'ici là.**
-  Pincefort et Gloutonet ont été retirés (voir « Contenu retiré » plus bas) ;
-  ces noms sont libres pour de futurs monstres.
-- Objets (id de code entre parenthèses, nom d'affichage complet) :
-  - Coquillage (`coquillage`)
-  - Beignet de Guili (`beignet`)
-  - **Cassonade** (`cassonade`, anciennement « Sucrebulle »)
-  - Perle et Algue croquante ont été retirées (voir « Contenu retiré » plus bas) ;
-    ces noms sont libres pour de futurs objets.
+Déplacé dans **[`GAME_DESIGN.md`](GAME_DESIGN.md)** (section « Noms figés »)
+avec le reste du game design (histoire, quêtes, cartes, liaisons entre
+cartes). C'est la seule source canonique des noms figés : tout nom de
+personnage, lieu, monstre ou objet utilisé dans le jeu doit y être ajouté.

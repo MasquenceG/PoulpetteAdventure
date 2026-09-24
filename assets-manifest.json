@@ -347,15 +347,15 @@
           "replaces": "carre rose-rouge 22x22 (#e04a6a)"
         },
         {
-          "file": "monster_piquotin.png",
+          "file": "monster_crabe.png",
           "kind": "sprite",
           "frames": 1,
           "frameWidth": 32,
           "frameHeight": 32,
           "transparent": true,
           "maxColors": 16,
-          "prompt": "a small purple spiky sea urchin creature",
-          "replaces": "losange violet 20x20 (#8a4ae0)"
+          "prompt": "a small orange crab creature with two raised pincers",
+          "replaces": "losange orange 20x20 (#d9642a)"
         },
         {
           "file": "fx_bubble.png",

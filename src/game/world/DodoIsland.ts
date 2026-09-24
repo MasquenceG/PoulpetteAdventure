@@ -21,7 +21,9 @@ export class DodoIsland extends GameMap {
   readonly sugarSpots: ReadonlyArray<{ x: number; y: number }> = [
     { x: 27.5 * TILE, y: 5.5 * TILE },
     { x: 30.5 * TILE, y: 7.5 * TILE },
-    { x: 32.5 * TILE, y: 4.5 * TILE },
+    // Repositionné : (32.5, 4.5) tombait sur de l'eau profonde (tuile solide),
+    // rendant ce plant inatteignable — signalé par l'utilisateur en test.
+    { x: 29.5 * TILE, y: 4.5 * TILE },
     { x: 28.5 * TILE, y: 9.5 * TILE },
     { x: 33.5 * TILE, y: 8.5 * TILE }
   ];
@@ -70,14 +72,14 @@ export class DodoIsland extends GameMap {
       }
     }
 
-    // Quelques rochers décoratifs (et abris à Piquotins)
+    // Quelques rochers décoratifs (et abris à Crabes)
     this.set(10, 5, Tile.Rock);
     this.set(11, 5, Tile.Rock);
     this.set(20, 23, Tile.Rock);
     this.set(31, 18, Tile.Rock);
 
     // Arbres (seul le tronc bloque ; le houppier peint déborde au-dessus),
-    // sur l'herbe dégagée, loin des Piquotins, de la chouette et du jardin
+    // sur l'herbe dégagée, loin des Crabes, de la chouette et du jardin
     for (const [x, y] of [[7, 9], [6, 13], [8, 17], [17, 5], [24, 8], [27, 14], [29, 15], [14, 21], [21, 21]]) {
       this.set(x, y, Tile.Tree);
     }

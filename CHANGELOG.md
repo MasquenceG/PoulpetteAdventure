@@ -21,7 +21,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   unique à 48 px/case, denoise 0,9).
 - **Île du Dodo peinte** (`map_dodo.png`, 1152×832) : lagon à nénuphars,
   jardin de mousse à fougères, barrière de récifs en rochers. 9 arbres ajoutés
-  à la grille (tronc solide), loin des Piquotins, de la chouette et du jardin.
+  à la grille (tronc solide), loin des Crabes, de la chouette et du jardin.
 - **Intérieur de la maison peint** (`map_maison.png`, 448×288) : parquet, lit à
   courtepointe, établi et ses outils, tapis tressé, porte et paillasson.
 - Une carte peinte n'est affichée que si sa taille correspond exactement à
@@ -29,6 +29,15 @@ adapté à un projet solo : date, branche/PR, résumé.
 - Génération des assets désormais 100 % locale avec Claude :
   `pixel-generator.md` remplacé par `assets-local-creation/README.md` ;
   `assets-manifest.json` et `assets:check` deviennent obsolètes.
+
+### 2026-09-02 — Cassonade inatteignable sur l'île du Dodo
+
+- **Corrige un plant de cassonade placé sur une tuile d'eau profonde**
+  (`DodoIsland.sugarSpots[2]`, signalé par l'utilisateur en test sur
+  téléphone : le nœud était visible mais impossible à ramasser, coincé dans
+  la bordure de la carte). Repositionné sur une tuile de mousse accessible
+  (29.5, 4.5) au lieu de (32.5, 4.5). Vérification systématique des autres
+  points fixes (monstres, PNJ, huîtres) : aucun autre cas.
 
 ### 2026-09-02 — branche `claude/disable-house-upgrade-jj9qvf`
 

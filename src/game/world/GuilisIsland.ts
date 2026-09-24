@@ -50,7 +50,7 @@ export class GuilisIsland extends GameMap {
     // Ponton et Le Bato (au sud)
     for (let y = 19; y < 23; y++) this.set(20, y, Tile.Pontoon);
     this.set(20, 23, Tile.Boat);
-    // Rochers : repaires des Piquotins
+    // Rochers : repaires des Crabes
     this.set(11, 6, Tile.Rock);
     this.set(12, 6, Tile.Rock);
     this.set(29, 16, Tile.Rock);
