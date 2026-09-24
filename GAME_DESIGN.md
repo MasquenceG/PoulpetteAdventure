@@ -167,15 +167,35 @@ similaire.
 
 | Nom (id) | Usage |
 | --- | --- |
-| **Coquillage** (`coquillage`) | Objet de collecte et de butin (récolté aux bancs d'huîtres, laissé par tous les monstres à leur mort). Non consommable. Sert de monnaie de quête (Bienvenue chez les Guilis en demande 3) et de récompense (8 offerts en fin de quête du voyage). Aussi utilisé comme coût d'amélioration de la maison (code présent, fonctionnalité en pause — voir `CLAUDE.md`). |
+| **Coquillage** (`coquillage`) | Objet de collecte et de butin (récolté aux bancs d'huîtres, laissé par tous les monstres à leur mort). Non consommable. Sert de monnaie de quête (Bienvenue chez les Guilis en demande 3) et de récompense (8 offerts en fin de quête du voyage). Aussi utilisé comme coût d'amélioration de la maison (code présent, fonctionnalité en pause — voir note ci-dessous, ce coût est amené à changer). |
 | **Beignet de Guili** (`beignet`) | Consommable : soigne Poulpette à fond au tap dans le sac. Récompense de quête (2 offerts à la fin de « Bienvenue chez les Guilis » et à mi-parcours de « Cap sur l'île du Dodo »). |
-| **Cassonade** (`cassonade`) | Objet de collecte (jardin de la Petite chouette qui chante, île du Dodo, à usage unique par plant) et objet de quête : 3 cassonades sont l'ingrédient que la Grosse Marmotte attend pour lancer sa pâte à beignets en vue de la Fête des Bulles. Aussi utilisée comme coût d'amélioration de la maison (fonctionnalité en pause). |
-| **DST de math** (id à définir) | Objet de collecte unique, trouvé sur le bureau du prof dans **Devoir surveillé** (ESIGELEC, Normandie — voir section 4). Sur consigne de l'utilisateur : l'un des 3 objets nécessaires à la première amélioration de la maison (« Maison douillette »). Le coût actuel de cette amélioration dans le code (`HOUSE_UPGRADES`, `src/game/stats.ts`) ne liste que 2 objets — Coquillage et Cassonade — qui sont vraisemblablement les deux autres (un objet signature par carte : Guilis, Dodo, Normandie), mais ce n'est pas explicitement confirmé. ⚠️ Rien n'est implémenté : ni l'objet, ni son ramassage sur le bureau, ni son ajout au coût de l'amélioration (elle-même toujours en pause, voir `CLAUDE.md`). |
+| **Cassonade** (`cassonade`) | Objet de collecte (jardin de la Petite chouette qui chante, île du Dodo, à usage unique par plant) et objet de quête : 3 cassonades sont l'ingrédient que la Grosse Marmotte attend pour lancer sa pâte à beignets en vue de la Fête des Bulles. Aussi utilisée comme coût d'amélioration de la maison (fonctionnalité en pause — voir note ci-dessous, ce coût est amené à changer). |
 
 **Retirés du jeu** : Perle et Algue croquante (voir `CLAUDE.md`). Ces noms
 sont libres pour de futurs objets.
 
 Piles d'inventaire limitées à 99 (`STACK_MAX`).
+
+### Objets uniques légendaires
+
+Une catégorie à part des objets ci-dessus : **uniques** (un seul exemplaire
+dans le jeu, pas de pile) et **légendaires** (des trouvailles marquantes,
+liées à un lieu précis), plutôt que des ressources qu'on collecte en nombre.
+Sur consigne de l'utilisateur, la piste actuelle est que la **première
+amélioration de la maison** ("Maison douillette") demandera 3 de ces objets
+uniques plutôt que les ressources empilables listées ci-dessus — le coût
+actuel dans le code (`HOUSE_UPGRADES`, `src/game/stats.ts` : 12 Coquillages +
+4 Cassonades) n'est donc plus la référence à jour pour cette amélioration, en
+attendant sa réécriture.
+
+| Nom (id) | Où le trouver | Rôle |
+| --- | --- | --- |
+| **DST de math** (id à définir) | Sur le bureau du prof, dans **Devoir surveillé** (ESIGELEC, Normandie — voir section 4) | 1 des 3 objets uniques légendaires de la première amélioration de la maison. |
+| *(2 emplacements libres)* | — | Les deux autres objets uniques légendaires de ce trio ne sont pas encore nommés ni situés — à inventer dans une prochaine session. |
+
+⚠️ Rien n'est implémenté : ni le DST de math, ni son ramassage, ni le
+nouveau modèle de coût de l'amélioration (elle-même toujours en pause, voir
+`CLAUDE.md`).
 
 ---
 
@@ -476,10 +496,13 @@ et à enrichir dès qu'un nom se fige.
 - **Coquillage** (`coquillage`)
 - **Beignet de Guili** (`beignet`)
 - **Cassonade** (`cassonade`) — anciennement « Sucrebulle ».
-- **DST de math** (id à définir) — trouvé dans Devoir surveillé, Normandie ;
-  un des 3 objets de la première amélioration de la maison.
 - *Libres pour de futurs objets* : Perle, Algue croquante (retirés du jeu,
   voir section 3).
+
+**Objets uniques légendaires** (voir section 3)
+- **DST de math** (id à définir) — trouvé dans Devoir surveillé, Normandie ;
+  1 des 3 objets uniques légendaires de la première amélioration de la
+  maison. Les deux autres ne sont pas encore nommés.
 
 **Quêtes**
 - **Bienvenue chez les Guilis** — quête tutoriel, donnée par la Grosse
