@@ -1,0 +1,216 @@
+"""Personnages en pixel art cozy, à partir d'une photo de référence.
+
+Poulpette vient de la vraie peluche (reference/) : Qwen-Image-Edit la
+redessine en personnage de jeu dans le style de la carte (image 2), puis
+BiRefNet la détoure. Premier étape : des concepts, à faire valider avant
+toute animation.
+
+Usage (conteneur tools, après docker cp des photos dans /data/output/perso) :
+    python gen_perso.py concept <photo> <graine>...
+"""
+
+from __future__ import annotations
+
+import sys
+import time
+from io import BytesIO
+from pathlib import Path
+
+from PIL import Image
+
+from gen_map import BASE, CLIP, UNET, VAE, envoie, execute
+
+DOSSIER = Path("/data/output/perso")
+
+PROMPT_POULPETTE = (
+    "Turn the plush octopus of image 1 into a small cute video game character in the "
+    "exact pixel art style of image 2: cozy Stardew Valley pixel art, clean dark pixel "
+    "outlines, soft shading, warm colors. Keep its identity: a fluffy cream-white round "
+    "head, two shiny black round eyes with small white highlights, a tiny gentle black "
+    "smile, soft ribbed tentacles. Its short tentacles are curled and raised up "
+    "playfully around it. Full body, three-quarter top-down view, facing the viewer, "
+    "centered, alone on a plain flat light grey background. No text, no shadow, no "
+    "hand, no other objects."
+)
+NEGATIF_POULPETTE = (
+    "hand, fingers, photo, photorealistic, 3d render, scary, creepy, teeth, open mouth, "
+    "angry, sharp, text, watermark, multiple characters, scenery, background, blurry"
+)
+
+
+def graphe_concept(photo: str, style: str, prompt: str, negatif: str, seed: int) -> dict:
+    """Édition photo -> personnage pixel art, puis détourage BiRefNet."""
+    return {
+        "1": {"class_type": "UnetLoaderGGUF", "inputs": {"unet_name": UNET}},
+        "2": {"class_type": "CLIPLoader", "inputs": {"clip_name": CLIP, "type": "qwen_image"}},
+        "3": {"class_type": "VAELoader", "inputs": {"vae_name": VAE}},
+        "4": {"class_type": "LoadImage", "inputs": {"image": photo}},
+        "5": {"class_type": "LoadImage", "inputs": {"image": style}},
+        "6": {"class_type": "TextEncodeQwenImageEditPlus",
+              "inputs": {"clip": ["2", 0], "prompt": prompt, "vae": ["3", 0],
+                         "image1": ["4", 0], "image2": ["5", 0]}},
+        "7": {"class_type": "TextEncodeQwenImageEditPlus",
+              "inputs": {"clip": ["2", 0], "prompt": negatif, "vae": ["3", 0],
+                         "image1": ["4", 0], "image2": ["5", 0]}},
+        "8": {"class_type": "EmptySD3LatentImage",
+              "inputs": {"width": 1024, "height": 1024, "batch_size": 1}},
+        "9": {"class_type": "ModelSamplingAuraFlow", "inputs": {"model": ["1", 0], "shift": 3.0}},
+        "10": {"class_type": "CFGNorm", "inputs": {"model": ["9", 0], "strength": 1.0}},
+        "11": {"class_type": "KSampler",
+               "inputs": {"model": ["10", 0], "positive": ["6", 0], "negative": ["7", 0],
+                          "latent_image": ["8", 0], "seed": seed, "steps": 24, "cfg": 4.0,
+                          "sampler_name": "euler", "scheduler": "simple", "denoise": 1.0}},
+        "12": {"class_type": "VAEDecode", "inputs": {"samples": ["11", 0], "vae": ["3", 0]}},
+        # Le masque de RemoveBackground marque le FOND : inversion avant l'alpha.
+        "13": {"class_type": "LoadBackgroundRemovalModel",
+               "inputs": {"bg_removal_name": "BiRefNet.safetensors"}},
+        "14": {"class_type": "RemoveBackground",
+               "inputs": {"bg_removal_model": ["13", 0], "image": ["12", 0]}},
+        "15": {"class_type": "InvertMask", "inputs": {"mask": ["14", 0]}},
+        "16": {"class_type": "JoinImageWithAlpha", "inputs": {"image": ["12", 0], "alpha": ["15", 0]}},
+        "17": {"class_type": "SaveImage", "inputs": {"images": ["16", 0], "filename_prefix": "perso"}},
+    }
+
+
+def concept(photo: Path, seeds: list[int]) -> None:
+    DOSSIER.mkdir(parents=True, exist_ok=True)
+    # Photo carrée 1024 : la peluche est centrée sur les photos de référence.
+    img = Image.open(photo).convert("RGB")
+    cote = min(img.size)
+    img = img.crop(((img.width - cote) // 2, (img.height - cote) // 2,
+                    (img.width + cote) // 2, (img.height + cote) // 2)).resize((1024, 1024))
+    chemin = DOSSIER / "ref_poulpette.png"
+    img.save(chemin)
+    style = DOSSIER / "style_perso.png"
+    Image.open(BASE / "style_ref.png").convert("RGB").crop((290, 130, 640, 420)).save(style)
+    photo_nom, style_nom = envoie(chemin), envoie(style)
+    for seed in seeds:
+        debut = time.time()
+        brut = execute(graphe_concept(photo_nom, style_nom, PROMPT_POULPETTE, NEGATIF_POULPETTE, seed))
+        sortie = DOSSIER / f"poulpette_concept_{seed}.png"
+        Image.open(BytesIO(brut)).save(sortie)
+        # Aperçu sur fond de carte (herbe) pour juger le détourage et la lisibilité
+        rgba = Image.open(sortie).convert("RGBA")
+        fond = Image.new("RGBA", rgba.size, (95, 175, 75, 255))
+        Image.alpha_composite(fond, rgba).convert("RGB").save(DOSSIER / f"poulpette_concept_{seed}_apercu.png")
+        print(f"  {sortie.name}  ({time.time() - debut:.0f} s)")
+
+
+VUES = {
+    "dos": "Show the exact same character seen from behind: three-quarter top-down view "
+           "from the back, we see the back of its round head and its tentacles, no face "
+           "visible. Same colors, same proportions, same pixel art style. Alone, centered, "
+           "on a plain flat light grey background.",
+    "profil": "Show the exact same character in side view, facing right, moving to the "
+              "right: one eye visible, the round head in profile, tentacles trailing behind. "
+              "Same colors, same proportions, same pixel art style. Alone, centered, on a "
+              "plain flat light grey background.",
+}
+NEGATIF_VUE = ("different character, human, hand, text, watermark, scenery, background, "
+               "scary, teeth, open mouth, blurry, photorealistic, 3d render")
+
+
+def vue(concept_png: Path, seeds: list[int]) -> None:
+    """Autres orientations d'un concept validé : même personnage, autre vue."""
+    rgba = Image.open(concept_png).convert("RGBA")
+    fond = Image.new("RGBA", rgba.size, (205, 205, 205, 255))
+    ref = DOSSIER / f"ref_{concept_png.stem}.png"
+    Image.alpha_composite(fond, rgba).convert("RGB").save(ref)
+    style = DOSSIER / "style_perso.png"
+    ref_nom, style_nom = envoie(ref), envoie(style)
+    for nom, prompt in VUES.items():
+        for seed in seeds:
+            debut = time.time()
+            brut = execute(graphe_concept(ref_nom, style_nom, prompt, NEGATIF_VUE, seed))
+            sortie = DOSSIER / f"{concept_png.stem}_{nom}_{seed}.png"
+            Image.open(BytesIO(brut)).save(sortie)
+            print(f"  {sortie.name}  ({time.time() - debut:.0f} s)")
+
+
+# Animations par transformation de la vue validée : (étirement x, étirement y,
+# décalage vertical en fraction de hauteur, inclinaison en degrés[, décalage
+# horizontal en fraction de taille]) par frame. Un poulpe qui avance en
+# rebondissant : écrasé à l'appui, étiré en l'air.
+ANIMS = {
+    "walk": [(1.00, 1.00, 0.00, 0), (0.94, 1.08, -0.07, 0), (1.00, 1.00, 0.00, 0), (1.08, 0.92, 0.00, 0)],
+    "idle": [(1.00, 1.00, 0.00, 0), (1.01, 0.985, 0.00, 0), (1.02, 0.97, 0.00, 0), (1.01, 0.985, 0.00, 0)],
+    "attack": [(1.10, 0.88, 0.00, 0), (0.90, 1.12, -0.05, -12), (1.05, 0.97, 0.00, 8), (1.00, 1.00, 0.00, 0)],
+    # Vers le haut (vue de dos) : ramassée, puis bond étiré vers l'avant
+    "attack_up": [(1.10, 0.88, 0.00, 0), (0.88, 1.14, -0.10, 0), (1.04, 0.96, -0.03, 0), (1.00, 1.00, 0.00, 0)],
+    # De côté (profil vers la droite) : recul, fente penchée vers l'avant, retour.
+    # Étirement horizontal modéré : le cadre de 48 px doit contenir la fente.
+    "attack_side": [(1.06, 0.92, 0.00, 0, -0.05), (1.10, 0.94, -0.02, -10, 0.07),
+                    (1.04, 0.97, 0.00, -4, 0.03), (1.00, 1.00, 0.00, 0, 0.00)],
+    "dash": [(0.86, 1.16, -0.03, 0), (0.80, 1.22, -0.06, 0), (0.86, 1.16, -0.03, 0), (0.95, 1.05, 0.00, 0)],
+}
+
+
+def planche(vues: dict[str, Path], cadre: int = 48, taille: int = 40, bas: int = 38,
+            couleurs: int = 24) -> None:
+    """Planches de sprites du jeu (4 frames horizontales) depuis les vues.
+
+    `taille` : plus grande dimension du personnage en pixels ; `bas` : ligne du
+    cadre où posent les tentacules. Le moteur centre la frame sur le cercle de
+    collision (rayon 14) : bas = 24 + 14 met les tentacules au bas du cercle.
+    Les transformations se font en grand (512 px) puis réduites : un pixel art
+    déformé directement à 48 px se hacherait.
+    """
+    GRAND = 512
+    k = GRAND / cadre
+    sources = {}
+    for nom, chemin in vues.items():
+        im = Image.open(chemin).convert("RGBA")
+        im = im.crop(im.getbbox())
+        f = taille * k / max(im.size)
+        sources[nom] = im.resize((round(im.width * f), round(im.height * f)), Image.Resampling.LANCZOS)
+    # Palette commune, prise sur la vue de face : les planches restent assorties.
+    face = sources["down"].resize((cadre, cadre), Image.Resampling.LANCZOS)
+    palette = face.convert("RGB").quantize(colors=couleurs, method=Image.Quantize.FASTOCTREE, kmeans=4)
+
+    def frame(src: Image.Image, sx: float, sy: float, dy: float, angle: float,
+              dx: float = 0.0) -> Image.Image:
+        im = src.resize((round(src.width * sx), round(src.height * sy)), Image.Resampling.LANCZOS)
+        if angle:
+            im = im.rotate(angle, resample=Image.Resampling.BICUBIC, expand=True)
+        # Toile élargie d'une demi-toile de chaque côté : une fente qui déborde
+        # du cadre est rognée au lieu de faire échouer alpha_composite.
+        m = GRAND // 2
+        large = Image.new("RGBA", (GRAND + 2 * m, GRAND + 2 * m), (0, 0, 0, 0))
+        x = (GRAND - im.width) // 2 + round(dx * taille * k)
+        y = round(bas * k - im.height + dy * taille * k)
+        large.alpha_composite(im, (x + m, max(0, y) + m))
+        toile = large.crop((m, m, m + GRAND, m + GRAND))
+        petit = toile.resize((cadre, cadre), Image.Resampling.LANCZOS)
+        # Alpha franc (pas de demi-transparence en pixel art) et palette commune
+        alpha = petit.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
+        rgb = petit.convert("RGB").quantize(palette=palette, dither=Image.Dither.NONE).convert("RGB")
+        rgb.putalpha(alpha)
+        return rgb
+
+    sorties = {"walk_down": ("down", "walk"), "walk_up": ("up", "walk"),
+               "walk_side": ("side", "walk"), "idle": ("down", "idle"),
+               "attack": ("down", "attack"), "attack_up": ("up", "attack_up"),
+               "attack_side": ("side", "attack_side"), "dash": ("down", "dash")}
+    for nom, (vue_nom, anim) in sorties.items():
+        feuille = Image.new("RGBA", (cadre * 4, cadre), (0, 0, 0, 0))
+        for i, params in enumerate(ANIMS[anim]):
+            feuille.alpha_composite(frame(sources[vue_nom], *params), (i * cadre, 0))
+        chemin = DOSSIER / f"poulpette_{nom}.png"
+        feuille.save(chemin)
+        # Aperçu x6 sur herbe, au plus proche voisin
+        fond = Image.new("RGBA", feuille.size, (95, 175, 75, 255))
+        Image.alpha_composite(fond, feuille).resize((cadre * 24, cadre * 6), Image.Resampling.NEAREST) \
+            .convert("RGB").save(DOSSIER / f"apercu_poulpette_{nom}.png")
+        print(f"  {chemin.name}  {feuille.width}x{feuille.height}")
+
+
+if __name__ == "__main__":
+    if sys.argv[1] == "concept":
+        concept(Path(sys.argv[2]), [int(s) for s in sys.argv[3:]] or [1])
+    elif sys.argv[1] == "vue":
+        # vue <concept.png> <graine>...
+        vue(Path(sys.argv[2]), [int(s) for s in sys.argv[3:]] or [1])
+    elif sys.argv[1] == "planche":
+        # planche <face.png> <dos.png> <profil.png> [taille]
+        planche({"down": Path(sys.argv[2]), "up": Path(sys.argv[3]), "side": Path(sys.argv[4])},
+                taille=int(sys.argv[5]) if len(sys.argv) > 5 else 40)

@@ -32,13 +32,16 @@ const S = (file: string, frames = 1, w = 32, h = 32): SpriteDef => ({
 });
 
 export const SPRITES = {
-  // Poulpette
-  poulpette_walk_down: S("poulpette_walk_down.png", 4),
-  poulpette_walk_up: S("poulpette_walk_up.png", 4),
-  poulpette_walk_side: S("poulpette_walk_side.png", 4),
-  poulpette_idle: S("poulpette_idle.png", 4),
-  poulpette_attack: S("poulpette_attack.png", 4),
-  poulpette_dash: S("poulpette_dash.png", 4),
+  // Poulpette : cadres de 48 px, plus grands que son cercle de collision
+  // (rayon 14) ; ses tentacules posent en bas du cercle (ligne 38 du cadre).
+  poulpette_walk_down: S("poulpette_walk_down.png", 4, 48, 48),
+  poulpette_walk_up: S("poulpette_walk_up.png", 4, 48, 48),
+  poulpette_walk_side: S("poulpette_walk_side.png", 4, 48, 48),
+  poulpette_idle: S("poulpette_idle.png", 4, 48, 48),
+  poulpette_attack: S("poulpette_attack.png", 4, 48, 48), // vers le bas
+  poulpette_attack_up: S("poulpette_attack_up.png", 4, 48, 48),
+  poulpette_attack_side: S("poulpette_attack_side.png", 4, 48, 48), // vers la droite
+  poulpette_dash: S("poulpette_dash.png", 4, 48, 48),
   // Monstres
   monster_chat: S("monster_chat.png"),
   monster_crabe: S("monster_crabe.png"),
@@ -47,6 +50,12 @@ export const SPRITES = {
   npc_marmotte: S("npc_marmotte.png", 2),
   npc_chouette: S("npc_chouette.png", 2),
   // Tuiles
+  // Cartes peintes : une image de fond par île, alignée sur sa grille de
+  // tuiles (1 pixel de carte = 1 unité monde). La grille garde les collisions.
+  map_guilis: S("map_guilis.png", 1, 1280, 768),
+  map_dodo: S("map_dodo.png", 1, 1152, 832),
+  map_maison: S("map_maison.png", 1, 448, 288), // pièce du niveau 1 (14×9)
+
   tile_grass: S("tile_grass.png"),
   tile_flower: S("tile_flower.png"),
   tile_sand: S("tile_sand.png"),
@@ -98,6 +107,8 @@ export class SpriteBank {
   private sheets = new Map<SpriteId, LoadedSheet>();
   /** Vrai dès qu'au moins une planche est utilisable. */
   private anyReady = false;
+  /** Fichiers présents dans le registre : partagé avec le banc de pantins. */
+  readonly delivered = new Set<string>();
 
   /**
    * Lit le registre de provenance et précharge les planches qui y figurent.
@@ -113,6 +124,7 @@ export class SpriteBank {
     } catch {
       return; // registre absent ou illisible : mode placeholder
     }
+    for (const file of delivered) this.delivered.add(file);
     if (delivered.length === 0) return;
 
     const byFile = new Map<string, SpriteId>();
@@ -189,12 +201,69 @@ export class SpriteBank {
     return true;
   }
 
-  /** Dessine une tuile alignée sur la grille (coin haut-gauche). */
-  drawTile(ctx: CanvasRenderingContext2D, id: SpriteId, x: number, y: number, size: number): boolean {
+  /**
+   * Dessine la partie visible d'une carte peinte étirée sur `worldW` x `worldH`.
+   * Seul le rectangle vu par la caméra est échantillonné : sur mobile, faire
+   * redimensionner l'image entière à chaque image coûterait pour rien.
+   */
+  drawBackground(
+    ctx: CanvasRenderingContext2D,
+    id: SpriteId,
+    worldW: number,
+    worldH: number,
+    viewX: number,
+    viewY: number,
+    viewW: number,
+    viewH: number
+  ): boolean {
     const sheet = this.sheets.get(id);
     if (!sheet?.ready) return false;
+    // Une carte peinte est faite pour une grille précise (1 pixel = 1 unité
+    // monde) : une pièce agrandie par la maison serait dessinée de travers.
+    if (sheet.def.frameWidth !== worldW || sheet.def.frameHeight !== worldH) return false;
+    const kx = sheet.def.frameWidth / worldW;
+    const ky = sheet.def.frameHeight / worldH;
+    const x0 = Math.max(0, Math.floor(viewX * kx));
+    const y0 = Math.max(0, Math.floor(viewY * ky));
+    const x1 = Math.min(sheet.def.frameWidth, Math.ceil((viewX + viewW) * kx) + 1);
+    const y1 = Math.min(sheet.def.frameHeight, Math.ceil((viewY + viewH) * ky) + 1);
+    if (x1 <= x0 || y1 <= y0) return true;
+    ctx.drawImage(sheet.image, x0, y0, x1 - x0, y1 - y0, x0 / kx, y0 / ky, (x1 - x0) / kx, (y1 - y0) / ky);
+    return true;
+  }
+
+  /**
+   * Dessine une tuile alignée sur la grille (coin haut-gauche).
+   *
+   * `variant` retourne la tuile horizontalement et/ou verticalement selon sa
+   * position : une texture de sol répétée telle quelle sur toute la carte laisse
+   * lire son motif en bandes, alors que quatre orientations tirées de la même
+   * image suffisent à le casser — sans coûter un octet de plus.
+   */
+  drawTile(
+    ctx: CanvasRenderingContext2D,
+    id: SpriteId,
+    x: number,
+    y: number,
+    size: number,
+    variant = 0
+  ): boolean {
+    const sheet = this.sheets.get(id);
+    if (!sheet?.ready) return false;
+    const { frameWidth: w, frameHeight: h } = sheet.def;
     // +1 px comme les rectangles placeholder, pour ne pas laisser de liseré
-    ctx.drawImage(sheet.image, 0, 0, sheet.def.frameWidth, sheet.def.frameHeight, x, y, size + 1, size + 1);
+    const d = size + 1;
+    if (variant === 0) {
+      ctx.drawImage(sheet.image, 0, 0, w, h, x, y, d, d);
+      return true;
+    }
+    const flipX = (variant & 1) !== 0;
+    const flipY = (variant & 2) !== 0;
+    ctx.save();
+    ctx.translate(flipX ? x + d : x, flipY ? y + d : y);
+    ctx.scale(flipX ? -1 : 1, flipY ? -1 : 1);
+    ctx.drawImage(sheet.image, 0, 0, w, h, 0, 0, d, d);
+    ctx.restore();
     return true;
   }
 }

@@ -9,6 +9,32 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09 — branche `assets/poulpette-marche` (en cours)
+
+- **Direction artistique fixée** : pixel art cozy en vue 3/4 façon Stardew,
+  après l'abandon des sprites 32×32 puis de la feutrine.
+- **Cartes peintes** : l'île des Guilis est dessinée par une image de fond
+  unique générée à partir de sa grille de collision (`MAP_BACKGROUNDS`,
+  `SpriteBank.drawBackground`). Nouvelle tuile solide `Tree` (seul le tronc
+  bloque). Sans carte livrée, le rendu par tuiles de l'Alpha revient.
+- `map_guilis.png` passe en 1280×768, style riche (Qwen-Image-Edit, génération
+  unique à 48 px/case, denoise 0,9).
+- **Île du Dodo peinte** (`map_dodo.png`, 1152×832) : lagon à nénuphars,
+  jardin de mousse à fougères, barrière de récifs en rochers. 9 arbres ajoutés
+  à la grille (tronc solide), loin des Crabes, de la chouette et du jardin.
+- **Poulpette en pixel art**, d'après la peluche (concept 1) : marche dans les
+  quatre directions, repos, attaque et propulsion, animées par rebonds. Cadres
+  de 48 px au lieu de 32. Attaque orientée : vers le bas, vers le haut (de dos)
+  et de côté (fente de profil, miroir pour la gauche) ; repli sur l'attaque de
+  face si une planche orientée manque.
+- **Intérieur de la maison peint** (`map_maison.png`, 448×288) : parquet, lit à
+  courtepointe, établi et ses outils, tapis tressé, porte et paillasson.
+- Une carte peinte n'est affichée que si sa taille correspond exactement à
+  celle de sa carte (garde-fou pour les pièces agrandies de la maison).
+- Génération des assets désormais 100 % locale avec Claude :
+  `pixel-generator.md` remplacé par `assets-local-creation/README.md` ;
+  `assets-manifest.json` et `assets:check` deviennent obsolètes.
+
 ### 2026-09-02 — Cassonade inatteignable sur l'île du Dodo
 
 - **Corrige un plant de cassonade placé sur une tuile d'eau profonde**
