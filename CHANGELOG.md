@@ -27,6 +27,14 @@ adapté à un projet solo : date, branche/PR, résumé.
   de 48 px au lieu de 32. Attaque orientée : vers le bas, vers le haut (de dos)
   et de côté (fente de profil, miroir pour la gauche) ; repli sur l'attaque de
   face si une planche orientée manque.
+- **Grosse Marmotte, Petite chouette qui chante (rose), Chats et Crabes en
+  pixel art**, animés : la marmotte respire, la chouette se balance en
+  chantant, chats et crabes trottinent et se retournent selon leur direction
+  (plus vite pendant la charge du crabe). « ! » des PNJ et barre de vie des
+  monstres replacés au-dessus des sprites.
+- **Netteté sur téléphone** : canvas à la densité réelle de l'écran (jusqu'à
+  3× au lieu de 2×, `image-rendering: pixelated`), personnages livrés à la
+  résolution native de leur dessin, cartes à 48 px/case (64 pour la maison).
 - **Intérieur de la maison peint** (`map_maison.png`, 448×288) : parquet, lit à
   courtepointe, établi et ses outils, tapis tressé, porte et paillasson.
 - Une carte peinte n'est affichée que si sa taille correspond exactement à

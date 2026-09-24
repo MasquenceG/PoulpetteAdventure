@@ -34,7 +34,7 @@ export class Npc {
       sprites.draw(ctx, id, frameAt(time, def.frames, 4), this.x, this.y);
       // Le « ! » au-dessus de la tête : le sprite dépasse le cercle du PNJ.
       // Le cadre est choisi pour que la tête arrive vers son quart supérieur.
-      this.drawMarker(ctx, def.frameHeight / 4 + 12);
+      this.drawMarker(ctx, def.drawHeight / 4 + 12);
       return;
     }
     // Corps : cercle vert qui "respire" légèrement

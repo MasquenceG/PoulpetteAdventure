@@ -214,7 +214,7 @@ export class Monster {
     if (!this.alive) return;
     if (sprites && this.drawSprite(ctx, sprites, time)) {
       // Au-dessus du cadre du sprite, plus haut que le carré placeholder
-      this.drawHealthBar(ctx, this.def.width, SPRITES[MONSTER_SPRITES[this.kind]].frameHeight - 12);
+      this.drawHealthBar(ctx, this.def.width, SPRITES[MONSTER_SPRITES[this.kind]].drawHeight - 12);
       return;
     }
     this.drawPlaceholder(ctx);

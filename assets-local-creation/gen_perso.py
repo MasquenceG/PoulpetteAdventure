@@ -18,6 +18,7 @@ from pathlib import Path
 
 from PIL import Image
 
+import grille as grille_mod
 from gen_map import BASE, CLIP, UNET, VAE, envoie, execute
 
 DOSSIER = Path("/data/output/perso")
@@ -221,6 +222,68 @@ PLANCHES_UNIQUES = {
 }
 
 
+def natif(chemin: Path) -> Image.Image:
+    """Vue à la résolution native de son dessin : une couleur par vrai pixel."""
+    im = Image.open(chemin).convert("RGBA")
+    nat = grille_mod.extrait(im, *grille_mod.grille(im, pmin=6, pmax=30))
+    nat.putalpha(nat.getchannel("A").point(lambda a: 255 if a >= 128 else 0))
+    return nat.crop(nat.getbbox())
+
+
+def planche_nette(vues: dict[str, Path], cadre: int = 48, taille: int = 40, bas: int = 38,
+                  couleurs: int = 32, prefixe: str = "poulpette_",
+                  sorties: dict[str, tuple[str, str]] | None = None) -> int:
+    """Comme `planche`, mais à la résolution native du dessin : nette.
+
+    `cadre`, `taille` et `bas` restent en unités monde ; la planche sort à
+    `r` pixels par unité, r = taille native de la vue de face / `taille`. Le
+    jeu la dessine à `cadre` unités (drawWidth/drawHeight de Sprites.ts), et le
+    canvas l'agrandit sans lissage. Toutes les déformations se font au plus
+    proche voisin : aucune couleur mélangée, donc aucun flou. Renvoie le cadre
+    natif en pixels.
+    """
+    sources = {nom: natif(chemin) for nom, chemin in vues.items()}
+    r = max(sources["down"].size) / taille
+    cible = max(sources["down"].size)
+    for nom, im in sources.items():
+        if nom != "down" and max(im.size) != cible:
+            f = cible / max(im.size)
+            sources[nom] = im.resize((round(im.width * f), round(im.height * f)), Image.Resampling.NEAREST)
+    cadre_n, bas_n = round(cadre * r), round(bas * r)
+    palette = sources["down"].convert("RGB").quantize(colors=couleurs, method=Image.Quantize.FASTOCTREE, kmeans=4)
+
+    def frame(src: Image.Image, sx: float, sy: float, dy: float, angle: float,
+              dx: float = 0.0) -> Image.Image:
+        im = src.resize((max(1, round(src.width * sx)), max(1, round(src.height * sy))),
+                        Image.Resampling.NEAREST)
+        if angle:
+            im = im.rotate(angle, resample=Image.Resampling.NEAREST, expand=True)
+        m = cadre_n
+        large = Image.new("RGBA", (cadre_n + 2 * m, cadre_n + 2 * m), (0, 0, 0, 0))
+        x = (cadre_n - im.width) // 2 + round(dx * taille * r)
+        y = round(bas_n - im.height + dy * taille * r)
+        large.alpha_composite(im, (x + m, max(0, y) + m))
+        toile = large.crop((m, m, m + cadre_n, m + cadre_n))
+        alpha = toile.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
+        rgb = toile.convert("RGB").quantize(palette=palette, dither=Image.Dither.NONE).convert("RGB")
+        rgb.putalpha(alpha)
+        return rgb
+
+    for nom, (vue_nom, anim) in (sorties or SORTIES_POULPETTE).items():
+        feuille = Image.new("RGBA", (cadre_n * 4, cadre_n), (0, 0, 0, 0))
+        for i, params in enumerate(ANIMS[anim]):
+            feuille.alpha_composite(frame(sources[vue_nom], *params), (i * cadre_n, 0))
+        chemin = DOSSIER / f"{prefixe}{nom}.png"
+        feuille.save(chemin)
+        fond = Image.new("RGBA", feuille.size, (95, 175, 75, 255))
+        k = max(1, round(6 * cadre / cadre_n))
+        Image.alpha_composite(fond, feuille).resize((feuille.width * k, feuille.height * k),
+                                                   Image.Resampling.NEAREST) \
+            .convert("RGB").save(DOSSIER / f"apercu_{prefixe}{nom}.png")
+        print(f"  {chemin.name}  {feuille.width}x{feuille.height} (cadre natif {cadre_n}, dessiné à {cadre})")
+    return cadre_n
+
+
 def planche(vues: dict[str, Path], cadre: int = 48, taille: int = 40, bas: int = 38,
             couleurs: int = 24, prefixe: str = "poulpette_",
             sorties: dict[str, tuple[str, str]] | None = None) -> None:
@@ -277,11 +340,11 @@ def planche(vues: dict[str, Path], cadre: int = 48, taille: int = 40, bas: int =
         print(f"  {chemin.name}  {feuille.width}x{feuille.height}")
 
 
-def planche_unique(perso: str, concept_png: Path) -> None:
-    """Planche d'un PNJ ou d'un monstre, depuis sa seule vue de face."""
+def planche_unique(perso: str, concept_png: Path) -> int:
+    """Planche nette d'un PNJ ou d'un monstre, depuis sa seule vue de face."""
     fichier, anim, cadre, taille, bas = PLANCHES_UNIQUES[perso]
-    planche({"down": concept_png}, cadre=cadre, taille=taille, bas=bas,
-            prefixe=fichier, sorties={"": ("down", anim)})
+    return planche_nette({"down": concept_png}, cadre=cadre, taille=taille, bas=bas,
+                         prefixe=fichier, sorties={"": ("down", anim)})
 
 
 if __name__ == "__main__":
@@ -296,6 +359,10 @@ if __name__ == "__main__":
     elif sys.argv[1] == "planche_unique":
         # planche_unique <marmotte|chouette|chat|crabe> <concept.png>
         planche_unique(sys.argv[2], Path(sys.argv[3]))
+    elif sys.argv[1] == "planche_nette":
+        # planche_nette <face.png> <dos.png> <profil.png> [taille]  (Poulpette)
+        planche_nette({"down": Path(sys.argv[2]), "up": Path(sys.argv[3]), "side": Path(sys.argv[4])},
+                      taille=int(sys.argv[5]) if len(sys.argv) > 5 else 40)
     elif sys.argv[1] == "planche":
         # planche <face.png> <dos.png> <profil.png> [taille]
         planche({"down": Path(sys.argv[2]), "up": Path(sys.argv[3]), "side": Path(sys.argv[4])},

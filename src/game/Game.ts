@@ -828,7 +828,10 @@ export class Game {
   }
 
   private resize(): void {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Résolution réelle de l'écran (jusqu'à 3x) : plafonné à 2, le navigateur
+    // étirait le canvas avec lissage sur les téléphones à 2,6-3x, et tout le
+    // pixel art devenait flou.
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
     this.width = window.innerWidth;
     this.height = window.innerHeight;
     this.canvas.width = Math.round(this.width * dpr);
