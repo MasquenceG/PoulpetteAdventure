@@ -31,7 +31,9 @@ manque que les PNG (voir « Les assets » plus bas).
 
 - `npm run dev` — serveur de dev (ajouter `-- --host` pour tester sur téléphone).
 - `npm run build` — typecheck TypeScript **puis** build Vite. Doit passer avant tout commit.
-- `npm run icons` — régénère les icônes PWA placeholder (`public/icons/`).
+- Icônes PWA (`public/icons/`) : icône « La vague », choisie par
+  l'utilisateur, générée par `assets-local-creation/gen_icone.py livrer`
+  (192, 512 et maskable 512). Android uniquement : pas d'icône Apple ni desktop.
 - `npm run assets:check` — valide les sprites contre `assets-manifest.json`,
   l'ancienne liste de courses pixel art 32×32. **Obsolète** : elle décrit des
   sprites abandonnés et ignore les cartes peintes.
