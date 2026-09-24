@@ -96,6 +96,62 @@ def concept(photo: Path, seeds: list[int]) -> None:
         print(f"  {sortie.name}  ({time.time() - debut:.0f} s)")
 
 
+# Personnages sans photo : décrits en texte, dessinés dans le style de
+# Poulpette (image 1 = son concept validé) pour que toute la troupe aille
+# ensemble. Descriptions tirées de GAME_DESIGN.md.
+PERSOS = {
+    "marmotte": "a big chubby cheerful marmot, the island's baker: round plump body with "
+                "warm brown fur and a lighter cream belly, small round ears, rosy cheeks, "
+                "a big happy smile with two little front teeth, a white baker's apron "
+                "dusted with flour and a small white baker's hat, holding a wooden "
+                "rolling pin",
+    "chouette": "a small round pink owl who loves to sing: soft pink feathers with a "
+                "lighter pink belly, two little tufts on top of the head, big gentle "
+                "eyes half closed with joy, a tiny yellow beak open in a happy song, "
+                "short little wings, two small musical notes floating next to her",
+    "chat": "a small mischievous cat: chubby grey tabby cat with darker stripes, "
+            "white paws and muzzle, big round eyes, a playful cheeky grin, tail up",
+    "crabe": "a small round orange crab: chubby orange shell, two big raised pincers, "
+             "cute eyes on short stalks, little legs, a determined but cute look",
+}
+PROMPT_PERSO = (
+    "Create a small cute video game character sprite: {desc}. Cozy Stardew Valley "
+    "pixel art with the warm colors of image 1: bold clean dark pixel outlines, soft "
+    "simple shading, big round shiny black eyes with a white highlight, cute chibi "
+    "proportions with a big head and a small round body, friendly and adorable. "
+    "Full body, three-quarter top-down view, facing the viewer, centered, alone on a "
+    "plain flat light grey background. No text, no shadow, no other objects."
+)
+NEGATIF_PERSO = (
+    "octopus, tentacles, photo, photorealistic, 3d render, scary, creepy, sharp teeth, "
+    "angry, text, watermark, multiple characters, scenery, background, blurry"
+)
+
+
+def concept_texte(nom: str, seeds: list[int]) -> None:
+    """Concept d'un personnage décrit en texte, dans le style des cartes.
+
+    Seule la carte sert de référence (image 1). Donner aussi le concept de
+    Poulpette faisait recopier ses tentacules : la première marmotte était un
+    poulpe coiffé d'une toque. Le style de Poulpette passe par le texte.
+    """
+    style_nom = envoie(DOSSIER / "style_perso.png")
+    prompt = PROMPT_PERSO.format(desc=PERSOS[nom])
+    for seed in seeds:
+        debut = time.time()
+        wf = graphe_concept(style_nom, style_nom, prompt, NEGATIF_PERSO, seed)
+        for n in ("6", "7"):
+            del wf[n]["inputs"]["image2"]
+        del wf["5"]
+        brut = execute(wf)
+        sortie = DOSSIER / f"{nom}_concept_{seed}.png"
+        Image.open(BytesIO(brut)).save(sortie)
+        rgba = Image.open(sortie).convert("RGBA")
+        fond = Image.new("RGBA", rgba.size, (95, 175, 75, 255))
+        Image.alpha_composite(fond, rgba).convert("RGB").save(DOSSIER / f"{nom}_concept_{seed}_apercu.png")
+        print(f"  {sortie.name}  ({time.time() - debut:.0f} s)")
+
+
 VUES = {
     "dos": "Show the exact same character seen from behind: three-quarter top-down view "
            "from the back, we see the back of its round head and its tentacles, no face "
@@ -142,11 +198,32 @@ ANIMS = {
     "attack_side": [(1.06, 0.92, 0.00, 0, -0.05), (1.10, 0.94, -0.02, -10, 0.07),
                     (1.04, 0.97, 0.00, -4, 0.03), (1.00, 1.00, 0.00, 0, 0.00)],
     "dash": [(0.86, 1.16, -0.03, 0), (0.80, 1.22, -0.06, 0), (0.86, 1.16, -0.03, 0), (0.95, 1.05, 0.00, 0)],
+    # PNJ : la chouette se balance en chantant
+    "chante": [(1.00, 1.00, 0.00, -5), (1.01, 0.99, -0.02, 0), (1.00, 1.00, 0.00, 5), (1.01, 0.99, -0.02, 0)],
+}
+
+# Poulpette : planche -> (vue, animation). Les autres personnages n'ont qu'une vue.
+SORTIES_POULPETTE = {
+    "walk_down": ("down", "walk"), "walk_up": ("up", "walk"), "walk_side": ("side", "walk"),
+    "idle": ("down", "idle"), "attack": ("down", "attack"), "attack_up": ("up", "attack_up"),
+    "attack_side": ("side", "attack_side"), "dash": ("down", "dash"),
+}
+
+# PNJ et monstres : (fichier du jeu, animation, cadre, taille, ligne du bas).
+# Le moteur centre la frame sur le cercle de collision : bas = cadre/2 + rayon,
+# et la taille ne doit pas dépasser `bas` (sinon le personnage est poussé vers
+# le bas du cadre) : d'où des cadres larges pour les grands personnages.
+PLANCHES_UNIQUES = {
+    "marmotte": ("npc_marmotte", "idle", 80, 50, 52),    # « Grosse » : la plus grande (rayon 12)
+    "chouette": ("npc_chouette", "chante", 64, 38, 44),  # « Petite » (rayon 12)
+    "chat": ("monster_chat", "walk", 48, 32, 35),        # rayon 11
+    "crabe": ("monster_crabe", "walk", 48, 30, 34),      # rayon 10
 }
 
 
 def planche(vues: dict[str, Path], cadre: int = 48, taille: int = 40, bas: int = 38,
-            couleurs: int = 24) -> None:
+            couleurs: int = 24, prefixe: str = "poulpette_",
+            sorties: dict[str, tuple[str, str]] | None = None) -> None:
     """Planches de sprites du jeu (4 frames horizontales) depuis les vues.
 
     `taille` : plus grande dimension du personnage en pixels ; `bas` : ligne du
@@ -187,29 +264,38 @@ def planche(vues: dict[str, Path], cadre: int = 48, taille: int = 40, bas: int =
         rgb.putalpha(alpha)
         return rgb
 
-    sorties = {"walk_down": ("down", "walk"), "walk_up": ("up", "walk"),
-               "walk_side": ("side", "walk"), "idle": ("down", "idle"),
-               "attack": ("down", "attack"), "attack_up": ("up", "attack_up"),
-               "attack_side": ("side", "attack_side"), "dash": ("down", "dash")}
-    for nom, (vue_nom, anim) in sorties.items():
+    for nom, (vue_nom, anim) in (sorties or SORTIES_POULPETTE).items():
         feuille = Image.new("RGBA", (cadre * 4, cadre), (0, 0, 0, 0))
         for i, params in enumerate(ANIMS[anim]):
             feuille.alpha_composite(frame(sources[vue_nom], *params), (i * cadre, 0))
-        chemin = DOSSIER / f"poulpette_{nom}.png"
+        chemin = DOSSIER / f"{prefixe}{nom}.png"
         feuille.save(chemin)
         # Aperçu x6 sur herbe, au plus proche voisin
         fond = Image.new("RGBA", feuille.size, (95, 175, 75, 255))
         Image.alpha_composite(fond, feuille).resize((cadre * 24, cadre * 6), Image.Resampling.NEAREST) \
-            .convert("RGB").save(DOSSIER / f"apercu_poulpette_{nom}.png")
+            .convert("RGB").save(DOSSIER / f"apercu_{prefixe}{nom}.png")
         print(f"  {chemin.name}  {feuille.width}x{feuille.height}")
+
+
+def planche_unique(perso: str, concept_png: Path) -> None:
+    """Planche d'un PNJ ou d'un monstre, depuis sa seule vue de face."""
+    fichier, anim, cadre, taille, bas = PLANCHES_UNIQUES[perso]
+    planche({"down": concept_png}, cadre=cadre, taille=taille, bas=bas,
+            prefixe=fichier, sorties={"": ("down", anim)})
 
 
 if __name__ == "__main__":
     if sys.argv[1] == "concept":
         concept(Path(sys.argv[2]), [int(s) for s in sys.argv[3:]] or [1])
+    elif sys.argv[1] == "concept_texte":
+        # concept_texte <marmotte|chouette|chat|crabe> <graine>...
+        concept_texte(sys.argv[2], [int(s) for s in sys.argv[3:]] or [1])
     elif sys.argv[1] == "vue":
         # vue <concept.png> <graine>...
         vue(Path(sys.argv[2]), [int(s) for s in sys.argv[3:]] or [1])
+    elif sys.argv[1] == "planche_unique":
+        # planche_unique <marmotte|chouette|chat|crabe> <concept.png>
+        planche_unique(sys.argv[2], Path(sys.argv[3]))
     elif sys.argv[1] == "planche":
         # planche <face.png> <dos.png> <profil.png> [taille]
         planche({"down": Path(sys.argv[2]), "up": Path(sys.argv[3]), "side": Path(sys.argv[4])},

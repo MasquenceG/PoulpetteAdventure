@@ -1,4 +1,4 @@
-import { frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
+import { SPRITES, frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
 
 /** Planche de sprites par PNJ. */
 const NPC_SPRITES: Record<string, SpriteId> = {
@@ -30,8 +30,11 @@ export class Npc {
   draw(ctx: CanvasRenderingContext2D, time: number, sprites?: SpriteBank): void {
     const id = NPC_SPRITES[this.id];
     if (sprites && id && sprites.has(id)) {
-      sprites.draw(ctx, id, frameAt(time, 2, 2), this.x, this.y);
-      this.drawMarker(ctx, this.radius + 4);
+      const def = SPRITES[id];
+      sprites.draw(ctx, id, frameAt(time, def.frames, 4), this.x, this.y);
+      // Le « ! » au-dessus de la tête : le sprite dépasse le cercle du PNJ.
+      // Le cadre est choisi pour que la tête arrive vers son quart supérieur.
+      this.drawMarker(ctx, def.frameHeight / 4 + 12);
       return;
     }
     // Corps : cercle vert qui "respire" légèrement

@@ -43,12 +43,15 @@ export const SPRITES = {
   poulpette_attack_side: S("poulpette_attack_side.png", 4, 48, 48), // vers la droite
   poulpette_dash: S("poulpette_dash.png", 4, 48, 48),
   // Monstres
-  monster_chat: S("monster_chat.png"),
-  monster_crabe: S("monster_crabe.png"),
+  // Monstres : 4 frames de trot (vue de face, miroir selon la direction)
+  // Cadres plus grands que les personnages : leurs pieds tombent au bas de
+  // leur cercle de collision (voir PLANCHES_UNIQUES dans gen_perso.py).
+  monster_chat: S("monster_chat.png", 4, 48, 48),
+  monster_crabe: S("monster_crabe.png", 4, 48, 48),
   fx_bubble: S("fx_bubble.png"),
-  // PNJ
-  npc_marmotte: S("npc_marmotte.png", 2),
-  npc_chouette: S("npc_chouette.png", 2),
+  // PNJ : 4 frames d'attente (la Grosse Marmotte respire, la chouette chante)
+  npc_marmotte: S("npc_marmotte.png", 4, 80, 80),
+  npc_chouette: S("npc_chouette.png", 4, 64, 64),
   // Tuiles
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
   // tuiles (1 pixel de carte = 1 unité monde). La grille garde les collisions.
