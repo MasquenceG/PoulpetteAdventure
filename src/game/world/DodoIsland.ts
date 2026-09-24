@@ -72,7 +72,7 @@ export class DodoIsland extends GameMap {
       }
     }
 
-    // Quelques rochers décoratifs (et abris à Piquotins)
+    // Quelques rochers décoratifs (et abris à Crabes)
     this.set(10, 5, Tile.Rock);
     this.set(11, 5, Tile.Rock);
     this.set(20, 23, Tile.Rock);

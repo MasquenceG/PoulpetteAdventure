@@ -205,7 +205,7 @@ puis `npm run assets:check`, puis vérifier le rendu sous Chromium.
 - `src/game/items.ts` — définitions d'objets et piles d'inventaire.
 - `src/game/entities/` — Player (stats par niveau, Propulsion, vitesse selon le
   terrain), Npc (couleur de placeholder par PNJ), Monster (2 types : Chat et
-  Piquotin, crabe chargeur télégraphié), Bubble (pool de projectiles pré-alloué,
+  Crabe, chargeur télégraphié), Bubble (pool de projectiles pré-alloué,
   inutilisé depuis le retrait du Gloutonet — prêt pour un futur ennemi à distance).
 - `src/game/render/Sprites.ts` — banc de sprites : charge les planches déclarées
   dans `public/assets/assets.json` et les dessine, avec **repli automatique sur

@@ -89,7 +89,7 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   jouée pour l'instant.
 - L'enjeu à long terme est désormais établi (retrouver ChatChoux et
   Choupisson, voir ci-dessus), mais il n'y a toujours ni méchant ni menace
-  globale : les Chats et Piquotins restent des nuisances locales, pas des
+  globale : les Chats et Crabes restent des nuisances locales, pas des
   ennemis narratifs, et rien n'indique que ChatChoux ou Choupisson soient en
   danger — juste que Poulpette les cherche.
 - Le reste de la Mer des Bulles au-delà des deux îles actuelles : la carte du
@@ -133,7 +133,7 @@ proches ? des compagnons de voyage perdus ?) n'est pas précisé pour l'instant
 | Nom (id) | Carte(s) | Comportement |
 | --- | --- | --- |
 | **Chat** (`chat`) | Île des Guilis | Poursuit Poulpette dès qu'elle entre dans sa portée de détection, sinon patrouille en cercle autour de son point d'origine ; contact simple, dégâts faibles, PV bas — l'ennemi d'introduction. Ne réapparaît pas une fois tué (île tutoriel). |
-| **Piquotin** (`piquotin`) | Île des Guilis et île du Dodo | Un petit crabe orange. Chargeur télégraphié : reste immobile jusqu'à détecter Poulpette, se fige et « gonfle » 0,5 s (télégraphe visuel — ses pinces se dressent), puis charge en ligne droite à grande vitesse (dégâts doublés pendant la charge), s'arrête net sur un obstacle ou après une distance max, puis récupère avant de recommencer. Ne réapparaît pas sur l'île des Guilis (tutoriel) ; réapparaît normalement sur l'île du Dodo. |
+| **Crabe** (`crabe`) | Île des Guilis et île du Dodo | Un petit crabe orange. Chargeur télégraphié : reste immobile jusqu'à détecter Poulpette, se fige et « gonfle » 0,5 s (télégraphe visuel — ses pinces se dressent), puis charge en ligne droite à grande vitesse (dégâts doublés pendant la charge), s'arrête net sur un obstacle ou après une distance max, puis récupère avant de recommencer. Ne réapparaît pas sur l'île des Guilis (tutoriel) ; réapparaît normalement sur l'île du Dodo. |
 
 Tous les monstres laissent tomber un Coquillage à leur mort (butin uniforme,
 spec game-master).
@@ -169,9 +169,9 @@ Piles d'inventaire limitées à 99 (`STACK_MAX`).
 Carte de départ et hub du jeu (40×24 tuiles). C'est chez Poulpette : sa
 maison (3×2, porte au sud), le ponton avec Le Bato, des bancs d'huîtres à
 usage unique (4, ne repoussent jamais une fois pris), des rochers repaires
-de Piquotins, quelques fleurs décoratives sur l'herbe. Sert de tutoriel :
+de Crabes, quelques fleurs décoratives sur l'herbe. Sert de tutoriel :
 c'est ici que Poulpette apprend à se battre (bouton attaque) et à parler aux
-PNJ. Peuplée de 4 Chats et 2 Piquotins **qui ne réapparaissent jamais** une
+PNJ. Peuplée de 4 Chats et 2 Crabes **qui ne réapparaissent jamais** une
 fois tués — l'île tutoriel se « nettoie » définitivement, contrairement au
 reste du jeu. Ambiance : accueillante, sans danger réel, bordée d'une plage
 puis d'une eau peu profonde avant l'eau profonde (bordure de sécurité).
@@ -183,7 +183,7 @@ lagune centrale de haut-fonds qui ralentit Poulpette, une barrière de récifs
 en diagonale avec trois passages, et au nord-est un plateau de mousse — le
 jardin de cassonade de la Petite chouette qui chante (5 plants, à usage
 unique chacun, il en faut 3 pour la quête). Ponton d'arrivée au sud-ouest
-avec Le Bato. Peuplée de 3 Piquotins qui, eux, **réapparaissent normalement**
+avec Le Bato. Peuplée de 3 Crabes qui, eux, **réapparaissent normalement**
 (respawn habituel, contrairement à l'île des Guilis). Aucun Chat ici. Nom en
 clin d'œil au chant endormant de la Petite chouette qui chante.
 
@@ -332,7 +332,8 @@ et à enrichir dès qu'un nom se fige.
 **Monstres** (id de code entre parenthèses)
 - **Chat** (`chat`) — de simples chats embêtants ; Poulpette n'aime pas les
   chats. Anciennement « Chatouilleux ».
-- **Piquotin** (`piquotin`) — un crabe orange, chargeur télégraphié.
+- **Crabe** (`crabe`) — un crabe orange, chargeur télégraphié. Anciennement
+  « Piquotin ».
 - *Libres pour de futurs monstres* : Pincefort, Gloutonet (retirés du jeu,
   voir section 2).
 

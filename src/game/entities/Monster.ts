@@ -3,7 +3,7 @@ import { Player } from "./Player";
 import type { ItemId } from "../items";
 import { frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
 
-export type MonsterKindId = "chat" | "piquotin";
+export type MonsterKindId = "chat" | "crabe";
 
 export interface MonsterKindDef {
   id: MonsterKindId;
@@ -24,7 +24,7 @@ export interface MonsterKindDef {
 /** Planche de sprites correspondant à chaque type de monstre. */
 const MONSTER_SPRITES: Record<MonsterKindId, SpriteId> = {
   chat: "monster_chat",
-  piquotin: "monster_piquotin"
+  crabe: "monster_crabe"
 };
 
 export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
@@ -42,9 +42,9 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
     xp: 5,
     respawn: 45
   },
-  piquotin: {
-    id: "piquotin",
-    name: "Piquotin",
+  crabe: {
+    id: "crabe",
+    name: "Crabe",
     color: "#d9642a",
     width: 20,
     height: 20,
@@ -79,7 +79,7 @@ export class Monster {
   private readonly originX: number;
   private readonly originY: number;
   private knockback = { x: 0, y: 0 };
-  // État du Piquotin (chargeur)
+  // État du Crabe (chargeur)
   private state: MonsterState = "idle";
   private stateTimer = 0;
   private chargeDir = { x: 0, y: 1 };
@@ -105,8 +105,8 @@ export class Monster {
     let vx = 0;
     let vy = 0;
 
-    if (this.kind === "piquotin") {
-      vx = this.updatePiquotin(dt, player, distToPlayer);
+    if (this.kind === "crabe") {
+      vx = this.updateCrabe(dt, player, distToPlayer);
       vy = this.pendingVy;
     } else if (distToPlayer < this.def.detectRange) {
       // Poursuite du joueur
@@ -150,8 +150,8 @@ export class Monster {
 
   private pendingVy = 0;
 
-  /** Machine à états du Piquotin : repos -> télégraphe -> charge -> récupération. */
-  private updatePiquotin(dt: number, player: Player, distToPlayer: number): number {
+  /** Machine à états du Crabe : repos -> télégraphe -> charge -> récupération. */
+  private updateCrabe(dt: number, player: Player, distToPlayer: number): number {
     this.stateTimer -= dt;
     let vx = 0;
     this.pendingVy = 0;
@@ -165,7 +165,7 @@ export class Monster {
       case "telegraph":
         if (this.stateTimer <= 0) {
           if (distToPlayer < 1) {
-            // Joueur pile sur le Piquotin : pas de direction fiable, on récupère
+            // Joueur pile sur le Crabe : pas de direction fiable, on récupère
             this.state = "rest";
             this.stateTimer = REST_TIME;
             break;
@@ -248,13 +248,13 @@ export class Monster {
   private drawPlaceholder(ctx: CanvasRenderingContext2D): void {
     let w = this.def.width;
     let h = this.def.height;
-    // Télégraphe du Piquotin : il gonfle de 20 %
+    // Télégraphe du Crabe : il gonfle de 20 %
     if (this.state === "telegraph") {
       w *= 1.2;
       h *= 1.2;
     }
     ctx.fillStyle = this.hurtTimer > 0 ? "#ffffff" : this.def.color;
-    if (this.kind === "piquotin") {
+    if (this.kind === "crabe") {
       // Losange
       ctx.beginPath();
       ctx.moveTo(this.x, this.y - h / 2);

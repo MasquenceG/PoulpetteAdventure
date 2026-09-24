@@ -347,7 +347,7 @@
           "replaces": "carre rose-rouge 22x22 (#e04a6a)"
         },
         {
-          "file": "monster_piquotin.png",
+          "file": "monster_crabe.png",
           "kind": "sprite",
           "frames": 1,
           "frameWidth": 32,
