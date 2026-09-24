@@ -1,0 +1,1188 @@
+/**
+ * Page /debug : outil de développement, pensé pour le téléphone.
+ *
+ * Travaille sur une copie de la sauvegarde (même localStorage que le jeu) :
+ * rien n'est écrit tant qu'on n'appuie pas sur « Sauver ». Les triches, elles,
+ * sont enregistrées immédiatement sous leur propre clé (voir game/debug.ts).
+ * Le jeu se recharge tout seul quand cette page modifie la partie depuis un
+ * autre onglet, pour que son autosave n'écrase rien.
+ *
+ * Accès en jeu (PWA plein écran, sans barre d'adresse) : 5 taps sur le numéro
+ * de version en bas à gauche.
+ */
+
+import { GAME_VERSION, TILE } from "../game/constants";
+import {
+  SAVE_STORAGE_KEY,
+  SAVE_VERSION,
+  SaveManager,
+  newGameSave,
+  type MapId,
+  type QuestStage,
+  type SaveData
+} from "../game/save/SaveManager";
+import { ITEMS, STACK_MAX, type ItemId } from "../game/items";
+import {
+  HOUSE_HP_BONUS,
+  HOUSE_MAX_LEVEL,
+  LEVEL_CAP,
+  SKILL_UNLOCK_LEVEL,
+  statsForLevel,
+  xpForLevel
+} from "../game/stats";
+import {
+  DEBUG_DEFAULTS,
+  DEBUG_STORAGE_KEY,
+  clearDebugFlags,
+  loadDebugFlags,
+  saveDebugFlags,
+  signalSaveChanged,
+  type DebugFlags
+} from "../game/debug";
+import { Audio, type SoundId } from "../game/audio";
+import { GuilisIsland } from "../game/world/GuilisIsland";
+import { DodoIsland } from "../game/world/DodoIsland";
+import { HomeInterior } from "../game/world/HomeInterior";
+import { Normandie } from "../game/world/Normandie";
+
+// ------------------------------------------------------------------ données
+
+const BACKUP_PREFIX = `${SAVE_STORAGE_KEY}_backup_`;
+
+const MAP_NAMES: Record<MapId, string> = {
+  guilis: "Île des Guilis",
+  dodo: "Île du Dodo",
+  maison: "Maison de Poulpette",
+  normandie: "Normandie"
+};
+
+const STAGE_NAMES: Record<QuestStage, string> = {
+  none: "Pas commencée",
+  active: "En cours",
+  done: "Terminée"
+};
+
+/** Étapes de « Cap sur l'île du Dodo » (VoyageQuest.step), telles que Game.ts les lit. */
+const VOYAGE_STEPS: Array<[number, string]> = [
+  [0, "0 — pas commencée"],
+  [1, "1 — prendre Le Bato au ponton"],
+  [2, "2 — sur l'île du Dodo : chouette + cassonade"],
+  [3, "3 — (inutilisée)"],
+  [4, "4 — rapporter la cassonade à la Marmotte"]
+];
+
+/** PNJ (et étapes de dialogue) mémorisés dans flags.talkedTo. */
+const TALKED_TO: Array<[string, string]> = [
+  ["marmotte", "Grosse Marmotte"],
+  ["chouette", "Petite chouette qui chante"],
+  ["chouette_intro", "Intro de la chouette (jardin indiqué)"]
+];
+
+/** Messages à usage unique connus (flags.seen). */
+const SEEN_KEYS: Array<[string, string]> = [
+  ["map:guilis", "Titre « Île des Guilis »"],
+  ["map:dodo", "Titre « Île du Dodo »"],
+  ["map:maison", "Titre « Maison de Poulpette »"],
+  ["map:normandie", "Titre « Normandie »"],
+  ["home:first", "Ambiance de la maison"],
+  ["home:upgraded", "Ambiance maison améliorée"],
+  ["boat:depart", "Premier embarquement sur Le Bato"]
+];
+
+const SOUNDS: SoundId[] = [
+  "hit",
+  "kill",
+  "pop",
+  "hurt",
+  "pickup",
+  "levelUp",
+  "quest",
+  "dash",
+  "dialogue",
+  "ui",
+  "portal",
+  "travel",
+  "upgrade",
+  "sleep",
+  "defeat"
+];
+
+const SPEEDS = [0.5, 1, 1.5, 2, 3];
+
+interface Teleport {
+  label: string;
+  map: MapId;
+  point: () => { x: number; y: number };
+}
+
+const guilis = new GuilisIsland();
+const dodo = new DodoIsland();
+const normandie = new Normandie();
+
+const TELEPORTS: Teleport[] = [
+  { label: "Guilis — départ", map: "guilis", point: () => guilis.spawn },
+  { label: "Guilis — devant la maison", map: "guilis", point: () => guilis.doorSpawn },
+  { label: "Guilis — ponton du Bato", map: "guilis", point: () => ({ x: guilis.boatSpot.x, y: guilis.boatSpot.y - TILE }) },
+  { label: "Maison — entrée", map: "maison", point: () => new HomeInterior(data.house.level).spawn },
+  { label: "Dodo — ponton", map: "dodo", point: () => dodo.spawn },
+  { label: "Dodo — jardin de cassonade", map: "dodo", point: () => ({ x: 29 * TILE, y: 6.5 * TILE }) },
+  { label: "Normandie — arrivée", map: "normandie", point: () => normandie.spawn }
+];
+
+// ------------------------------------------------------------------- état
+
+const saveManager = new SaveManager();
+const audio = new Audio();
+
+/** Copie de travail de la sauvegarde, écrite seulement sur « Sauver ». */
+let data: SaveData;
+/** Une sauvegarde existe dans le stockage. */
+let hasSave = false;
+/** Contenu brut présent mais illisible par le jeu (corrompu, version inconnue…). */
+let unreadableRaw: string | null = null;
+let dirty = false;
+/** Déjà prévenu que le jeu a écrit pendant qu'on modifiait. */
+let warnedStale = false;
+let flags: DebugFlags = loadDebugFlags();
+/** Sections repliées par l'utilisateur, conservées entre deux rendus. */
+const closed = new Set<string>(readClosed());
+
+function readClosed(): string[] {
+  try {
+    const raw = sessionStorage.getItem("poulpette_debug_closed");
+    const list = raw ? (JSON.parse(raw) as unknown) : [];
+    return Array.isArray(list) ? list.filter((s): s is string => typeof s === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeClosed(): void {
+  try {
+    sessionStorage.setItem("poulpette_debug_closed", JSON.stringify([...closed]));
+  } catch {
+    // Sans importance.
+  }
+}
+
+function readStorage(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+/** (Re)lit la sauvegarde depuis le stockage et oublie les modifications. */
+function reloadFromStorage(): void {
+  warnedStale = false;
+  const raw = readStorage(SAVE_STORAGE_KEY);
+  const loaded = raw ? saveManager.load() : null;
+  hasSave = loaded !== null;
+  unreadableRaw = raw && !loaded ? raw : null;
+  data = loaded ?? newGameSave();
+  dirty = false;
+}
+
+function markDirty(): void {
+  dirty = true;
+  render();
+}
+
+// ---------------------------------------------------------------- helpers DOM
+
+type Child = Node | string | null | undefined | false;
+
+function h<K extends keyof HTMLElementTagNameMap>(
+  tag: K,
+  props: Partial<Record<string, unknown>> = {},
+  ...children: Child[]
+): HTMLElementTagNameMap[K] {
+  const el = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (value === undefined || value === null || value === false) continue;
+    if (key.startsWith("on") && typeof value === "function") {
+      el.addEventListener(key.slice(2).toLowerCase(), value as EventListener);
+    } else if (key === "className") {
+      el.className = String(value);
+    } else if (key in el && typeof value !== "string") {
+      (el as unknown as Record<string, unknown>)[key] = value;
+    } else {
+      el.setAttribute(key, value === true ? "" : String(value));
+    }
+  }
+  for (const c of children) {
+    if (c === null || c === undefined || c === false) continue;
+    el.append(c);
+  }
+  return el;
+}
+
+function card(id: string, title: string, ...children: Child[]): HTMLDetailsElement {
+  const el = h("details", { className: "card", open: !closed.has(id) }, h("summary", {}, title), h("div", { className: "body" }, ...children));
+  el.dataset.id = id;
+  el.addEventListener("toggle", () => {
+    if (el.open) closed.delete(id);
+    else closed.add(id);
+    writeClosed();
+  });
+  return el;
+}
+
+function labelEl(text: string, hint?: string): HTMLElement {
+  return h("span", { className: "label" }, text, hint ? h("span", { className: "hint" }, hint) : null);
+}
+
+function clamp(v: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, v));
+}
+
+/** Ligne « libellé  [−] [valeur] [+]  (boutons rapides) ». */
+function numberRow(
+  label: string,
+  value: number,
+  min: number,
+  max: number,
+  onChange: (v: number) => void,
+  opts: { hint?: string; step?: number; quick?: Array<[string, number]> } = {}
+): HTMLElement {
+  const step = opts.step ?? 1;
+  const set = (v: number) => {
+    const next = clamp(Math.round(v / step) * step, min, max);
+    if (next !== value) onChange(next);
+    else render();
+  };
+  const input = h("input", {
+    type: "number",
+    inputMode: step < 1 ? "decimal" : "numeric",
+    min: String(min),
+    max: String(max),
+    step: String(step),
+    value: String(value),
+    onChange: () => {
+      const v = Number(input.value);
+      if (Number.isFinite(v)) set(v);
+      else render();
+    }
+  });
+  return h(
+    "div",
+    { className: "row" },
+    labelEl(label, opts.hint),
+    h(
+      "div",
+      { className: "stepper" },
+      h("button", { type: "button", onClick: () => set(value - step), disabled: value <= min }, "−"),
+      input,
+      h("button", { type: "button", onClick: () => set(value + step), disabled: value >= max }, "+"),
+      ...(opts.quick ?? []).map(([text, v]) =>
+        h("button", { type: "button", className: "small", onClick: () => set(v) }, text)
+      )
+    )
+  );
+}
+
+function selectRow<T extends string | number>(
+  label: string,
+  options: Array<[T, string]>,
+  value: T,
+  onChange: (v: T) => void,
+  hint?: string
+): HTMLElement {
+  const select = h(
+    "select",
+    {
+      onChange: () => {
+        const picked = options[select.selectedIndex];
+        if (picked) onChange(picked[0]);
+      }
+    },
+    ...options.map(([v, text]) => h("option", { selected: v === value }, text))
+  );
+  return h("div", { className: "row" }, labelEl(label, hint), select);
+}
+
+function toggleRow(label: string, checked: boolean, onChange: (v: boolean) => void, hint?: string): HTMLElement {
+  const input = h("input", { type: "checkbox", checked, onChange: () => onChange(input.checked) });
+  return h("label", { className: "row" }, labelEl(label, hint), h("span", { className: "switch" }, input, h("span")));
+}
+
+function buttons(...list: Child[]): HTMLElement {
+  return h("div", { className: "buttons" }, ...list);
+}
+
+function btn(text: string, onClick: () => void, className = ""): HTMLButtonElement {
+  return h("button", { type: "button", className, onClick }, text);
+}
+
+function stat(label: string, value: string): HTMLElement {
+  return h("div", { className: "stat" }, h("b", {}, label), value);
+}
+
+let toastTimer = 0;
+function toast(text: string, error = false): void {
+  const el = document.getElementById("toast");
+  if (!el) return;
+  el.textContent = text;
+  el.className = error ? "show error" : "show";
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
+    el.className = "";
+  }, 2600);
+}
+
+function formatDate(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime())
+    ? iso
+    : d.toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "medium" });
+}
+
+function formatBytes(n: number): string {
+  return n < 1024 ? `${n} o` : `${(n / 1024).toFixed(1)} Ko`;
+}
+
+// ------------------------------------------------------- règles de cohérence
+
+function maxHpOf(d: SaveData): number {
+  return statsForLevel(d.player.level).maxHp + HOUSE_HP_BONUS[d.house.level];
+}
+
+/** Plage d'XP valide pour le niveau (le jeu gèle l'XP au cap). */
+function xpRange(level: number): [number, number] {
+  const min = xpForLevel(level);
+  return level >= LEVEL_CAP ? [min, min] : [min, xpForLevel(level + 1) - 1];
+}
+
+function setLevel(level: number): void {
+  data.player.level = level;
+  data.player.xp = xpForLevel(level);
+  data.player.hp = maxHpOf(data);
+}
+
+/** Le voyage démarré implique Le Bato débloqué, comme dans Game.talkToMarmotte. */
+function syncVoyage(): void {
+  const v = data.quests.voyage;
+  if (v.stage === "none") v.step = 0;
+  else if (v.stage === "done") v.step = 4;
+  else if (v.step === 0) v.step = 1;
+  if (v.stage !== "none") data.flags.boatUnlocked = true;
+}
+
+function addUnique(list: string[], ...keys: string[]): void {
+  for (const k of keys) if (!list.includes(k)) list.push(k);
+}
+
+function teleport(t: Teleport): void {
+  const p = t.point();
+  data.currentMap = t.map;
+  data.player.x = p.x;
+  data.player.y = p.y;
+}
+
+// ---------------------------------------------------------------- scénarios
+
+interface Scenario {
+  label: string;
+  hint: string;
+  build: () => SaveData;
+}
+
+/** Partie neuve qui garde les réglages son/vibration de l'utilisateur. */
+function fresh(): SaveData {
+  const d = newGameSave();
+  d.settings = { ...data.settings };
+  return d;
+}
+
+function tutorialDone(d: SaveData): void {
+  d.quests.welcome = { stage: "done", kills: 3, shells: 3 };
+  d.player.level = 3;
+  d.player.xp = xpForLevel(3);
+  addUnique(d.flags.talkedTo, "marmotte");
+  addUnique(d.flags.seen, "map:guilis");
+  d.inventory.beignet = 2;
+  d.inventory.coquillage = 3;
+  d.player.hp = maxHpOf(d);
+}
+
+function placeAt(d: SaveData, map: MapId, p: { x: number; y: number }): void {
+  d.currentMap = map;
+  d.player.x = p.x;
+  d.player.y = p.y;
+}
+
+const SCENARIOS: Scenario[] = [
+  {
+    label: "🌱 Nouvelle partie",
+    hint: "Comme une première ouverture du jeu (réglages conservés).",
+    build: () => fresh()
+  },
+  {
+    label: "🦫 Tutoriel prêt à rendre",
+    hint: "Quête de la Marmotte en cours, 3 Chats + 3 coquillages : il n'y a plus qu'à lui parler.",
+    build: () => {
+      const d = fresh();
+      d.quests.welcome = { stage: "active", kills: 3, shells: 3 };
+      d.inventory.coquillage = 3;
+      d.player.level = 2;
+      d.player.xp = xpForLevel(2);
+      d.player.hp = maxHpOf(d);
+      addUnique(d.flags.talkedTo, "marmotte");
+      addUnique(d.flags.seen, "map:guilis");
+      placeAt(d, "guilis", guilis.respawn);
+      return d;
+    }
+  },
+  {
+    label: "⛵ Voyage à lancer",
+    hint: "Tutoriel terminé, niveau 3 : parler à la Marmotte lance « Cap sur l'île du Dodo ».",
+    build: () => {
+      const d = fresh();
+      tutorialDone(d);
+      placeAt(d, "guilis", guilis.respawn);
+      return d;
+    }
+  },
+  {
+    label: "🦉 Arrivée sur l'île du Dodo",
+    hint: "Voyage en cours, étape 2, au ponton du Dodo, chouette pas encore rencontrée.",
+    build: () => {
+      const d = fresh();
+      tutorialDone(d);
+      d.player.level = 4;
+      d.player.xp = xpForLevel(4);
+      d.player.hp = maxHpOf(d);
+      d.quests.voyage = { stage: "active", step: 2, gloutonets: 0, cassonade: 0 };
+      d.flags.boatUnlocked = true;
+      addUnique(d.flags.seen, "boat:depart", "map:dodo");
+      placeAt(d, "dodo", dodo.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🍬 Cassonade à rapporter",
+    hint: "Chouette remerciée, 3 cassonades en poche, retour au ponton des Guilis.",
+    build: () => {
+      const d = fresh();
+      tutorialDone(d);
+      d.player.level = 5;
+      d.player.xp = xpForLevel(5);
+      d.player.hp = maxHpOf(d);
+      d.quests.voyage = { stage: "active", step: 4, gloutonets: 0, cassonade: 3 };
+      d.inventory.cassonade = 3;
+      d.inventory.beignet = 4;
+      d.flags.boatUnlocked = true;
+      addUnique(d.flags.talkedTo, "chouette", "chouette_intro");
+      addUnique(d.flags.seen, "boat:depart", "map:dodo");
+      placeAt(d, "guilis", { x: guilis.boatSpot.x, y: guilis.boatSpot.y - TILE });
+      return d;
+    }
+  },
+  {
+    label: "🏁 Fin de l'Alpha",
+    hint: "Les deux quêtes terminées, niveau max, sac plein.",
+    build: () => {
+      const d = fresh();
+      tutorialDone(d);
+      d.player.level = LEVEL_CAP;
+      d.player.xp = xpForLevel(LEVEL_CAP);
+      d.quests.voyage = { stage: "done", step: 4, gloutonets: 0, cassonade: 3 };
+      for (const id of Object.keys(ITEMS) as ItemId[]) d.inventory[id] = STACK_MAX;
+      d.flags.boatUnlocked = true;
+      d.flags.seenSkillToast = true;
+      addUnique(d.flags.talkedTo, "chouette", "chouette_intro");
+      addUnique(d.flags.seen, "boat:depart", "map:dodo", "map:maison", "home:first");
+      d.player.hp = maxHpOf(d);
+      placeAt(d, "guilis", guilis.respawn);
+      return d;
+    }
+  }
+];
+
+// ---------------------------------------------------------------- sections
+
+function infoCard(): HTMLElement {
+  const raw = readStorage(SAVE_STORAGE_KEY);
+  return card(
+    "info",
+    "ℹ️ Build et sauvegarde",
+    h(
+      "div",
+      { className: "stats" },
+      stat("Jeu", GAME_VERSION),
+      stat("Commit", __GIT_COMMIT__),
+      stat("Build", formatDate(__BUILD_TIME__)),
+      stat("Format de sauvegarde", `v${SAVE_VERSION}`),
+      stat("Sauvegarde", hasSave ? `oui (${formatBytes(raw?.length ?? 0)})` : "aucune"),
+      stat("Enregistrée le", hasSave ? formatDate(data.savedAt) : "—")
+    ),
+    unreadableRaw
+      ? h(
+          "div",
+          { className: "warn" },
+          "⚠️ Une sauvegarde est présente mais le jeu ne peut pas la lire (corrompue ou d'une version inconnue). " +
+            "Le jeu repartira de zéro. Son contenu est dans « Sauvegarde brute »."
+        )
+      : null,
+    !hasSave && !unreadableRaw
+      ? h("div", { className: "note" }, "Pas de sauvegarde : les champs montrent une partie neuve. « Sauver » la crée.")
+      : null
+  );
+}
+
+function scenariosCard(): HTMLElement {
+  return card(
+    "scenarios",
+    "🎬 Scénarios de test",
+    h("div", { className: "note" }, "Remplace toute la partie par un état prêt à tester. Rien n'est écrit avant « Sauver »."),
+    ...SCENARIOS.map((s) =>
+      h(
+        "div",
+        { className: "row" },
+        labelEl(s.label, s.hint),
+        btn("Charger", () => {
+          data = s.build();
+          toast(`Scénario « ${s.label} » chargé — pense à sauver`);
+          markDirty();
+        })
+      )
+    )
+  );
+}
+
+function poulpetteCard(): HTMLElement {
+  const p = data.player;
+  const s = statsForLevel(p.level);
+  const maxHp = maxHpOf(data);
+  const [xpMin, xpMax] = xpRange(p.level);
+  return card(
+    "poulpette",
+    "🐙 Poulpette",
+    numberRow("Niveau", p.level, 1, LEVEL_CAP, (v) => {
+      setLevel(v);
+      markDirty();
+    }, { quick: [["Max", LEVEL_CAP]], hint: `Propulsion au niveau ${SKILL_UNLOCK_LEVEL}` }),
+    numberRow("XP", p.xp, xpMin, xpMax, (v) => {
+      p.xp = v;
+      markDirty();
+    }, {
+      hint: p.level >= LEVEL_CAP ? "Gelée au niveau max" : `Niveau suivant à ${xpMax + 1} XP`,
+      step: 1,
+      quick: p.level >= LEVEL_CAP ? [] : [["Presque", xpMax]]
+    }),
+    numberRow("PV", p.hp, 1, maxHp, (v) => {
+      p.hp = v;
+      markDirty();
+    }, { quick: [["1", 1], ["Pleins", maxHp]] }),
+    h(
+      "div",
+      { className: "stats" },
+      stat("PV max", `${maxHp} ♥`),
+      stat("Force", String(s.force)),
+      stat("Vitesse", String(s.speed)),
+      stat("Propulsion", p.level >= SKILL_UNLOCK_LEVEL ? "débloquée" : "verrouillée")
+    ),
+    toggleRow("Astuce Propulsion déjà vue", data.flags.seenSkillToast, (v) => {
+      data.flags.seenSkillToast = v;
+      markDirty();
+    }, "Décocher pour revoir le message au prochain niveau")
+  );
+}
+
+function bagCard(): HTMLElement {
+  const ids = Object.keys(ITEMS) as ItemId[];
+  return card(
+    "sac",
+    "🎒 Sac",
+    ...ids.map((id) =>
+      numberRow(ITEMS[id].name, data.inventory[id] ?? 0, 0, STACK_MAX, (v) => {
+        if (v > 0) data.inventory[id] = v;
+        else delete data.inventory[id];
+        markDirty();
+      }, { quick: [["0", 0], ["10", 10], ["99", STACK_MAX]] })
+    ),
+    buttons(
+      btn("Tout à 99", () => {
+        for (const id of ids) data.inventory[id] = STACK_MAX;
+        markDirty();
+      }),
+      btn("Vider le sac", () => {
+        data.inventory = {};
+        markDirty();
+      })
+    )
+  );
+}
+
+function questsCard(): HTMLElement {
+  const w = data.quests.welcome;
+  const v = data.quests.voyage;
+  const stages = Object.entries(STAGE_NAMES) as Array<[QuestStage, string]>;
+  return card(
+    "quetes",
+    "📜 Quêtes",
+    h("div", { className: "label" }, h("b", {}, "Bienvenue chez les Guilis")),
+    selectRow("État", stages, w.stage, (s) => {
+      w.stage = s;
+      if (s !== "none") addUnique(data.flags.talkedTo, "marmotte");
+      markDirty();
+    }),
+    numberRow("Chats chatouillés", w.kills, 0, 3, (n) => {
+      w.kills = n;
+      markDirty();
+    }),
+    numberRow("Coquillages", w.shells, 0, 3, (n) => {
+      w.shells = n;
+      markDirty();
+    }, { hint: "Compteur de quête (le Sac est à part)" }),
+    buttons(
+      btn("Prête à rendre", () => {
+        data.quests.welcome = { stage: "active", kills: 3, shells: 3 };
+        addUnique(data.flags.talkedTo, "marmotte");
+        markDirty();
+      }),
+      btn("Terminer", () => {
+        data.quests.welcome = { stage: "done", kills: 3, shells: 3 };
+        addUnique(data.flags.talkedTo, "marmotte");
+        markDirty();
+      })
+    ),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Cap sur l'île du Dodo")),
+    selectRow("État", stages, v.stage, (s) => {
+      v.stage = s;
+      syncVoyage();
+      markDirty();
+    }, "Démarrer le voyage débloque Le Bato"),
+    selectRow("Étape", VOYAGE_STEPS, v.step, (n) => {
+      v.step = n;
+      if (n > 0 && v.stage === "none") v.stage = "active";
+      syncVoyage();
+      markDirty();
+    }),
+    numberRow("Cassonade (quête)", v.cassonade, 0, 3, (n) => {
+      v.cassonade = n;
+      markDirty();
+    }, { hint: "Il en faut aussi 3 dans le Sac pour rendre la quête" }),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Déjà rencontrés")),
+    ...TALKED_TO.map(([key, label]) =>
+      toggleRow(label, data.flags.talkedTo.includes(key), (on) => {
+        data.flags.talkedTo = on
+          ? [...data.flags.talkedTo.filter((k) => k !== key), key]
+          : data.flags.talkedTo.filter((k) => k !== key);
+        markDirty();
+      })
+    )
+  );
+}
+
+function worldCard(): HTMLElement {
+  const p = data.player;
+  const mapOptions = Object.entries(MAP_NAMES) as Array<[MapId, string]>;
+  const taken = Object.keys(data.nodesTaken).length;
+  const killed = Object.keys(data.spawnsKilled).length;
+  return card(
+    "monde",
+    "🗺️ Monde et position",
+    selectRow("Carte", mapOptions, data.currentMap, (m) => {
+      const t = TELEPORTS.find((tp) => tp.map === m);
+      if (t) teleport(t);
+      markDirty();
+    }, "Place Poulpette au point d'arrivée de la carte"),
+    h("div", { className: "label", style: "margin-top:6px" }, "Téléportation rapide"),
+    buttons(
+      ...TELEPORTS.map((t) =>
+        btn(t.label, () => {
+          teleport(t);
+          toast(`→ ${t.label}`);
+          markDirty();
+        }, "small")
+      )
+    ),
+    data.currentMap === "normandie"
+      ? h("div", { className: "note" }, "La Normandie n'a encore aucune sortie en jeu : reviens ici pour en repartir.")
+      : null,
+    numberRow("Position X (tuiles)", Math.round((p.x / TILE) * 2) / 2, 0, 200, (v) => {
+      p.x = v * TILE;
+      markDirty();
+    }, { step: 0.5 }),
+    numberRow("Position Y (tuiles)", Math.round((p.y / TILE) * 2) / 2, 0, 200, (v) => {
+      p.y = v * TILE;
+      markDirty();
+    }, { step: 0.5, hint: "Une position dans un mur renvoie au point d'arrivée" }),
+    toggleRow("Le Bato débloqué", data.flags.boatUnlocked, (on) => {
+      data.flags.boatUnlocked = on;
+      markDirty();
+    }, "Ouvre la carte du monde depuis le ponton"),
+    selectRow(
+      "Niveau de la maison",
+      Array.from({ length: HOUSE_MAX_LEVEL }, (_, i) => [i + 1, `Niveau ${i + 1}`] as [number, string]),
+      data.house.level,
+      (n) => {
+        data.house.level = n;
+        data.player.hp = Math.min(data.player.hp, maxHpOf(data));
+        markDirty();
+      },
+      "Amélioration désactivée en jeu ; la carte peinte ne couvre que le niveau 1"
+    ),
+    h(
+      "div",
+      { className: "row" },
+      labelEl(`Ressources ramassées : ${taken}`, "Huîtres et cassonade ne repoussent jamais"),
+      btn("Faire repousser", () => {
+        data.nodesTaken = {};
+        markDirty();
+      }, "small")
+    ),
+    h(
+      "div",
+      { className: "row" },
+      labelEl(`Monstres tués en attente : ${killed}`, "Ceux des Guilis ne reviennent jamais d'eux-mêmes"),
+      btn("Faire réapparaître", () => {
+        data.spawnsKilled = {};
+        markDirty();
+      }, "small")
+    ),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Messages à usage unique déjà vus")),
+    ...SEEN_KEYS.map(([key, label]) =>
+      toggleRow(label, data.flags.seen.includes(key), (on) => {
+        data.flags.seen = on ? [...data.flags.seen.filter((k) => k !== key), key] : data.flags.seen.filter((k) => k !== key);
+        markDirty();
+      })
+    ),
+    buttons(
+      btn("Tout revoir", () => {
+        data.flags.seen = [];
+        markDirty();
+      }, "small")
+    )
+  );
+}
+
+function settingsCard(): HTMLElement {
+  return card(
+    "reglages",
+    "🔊 Réglages du joueur",
+    toggleRow("Sons", data.settings.sound, (on) => {
+      data.settings.sound = on;
+      markDirty();
+    }),
+    toggleRow("Vibrations", data.settings.vibration, (on) => {
+      data.settings.vibration = on;
+      markDirty();
+    })
+  );
+}
+
+function setFlag<K extends keyof DebugFlags>(key: K, value: DebugFlags[K]): void {
+  flags = { ...flags, [key]: value };
+  saveDebugFlags(flags);
+  toast("Triche enregistrée");
+  render();
+}
+
+function cheatsCard(): HTMLElement {
+  return card(
+    "triches",
+    "🧪 Triches en jeu",
+    h(
+      "div",
+      { className: "note" },
+      "Enregistrées tout de suite, actives au retour dans le jeu. Tant qu'une triche de gameplay est active, le jeu affiche « 🛠 triches actives » en bas à gauche."
+    ),
+    toggleRow("Invincible", flags.god, (v) => setFlag("god", v), "Aucun dégât, ni monstre ni bulle"),
+    toggleRow("Un coup, un KO", flags.oneHit, (v) => setFlag("oneHit", v)),
+    toggleRow("Traverser les murs", flags.noclip, (v) => setFlag("noclip", v), "Eau, rochers, maisons… sans quitter la carte"),
+    toggleRow("Monstres figés", flags.freezeMonsters, (v) => setFlag("freezeMonsters", v)),
+    toggleRow("Propulsion sans recharge", flags.noDashCooldown, (v) => setFlag("noDashCooldown", v), `Il faut quand même le niveau ${SKILL_UNLOCK_LEVEL}`),
+    selectRow(
+      "Vitesse de marche",
+      SPEEDS.map((s) => [s, `× ${String(s).replace(".", ",")}`] as [number, string]),
+      SPEEDS.includes(flags.speed) ? flags.speed : 1,
+      (v) => setFlag("speed", v)
+    ),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Affichage")),
+    toggleRow("Hitbox et collisions", flags.hitboxes, (v) => setFlag("hitboxes", v), "Rouge : solide · jaune : portail · orange : monstres et leur détection · vert : ressources"),
+    toggleRow("Infos à l'écran", flags.overlay, (v) => setFlag("overlay", v), "FPS, carte, tuile, position, monstres, densité d'écran"),
+    buttons(
+      btn("Tout désactiver", () => {
+        flags = { ...DEBUG_DEFAULTS };
+        clearDebugFlags();
+        toast("Triches désactivées");
+        render();
+      })
+    )
+  );
+}
+
+function soundsCard(): HTMLElement {
+  return card(
+    "sons",
+    "🎵 Sons et vibrations",
+    h("div", { className: "note" }, "Joue chaque bip du jeu, vibration comprise quand elle existe."),
+    buttons(
+      ...SOUNDS.map((id) =>
+        btn(id, () => {
+          audio.unlock();
+          audio.play(id);
+        }, "small")
+      )
+    ),
+    buttons(
+      btn("📳 Vibrer 200 ms", () => {
+        try {
+          const ok = navigator.vibrate?.(200);
+          if (!ok) toast("Vibreur indisponible sur cet appareil", true);
+        } catch {
+          toast("Vibreur indisponible sur cet appareil", true);
+        }
+      })
+    )
+  );
+}
+
+function listBackups(): string[] {
+  const keys: string[] = [];
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(BACKUP_PREFIX)) keys.push(k);
+    }
+  } catch {
+    // Stockage indisponible.
+  }
+  return keys.sort();
+}
+
+function prettyRaw(raw: string | null): string {
+  if (!raw) return "";
+  try {
+    return JSON.stringify(JSON.parse(raw), null, 2);
+  } catch {
+    return raw;
+  }
+}
+
+function rawCard(): HTMLElement {
+  const stored = readStorage(SAVE_STORAGE_KEY);
+  const area = h("textarea", { spellcheck: "false", autocapitalize: "off", autocomplete: "off" });
+  area.value = dirty ? JSON.stringify(data, null, 2) : prettyRaw(stored);
+
+  const backups = listBackups();
+  return card(
+    "brut",
+    "🧾 Sauvegarde brute (JSON)",
+    h(
+      "div",
+      { className: "note" },
+      dirty
+        ? "Montre la copie de travail (modifications non sauvées comprises)."
+        : "Montre la sauvegarde telle qu'elle est stockée."
+    ),
+    area,
+    buttons(
+      btn("📋 Copier", () => {
+        void navigator.clipboard
+          ?.writeText(area.value)
+          .then(() => toast("Copié dans le presse-papiers"))
+          .catch(() => {
+            area.select();
+            toast("Copie refusée : texte sélectionné, copie-le à la main", true);
+          });
+      }),
+      btn("⬇ Télécharger", () => {
+        const blob = new Blob([area.value], { type: "application/json" });
+        const a = h("a", { href: URL.createObjectURL(blob), download: `poulpette-save-${new Date().toISOString().slice(0, 19).replace(/:/g, "-")}.json` });
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }),
+      btn("✅ Valider et importer", () => importRaw(area.value, true), "primary"),
+      btn("⚠ Écrire tel quel", () => importRaw(area.value, false), "danger")
+    ),
+    h(
+      "div",
+      { className: "note" },
+      "« Valider » passe par le chargement du jeu (migrations + nettoyage) et refuse ce qu'il ne sait pas lire. " +
+        "« Tel quel » écrit le texte sans vérifier : utile pour tester une migration avec une ancienne sauvegarde."
+    ),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, `Copies de secours (${backups.length})`)),
+    backups.length === 0
+      ? h("span", { className: "hint" }, "Aucune. Le jeu en crée une quand il met de côté une sauvegarde illisible ou trop récente.")
+      : null,
+    ...backups.map((key) =>
+      h(
+        "div",
+        { className: "row" },
+        labelEl(key.slice(BACKUP_PREFIX.length), formatBytes(readStorage(key)?.length ?? 0)),
+        btn("Voir", () => {
+          area.value = prettyRaw(readStorage(key));
+          toast("Copie affichée dans l'éditeur (non importée)");
+        }, "small"),
+        btn("Supprimer", () => {
+          if (!confirm(`Supprimer la copie de secours « ${key} » ?`)) return;
+          try {
+            localStorage.removeItem(key);
+          } catch {
+            // Stockage indisponible.
+          }
+          render();
+        }, "small danger")
+      )
+    )
+  );
+}
+
+function importRaw(text: string, validate: boolean): void {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch (e) {
+    toast(`JSON invalide : ${(e as Error).message}`, true);
+    return;
+  }
+  if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+    toast("Le JSON doit être un objet", true);
+    return;
+  }
+  if (!validate && !confirm("Écrire ce texte tel quel, sans vérification ? La sauvegarde actuelle sera remplacée.")) return;
+  const previous = readStorage(SAVE_STORAGE_KEY);
+  const backupsBefore = new Set(listBackups());
+  try {
+    localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(parsed));
+  } catch {
+    toast("Écriture impossible (stockage plein ou bloqué)", true);
+    return;
+  }
+  if (validate) {
+    const loaded = saveManager.load();
+    if (!loaded) {
+      restoreRaw(previous);
+      // load() a mis le texte refusé de côté comme copie de secours : inutile ici
+      for (const key of listBackups()) {
+        if (!backupsBefore.has(key)) localStorage.removeItem(key);
+      }
+      toast("Refusé : le jeu ne sait pas lire cette sauvegarde", true);
+      return;
+    }
+    saveManager.save(loaded);
+  }
+  signalSaveChanged();
+  reloadFromStorage();
+  toast(validate ? "Sauvegarde importée" : "Écrit tel quel");
+  render();
+}
+
+function restoreRaw(raw: string | null): void {
+  try {
+    if (raw === null) localStorage.removeItem(SAVE_STORAGE_KEY);
+    else localStorage.setItem(SAVE_STORAGE_KEY, raw);
+  } catch {
+    // Stockage indisponible.
+  }
+}
+
+function dangerCard(): HTMLElement {
+  return card(
+    "danger",
+    "🗑 Zone dangereuse",
+    h(
+      "div",
+      { className: "row" },
+      labelEl("Supprimer la sauvegarde", "Le jeu repartira d'une partie neuve. Les triches et les copies de secours restent."),
+      btn("🗑 Supprimer", () => {
+        if (!confirm("Supprimer définitivement la sauvegarde de Poulpette ?")) return;
+        saveManager.clear();
+        signalSaveChanged();
+        reloadFromStorage();
+        toast("Sauvegarde supprimée");
+        render();
+      }, "danger")
+    ),
+    h(
+      "div",
+      { className: "row" },
+      labelEl("Tout effacer", "Sauvegarde, triches, copies de secours : tout ce que le jeu a stocké."),
+      btn("💣 Tout effacer", () => {
+        if (!confirm("Effacer TOUTES les données du jeu sur cet appareil ?")) return;
+        try {
+          const keys: string[] = [];
+          for (let i = 0; i < localStorage.length; i++) {
+            const k = localStorage.key(i);
+            if (k && k.startsWith("poulpette_")) keys.push(k);
+          }
+          for (const k of keys) localStorage.removeItem(k);
+        } catch {
+          // Stockage indisponible.
+        }
+        signalSaveChanged();
+        flags = loadDebugFlags();
+        reloadFromStorage();
+        toast("Tout est effacé");
+        render();
+      }, "danger")
+    ),
+    h(
+      "div",
+      { className: "row" },
+      labelEl("Forcer la mise à jour", "Vide le cache hors ligne (service worker) puis relance le jeu : utile si le téléphone garde une vieille version. La sauvegarde n'est pas touchée."),
+      btn("🔄 Mettre à jour", () => void forceUpdate())
+    )
+  );
+}
+
+async function forceUpdate(): Promise<void> {
+  if (dirty && !confirm("Des modifications ne sont pas sauvées. Continuer quand même ?")) return;
+  try {
+    const regs = (await navigator.serviceWorker?.getRegistrations()) ?? [];
+    await Promise.all(regs.map((r) => r.unregister()));
+    const keys = (await window.caches?.keys()) ?? [];
+    await Promise.all(keys.map((k) => caches.delete(k)));
+    toast("Cache vidé, relance…");
+  } catch {
+    toast("Impossible de vider le cache", true);
+    return;
+  }
+  window.setTimeout(() => location.replace("/"), 600);
+}
+
+function deviceCard(): HTMLElement {
+  const standalone =
+    matchMedia("(display-mode: fullscreen)").matches || matchMedia("(display-mode: standalone)").matches;
+  let total = 0;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i) ?? "";
+      total += k.length + (localStorage.getItem(k)?.length ?? 0);
+    }
+  } catch {
+    // Stockage indisponible.
+  }
+  const quota = h("span", {}, "…");
+  void navigator.storage
+    ?.estimate()
+    .then((e) => {
+      quota.textContent = `${formatBytes(e.usage ?? 0)} / ${((e.quota ?? 0) / 1024 / 1024).toFixed(0)} Mo`;
+    })
+    .catch(() => {
+      quota.textContent = "inconnu";
+    });
+  return card(
+    "appareil",
+    "📱 Appareil",
+    h(
+      "div",
+      { className: "stats" },
+      stat("Écran", `${window.innerWidth}×${window.innerHeight} (${screen.width}×${screen.height})`),
+      stat("Densité (DPR)", String(window.devicePixelRatio)),
+      stat("Mode", standalone ? "application installée" : "navigateur"),
+      stat("Hors ligne", navigator.serviceWorker?.controller ? "service worker actif" : "pas de service worker"),
+      stat("En ligne", navigator.onLine ? "oui" : "non"),
+      stat("localStorage", formatBytes(total)),
+      h("div", { className: "stat" }, h("b", {}, "Stockage du site"), quota)
+    ),
+    h("code", {}, navigator.userAgent)
+  );
+}
+
+// ------------------------------------------------------------------- rendu
+
+function render(): void {
+  const app = document.getElementById("app");
+  if (!app) return;
+  const scrollY = window.scrollY;
+  const wide = (el: HTMLElement) => {
+    el.classList.add("wide");
+    return el;
+  };
+  app.replaceChildren(
+    infoCard(),
+    scenariosCard(),
+    poulpetteCard(),
+    bagCard(),
+    questsCard(),
+    worldCard(),
+    cheatsCard(),
+    settingsCard(),
+    soundsCard(),
+    dangerCard(),
+    wide(rawCard()),
+    deviceCard()
+  );
+  window.scrollTo(0, scrollY);
+
+  const status = document.getElementById("status");
+  if (status) {
+    status.textContent = dirty ? "● Non sauvé" : hasSave ? "À jour" : "Aucune sauvegarde";
+    status.className = dirty ? "status dirty" : "status";
+  }
+  const save = document.getElementById("save") as HTMLButtonElement | null;
+  const revert = document.getElementById("revert") as HTMLButtonElement | null;
+  if (save) save.disabled = !dirty;
+  if (revert) revert.disabled = !dirty;
+}
+
+function commit(): boolean {
+  saveManager.save(data);
+  signalSaveChanged();
+  const loaded = saveManager.load();
+  if (!loaded) {
+    toast("Échec de l'enregistrement (stockage bloqué ?)", true);
+    return false;
+  }
+  reloadFromStorage();
+  toast("Sauvegarde enregistrée");
+  render();
+  return true;
+}
+
+function goToGame(): void {
+  location.href = "/";
+}
+
+// ------------------------------------------------------------------- démarrage
+
+reloadFromStorage();
+render();
+
+const versionEl = document.getElementById("version");
+if (versionEl) versionEl.textContent = `${GAME_VERSION} · ${__GIT_COMMIT__}`;
+
+document.getElementById("save")?.addEventListener("click", () => {
+  commit();
+});
+document.getElementById("save-play")?.addEventListener("click", () => {
+  if (!dirty || commit()) goToGame();
+});
+document.getElementById("revert")?.addEventListener("click", () => {
+  reloadFromStorage();
+  toast("Modifications annulées");
+  render();
+});
+document.getElementById("back")?.addEventListener("click", () => {
+  if (dirty && !confirm("Revenir au jeu sans sauver les modifications ?")) return;
+  goToGame();
+});
+
+// Le jeu, ouvert dans un autre onglet, autosauvegarde toutes les 5 s : on se
+// resynchronise quand rien n'est en cours, sinon on prévient une seule fois.
+window.addEventListener("storage", (e) => {
+  if (e.key === DEBUG_STORAGE_KEY || e.key === null) flags = loadDebugFlags();
+  if (e.key !== SAVE_STORAGE_KEY && e.key !== null) {
+    if (e.key === DEBUG_STORAGE_KEY) render();
+    return;
+  }
+  if (dirty) {
+    if (!warnedStale) toast("Le jeu a sauvegardé entre-temps : « Sauver » écrasera sa version", true);
+    warnedStale = true;
+    return;
+  }
+  // Ne pas reconstruire la page sous les doigts de l'utilisateur
+  const focused = document.activeElement;
+  if (focused instanceof HTMLInputElement || focused instanceof HTMLTextAreaElement || focused instanceof HTMLSelectElement) return;
+  reloadFromStorage();
+  render();
+});
+
+window.addEventListener("beforeunload", (e) => {
+  if (dirty) e.preventDefault();
+});

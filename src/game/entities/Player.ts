@@ -3,6 +3,7 @@ import { frameAt, frameOnce, type SpriteBank } from "../render/Sprites";
 import type { CutoutBank } from "../render/CutoutBank";
 import type { CutoutPose, CutoutView } from "../render/Cutout";
 import { TILE, TILE_SPEED } from "../constants";
+import { DEBUG } from "../debug";
 import {
   HOUSE_DASH_COOLDOWN,
   HOUSE_HP_BONUS,
@@ -73,7 +74,7 @@ export class Player {
   }
 
   get speed(): number {
-    return statsForLevel(this.level).speed;
+    return statsForLevel(this.level).speed * DEBUG.speed;
   }
 
   get dashing(): boolean {
@@ -120,8 +121,14 @@ export class Player {
 
     // Déplacement axe par axe pour glisser le long des murs
     const nx = this.x + vx * dt;
-    if (!map.collides(nx, this.y, this.radius)) this.x = nx;
     const ny = this.y + vy * dt;
+    if (DEBUG.noclip) {
+      // Triche /debug : on traverse tout, mais sans quitter la carte
+      this.x = Math.min(map.width * TILE - 1, Math.max(1, nx));
+      this.y = Math.min(map.height * TILE - 1, Math.max(1, ny));
+      return;
+    }
+    if (!map.collides(nx, this.y, this.radius)) this.x = nx;
     if (!map.collides(this.x, ny, this.radius)) this.y = ny;
   }
 
@@ -142,7 +149,7 @@ export class Player {
   tryDash(): boolean {
     if (!this.skillUnlocked || this.dashing || this.dashCooldown > 0) return false;
     this.dashTimer = DASH_DURATION;
-    this.dashCooldown = this.dashCooldownMax;
+    this.dashCooldown = DEBUG.noDashCooldown ? 0 : this.dashCooldownMax;
     this.dashDir.x = this.facing.x;
     this.dashDir.y = this.facing.y;
     // Nuage d'encre placeholder : 3 cercles derrière Poulpette
@@ -178,7 +185,7 @@ export class Player {
 
   /** Renvoie true si le coup a été pris (pas d'invulnérabilité ni de dash). */
   takeHit(damage: number, fromX: number, fromY: number): boolean {
-    if (this.invulnTimer > 0 || this.dashing) return false;
+    if (this.invulnTimer > 0 || this.dashing || DEBUG.god) return false;
     this.hp = Math.max(0, this.hp - damage);
     this.invulnTimer = 1;
     const dx = this.x - fromX;

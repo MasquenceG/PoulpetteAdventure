@@ -11,6 +11,10 @@
   },
   "routes": [
     {
+      "route": "/debug",
+      "rewrite": "/debug.html"
+    },
+    {
       "route": "/sw.js",
       "headers": {
         "Cache-Control": "no-cache"

@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#1a2b45" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <title>Poulpette — Debug</title>
+    <style>
+      :root {
+        --bg: #1a2b45;
+        --card: #22385a;
+        --card-2: #2b4670;
+        --line: #3a5a88;
+        --text: #f2f5fb;
+        --muted: #9fb3d1;
+        --accent: #ffd76a;
+        --ok: #5dd68a;
+        --danger: #ff6b6b;
+        --radius: 10px;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        font-size: 15px;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        padding: 0 max(12px, env(safe-area-inset-right)) 96px max(12px, env(safe-area-inset-left));
+      }
+      header {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 0;
+        background: var(--bg);
+        border-bottom: 1px solid var(--line);
+      }
+      header h1 {
+        flex: 1;
+        margin: 0;
+        font-size: 18px;
+      }
+      header .badge {
+        font-size: 12px;
+        color: var(--muted);
+      }
+      main {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
+        gap: 12px;
+        padding-top: 12px;
+        align-items: start;
+      }
+      details.card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 0 12px;
+      }
+      details.card.wide {
+        grid-column: 1 / -1;
+      }
+      details.card > summary {
+        cursor: pointer;
+        list-style: none;
+        padding: 12px 0;
+        font-weight: 700;
+        font-size: 16px;
+        user-select: none;
+      }
+      details.card > summary::-webkit-details-marker {
+        display: none;
+      }
+      details.card > summary::after {
+        content: "▾";
+        float: right;
+        color: var(--muted);
+      }
+      details.card:not([open]) > summary::after {
+        content: "▸";
+      }
+      details.card > .body {
+        padding-bottom: 12px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 6px 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.06);
+      }
+      .row > label,
+      .row > .label {
+        flex: 1 1 130px;
+        min-width: 110px;
+      }
+      .hint {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: normal;
+      }
+      .stepper {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .stepper input {
+        width: 76px;
+        text-align: center;
+      }
+      input[type="number"],
+      input[type="text"],
+      select,
+      textarea {
+        background: var(--card-2);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px;
+        font: inherit;
+        min-height: 40px;
+      }
+      select {
+        max-width: 100%;
+        min-width: 0;
+      }
+      textarea {
+        width: 100%;
+        min-height: 220px;
+        font-family: ui-monospace, "Courier New", monospace;
+        font-size: 12px;
+        white-space: pre;
+      }
+      button {
+        background: var(--card-2);
+        color: var(--text);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 8px 12px;
+        font: inherit;
+        min-height: 40px;
+        min-width: 40px;
+        cursor: pointer;
+        touch-action: manipulation;
+      }
+      button:active {
+        transform: translateY(1px);
+        filter: brightness(1.2);
+      }
+      button:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      button.primary {
+        background: var(--accent);
+        color: #1a2b45;
+        border-color: var(--accent);
+        font-weight: 700;
+      }
+      button.ok {
+        background: var(--ok);
+        color: #10301c;
+        border-color: var(--ok);
+        font-weight: 700;
+      }
+      button.danger {
+        background: transparent;
+        color: var(--danger);
+        border-color: var(--danger);
+        font-weight: 700;
+      }
+      button.small {
+        min-height: 32px;
+        padding: 4px 10px;
+        font-size: 13px;
+      }
+      .buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 6px 0;
+      }
+      .switch {
+        position: relative;
+        width: 52px;
+        height: 30px;
+        flex: 0 0 auto;
+      }
+      .switch input {
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        position: absolute;
+        cursor: pointer;
+        z-index: 1;
+      }
+      .switch span {
+        position: absolute;
+        inset: 0;
+        border-radius: 30px;
+        background: var(--card-2);
+        border: 1px solid var(--line);
+        transition: background 0.15s;
+        pointer-events: none;
+      }
+      .switch span::after {
+        content: "";
+        position: absolute;
+        top: 3px;
+        left: 3px;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        background: var(--muted);
+        transition: transform 0.15s;
+      }
+      .switch input:checked + span {
+        background: var(--ok);
+      }
+      .switch input:checked + span::after {
+        transform: translateX(22px);
+        background: #fff;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+        gap: 6px;
+        padding: 6px 0;
+      }
+      .stat {
+        background: var(--card-2);
+        border-radius: 8px;
+        padding: 6px 8px;
+      }
+      .stat b {
+        display: block;
+        font-size: 12px;
+        color: var(--muted);
+        font-weight: normal;
+      }
+      .warn {
+        background: rgba(255, 107, 107, 0.15);
+        border: 1px solid var(--danger);
+        border-radius: 8px;
+        padding: 8px 10px;
+        margin: 6px 0;
+      }
+      .note {
+        background: rgba(255, 215, 106, 0.1);
+        border-left: 3px solid var(--accent);
+        padding: 6px 10px;
+        margin: 6px 0;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      code {
+        font-family: ui-monospace, "Courier New", monospace;
+        font-size: 12px;
+        word-break: break-all;
+      }
+      .footer-bar {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 6;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 10px max(12px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom))
+          max(12px, env(safe-area-inset-left));
+        background: rgba(15, 26, 44, 0.96);
+        border-top: 1px solid var(--line);
+      }
+      .footer-bar .status {
+        flex: 1;
+        font-size: 13px;
+        color: var(--muted);
+        min-width: 0;
+      }
+      .footer-bar .status.dirty {
+        color: var(--accent);
+      }
+      #toast {
+        position: fixed;
+        left: 50%;
+        bottom: 84px;
+        transform: translateX(-50%);
+        z-index: 7;
+        background: #0f1a2c;
+        border: 1px solid var(--accent);
+        color: var(--text);
+        padding: 10px 16px;
+        border-radius: 10px;
+        max-width: calc(100vw - 24px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+      }
+      #toast.show {
+        opacity: 1;
+      }
+      #toast.error {
+        border-color: var(--danger);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>🛠 Debug Poulpette</h1>
+      <span class="badge" id="version"></span>
+      <button id="back" type="button">▶ Jeu</button>
+    </header>
+    <main id="app"></main>
+    <div class="footer-bar">
+      <span class="status" id="status"></span>
+      <button id="revert" type="button">Annuler</button>
+      <button id="save" type="button" class="primary">💾 Enregistrer</button>
+      <button id="save-play" type="button" class="ok">▶ Jouer</button>
+    </div>
+    <div id="toast" role="status"></div>
+    <script type="module" src="/src/debug/main.ts"></script>
+  </body>
+</html>
