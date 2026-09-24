@@ -10,7 +10,7 @@ import { GameMap } from "./world/GameMap";
 import { GuilisIsland } from "./world/GuilisIsland";
 import { DodoIsland } from "./world/DodoIsland";
 import { HomeInterior } from "./world/HomeInterior";
-import { Player } from "./entities/Player";
+import { ATTACK_MIN_DOT, ATTACK_REACH, Player } from "./entities/Player";
 import { Npc } from "./entities/Npc";
 import { Monster, MONSTER_KINDS, rollLoot, type MonsterKindId } from "./entities/Monster";
 import { BubblePool } from "./entities/Bubble";
@@ -495,7 +495,8 @@ export class Game {
   private handleAttack(): void {
     if (this.paused) return;
     if (!this.player.attack()) return;
-    const range = this.player.radius + 26;
+    // Même portée et même angle que la zone dessinée par Player.drawAttackZone
+    const range = this.player.radius + ATTACK_REACH;
     // Une attaque fait aussi éclater les bulles à portée
     if (this.bubbles.popNear(this.player.x, this.player.y, range) > 0) {
       this.audio.play("pop");
@@ -508,7 +509,7 @@ export class Game {
       const dist = Math.hypot(dx, dy);
       const half = Math.max(m.def.width, m.def.height) / 2;
       const facingDot = (dx * this.player.facing.x + dy * this.player.facing.y) / (dist || 1);
-      if (dist < range + half && facingDot > -0.2) {
+      if (dist < range + half && facingDot > ATTACK_MIN_DOT) {
         m.takeHit(this.player.force, this.player.x, this.player.y);
         this.audio.play(m.alive ? "hit" : "kill");
         if (!m.alive) this.onMonsterKilled(spawn);
