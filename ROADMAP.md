@@ -103,7 +103,7 @@ Stardew Valley.** Mode d'emploi : **[assets-local-creation/README.md](assets-loc
 - [x] Cartes peintes : une image de fond par île, générée à partir de la grille
       de collision (`MAP_BACKGROUNDS`, tuile `Tree`).
 - [ ] Île des Guilis dans le style riche recherché (livrée, en attente d'avis).
-- [ ] Île du Dodo (livrée, en attente d'avis) et intérieur de la maison.
+- [ ] Île du Dodo et intérieur de la maison, niveau 1 (livrés, en attente d'avis).
 - [ ] Poulpette, PNJ et monstres animés (d'après la peluche, `assets-local-creation/reference/`).
 - [ ] Effet 2.5D : passer derrière un toit ou un feuillage (calque de premier plan, tri en Y).
 - [ ] UI habillée (cadres, boutons, cœurs pixel art).

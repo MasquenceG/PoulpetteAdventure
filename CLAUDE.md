@@ -122,8 +122,10 @@ liste de courses. **Mode d'emploi complet : [assets-local-creation/README.md](as
   `Game.ts`, `SpriteBank.drawBackground`). Une carte peinte doit faire
   exactement la taille de sa carte en unités monde (1 pixel = 1 unité), sinon
   le rendu par tuiles reprend. Livrées, en attente de l'avis de l'utilisateur :
-  `map_guilis.png` (1280×768) et `map_dodo.png` (1152×832). L'île du Dodo a
-  reçu 9 arbres (tuile `Tree`, tronc solide) pour la carte peinte.
+  `map_guilis.png` (1280×768), `map_dodo.png` (1152×832) et `map_maison.png`
+  (448×288, pièce du niveau 1 seulement). L'île du Dodo a reçu 9 arbres
+  (tuile `Tree`, tronc solide) pour la carte peinte. En mode peint, lit et
+  établi sont dans l'image : `drawHomeDecor` n'est plus appelé.
 - **Personnages** : encore les placeholders de l'Alpha. Ils devront être animés.
 - Le moteur garde toujours son repli : un fichier absent ou mal dimensionné
   laisse le placeholder.

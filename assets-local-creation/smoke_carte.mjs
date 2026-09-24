@@ -46,13 +46,16 @@ await joystick(0, 80, 3600);
 await p.waitForTimeout(300);
 await p.screenshot({ path: "/out/c3-ponton.png" });
 
-// 4. Collision : Poulpette sous un arbre, poussée vers le haut. CARTE=dodo
-// teste l'arbre (7, 9) de l'île du Dodo, sinon l'arbre (24, 5) des Guilis.
-// Arrêt attendu : bas du tronc + rayon de Poulpette (~14).
+// 4. Collision : Poulpette poussée vers le haut contre un obstacle. CARTE=dodo
+// teste l'arbre (7, 9) de l'île du Dodo, CARTE=maison le mur du fond de la
+// pièce, sinon l'arbre (24, 5) des Guilis.
+// Arrêt attendu : bas de l'obstacle + rayon de Poulpette (~14).
 const CARTE = process.env.CARTE || "guilis";
-const TEST = CARTE === "dodo"
-  ? { x: 240, y: 360, attendu: 9 * 32 + 32 + 14 }
-  : { x: 784, y: 232, attendu: 5 * 32 + 32 + 14 };
+const TEST = {
+  dodo: { x: 240, y: 360, attendu: 9 * 32 + 32 + 14 },
+  maison: { x: 144, y: 120, attendu: 32 + 14 },
+  guilis: { x: 784, y: 232, attendu: 5 * 32 + 32 + 14 }
+}[CARTE];
 const save = {
   version: 6, currentMap: CARTE,
   player: { x: TEST.x, y: TEST.y, hp: 5, level: 1, xp: 0 },
@@ -95,7 +98,7 @@ await p2.mouse.up();
 await p2.screenshot({ path: "/out/c5-balade.png" });
 
 console.log("ASSETS CHARGES :", charges.join(", ") || "AUCUN");
-console.log(`CARTE ${CARTE}, POSITION APRES POUSSEE VERS L'ARBRE :`, JSON.stringify(pos),
+console.log(`CARTE ${CARTE}, POSITION APRES POUSSEE CONTRE L'OBSTACLE :`, JSON.stringify(pos),
   Math.abs(pos.y - TEST.attendu) < 4 ? "OK" : `ECHEC (attendu y ≈ ${TEST.attendu})`);
 console.log("ERREURS :", erreurs.length ? erreurs.join(" | ") : "aucune");
 await b.close();

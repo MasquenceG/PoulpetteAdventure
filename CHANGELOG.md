@@ -22,6 +22,8 @@ adapté à un projet solo : date, branche/PR, résumé.
 - **Île du Dodo peinte** (`map_dodo.png`, 1152×832) : lagon à nénuphars,
   jardin de mousse à fougères, barrière de récifs en rochers. 9 arbres ajoutés
   à la grille (tronc solide), loin des Piquotins, de la chouette et du jardin.
+- **Intérieur de la maison peint** (`map_maison.png`, 448×288) : parquet, lit à
+  courtepointe, établi et ses outils, tapis tressé, porte et paillasson.
 - Une carte peinte n'est affichée que si sa taille correspond exactement à
   celle de sa carte (garde-fou pour les pièces agrandies de la maison).
 - Génération des assets désormais 100 % locale avec Claude :

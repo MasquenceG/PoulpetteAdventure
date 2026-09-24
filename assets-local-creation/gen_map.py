@@ -220,6 +220,15 @@ def plan_interieur() -> Path:
         d.rectangle([4 * t + 4, 12, 6 * t - 4, 16], fill=(92, 60, 40))
         d.rectangle([8 * t + 6, 6, 9 * t - 6, 24], fill=(236, 212, 150))
         d.rectangle([8 * t + 9, 9, 9 * t - 9, 21], fill=(120, 170, 110))
+    if os.environ.get("DECOR"):
+        # Variante meublée : fenêtre au mur du fond, plantes en pot dans les
+        # deux coins du bas (cases de sol, loin du passage vers la porte).
+        d.rectangle([2 * t + 4, 4, 3 * t + 12, t - 6], fill=(150, 205, 235))
+        d.line([(2 * t + 26, 4), (2 * t + 26, t - 6)], fill=(96, 64, 44), width=2)
+        for px in (1, w - 2):
+            py = h - 2
+            d.rectangle([px * t + 8, py * t + 16, px * t + 24, py * t + 30], fill=(176, 96, 64))
+            d.ellipse([px * t + 2, py * t - 6, px * t + 30, py * t + 20], fill=(70, 150, 80))
     for x, y in cases.get("Exit", []):
         d.rectangle([x * t + 2, y * t, x * t + t - 3, y * t + t - 1], fill=(44, 30, 22))
         d.rectangle([x * t + 3, y * t - 10, x * t + t - 4, y * t - 2], fill=(176, 110, 70))
@@ -562,6 +571,13 @@ def unique(seed: int, px_case: int = 48, cfg_q: float = 4.0, flou: float = 6.0,
     hd.save(chemin)
     if CARTE == "maison":
         prompt, negatif = PROMPT_INTERIEUR, NEGATIF_INTERIEUR
+        if os.environ.get("DECOR"):
+            prompt = prompt.replace(
+                "Draw nothing else:",
+                "The light blue rectangle on the back wall is a small window with a wooden "
+                "frame and a curtain. The two green round shapes in the bottom corners are "
+                "leafy potted plants in terracotta pots. Draw nothing else:")
+            negatif = negatif.replace("window, ", "")
     else:
         prompt, negatif = prompts_region(0, 0, w, h)
         prompt = (prompt.replace("as one part of a finished", "as a finished")
