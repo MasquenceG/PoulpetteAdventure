@@ -45,7 +45,7 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
   piquotin: {
     id: "piquotin",
     name: "Piquotin",
-    color: "#8a4ae0",
+    color: "#d9642a",
     width: 20,
     height: 20,
     hp: 2,

@@ -354,8 +354,8 @@
           "frameHeight": 32,
           "transparent": true,
           "maxColors": 16,
-          "prompt": "a small purple spiky sea urchin creature",
-          "replaces": "losange violet 20x20 (#8a4ae0)"
+          "prompt": "a small orange crab creature with two raised pincers",
+          "replaces": "losange orange 20x20 (#d9642a)"
         },
         {
           "file": "fx_bubble.png",

@@ -133,7 +133,7 @@ proches ? des compagnons de voyage perdus ?) n'est pas précisé pour l'instant
 | Nom (id) | Carte(s) | Comportement |
 | --- | --- | --- |
 | **Chat** (`chat`) | Île des Guilis | Poursuit Poulpette dès qu'elle entre dans sa portée de détection, sinon patrouille en cercle autour de son point d'origine ; contact simple, dégâts faibles, PV bas — l'ennemi d'introduction. Ne réapparaît pas une fois tué (île tutoriel). |
-| **Piquotin** (`piquotin`) | Île des Guilis et île du Dodo | Chargeur télégraphié : reste immobile jusqu'à détecter Poulpette, se fige et « gonfle » 0,5 s (télégraphe visuel), puis charge en ligne droite à grande vitesse (dégâts doublés pendant la charge), s'arrête net sur un obstacle ou après une distance max, puis récupère avant de recommencer. Ne réapparaît pas sur l'île des Guilis (tutoriel) ; réapparaît normalement sur l'île du Dodo. |
+| **Piquotin** (`piquotin`) | Île des Guilis et île du Dodo | Un petit crabe orange. Chargeur télégraphié : reste immobile jusqu'à détecter Poulpette, se fige et « gonfle » 0,5 s (télégraphe visuel — ses pinces se dressent), puis charge en ligne droite à grande vitesse (dégâts doublés pendant la charge), s'arrête net sur un obstacle ou après une distance max, puis récupère avant de recommencer. Ne réapparaît pas sur l'île des Guilis (tutoriel) ; réapparaît normalement sur l'île du Dodo. |
 
 Tous les monstres laissent tomber un Coquillage à leur mort (butin uniforme,
 spec game-master).
@@ -332,7 +332,7 @@ et à enrichir dès qu'un nom se fige.
 **Monstres** (id de code entre parenthèses)
 - **Chat** (`chat`) — de simples chats embêtants ; Poulpette n'aime pas les
   chats. Anciennement « Chatouilleux ».
-- **Piquotin** (`piquotin`) — chargeur télégraphié.
+- **Piquotin** (`piquotin`) — un crabe orange, chargeur télégraphié.
 - *Libres pour de futurs monstres* : Pincefort, Gloutonet (retirés du jeu,
   voir section 2).
 
