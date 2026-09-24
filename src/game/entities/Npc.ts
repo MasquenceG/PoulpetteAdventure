@@ -6,6 +6,15 @@ const NPC_SPRITES: Record<string, SpriteId> = {
   chouette: "npc_chouette"
 };
 
+/**
+ * Hauteur du « ! » au-dessus du centre (unités monde) quand le sprite est
+ * livré : juste au-dessus de la tête dessinée (toque de la Marmotte comprise).
+ */
+const NPC_MARKER: Record<string, number> = {
+  marmotte: 40,
+  chouette: 28
+};
+
 /** PNJ — placeholder : cercle vert. Cliquer dessus ouvre un dialogue. */
 export class Npc {
   readonly radius = 12;
@@ -32,9 +41,8 @@ export class Npc {
     if (sprites && id && sprites.has(id)) {
       const def = SPRITES[id];
       sprites.draw(ctx, id, frameAt(time, def.frames, 4), this.x, this.y);
-      // Le « ! » au-dessus de la tête : le sprite dépasse le cercle du PNJ.
-      // Le cadre est choisi pour que la tête arrive vers son quart supérieur.
-      this.drawMarker(ctx, def.drawHeight / 4 + 12);
+      // Le « ! » au-dessus de la tête : le sprite dépasse le cercle du PNJ
+      this.drawMarker(ctx, NPC_MARKER[this.id] ?? def.drawHeight / 4 + 12);
       return;
     }
     // Corps : cercle vert qui "respire" légèrement

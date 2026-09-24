@@ -127,7 +127,9 @@ export class Monster {
     // Animation : trot tant qu'il avance, tourné vers où il va (le recul d'un
     // coup ne le fait pas se retourner)
     this.moving = Math.abs(vx) + Math.abs(vy) > 4;
-    if (Math.abs(vx) > 4) this.faceLeft = vx < 0;
+    // Hystérésis : il ne se retourne que s'il va franchement de côté, sinon
+    // une poursuite presque verticale le ferait clignoter gauche/droite.
+    if (Math.abs(vx) > 12 && Math.abs(vx) > Math.abs(vy) * 0.4) this.faceLeft = vx < 0;
 
     vx += this.knockback.x;
     vy += this.knockback.y;
