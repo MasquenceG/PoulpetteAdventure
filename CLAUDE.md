@@ -222,7 +222,9 @@ ajouté à cette liste : c'est la seule source canonique des noms figés.
   **La Mer des Bulles** — la carte du monde.
 - Monstres (id de code entre parenthèses) : **Chat** (`chat`, anciennement
   « Chatouilleux » — de simples chats, Poulpette n'aime pas les chats),
-  **Piquotin** (`piquotin`, chargeur télégraphié).
+  **Piquotin** (`piquotin`, chargeur télégraphié) — **va changer de nom et de
+  direction artistique (annoncé le 24/09/2026) : ne produire aucun asset pour
+  lui d'ici là.**
   Pincefort et Gloutonet ont été retirés (voir « Contenu retiré » plus bas) ;
   ces noms sont libres pour de futurs monstres.
 - Objets (id de code entre parenthèses, nom d'affichage complet) :
