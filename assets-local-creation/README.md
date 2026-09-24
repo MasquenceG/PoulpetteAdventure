@@ -122,6 +122,18 @@ Commandes de génération :
 | --- | --- |
 | `unique <graine> 48 0.9` | **la recette qui marche** : toute la carte d'un coup à 48 px/case, denoise 0,9 (~460 s). Style riche, aucune couture, objets à leur place (94 %) |
 | `retouche <tag> <herbe\|sable\|rivage> x0,y0,x1,y1 …` | efface un objet inventé : ne repeint que les cases désignées (bornes droite/bas exclues), sous masque de bruit |
+| `retouche <tag> bateau x0,y0,x1,y1` | **ajoute** un objet de la grille oublié par le modèle (sans pré-remplissage, denoise 0,85) |
+
+**Une carte par variable d'environnement** : `CARTE=dodo` ou `CARTE=maison`
+(`docker exec -e CARTE=dodo …`). Les sorties vont dans `map/<carte>/`, la grille
+dans `map/<carte>/<carte>.json` (`dump_map.ts <carte>`). `VARIANTE=_x` suffixe
+les noms pour ne pas écraser un essai.
+
+| Carte | Recette livrée |
+| --- | --- |
+| Guilis | `unique 11 48 0.9` |
+| Dodo | `VARIANTE=_t unique 7 48 0.9`, puis `retouche U48_7_d90_t bateau 3,22,7,26` |
+| Maison (niveau 1) | `unique 7 96 0.9` — 96 px/case, la pièce est petite. `DECOR=1` ajoute fenêtre et plantes (variantes `_m`) |
 | `regions <graine> <lightning 0\|1>` puis `assemble <nom> [Qa Qb Qc Qd]` | 4 régions à 64 px/case recousues. Abandonné au profit de `unique` |
 | `gen <denoise> <lightning> <graines…>` | ancienne génération à 32 px/case (première carte livrée) |
 
@@ -134,6 +146,9 @@ Leçons apprises, chacune payée par un essai raté :
 - **Pour effacer un objet inventé, ne jamais aplatir la zone** : devant un
   rectangle uni, le modèle y dessine un bâtiment. `retouche` recopie le
   morceau de sol voisin le plus uniforme puis raccorde à denoise 0,55.
+- **Un aplat de maquette reste un aplat** (à denoise 0,9) : hors Guilis, la
+  maquette sème des indices de matière (rides et nénuphars dans le lagon,
+  touffes sur la mousse), et `ELEMENTS_CARTE` décrit ces zones par carte.
 - **Ne pas donner `brut_11` comme référence de style** (`STYLE=brut11`) : le
   modèle recopie ses dalles grises en gros rochers et invente des blocs.
 - **L'échelle compte plus que le prompt.** À 32 px/case, le modèle zoome et
