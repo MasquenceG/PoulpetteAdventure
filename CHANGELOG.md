@@ -9,6 +9,45 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-24 — branche `claude/game-design-summary-md-9ncnob`
+
+- **`GAME_DESIGN.md`** : le game design (histoire, personnages, objets,
+  cartes, liaisons entre cartes, quêtes, noms figés) est extrait de
+  `CLAUDE.md` vers ce nouveau fichier, référence canonique que tout agent
+  doit lire avant de nommer/écrire du contenu de jeu.
+- **Fil narratif ChatChoux et Choupisson** : le but ultime de Poulpette
+  (retrouver une chouette et un hérisson perdus de vue), révélé par la Grosse
+  Marmotte une fois les quêtes actuelles terminées, avec un mécanisme façon
+  Mario (« raté de peu ») pour enchaîner les futures cartes. Design
+  uniquement pour l'instant : le dialogue de révélation n'est pas encore
+  écrit dans le code.
+- **Piquotin renommé en Crabe**, de bout en bout (id de code, sprite,
+  placeholder recoloré en orange, docs). Aucun impact sur les sauvegardes
+  existantes.
+- **Normandie, troisième carte** : implémentée (60×44 tuiles, mer au nord
+  reliée à la Mer des Bulles, bocage sur les autres bords via une nouvelle
+  tuile solide `Tile.Hedge`, 4 bâtiments posés en dur sans fonction de
+  gameplay). Peuplée de deux nouveaux monstres extérieurs : **Chat sauvage**
+  (variant plus corsé du Chat) et **Mouette** (nouveau comportement aérien à
+  piqué télégraphié — la machine à états du Crabe est généralisée en
+  `updateCharger()` pour être partagée par les deux). Pas encore accessible
+  en jeu normal (aucun trajet en bateau, aucun PNJ) : uniquement en pointant
+  `currentMap: "normandie"` dans une sauvegarde. `MapId` élargi sans bump de
+  `SAVE_VERSION` (ajout de contenu, pas de changement de format).
+- Documentation du lore de Normandie encore à moitié posée : bâtiments
+  (Premier appartement, ESIGELEC + « Devoir surveillé », Rotomagus, Boucherie
+  de Yoann), PNJ Geoffrey/Yoann/Vaches, DST de math et la catégorie
+  « Objets uniques légendaires » — tout ça dans `GAME_DESIGN.md`, rien dans
+  le code.
+- **Corrige un bug préexistant découvert pendant cette session** : un monstre
+  chasseur (Chat, Chat sauvage...) dont la distance à Poulpette tombe
+  exactement à 0 (position strictement confondue) produisait une division
+  par zéro (`NaN`), figeant le monstre et faisant disparaître le rendu des
+  tuiles de la carte le temps que ça dure. Reproduit sur l'île des Guilis
+  avec le Chat d'origine, donc totalement indépendant de Normandie ; non
+  atteignable en jeu normal (il faudrait spawn littéralement sur la position
+  d'un monstre). Garde-fou `distToPlayer || 1` sur la poursuite simple.
+
 ### 2026-09-24 — branche `claude/icones-objets`
 
 - **Icônes des objets en pixel art**, dans le style du jeu : Coquillage,

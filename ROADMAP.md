@@ -120,3 +120,19 @@ game-master (lisibilité), senior-developer, tech-lead.
 - [ ] Monitoring léger (taille du bundle, Lighthouse PWA).
 - [ ] Polissage performance (Android milieu de gamme, 60 fps).
 
+### Normandie — troisième carte (en cours)
+
+Fil narratif complet dans **[GAME_DESIGN.md](GAME_DESIGN.md)** (le but ultime
+de Poulpette : retrouver ChatChoux et Choupisson).
+
+- [x] Carte (60×44, mer au nord, bocage sur les autres bords), bâtiments posés
+      en dur, deux nouveaux monstres extérieurs (Chat sauvage, Mouette).
+- [ ] Trajet en bateau depuis l'île du Dodo (pas encore accessible en jeu).
+- [ ] PNJ (Geoffrey, Yoann, Vaches) et dialogue de révélation de la Grosse
+      Marmotte.
+- [ ] Fonction de gameplay des bâtiments (Premier appartement, ESIGELEC dont
+      « Devoir surveillé », Rotomagus, Boucherie de Yoann) — à préciser par
+      l'utilisateur.
+- [ ] Objets uniques légendaires (DST de math + 2 autres non encore nommés) et
+      réécriture du coût de la première amélioration de la maison.
+

@@ -59,6 +59,9 @@ export const SPRITES = {
   // Monstres : 4 frames de trot (vue de face, miroir selon la direction)
   monster_chat: S("monster_chat.png", 4, 87, 87, 48, 48),
   monster_crabe: S("monster_crabe.png", 4, 117, 117, 48, 48),
+  // Pas encore livrés : planches non déclarées dans assets.json, repli placeholder
+  monster_chat_sauvage: S("monster_chat_sauvage.png"),
+  monster_mouette: S("monster_mouette.png"),
   fx_bubble: S("fx_bubble.png"),
   // PNJ : 4 frames d'attente (la Grosse Marmotte respire, la chouette chante)
   npc_marmotte: S("npc_marmotte.png", 4, 106, 106, 80, 80),

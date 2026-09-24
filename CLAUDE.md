@@ -81,10 +81,6 @@ dans un conteneur (`docker run --rm -v "${PWD}:/app" -w /app node:20-slim sh -c 
    d'ouvrir une PR (« ouvre une PR », « propose ça », etc.), le faire
    directement (`git push`, mise à jour de la doc si besoin, PR vers `staging`
    — jamais de merge direct).
-   ⚠️ Le skill `end-session` ne s'invoque **que** si l'utilisateur tape
-   littéralement `/end-session` (ou dit explicitement « termine/clos la
-   session ») — jamais pour une simple demande de PR, et jamais de sa propre
-   initiative. C'est un skill que l'utilisateur seul déclenche.
 4. **Attendre le retour de l'utilisateur** (il teste sur son téléphone après
    merge sur `staging`), puis promouvoir en production **seulement s'il le
    demande explicitement** (PR de `staging` vers `main`).
@@ -204,18 +200,24 @@ en `0.4.0-beta1`.
   cercle/AABB, génération d'île).
 - `src/game/world/` — `GuilisIsland` (hub : maison, ponton, huîtres),
   `DodoIsland` (haut-fonds, récifs, jardin de cassonade), `HomeInterior`
-  (lit, établi — amélioration désactivée pour l'instant, voir « Contenu retiré »).
+  (lit, établi — amélioration désactivée pour l'instant, voir « Contenu retiré »),
+  `Normandie` (60×44, très grande : mer au nord, bocage sur les autres bords,
+  bâtiments posés en dur sans fonction de gameplay — pas encore accessible en
+  jeu, aucun trajet en bateau ni PNJ ; voir GAME_DESIGN.md section 4).
   Les ressources ramassables (huîtres, cassonade) sont à usage unique : une
   fois prises, elles ne repoussent jamais (`Game.updateNodes()`). Les
   monstres de l'île des Guilis (tutoriel) ne réapparaissent pas non plus une
   fois tués (`Game.addSpawns()`/`onMonsterKilled()`, `spawn.timer = Infinity`)
-  — contrairement à l'île du Dodo, qui garde son respawn habituel.
+  — contrairement à l'île du Dodo et à Normandie, qui gardent leur respawn habituel.
 - `src/game/stats.ts` — table de niveaux (PV/force/vitesse), courbe d'XP, cap.
 - `src/game/items.ts` — définitions d'objets et piles d'inventaire.
 - `src/game/entities/` — Player (stats par niveau, Propulsion, vitesse selon le
-  terrain), Npc (couleur de placeholder par PNJ), Monster (2 types : Chat et
-  Crabe, chargeur télégraphié), Bubble (pool de projectiles pré-alloué,
-  inutilisé depuis le retrait du Gloutonet — prêt pour un futur ennemi à distance).
+  terrain), Npc (couleur de placeholder par PNJ), Monster (4 types, 2
+  machines à états génériques : Chat/Chat sauvage en poursuite simple,
+  Crabe/Mouette en chargeur télégraphié via `updateCharger` — la Mouette vole
+  en cercle pendant son « idle » au lieu de rester immobile comme le Crabe),
+  Bubble (pool de projectiles pré-alloué, inutilisé depuis le retrait du
+  Gloutonet — prêt pour un futur ennemi à distance).
 - `src/game/render/Sprites.ts` — banc de sprites : charge les planches déclarées
   dans `public/assets/assets.json` et les dessine, avec **repli automatique sur
   les placeholders**. Aucun fichier déclaré = aucune requête, rendu Alpha inchangé.

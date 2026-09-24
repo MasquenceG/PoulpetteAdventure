@@ -24,7 +24,7 @@ export interface VoyageQuest {
   cassonade: number;
 }
 
-export type MapId = "guilis" | "dodo" | "maison";
+export type MapId = "guilis" | "dodo" | "maison" | "normandie";
 
 export interface SaveData {
   version: number;
@@ -290,7 +290,10 @@ function sanitize(data: Record<string, unknown>): SaveData {
 
   return {
     version: SAVE_VERSION,
-    currentMap: currentMap === "dodo" || currentMap === "maison" ? currentMap : "guilis",
+    currentMap:
+      currentMap === "dodo" || currentMap === "maison" || currentMap === "normandie"
+        ? currentMap
+        : "guilis",
     player: {
       x: asNumber(p.x, 20 * 32),
       y: asNumber(p.y, 14 * 32),

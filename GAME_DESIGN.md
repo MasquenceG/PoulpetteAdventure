@@ -94,12 +94,20 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   danger — juste que Poulpette les cherche.
 - Le reste de la Mer des Bulles au-delà des deux îles actuelles : la carte du
   monde est prête à accueillir de nouvelles destinations (voir Itération 4
-  dans `ROADMAP.md`), mais rien n'est encore nommé ou écrit pour elles.
+  dans `ROADMAP.md`), mais rien n'est encore nommé ou écrit pour elles — sauf
+  la direction prise après l'île du Dodo (Normandie, voir ci-dessous), dont
+  la côte nord donne justement sur la Mer des Bulles (voir section 4) :
+  Normandie en est une destination comme une autre, atteignable au Bato.
 - Ce qu'il y a « après » l'île du Dodo dans l'histoire de Poulpette : la
-  suite est désormais cadrée en principe (la révélation de la Marmotte, puis
-  la poursuite de ChatChoux et Choupisson d'île en île), mais rien n'est
-  encore écrit ni implémenté — ni le dialogue de révélation, ni la mécanique
-  « raté de peu » en fin de carte, ni les destinations suivantes.
+  destination est désormais posée — **Normandie** (voir section 4) est la
+  troisième carte, où Poulpette arrive en suivant la piste de ChatChoux et
+  Choupisson, au Bato comme pour l'île du Dodo. Le déroulé de son arrivée
+  (appartement vide, puis ESIGELEC où Geoffrey confirme qu'ils ne sont pas
+  là) est écrit en section 6. Restent ouverts : le dialogue de révélation de
+  la Grosse Marmotte lui-même, et la fonction de gameplay des bâtiments de
+  Normandie (Premier appartement, ESIGELEC/Devoir surveillé, Rotomagus,
+  Boucherie de Yoann) — volontairement non définie pour l'instant, à
+  préciser par l'utilisateur dans une prochaine session.
 - L'origine de ChatChoux et Choupisson (qui ils sont pour Poulpette, comment
   elle les a perdus de vue) et le dénouement de fin de jeu (comment et où on
   les retrouve enfin) — non traités, à inventer le moment venu.
@@ -114,6 +122,14 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 | --- | --- | --- | --- |
 | **Grosse Marmotte** | Île des Guilis (devant/près de la maison de Poulpette) | Donneuse de quêtes du hub ; boulangère de l'île | Placeholder marron. Voix de boulangère enjouée. Lance la quête tutoriel (chatouiller les Chats, ramasser des coquillages) puis la quête du voyage vers l'île du Dodo (chercher de la cassonade pour la Fête des Bulles). Reste la donneuse/receveuse de quête même une fois toutes ses quêtes terminées (dialogue de remerciement en boucle). |
 | **Petite chouette qui chante** | Île du Dodo | PNJ de destination ; jardinière | Placeholder rose. Chante pour endormir l'île (« hou-hou »). Accueille Poulpette à son arrivée, indique le jardin de cassonade au nord-est, puis réceptionne la cassonade récoltée et donne des beignets pour la route. |
+| **Geoffrey** | Normandie (ESIGELEC) | PNJ de l'arc d'arrivée en Normandie ; ami de ChatChoux et Choupisson | Un humain, cheveux foncés, assez grand. **Ami de ChatChoux et Choupisson** — ce qui explique qu'il soit en mesure de confirmer à Poulpette qu'ils sont passés par l'ESIGELEC et repartis (encore un « raté de peu », voir section 1). Placeholder à définir (couleur). Aucune autre fonction pour l'instant : ne pas lui inventer de quête ou de commerce sans que l'utilisateur ne le précise. |
+| **Yoann** | Normandie (Boucherie de Yoann, sud-ouest) | Tenancier de la Boucherie de Yoann | Un humain, chapeau melon noir, un peu enrobé. Un homme vraiment adorable. Placeholder à définir (couleur). Aucune fonction de gameplay pour l'instant (voir section 4) : ne pas lui inventer de commerce ou de quête sans que l'utilisateur ne le précise. |
+| **Vaches** | Normandie (champ au sud-est) | PNJ animaux d'ambiance, collectifs | Ne font que meuh — aucun dialogue, aucune quête, pur décor vivant. Symbole d'ambiance normande explicitement voulu par l'utilisateur. |
+
+Geoffrey et Yoann sont les deux premiers PNJ **humains** du jeu — jusqu'ici les
+PNJ étaient des espèces animales (Guilis, chouette) sans lien affiché avec le
+monde réel. Normandie introduit délibérément des humains, cohérent avec son
+cadre « ailleurs » plus terre-à-terre que la Mer des Bulles (voir section 4).
 
 ### ChatChoux et Choupisson
 
@@ -134,9 +150,28 @@ proches ? des compagnons de voyage perdus ?) n'est pas précisé pour l'instant
 | --- | --- | --- |
 | **Chat** (`chat`) | Île des Guilis | Poursuit Poulpette dès qu'elle entre dans sa portée de détection, sinon patrouille en cercle autour de son point d'origine ; contact simple, dégâts faibles, PV bas — l'ennemi d'introduction. Ne réapparaît pas une fois tué (île tutoriel). |
 | **Crabe** (`crabe`) | Île des Guilis et île du Dodo | Un petit crabe orange. Chargeur télégraphié : reste immobile jusqu'à détecter Poulpette, se fige et « gonfle » 0,5 s (télégraphe visuel — ses pinces se dressent), puis charge en ligne droite à grande vitesse (dégâts doublés pendant la charge), s'arrête net sur un obstacle ou après une distance max, puis récupère avant de recommencer. Ne réapparaît pas sur l'île des Guilis (tutoriel) ; réapparaît normalement sur l'île du Dodo. |
+| **Chat sauvage** (`chat_sauvage`) | Normandie (bocage à l'est/sud/ouest) | Variant plus corsé du Chat pour Normandie — même poursuite simple et lisible, stats relevées pour rester intéressant à ce stade de la partie : PV 5 (contre 3), vitesse de poursuite 65 (contre 55), détection 130 (contre 120), dégâts de contact **inchangés** (1 — le ton « pas de danger réel » ne bouge pas), xp 10 (contre 5). Réapparaît normalement (Normandie n'est pas une carte tutoriel), respawn 55 s. Même placeholder carré que le Chat (même famille visuelle). |
+| **Mouette** (`mouette`) | Normandie (façade nord, bord de mer) | Monstre aérien. Vole en cercle en patrouille (ne se pose jamais, contrairement au Crabe planqué) ; à portée de détection (100), se fige et « gonfle » (télégraphe 0,5 s, même grammaire que le Crabe), puis pique en ligne droite vers Poulpette à grande vitesse (180, plus rapide que la charge du Crabe), dégâts doublés pendant le piqué, puis remonte et reprend son vol (récupération courte, 0,6 s). PV 2 (fragile, embêtante pas dangereuse), dégâts 1 hors piqué / 2 en piqué, xp 10, respawn 60 s. Placeholder triangle, blanc-gris. Pas de projectile (pool `Bubble` non réutilisée, gardée pour un futur ennemi à distance). |
 
 Tous les monstres laissent tomber un Coquillage à leur mort (butin uniforme,
 spec game-master).
+
+✅ **Chat sauvage et Mouette sont implémentés** (conçus avec le game-master,
+approuvés par l'utilisateur) : `MONSTER_KINDS` dans
+`src/game/entities/Monster.ts` a désormais 4 entrées. La machine à états du
+Crabe (idle → télégraphe → charge → récupération) a été généralisée
+(`updateCharger`, paramétrée par `CHARGER_CONFIG`) pour être partagée avec la
+Mouette, dont l'« idle » est un vol en cercle continu plutôt qu'une immobilité.
+Validé par un test de fumée Chromium (spawns, poursuite du Chat sauvage,
+télégraphe + piqué de la Mouette, aucune erreur console).
+- **Zonage** (implémenté) : 5 Mouettes sur la façade nord (bord de mer), 5
+  Chats sauvages dans le bocage (est/sud/ouest) — un monstre par région
+  géographique.
+- **Densité** : 5 Mouettes au total (dans la fourchette 4-6 recommandée),
+  pas de clusters.
+- **Reste à faire** : signal sonore distinct au télégraphe de la Mouette
+  (différent du bip du Crabe) — pas encore implémenté, l'audio n'a pas été
+  touché dans cette passe.
 
 **Retirés du jeu** (voir `CLAUDE.md`, section « Contenu retiré ») : Pincefort
 et Gloutonet. Leurs noms sont libres pour de futurs monstres — ne pas les
@@ -151,26 +186,50 @@ similaire.
 
 | Nom (id) | Usage |
 | --- | --- |
-| **Coquillage** (`coquillage`) | Objet de collecte et de butin (récolté aux bancs d'huîtres, laissé par tous les monstres à leur mort). Non consommable. Sert de monnaie de quête (Bienvenue chez les Guilis en demande 3) et de récompense (8 offerts en fin de quête du voyage). Aussi utilisé comme coût d'amélioration de la maison (code présent, fonctionnalité en pause — voir `CLAUDE.md`). |
+| **Coquillage** (`coquillage`) | Objet de collecte et de butin (récolté aux bancs d'huîtres, laissé par tous les monstres à leur mort). Non consommable. Sert de monnaie de quête (Bienvenue chez les Guilis en demande 3) et de récompense (8 offerts en fin de quête du voyage). Aussi utilisé comme coût d'amélioration de la maison (code présent, fonctionnalité en pause — voir note ci-dessous, ce coût est amené à changer). |
 | **Beignet de Guili** (`beignet`) | Consommable : soigne Poulpette à fond au tap dans le sac. Récompense de quête (2 offerts à la fin de « Bienvenue chez les Guilis » et à mi-parcours de « Cap sur l'île du Dodo »). |
-| **Cassonade** (`cassonade`) | Objet de collecte (jardin de la Petite chouette qui chante, île du Dodo, à usage unique par plant) et objet de quête : 3 cassonades sont l'ingrédient que la Grosse Marmotte attend pour lancer sa pâte à beignets en vue de la Fête des Bulles. Aussi utilisée comme coût d'amélioration de la maison (fonctionnalité en pause). |
+| **Cassonade** (`cassonade`) | Objet de collecte (jardin de la Petite chouette qui chante, île du Dodo, à usage unique par plant) et objet de quête : 3 cassonades sont l'ingrédient que la Grosse Marmotte attend pour lancer sa pâte à beignets en vue de la Fête des Bulles. Aussi utilisée comme coût d'amélioration de la maison (fonctionnalité en pause — voir note ci-dessous, ce coût est amené à changer). |
 
 **Retirés du jeu** : Perle et Algue croquante (voir `CLAUDE.md`). Ces noms
 sont libres pour de futurs objets.
 
 Piles d'inventaire limitées à 99 (`STACK_MAX`).
 
+### Objets uniques légendaires
+
+Une catégorie à part des objets ci-dessus : **uniques** (un seul exemplaire
+dans le jeu, pas de pile) et **légendaires** (des trouvailles marquantes,
+liées à un lieu précis), plutôt que des ressources qu'on collecte en nombre.
+Sur consigne de l'utilisateur, la piste actuelle est que la **première
+amélioration de la maison** ("Maison douillette") demandera 3 de ces objets
+uniques plutôt que les ressources empilables listées ci-dessus — le coût
+actuel dans le code (`HOUSE_UPGRADES`, `src/game/stats.ts` : 12 Coquillages +
+4 Cassonades) n'est donc plus la référence à jour pour cette amélioration, en
+attendant sa réécriture.
+
+| Nom (id) | Où le trouver | Rôle |
+| --- | --- | --- |
+| **DST de math** (id à définir) | Sur le bureau du prof, dans **Devoir surveillé** (ESIGELEC, Normandie — voir section 4) | 1 des 3 objets uniques légendaires de la première amélioration de la maison. |
+| *(2 emplacements libres)* | — | Les deux autres objets uniques légendaires de ce trio ne sont pas encore nommés ni situés — à inventer dans une prochaine session. |
+
+⚠️ Rien n'est implémenté : ni le DST de math, ni son ramassage, ni le
+nouveau modèle de coût de l'amélioration (elle-même toujours en pause, voir
+`CLAUDE.md`).
+
 ---
 
 ## 4. Cartes
+
+Pour Normandie, voir la sous-section dédiée plus bas : la géographie, les
+bâtiments (en dur) et les monstres extérieurs sont désormais implémentés ;
+les PNJ, les intérieurs et le trajet en bateau ne le sont pas encore.
 
 ### Île des Guilis
 
 Carte de départ et hub du jeu (40×24 tuiles). C'est chez Poulpette : sa
 maison (3×2, porte au sud), le ponton avec Le Bato, des bancs d'huîtres à
 usage unique (4, ne repoussent jamais une fois pris), des rochers repaires
-de Crabes, 8 arbres (seul le tronc bloque, le feuillage peint déborde
-au-dessus), quelques fleurs décoratives sur l'herbe. Sert de tutoriel :
+de Crabes, quelques fleurs décoratives sur l'herbe. Sert de tutoriel :
 c'est ici que Poulpette apprend à se battre (bouton attaque) et à parler aux
 PNJ. Peuplée de 4 Chats et 2 Crabes **qui ne réapparaissent jamais** une
 fois tués — l'île tutoriel se « nettoie » définitivement, contrairement au
@@ -184,8 +243,7 @@ lagune centrale de haut-fonds qui ralentit Poulpette, une barrière de récifs
 en diagonale avec trois passages, et au nord-est un plateau de mousse — le
 jardin de cassonade de la Petite chouette qui chante (5 plants, à usage
 unique chacun, il en faut 3 pour la quête). Ponton d'arrivée au sud-ouest
-avec Le Bato. 9 arbres sur l'herbe dégagée (tronc solide), placés loin des
-Crabes, de la chouette et du jardin. Peuplée de 3 Crabes qui, eux, **réapparaissent normalement**
+avec Le Bato. Peuplée de 3 Crabes qui, eux, **réapparaissent normalement**
 (respawn habituel, contrairement à l'île des Guilis). Aucun Chat ici. Nom en
 clin d'œil au chant endormant de la Petite chouette qui chante.
 
@@ -201,6 +259,67 @@ l'exploratrice), mais `houseLevel` est bloqué à 1 tant que l'amélioration
 reste en pause. Ambiance : « un lit d'algues, une lampe-coquillage, et ça
 sent bon le sel » — encore un peu vide, mais déjà chez elle.
 
+### Normandie
+
+Troisième carte du jeu, et la première fois que le mécanisme « raté de peu »
+(voir section 1) se concrétise pour de vrai : Poulpette y arrive en suivant
+la piste de ChatChoux et Choupisson, après la révélation de la Grosse
+Marmotte à la fin de l'île du Dodo. Une carte volontairement **très grande**
+(60×44 tuiles, contre 40×24 pour l'île des Guilis), au style « Normandie
+côtière ».
+
+✅ **Implémenté** : la géographie (mer/plage/bocage), les bâtiments (en dur,
+tuile `Tile.House` réutilisée, aucune fonction) et les monstres extérieurs
+(voir section 2) — `src/game/world/Normandie.ts`, testé sous Chromium sans
+erreur console. ⚠️ **Pas encore implémenté** : les PNJ (Geoffrey, Yoann,
+Vaches), l'intérieur « Devoir surveillé », le DST de math, et le trajet en
+bateau depuis l'île du Dodo (la carte n'est donc pas encore accessible dans
+le déroulé normal du jeu — seulement en pointant `currentMap: "normandie"`
+dans une sauvegarde).
+
+**Géographie** :
+- **Nord** : la mer — **la Mer des Bulles elle-même** : Normandie a une façade
+  sur la même mer que l'île des Guilis et l'île du Dodo, ce qui en fait une
+  destination du Bato comme les autres (voir section 5), et non un « ailleurs »
+  déconnecté du reste du monde.
+- **Est, sud et ouest** : du bocage normand vallonné tout autour (haies,
+  prairies, un petit verger de pommiers), qui referme la carte sur ses trois
+  autres bords sans ajouter de bâtiment. Pas de contenu effrayant ni
+  hors-ton : juste de la campagne, cohérente avec l'ambiance mignonne/
+  familiale du jeu. Les haies sont une nouvelle tuile solide (`Tile.Hedge`),
+  au même titre que les troncs d'arbre.
+
+**Monstres extérieurs** (voir section 2 pour le détail complet) : des
+**Chats sauvages** dans le bocage (est/sud/ouest) et des **Mouettes** sur la
+façade nord (bord de mer) — un monstre par région géographique, pour que la
+carte, volontairement très grande, se sente divisée en zones distinctes.
+
+**Bâtiments** (positions données par l'utilisateur — **aucune fonction de
+gameplay définie pour l'instant**, voir note ci-dessous) :
+
+| Nom | Position | Description |
+| --- | --- | --- |
+| **Premier appartement** | Centre de la carte | L'appartement où Poulpette pense d'abord trouver ChatChoux et Choupisson en arrivant. |
+| **ESIGELEC** | Nord, entre la mer et l'appartement | École d'ingénieurs. Contient une sous-pièce/intérieur : **Devoir surveillé**. Poulpette y croise **Geoffrey** (voir section 2). |
+| **Devoir surveillé** | Intérieur d'ESIGELEC | Salle de classe où se déroulent les contrôles. Sur le bureau du prof : un **DST de math** à ramasser (voir section 3). |
+| **Rotomagus** | Nord-est | Un restaurant. |
+| **Boucherie de Yoann** | Sud-ouest | Une boucherie, tenue par **Yoann** (voir section 2). |
+
+⚠️ **Fonction à définir** : sur consigne explicite de l'utilisateur, aucun de
+ces bâtiments n'a de mécanique de jeu pour l'instant — pas de boutique, pas de
+PNJ marchand, pas de quête associée. Ce sont des lieux nommés et situés, avec
+une ambiance à esquisser au moment de les modéliser, rien de plus.
+**Exception : « Devoir surveillé »**, qui a désormais une fonction précisée
+par l'utilisateur — un objet à ramasser sur le bureau du prof, le **DST de
+math** (voir section 3), pensé comme un des 3 objets de la première
+amélioration de la maison. Pour tout le reste (Premier appartement, ESIGELEC
+en tant que tel, Rotomagus, Boucherie de Yoann), l'utilisateur expliquera
+leur fonction dans une prochaine session : ne pas combler ce vide d'ici là.
+
+**Champ à Vaches** : au sud-est de la carte, un champ où paissent les
+**Vaches** (voir section 2) — PNJ animaux d'ambiance très identifiés à la
+Normandie, qui ne font que meuh.
+
 ---
 
 ## 5. Liaisons entre les cartes
@@ -210,10 +329,24 @@ du monde** (« La Mer des Bulles »), une vue d'ensemble à marqueurs d'îles
 tapables avec fiche de destination — le voyage est gratuit dans les deux
 sens et ne consomme aucune ressource.
 
+```mermaid
+flowchart LR
+    Maison(["🏠 Maison de Poulpette<br/>intérieur"])
+    Guilis(["🏝️ Île des Guilis<br/>départ, hub"])
+    Dodo(["🏝️ Île du Dodo"])
+    Normandie(["🌍 Normandie"])
+    Devoir(["🏫 Devoir surveillé<br/>intérieur d'ESIGELEC"])
+
+    Maison <-->|porte| Guilis
+    Guilis <-->|Le Bato| Dodo
+    Dodo -.->|Le Bato| Normandie
+    Normandie -.->|ESIGELEC| Devoir
+
+    classDef design stroke-dasharray: 4 3
+    class Normandie,Devoir design
 ```
-Maison de Poulpette  ←→  Île des Guilis  ←(Le Bato)→  Île du Dodo
-   (porte de la maison)      (ponton)                    (ponton)
-```
+
+*(traits pointillés = pas encore implémenté dans le code, voir section 4)*
 
 Ordre de découverte du joueur :
 
@@ -230,6 +363,14 @@ Ordre de découverte du joueur :
 4. Une fois débarquée sur l'île du Dodo, Poulpette peut reprendre Le Bato à
    tout moment pour rentrer aux Guilis, et inversement — aucune île ne se
    « referme » après une première visite.
+5. **Normandie**, la troisième carte, s'ouvre après la révélation de la
+   Grosse Marmotte (voir section 1) : Poulpette y suit la piste de ChatChoux
+   et Choupisson. Sa côte nord donne sur la Mer des Bulles (voir section 4),
+   donc on s'y rend **au Bato**, comme pour l'île du Dodo, débarquement
+   quelque part sur cette côte nord (point d'accostage précis à définir au
+   moment de modéliser la carte). Une fois débarquée, Poulpette peut
+   reprendre Le Bato pour repartir, même logique que les deux îles
+   précédentes.
 
 ---
 
@@ -291,6 +432,30 @@ Ordre de découverte du joueur :
   la carte est bien **île du Dodo** ; ce texte est à corriger dans le code
   au prochain passage sur ces dialogues.
 
+### Arc narratif : l'arrivée en Normandie (à venir)
+
+Suite directe du fil ChatChoux/Choupisson (voir section 1) : la première
+concrétisation du mécanisme « raté de peu » façon Mario. Ce n'est pas encore
+une quête au sens du code (pas d'étapes suivies dans une sauvegarde, pas de
+récompense définie) — un enchaînement de dialogues posé au niveau du design,
+à formaliser en quête le moment venu.
+
+- **Déroulé** :
+  1. Poulpette arrive en Normandie au Bato, débarquant sur sa côte nord
+     (voir section 5).
+  2. Elle va directement vérifier le **Premier appartement** — le premier
+     endroit où elle penserait trouver ChatChoux et Choupisson : ils n'y
+     sont plus.
+  3. Elle se rend ensuite à l'**ESIGELEC**, où **Geoffrey** lui apprend
+     qu'ils ne sont pas là non plus — encore un « raté de peu ».
+- ⚠️ **Écart design/implémentation** : rien de cet arc n'existe dans le code
+  actuel — ni la carte Normandie, ni le PNJ Geoffrey, ni les bâtiments
+  (Premier appartement, ESIGELEC/Devoir surveillé, Rotomagus, Boucherie de
+  Yoann), ni le champ à Vaches. C'est un ajout de design pur pour l'instant,
+  au même titre que le fil ChatChoux/Choupisson introduit lors de la session
+  précédente (voir section 1). La suite (où Poulpette part ensuite, et quelle
+  quête concrète en résulte) n'est pas écrite.
+
 ### Quêtes reportées (non implémentées)
 
 Voir `ROADMAP.md` : marmite/recettes (cuisiner ses propres beignets) et une
@@ -318,12 +483,33 @@ et à enrichir dès qu'un nom se fige.
   « La Coquillette »).
 - **La Fête des Bulles** — évènement à venir sur l'île des Guilis, moteur de
   la quête « Cap sur l'île du Dodo ».
+- **Normandie** — troisième carte, style Normandie côtière (Mer des Bulles au
+  nord, bocage sur les autres bords). Atteignable au Bato depuis l'île du
+  Dodo. Bâtiments sans fonction de gameplay définie pour l'instant (voir
+  section 4).
+- **Premier appartement** — bâtiment au centre de Normandie ; fonction à
+  définir.
+- **ESIGELEC** — école d'ingénieurs, au nord de Normandie, entre la mer et
+  le Premier appartement. Contient l'intérieur **Devoir surveillé** ;
+  fonction à définir.
+- **Devoir surveillé** — salle de classe (contrôles), intérieur d'ESIGELEC ;
+  fonction à définir.
+- **Rotomagus** — restaurant, au nord-est de Normandie ; fonction à définir.
+- **Boucherie de Yoann** — boucherie, au sud-ouest de Normandie, tenue par
+  Yoann ; fonction à définir.
 
 **PNJ**
 - **Grosse Marmotte** — PNJ de l'île des Guilis, placeholder marron
   (id `marmotte`). Voix de boulangère enjouée.
 - **Petite chouette qui chante** — PNJ de l'île du Dodo, placeholder rose
   (id `chouette`). Chante pour endormir l'île, d'où son nom (« hou-hou »).
+- **Geoffrey** — PNJ de Normandie (ESIGELEC), humain, cheveux foncés, assez
+  grand. Ami de ChatChoux et Choupisson. Confirme à Poulpette leur absence
+  lors de l'arc d'arrivée en Normandie (voir section 6).
+- **Yoann** — PNJ de Normandie (Boucherie de Yoann), humain, chapeau melon
+  noir, un peu enrobé. Un homme vraiment adorable.
+- **Vaches** — PNJ animaux collectifs, champ au sud-est de Normandie. Ne
+  font que meuh, aucune autre fonction.
 
 **Personnages du fil rouge (non joués, vus seulement en fin de jeu)**
 - **ChatChoux** — une chouette. Avec Choupisson, le but ultime que Poulpette
@@ -336,6 +522,10 @@ et à enrichir dès qu'un nom se fige.
   chats. Anciennement « Chatouilleux ».
 - **Crabe** (`crabe`) — un crabe orange, chargeur télégraphié. Anciennement
   « Piquotin ».
+- **Chat sauvage** (`chat_sauvage`) — variant plus corsé du Chat, dans le
+  bocage de Normandie.
+- **Mouette** (`mouette`) — monstre aérien à piqué télégraphié, sur la
+  façade nord de Normandie.
 - *Libres pour de futurs monstres* : Pincefort, Gloutonet (retirés du jeu,
   voir section 2).
 
@@ -345,6 +535,11 @@ et à enrichir dès qu'un nom se fige.
 - **Cassonade** (`cassonade`) — anciennement « Sucrebulle ».
 - *Libres pour de futurs objets* : Perle, Algue croquante (retirés du jeu,
   voir section 3).
+
+**Objets uniques légendaires** (voir section 3)
+- **DST de math** (id à définir) — trouvé dans Devoir surveillé, Normandie ;
+  1 des 3 objets uniques légendaires de la première amélioration de la
+  maison. Les deux autres ne sont pas encore nommés.
 
 **Quêtes**
 - **Bienvenue chez les Guilis** — quête tutoriel, donnée par la Grosse

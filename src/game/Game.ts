@@ -10,6 +10,7 @@ import { GameMap } from "./world/GameMap";
 import { GuilisIsland } from "./world/GuilisIsland";
 import { DodoIsland } from "./world/DodoIsland";
 import { HomeInterior } from "./world/HomeInterior";
+import { Normandie } from "./world/Normandie";
 import { ATTACK_MIN_DOT, ATTACK_REACH, Player } from "./entities/Player";
 import { Npc } from "./entities/Npc";
 import { Monster, MONSTER_KINDS, rollLoot, type MonsterKindId } from "./entities/Monster";
@@ -186,7 +187,12 @@ export class Game {
   private scale = 1;
   private camera = { x: 0, y: 0 };
 
-  private maps: { guilis: GuilisIsland; dodo: DodoIsland; maison: HomeInterior };
+  private maps: {
+    guilis: GuilisIsland;
+    dodo: DodoIsland;
+    maison: HomeInterior;
+    normandie: Normandie;
+  };
   private currentMapId: MapId = "guilis";
   private map: GameMap;
   private player: Player;
@@ -249,7 +255,8 @@ export class Game {
     this.maps = {
       guilis: new GuilisIsland(),
       dodo: new DodoIsland(),
-      maison: new HomeInterior(1)
+      maison: new HomeInterior(1),
+      normandie: new Normandie()
     };
     this.map = this.maps.guilis;
     this.player = new Player(this.maps.guilis.spawn.x, this.maps.guilis.spawn.y);
@@ -382,6 +389,7 @@ export class Game {
 
     if (id === "guilis") this.populateGuilis();
     else if (id === "dodo") this.populateDodo();
+    else if (id === "normandie") this.populateNormandie();
 
     this.worldMap.unlocked = new Set<MapId>(
       this.boatUnlocked ? ["guilis", "dodo"] : ["guilis"]
@@ -436,6 +444,27 @@ export class Game {
     m.sugarSpots.forEach((s, i) =>
       this.nodes.push({ key: `dodo:cassonade:${i}`, kind: "cassonade", x: s.x, y: s.y })
     );
+  }
+
+  /**
+   * Monstres extérieurs de Normandie (voir GAME_DESIGN.md, section 2) : des
+   * Chats sauvages dans le bocage (est/sud/ouest), des Mouettes sur la façade
+   * nord. Pas encore de PNJ ni de ressources sur cette carte.
+   */
+  private populateNormandie(): void {
+    const points: Array<[MonsterKindId, number, number]> = [
+      ["chat_sauvage", 10 * TILE, 22 * TILE],
+      ["chat_sauvage", 18 * TILE, 37 * TILE],
+      ["chat_sauvage", 44 * TILE, 22 * TILE],
+      ["chat_sauvage", 15 * TILE, 18 * TILE],
+      ["chat_sauvage", 50 * TILE, 30 * TILE],
+      ["mouette", 8 * TILE, 10 * TILE],
+      ["mouette", 20 * TILE, 10 * TILE],
+      ["mouette", 34 * TILE, 10 * TILE],
+      ["mouette", 44 * TILE, 10 * TILE],
+      ["mouette", 53 * TILE, 10 * TILE]
+    ];
+    this.addSpawns("normandie", points);
   }
 
   /** Crée les points d'apparition en tenant compte des morts déjà enregistrées. */
