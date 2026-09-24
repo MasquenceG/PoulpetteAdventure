@@ -9,6 +9,32 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-24 — branche `claude/icones-objets`
+
+- **Icônes des objets en pixel art**, dans le style du jeu : Coquillage,
+  Beignet de Guili et Cassonade dans le Sac (le panneau affiche désormais les
+  icônes, la pastille de couleur reste en repli), bancs d'huîtres et plants de
+  cassonade sur les cartes. Livrés à la résolution native de leur dessin.
+
+### 2026-09-24 — branche `claude/icone-pwa`
+
+- **Vraie icône d'application** : « La vague » (Poulpette qui sort de l'eau
+  turquoise parmi les bulles), choisie parmi cinq propositions. Générée en
+  local (`assets-local-creation/gen_icone.py`), grille de pixels retrouvée
+  pour des bords nets. Manifeste : icônes `any` 192 et 512, et une icône
+  `maskable` 512 séparée (Android uniquement, pas d'icône Apple ni desktop).
+- Retrait du générateur d'icônes placeholder (`npm run icons`), qui aurait
+  écrasé la vraie icône.
+
+### 2026-09-24 — branche `claude/zone-attaque`
+
+- **Zone d'attaque de Poulpette rétablie** avec les sprites (elle n'était
+  dessinée que par le placeholder de l'Alpha). Elle montre désormais la
+  portée réelle du coup : éventail translucide à bord net, rayon + 26 unités,
+  ±100° devant elle, orienté comme au début du coup, estompé en 0,3 s.
+  Portée et angle partagés entre le dessin et le calcul du coup
+  (`ATTACK_REACH`, `ATTACK_MIN_DOT` dans `Player.ts`).
+
 ### 2026-09 — branche `assets/poulpette-marche` (en cours)
 
 - **Direction artistique fixée** : pixel art cozy en vue 3/4 façon Stardew,
@@ -17,9 +43,9 @@ adapté à un projet solo : date, branche/PR, résumé.
   unique générée à partir de sa grille de collision (`MAP_BACKGROUNDS`,
   `SpriteBank.drawBackground`). Nouvelle tuile solide `Tree` (seul le tronc
   bloque). Sans carte livrée, le rendu par tuiles de l'Alpha revient.
-- `map_guilis.png` passe en 1280×768, style riche (Qwen-Image-Edit, génération
+- `map_guilis.png` passe en 1920×1152 (dessinée sur 1280×768 unités), style riche (Qwen-Image-Edit, génération
   unique à 48 px/case, denoise 0,9).
-- **Île du Dodo peinte** (`map_dodo.png`, 1152×832) : lagon à nénuphars,
+- **Île du Dodo peinte** (`map_dodo.png`, 1728×1248 dessinée sur 1152×832 unités) : lagon à nénuphars,
   jardin de mousse à fougères, barrière de récifs en rochers. 9 arbres ajoutés
   à la grille (tronc solide), loin des Crabes, de la chouette et du jardin.
 - **Poulpette en pixel art**, d'après la peluche (concept 1) : marche dans les
@@ -27,7 +53,16 @@ adapté à un projet solo : date, branche/PR, résumé.
   de 48 px au lieu de 32. Attaque orientée : vers le bas, vers le haut (de dos)
   et de côté (fente de profil, miroir pour la gauche) ; repli sur l'attaque de
   face si une planche orientée manque.
-- **Intérieur de la maison peint** (`map_maison.png`, 448×288) : parquet, lit à
+- **Grosse Marmotte, Petite chouette qui chante (rose), Chats et Crabes en
+  pixel art**, animés : la marmotte respire, la chouette se balance en
+  chantant, chats et crabes trottinent et se retournent selon leur direction
+  (plus vite pendant la charge du crabe). « ! » des PNJ et barre de vie des
+  monstres replacés au-dessus des sprites.
+- **Netteté sur téléphone** : canvas à la densité réelle de l'écran (jusqu'à
+  3× au lieu de 2×, `image-rendering: pixelated`), personnages livrés à la
+  résolution native de leur dessin, cartes à 48 px/case (64 pour la maison).
+- **Intérieur de la maison peint** (`map_maison.png`, 896×576 dessinée sur
+  448×288 unités) : parquet, lit à
   courtepointe, établi et ses outils, tapis tressé, porte et paillasson.
 - Une carte peinte n'est affichée que si sa taille correspond exactement à
   celle de sa carte (garde-fou pour les pièces agrandies de la maison).

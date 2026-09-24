@@ -9,7 +9,6 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "icons": "node scripts/generate-icons.mjs",
     "assets:check": "node scripts/assets-check.mjs"
   },
   "devDependencies": {

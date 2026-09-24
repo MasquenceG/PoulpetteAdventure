@@ -18,45 +18,63 @@ export interface SpriteDef {
   frames: number;
   frameWidth: number;
   frameHeight: number;
+  /**
+   * Taille dessinée, en unités monde. Un personnage est livré à la résolution
+   * native de son dessin (plus fine que sa taille en jeu) : le réduire au
+   * pixel près mélangeait ses pixels et le rendait flou. Le canvas l'agrandit
+   * ensuite sans lissage, à la densité de l'écran.
+   */
+  drawWidth: number;
+  drawHeight: number;
 }
 
 /**
  * Ce que le moteur sait dessiner. Les noms de fichiers doivent correspondre à
- * `assets-manifest.json` — c'est la liste de courses qui fait foi.
+ * `public/assets/assets.json`. `dw`/`dh` : taille dessinée si elle diffère du
+ * cadre de l'image.
  */
-const S = (file: string, frames = 1, w = 32, h = 32): SpriteDef => ({
+const S = (file: string, frames = 1, w = 32, h = 32, dw = w, dh = h): SpriteDef => ({
   file,
   frames,
   frameWidth: w,
-  frameHeight: h
+  frameHeight: h,
+  drawWidth: dw,
+  drawHeight: dh
 });
 
 export const SPRITES = {
-  // Poulpette : cadres de 48 px, plus grands que son cercle de collision
-  // (rayon 14) ; ses tentacules posent en bas du cercle (ligne 38 du cadre).
-  poulpette_walk_down: S("poulpette_walk_down.png", 4, 48, 48),
-  poulpette_walk_up: S("poulpette_walk_up.png", 4, 48, 48),
-  poulpette_walk_side: S("poulpette_walk_side.png", 4, 48, 48),
-  poulpette_idle: S("poulpette_idle.png", 4, 48, 48),
-  poulpette_attack: S("poulpette_attack.png", 4, 48, 48), // vers le bas
-  poulpette_attack_up: S("poulpette_attack_up.png", 4, 48, 48),
-  poulpette_attack_side: S("poulpette_attack_side.png", 4, 48, 48), // vers la droite
-  poulpette_dash: S("poulpette_dash.png", 4, 48, 48),
-  // Monstres
-  monster_chat: S("monster_chat.png"),
-  monster_crabe: S("monster_crabe.png"),
+  // Personnages : planches à la résolution native du dessin (cadre en pixels),
+  // dessinées à leur taille en jeu (cadre en unités monde, deux derniers
+  // nombres). Leurs pieds tombent au bas de leur cercle de collision (voir
+  // PLANCHES_UNIQUES et planche_nette dans gen_perso.py).
+  // Poulpette : dessinée sur 48 unités, cercle de collision de rayon 14.
+  poulpette_walk_down: S("poulpette_walk_down.png", 4, 74, 74, 48, 48),
+  poulpette_walk_up: S("poulpette_walk_up.png", 4, 74, 74, 48, 48),
+  poulpette_walk_side: S("poulpette_walk_side.png", 4, 74, 74, 48, 48),
+  poulpette_idle: S("poulpette_idle.png", 4, 74, 74, 48, 48),
+  poulpette_attack: S("poulpette_attack.png", 4, 74, 74, 48, 48), // vers le bas
+  poulpette_attack_up: S("poulpette_attack_up.png", 4, 74, 74, 48, 48),
+  poulpette_attack_side: S("poulpette_attack_side.png", 4, 74, 74, 48, 48), // vers la droite
+  poulpette_dash: S("poulpette_dash.png", 4, 74, 74, 48, 48),
+  // Monstres : 4 frames de trot (vue de face, miroir selon la direction)
+  monster_chat: S("monster_chat.png", 4, 87, 87, 48, 48),
+  monster_crabe: S("monster_crabe.png", 4, 117, 117, 48, 48),
+  // Pas encore livrés : planches non déclarées dans assets.json, repli placeholder
   monster_chat_sauvage: S("monster_chat_sauvage.png"),
   monster_mouette: S("monster_mouette.png"),
   fx_bubble: S("fx_bubble.png"),
-  // PNJ
-  npc_marmotte: S("npc_marmotte.png", 2),
-  npc_chouette: S("npc_chouette.png", 2),
+  // PNJ : 4 frames d'attente (la Grosse Marmotte respire, la chouette chante)
+  npc_marmotte: S("npc_marmotte.png", 4, 106, 106, 80, 80),
+  npc_chouette: S("npc_chouette.png", 4, 106, 106, 64, 64),
   // Tuiles
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
-  // tuiles (1 pixel de carte = 1 unité monde). La grille garde les collisions.
-  map_guilis: S("map_guilis.png", 1, 1280, 768),
-  map_dodo: S("map_dodo.png", 1, 1152, 832),
-  map_maison: S("map_maison.png", 1, 448, 288), // pièce du niveau 1 (14×9)
+  // tuiles et dessinée à la taille de la carte en unités monde (deux derniers
+  // nombres). L'image garde la résolution du dessin d'origine (48 px par case
+  // pour une île, 64 pour la maison) : plus nette qu'à 32. La grille garde
+  // les collisions.
+  map_guilis: S("map_guilis.png", 1, 1920, 1152, 1280, 768),
+  map_dodo: S("map_dodo.png", 1, 1728, 1248, 1152, 832),
+  map_maison: S("map_maison.png", 1, 896, 576, 448, 288), // pièce du niveau 1 (14×9)
 
   tile_grass: S("tile_grass.png"),
   tile_flower: S("tile_flower.png"),
@@ -76,12 +94,14 @@ export const SPRITES = {
   prop_boat: S("prop_boat.png"),
   prop_house: S("prop_house.png"),
   prop_door: S("prop_door.png"),
-  node_huitre: S("node_huitre.png"),
-  node_cassonade: S("node_cassonade.png"),
+  // Ressources posées sur les cartes : résolution native, dessinées sur ~30 unités
+  node_huitre: S("node_huitre.png", 1, 120, 120, 30, 30),
+  node_cassonade: S("node_cassonade.png", 1, 84, 84, 30, 30),
   // Objets
-  item_coquillage: S("item_coquillage.png"),
-  item_beignet: S("item_beignet.png"),
-  item_cassonade: S("item_cassonade.png"),
+  // Icônes du Sac : résolution native, dessinées sur 26 px d'écran
+  item_coquillage: S("item_coquillage.png", 1, 74, 74, 26, 26),
+  item_beignet: S("item_beignet.png", 1, 55, 55, 26, 26),
+  item_cassonade: S("item_cassonade.png", 1, 77, 77, 26, 26),
   // Interface
   ui_heart: S("ui_heart.png", 2, 16, 16)
 } as const;
@@ -187,18 +207,18 @@ export class SpriteBank {
   ): boolean {
     const sheet = this.sheets.get(id);
     if (!sheet?.ready) return false;
-    const { frameWidth: w, frameHeight: h, frames } = sheet.def;
+    const { frameWidth: w, frameHeight: h, frames, drawWidth: dw, drawHeight: dh } = sheet.def;
     const sx = (((frame % frames) + frames) % frames) * w;
-    const dx = Math.round(cx - w / 2);
-    const dy = Math.round(cy - h / 2);
+    const dx = Math.round(cx - dw / 2);
+    const dy = Math.round(cy - dh / 2);
     if (flipX) {
       ctx.save();
-      ctx.translate(dx + w, dy);
+      ctx.translate(dx + dw, dy);
       ctx.scale(-1, 1);
-      ctx.drawImage(sheet.image, sx, 0, w, h, 0, 0, w, h);
+      ctx.drawImage(sheet.image, sx, 0, w, h, 0, 0, dw, dh);
       ctx.restore();
     } else {
-      ctx.drawImage(sheet.image, sx, 0, w, h, dx, dy, w, h);
+      ctx.drawImage(sheet.image, sx, 0, w, h, dx, dy, dw, dh);
     }
     return true;
   }
@@ -220,9 +240,11 @@ export class SpriteBank {
   ): boolean {
     const sheet = this.sheets.get(id);
     if (!sheet?.ready) return false;
-    // Une carte peinte est faite pour une grille précise (1 pixel = 1 unité
-    // monde) : une pièce agrandie par la maison serait dessinée de travers.
-    if (sheet.def.frameWidth !== worldW || sheet.def.frameHeight !== worldH) return false;
+    // Une carte peinte est faite pour une grille précise (sa taille dessinée =
+    // la carte en unités monde) : une pièce agrandie par la maison serait
+    // dessinée de travers. L'image elle-même peut être plus fine (1,5 à 3 px
+    // par unité) : elle garde alors la résolution du dessin d'origine.
+    if (sheet.def.drawWidth !== worldW || sheet.def.drawHeight !== worldH) return false;
     const kx = sheet.def.frameWidth / worldW;
     const ky = sheet.def.frameHeight / worldH;
     const x0 = Math.max(0, Math.floor(viewX * kx));

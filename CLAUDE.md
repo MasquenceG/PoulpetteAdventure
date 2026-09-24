@@ -31,7 +31,9 @@ manque que les PNG (voir « Les assets » plus bas).
 
 - `npm run dev` — serveur de dev (ajouter `-- --host` pour tester sur téléphone).
 - `npm run build` — typecheck TypeScript **puis** build Vite. Doit passer avant tout commit.
-- `npm run icons` — régénère les icônes PWA placeholder (`public/icons/`).
+- Icônes PWA (`public/icons/`) : icône « La vague », choisie par
+  l'utilisateur, générée par `assets-local-creation/gen_icone.py livrer`
+  (192, 512 et maskable 512). Android uniquement : pas d'icône Apple ni desktop.
 - `npm run assets:check` — valide les sprites contre `assets-manifest.json`,
   l'ancienne liste de courses pixel art 32×32. **Obsolète** : elle décrit des
   sprites abandonnés et ignore les cartes peintes.
@@ -138,8 +140,17 @@ liste de courses. **Mode d'emploi complet : [assets-local-creation/README.md](as
   ~40 px, plus grand que son cercle de collision de rayon 14) : marche
   bas/haut/côté, repos, attaque bas/haut/côté, propulsion, animées par
   rebonds. Taille validée par l'utilisateur en jeu.
-- **Autres personnages** (Grosse Marmotte, Petite chouette, Chats, Crabes) :
-  encore les placeholders de l'Alpha.
+- **Grosse Marmotte, Petite chouette qui chante, Chats, Crabes** : sprites
+  livrés (concepts choisis par l'utilisateur : 1, 2, 2, 3), 4 frames animées
+  (respiration, chant, trot avec miroir selon la direction).
+- **Objets** : icônes du Sac (Coquillage, Beignet de Guili, Cassonade, dans
+  `InventoryPanel` via `ITEM_SPRITES`) et ressources des cartes (bancs
+  d'huîtres, plants de cassonade) livrées.
+- **Netteté** : les sprites sont livrés à la résolution native de leur dessin
+  et dessinés à leur taille en jeu (`drawWidth`/`drawHeight` de `SpriteDef`) ;
+  les cartes à 48 px/case (64 pour la maison). Le canvas suit la densité de
+  l'écran jusqu'à 3× (`Game.resize`). Voir `assets-local-creation/README.md`,
+  « Netteté ».
 - Le moteur garde toujours son repli : un fichier absent ou mal dimensionné
   laisse le placeholder.
 

@@ -182,11 +182,46 @@ Leçons apprises, chacune payée par un essai raté :
    quatre poses de tentacules donnerait un personnage qui change d'une frame à
    l'autre ; les rebonds restent fidèles et mignons.
 
+**Personnages sans photo** (PNJ, monstres) : `concept_texte <marmotte|chouette|chat|crabe>
+<graines…>` les dessine d'après leur description (`PERSOS`), avec la carte seule
+comme référence de style. **Ne pas donner le concept de Poulpette en image** :
+le modèle recopie ses tentacules (première marmotte : un poulpe coiffé d'une
+toque). ~130 s par image. `planche_unique <perso> <concept.png>` fabrique la
+planche du jeu (4 frames, cadre et taille dans `PLANCHES_UNIQUES` : le
+personnage doit tenir au-dessus de sa ligne du bas, d'où des cadres de 64 à
+80 px pour les PNJ).
+
+**Objets** (icônes du Sac `item_*`, ressources des cartes `node_*`) :
+`concept_objet <nom> <graines…>` (descriptions dans `OBJETS`, même rendu que
+les personnages), puis `icone_nette <nom> <concept.png>` : une seule frame,
+grille native, cadre carré. L'utilisateur a choisi la variante 1 de chaque
+objet (24/09/2026). Le détourage ne voit pas les trous (le beignet gardait le
+fond gris au milieu) : `icone_nette` rend transparentes les zones d'au moins
+12 pixels de la couleur exacte du fond, pas les grains isolés de sucre glace.
+
 Cadres de 48 px, personnage de 40 px posé ligne 38 : le moteur centre la frame
 sur le cercle de collision (rayon 14), les tentacules tombent au bas du cercle.
 
 Poulpette (24/09/2026) : concept 1 choisi (« on dirait vraiment elle »), dos
 graine 1, profil graine 2. Les concepts 2 et 4 restent dans `output/perso/`.
+
+### Netteté : ne jamais réduire un dessin sous sa résolution
+
+Le 24/09/2026, tout paraissait flou sur téléphone. Trois causes, trois règles :
+
+1. **Le canvas** était plafonné à 2× la résolution CSS ; sur un téléphone à
+   2,6-3×, le navigateur l'étirait avec lissage. Réglé dans `Game.resize`
+   (jusqu'à 3×) et par `image-rendering: pixelated` sur le canvas.
+2. **Les personnages** étaient réduits de leur résolution native (~62 px pour
+   Poulpette) à 40 px : chaque vrai pixel se mélangeait à ses voisins.
+   `planche_nette` (et `planche_unique`) retrouve la grille du dessin
+   (`grille.py` : période et décalage des bords), prend une couleur par vrai
+   pixel, déforme au plus proche voisin, et livre à la résolution native ;
+   `Sprites.ts` sépare taille de l'image et taille dessinée (`dw`, `dh`).
+3. **Les cartes** étaient livrées à 32 px/case : `carte_nette` les livre à la
+   résolution du dessin (48 px/case pour une île, 64 pour la maison).
+   L'extraction de grille ne marche pas sur une carte : ses « pixels » (~5 px)
+   ont des bords doux et une grille qui dérive, le toit sort brouillé.
 
 ## 5. Livrer dans le jeu
 
