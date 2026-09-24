@@ -122,8 +122,14 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 | --- | --- | --- | --- |
 | **Grosse Marmotte** | Île des Guilis (devant/près de la maison de Poulpette) | Donneuse de quêtes du hub ; boulangère de l'île | Placeholder marron. Voix de boulangère enjouée. Lance la quête tutoriel (chatouiller les Chats, ramasser des coquillages) puis la quête du voyage vers l'île du Dodo (chercher de la cassonade pour la Fête des Bulles). Reste la donneuse/receveuse de quête même une fois toutes ses quêtes terminées (dialogue de remerciement en boucle). |
 | **Petite chouette qui chante** | Île du Dodo | PNJ de destination ; jardinière | Placeholder rose. Chante pour endormir l'île (« hou-hou »). Accueille Poulpette à son arrivée, indique le jardin de cassonade au nord-est, puis réceptionne la cassonade récoltée et donne des beignets pour la route. |
-| **Geoffrey** | Normandie (ESIGELEC) | PNJ de l'arc d'arrivée en Normandie | Placeholder à définir (couleur, voix). Confirme à Poulpette que ChatChoux et Choupisson ne sont pas/plus à l'ESIGELEC — encore un « raté de peu » (voir section 1). Aucune autre fonction pour l'instant : ne pas lui inventer de quête ou de commerce sans que l'utilisateur ne le précise. |
+| **Geoffrey** | Normandie (ESIGELEC) | PNJ de l'arc d'arrivée en Normandie ; ami de ChatChoux et Choupisson | Un humain, cheveux foncés, assez grand. **Ami de ChatChoux et Choupisson** — ce qui explique qu'il soit en mesure de confirmer à Poulpette qu'ils sont passés par l'ESIGELEC et repartis (encore un « raté de peu », voir section 1). Placeholder à définir (couleur). Aucune autre fonction pour l'instant : ne pas lui inventer de quête ou de commerce sans que l'utilisateur ne le précise. |
+| **Yoann** | Normandie (Boucherie de Yoann, sud-ouest) | Tenancier de la Boucherie de Yoann | Un humain, chapeau melon noir, un peu enrobé. Un homme vraiment adorable. Placeholder à définir (couleur). Aucune fonction de gameplay pour l'instant (voir section 4) : ne pas lui inventer de commerce ou de quête sans que l'utilisateur ne le précise. |
 | **Vaches** | Normandie (champ au sud-est) | PNJ animaux d'ambiance, collectifs | Ne font que meuh — aucun dialogue, aucune quête, pur décor vivant. Symbole d'ambiance normande explicitement voulu par l'utilisateur. |
+
+Geoffrey et Yoann sont les deux premiers PNJ **humains** du jeu — jusqu'ici les
+PNJ étaient des espèces animales (Guilis, chouette) sans lien affiché avec le
+monde réel. Normandie introduit délibérément des humains, cohérent avec son
+cadre « ailleurs » plus terre-à-terre que la Mer des Bulles (voir section 4).
 
 ### ChatChoux et Choupisson
 
@@ -240,10 +246,10 @@ gameplay définie pour l'instant**, voir note ci-dessous) :
 | Nom | Position | Description |
 | --- | --- | --- |
 | **Premier appartement** | Centre de la carte | L'appartement où Poulpette pense d'abord trouver ChatChoux et Choupisson en arrivant. |
-| **ESIGELEC** | Nord, entre la mer et l'appartement | École d'ingénieurs. Contient une sous-pièce/intérieur : **Devoir surveillé**. |
+| **ESIGELEC** | Nord, entre la mer et l'appartement | École d'ingénieurs. Contient une sous-pièce/intérieur : **Devoir surveillé**. Poulpette y croise **Geoffrey** (voir section 2). |
 | **Devoir surveillé** | Intérieur d'ESIGELEC | Salle de classe où se déroulent les contrôles. |
 | **Rotomagus** | Nord-est | Un restaurant. |
-| **Boucherie de Yoann** | Sud-ouest | Une boucherie. |
+| **Boucherie de Yoann** | Sud-ouest | Une boucherie, tenue par **Yoann** (voir section 2). |
 
 ⚠️ **Fonction à définir** : sur consigne explicite de l'utilisateur, aucun de
 ces bâtiments (ni leur intérieur) n'a de mécanique de jeu pour l'instant —
@@ -432,17 +438,19 @@ et à enrichir dès qu'un nom se fige.
 - **Devoir surveillé** — salle de classe (contrôles), intérieur d'ESIGELEC ;
   fonction à définir.
 - **Rotomagus** — restaurant, au nord-est de Normandie ; fonction à définir.
-- **Boucherie de Yoann** — boucherie, au sud-ouest de Normandie ; fonction à
-  définir.
+- **Boucherie de Yoann** — boucherie, au sud-ouest de Normandie, tenue par
+  Yoann ; fonction à définir.
 
 **PNJ**
 - **Grosse Marmotte** — PNJ de l'île des Guilis, placeholder marron
   (id `marmotte`). Voix de boulangère enjouée.
 - **Petite chouette qui chante** — PNJ de l'île du Dodo, placeholder rose
   (id `chouette`). Chante pour endormir l'île, d'où son nom (« hou-hou »).
-- **Geoffrey** — PNJ de Normandie (ESIGELEC), placeholder à définir.
-  Confirme à Poulpette l'absence de ChatChoux et Choupisson lors de l'arc
-  d'arrivée en Normandie (voir section 6).
+- **Geoffrey** — PNJ de Normandie (ESIGELEC), humain, cheveux foncés, assez
+  grand. Ami de ChatChoux et Choupisson. Confirme à Poulpette leur absence
+  lors de l'arc d'arrivée en Normandie (voir section 6).
+- **Yoann** — PNJ de Normandie (Boucherie de Yoann), humain, chapeau melon
+  noir, un peu enrobé. Un homme vraiment adorable.
 - **Vaches** — PNJ animaux collectifs, champ au sud-est de Normandie. Ne
   font que meuh, aucune autre fonction.
 
