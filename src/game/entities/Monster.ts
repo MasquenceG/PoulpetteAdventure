@@ -160,9 +160,12 @@ export class Monster {
       vx = this.updateCharger(dt, player, distToPlayer, chargerConfig);
       vy = this.pendingVy;
     } else if (distToPlayer < this.def.detectRange) {
-      // Poursuite du joueur
-      vx = ((player.x - this.x) / distToPlayer) * this.def.chaseSpeed;
-      vy = ((player.y - this.y) / distToPlayer) * this.def.chaseSpeed;
+      // Poursuite du joueur. `|| 1` : si la distance est exactement nulle
+      // (monstre et joueur superposés), évite une division par zéro qui
+      // enverrait la position du monstre à NaN de façon permanente.
+      const safeDist = distToPlayer || 1;
+      vx = ((player.x - this.x) / safeDist) * this.def.chaseSpeed;
+      vy = ((player.y - this.y) / safeDist) * this.def.chaseSpeed;
     } else {
       // Patrouille circulaire autour du point d'origine
       this.patrolAngle += dt * 0.8;
