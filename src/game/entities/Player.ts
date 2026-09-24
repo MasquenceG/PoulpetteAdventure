@@ -15,6 +15,8 @@ import {
 const DASH_DISTANCE = 96; // 3 tuiles
 const DASH_DURATION = 0.18; // s
 
+/** Durée d'un coup (s) : animation, zone dessinée et délai entre deux coups. */
+export const ATTACK_DURATION = 0.3;
 /** Portée du coup au-delà du corps de Poulpette (unités monde). */
 export const ATTACK_REACH = 26;
 /** Un monstre est touché si cos(angle avec l'orientation) dépasse ce seuil. */
@@ -125,7 +127,7 @@ export class Player {
 
   attack(): boolean {
     if (this.attackTimer > 0 || this.dashing) return false;
-    this.attackTimer = 0.3;
+    this.attackTimer = ATTACK_DURATION;
     // Orientation figée pour tout le coup : tourner le joystick pendant
     // l'attaque ne fait pas sauter l'image d'une planche à l'autre.
     this.attackFacingX = this.facing.x;
@@ -220,7 +222,7 @@ export class Player {
     const angle = Math.atan2(this.attackFacingY, this.attackFacingX);
     const reach = this.radius + ATTACK_REACH;
     ctx.save();
-    ctx.globalAlpha = Math.min(1, this.attackTimer / 0.3);
+    ctx.globalAlpha = Math.min(1, this.attackTimer / ATTACK_DURATION);
     ctx.fillStyle = "rgba(255,255,255,0.18)";
     ctx.strokeStyle = "rgba(255,255,255,0.85)";
     ctx.lineWidth = 3;
@@ -259,7 +261,7 @@ export class Player {
       time = DASH_DURATION - this.dashTimer;
     } else if (this.attackTimer > 0) {
       animation = "attack";
-      time = 0.3 - this.attackTimer;
+      time = ATTACK_DURATION - this.attackTimer;
     } else if (this.moving) {
       animation = "walk";
       time = this.animTime;
@@ -291,7 +293,7 @@ export class Player {
           : "poulpette_attack";
       const attackId = sprites.has(oriented) ? oriented : "poulpette_attack";
       if (sprites.has(attackId)) {
-        const progress = 1 - this.attackTimer / 0.3;
+        const progress = 1 - this.attackTimer / ATTACK_DURATION;
         return sprites.draw(ctx, attackId, frameOnce(progress, 4), this.x, this.y, attackFlip);
       }
     }
