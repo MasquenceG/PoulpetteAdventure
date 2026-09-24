@@ -182,6 +182,15 @@ Leçons apprises, chacune payée par un essai raté :
    quatre poses de tentacules donnerait un personnage qui change d'une frame à
    l'autre ; les rebonds restent fidèles et mignons.
 
+**Personnages sans photo** (PNJ, monstres) : `concept_texte <marmotte|chouette|chat|crabe>
+<graines…>` les dessine d'après leur description (`PERSOS`), avec la carte seule
+comme référence de style. **Ne pas donner le concept de Poulpette en image** :
+le modèle recopie ses tentacules (première marmotte : un poulpe coiffé d'une
+toque). ~130 s par image. `planche_unique <perso> <concept.png>` fabrique la
+planche du jeu (4 frames, cadre et taille dans `PLANCHES_UNIQUES` : le
+personnage doit tenir au-dessus de sa ligne du bas, d'où des cadres de 64 à
+80 px pour les PNJ).
+
 Cadres de 48 px, personnage de 40 px posé ligne 38 : le moteur centre la frame
 sur le cercle de collision (rayon 14), les tentacules tombent au bas du cercle.
 
