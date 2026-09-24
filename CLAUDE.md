@@ -25,16 +25,19 @@ améliorable, quêtes, combat, sauvegarde migrée, PWA installable.
 | Prochaine itération | **Beta 1 — les vrais assets** (voir ROADMAP.md) |
 
 Le moteur est **prêt à recevoir les sprites** : tout est déjà branché, il ne
-manque que les PNG (voir « Livraison des assets » plus bas).
+manque que les PNG (voir « Les assets » plus bas).
 
 ## Commandes
 
 - `npm run dev` — serveur de dev (ajouter `-- --host` pour tester sur téléphone).
 - `npm run build` — typecheck TypeScript **puis** build Vite. Doit passer avant tout commit.
 - `npm run icons` — régénère les icônes PWA placeholder (`public/icons/`).
-- `npm run assets:check` — valide les sprites livrés dans `public/assets/` contre
-  la liste de courses `assets-manifest.json` (dimensions, frames, transparence,
-  couleurs, provenance). `-- --batch <id>` pour un seul lot.
+- `npm run assets:check` — valide les sprites contre `assets-manifest.json`,
+  l'ancienne liste de courses pixel art 32×32. **Obsolète** : elle décrit des
+  sprites abandonnés et ignore les cartes peintes.
+
+Aucun runtime n'est installé sur la machine : toutes ces commandes se lancent
+dans un conteneur (`docker run --rm -v "${PWD}:/app" -w /app node:20-slim sh -c "npm run build"`).
 
 ## Règles du projet
 
@@ -65,7 +68,8 @@ manque que les PNG (voir « Livraison des assets » plus bas).
 1. **Travailler sur la branche de session** (`claude/...`).
 2. **Valider avant de proposer quoi que ce soit** :
    - `npm run build` (typecheck + build) ;
-   - `npm run assets:check` si des assets sont concernés ;
+   - si des assets sont concernés, le test de fumée des cartes
+     (`assets-local-creation/README.md`, § Livrer dans le jeu) ;
    - un **test de fumée sous Chromium** (recette ci-dessous) avec de vraies
      assertions, pas seulement « la page s'affiche » ;
    - une **revue par l'agent `tech-lead`** avant toute PR. Corriger ce qu'il
@@ -111,44 +115,39 @@ avant tout geste utilisateur).
 
 ## Ce qui reste à faire
 
-### Beta 1 — les vrais assets (prochaine itération)
+### Beta 1 — les assets (en cours, branche `assets/poulpette-marche`)
 
-Le système est déjà en place, il ne manque que les fichiers :
+**Tous les assets sont générés en local par Claude Code, en dialogue direct
+avec l'utilisateur** (RTX 5080, Docker). Il n'y a plus de session cloud ni de
+liste de courses. **Mode d'emploi complet : [assets-local-creation/README.md](assets-local-creation/README.md)**
+— à lire avant toute génération, et à tenir à jour avec chaque leçon apprise.
 
-- `assets-manifest.json` — la **liste de courses** : 10 lots ordonnés, 36
-  fichiers, 57 frames, prompts déjà écrits.
-- `npm run assets:check` — le validateur : chaque échec affiche le réglage
-  `repixel` qui corrige le problème.
-- `src/game/render/Sprites.ts` — le banc de sprites. Il ne charge **que** les
-  fichiers déclarés dans `public/assets/assets.json` : livraison partielle =
-  aucun 404, les entités non livrées gardent leur placeholder.
+- **Direction artistique** : pixel art cozy en vue 3/4 (« 2.5D ») façon
+  Stardew, riche et détaillé. Abandonnés : sprites 32×32, feutrine.
+- **Cartes peintes** : une image de fond par île, générée *à partir de* la
+  grille de tuiles, qui reste la vérité des collisions (`MAP_BACKGROUNDS` dans
+  `Game.ts`, `SpriteBank.drawBackground`). Une carte peinte doit faire
+  exactement la taille de sa carte en unités monde (1 pixel = 1 unité), sinon
+  le rendu par tuiles reprend. Livrées, en attente de l'avis de l'utilisateur :
+  `map_guilis.png` (1280×768), `map_dodo.png` (1152×832) et `map_maison.png`
+  (448×288, pièce du niveau 1 seulement). L'île du Dodo a reçu 9 arbres
+  (tuile `Tree`, tronc solide) pour la carte peinte. En mode peint, lit et
+  établi sont dans l'image : `drawHomeDecor` n'est plus appelé.
+- **Poulpette** : sprites livrés (concept 1 choisi par l'utilisateur, d'après
+  la photo de sa peluche). Planches de 4 frames en cadres de 48 px (personnage
+  ~40 px, plus grand que son cercle de collision de rayon 14) : marche
+  bas/haut/côté, repos, attaque, propulsion, animées par rebonds. Taille à
+  l'écran à confirmer par l'utilisateur en jeu.
+- **Autres personnages** (Grosse Marmotte, Petite chouette, Chats, Crabes) :
+  encore les placeholders de l'Alpha.
+- Le moteur garde toujours son repli : un fichier absent ou mal dimensionné
+  laisse le placeholder.
 
-Reste ensuite : UI habillée (cadres, boutons, cœurs pixel art), écran titre et
-écran « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1`.
-
-### Livraison des assets : session cloud ↔ session locale
-
-Le générateur de pixel art tourne **sur la machine de l'utilisateur** (RTX 5080).
-Une session Claude Code lancée depuis le web **n'y a pas accès** : la connexion
-MCP au générateur est bloquée par la politique réseau de l'environnement cloud
-(`AUTH_HEADER_REJECTED` sur le tunnel Cloudflare), et la messagerie entre
-sessions n'a jamais vu la session locale. **Ne pas retenter, c'est structurel.**
-
-Le contrat est donc **le dépôt git** :
-
-| Session | Rôle |
-| --- | --- |
-| locale (machine de l'utilisateur) | génère les sprites, remplit `public/assets/assets.json`, pousse sur une branche `assets/*` |
-| cloud (ici) | écrit la liste de courses et le moteur, relit la livraison, merge, déploie |
-
-**⏳ Livraison en attente** : la branche `origin/assets/poulpette-marche`
-(commit `c1557fb`) contient les deux premières planches de Poulpette —
-`poulpette_walk_down.png` et `poulpette_walk_up.png` (4 frames de 32×32 chacune,
-palette verrouillée `poulpette` de 16 couleurs). `walk_side` manquait encore.
-Elle part de `f76ca65`, donc **avant** le système de sprites et les renommages :
-un simple merge ferait régresser le moteur. La reprendre en n'y prenant que
-`public/assets/` (`git checkout origin/assets/poulpette-marche -- public/assets/`),
-puis `npm run assets:check`, puis vérifier le rendu sous Chromium.
+Reste à faire : les autres cartes (Dodo, intérieur), les personnages animés,
+l'effet 2.5D complet (Poulpette qui passe *derrière* un toit ou un feuillage :
+calque de premier plan découpé depuis la maquette, tri en Y), l'UI habillée,
+l'écran titre et l'écran « installe-moi » PWA. Penser à passer `GAME_VERSION`
+en `0.4.0-beta1`.
 
 ### Contenu retiré (session du 2 septembre 2026)
 
@@ -179,9 +178,8 @@ puis `npm run assets:check`, puis vérifier le rendu sous Chromium.
 - `senior-developer` — implémentation.
 - `tech-lead` — revue de code et de PR (à solliciter avant merge).
 - `narrative-designer` — histoire, dialogues, noms des lieux et objets.
-- `pixel-artist` — style visuel, palettes, sprites et animations (à partir de la Beta).
-  Le générateur tourne **en local** sur la machine de l'utilisateur : seule une
-  session locale peut l'exécuter (voir `pixel-generator.md`).
+- `pixel-artist` — direction artistique et contrôle qualité des assets (voir
+  `assets-local-creation/README.md`).
 
 ## Architecture
 

@@ -34,7 +34,8 @@ ne saute jamais une étape pour aller plus vite.
 
 - `npm run build` (typecheck + build Vite) — **doit passer**. C'est non
   négociable avant toute PR (règle du projet).
-- Si des assets ont été touchés (`public/assets/`) : `npm run assets:check`.
+- Si des assets ont été touchés (`public/assets/`) : le test de fumée décrit dans
+  `assets-local-creation/README.md`, et l'entrée de provenance dans `assets.json`.
 - Repasser rapidement sur les règles du projet (`CLAUDE.md`) et vérifier qu'aucune
   n'a été enfreinte par inadvertance, en particulier :
   - placeholders géométriques uniquement en pre-Alpha/Alpha (pas d'assets sans
@@ -59,8 +60,9 @@ pouvoir reprendre le travail sans avoir à relire tout le code.
   découvert comme nécessaire mais pas encore fait.
 - **`README.md`** : si des commandes, prérequis ou instructions de setup ont
   changé.
-- **`assets-pipeline.md`** / **`pixel-generator.md`** : si le workflow des
-  assets ou du générateur pixel-art a changé.
+- **`assets-local-creation/README.md`** : si le workflow des assets a changé ou
+  qu'une leçon a été apprise ; **`C:\Users\maxgo\source\claude-code\pixel-art\CLAUDE.md`**
+  si la pile Docker du générateur elle-même a changé.
 - Ne pas dupliquer l'information : un seul endroit de vérité par sujet, avec un
   renvoi si besoin depuis les autres fichiers.
 - Ne rien laisser uniquement « dans la tête » de la session : toute décision de

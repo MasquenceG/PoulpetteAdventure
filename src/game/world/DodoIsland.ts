@@ -78,6 +78,12 @@ export class DodoIsland extends GameMap {
     this.set(20, 23, Tile.Rock);
     this.set(31, 18, Tile.Rock);
 
+    // Arbres (seul le tronc bloque ; le houppier peint déborde au-dessus),
+    // sur l'herbe dégagée, loin des Crabes, de la chouette et du jardin
+    for (const [x, y] of [[7, 9], [6, 13], [8, 17], [17, 5], [24, 8], [27, 14], [29, 15], [14, 21], [21, 21]]) {
+      this.set(x, y, Tile.Tree);
+    }
+
     // Bordure de la carte : plage puis eau peu profonde avant l'eau profonde
     this.addShallowShoreline();
   }

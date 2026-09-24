@@ -55,6 +55,11 @@ export class GuilisIsland extends GameMap {
     this.set(12, 6, Tile.Rock);
     this.set(29, 16, Tile.Rock);
     this.set(30, 17, Tile.Rock);
+    // Arbres au bord de la prairie : à l'écart des apparitions de monstres,
+    // des huîtres, de la Marmotte et du chemin vers le ponton.
+    for (const [x, y] of [[9, 9], [8, 12], [10, 17], [15, 5], [24, 5], [31, 8], [33, 13], [16, 19]]) {
+      this.set(x, y, Tile.Tree);
+    }
 
     // Bordure de la carte : plage puis eau peu profonde avant l'eau profonde
     this.addShallowShoreline();

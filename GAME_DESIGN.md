@@ -169,7 +169,8 @@ Piles d'inventaire limitées à 99 (`STACK_MAX`).
 Carte de départ et hub du jeu (40×24 tuiles). C'est chez Poulpette : sa
 maison (3×2, porte au sud), le ponton avec Le Bato, des bancs d'huîtres à
 usage unique (4, ne repoussent jamais une fois pris), des rochers repaires
-de Crabes, quelques fleurs décoratives sur l'herbe. Sert de tutoriel :
+de Crabes, 8 arbres (seul le tronc bloque, le feuillage peint déborde
+au-dessus), quelques fleurs décoratives sur l'herbe. Sert de tutoriel :
 c'est ici que Poulpette apprend à se battre (bouton attaque) et à parler aux
 PNJ. Peuplée de 4 Chats et 2 Crabes **qui ne réapparaissent jamais** une
 fois tués — l'île tutoriel se « nettoie » définitivement, contrairement au
@@ -183,7 +184,8 @@ lagune centrale de haut-fonds qui ralentit Poulpette, une barrière de récifs
 en diagonale avec trois passages, et au nord-est un plateau de mousse — le
 jardin de cassonade de la Petite chouette qui chante (5 plants, à usage
 unique chacun, il en faut 3 pour la quête). Ponton d'arrivée au sud-ouest
-avec Le Bato. Peuplée de 3 Crabes qui, eux, **réapparaissent normalement**
+avec Le Bato. 9 arbres sur l'herbe dégagée (tronc solide), placés loin des
+Crabes, de la chouette et du jardin. Peuplée de 3 Crabes qui, eux, **réapparaissent normalement**
 (respawn habituel, contrairement à l'île des Guilis). Aucun Chat ici. Nom en
 clin d'œil au chant endormant de la Petite chouette qui chante.
 
