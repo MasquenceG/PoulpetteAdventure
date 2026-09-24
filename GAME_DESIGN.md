@@ -170,6 +170,7 @@ similaire.
 | **Coquillage** (`coquillage`) | Objet de collecte et de butin (récolté aux bancs d'huîtres, laissé par tous les monstres à leur mort). Non consommable. Sert de monnaie de quête (Bienvenue chez les Guilis en demande 3) et de récompense (8 offerts en fin de quête du voyage). Aussi utilisé comme coût d'amélioration de la maison (code présent, fonctionnalité en pause — voir `CLAUDE.md`). |
 | **Beignet de Guili** (`beignet`) | Consommable : soigne Poulpette à fond au tap dans le sac. Récompense de quête (2 offerts à la fin de « Bienvenue chez les Guilis » et à mi-parcours de « Cap sur l'île du Dodo »). |
 | **Cassonade** (`cassonade`) | Objet de collecte (jardin de la Petite chouette qui chante, île du Dodo, à usage unique par plant) et objet de quête : 3 cassonades sont l'ingrédient que la Grosse Marmotte attend pour lancer sa pâte à beignets en vue de la Fête des Bulles. Aussi utilisée comme coût d'amélioration de la maison (fonctionnalité en pause). |
+| **DST de math** (id à définir) | Objet de collecte unique, trouvé sur le bureau du prof dans **Devoir surveillé** (ESIGELEC, Normandie — voir section 4). Sur consigne de l'utilisateur : l'un des 3 objets nécessaires à la première amélioration de la maison (« Maison douillette »). Le coût actuel de cette amélioration dans le code (`HOUSE_UPGRADES`, `src/game/stats.ts`) ne liste que 2 objets — Coquillage et Cassonade — qui sont vraisemblablement les deux autres (un objet signature par carte : Guilis, Dodo, Normandie), mais ce n'est pas explicitement confirmé. ⚠️ Rien n'est implémenté : ni l'objet, ni son ramassage sur le bureau, ni son ajout au coût de l'amélioration (elle-même toujours en pause, voir `CLAUDE.md`). |
 
 **Retirés du jeu** : Perle et Algue croquante (voir `CLAUDE.md`). Ces noms
 sont libres pour de futurs objets.
@@ -247,17 +248,20 @@ gameplay définie pour l'instant**, voir note ci-dessous) :
 | --- | --- | --- |
 | **Premier appartement** | Centre de la carte | L'appartement où Poulpette pense d'abord trouver ChatChoux et Choupisson en arrivant. |
 | **ESIGELEC** | Nord, entre la mer et l'appartement | École d'ingénieurs. Contient une sous-pièce/intérieur : **Devoir surveillé**. Poulpette y croise **Geoffrey** (voir section 2). |
-| **Devoir surveillé** | Intérieur d'ESIGELEC | Salle de classe où se déroulent les contrôles. |
+| **Devoir surveillé** | Intérieur d'ESIGELEC | Salle de classe où se déroulent les contrôles. Sur le bureau du prof : un **DST de math** à ramasser (voir section 3). |
 | **Rotomagus** | Nord-est | Un restaurant. |
 | **Boucherie de Yoann** | Sud-ouest | Une boucherie, tenue par **Yoann** (voir section 2). |
 
 ⚠️ **Fonction à définir** : sur consigne explicite de l'utilisateur, aucun de
-ces bâtiments (ni leur intérieur) n'a de mécanique de jeu pour l'instant —
-pas de boutique, pas de PNJ marchand, pas de quête associée, pas de mécanique
-propre à « Devoir surveillé ». Ce sont des lieux nommés et situés, avec une
-ambiance à esquisser au moment de les modéliser, rien de plus. L'utilisateur
-expliquera leur fonction dans une prochaine session : ne pas combler ce vide
-d'ici là.
+ces bâtiments n'a de mécanique de jeu pour l'instant — pas de boutique, pas de
+PNJ marchand, pas de quête associée. Ce sont des lieux nommés et situés, avec
+une ambiance à esquisser au moment de les modéliser, rien de plus.
+**Exception : « Devoir surveillé »**, qui a désormais une fonction précisée
+par l'utilisateur — un objet à ramasser sur le bureau du prof, le **DST de
+math** (voir section 3), pensé comme un des 3 objets de la première
+amélioration de la maison. Pour tout le reste (Premier appartement, ESIGELEC
+en tant que tel, Rotomagus, Boucherie de Yoann), l'utilisateur expliquera
+leur fonction dans une prochaine session : ne pas combler ce vide d'ici là.
 
 **Champ à Vaches** : au sud-est de la carte, un champ où paissent les
 **Vaches** (voir section 2) — PNJ animaux d'ambiance très identifiés à la
@@ -472,6 +476,8 @@ et à enrichir dès qu'un nom se fige.
 - **Coquillage** (`coquillage`)
 - **Beignet de Guili** (`beignet`)
 - **Cassonade** (`cassonade`) — anciennement « Sucrebulle ».
+- **DST de math** (id à définir) — trouvé dans Devoir surveillé, Normandie ;
+  un des 3 objets de la première amélioration de la maison.
 - *Libres pour de futurs objets* : Perle, Algue croquante (retirés du jeu,
   voir section 3).
 
