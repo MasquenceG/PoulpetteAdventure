@@ -94,12 +94,21 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   danger — juste que Poulpette les cherche.
 - Le reste de la Mer des Bulles au-delà des deux îles actuelles : la carte du
   monde est prête à accueillir de nouvelles destinations (voir Itération 4
-  dans `ROADMAP.md`), mais rien n'est encore nommé ou écrit pour elles.
+  dans `ROADMAP.md`), mais rien n'est encore nommé ou écrit pour elles — sauf
+  la direction prise après l'île du Dodo (Normandie, voir ci-dessous), dont
+  le statut par rapport à la Mer des Bulles (une île de plus ? un ailleurs
+  d'un autre genre ?) reste à préciser.
 - Ce qu'il y a « après » l'île du Dodo dans l'histoire de Poulpette : la
-  suite est désormais cadrée en principe (la révélation de la Marmotte, puis
-  la poursuite de ChatChoux et Choupisson d'île en île), mais rien n'est
-  encore écrit ni implémenté — ni le dialogue de révélation, ni la mécanique
-  « raté de peu » en fin de carte, ni les destinations suivantes.
+  destination est désormais posée — **Normandie** (voir section 4) est la
+  troisième carte, où Poulpette arrive en suivant la piste de ChatChoux et
+  Choupisson. Le déroulé de son arrivée (appartement vide, puis ESIGELEC où
+  Geoffrey confirme qu'ils ne sont pas là) est écrit en section 6. Restent
+  ouverts : le dialogue de révélation de la Grosse Marmotte lui-même, le
+  moyen de transport qui mène de l'île du Dodo à Normandie (Le Bato ne
+  convient plus tel quel, voir section 5), et la fonction de gameplay des
+  bâtiments de Normandie (Premier appartement, ESIGELEC/Devoir surveillé,
+  Rotomagus, Boucherie de Yoann) — volontairement non définie pour
+  l'instant, à préciser par l'utilisateur dans une prochaine session.
 - L'origine de ChatChoux et Choupisson (qui ils sont pour Poulpette, comment
   elle les a perdus de vue) et le dénouement de fin de jeu (comment et où on
   les retrouve enfin) — non traités, à inventer le moment venu.
@@ -114,6 +123,8 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 | --- | --- | --- | --- |
 | **Grosse Marmotte** | Île des Guilis (devant/près de la maison de Poulpette) | Donneuse de quêtes du hub ; boulangère de l'île | Placeholder marron. Voix de boulangère enjouée. Lance la quête tutoriel (chatouiller les Chats, ramasser des coquillages) puis la quête du voyage vers l'île du Dodo (chercher de la cassonade pour la Fête des Bulles). Reste la donneuse/receveuse de quête même une fois toutes ses quêtes terminées (dialogue de remerciement en boucle). |
 | **Petite chouette qui chante** | Île du Dodo | PNJ de destination ; jardinière | Placeholder rose. Chante pour endormir l'île (« hou-hou »). Accueille Poulpette à son arrivée, indique le jardin de cassonade au nord-est, puis réceptionne la cassonade récoltée et donne des beignets pour la route. |
+| **Geoffrey** | Normandie (ESIGELEC) | PNJ de l'arc d'arrivée en Normandie | Placeholder à définir (couleur, voix). Confirme à Poulpette que ChatChoux et Choupisson ne sont pas/plus à l'ESIGELEC — encore un « raté de peu » (voir section 1). Aucune autre fonction pour l'instant : ne pas lui inventer de quête ou de commerce sans que l'utilisateur ne le précise. |
+| **Vaches** | Normandie (champ au sud-est) | PNJ animaux d'ambiance, collectifs | Ne font que meuh — aucun dialogue, aucune quête, pur décor vivant. Symbole d'ambiance normande explicitement voulu par l'utilisateur. |
 
 ### ChatChoux et Choupisson
 
@@ -164,6 +175,9 @@ Piles d'inventaire limitées à 99 (`STACK_MAX`).
 
 ## 4. Cartes
 
+Pour Normandie, voir la sous-section dédiée plus bas — elle suit un même
+principe de description mais rien n'y est encore implémenté dans le code.
+
 ### Île des Guilis
 
 Carte de départ et hub du jeu (40×24 tuiles). C'est chez Poulpette : sa
@@ -199,6 +213,49 @@ l'exploratrice), mais `houseLevel` est bloqué à 1 tant que l'amélioration
 reste en pause. Ambiance : « un lit d'algues, une lampe-coquillage, et ça
 sent bon le sel » — encore un peu vide, mais déjà chez elle.
 
+### Normandie
+
+Troisième carte du jeu, et la première fois que le mécanisme « raté de peu »
+(voir section 1) se concrétise pour de vrai : Poulpette y arrive en suivant
+la piste de ChatChoux et Choupisson, après la révélation de la Grosse
+Marmotte à la fin de l'île du Dodo. Une carte volontairement **très grande**,
+au style « Normandie côtière ». ⚠️ **Rien de ce qui suit n'est implémenté
+dans le code actuel** (pas de carte, pas de PNJ, pas de bâtiments) : c'est un
+ajout de design pur, écrit à l'avance de la même façon que le fil
+ChatChoux/Choupisson lors de la session précédente.
+
+**Géographie** :
+- **Nord** : la mer (bord côtier, imposé par l'utilisateur).
+- **Est, sud et ouest** : laissés à l'appréciation du game design — proposé
+  ici (à confirmer avec l'utilisateur) : du bocage normand vallonné tout
+  autour (haies, prairies, quelques vergers de pommiers), qui referme la
+  carte sur ses trois autres bords sans ajouter de bâtiment. Pas de contenu
+  effrayant ni hors-ton : juste de la campagne, cohérente avec l'ambiance
+  mignonne/familiale du jeu.
+
+**Bâtiments** (positions données par l'utilisateur — **aucune fonction de
+gameplay définie pour l'instant**, voir note ci-dessous) :
+
+| Nom | Position | Description |
+| --- | --- | --- |
+| **Premier appartement** | Centre de la carte | L'appartement où Poulpette pense d'abord trouver ChatChoux et Choupisson en arrivant. |
+| **ESIGELEC** | Nord, entre la mer et l'appartement | École d'ingénieurs. Contient une sous-pièce/intérieur : **Devoir surveillé**. |
+| **Devoir surveillé** | Intérieur d'ESIGELEC | Salle de classe où se déroulent les contrôles. |
+| **Rotomagus** | Nord-est | Un restaurant. |
+| **Boucherie de Yoann** | Sud-ouest | Une boucherie. |
+
+⚠️ **Fonction à définir** : sur consigne explicite de l'utilisateur, aucun de
+ces bâtiments (ni leur intérieur) n'a de mécanique de jeu pour l'instant —
+pas de boutique, pas de PNJ marchand, pas de quête associée, pas de mécanique
+propre à « Devoir surveillé ». Ce sont des lieux nommés et situés, avec une
+ambiance à esquisser au moment de les modéliser, rien de plus. L'utilisateur
+expliquera leur fonction dans une prochaine session : ne pas combler ce vide
+d'ici là.
+
+**Champ à Vaches** : au sud-est de la carte, un champ où paissent les
+**Vaches** (voir section 2) — PNJ animaux d'ambiance très identifiés à la
+Normandie, qui ne font que meuh.
+
 ---
 
 ## 5. Liaisons entre les cartes
@@ -228,6 +285,22 @@ Ordre de découverte du joueur :
 4. Une fois débarquée sur l'île du Dodo, Poulpette peut reprendre Le Bato à
    tout moment pour rentrer aux Guilis, et inversement — aucune île ne se
    « referme » après une première visite.
+5. **Normandie**, la troisième carte, s'ouvre après la révélation de la
+   Grosse Marmotte (voir section 1) : Poulpette y suit la piste de ChatChoux
+   et Choupisson.
+
+```
+Île du Dodo  ⇢ (moyen de transport à définir) ⇢  Normandie
+```
+
+⚠️ **Point ouvert : comment on rejoint Normandie.** Le Bato, tel qu'établi,
+fait la traversée de la Mer des Bulles d'île en île — or Normandie n'est
+plus présentée comme une île de cette mer mais comme un « ailleurs » d'un
+autre genre (appartement, école d'ingénieurs...), ce qui ne colle pas
+directement au modèle du Bato/de la carte du monde actuels. Aucune
+proposition n'est actée ici : à trancher avec l'utilisateur avant d'écrire
+cette traversée (un nouveau moyen de transport propre à cette transition est
+une piste possible, mais reste à confirmer).
 
 ---
 
@@ -289,6 +362,30 @@ Ordre de découverte du joueur :
   la carte est bien **île du Dodo** ; ce texte est à corriger dans le code
   au prochain passage sur ces dialogues.
 
+### Arc narratif : l'arrivée en Normandie (à venir)
+
+Suite directe du fil ChatChoux/Choupisson (voir section 1) : la première
+concrétisation du mécanisme « raté de peu » façon Mario. Ce n'est pas encore
+une quête au sens du code (pas d'étapes suivies dans une sauvegarde, pas de
+récompense définie) — un enchaînement de dialogues posé au niveau du design,
+à formaliser en quête le moment venu.
+
+- **Déroulé** :
+  1. Poulpette arrive en Normandie (voir section 5 pour le moyen de
+     transport, encore un point ouvert).
+  2. Elle va directement vérifier le **Premier appartement** — le premier
+     endroit où elle penserait trouver ChatChoux et Choupisson : ils n'y
+     sont plus.
+  3. Elle se rend ensuite à l'**ESIGELEC**, où **Geoffrey** lui apprend
+     qu'ils ne sont pas là non plus — encore un « raté de peu ».
+- ⚠️ **Écart design/implémentation** : rien de cet arc n'existe dans le code
+  actuel — ni la carte Normandie, ni le PNJ Geoffrey, ni les bâtiments
+  (Premier appartement, ESIGELEC/Devoir surveillé, Rotomagus, Boucherie de
+  Yoann), ni le champ à Vaches. C'est un ajout de design pur pour l'instant,
+  au même titre que le fil ChatChoux/Choupisson introduit lors de la session
+  précédente (voir section 1). La suite (où Poulpette part ensuite, et quelle
+  quête concrète en résulte) n'est pas écrite.
+
 ### Quêtes reportées (non implémentées)
 
 Voir `ROADMAP.md` : marmite/recettes (cuisiner ses propres beignets) et une
@@ -316,12 +413,30 @@ et à enrichir dès qu'un nom se fige.
   « La Coquillette »).
 - **La Fête des Bulles** — évènement à venir sur l'île des Guilis, moteur de
   la quête « Cap sur l'île du Dodo ».
+- **Normandie** — troisième carte, style Normandie côtière (mer au nord,
+  bocage sur les autres bords). Bâtiments sans fonction de gameplay définie
+  pour l'instant (voir section 4).
+- **Premier appartement** — bâtiment au centre de Normandie ; fonction à
+  définir.
+- **ESIGELEC** — école d'ingénieurs, au nord de Normandie, entre la mer et
+  le Premier appartement. Contient l'intérieur **Devoir surveillé** ;
+  fonction à définir.
+- **Devoir surveillé** — salle de classe (contrôles), intérieur d'ESIGELEC ;
+  fonction à définir.
+- **Rotomagus** — restaurant, au nord-est de Normandie ; fonction à définir.
+- **Boucherie de Yoann** — boucherie, au sud-ouest de Normandie ; fonction à
+  définir.
 
 **PNJ**
 - **Grosse Marmotte** — PNJ de l'île des Guilis, placeholder marron
   (id `marmotte`). Voix de boulangère enjouée.
 - **Petite chouette qui chante** — PNJ de l'île du Dodo, placeholder rose
   (id `chouette`). Chante pour endormir l'île, d'où son nom (« hou-hou »).
+- **Geoffrey** — PNJ de Normandie (ESIGELEC), placeholder à définir.
+  Confirme à Poulpette l'absence de ChatChoux et Choupisson lors de l'arc
+  d'arrivée en Normandie (voir section 6).
+- **Vaches** — PNJ animaux collectifs, champ au sud-est de Normandie. Ne
+  font que meuh, aucune autre fonction.
 
 **Personnages du fil rouge (non joués, vus seulement en fin de jeu)**
 - **ChatChoux** — une chouette. Avec Choupisson, le but ultime que Poulpette
