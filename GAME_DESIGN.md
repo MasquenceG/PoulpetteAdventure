@@ -31,6 +31,18 @@ quotidien d'exploratrice débutante : elle rend service aux habitants de son
 puis prend Le Bato pour découvrir les îles voisines et aider leurs habitants
 à leur tour.
 
+Le but ultime de Poulpette, sous ce quotidien, est de retrouver
+**ChatChoux** et **Choupisson** — deux ami·es qu'elle a perdu·es de vue. Ce
+n'est volontairement pas appuyé dans les quêtes actuelles (c'est un fil de
+fond, pas un objectif affiché dès le départ) : la Grosse Marmotte le révèle
+seulement une fois les quêtes de l'île des Guilis et de l'île du Dodo
+terminées. À partir de là, le principe de design pour la suite du jeu est
+à la façon d'un Mario (Peach toujours « dans un autre château ») : à la fin
+de chaque nouvelle carte, un PNJ annonce à Poulpette qu'elle a raté ChatChoux
+et Choupisson de peu, repartis vers une autre île — le prétexte narratif qui
+motive chaque nouvelle traversée. ChatChoux et Choupisson eux-mêmes ne sont
+vus par le joueur qu'à la toute fin du jeu, jamais avant.
+
 ### Ton
 
 Mignon, accessible, familial — pas de danger réel ni de mort à l'écran :
@@ -57,6 +69,15 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 - Le monde s'appelle **la Mer des Bulles** et se parcourt via une carte du
   monde (marqueurs d'îles tapables) et Le Bato, qui fait la traversée
   gratuitement dans les deux sens.
+- Le but ultime de Poulpette est de retrouver **ChatChoux** (une chouette) et
+  **Choupisson** (un hérisson). La Grosse Marmotte le lui apprend une fois les
+  quêtes actuelles terminées (« Bienvenue chez les Guilis » puis « Cap sur
+  l'île du Dodo ») : elle lui dit que Poulpette doit absolument les
+  rattraper. C'est le déclic qui donne un sens à la suite du voyage.
+- Le mécanisme narratif prévu pour enchaîner les futures cartes : à chaque
+  fin d'île, un PNJ annonce à Poulpette qu'elle a raté ChatChoux et
+  Choupisson de peu — ils viennent de repartir vers une autre île. On ne les
+  voit jamais avant la toute fin du jeu.
 
 ### Ce qui reste à inventer
 
@@ -66,15 +87,22 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 - Le déroulement et la signification de la Fête des Bulles elle-même (qui y
   participe, ce qui s'y passe) — seule sa préparation (la cassonade) est
   jouée pour l'instant.
-- Toute antagoniste ou enjeu à long terme : il n'y a ni méchant, ni menace
-  globale établis. Les Chats et Piquotins sont des nuisances locales, pas des
-  ennemis narratifs.
+- L'enjeu à long terme est désormais établi (retrouver ChatChoux et
+  Choupisson, voir ci-dessus), mais il n'y a toujours ni méchant ni menace
+  globale : les Chats et Piquotins restent des nuisances locales, pas des
+  ennemis narratifs, et rien n'indique que ChatChoux ou Choupisson soient en
+  danger — juste que Poulpette les cherche.
 - Le reste de la Mer des Bulles au-delà des deux îles actuelles : la carte du
   monde est prête à accueillir de nouvelles destinations (voir Itération 4
   dans `ROADMAP.md`), mais rien n'est encore nommé ou écrit pour elles.
-- Ce qu'il y a « après » l'île du Dodo dans l'histoire de Poulpette — la
-  boucle actuelle se referme proprement (quête rendue, cassonade livrée) sans
-  amorcer de suite.
+- Ce qu'il y a « après » l'île du Dodo dans l'histoire de Poulpette : la
+  suite est désormais cadrée en principe (la révélation de la Marmotte, puis
+  la poursuite de ChatChoux et Choupisson d'île en île), mais rien n'est
+  encore écrit ni implémenté — ni le dialogue de révélation, ni la mécanique
+  « raté de peu » en fin de carte, ni les destinations suivantes.
+- L'origine de ChatChoux et Choupisson (qui ils sont pour Poulpette, comment
+  elle les a perdus de vue) et le dénouement de fin de jeu (comment et où on
+  les retrouve enfin) — non traités, à inventer le moment venu.
 
 ---
 
@@ -86,6 +114,19 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 | --- | --- | --- | --- |
 | **Grosse Marmotte** | Île des Guilis (devant/près de la maison de Poulpette) | Donneuse de quêtes du hub ; boulangère de l'île | Placeholder marron. Voix de boulangère enjouée. Lance la quête tutoriel (chatouiller les Chats, ramasser des coquillages) puis la quête du voyage vers l'île du Dodo (chercher de la cassonade pour la Fête des Bulles). Reste la donneuse/receveuse de quête même une fois toutes ses quêtes terminées (dialogue de remerciement en boucle). |
 | **Petite chouette qui chante** | Île du Dodo | PNJ de destination ; jardinière | Placeholder rose. Chante pour endormir l'île (« hou-hou »). Accueille Poulpette à son arrivée, indique le jardin de cassonade au nord-est, puis réceptionne la cassonade récoltée et donne des beignets pour la route. |
+
+### ChatChoux et Choupisson
+
+Les deux ami·es que Poulpette cherche à retrouver — le but ultime de toute
+son aventure (voir section 1). **ChatChoux** est une chouette, **Choupisson**
+est un hérisson. Ils ne sont ni des PNJ de carte (on ne leur parle pas, ils
+n'ont pas de position sur l'île des Guilis ou l'île du Dodo) ni des
+personnages encore écrits en détail : **le joueur ne les voit qu'à la toute
+fin du jeu**, jamais avant. D'ici là, ils n'existent que par leur absence :
+Poulpette les rate toujours de peu, et un PNJ de fin de carte le lui confirme
+(mécanisme encore à écrire, voir section 1). Leur lien avec Poulpette (des
+proches ? des compagnons de voyage perdus ?) n'est pas précisé pour l'instant
+— à inventer le moment venu, sans anticiper dessus.
 
 ### Monstres
 
@@ -235,6 +276,12 @@ Ordre de découverte du joueur :
 - **Point d'attention** : si la Grosse Marmotte réclame la cassonade avant
   que le joueur ne l'ait en poche, elle le renvoie au jardin (dialogue
   dédié) plutôt que de refuser silencieusement.
+- ⚠️ **Écart design/implémentation** : c'est ici, une fois la quête rendue,
+  que la Grosse Marmotte devrait révéler à Poulpette son but ultime —
+  retrouver ChatChoux et Choupisson (voir section 1) — pour amorcer la suite
+  du jeu. Ce dialogue n'existe pas encore dans le code actuel : la quête se
+  referme aujourd'hui sur la seule récompense (coquillages, XP, clin d'œil à
+  la maison). À écrire lors d'une prochaine session touchant à ce dialogue.
 - ⚠️ **Note technique** : un des messages d'accroche affiché en jeu au
   lancement de cette quête dit encore « Cap sur l'île des Ronrons » — un
   reliquat du nom de carte d'avant son renommage en « île du Dodo »
@@ -275,6 +322,12 @@ et à enrichir dès qu'un nom se fige.
   (id `marmotte`). Voix de boulangère enjouée.
 - **Petite chouette qui chante** — PNJ de l'île du Dodo, placeholder rose
   (id `chouette`). Chante pour endormir l'île, d'où son nom (« hou-hou »).
+
+**Personnages du fil rouge (non joués, vus seulement en fin de jeu)**
+- **ChatChoux** — une chouette. Avec Choupisson, le but ultime que Poulpette
+  poursuit tout au long du jeu (voir section 1).
+- **Choupisson** — un hérisson. Avec ChatChoux, le but ultime que Poulpette
+  poursuit tout au long du jeu (voir section 1).
 
 **Monstres** (id de code entre parenthèses)
 - **Chat** (`chat`) — de simples chats embêtants ; Poulpette n'aime pas les
