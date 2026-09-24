@@ -9,6 +9,20 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09 — branche `assets/poulpette-marche` (en cours)
+
+- **Direction artistique fixée** : pixel art cozy en vue 3/4 façon Stardew,
+  après l'abandon des sprites 32×32 puis de la feutrine.
+- **Cartes peintes** : l'île des Guilis est dessinée par une image de fond
+  unique générée à partir de sa grille de collision (`MAP_BACKGROUNDS`,
+  `SpriteBank.drawBackground`). Nouvelle tuile solide `Tree` (seul le tronc
+  bloque). Sans carte livrée, le rendu par tuiles de l'Alpha revient.
+- `map_guilis.png` passe en 1280×768, style riche (Qwen-Image-Edit, génération
+  unique à 48 px/case, denoise 0,9).
+- Génération des assets désormais 100 % locale avec Claude :
+  `pixel-generator.md` remplacé par `assets-local-creation/README.md` ;
+  `assets-manifest.json` et `assets:check` deviennent obsolètes.
+
 ### 2026-09-02 — branche `claude/disable-house-upgrade-jj9qvf`
 
 - **Amélioration de la maison désactivée** : trop facile à obtenir avec

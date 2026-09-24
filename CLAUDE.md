@@ -120,7 +120,8 @@ liste de courses. **Mode d'emploi complet : [assets-local-creation/README.md](as
 - **Cartes peintes** : une image de fond par île, générée *à partir de* la
   grille de tuiles, qui reste la vérité des collisions (`MAP_BACKGROUNDS` dans
   `Game.ts`, `SpriteBank.drawBackground`). Carte livrée : `map_guilis.png`
-  640×384 ; une version plus riche est en cours.
+  1280×768 (1 pixel = 1 unité monde), style riche, en attente de l'avis de
+  l'utilisateur.
 - **Personnages** : encore les placeholders de l'Alpha. Ils devront être animés.
 - Le moteur garde toujours son repli : un fichier absent ou mal dimensionné
   laisse le placeholder.

@@ -384,7 +384,8 @@ def regions(seed: int, lightning: bool, quelles: list[int], cfg_q: float = 4.0,
         print(f"  reg_{tag}_{i}.png  {morceau.width}x{morceau.height}  ({time.time() - debut:.0f} s)")
 
 
-def unique(seed: int, px_case: int = 48, cfg_q: float = 4.0, flou: float = 6.0) -> None:
+def unique(seed: int, px_case: int = 48, cfg_q: float = 4.0, flou: float = 6.0,
+           denoise: float = 1.0) -> None:
     """Toute la carte d'un seul coup, sans régions donc sans coutures.
 
     À 48 px par case, l'image (2016x1248 marge comprise) reste dans ce que le
@@ -403,8 +404,8 @@ def unique(seed: int, px_case: int = 48, cfg_q: float = 4.0, flou: float = 6.0) 
               .replace("of a part of an island", "of a whole small island"))
     debut = time.time()
     brut = execute(graphe(envoie(chemin), envoie(DOSSIER / "style_crop.png"), seed, 24, cfg_q,
-                          1.0, False, prompt, negatif))
-    tag = f"U{px_case}_{seed}"
+                          denoise, False, prompt, negatif))
+    tag = f"U{px_case}_{seed}" + (f"_d{int(denoise * 100)}" if denoise < 1 else "")
     (DOSSIER / f"reg_{tag}.png").write_bytes(brut)
     img = Image.open(DOSSIER / f"reg_{tag}.png").convert("RGB").resize(hd.size, Image.Resampling.LANCZOS)
     m = MARGE * px_case
@@ -622,6 +623,82 @@ def controle(nom: str) -> None:
     calque.save(DOSSIER / f"controle_{Path(nom).stem}.png")
 
 
+# ------------------------------------------------------------------ retouche
+
+RETOUCHES = {
+    "herbe": "The flat green patch is plain open grassy meadow: paint it as grass "
+             "with tufts and a few tiny flowers, exactly matching the grass around it, "
+             "seamless. Change nothing else.",
+    "sable": "The flat beige patch is plain sandy beach: paint it as sand with a "
+             "few small pebbles, exactly matching the sand around it, seamless. "
+             "Change nothing else.",
+    "rivage": "The flat patch is the shoreline: continue the sandy beach, the white "
+              "foam line and the shallow turquoise water exactly as they run around "
+              "it, seamless. Change nothing else.",
+}
+NEGATIF_RETOUCHE = ("tree, bush, rock, boulder, stone, house, object, shadow, text, "
+                    "blurry, flat colors")
+
+
+def retouche(tag: str, sorte: str, rects: list[tuple[int, int, int, int]], seed: int = 5) -> str:
+    """Efface un objet inventé en ne régénérant que les cases désignées.
+
+    `rects` : rectangles en cases (x0, y0, x1, y1, bornes exclues à droite et
+    en bas), choisis en regardant l'image de contrôle. Chaque rectangle est
+    d'abord aplati à la teinte du sol autour (sinon le modèle, qui voit
+    l'image, redessine l'objet), puis repeint par Qwen sous un masque de bruit
+    : hors du masque, l'image ressort inchangée.
+    """
+    data = json.loads((DOSSIER / "guilis.json").read_text())
+    w, h, t = data["width"], data["height"], data["tile"]
+    carte = np.asarray(Image.open(DOSSIER / f"brut_hd_{tag}.png").convert("RGB"), np.float32)
+    style_nom = envoie(DOSSIER / "style_crop.png")
+    marge = 3  # cases de contexte autour du rectangle
+    for n, (x0, y0, x1, y1) in enumerate(rects):
+        cx0, cy0 = max(0, x0 - marge), max(0, y0 - marge)
+        cx1, cy1 = min(w, x1 + marge), min(h, y1 + marge)
+        crop = carte[cy0 * PX_HD:cy1 * PX_HD, cx0 * PX_HD:cx1 * PX_HD].copy()
+        rx0, ry0 = (x0 - cx0) * PX_HD, (y0 - cy0) * PX_HD
+        rx1, ry1 = (x1 - cx0) * PX_HD, (y1 - cy0) * PX_HD
+        # Teinte du sol : médiane de l'anneau d'une case autour du rectangle.
+        anneau = np.ones(crop.shape[:2], bool)
+        anneau[max(0, ry0 - PX_HD):ry1 + PX_HD, max(0, rx0 - PX_HD):rx1 + PX_HD] = False
+        anneau = ~anneau
+        anneau[ry0:ry1, rx0:rx1] = False
+        teinte = np.median(crop[anneau], axis=0)
+        plat = crop.copy()
+        plat[ry0:ry1, rx0:rx1] = teinte
+        masque = np.zeros(crop.shape[:2], np.uint8)
+        masque[ry0:ry1, rx0:rx1] = 255
+        masque_flou = np.asarray(Image.fromarray(masque).filter(ImageFilter.GaussianBlur(PX_HD / 6)),
+                                 np.float32)[:, :, None] / 255
+        chemin = DOSSIER / f"retouche_{n}.png"
+        Image.fromarray(plat.astype(np.uint8)).save(chemin)
+        chemin_m = DOSSIER / f"retouche_{n}_masque.png"
+        Image.fromarray(masque).convert("RGB").save(chemin_m)
+
+        prompt = ("Image 1 is a small part of a finished cozy pixel art video game map in "
+                  "the style of image 2, Stardew Valley like, three-quarter top-down view. "
+                  + RETOUCHES[sorte])
+        wf = graphe(envoie(chemin), style_nom, seed, 24, 4.0, 1.0, False, prompt, NEGATIF_RETOUCHE)
+        wf["15"] = {"class_type": "LoadImageMask", "inputs": {"image": envoie(chemin_m), "channel": "red"}}
+        wf["16"] = {"class_type": "SetLatentNoiseMask", "inputs": {"samples": ["8", 0], "mask": ["15", 0]}}
+        wf["11"]["inputs"]["latent_image"] = ["16", 0]
+        debut = time.time()
+        sortie = Image.open(BytesIO(execute(wf))).convert("RGB").resize(
+            (crop.shape[1], crop.shape[0]), Image.Resampling.LANCZOS)
+        neuf = np.asarray(sortie, np.float32)
+        carte[cy0 * PX_HD:cy1 * PX_HD, cx0 * PX_HD:cx1 * PX_HD] = crop * (1 - masque_flou) + neuf * masque_flou
+        print(f"  retouche {sorte} ({x0},{y0})-({x1},{y1})  ({time.time() - debut:.0f} s)")
+
+    nouveau = f"{tag}r"
+    img = Image.fromarray(np.clip(carte, 0, 255).astype(np.uint8))
+    img.save(DOSSIER / f"brut_hd_{nouveau}.png")
+    img.resize((w * t, h * t), Image.Resampling.BOX).save(DOSSIER / f"brut_{nouveau}.png")
+    print(f"  -> brut_hd_{nouveau}.png")
+    return nouveau
+
+
 # --------------------------------------------------------------- pixelisation
 
 def pixel(chemin: Path, facteur: int = 2, couleurs: int = 64) -> Path:
@@ -660,8 +737,13 @@ if __name__ == "__main__":
         regions(int(sys.argv[2]), sys.argv[3] == "1",
                 [int(s) for s in sys.argv[4:]] or list(range(len(REGIONS))))
     elif cmd == "unique":
-        # unique <graine> [px par case]
-        unique(int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 48)
+        # unique <graine> [px par case] [denoise]
+        unique(int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 48,
+               denoise=float(sys.argv[4]) if len(sys.argv) > 4 else 1.0)
+    elif cmd == "retouche":
+        # retouche <tag> <herbe|sable> x0,y0,x1,y1 [...]   ex. retouche U48_11 herbe 24,6,27,10
+        retouche(sys.argv[2], sys.argv[3],
+                 [tuple(int(v) for v in r.split(",")) for r in sys.argv[4:]])
     elif cmd == "assemble":
         # assemble <nom> [graine de chaque région, ex. Q11 Q202 Q11 Q202]
         assemble(sys.argv[2], sys.argv[3:] or None)

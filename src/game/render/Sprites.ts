@@ -48,8 +48,8 @@ export const SPRITES = {
   npc_chouette: S("npc_chouette.png", 2),
   // Tuiles
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
-  // tuiles (1 pixel de carte = 2 unités monde). La grille garde les collisions.
-  map_guilis: S("map_guilis.png", 1, 640, 384),
+  // tuiles (1 pixel de carte = 1 unité monde). La grille garde les collisions.
+  map_guilis: S("map_guilis.png", 1, 1280, 768),
 
   tile_grass: S("tile_grass.png"),
   tile_flower: S("tile_flower.png"),

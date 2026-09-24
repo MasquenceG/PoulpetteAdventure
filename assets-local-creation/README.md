@@ -120,12 +120,17 @@ Commandes de génération :
 
 | Commande | Ce qu'elle fait |
 | --- | --- |
-| `unique <graine> [px_case]` | toute la carte d'un coup (48 px/case par défaut). **Meilleure piste actuelle** : style le plus proche de `brut_11`, aucune couture |
-| `regions <graine> <lightning 0\|1>` puis `assemble <nom> [Qa Qb Qc Qd]` | 4 régions à 64 px/case recousues ; `assemble` peut prendre chaque région d'une graine différente |
-| `gen <denoise> <lightning> <graines…>` | ancienne génération à 32 px/case (carte livrée actuelle) |
+| `unique <graine> 48 0.9` | **la recette qui marche** : toute la carte d'un coup à 48 px/case, denoise 0,9 (~460 s). Style riche, aucune couture, objets à leur place (94 %) |
+| `retouche <tag> <herbe\|sable\|rivage> x0,y0,x1,y1 …` | efface un objet inventé : ne repeint que les cases désignées (bornes droite/bas exclues), sous masque de bruit |
+| `regions <graine> <lightning 0\|1>` puis `assemble <nom> [Qa Qb Qc Qd]` | 4 régions à 64 px/case recousues. Abandonné au profit de `unique` |
+| `gen <denoise> <lightning> <graines…>` | ancienne génération à 32 px/case (première carte livrée) |
 
 Leçons apprises, chacune payée par un essai raté :
 
+- **Denoise 0,9 plutôt que 1,0.** Le latent de départ est la maquette : en
+  gardant 10 % de son signal, la disposition est tenue (plus d'arbre inventé,
+  porte et ponton dans leur case) sans aplatir le style. À 1,0 (graine 11), le
+  modèle inventait un arbre et des rochers, et décalait la porte (87 % → 94 %).
 - **L'échelle compte plus que le prompt.** À 32 px/case, le modèle zoome et
   invente un village. Vers 48–64 px/case, il peint à la bonne échelle.
 - **Tout décor peint qui bloque doit exister dans la grille** (d'où la tuile
