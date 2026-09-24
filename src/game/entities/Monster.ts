@@ -3,7 +3,7 @@ import { Player } from "./Player";
 import type { ItemId } from "../items";
 import { frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
 
-export type MonsterKindId = "chat" | "crabe";
+export type MonsterKindId = "chat" | "crabe" | "chat_sauvage" | "mouette";
 
 export interface MonsterKindDef {
   id: MonsterKindId;
@@ -24,7 +24,9 @@ export interface MonsterKindDef {
 /** Planche de sprites correspondant à chaque type de monstre. */
 const MONSTER_SPRITES: Record<MonsterKindId, SpriteId> = {
   chat: "monster_chat",
-  crabe: "monster_crabe"
+  crabe: "monster_crabe",
+  chat_sauvage: "monster_chat_sauvage",
+  mouette: "monster_mouette"
 };
 
 export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
@@ -55,6 +57,35 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
     contactDamage: 1, // 2 pendant la charge
     xp: 15,
     respawn: 120
+  },
+  // Normandie (voir GAME_DESIGN.md, section 2)
+  chat_sauvage: {
+    id: "chat_sauvage",
+    name: "Chat sauvage",
+    color: "#e04a6a", // même famille visuelle que le Chat
+    width: 22,
+    height: 22,
+    hp: 5,
+    patrolSpeed: 30,
+    chaseSpeed: 65,
+    detectRange: 130,
+    contactDamage: 1,
+    xp: 10,
+    respawn: 55
+  },
+  mouette: {
+    id: "mouette",
+    name: "Mouette",
+    color: "#c9d6de",
+    width: 20,
+    height: 20,
+    hp: 2,
+    patrolSpeed: 45, // vitesse de vol en patrouille
+    chaseSpeed: 180, // vitesse de piqué
+    detectRange: 100,
+    contactDamage: 1, // 2 pendant le piqué
+    xp: 10,
+    respawn: 60
   }
 };
 
@@ -67,9 +98,25 @@ type MonsterState = "idle" | "telegraph" | "charge" | "rest";
 
 const TELEGRAPH_TIME = 0.5;
 const CHARGE_MAX_DIST = 60;
-const REST_TIME = 1.5;
 
-/** Monstre — placeholders : carré, rectangle ou losange coloré. */
+/**
+ * Monstres « chargeurs » : machine à états idle -> télégraphe -> charge ->
+ * repos, partagée par le Crabe et la Mouette (voir `updateCharger`).
+ * `patrolDuringIdle` distingue les deux : le Crabe reste planqué et immobile
+ * tant qu'il n'a pas détecté Poulpette, la Mouette vole en cercle sans jamais
+ * se poser. `restTime` règle la pause après la charge/le piqué.
+ */
+interface ChargerConfig {
+  patrolDuringIdle: boolean;
+  restTime: number;
+}
+
+const CHARGER_CONFIG: Partial<Record<MonsterKindId, ChargerConfig>> = {
+  crabe: { patrolDuringIdle: false, restTime: 1.5 },
+  mouette: { patrolDuringIdle: true, restTime: 0.6 }
+};
+
+/** Monstre — placeholders : carré, losange ou triangle coloré. */
 export class Monster {
   readonly def: MonsterKindDef;
   hp: number;
@@ -79,7 +126,7 @@ export class Monster {
   private readonly originX: number;
   private readonly originY: number;
   private knockback = { x: 0, y: 0 };
-  // État du Crabe (chargeur)
+  // État des monstres « chargeurs » (Crabe, Mouette)
   private state: MonsterState = "idle";
   private stateTimer = 0;
   private chargeDir = { x: 0, y: 1 };
@@ -105,8 +152,9 @@ export class Monster {
     let vx = 0;
     let vy = 0;
 
-    if (this.kind === "crabe") {
-      vx = this.updateCrabe(dt, player, distToPlayer);
+    const chargerConfig = CHARGER_CONFIG[this.kind];
+    if (chargerConfig) {
+      vx = this.updateCharger(dt, player, distToPlayer, chargerConfig);
       vy = this.pendingVy;
     } else if (distToPlayer < this.def.detectRange) {
       // Poursuite du joueur
@@ -136,7 +184,7 @@ export class Monster {
     // Une charge qui percute un obstacle s'arrête net
     if (this.state === "charge" && (blockedX || blockedY)) {
       this.state = "rest";
-      this.stateTimer = REST_TIME;
+      this.stateTimer = chargerConfig?.restTime ?? 0;
     }
 
     if (this.state === "charge") this.chargeTraveled += Math.hypot(vx, vy) * dt;
@@ -150,13 +198,30 @@ export class Monster {
 
   private pendingVy = 0;
 
-  /** Machine à états du Crabe : repos -> télégraphe -> charge -> récupération. */
-  private updateCrabe(dt: number, player: Player, distToPlayer: number): number {
+  /**
+   * Machine à états des chargeurs : idle (immobile ou en vol de patrouille
+   * selon `config.patrolDuringIdle`) -> télégraphe (immobile, le temps que
+   * Poulpette lise l'attaque qui vient) -> charge -> récupération.
+   */
+  private updateCharger(
+    dt: number,
+    player: Player,
+    distToPlayer: number,
+    config: ChargerConfig
+  ): number {
     this.stateTimer -= dt;
     let vx = 0;
     this.pendingVy = 0;
     switch (this.state) {
       case "idle":
+        if (config.patrolDuringIdle) {
+          // Vol en cercle autour du point d'origine (la Mouette ne se pose jamais)
+          this.patrolAngle += dt * 1.2;
+          const tx = this.originX + Math.cos(this.patrolAngle) * 40;
+          const ty = this.originY + Math.sin(this.patrolAngle) * 40;
+          vx = (tx - this.x) * (this.def.patrolSpeed / 15);
+          this.pendingVy = (ty - this.y) * (this.def.patrolSpeed / 15);
+        }
         if (distToPlayer < this.def.detectRange) {
           this.state = "telegraph";
           this.stateTimer = TELEGRAPH_TIME;
@@ -165,9 +230,9 @@ export class Monster {
       case "telegraph":
         if (this.stateTimer <= 0) {
           if (distToPlayer < 1) {
-            // Joueur pile sur le Crabe : pas de direction fiable, on récupère
+            // Joueur pile sur le monstre : pas de direction fiable, on récupère
             this.state = "rest";
-            this.stateTimer = REST_TIME;
+            this.stateTimer = config.restTime;
             break;
           }
           this.chargeDir = { x: (player.x - this.x) / distToPlayer, y: (player.y - this.y) / distToPlayer };
@@ -180,7 +245,7 @@ export class Monster {
         this.pendingVy = this.chargeDir.y * this.def.chaseSpeed;
         if (this.chargeTraveled >= CHARGE_MAX_DIST) {
           this.state = "rest";
-          this.stateTimer = REST_TIME;
+          this.stateTimer = config.restTime;
         }
         break;
       case "rest":
@@ -248,7 +313,7 @@ export class Monster {
   private drawPlaceholder(ctx: CanvasRenderingContext2D): void {
     let w = this.def.width;
     let h = this.def.height;
-    // Télégraphe du Crabe : il gonfle de 20 %
+    // Télégraphe des chargeurs : ils gonflent de 20 %
     if (this.state === "telegraph") {
       w *= 1.2;
       h *= 1.2;
@@ -261,6 +326,14 @@ export class Monster {
       ctx.lineTo(this.x + w / 2, this.y);
       ctx.lineTo(this.x, this.y + h / 2);
       ctx.lineTo(this.x - w / 2, this.y);
+      ctx.closePath();
+      ctx.fill();
+    } else if (this.kind === "mouette") {
+      // Triangle (ailes) : silhouette bien distincte du Crabe et du Chat
+      ctx.beginPath();
+      ctx.moveTo(this.x, this.y - h / 2);
+      ctx.lineTo(this.x + w / 2, this.y + h / 2);
+      ctx.lineTo(this.x - w / 2, this.y + h / 2);
       ctx.closePath();
       ctx.fill();
     } else {

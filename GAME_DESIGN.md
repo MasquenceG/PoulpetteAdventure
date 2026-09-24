@@ -150,29 +150,28 @@ proches ? des compagnons de voyage perdus ?) n'est pas précisé pour l'instant
 | --- | --- | --- |
 | **Chat** (`chat`) | Île des Guilis | Poursuit Poulpette dès qu'elle entre dans sa portée de détection, sinon patrouille en cercle autour de son point d'origine ; contact simple, dégâts faibles, PV bas — l'ennemi d'introduction. Ne réapparaît pas une fois tué (île tutoriel). |
 | **Crabe** (`crabe`) | Île des Guilis et île du Dodo | Un petit crabe orange. Chargeur télégraphié : reste immobile jusqu'à détecter Poulpette, se fige et « gonfle » 0,5 s (télégraphe visuel — ses pinces se dressent), puis charge en ligne droite à grande vitesse (dégâts doublés pendant la charge), s'arrête net sur un obstacle ou après une distance max, puis récupère avant de recommencer. Ne réapparaît pas sur l'île des Guilis (tutoriel) ; réapparaît normalement sur l'île du Dodo. |
-| **Chat sauvage** (id à définir, ex. `chat_sauvage`) | Normandie (bocage à l'est/sud/ouest) | Variant plus corsé du Chat pour Normandie — même poursuite simple et lisible, stats relevées pour rester intéressant à ce stade de la partie : PV 5 (contre 3), vitesse de poursuite 65 (contre 55), détection 130 (contre 120), dégâts de contact **inchangés** (1 — le ton « pas de danger réel » ne bouge pas), xp 10 (contre 5). Réapparaît normalement (Normandie n'est pas une carte tutoriel), respawn indicatif ~50-60 s. Nom provisoire proposé par Claude, à valider. |
-| **Mouette** (id à définir, ex. `mouette`) | Normandie (façade nord, bord de mer) | Nouveau monstre aérien. Vole en cercle en patrouille (ne se pose jamais, contrairement au Crabe planqué) ; à portée de détection (~100), une ombre au sol grandit sous elle (télégraphe ~0,4-0,5 s, même grammaire que le Crabe), puis elle pique en ligne droite vers Poulpette à grande vitesse (170-190, plus rapide que la charge du Crabe), dégâts doublés pendant le piqué, puis remonte et reprend son vol. PV 2 (fragile, embêtante pas dangereuse), dégâts 1 hors piqué / 2 en piqué, xp 10, respawn normal ~60 s. Pas de projectile (pool `Bubble` volontairement non réutilisée pour cette v1, gardée pour un futur ennemi à distance). |
+| **Chat sauvage** (`chat_sauvage`) | Normandie (bocage à l'est/sud/ouest) | Variant plus corsé du Chat pour Normandie — même poursuite simple et lisible, stats relevées pour rester intéressant à ce stade de la partie : PV 5 (contre 3), vitesse de poursuite 65 (contre 55), détection 130 (contre 120), dégâts de contact **inchangés** (1 — le ton « pas de danger réel » ne bouge pas), xp 10 (contre 5). Réapparaît normalement (Normandie n'est pas une carte tutoriel), respawn 55 s. Même placeholder carré que le Chat (même famille visuelle). |
+| **Mouette** (`mouette`) | Normandie (façade nord, bord de mer) | Monstre aérien. Vole en cercle en patrouille (ne se pose jamais, contrairement au Crabe planqué) ; à portée de détection (100), se fige et « gonfle » (télégraphe 0,5 s, même grammaire que le Crabe), puis pique en ligne droite vers Poulpette à grande vitesse (180, plus rapide que la charge du Crabe), dégâts doublés pendant le piqué, puis remonte et reprend son vol (récupération courte, 0,6 s). PV 2 (fragile, embêtante pas dangereuse), dégâts 1 hors piqué / 2 en piqué, xp 10, respawn 60 s. Placeholder triangle, blanc-gris. Pas de projectile (pool `Bubble` non réutilisée, gardée pour un futur ennemi à distance). |
 
 Tous les monstres laissent tomber un Coquillage à leur mort (butin uniforme,
 spec game-master).
 
-⚠️ **Chat sauvage et Mouette ne sont pas implémentés** : conception validée
-avec le game-master (stats, comportements) et approuvée par l'utilisateur,
-mais rien n'existe encore dans le code (`MONSTER_KINDS` dans
-`src/game/entities/Monster.ts` n'a toujours que `chat` et `crabe`), cohérent
-avec le reste de Normandie qui n'est encore que design. Pistes de
-lisibilité/équilibrage retenues pour l'implémentation à venir :
-- **Placeholders** distincts : Chat sauvage garde le carré du Chat (même
-  famille visuelle) ; Mouette en **triangle** (évoque des ailes/un bec),
-  couleur blanc-gris ou bleu-gris (tons chauds déjà pris par Chat/Crabe).
-- **Zonage** : Mouettes plutôt sur la façade nord (bord de mer), Chats
-  sauvages plutôt dans le bocage (est/sud/ouest) — pour que la grande carte
-  se sente divisée en régions, même sans fonction de gameplay sur les
-  bâtiments pour l'instant (voir section 4).
-- **Densité** : 4-6 Mouettes maximum sur toute la carte, pas de clusters —
-  jamais deux ombres de piqué à l'écran en même temps.
-- **Signal sonore** distinct au télégraphe de la Mouette (différent du bip
-  du Crabe), utile en format paysage où l'écran n'est pas fixé en continu.
+✅ **Chat sauvage et Mouette sont implémentés** (conçus avec le game-master,
+approuvés par l'utilisateur) : `MONSTER_KINDS` dans
+`src/game/entities/Monster.ts` a désormais 4 entrées. La machine à états du
+Crabe (idle → télégraphe → charge → récupération) a été généralisée
+(`updateCharger`, paramétrée par `CHARGER_CONFIG`) pour être partagée avec la
+Mouette, dont l'« idle » est un vol en cercle continu plutôt qu'une immobilité.
+Validé par un test de fumée Chromium (spawns, poursuite du Chat sauvage,
+télégraphe + piqué de la Mouette, aucune erreur console).
+- **Zonage** (implémenté) : 5 Mouettes sur la façade nord (bord de mer), 5
+  Chats sauvages dans le bocage (est/sud/ouest) — un monstre par région
+  géographique.
+- **Densité** : 5 Mouettes au total (dans la fourchette 4-6 recommandée),
+  pas de clusters.
+- **Reste à faire** : signal sonore distinct au télégraphe de la Mouette
+  (différent du bip du Crabe) — pas encore implémenté, l'audio n'a pas été
+  touché dans cette passe.
 
 **Retirés du jeu** (voir `CLAUDE.md`, section « Contenu retiré ») : Pincefort
 et Gloutonet. Leurs noms sont libres pour de futurs monstres — ne pas les
@@ -221,8 +220,9 @@ nouveau modèle de coût de l'amélioration (elle-même toujours en pause, voir
 
 ## 4. Cartes
 
-Pour Normandie, voir la sous-section dédiée plus bas — elle suit un même
-principe de description mais rien n'y est encore implémenté dans le code.
+Pour Normandie, voir la sous-section dédiée plus bas : la géographie, les
+bâtiments (en dur) et les monstres extérieurs sont désormais implémentés ;
+les PNJ, les intérieurs et le trajet en bateau ne le sont pas encore.
 
 ### Île des Guilis
 
@@ -264,11 +264,18 @@ sent bon le sel » — encore un peu vide, mais déjà chez elle.
 Troisième carte du jeu, et la première fois que le mécanisme « raté de peu »
 (voir section 1) se concrétise pour de vrai : Poulpette y arrive en suivant
 la piste de ChatChoux et Choupisson, après la révélation de la Grosse
-Marmotte à la fin de l'île du Dodo. Une carte volontairement **très grande**,
-au style « Normandie côtière ». ⚠️ **Rien de ce qui suit n'est implémenté
-dans le code actuel** (pas de carte, pas de PNJ, pas de bâtiments) : c'est un
-ajout de design pur, écrit à l'avance de la même façon que le fil
-ChatChoux/Choupisson lors de la session précédente.
+Marmotte à la fin de l'île du Dodo. Une carte volontairement **très grande**
+(60×44 tuiles, contre 40×24 pour l'île des Guilis), au style « Normandie
+côtière ».
+
+✅ **Implémenté** : la géographie (mer/plage/bocage), les bâtiments (en dur,
+tuile `Tile.House` réutilisée, aucune fonction) et les monstres extérieurs
+(voir section 2) — `src/game/world/Normandie.ts`, testé sous Chromium sans
+erreur console. ⚠️ **Pas encore implémenté** : les PNJ (Geoffrey, Yoann,
+Vaches), l'intérieur « Devoir surveillé », le DST de math, et le trajet en
+bateau depuis l'île du Dodo (la carte n'est donc pas encore accessible dans
+le déroulé normal du jeu — seulement en pointant `currentMap: "normandie"`
+dans une sauvegarde).
 
 **Géographie** :
 - **Nord** : la mer — **la Mer des Bulles elle-même** : Normandie a une façade
@@ -276,10 +283,11 @@ ChatChoux/Choupisson lors de la session précédente.
   destination du Bato comme les autres (voir section 5), et non un « ailleurs »
   déconnecté du reste du monde.
 - **Est, sud et ouest** : du bocage normand vallonné tout autour (haies,
-  prairies, quelques vergers de pommiers), qui referme la carte sur ses trois
+  prairies, un petit verger de pommiers), qui referme la carte sur ses trois
   autres bords sans ajouter de bâtiment. Pas de contenu effrayant ni
   hors-ton : juste de la campagne, cohérente avec l'ambiance mignonne/
-  familiale du jeu.
+  familiale du jeu. Les haies sont une nouvelle tuile solide (`Tile.Hedge`),
+  au même titre que les troncs d'arbre.
 
 **Monstres extérieurs** (voir section 2 pour le détail complet) : des
 **Chats sauvages** dans le bocage (est/sud/ouest) et des **Mouettes** sur la
@@ -514,9 +522,9 @@ et à enrichir dès qu'un nom se fige.
   chats. Anciennement « Chatouilleux ».
 - **Crabe** (`crabe`) — un crabe orange, chargeur télégraphié. Anciennement
   « Piquotin ».
-- **Chat sauvage** (id à définir) — variant plus corsé du Chat, dans le
+- **Chat sauvage** (`chat_sauvage`) — variant plus corsé du Chat, dans le
   bocage de Normandie.
-- **Mouette** (id à définir) — monstre aérien à piqué télégraphié, sur la
+- **Mouette** (`mouette`) — monstre aérien à piqué télégraphié, sur la
   façade nord de Normandie.
 - *Libres pour de futurs monstres* : Pincefort, Gloutonet (retirés du jeu,
   voir section 2).

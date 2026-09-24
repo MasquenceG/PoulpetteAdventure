@@ -45,6 +45,8 @@ export const SPRITES = {
   // Monstres
   monster_chat: S("monster_chat.png"),
   monster_crabe: S("monster_crabe.png"),
+  monster_chat_sauvage: S("monster_chat_sauvage.png"),
+  monster_mouette: S("monster_mouette.png"),
   fx_bubble: S("fx_bubble.png"),
   // PNJ
   npc_marmotte: S("npc_marmotte.png", 2),
