@@ -143,6 +143,9 @@ liste de courses. **Mode d'emploi complet : [assets-local-creation/README.md](as
 - **Grosse Marmotte, Petite chouette qui chante, Chats, Crabes** : sprites
   livrés (concepts choisis par l'utilisateur : 1, 2, 2, 3), 4 frames animées
   (respiration, chant, trot avec miroir selon la direction).
+- **Objets** : icônes du Sac (Coquillage, Beignet de Guili, Cassonade, dans
+  `InventoryPanel` via `ITEM_SPRITES`) et ressources des cartes (bancs
+  d'huîtres, plants de cassonade) livrées.
 - **Netteté** : les sprites sont livrés à la résolution native de leur dessin
   et dessinés à leur taille en jeu (`drawWidth`/`drawHeight` de `SpriteDef`) ;
   les cartes à 48 px/case (64 pour la maison). Le canvas suit la densité de

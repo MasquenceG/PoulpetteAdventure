@@ -9,6 +9,13 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-24 — branche `claude/icones-objets`
+
+- **Icônes des objets en pixel art**, dans le style du jeu : Coquillage,
+  Beignet de Guili et Cassonade dans le Sac (le panneau affiche désormais les
+  icônes, la pastille de couleur reste en repli), bancs d'huîtres et plants de
+  cassonade sur les cartes. Livrés à la résolution native de leur dessin.
+
 ### 2026-09-24 — branche `claude/icone-pwa`
 
 - **Vraie icône d'application** : « La vague » (Poulpette qui sort de l'eau

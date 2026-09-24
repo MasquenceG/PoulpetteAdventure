@@ -1100,7 +1100,8 @@ export class Game {
       this.inventory,
       this.player,
       this.welcome,
-      this.voyage
+      this.voyage,
+      this.sprites
     );
     this.housePanel.draw(ctx, this.width, this.height, this.houseLevel, this.inventory);
     this.worldMap.draw(ctx, this.width, this.height);
