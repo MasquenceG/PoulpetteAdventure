@@ -377,8 +377,8 @@ export class Game {
       ["chat", 28 * TILE, 15 * TILE],
       ["chat", 12 * TILE, 9.5 * TILE],
       ["chat", 25 * TILE, 18 * TILE],
-      ["piquotin", 13 * TILE, 7 * TILE],
-      ["piquotin", 28.5 * TILE, 16.5 * TILE]
+      ["crabe", 13 * TILE, 7 * TILE],
+      ["crabe", 28.5 * TILE, 16.5 * TILE]
     ];
     this.addSpawns("guilis", points);
     m.oysterSpots.forEach((s, i) =>
@@ -401,9 +401,9 @@ export class Game {
       )
     );
     const points: Array<[MonsterKindId, number, number]> = [
-      ["piquotin", 10.5 * TILE, 6 * TILE],
-      ["piquotin", 30.5 * TILE, 18 * TILE],
-      ["piquotin", 22 * TILE, 6 * TILE]
+      ["crabe", 10.5 * TILE, 6 * TILE],
+      ["crabe", 30.5 * TILE, 18 * TILE],
+      ["crabe", 22 * TILE, 6 * TILE]
     ];
     this.addSpawns("dodo", points);
     m.sugarSpots.forEach((s, i) =>
