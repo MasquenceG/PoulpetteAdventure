@@ -11,6 +11,7 @@ sécurité des icônes « maskable » (disque central de 80 %).
 Usage (conteneur tools) :
     python gen_icone.py illustration <graine>...
     python gen_icone.py compositions
+    python gen_icone.py livrer <image choisie> [brute]   # icônes de la PWA
 """
 
 from __future__ import annotations
@@ -21,6 +22,7 @@ import time
 from io import BytesIO
 from pathlib import Path
 
+import numpy as np
 from PIL import Image, ImageDraw
 
 import gen_perso as gp
@@ -145,18 +147,24 @@ def livrer(source: Path, nette: bool = True) -> None:
     au lieu du léger flou de l'illustration.
     """
     im = Image.open(source).convert("RGB")
+    nat = im
     if nette:
         g = gp.grille_mod.grille(im, pmin=4, pmax=24)
         nat = gp.grille_mod.extrait(im, *g)
-        k = TAILLE / max(nat.size)
-        im = nat.resize((round(nat.width * k), round(nat.height * k)), Image.Resampling.NEAREST)
-        im = im.resize((TAILLE, TAILLE), Image.Resampling.NEAREST)
+        im = nat.resize((TAILLE, TAILLE), Image.Resampling.NEAREST)
         print(f"  grille {g[0]:.2f} x {g[2]:.2f} px -> natif {nat.size}")
     sortie = DOSSIER / "pwa"
     sortie.mkdir(parents=True, exist_ok=True)
     im.save(sortie / "icon-512.png", optimize=True)
-    # Maskable : même image pleine page, sujet dans le disque central de 80 %
-    im.save(sortie / "icon-maskable-512.png", optimize=True)
+    # Maskable : Android ne garantit visible que le disque central de 80 %
+    # (rayon 205 px). L'illustration pleine page y déborde (tentacules à
+    # ~220 px du centre) : on la réduit à 88 % et on prolonge ses bords (ciel
+    # en haut, mer en bas) pour remplir le cadre.
+    reduit = 450
+    petit = np.asarray(nat.resize((reduit, reduit), Image.Resampling.NEAREST))
+    marge = (TAILLE - reduit) // 2
+    fond = np.pad(petit, ((marge, TAILLE - reduit - marge), (marge, TAILLE - reduit - marge), (0, 0)), mode="edge")
+    Image.fromarray(fond).save(sortie / "icon-maskable-512.png", optimize=True)
     im.resize((192, 192), Image.Resampling.LANCZOS).save(sortie / "icon-192.png", optimize=True)
     print(sorted(p.name for p in sortie.iterdir()))
 
