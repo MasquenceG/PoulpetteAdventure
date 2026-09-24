@@ -32,13 +32,14 @@ const S = (file: string, frames = 1, w = 32, h = 32): SpriteDef => ({
 });
 
 export const SPRITES = {
-  // Poulpette
-  poulpette_walk_down: S("poulpette_walk_down.png", 4),
-  poulpette_walk_up: S("poulpette_walk_up.png", 4),
-  poulpette_walk_side: S("poulpette_walk_side.png", 4),
-  poulpette_idle: S("poulpette_idle.png", 4),
-  poulpette_attack: S("poulpette_attack.png", 4),
-  poulpette_dash: S("poulpette_dash.png", 4),
+  // Poulpette : cadres de 48 px, plus grands que son cercle de collision
+  // (rayon 14) ; ses tentacules posent en bas du cercle (ligne 38 du cadre).
+  poulpette_walk_down: S("poulpette_walk_down.png", 4, 48, 48),
+  poulpette_walk_up: S("poulpette_walk_up.png", 4, 48, 48),
+  poulpette_walk_side: S("poulpette_walk_side.png", 4, 48, 48),
+  poulpette_idle: S("poulpette_idle.png", 4, 48, 48),
+  poulpette_attack: S("poulpette_attack.png", 4, 48, 48),
+  poulpette_dash: S("poulpette_dash.png", 4, 48, 48),
   // Monstres
   monster_chat: S("monster_chat.png"),
   monster_crabe: S("monster_crabe.png"),

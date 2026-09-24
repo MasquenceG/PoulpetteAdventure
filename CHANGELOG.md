@@ -22,6 +22,9 @@ adapté à un projet solo : date, branche/PR, résumé.
 - **Île du Dodo peinte** (`map_dodo.png`, 1152×832) : lagon à nénuphars,
   jardin de mousse à fougères, barrière de récifs en rochers. 9 arbres ajoutés
   à la grille (tronc solide), loin des Crabes, de la chouette et du jardin.
+- **Poulpette en pixel art**, d'après la peluche (concept 1) : marche dans les
+  quatre directions, repos, attaque et propulsion, animées par rebonds. Cadres
+  de 48 px au lieu de 32.
 - **Intérieur de la maison peint** (`map_maison.png`, 448×288) : parquet, lit à
   courtepointe, établi et ses outils, tapis tressé, porte et paillasson.
 - Une carte peinte n'est affichée que si sa taille correspond exactement à

@@ -133,7 +133,13 @@ liste de courses. **Mode d'emploi complet : [assets-local-creation/README.md](as
   (448×288, pièce du niveau 1 seulement). L'île du Dodo a reçu 9 arbres
   (tuile `Tree`, tronc solide) pour la carte peinte. En mode peint, lit et
   établi sont dans l'image : `drawHomeDecor` n'est plus appelé.
-- **Personnages** : encore les placeholders de l'Alpha. Ils devront être animés.
+- **Poulpette** : sprites livrés (concept 1 choisi par l'utilisateur, d'après
+  la photo de sa peluche). Planches de 4 frames en cadres de 48 px (personnage
+  ~40 px, plus grand que son cercle de collision de rayon 14) : marche
+  bas/haut/côté, repos, attaque, propulsion, animées par rebonds. Taille à
+  l'écran à confirmer par l'utilisateur en jeu.
+- **Autres personnages** (Grosse Marmotte, Petite chouette, Chats, Crabes) :
+  encore les placeholders de l'Alpha.
 - Le moteur garde toujours son repli : un fichier absent ou mal dimensionné
   laisse le placeholder.
 

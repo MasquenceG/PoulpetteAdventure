@@ -1,6 +1,72 @@
 {
   "$comment": "Registre de provenance des sprites. Une entrée par fichier livré dans public/assets/. Voir README.md de ce dossier.",
   "assets": {
+    "poulpette_walk_down.png": {
+      "asset_ids": ["perso/poulpette_concept_1.png"],
+      "prompt": "gen_perso.py concept (photo reference/PXL_20260827_085751156_small.jpg, PROMPT_POULPETTE) graine 1, puis gen_perso.py planche : animation 'walk' par rebond (ANIMS) de la vue de face.",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "planche 48x48, personnage 40 px, tentacules ligne 38, alpha franc, palette 24 couleurs de la vue de face",
+      "frames": 4,
+      "frameWidth": 48,
+      "frameHeight": 48
+    },
+    "poulpette_walk_up.png": {
+      "asset_ids": ["perso/poulpette_concept_1_dos_1.png"],
+      "prompt": "gen_perso.py vue (VUES['dos']) du concept 1, graine 1, puis planche : animation 'walk'.",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "planche 48x48, personnage 40 px, tentacules ligne 38, alpha franc, palette 24 couleurs de la vue de face",
+      "frames": 4,
+      "frameWidth": 48,
+      "frameHeight": 48
+    },
+    "poulpette_walk_side.png": {
+      "asset_ids": ["perso/poulpette_concept_1_profil_2.png"],
+      "prompt": "gen_perso.py vue (VUES['profil']) du concept 1, graine 2 (la graine 1 rendait une vue de face), puis planche : animation 'walk'. Profil vers la droite, miroir par le moteur.",
+      "seed": 2,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "planche 48x48, personnage 40 px, tentacules ligne 38, alpha franc, palette 24 couleurs de la vue de face",
+      "frames": 4,
+      "frameWidth": 48,
+      "frameHeight": 48
+    },
+    "poulpette_idle.png": {
+      "asset_ids": ["perso/poulpette_concept_1.png"],
+      "prompt": "Concept 1 (vue de face), gen_perso.py planche : animation 'idle' (respiration).",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "planche 48x48, personnage 40 px, tentacules ligne 38, alpha franc, palette 24 couleurs de la vue de face",
+      "frames": 4,
+      "frameWidth": 48,
+      "frameHeight": 48
+    },
+    "poulpette_attack.png": {
+      "asset_ids": ["perso/poulpette_concept_1.png"],
+      "prompt": "Concept 1 (vue de face), gen_perso.py planche : animation 'attack' (ecrase, etire, bascule).",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "planche 48x48, personnage 40 px, tentacules ligne 38, alpha franc, palette 24 couleurs de la vue de face",
+      "frames": 4,
+      "frameWidth": 48,
+      "frameHeight": 48
+    },
+    "poulpette_dash.png": {
+      "asset_ids": ["perso/poulpette_concept_1.png"],
+      "prompt": "Concept 1 (vue de face), gen_perso.py planche : animation 'dash' (Propulsion, etirement vertical).",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "planche 48x48, personnage 40 px, tentacules ligne 38, alpha franc, palette 24 couleurs de la vue de face",
+      "frames": 4,
+      "frameWidth": 48,
+      "frameHeight": 48
+    },
     "map_guilis.png": {
       "asset_ids": ["map/brut_hd_U48_11_d90.png"],
       "prompt": "gen_map.py unique 11 48 0.9 : Qwen-Image-Edit, image1 = maquette 2.5D de la grille reelle a 48 px/case (floutee, bordee de mer), image2 = reference de style (pixel art cozy 3/4 facon Stardew). Prompt : PROMPT_REGION_DEBUT + ELEMENTS_REGION + PROMPT_REGION_FIN de gen_map.py.",

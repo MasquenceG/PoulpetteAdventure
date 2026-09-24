@@ -166,19 +166,26 @@ Leçons apprises, chacune payée par un essai raté :
 
 ---
 
-## 4. Les personnages (`gen_perso.py`) — en exploration
+## 4. Les personnages (`gen_perso.py`)
 
-`concept <photo> <graines…>` redessine la photo de la peluche (image 1) en
-personnage pixel art dans le style de la référence (image 2), puis BiRefNet le
-détoure. `vue <concept.png> <graines…>` en tire les vues de dos et de profil.
-~190 s par image 1024×1024.
+1. `concept <photo> <graines…>` redessine une photo (image 1) en personnage
+   pixel art dans le style de la référence (image 2), puis BiRefNet le détoure.
+   ~190 s par image 1024×1024. **Faire choisir le concept par l'utilisateur.**
+2. `vue <concept.png> <graines…>` en tire les vues de dos et de profil (vers la
+   droite ; le moteur fait le miroir). Essayer 2 graines : une sur deux rend
+   parfois une vue de face au lieu du profil.
+3. `planche <face> <dos> <profil> [taille]` fabrique les 6 planches du jeu
+   (marche bas/haut/côté, repos, attaque, propulsion) par **rebonds** : chaque
+   frame est la vue déformée (écrasée, étirée, soulevée, inclinée) en grand puis
+   réduite, alpha franc, palette commune de 24 couleurs. Demander au modèle
+   quatre poses de tentacules donnerait un personnage qui change d'une frame à
+   l'autre ; les rebonds restent fidèles et mignons.
 
-Premiers essais (24/09/2026) : les concepts 2 et 4 sont mignons, fidèles à la
-peluche (crème, yeux noirs à reflets, sourire, joues roses, tentacules
-relevées). **À faire valider par l'utilisateur avant toute animation ou
-intégration** ; Poulpette reste en placeholder d'ici là. À la taille du jeu
-(~34 px), le personnage paraît petit à côté de la maison : prévoir un sprite
-plus grand que le cercle de collision.
+Cadres de 48 px, personnage de 40 px posé ligne 38 : le moteur centre la frame
+sur le cercle de collision (rayon 14), les tentacules tombent au bas du cercle.
+
+Poulpette (24/09/2026) : concept 1 choisi (« on dirait vraiment elle »), dos
+graine 1, profil graine 2. Les concepts 2 et 4 restent dans `output/perso/`.
 
 ## 5. Livrer dans le jeu
 

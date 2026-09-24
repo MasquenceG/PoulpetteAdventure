@@ -127,9 +127,77 @@ def vue(concept_png: Path, seeds: list[int]) -> None:
             print(f"  {sortie.name}  ({time.time() - debut:.0f} s)")
 
 
+# Animations par transformation de la vue validée : (étirement x, étirement y,
+# décalage vertical en fraction de hauteur, inclinaison en degrés) par frame.
+# Un poulpe qui avance en rebondissant : écrasé à l'appui, étiré en l'air.
+ANIMS = {
+    "walk": [(1.00, 1.00, 0.00, 0), (0.94, 1.08, -0.07, 0), (1.00, 1.00, 0.00, 0), (1.08, 0.92, 0.00, 0)],
+    "idle": [(1.00, 1.00, 0.00, 0), (1.01, 0.985, 0.00, 0), (1.02, 0.97, 0.00, 0), (1.01, 0.985, 0.00, 0)],
+    "attack": [(1.10, 0.88, 0.00, 0), (0.90, 1.12, -0.05, -12), (1.05, 0.97, 0.00, 8), (1.00, 1.00, 0.00, 0)],
+    "dash": [(0.86, 1.16, -0.03, 0), (0.80, 1.22, -0.06, 0), (0.86, 1.16, -0.03, 0), (0.95, 1.05, 0.00, 0)],
+}
+
+
+def planche(vues: dict[str, Path], cadre: int = 48, taille: int = 40, bas: int = 38,
+            couleurs: int = 24) -> None:
+    """Planches de sprites du jeu (4 frames horizontales) depuis les vues.
+
+    `taille` : plus grande dimension du personnage en pixels ; `bas` : ligne du
+    cadre où posent les tentacules. Le moteur centre la frame sur le cercle de
+    collision (rayon 14) : bas = 24 + 14 met les tentacules au bas du cercle.
+    Les transformations se font en grand (512 px) puis réduites : un pixel art
+    déformé directement à 48 px se hacherait.
+    """
+    GRAND = 512
+    k = GRAND / cadre
+    sources = {}
+    for nom, chemin in vues.items():
+        im = Image.open(chemin).convert("RGBA")
+        im = im.crop(im.getbbox())
+        f = taille * k / max(im.size)
+        sources[nom] = im.resize((round(im.width * f), round(im.height * f)), Image.Resampling.LANCZOS)
+    # Palette commune, prise sur la vue de face : les planches restent assorties.
+    face = sources["down"].resize((cadre, cadre), Image.Resampling.LANCZOS)
+    palette = face.convert("RGB").quantize(colors=couleurs, method=Image.Quantize.FASTOCTREE, kmeans=4)
+
+    def frame(src: Image.Image, sx: float, sy: float, dy: float, angle: float) -> Image.Image:
+        im = src.resize((round(src.width * sx), round(src.height * sy)), Image.Resampling.LANCZOS)
+        if angle:
+            im = im.rotate(angle, resample=Image.Resampling.BICUBIC, expand=True)
+        toile = Image.new("RGBA", (GRAND, GRAND), (0, 0, 0, 0))
+        x = (GRAND - im.width) // 2
+        y = round(bas * k - im.height + dy * taille * k)
+        toile.alpha_composite(im, (x, max(0, y)))
+        petit = toile.resize((cadre, cadre), Image.Resampling.LANCZOS)
+        # Alpha franc (pas de demi-transparence en pixel art) et palette commune
+        alpha = petit.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
+        rgb = petit.convert("RGB").quantize(palette=palette, dither=Image.Dither.NONE).convert("RGB")
+        rgb.putalpha(alpha)
+        return rgb
+
+    sorties = {"walk_down": ("down", "walk"), "walk_up": ("up", "walk"),
+               "walk_side": ("side", "walk"), "idle": ("down", "idle"),
+               "attack": ("down", "attack"), "dash": ("down", "dash")}
+    for nom, (vue_nom, anim) in sorties.items():
+        feuille = Image.new("RGBA", (cadre * 4, cadre), (0, 0, 0, 0))
+        for i, params in enumerate(ANIMS[anim]):
+            feuille.alpha_composite(frame(sources[vue_nom], *params), (i * cadre, 0))
+        chemin = DOSSIER / f"poulpette_{nom}.png"
+        feuille.save(chemin)
+        # Aperçu x6 sur herbe, au plus proche voisin
+        fond = Image.new("RGBA", feuille.size, (95, 175, 75, 255))
+        Image.alpha_composite(fond, feuille).resize((cadre * 24, cadre * 6), Image.Resampling.NEAREST) \
+            .convert("RGB").save(DOSSIER / f"apercu_poulpette_{nom}.png")
+        print(f"  {chemin.name}  {feuille.width}x{feuille.height}")
+
+
 if __name__ == "__main__":
     if sys.argv[1] == "concept":
         concept(Path(sys.argv[2]), [int(s) for s in sys.argv[3:]] or [1])
     elif sys.argv[1] == "vue":
         # vue <concept.png> <graine>...
         vue(Path(sys.argv[2]), [int(s) for s in sys.argv[3:]] or [1])
+    elif sys.argv[1] == "planche":
+        # planche <face.png> <dos.png> <profil.png> [taille]
+        planche({"down": Path(sys.argv[2]), "up": Path(sys.argv[3]), "side": Path(sys.argv[4])},
+                taille=int(sys.argv[5]) if len(sys.argv) > 5 else 40)
