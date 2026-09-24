@@ -97,8 +97,8 @@ export const SPRITES = {
   // Objets
   // Icônes du Sac : résolution native, dessinées sur 26 px d'écran
   item_coquillage: S("item_coquillage.png", 1, 74, 74, 26, 26),
-  item_beignet: S("item_beignet.png", 1, 58, 58, 26, 26),
-  item_cassonade: S("item_cassonade.png", 1, 32, 32, 26, 26),
+  item_beignet: S("item_beignet.png", 1, 55, 55, 26, 26),
+  item_cassonade: S("item_cassonade.png", 1, 77, 77, 26, 26),
   // Interface
   ui_heart: S("ui_heart.png", 2, 16, 16)
 } as const;

@@ -16,6 +16,7 @@ import time
 from io import BytesIO
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 import grille as grille_mod
@@ -200,8 +201,25 @@ def concept_objet(nom: str, seeds: list[int]) -> None:
 
 
 def icone_nette(nom: str, concept_png: Path) -> None:
-    """Icône d'une seule frame à la résolution native du dessin, cadre carré."""
+    """Icône d'une seule frame à la résolution native du dessin, cadre carré.
+
+    Le détourage ne voit pas les trous (celui d'un beignet garde le fond gris) :
+    tout pixel de la couleur exacte du fond, lue dans un coin de l'image
+    d'origine, devient transparent, même à l'intérieur du dessin.
+    """
     nat = natif(concept_png)
+    fond_rgb = np.asarray(Image.open(concept_png).convert("RGB"), np.int16)[4, 4]
+    a = np.asarray(nat).copy()
+    ecart = np.abs(a[:, :, :3].astype(np.int16) - fond_rgb).max(axis=2)
+    # Seulement les zones d'au moins 12 pixels (un trou) : des grains de sucre
+    # glace isolés ont presque la couleur du fond et doivent rester.
+    from scipy import ndimage
+    zones, n = ndimage.label(ecart <= 10)
+    tailles = ndimage.sum(np.ones_like(zones), zones, index=np.arange(1, n + 1))
+    for k, taille in enumerate(tailles, 1):
+        if taille >= 12:
+            a[zones == k, 3] = 0
+    nat = Image.fromarray(a)
     cote = max(nat.size) + 2  # un pixel de marge autour
     carre = Image.new("RGBA", (cote, cote), (0, 0, 0, 0))
     carre.alpha_composite(nat, ((cote - nat.width) // 2, (cote - nat.height) // 2))
