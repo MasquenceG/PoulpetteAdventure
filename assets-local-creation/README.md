@@ -191,6 +191,14 @@ planche du jeu (4 frames, cadre et taille dans `PLANCHES_UNIQUES` : le
 personnage doit tenir au-dessus de sa ligne du bas, d'où des cadres de 64 à
 80 px pour les PNJ).
 
+**Objets** (icônes du Sac `item_*`, ressources des cartes `node_*`) :
+`concept_objet <nom> <graines…>` (descriptions dans `OBJETS`, même rendu que
+les personnages), puis `icone_nette <nom> <concept.png>` : une seule frame,
+grille native, cadre carré. L'utilisateur a choisi la variante 1 de chaque
+objet (24/09/2026). Le détourage ne voit pas les trous (le beignet gardait le
+fond gris au milieu) : `icone_nette` rend transparentes les zones d'au moins
+12 pixels de la couleur exacte du fond, pas les grains isolés de sucre glace.
+
 Cadres de 48 px, personnage de 40 px posé ligne 38 : le moteur centre la frame
 sur le cercle de collision (rayon 14), les tentacules tombent au bas du cercle.
 

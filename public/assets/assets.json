@@ -133,6 +133,61 @@
       "frameWidth": 117,
       "frameHeight": 117
     },
+    "item_coquillage.png": {
+      "asset_ids": ["perso/item_coquillage_concept_1.png"],
+      "prompt": "gen_perso.py concept_objet item_coquillage (OBJETS, PROMPT_OBJET, carte seule en reference de style) graine 1 ; puis icone_nette.",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "icone_nette : grille native, cadre 74 px dessine a 26 px (icone du Sac), palette 32 couleurs",
+      "frames": 1,
+      "frameWidth": 74,
+      "frameHeight": 74
+    },
+    "item_beignet.png": {
+      "asset_ids": ["perso/item_beignet_concept_1.png"],
+      "prompt": "gen_perso.py concept_objet item_beignet graine 1 (variante choisie par l'utilisateur) ; puis icone_nette, trou du beignet rendu transparent.",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "icone_nette : grille native, cadre 55 px dessine a 26 px (icone du Sac), palette 32 couleurs",
+      "frames": 1,
+      "frameWidth": 55,
+      "frameHeight": 55
+    },
+    "item_cassonade.png": {
+      "asset_ids": ["perso/item_cassonade_concept_1.png"],
+      "prompt": "gen_perso.py concept_objet item_cassonade graine 1 (variante choisie par l'utilisateur) ; puis icone_nette.",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "icone_nette : grille native, cadre 77 px dessine a 26 px (icone du Sac), palette 32 couleurs",
+      "frames": 1,
+      "frameWidth": 77,
+      "frameHeight": 77
+    },
+    "node_huitre.png": {
+      "asset_ids": ["perso/node_huitre_concept_1.png"],
+      "prompt": "gen_perso.py concept_objet node_huitre graine 1 ; puis icone_nette.",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "icone_nette : grille native, cadre 120 px dessine a 30 unites monde, palette 32 couleurs",
+      "frames": 1,
+      "frameWidth": 120,
+      "frameHeight": 120
+    },
+    "node_cassonade.png": {
+      "asset_ids": ["perso/node_cassonade_concept_1.png"],
+      "prompt": "gen_perso.py concept_objet node_cassonade graine 1 ; puis icone_nette.",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "icone_nette : grille native, cadre 84 px dessine a 30 unites monde, palette 32 couleurs",
+      "frames": 1,
+      "frameWidth": 84,
+      "frameHeight": 84
+    },
     "map_guilis.png": {
       "asset_ids": ["map/brut_hd_U48_11_d90.png"],
       "prompt": "gen_map.py unique 11 48 0.9 : Qwen-Image-Edit, image1 = maquette 2.5D de la grille reelle a 48 px/case (floutee, bordee de mer), image2 = reference de style (pixel art cozy 3/4 facon Stardew). Prompt : PROMPT_REGION_DEBUT + ELEMENTS_REGION + PROMPT_REGION_FIN de gen_map.py.",

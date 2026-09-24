@@ -16,6 +16,7 @@ import time
 from io import BytesIO
 from pathlib import Path
 
+import numpy as np
 from PIL import Image
 
 import grille as grille_mod
@@ -151,6 +152,85 @@ def concept_texte(nom: str, seeds: list[int]) -> None:
         fond = Image.new("RGBA", rgba.size, (95, 175, 75, 255))
         Image.alpha_composite(fond, rgba).convert("RGB").save(DOSSIER / f"{nom}_concept_{seed}_apercu.png")
         print(f"  {sortie.name}  ({time.time() - debut:.0f} s)")
+
+
+# Objets : icônes du Sac (item_*) et ressources posées sur les cartes (node_*).
+# Descriptions tirées de GAME_DESIGN.md et des dialogues (« la cassonade rose
+# sent la barbe à papa »).
+OBJETS = {
+    "item_coquillage": "a pretty fan-shaped scallop seashell, cream and peach with soft pink "
+                       "stripes and a little shine",
+    "item_beignet": "a Guili doughnut: one round fluffy golden fried beignet dusted with white "
+                    "powdered sugar, with a drizzle of pink sugar glaze on top",
+    "item_cassonade": "a small heap of sparkling pink sugar crystals, like pink candy crystals "
+                      "glittering, with a few tiny sparkles",
+    "node_huitre": "a small oyster bank on wet sand: three closed grey-blue oysters with rough "
+                   "ridged shells stacked together, a tiny glint of light, seen from above at a "
+                   "three-quarter angle",
+    "node_cassonade": "a small magical sugar plant growing from soft green moss: a little green "
+                      "sprout with round leaves carrying sparkling pink crystal sugar buds, seen "
+                      "from above at a three-quarter angle",
+}
+PROMPT_OBJET = (
+    "Create one small video game item sprite: {desc}. Cozy Stardew Valley pixel art "
+    "with the warm colors of image 1: bold clean dark pixel outlines, soft simple "
+    "shading, a small bright highlight, chunky and readable at a very small size. "
+    "Centered, alone, on a plain flat light grey background. No text, no shadow, no "
+    "character, no other objects."
+)
+NEGATIF_OBJET = (
+    "character, face, eyes, text, watermark, frame, border, scenery, background, "
+    "multiple objects, photo, photorealistic, 3d render, blurry"
+)
+
+
+def concept_objet(nom: str, seeds: list[int]) -> None:
+    """Concepts d'un objet, dans le style des cartes (carte seule en référence)."""
+    style_nom = envoie(DOSSIER / "style_perso.png")
+    prompt = PROMPT_OBJET.format(desc=OBJETS[nom])
+    for seed in seeds:
+        debut = time.time()
+        wf = graphe_concept(style_nom, style_nom, prompt, NEGATIF_OBJET, seed)
+        for n in ("6", "7"):
+            del wf[n]["inputs"]["image2"]
+        del wf["5"]
+        brut = execute(wf)
+        sortie = DOSSIER / f"{nom}_concept_{seed}.png"
+        Image.open(BytesIO(brut)).save(sortie)
+        print(f"  {sortie.name}  ({time.time() - debut:.0f} s)")
+
+
+def icone_nette(nom: str, concept_png: Path) -> None:
+    """Icône d'une seule frame à la résolution native du dessin, cadre carré.
+
+    Le détourage ne voit pas les trous (celui d'un beignet garde le fond gris) :
+    tout pixel de la couleur exacte du fond, lue dans un coin de l'image
+    d'origine, devient transparent, même à l'intérieur du dessin.
+    """
+    nat = natif(concept_png)
+    fond_rgb = np.asarray(Image.open(concept_png).convert("RGB"), np.int16)[4, 4]
+    a = np.asarray(nat).copy()
+    ecart = np.abs(a[:, :, :3].astype(np.int16) - fond_rgb).max(axis=2)
+    # Seulement les zones d'au moins 12 pixels (un trou) : des grains de sucre
+    # glace isolés ont presque la couleur du fond et doivent rester.
+    from scipy import ndimage
+    zones, n = ndimage.label(ecart <= 10)
+    tailles = ndimage.sum(np.ones_like(zones), zones, index=np.arange(1, n + 1))
+    for k, taille in enumerate(tailles, 1):
+        if taille >= 12:
+            a[zones == k, 3] = 0
+    nat = Image.fromarray(a)
+    cote = max(nat.size) + 2  # un pixel de marge autour
+    carre = Image.new("RGBA", (cote, cote), (0, 0, 0, 0))
+    carre.alpha_composite(nat, ((cote - nat.width) // 2, (cote - nat.height) // 2))
+    palette = carre.convert("RGB").quantize(colors=32, method=Image.Quantize.FASTOCTREE, kmeans=4)
+    rgb = carre.convert("RGB").quantize(palette=palette, dither=Image.Dither.NONE).convert("RGB")
+    rgb.putalpha(carre.getchannel("A"))
+    rgb.save(DOSSIER / f"{nom}.png")
+    fond = Image.new("RGBA", rgb.size, (40, 50, 90, 255))
+    Image.alpha_composite(fond, rgb).resize((cote * 8, cote * 8), Image.Resampling.NEAREST) \
+        .convert("RGB").save(DOSSIER / f"apercu_{nom}.png")
+    print(f"  {nom}.png  {cote}x{cote}")
 
 
 VUES = {
@@ -350,6 +430,12 @@ def planche_unique(perso: str, concept_png: Path) -> int:
 if __name__ == "__main__":
     if sys.argv[1] == "concept":
         concept(Path(sys.argv[2]), [int(s) for s in sys.argv[3:]] or [1])
+    elif sys.argv[1] == "concept_objet":
+        # concept_objet <item_coquillage|item_beignet|item_cassonade|node_huitre|node_cassonade> <graine>...
+        concept_objet(sys.argv[2], [int(s) for s in sys.argv[3:]] or [1])
+    elif sys.argv[1] == "icone_nette":
+        # icone_nette <nom> <concept.png>
+        icone_nette(sys.argv[2], Path(sys.argv[3]))
     elif sys.argv[1] == "concept_texte":
         # concept_texte <marmotte|chouette|chat|crabe> <graine>...
         concept_texte(sys.argv[2], [int(s) for s in sys.argv[3:]] or [1])

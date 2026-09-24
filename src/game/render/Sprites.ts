@@ -91,12 +91,14 @@ export const SPRITES = {
   prop_boat: S("prop_boat.png"),
   prop_house: S("prop_house.png"),
   prop_door: S("prop_door.png"),
-  node_huitre: S("node_huitre.png"),
-  node_cassonade: S("node_cassonade.png"),
+  // Ressources posées sur les cartes : résolution native, dessinées sur ~30 unités
+  node_huitre: S("node_huitre.png", 1, 120, 120, 30, 30),
+  node_cassonade: S("node_cassonade.png", 1, 84, 84, 30, 30),
   // Objets
-  item_coquillage: S("item_coquillage.png"),
-  item_beignet: S("item_beignet.png"),
-  item_cassonade: S("item_cassonade.png"),
+  // Icônes du Sac : résolution native, dessinées sur 26 px d'écran
+  item_coquillage: S("item_coquillage.png", 1, 74, 74, 26, 26),
+  item_beignet: S("item_beignet.png", 1, 55, 55, 26, 26),
+  item_cassonade: S("item_cassonade.png", 1, 77, 77, 26, 26),
   // Interface
   ui_heart: S("ui_heart.png", 2, 16, 16)
 } as const;
