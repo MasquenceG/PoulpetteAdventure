@@ -119,8 +119,15 @@ export class Player {
   attack(): boolean {
     if (this.attackTimer > 0 || this.dashing) return false;
     this.attackTimer = 0.3;
+    // Orientation figée pour tout le coup : tourner le joystick pendant
+    // l'attaque ne fait pas sauter l'image d'une planche à l'autre.
+    this.attackFacingX = this.facing.x;
+    this.attackFacingY = this.facing.y;
     return true;
   }
+
+  private attackFacingX = 0;
+  private attackFacingY = 1;
 
   /** Propulsion : dash de 3 tuiles, invulnérable pendant. */
   tryDash(): boolean {
@@ -239,16 +246,19 @@ export class Player {
       return sprites.draw(ctx, "poulpette_dash", frameOnce(progress, 4), this.x, this.y, flip);
     }
     if (this.attackTimer > 0) {
-      // Planche orientée si elle est livrée, sinon l'attaque de face
-      const oriented = horizontal
+      // Planche orientée (selon l'orientation au début du coup) si elle est
+      // livrée, sinon l'attaque de face
+      const attackSide = Math.abs(this.attackFacingX) > Math.abs(this.attackFacingY);
+      const attackFlip = attackSide && this.attackFacingX < 0;
+      const oriented = attackSide
         ? "poulpette_attack_side"
-        : this.facing.y < 0
+        : this.attackFacingY < 0
           ? "poulpette_attack_up"
           : "poulpette_attack";
       const attackId = sprites.has(oriented) ? oriented : "poulpette_attack";
       if (sprites.has(attackId)) {
         const progress = 1 - this.attackTimer / 0.3;
-        return sprites.draw(ctx, attackId, frameOnce(progress, 4), this.x, this.y, flip);
+        return sprites.draw(ctx, attackId, frameOnce(progress, 4), this.x, this.y, attackFlip);
       }
     }
 
