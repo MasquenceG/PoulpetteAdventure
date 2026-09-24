@@ -39,16 +39,14 @@ adapté à un projet solo : date, branche/PR, résumé.
   de Yoann), PNJ Geoffrey/Yoann/Vaches, DST de math et la catégorie
   « Objets uniques légendaires » — tout ça dans `GAME_DESIGN.md`, rien dans
   le code.
-- **Bug préexistant découvert** (hors périmètre de cette session, non
-  corrigé) : un monstre chasseur (Chat, Chat sauvage...) dont la distance à
-  Poulpette tombe exactement à 0 (position strictement confondue) produit
-  une division par zéro (`NaN`), figeant le monstre et — par un mécanisme non
-  élucidé — faisant disparaître le rendu des tuiles de la carte le temps que
-  ça dure. Reproduit sur l'île des Guilis avec le Chat d'origine, donc
-  totalement indépendant de Normandie. Non atteignable en jeu normal (il
-  faudrait spawn littéralement sur la position d'un monstre), mais mérite un
-  garde-fou (`distToPlayer || 1` comme déjà fait ailleurs dans le code) dans
-  une prochaine session.
+- **Corrige un bug préexistant découvert pendant cette session** : un monstre
+  chasseur (Chat, Chat sauvage...) dont la distance à Poulpette tombe
+  exactement à 0 (position strictement confondue) produisait une division
+  par zéro (`NaN`), figeant le monstre et faisant disparaître le rendu des
+  tuiles de la carte le temps que ça dure. Reproduit sur l'île des Guilis
+  avec le Chat d'origine, donc totalement indépendant de Normandie ; non
+  atteignable en jeu normal (il faudrait spawn littéralement sur la position
+  d'un monstre). Garde-fou `distToPlayer || 1` sur la poursuite simple.
 
 ### 2026-09-24 — branche `claude/icones-objets`
 
