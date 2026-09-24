@@ -10,7 +10,8 @@ import { GameMap } from "./world/GameMap";
 import { GuilisIsland } from "./world/GuilisIsland";
 import { DodoIsland } from "./world/DodoIsland";
 import { HomeInterior } from "./world/HomeInterior";
-import { Player } from "./entities/Player";
+import { Normandie } from "./world/Normandie";
+import { ATTACK_MIN_DOT, ATTACK_REACH, Player } from "./entities/Player";
 import { Npc } from "./entities/Npc";
 import { Monster, MONSTER_KINDS, rollLoot, type MonsterKindId } from "./entities/Monster";
 import { BubblePool } from "./entities/Bubble";
@@ -20,7 +21,9 @@ import { InventoryPanel } from "./ui/InventoryPanel";
 import { WorldMapPanel } from "./ui/WorldMapPanel";
 import { HousePanel } from "./ui/HousePanel";
 import { Audio } from "./audio";
-import { SpriteBank, type SpriteId } from "./render/Sprites";
+import { SPRITES, SpriteBank, type SpriteId } from "./render/Sprites";
+import { CutoutBank } from "./render/CutoutBank";
+import { CUTOUT_RIGS } from "./render/rigs/poulpette";
 import {
   SaveManager,
   type MapId,
@@ -35,6 +38,9 @@ const FIXED_DT = 1 / 60;
 /** Durée totale d'un fondu de transition (s), moitié pour assombrir, moitié pour éclaircir. */
 const FADE_DURATION = 0.9;
 const FADE_HALF = FADE_DURATION / 2;
+/** Durée totale de l'effet de sieste (s), moitié pour s'endormir, moitié pour se réveiller. */
+const SLEEP_DURATION = 1.4;
+const SLEEP_HALF = SLEEP_DURATION / 2;
 const AUTOSAVE_INTERVAL = 5; // secondes
 const QUEST_TARGET = 3;
 const VOYAGE_CASSONADE = 3;
@@ -55,14 +61,30 @@ const TILE_SPRITES: Partial<Record<Tile, SpriteId>> = {
   [Tile.Rug]: "tile_rug"
 };
 
+/**
+ * Orientation de la tuile en (x, y), parmi les quatre miroirs possibles.
+ *
+ * Purement déterministe : la même case garde toujours la même orientation d'une
+ * image à l'autre, sinon le sol scintillerait. Le brassage évite que le motif
+ * ne se lise en damier ou en bandes.
+ */
+function tileVariant(x: number, y: number): number {
+  const h = (x * 73856093) ^ (y * 19349663);
+  return (h >>> 3) & 3;
+}
+
+/** Carte peinte par île : remplace les tuiles au rendu, jamais les collisions. */
+const MAP_BACKGROUNDS: Partial<Record<MapId, SpriteId>> = {
+  guilis: "map_guilis",
+  dodo: "map_dodo",
+  maison: "map_maison"
+};
+
 /** Planche de sprites par type de ressource ramassable. */
 const NODE_SPRITES: Record<GatherNode["kind"], SpriteId> = {
   huitre: "node_huitre",
   cassonade: "node_cassonade"
 };
-
-/** Repousse des ressources ramassables (ms). */
-const REGROW_MS = { huitre: 180_000, cassonade: 240_000 };
 
 interface SpawnPoint {
   key: string; // « carte:index », clé de sauvegarde
@@ -128,7 +150,7 @@ const CHOUETTE_INTRO = [
   "Hou-hou… ? Oh, une petite bulle toute blanche. Bienvenue, bienvenue.",
   "Je chante pour endormir l'île. C'est pour ça qu'on l'appelle le Dodo.",
   "De la cassonade ? J'en ai un jardin entier, au nord-est. Sers-toi !",
-  "Elle repousse toute seule, alors cueille tout ce que tu veux."
+  "Elle ne pousse qu'une fois par plant, alors cueille-la bien."
 ];
 const CHOUETTE_PROGRESS = [
   "La cassonade rose est la meilleure. Elle sent la barbe à papa… hou-hou.",
@@ -140,7 +162,7 @@ const CHOUETTE_TURN_IN = [
   "Reviens quand tu veux. Je serai là, à chanter pour les endormis."
 ];
 const CHOUETTE_DONE = [
-  "Ah, ma petite bulle voyageuse ! Sers-toi au jardin, il repousse tout seul.",
+  "Ah, ma petite bulle voyageuse ! Repasse me voir quand tu veux.",
   "Un jour tu me rapporteras un beignet, hein ? …Hou-hou."
 ];
 
@@ -165,7 +187,12 @@ export class Game {
   private scale = 1;
   private camera = { x: 0, y: 0 };
 
-  private maps: { guilis: GuilisIsland; dodo: DodoIsland; maison: HomeInterior };
+  private maps: {
+    guilis: GuilisIsland;
+    dodo: DodoIsland;
+    maison: HomeInterior;
+    normandie: Normandie;
+  };
   private currentMapId: MapId = "guilis";
   private map: GameMap;
   private player: Player;
@@ -182,6 +209,7 @@ export class Game {
   private saveManager = new SaveManager();
   private audio = new Audio();
   private sprites = new SpriteBank();
+  private cutouts = new CutoutBank();
 
   private inventory: Inventory = {};
   private welcome: WelcomeQuest = { stage: "none", kills: 0, shells: 0 };
@@ -211,6 +239,8 @@ export class Game {
   /** Transition en cours : fondu au noir (s restantes). */
   private fade = 0;
   private fadeAction: (() => void) | null = null;
+  /** Sieste en cours : fondu bleuté + 💤 au-dessus du lit (s restantes). */
+  private sleep = 0;
   private hint: { text: string; until: number } | null = null;
   private banner: { text: string; until: number } | null = null;
   private mapTitle: { text: string; until: number } | null = null;
@@ -225,7 +255,8 @@ export class Game {
     this.maps = {
       guilis: new GuilisIsland(),
       dodo: new DodoIsland(),
-      maison: new HomeInterior(1)
+      maison: new HomeInterior(1),
+      normandie: new Normandie()
     };
     this.map = this.maps.guilis;
     this.player = new Player(this.maps.guilis.spawn.x, this.maps.guilis.spawn.y);
@@ -248,8 +279,13 @@ export class Game {
     // L'audio ne peut démarrer qu'après un geste utilisateur
     canvas.addEventListener("pointerdown", () => this.audio.unlock(), { once: true });
 
-    // Précharge les planches livrées ; sans elles, le jeu reste en placeholders
-    void this.sprites.load();
+    // Précharge les planches livrées ; sans elles, le jeu reste en placeholders.
+    // Les pantins réutilisent le registre déjà lu par le banc de sprites.
+    void this.sprites.load().then(() => {
+      void this.cutouts.load(CUTOUT_RIGS, this.sprites.delivered).then(() => {
+        this.player.attachCutouts(this.cutouts);
+      });
+    });
 
     window.addEventListener("resize", () => this.resize());
     this.resize();
@@ -353,6 +389,7 @@ export class Game {
 
     if (id === "guilis") this.populateGuilis();
     else if (id === "dodo") this.populateDodo();
+    else if (id === "normandie") this.populateNormandie();
 
     this.worldMap.unlocked = new Set<MapId>(
       this.boatUnlocked ? ["guilis", "dodo"] : ["guilis"]
@@ -375,8 +412,8 @@ export class Game {
       ["chat", 28 * TILE, 15 * TILE],
       ["chat", 12 * TILE, 9.5 * TILE],
       ["chat", 25 * TILE, 18 * TILE],
-      ["piquotin", 13 * TILE, 7 * TILE],
-      ["piquotin", 28.5 * TILE, 16.5 * TILE]
+      ["crabe", 13 * TILE, 7 * TILE],
+      ["crabe", 28.5 * TILE, 16.5 * TILE]
     ];
     this.addSpawns("guilis", points);
     m.oysterSpots.forEach((s, i) =>
@@ -399,9 +436,9 @@ export class Game {
       )
     );
     const points: Array<[MonsterKindId, number, number]> = [
-      ["piquotin", 10.5 * TILE, 6 * TILE],
-      ["piquotin", 30.5 * TILE, 18 * TILE],
-      ["piquotin", 22 * TILE, 6 * TILE]
+      ["crabe", 10.5 * TILE, 6 * TILE],
+      ["crabe", 30.5 * TILE, 18 * TILE],
+      ["crabe", 22 * TILE, 6 * TILE]
     ];
     this.addSpawns("dodo", points);
     m.sugarSpots.forEach((s, i) =>
@@ -409,12 +446,40 @@ export class Game {
     );
   }
 
+  /**
+   * Monstres extérieurs de Normandie (voir GAME_DESIGN.md, section 2) : des
+   * Chats sauvages dans le bocage (est/sud/ouest), des Mouettes sur la façade
+   * nord. Pas encore de PNJ ni de ressources sur cette carte.
+   */
+  private populateNormandie(): void {
+    const points: Array<[MonsterKindId, number, number]> = [
+      ["chat_sauvage", 10 * TILE, 22 * TILE],
+      ["chat_sauvage", 18 * TILE, 37 * TILE],
+      ["chat_sauvage", 44 * TILE, 22 * TILE],
+      ["chat_sauvage", 15 * TILE, 18 * TILE],
+      ["chat_sauvage", 50 * TILE, 30 * TILE],
+      ["mouette", 8 * TILE, 10 * TILE],
+      ["mouette", 20 * TILE, 10 * TILE],
+      ["mouette", 34 * TILE, 10 * TILE],
+      ["mouette", 44 * TILE, 10 * TILE],
+      ["mouette", 53 * TILE, 10 * TILE]
+    ];
+    this.addSpawns("normandie", points);
+  }
+
   /** Crée les points d'apparition en tenant compte des morts déjà enregistrées. */
   private addSpawns(mapId: string, points: Array<[MonsterKindId, number, number]>): void {
     const now = Date.now();
+    // L'île des Guilis est le tutoriel : une fois nettoyée, elle ne réarme
+    // plus ses monstres — contrairement à l'île du Dodo qui continue à respawn.
+    const permanent = mapId === "guilis";
     points.forEach(([kind, x, y], i) => {
       const key = `${mapId}:${i}`;
       const killedAt = this.spawnsKilled[key] ?? 0;
+      if (permanent && killedAt) {
+        this.spawns.push({ key, kind, x, y, monster: null, timer: Infinity });
+        return;
+      }
       const remaining =
         killedAt && killedAt <= now ? MONSTER_KINDS[kind].respawn - (now - killedAt) / 1000 : 0;
       const spawn: SpawnPoint = {
@@ -459,7 +524,8 @@ export class Game {
   private handleAttack(): void {
     if (this.paused) return;
     if (!this.player.attack()) return;
-    const range = this.player.radius + 26;
+    // Même portée et même angle que la zone dessinée par Player.drawAttackZone
+    const range = this.player.radius + ATTACK_REACH;
     // Une attaque fait aussi éclater les bulles à portée
     if (this.bubbles.popNear(this.player.x, this.player.y, range) > 0) {
       this.audio.play("pop");
@@ -472,7 +538,7 @@ export class Game {
       const dist = Math.hypot(dx, dy);
       const half = Math.max(m.def.width, m.def.height) / 2;
       const facingDot = (dx * this.player.facing.x + dy * this.player.facing.y) / (dist || 1);
-      if (dist < range + half && facingDot > -0.2) {
+      if (dist < range + half && facingDot > ATTACK_MIN_DOT) {
         m.takeHit(this.player.force, this.player.x, this.player.y);
         this.audio.play(m.alive ? "hit" : "kill");
         if (!m.alive) this.onMonsterKilled(spawn);
@@ -500,7 +566,8 @@ export class Game {
     }
     if (gained > 0) this.onLevelUp();
     spawn.monster = null;
-    spawn.timer = def.respawn;
+    // L'île des Guilis (tutoriel) ne réarme plus ses monstres une fois tués.
+    spawn.timer = this.currentMapId === "guilis" ? Infinity : def.respawn;
     this.spawnsKilled[spawn.key] = Date.now();
     this.requestSave();
   }
@@ -551,19 +618,20 @@ export class Game {
       this.inventoryPanel.open ||
       this.worldMap.open ||
       this.housePanel.open ||
-      this.fade > 0
+      this.fade > 0 ||
+      this.sleep > 0
     );
   }
 
   private toggleInventory(): void {
-    if (this.dialogue.open || this.worldMap.open || this.housePanel.open || this.fade > 0) return;
+    if (this.dialogue.open || this.worldMap.open || this.housePanel.open || this.fade > 0 || this.sleep > 0) return;
     this.inventoryPanel.toggle();
     this.audio.play("ui");
     if (this.inventoryPanel.open) this.controls.inventoryBadge = false;
   }
 
   private handleTap(sx: number, sy: number): void {
-    if (this.fade > 0) return;
+    if (this.fade > 0 || this.sleep > 0) return;
     if (this.dialogue.open) {
       this.dialogue.advance();
       this.audio.play("dialogue");
@@ -597,7 +665,7 @@ export class Game {
       if (this.nearTap(wx, wy, home.bed)) {
         this.player.hp = this.player.maxHp;
         this.audio.play("sleep");
-        this.showHint("Poulpette a fait une bonne sieste 💤", 2.5);
+        this.sleep = SLEEP_DURATION;
         this.saveNow();
         return;
       }
@@ -638,7 +706,13 @@ export class Game {
       this.dialogue.show(npc.name, MARMOTTE_INTRO);
       this.onDialogueEnd = () => {
         this.welcome.stage = "active";
-        this.welcome.kills = 0;
+        // Rattrapage : les Chats de l'île des Guilis ne repoussant plus, un
+        // joueur qui en aurait tué avant de parler à la Marmotte doit quand
+        // même voir sa quête progresser (même logique que les coquillages).
+        this.welcome.kills = Math.min(
+          this.spawns.filter((s) => s.kind === "chat" && s.monster === null).length,
+          QUEST_TARGET
+        );
         this.welcome.shells = Math.min(this.inventory.coquillage ?? 0, QUEST_TARGET);
         this.controls.inventoryBadge = true;
         this.showHint("Nouvelle quête : Bienvenue chez les Guilis (voir 🎒)", 4);
@@ -784,7 +858,11 @@ export class Game {
   }
 
   private resize(): void {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Résolution réelle de l'écran (jusqu'à 3x) : plafonné à 2, le navigateur
+    // étirait le canvas avec lissage sur les téléphones à 2,6-3x, et tout le
+    // pixel art devenait flou. Si le téléphone n'arrive pas à tenir 60 fps à
+    // 3x, la boucle redescend le plafond à 2 (voir start()).
+    const dpr = Math.min(window.devicePixelRatio || 1, this.dprCap);
     this.width = window.innerWidth;
     this.height = window.innerHeight;
     this.canvas.width = Math.round(this.width * dpr);
@@ -798,11 +876,30 @@ export class Game {
 
   // ----------------------------------------------------------------- boucle
 
+  /** Plafond de densité du canvas : 3, ramené à 2 si le téléphone rame. */
+  private dprCap = 3;
+  /** Durée moyenne d'une image (ms), lissée : juge si le plafond tient. */
+  private frameMsAvg = 16.7;
+
   start(): void {
     this.lastTime = performance.now();
     const frame = (now: number) => {
-      const rawDt = Math.min((now - this.lastTime) / 1000, 0.25);
+      const frameMs = now - this.lastTime;
+      const rawDt = Math.min(frameMs / 1000, 0.25);
       this.lastTime = now;
+      // Repli de performance : après 4 s de jeu, si une image prend en moyenne
+      // plus de 18 ms (moins de ~55 fps), on redescend à 2x, une fois pour
+      // toutes. Les pauses d'onglet (> 250 ms) ne comptent pas.
+      if (frameMs < 250) this.frameMsAvg = this.frameMsAvg * 0.95 + frameMs * 0.05;
+      if (
+        this.dprCap === 3 &&
+        this.elapsed > 4 &&
+        this.frameMsAvg > 18 &&
+        (window.devicePixelRatio || 1) > 2
+      ) {
+        this.dprCap = 2;
+        this.resize();
+      }
       this.accumulator += rawDt;
       while (this.accumulator >= FIXED_DT) {
         this.update(FIXED_DT);
@@ -818,7 +915,7 @@ export class Game {
     this.elapsed += dt;
     // Renseigné à chaque tick, y compris en pause : un panneau ouvert doit
     // recevoir tous les taps, boutons du HUD compris.
-    this.controls.inputMode = this.dialogue.open || this.worldMap.open || this.housePanel.open || this.fade > 0
+    this.controls.inputMode = this.dialogue.open || this.worldMap.open || this.housePanel.open || this.fade > 0 || this.sleep > 0
       ? "panel"
       : this.inventoryPanel.open
         ? "inventory"
@@ -834,6 +931,13 @@ export class Game {
         this.fadeAction = null;
         action();
       }
+      this.updateCamera();
+      return;
+    }
+    // Sieste en cours : Poulpette ne bouge pas, seul l'effet visuel avance
+    if (this.sleep > 0) {
+      this.sleep = Math.max(0, this.sleep - dt);
+      if (this.sleep === 0) this.showHint("Poulpette a fait une bonne sieste 💤", 2.5);
       this.updateCamera();
       return;
     }
@@ -974,20 +1078,12 @@ export class Game {
     }
   }
 
-  /** Ramassage au contact et repousse des ressources. */
+  /** Ramassage au contact des ressources : une fois prise, une ressource ne repousse plus. */
   private updateNodes(): void {
-    const now = Date.now();
     for (const node of this.nodes) {
-      const takenAt = this.nodesTaken[node.key] ?? 0;
-      if (takenAt !== 0) {
-        // Date future = horloge de l'appareil reculée : on repousse tout de suite
-        if (takenAt > now || now - takenAt >= REGROW_MS[node.kind]) {
-          delete this.nodesTaken[node.key];
-        }
-        continue;
-      }
+      if ((this.nodesTaken[node.key] ?? 0) !== 0) continue;
       if (Math.hypot(node.x - this.player.x, node.y - this.player.y) < this.player.radius + 8) {
-        this.nodesTaken[node.key] = now;
+        this.nodesTaken[node.key] = Date.now();
         if (node.kind === "huitre") {
           this.gainItem("coquillage", 1);
         } else {
@@ -1002,8 +1098,12 @@ export class Game {
 
   private render(): void {
     const ctx = this.ctx;
-    ctx.fillStyle = this.currentMapId === "maison" ? "#0f1424" : TILE_COLORS[Tile.Water];
-    ctx.fillRect(0, 0, this.width, this.height);
+    // Fond uni seulement si la carte peinte ne couvre pas tout l'écran : une
+    // passe plein écran de moins par image (compte à 3x sur mobile).
+    if (!this.paintedMapCoversView()) {
+      ctx.fillStyle = this.currentMapId === "maison" ? "#0f1424" : TILE_COLORS[Tile.Water];
+      ctx.fillRect(0, 0, this.width, this.height);
+    }
 
     ctx.save();
     ctx.scale(this.scale, this.scale);
@@ -1016,6 +1116,7 @@ export class Game {
     this.bubbles.draw(ctx, this.elapsed, this.sprites);
     this.player.draw(ctx, this.sprites);
     this.drawFloatingTexts(ctx);
+    if (this.sleep > 0) this.drawSleepFx(ctx);
 
     ctx.restore();
 
@@ -1028,7 +1129,8 @@ export class Game {
       this.inventory,
       this.player,
       this.welcome,
-      this.voyage
+      this.voyage,
+      this.sprites
     );
     this.housePanel.draw(ctx, this.width, this.height, this.houseLevel, this.inventory);
     this.worldMap.draw(ctx, this.width, this.height);
@@ -1043,6 +1145,30 @@ export class Game {
       ctx.fillStyle = `rgba(0,0,0,${Math.min(1, alpha)})`;
       ctx.fillRect(0, 0, this.width, this.height);
     }
+
+    // Sieste : fondu bleu nuit (jamais tout à fait opaque, Poulpette reste
+    // visible) qui monte puis redescend, pour montrer qu'elle dort.
+    if (this.sleep > 0) {
+      const alpha = this.sleep > SLEEP_HALF
+        ? (SLEEP_DURATION - this.sleep) / SLEEP_HALF
+        : this.sleep / SLEEP_HALF;
+      ctx.fillStyle = `rgba(10,16,42,${Math.min(0.75, alpha)})`;
+      ctx.fillRect(0, 0, this.width, this.height);
+    }
+  }
+
+  /** Un 💤 qui monte et s'estompe au-dessus de Poulpette pendant la sieste. */
+  private drawSleepFx(ctx: CanvasRenderingContext2D): void {
+    const progress = 1 - this.sleep / SLEEP_DURATION; // 0 -> 1
+    const alpha =
+      progress < 0.15 ? progress / 0.15 : progress > 0.85 ? (1 - progress) / 0.15 : 1;
+    const bob = Math.sin(progress * Math.PI * 3) * 3;
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+    ctx.font = "20px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("💤", this.player.x + 16, this.player.y - 22 - progress * 10 + bob);
+    ctx.restore();
   }
 
   private drawMap(ctx: CanvasRenderingContext2D): void {
@@ -1051,13 +1177,31 @@ export class Game {
     const endX = Math.min(this.map.width, Math.ceil((this.camera.x + this.width / this.scale) / TILE) + 1);
     const endY = Math.min(this.map.height, Math.ceil((this.camera.y + this.height / this.scale) / TILE) + 1);
 
+    const background = MAP_BACKGROUNDS[this.currentMapId];
+    if (
+      background !== undefined &&
+      this.sprites.drawBackground(
+        ctx,
+        background,
+        this.map.width * TILE,
+        this.map.height * TILE,
+        this.camera.x,
+        this.camera.y,
+        this.width / this.scale,
+        this.height / this.scale
+      )
+    ) {
+      this.drawPaintedMapOverlays(ctx, startX, startY, endX, endY);
+      return;
+    }
+
     for (let y = startY; y < endY; y++) {
       for (let x = startX; x < endX; x++) {
         const tile = this.map.get(x, y);
         const tileSprite = TILE_SPRITES[tile];
         const drawn =
           tileSprite !== undefined &&
-          this.sprites.drawTile(ctx, tileSprite, x * TILE, y * TILE, TILE);
+          this.sprites.drawTile(ctx, tileSprite, x * TILE, y * TILE, TILE, tileVariant(x, y));
         if (!drawn) {
           ctx.fillStyle = TILE_COLORS[tile];
           ctx.fillRect(x * TILE, y * TILE, TILE + 1, TILE + 1);
@@ -1103,6 +1247,53 @@ export class Game {
       ctx.fillText("Maison de Poulpette", 18.5 * TILE, 6 * TILE - 16);
     } else if (this.currentMapId === "maison") {
       this.drawHomeDecor(ctx);
+    }
+  }
+
+  /**
+   * Sur une carte peinte, la maison, l'eau et le bateau sont dans l'image : on
+   * ne garde que les indices de jeu qu'elle ne peut pas porter (flèche d'appel
+   * de la porte, cadenas du Bato tant qu'il n'est pas débloqué).
+   */
+  /** La carte peinte est-elle livrée et remplit-elle toute la vue caméra ? */
+  private paintedMapCoversView(): boolean {
+    const background = MAP_BACKGROUNDS[this.currentMapId];
+    if (background === undefined || !this.sprites.has(background)) return false;
+    const def = SPRITES[background];
+    if (def.drawWidth !== this.map.width * TILE || def.drawHeight !== this.map.height * TILE) return false;
+    const viewW = this.width / this.scale;
+    const viewH = this.height / this.scale;
+    return (
+      this.camera.x >= 0 &&
+      this.camera.y >= 0 &&
+      this.camera.x + viewW <= def.drawWidth &&
+      this.camera.y + viewH <= def.drawHeight
+    );
+  }
+
+  private drawPaintedMapOverlays(
+    ctx: CanvasRenderingContext2D,
+    startX: number,
+    startY: number,
+    endX: number,
+    endY: number
+  ): void {
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    for (let y = startY; y < endY; y++) {
+      for (let x = startX; x < endX; x++) {
+        const tile = this.map.get(x, y);
+        if (tile === Tile.Door || tile === Tile.Exit) {
+          const near = Math.hypot(this.player.x - (x + 0.5) * TILE, this.player.y - (y + 0.5) * TILE) < TILE * 3;
+          if (near && Math.floor(this.elapsed / 0.6) % 2 === 0) {
+            ctx.font = "bold 12px monospace";
+            ctx.fillText("↑", (x + 0.5) * TILE, y * TILE - 4);
+          }
+        } else if (tile === Tile.Boat && !this.boatUnlocked) {
+          ctx.font = "10px monospace";
+          ctx.fillText("🔒", (x + 0.5) * TILE, y * TILE - 2);
+        }
+      }
     }
   }
 

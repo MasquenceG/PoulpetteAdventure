@@ -16,13 +16,17 @@ export default defineConfig({
         orientation: "landscape",
         background_color: "#1a2b45",
         theme_color: "#1a2b45",
+        // Icône « La vague » (assets-local-creation/gen_icone.py). Android
+        // découpe l'icône maskable selon la forme du lanceur ; Poulpette tient
+        // dans le disque central de 80 % garanti visible.
         icons: [
-          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
           {
-            src: "/icons/icon-512.png",
+            src: "/icons/icon-maskable-512.png",
             sizes: "512x512",
             type: "image/png",
-            purpose: "any maskable"
+            purpose: "maskable"
           }
         ]
       },

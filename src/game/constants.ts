@@ -25,7 +25,13 @@ export enum Tile {
   // Île des Ronrons
   Shallow = 15,
   Reef = 16,
-  Moss = 17
+  Moss = 17,
+  // Tronc d'arbre : solide. Sur une carte peinte en 2.5D, le feuillage déborde
+  // au-dessus de la case, seul le tronc bloque.
+  Tree = 18,
+  // Normandie
+  /** Haie de bocage : solide, comme un tronc d'arbre. */
+  Hedge = 19
 }
 
 export const TILE_COLORS: Record<Tile, string> = {
@@ -46,7 +52,9 @@ export const TILE_COLORS: Record<Tile, string> = {
   [Tile.Boat]: "#7a4f2a",
   [Tile.Shallow]: "#4a90d9",
   [Tile.Reef]: "#6f7f86",
-  [Tile.Moss]: "#3f7a5a"
+  [Tile.Moss]: "#3f7a5a",
+  [Tile.Tree]: "#2f6b34",
+  [Tile.Hedge]: "#4a7a3a"
 };
 
 export const SOLID_TILES: ReadonlySet<Tile> = new Set([
@@ -54,7 +62,9 @@ export const SOLID_TILES: ReadonlySet<Tile> = new Set([
   Tile.House,
   Tile.Rock,
   Tile.Wall,
-  Tile.Reef
+  Tile.Reef,
+  Tile.Tree,
+  Tile.Hedge
 ]);
 
 /** Tuiles qui déclenchent une transition quand Poulpette marche dessus. */

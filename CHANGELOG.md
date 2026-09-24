@@ -9,6 +9,153 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-24 — branche `claude/game-design-summary-md-9ncnob`
+
+- **`GAME_DESIGN.md`** : le game design (histoire, personnages, objets,
+  cartes, liaisons entre cartes, quêtes, noms figés) est extrait de
+  `CLAUDE.md` vers ce nouveau fichier, référence canonique que tout agent
+  doit lire avant de nommer/écrire du contenu de jeu.
+- **Fil narratif ChatChoux et Choupisson** : le but ultime de Poulpette
+  (retrouver une chouette et un hérisson perdus de vue), révélé par la Grosse
+  Marmotte une fois les quêtes actuelles terminées, avec un mécanisme façon
+  Mario (« raté de peu ») pour enchaîner les futures cartes. Design
+  uniquement pour l'instant : le dialogue de révélation n'est pas encore
+  écrit dans le code.
+- **Piquotin renommé en Crabe**, de bout en bout (id de code, sprite,
+  placeholder recoloré en orange, docs). Aucun impact sur les sauvegardes
+  existantes.
+- **Normandie, troisième carte** : implémentée (60×44 tuiles, mer au nord
+  reliée à la Mer des Bulles, bocage sur les autres bords via une nouvelle
+  tuile solide `Tile.Hedge`, 4 bâtiments posés en dur sans fonction de
+  gameplay). Peuplée de deux nouveaux monstres extérieurs : **Chat sauvage**
+  (variant plus corsé du Chat) et **Mouette** (nouveau comportement aérien à
+  piqué télégraphié — la machine à états du Crabe est généralisée en
+  `updateCharger()` pour être partagée par les deux). Pas encore accessible
+  en jeu normal (aucun trajet en bateau, aucun PNJ) : uniquement en pointant
+  `currentMap: "normandie"` dans une sauvegarde. `MapId` élargi sans bump de
+  `SAVE_VERSION` (ajout de contenu, pas de changement de format).
+- Documentation du lore de Normandie encore à moitié posée : bâtiments
+  (Premier appartement, ESIGELEC + « Devoir surveillé », Rotomagus, Boucherie
+  de Yoann), PNJ Geoffrey/Yoann/Vaches, DST de math et la catégorie
+  « Objets uniques légendaires » — tout ça dans `GAME_DESIGN.md`, rien dans
+  le code.
+- **Corrige un bug préexistant découvert pendant cette session** : un monstre
+  chasseur (Chat, Chat sauvage...) dont la distance à Poulpette tombe
+  exactement à 0 (position strictement confondue) produisait une division
+  par zéro (`NaN`), figeant le monstre et faisant disparaître le rendu des
+  tuiles de la carte le temps que ça dure. Reproduit sur l'île des Guilis
+  avec le Chat d'origine, donc totalement indépendant de Normandie ; non
+  atteignable en jeu normal (il faudrait spawn littéralement sur la position
+  d'un monstre). Garde-fou `distToPlayer || 1` sur la poursuite simple.
+
+### 2026-09-24 — branche `claude/icones-objets`
+
+- **Icônes des objets en pixel art**, dans le style du jeu : Coquillage,
+  Beignet de Guili et Cassonade dans le Sac (le panneau affiche désormais les
+  icônes, la pastille de couleur reste en repli), bancs d'huîtres et plants de
+  cassonade sur les cartes. Livrés à la résolution native de leur dessin.
+
+### 2026-09-24 — branche `claude/icone-pwa`
+
+- **Vraie icône d'application** : « La vague » (Poulpette qui sort de l'eau
+  turquoise parmi les bulles), choisie parmi cinq propositions. Générée en
+  local (`assets-local-creation/gen_icone.py`), grille de pixels retrouvée
+  pour des bords nets. Manifeste : icônes `any` 192 et 512, et une icône
+  `maskable` 512 séparée (Android uniquement, pas d'icône Apple ni desktop).
+- Retrait du générateur d'icônes placeholder (`npm run icons`), qui aurait
+  écrasé la vraie icône.
+
+### 2026-09-24 — branche `claude/zone-attaque`
+
+- **Zone d'attaque de Poulpette rétablie** avec les sprites (elle n'était
+  dessinée que par le placeholder de l'Alpha). Elle montre désormais la
+  portée réelle du coup : éventail translucide à bord net, rayon + 26 unités,
+  ±100° devant elle, orienté comme au début du coup, estompé en 0,3 s.
+  Portée et angle partagés entre le dessin et le calcul du coup
+  (`ATTACK_REACH`, `ATTACK_MIN_DOT` dans `Player.ts`).
+
+### 2026-09 — branche `assets/poulpette-marche` (en cours)
+
+- **Direction artistique fixée** : pixel art cozy en vue 3/4 façon Stardew,
+  après l'abandon des sprites 32×32 puis de la feutrine.
+- **Cartes peintes** : l'île des Guilis est dessinée par une image de fond
+  unique générée à partir de sa grille de collision (`MAP_BACKGROUNDS`,
+  `SpriteBank.drawBackground`). Nouvelle tuile solide `Tree` (seul le tronc
+  bloque). Sans carte livrée, le rendu par tuiles de l'Alpha revient.
+- `map_guilis.png` passe en 1920×1152 (dessinée sur 1280×768 unités), style riche (Qwen-Image-Edit, génération
+  unique à 48 px/case, denoise 0,9).
+- **Île du Dodo peinte** (`map_dodo.png`, 1728×1248 dessinée sur 1152×832 unités) : lagon à nénuphars,
+  jardin de mousse à fougères, barrière de récifs en rochers. 9 arbres ajoutés
+  à la grille (tronc solide), loin des Crabes, de la chouette et du jardin.
+- **Poulpette en pixel art**, d'après la peluche (concept 1) : marche dans les
+  quatre directions, repos, attaque et propulsion, animées par rebonds. Cadres
+  de 48 px au lieu de 32. Attaque orientée : vers le bas, vers le haut (de dos)
+  et de côté (fente de profil, miroir pour la gauche) ; repli sur l'attaque de
+  face si une planche orientée manque.
+- **Grosse Marmotte, Petite chouette qui chante (rose), Chats et Crabes en
+  pixel art**, animés : la marmotte respire, la chouette se balance en
+  chantant, chats et crabes trottinent et se retournent selon leur direction
+  (plus vite pendant la charge du crabe). « ! » des PNJ et barre de vie des
+  monstres replacés au-dessus des sprites.
+- **Netteté sur téléphone** : canvas à la densité réelle de l'écran (jusqu'à
+  3× au lieu de 2×, `image-rendering: pixelated`), personnages livrés à la
+  résolution native de leur dessin, cartes à 48 px/case (64 pour la maison).
+- **Intérieur de la maison peint** (`map_maison.png`, 896×576 dessinée sur
+  448×288 unités) : parquet, lit à
+  courtepointe, établi et ses outils, tapis tressé, porte et paillasson.
+- Une carte peinte n'est affichée que si sa taille correspond exactement à
+  celle de sa carte (garde-fou pour les pièces agrandies de la maison).
+- Génération des assets désormais 100 % locale avec Claude :
+  `pixel-generator.md` remplacé par `assets-local-creation/README.md` ;
+  `assets-manifest.json` et `assets:check` deviennent obsolètes.
+
+### 2026-09-02 — Cassonade inatteignable sur l'île du Dodo
+
+- **Corrige un plant de cassonade placé sur une tuile d'eau profonde**
+  (`DodoIsland.sugarSpots[2]`, signalé par l'utilisateur en test sur
+  téléphone : le nœud était visible mais impossible à ramasser, coincé dans
+  la bordure de la carte). Repositionné sur une tuile de mousse accessible
+  (29.5, 4.5) au lieu de (32.5, 4.5). Vérification systématique des autres
+  points fixes (monstres, PNJ, huîtres) : aucun autre cas.
+
+### 2026-09-02 — branche `claude/disable-house-upgrade-jj9qvf`
+
+- **Amélioration de la maison désactivée** : trop facile à obtenir avec
+  seulement deux îles. Le code reste en place (`HousePanel`, `upgradeHouse()`,
+  `HOUSE_UPGRADES`) mais l'établi affiche désormais un message d'attente au
+  lieu d'ouvrir le panneau. `houseLevel` reste bloqué à 1.
+- **Pincefort, Gloutonet, Perle et Algue croquante retirés du jeu** (code,
+  sprites du manifest et références supprimés, pas juste désactivés). Ces
+  noms sont libres pour de futurs ennemis/objets. La quête « Cap sur l'île du
+  Dodo » ne demande plus que de récolter la cassonade (ne demande plus de
+  chasser de Gloutonets). Dialogues et récompenses ajustés en conséquence.
+- `assets-manifest.json` réduit à 36 fichiers / 57 frames (suppression des
+  entrées des sprites retirés).
+- Aucun changement de `SaveData` / `SAVE_VERSION` : le champ
+  `VoyageQuest.gloutonets` reste dans le format de sauvegarde (toujours à 0,
+  ignoré par le jeu) pour ne pas casser les sauvegardes existantes ; les
+  anciens objets `algue`/`perle` en inventaire sont silencieusement ignorés
+  au chargement.
+- **Nouvel effet de sieste** : taper sur le lit déclenche désormais un fondu
+  bleu nuit (jamais totalement opaque) avec un 💤 qui monte au-dessus de
+  Poulpette pendant ~1,4 s, avant de restaurer les PV au max. Contrôles
+  neutralisés pendant l'effet, sur le même modèle que le fondu de transition
+  entre cartes.
+- **Ressources et monstres à usage unique** : les ressources ramassables
+  (huîtres, cassonade) ne repoussent plus jamais une fois prises. Les
+  monstres de l'île des Guilis (le tutoriel) ne réapparaissent plus une fois
+  tués — l'île du Dodo garde son respawn habituel. Aucun changement de
+  `SaveData` : `nodesTaken`/`spawnsKilled` gardent le même format, seule la
+  logique de relecture change.
+  - Rattrapage de la quête tutoriel : un joueur qui tue des Chats avant de
+    parler à la Grosse Marmotte voit désormais ses kills comptés au démarrage
+    de la quête (les Chats ne repoussant plus, sans ce rattrapage la quête
+    pouvait devenir incomplétable — trouvé en revue `tech-lead`).
+  - `SaveManager.sanitizeTimestamps` clampe désormais une date future
+    (horloge d'appareil mal réglée) à « maintenant » au lieu de supprimer la
+    clé, pour ne jamais faire réapparaître une ressource/un monstre censé
+    être définitivement pris/tué.
+
 ### 2026-09-02 — branche `claude/game-names-list-pug0fa`
 
 - Renommage de trois noms figés du jeu : le monstre « Chatouilleux » devient

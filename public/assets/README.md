@@ -1,60 +1,59 @@
-# Sprites du jeu
+# Assets du jeu
 
-Les vrais assets pixel art vivent ici. Ils sont servis tels quels par Vite et
-précachés par le service worker (le jeu reste jouable hors ligne).
-
-> **Pre-Alpha / Alpha : ce dossier est vide, et c'est voulu.** Le jeu tourne
-> uniquement avec des formes géométriques dessinées au canvas. Les assets
-> arrivent en Beta (itération 3 de [ROADMAP.md](../../ROADMAP.md)).
+Les vrais assets vivent ici. Ils sont servis tels quels par Vite et précachés
+par le service worker (le jeu reste jouable hors ligne).
 
 ## Comment produire un asset
 
-Voir **[pixel-generator.md](../../pixel-generator.md)** — le générateur tourne
-en local sur le GPU de l'utilisateur, une session cloud ne peut pas l'exécuter.
+Voir **[assets-local-creation/README.md](../../assets-local-creation/README.md)** :
+génération locale sur la RTX 5080, dans Docker.
 
 ## `assets.json` — la provenance, et pourquoi elle est obligatoire
 
-Un sprite sans sa graine ni son prompt n'est **pas reproductible** : impossible
-de régénérer une frame assortie six mois plus tard, ou de refaire la même pose
-dans une autre direction. Chaque fichier livré doit donc avoir son entrée.
+Le moteur ne charge **que** les fichiers déclarés ici : un fichier présent mais
+non déclaré est ignoré. Et un asset sans sa graine ni ses réglages n'est **pas
+reproductible** : impossible de refaire une variante assortie six mois plus
+tard. Chaque fichier livré a donc son entrée.
 
 ```jsonc
 {
-  // Palette verrouillée pour l'ensemble du jeu (null tant qu'aucune n'est figée)
-  "palette": { "name": "poulpette", "from": "a-20260830-075842-703" },
-
   "assets": {
-    "poulpette_walk_down.png": {
-      "asset_ids": ["a-2026...-001", "a-2026...-002", "a-2026...-003", "a-2026...-004"],
-      "prompt": "a cute small white octopus with big round eyes, seen from behind, walking",
-      "seed": 1234,
-      "checkpoint": "sd_xl_base_1.0.safetensors",
-      "lora": "pixel-art-xl.safetensors",
-      "repixel": "--colors 12 --opaque-cut 0.3",
-      "frames": 4,
-      "frameWidth": 32,
-      "frameHeight": 32
+    "map_guilis.png": {
+      "asset_ids": ["map/brut_d100L_101.png"],      // sortie brute dans pixel-art/output
+      "prompt": "Qwen-Image-Edit : image1 = maquette, image2 = référence de style…",
+      "seed": 101,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "Lightning 4 steps (cfg 1.0, denoise 1.0)",
+      "repixel": "réduction BOX x2 puis 96 couleurs octree + k-means — gen_map.py pixel",
+      "frames": 1,
+      "frameWidth": 640,
+      "frameHeight": 384
     }
   }
 }
 ```
 
-- **`asset_ids`** : les identifiants rendus par le générateur, dans l'ordre des
-  frames. C'est ce qui permet de relancer un `repixel` sans régénérer.
+- **`frames` / `frameWidth` / `frameHeight`** : ils doivent correspondre à
+  l'entrée de `SPRITES` dans `src/game/render/Sprites.ts` et à la taille réelle
+  du PNG (cadre de l'image, en pixels). Sinon le moteur garde le placeholder.
+- **Taille dessinée** : dans `SPRITES`, les deux derniers nombres (`drawWidth`,
+  `drawHeight`) donnent la taille en jeu, en unités monde. Un personnage ou une
+  carte est livré à la résolution de son dessin, plus fine que sa taille en
+  jeu (ex. Poulpette : cadre de 74 px dessiné sur 48 unités ; carte des
+  Guilis : 1920×1152 dessinée sur 1280×768) : c'est ce qui le garde net. Une
+  carte n'est affichée que si sa taille dessinée est exactement celle de sa
+  carte.
 - **`seed`** : la même pour toutes les frames d'une animation, sinon le style
   saute d'une image à l'autre.
-- **`frames` / `frameWidth` / `frameHeight`** : lus par le moteur pour découper
-  la planche.
 
 ## Conventions de nommage
 
 | Type | Motif | Exemple |
 | --- | --- | --- |
+| Carte peinte | `map_<carte>.png` | `map_guilis.png` |
 | Animation | `<sujet>_<action>_<direction>.png` | `poulpette_walk_down.png` |
-| Sprite fixe | `<sujet>_<état>.png` | `guili_idle.png` |
-| Tuile | `tile_<nom>.png` | `tile_grass.png` |
+| Sprite fixe | `<sujet>_<état>.png` | `monster_chat.png` |
 | Objet | `item_<id>.png` | `item_cassonade.png` |
 
 Les identifiants d'objets et de monstres suivent ceux du code
-(`src/game/items.ts`, `src/game/entities/Monster.ts`) : `cassonade`,
-`gloutonet`, `chat`…
+(`src/game/items.ts`, `src/game/entities/Monster.ts`).

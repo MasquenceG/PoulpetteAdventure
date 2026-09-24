@@ -21,7 +21,7 @@ export class GuilisIsland extends GameMap {
   /** Bout du ponton : embarquement sur Le Bato. */
   readonly boatSpot = { x: 20.5 * TILE, y: 22 * TILE };
 
-  /** Bancs d'huîtres : coquillages (repousse 180 s). */
+  /** Bancs d'huîtres : coquillages, à usage unique (ne repoussent pas). */
   readonly oysterSpots: ReadonlyArray<{ x: number; y: number }> = [
     { x: 7.5 * TILE, y: 15.5 * TILE },
     { x: 32.5 * TILE, y: 10.5 * TILE },
@@ -50,11 +50,16 @@ export class GuilisIsland extends GameMap {
     // Ponton et Le Bato (au sud)
     for (let y = 19; y < 23; y++) this.set(20, y, Tile.Pontoon);
     this.set(20, 23, Tile.Boat);
-    // Rochers : repaires des Piquotins
+    // Rochers : repaires des Crabes
     this.set(11, 6, Tile.Rock);
     this.set(12, 6, Tile.Rock);
     this.set(29, 16, Tile.Rock);
     this.set(30, 17, Tile.Rock);
+    // Arbres au bord de la prairie : à l'écart des apparitions de monstres,
+    // des huîtres, de la Marmotte et du chemin vers le ponton.
+    for (const [x, y] of [[9, 9], [8, 12], [10, 17], [15, 5], [24, 5], [31, 8], [33, 13], [16, 19]]) {
+      this.set(x, y, Tile.Tree);
+    }
 
     // Bordure de la carte : plage puis eau peu profonde avant l'eau profonde
     this.addShallowShoreline();

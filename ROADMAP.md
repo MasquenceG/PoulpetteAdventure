@@ -92,35 +92,27 @@ senior-developer (implémentation), tech-lead (revue avant merge).
 
 ## Itération 3 — Beta 1 « les vrais assets »
 
-**Objectif : remplacer les placeholders par du pixel art style Stardew Valley.**
+**Objectif : remplacer les placeholders par du pixel art cozy en vue 3/4 façon
+Stardew Valley.** Mode d'emploi : **[assets-local-creation/README.md](assets-local-creation/README.md)**.
 
-- [x] Générateur local opérationnel (RTX 5080, Docker, ComfyUI + LoRA pixel art),
-      piloté par un script unique — voir **[pixel-generator.md](pixel-generator.md)**.
-- [ ] Sprites de Poulpette avec animations (marche 4 directions, combat, manger…),
-      tileset des deux îles, PNJ, monstres.
-      ⏳ **Livraison en cours** : la branche `origin/assets/poulpette-marche`
-      (`c1557fb`) apporte `poulpette_walk_down.png` et `poulpette_walk_up.png`
-      (4 frames de 32×32, palette verrouillée de 16 couleurs) ; `walk_side`
-      manque encore. Cette branche part d'un commit **antérieur** au système de
-      sprites et aux renommages : n'en reprendre que `public/assets/`, jamais
-      merger telle quelle. Détail dans CLAUDE.md.
-- [x] Système d'animation par spritesheet dans le moteur : `SpriteBank`
+- [x] Génération locale opérationnelle (RTX 5080, Docker, ComfyUI,
+      Qwen-Image-Edit-2511). Pistes abandonnées : sprites 32×32, feutrine.
+- [x] Système de sprites dans le moteur : `SpriteBank`
       (`src/game/render/Sprites.ts`), bascule automatique placeholder → sprite
-      pilotée par `public/assets/assets.json`, marche 4 directions, attaque,
-      Propulsion, télégraphe des monstres, tuiles, décor, cœurs du HUD.
-- [x] Liste de courses `assets-manifest.json` (10 lots, 41 fichiers) et
-      validateur `npm run assets:check`.
+      pilotée par `public/assets/assets.json`.
+- [x] Cartes peintes : une image de fond par île, générée à partir de la grille
+      de collision (`MAP_BACKGROUNDS`, tuile `Tree`).
+- [ ] Île des Guilis dans le style riche recherché (livrée, en attente d'avis).
+- [ ] Île du Dodo et intérieur de la maison, niveau 1 (livrés, en attente d'avis).
+- [x] Poulpette animée d'après la peluche (concept 1, rebonds ; taille à confirmer en jeu).
+- [x] PNJ (Grosse Marmotte, Petite chouette) et monstres (Chat, Crabe) animés.
+- [ ] Effet 2.5D : passer derrière un toit ou un feuillage (calque de premier plan, tri en Y).
 - [ ] UI habillée (cadres, boutons, cœurs pixel art).
 - [ ] Écran titre + écran « installe-moi » PWA.
-- [ ] Passer `GAME_VERSION` à `0.4.0-beta1` quand l'itération démarre.
+- [ ] Passer `GAME_VERSION` à `0.4.0-beta1`.
 
-**Ordre conseillé** : suivre l'ordre des lots d'`assets-manifest.json` — Poulpette
-d'abord (c'est elle qu'on regarde tout le temps), puis les monstres, puis les
-tuiles, puis le décor et l'UI. Chaque lot livré est immédiatement visible dans le
-jeu sans toucher au code : c'est `public/assets/assets.json` qui commande.
-
-**Agents** : **pixel-artist** (prompts de génération, palettes, contrôle qualité des
-sprites), game-master (cohérence visuelle/lisibilité), senior-developer, tech-lead.
+**Agents** : **pixel-artist** (direction artistique, contrôle qualité),
+game-master (lisibilité), senior-developer, tech-lead.
 
 ## Itération 4 — Beta 2 et suite
 
@@ -128,42 +120,19 @@ sprites), game-master (cohérence visuelle/lisibilité), senior-developer, tech-
 - [ ] Monitoring léger (taille du bundle, Lighthouse PWA).
 - [ ] Polissage performance (Android milieu de gamme, 60 fps).
 
----
+### Normandie — troisième carte (en cours)
 
-## 📌 Note pour la Beta : génération des assets (à trancher plus tard)
+Fil narratif complet dans **[GAME_DESIGN.md](GAME_DESIGN.md)** (le but ultime
+de Poulpette : retrouver ChatChoux et Choupisson).
 
-Exigences : style Stardew Valley, gratuit, fiable, avec animations
-(marche, combat, manger…). Machine locale disponible : **RTX 5080**.
+- [x] Carte (60×44, mer au nord, bocage sur les autres bords), bâtiments posés
+      en dur, deux nouveaux monstres extérieurs (Chat sauvage, Mouette).
+- [ ] Trajet en bateau depuis l'île du Dodo (pas encore accessible en jeu).
+- [ ] PNJ (Geoffrey, Yoann, Vaches) et dialogue de révélation de la Grosse
+      Marmotte.
+- [ ] Fonction de gameplay des bâtiments (Premier appartement, ESIGELEC dont
+      « Devoir surveillé », Rotomagus, Boucherie de Yoann) — à préciser par
+      l'utilisateur.
+- [ ] Objets uniques légendaires (DST de math + 2 autres non encore nommés) et
+      réécriture du coût de la première amélioration de la maison.
 
-**Piste privilégiée — génération locale (gratuite) :**
-- Stable Diffusion (SDXL ou Flux.1-dev) via **ComfyUI** ou **Automatic1111** sur la
-  RTX 5080, avec des LoRA spécialisés pixel art (ex. « pixel-art-xl »).
-- Post-traitement : réduction/quantification de palette + mise à la grille
-  (ex. Aseprite — payant mais compilable gratuitement depuis les sources — ou
-  libresprite/GIMP + scripts).
-- Pour les animations : génération de frames clés puis retouche manuelle, ou outils
-  dédiés type spritesheet par pose.
-
-**Piste de secours — API en ligne** (si la génération locale n'est pas assez fiable) :
-API d'images avec quota gratuit, à réévaluer au moment de la Beta.
-
-**Piste complémentaire :** packs d'assets libres (itch.io, OpenGameArt, licences
-CC0) comme base, retouchés pour coller au style.
-
-Décision à prendre au début de l'itération 3, avec l'agent `pixel-artist`
-(voir `.claude/agents/pixel-artist.md`, qui détaille déjà le pipeline envisagé).
-
-👉 **Installation** : [assets-pipeline.md](assets-pipeline.md) — préparation d'une
-RTX 5080 (Blackwell), ComfyUI, LoRA pixel art, et le post-traitement qui
-transforme une image « style pixel » en véritable sprite 32×32.
-
-👉 **Mode d'emploi** : [pixel-generator.md](pixel-generator.md) — les commandes,
-l'écriture des prompts, les réglages de `repixel`, la palette partagée et la
-livraison dans le dépôt.
-
-**Répartition du travail** : le générateur tourne sur la machine de
-l'utilisateur, donc une **session Claude Code locale** produit les sprites et
-les pousse sur une branche `assets/*` ; la **session cloud** relit, intègre au
-moteur et déploie sur staging. Le dépôt sert de contrat entre les deux — il
-transporte `CLAUDE.md` et les agents, donc la session locale hérite des mêmes
-règles sans qu'on ait à les lui réexpliquer.

@@ -1,5 +1,7 @@
 import { GameMap } from "../world/GameMap";
 import { frameAt, frameOnce, type SpriteBank } from "../render/Sprites";
+import type { CutoutBank } from "../render/CutoutBank";
+import type { CutoutPose, CutoutView } from "../render/Cutout";
 import { TILE, TILE_SPEED } from "../constants";
 import {
   HOUSE_DASH_COOLDOWN,
@@ -12,6 +14,15 @@ import {
 
 const DASH_DISTANCE = 96; // 3 tuiles
 const DASH_DURATION = 0.18; // s
+
+/** Durée d'un coup (s) : animation, zone dessinée et délai entre deux coups. */
+export const ATTACK_DURATION = 0.3;
+/** Portée du coup au-delà du corps de Poulpette (unités monde). */
+export const ATTACK_REACH = 26;
+/** Un monstre est touché si cos(angle avec l'orientation) dépasse ce seuil. */
+export const ATTACK_MIN_DOT = -0.2;
+/** Demi-angle de la zone touchée (≈ 101,5°), pour la dessiner. */
+const ATTACK_HALF_ANGLE = Math.acos(ATTACK_MIN_DOT);
 
 interface InkPuff {
   x: number;
@@ -116,9 +127,16 @@ export class Player {
 
   attack(): boolean {
     if (this.attackTimer > 0 || this.dashing) return false;
-    this.attackTimer = 0.3;
+    this.attackTimer = ATTACK_DURATION;
+    // Orientation figée pour tout le coup : tourner le joystick pendant
+    // l'attaque ne fait pas sauter l'image d'une planche à l'autre.
+    this.attackFacingX = this.facing.x;
+    this.attackFacingY = this.facing.y;
     return true;
   }
+
+  private attackFacingX = 0;
+  private attackFacingY = 1;
 
   /** Propulsion : dash de 3 tuiles, invulnérable pendant. */
   tryDash(): boolean {
@@ -175,6 +193,9 @@ export class Player {
   private animTime = 0;
   /** Vrai quand le joystick demande un déplacement (anime la marche). */
   private moving = false;
+  /** Renseignés seulement si le pantin est entièrement livré. */
+  private cutouts: CutoutBank | null = null;
+  private cutoutPose: CutoutPose | null = null;
 
   /**
    * Dessine Poulpette : sprite si la planche est livrée, sinon le placeholder
@@ -184,8 +205,71 @@ export class Player {
     this.drawEffects(ctx);
     // Clignote pendant l'invulnérabilité
     if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 10) % 2 === 0) return;
-    if (sprites && this.drawSprite(ctx, sprites)) return;
-    this.drawPlaceholder(ctx);
+    if (!this.drawCutout(ctx) && !(sprites && this.drawSprite(ctx, sprites))) {
+      this.drawPlaceholder(ctx);
+    }
+    this.drawAttackZone(ctx);
+  }
+
+  /**
+   * Zone d'attaque, par-dessus Poulpette quel que soit le rendu : montre la
+   * portée réelle du coup (Game.handleAttack : rayon + ATTACK_REACH, et tout
+   * ce qui n'est pas franchement derrière elle, cos > -0,2 ≈ ±100°),
+   * orientée comme au début du coup, et s'estompe en 0,3 s.
+   */
+  private drawAttackZone(ctx: CanvasRenderingContext2D): void {
+    if (this.attackTimer <= 0) return;
+    const angle = Math.atan2(this.attackFacingY, this.attackFacingX);
+    const reach = this.radius + ATTACK_REACH;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, this.attackTimer / ATTACK_DURATION);
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(this.x, this.y);
+    ctx.arc(this.x, this.y, reach, angle - ATTACK_HALF_ANGLE, angle + ATTACK_HALF_ANGLE);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, reach, angle - ATTACK_HALF_ANGLE, angle + ATTACK_HALF_ANGLE);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  /**
+   * Branche le banc de pantins une fois les pièces chargées. Le tampon de pose
+   * est alloué ici, jamais dans la boucle de rendu.
+   */
+  attachCutouts(bank: CutoutBank): void {
+    if (!bank.has("poulpette")) return;
+    this.cutouts = bank;
+    this.cutoutPose = bank.createPose("poulpette");
+  }
+
+  /** Rendu marionnette : prioritaire sur les planches de sprites. */
+  private drawCutout(ctx: CanvasRenderingContext2D): boolean {
+    if (!this.cutouts || !this.cutoutPose) return false;
+    const horizontal = Math.abs(this.facing.x) > Math.abs(this.facing.y);
+    const view: CutoutView = horizontal ? "side" : this.facing.y < 0 ? "up" : "down";
+    const flip = horizontal && this.facing.x < 0;
+
+    let animation: string;
+    let time: number;
+    if (this.dashing) {
+      animation = "dash";
+      time = DASH_DURATION - this.dashTimer;
+    } else if (this.attackTimer > 0) {
+      animation = "attack";
+      time = ATTACK_DURATION - this.attackTimer;
+    } else if (this.moving) {
+      animation = "walk";
+      time = this.animTime;
+    } else {
+      animation = "idle";
+      time = this.animTime;
+    }
+    return this.cutouts.draw(ctx, "poulpette", this.cutoutPose, animation, time, this.x, this.y, view, flip);
   }
 
   /** Choisit la planche et la frame selon l'état courant. */
@@ -197,9 +281,21 @@ export class Player {
       const progress = 1 - this.dashTimer / 0.18;
       return sprites.draw(ctx, "poulpette_dash", frameOnce(progress, 4), this.x, this.y, flip);
     }
-    if (this.attackTimer > 0 && sprites.has("poulpette_attack")) {
-      const progress = 1 - this.attackTimer / 0.3;
-      return sprites.draw(ctx, "poulpette_attack", frameOnce(progress, 4), this.x, this.y, flip);
+    if (this.attackTimer > 0) {
+      // Planche orientée (selon l'orientation au début du coup) si elle est
+      // livrée, sinon l'attaque de face
+      const attackSide = Math.abs(this.attackFacingX) > Math.abs(this.attackFacingY);
+      const attackFlip = attackSide && this.attackFacingX < 0;
+      const oriented = attackSide
+        ? "poulpette_attack_side"
+        : this.attackFacingY < 0
+          ? "poulpette_attack_up"
+          : "poulpette_attack";
+      const attackId = sprites.has(oriented) ? oriented : "poulpette_attack";
+      if (sprites.has(attackId)) {
+        const progress = 1 - this.attackTimer / ATTACK_DURATION;
+        return sprites.draw(ctx, attackId, frameOnce(progress, 4), this.x, this.y, attackFlip);
+      }
     }
 
     const id = horizontal
@@ -236,7 +332,7 @@ export class Player {
     }
   }
 
-  /** Rendu placeholder (pre-Alpha/Alpha) : cercle blanc et arc d'attaque. */
+  /** Rendu placeholder (pre-Alpha/Alpha) : cercle blanc et yeux. */
   private drawPlaceholder(ctx: CanvasRenderingContext2D): void {
     // Corps : cercle blanc
     ctx.fillStyle = "#ffffff";
@@ -251,15 +347,5 @@ export class Player {
     ctx.arc(this.x + ex - 3, this.y + ey - 2, 1.8, 0, Math.PI * 2);
     ctx.arc(this.x + ex + 3, this.y + ey - 2, 1.8, 0, Math.PI * 2);
     ctx.fill();
-
-    // Arc d'attaque
-    if (this.attackTimer > 0) {
-      const angle = Math.atan2(this.facing.y, this.facing.x);
-      ctx.strokeStyle = "rgba(255,255,255,0.8)";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.radius + 12, angle - 0.9, angle + 0.9);
-      ctx.stroke();
-    }
   }
 }

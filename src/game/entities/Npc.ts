@@ -1,9 +1,18 @@
-import { frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
+import { SPRITES, frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
 
 /** Planche de sprites par PNJ. */
 const NPC_SPRITES: Record<string, SpriteId> = {
   marmotte: "npc_marmotte",
   chouette: "npc_chouette"
+};
+
+/**
+ * Hauteur du « ! » au-dessus du centre (unités monde) quand le sprite est
+ * livré : juste au-dessus de la tête dessinée (toque de la Marmotte comprise).
+ */
+const NPC_MARKER: Record<string, number> = {
+  marmotte: 40,
+  chouette: 28
 };
 
 /** PNJ — placeholder : cercle vert. Cliquer dessus ouvre un dialogue. */
@@ -30,8 +39,10 @@ export class Npc {
   draw(ctx: CanvasRenderingContext2D, time: number, sprites?: SpriteBank): void {
     const id = NPC_SPRITES[this.id];
     if (sprites && id && sprites.has(id)) {
-      sprites.draw(ctx, id, frameAt(time, 2, 2), this.x, this.y);
-      this.drawMarker(ctx, this.radius + 4);
+      const def = SPRITES[id];
+      sprites.draw(ctx, id, frameAt(time, def.frames, 4), this.x, this.y);
+      // Le « ! » au-dessus de la tête : le sprite dépasse le cercle du PNJ
+      this.drawMarker(ctx, NPC_MARKER[this.id] ?? def.drawHeight / 4 + 12);
       return;
     }
     // Corps : cercle vert qui "respire" légèrement

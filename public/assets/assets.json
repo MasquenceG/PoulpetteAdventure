@@ -1,5 +1,225 @@
 {
   "$comment": "Registre de provenance des sprites. Une entrée par fichier livré dans public/assets/. Voir README.md de ce dossier.",
-  "palette": null,
-  "assets": {}
+  "assets": {
+    "poulpette_walk_down.png": {
+      "asset_ids": ["perso/poulpette_concept_1.png"],
+      "prompt": "gen_perso.py concept (photo reference/PXL_20260827_085751156_small.jpg, PROMPT_POULPETTE) graine 1, puis gen_perso.py planche : animation 'walk' par rebond (ANIMS) de la vue de face.",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
+      "frames": 4,
+      "frameWidth": 74,
+      "frameHeight": 74
+    },
+    "poulpette_walk_up.png": {
+      "asset_ids": ["perso/poulpette_concept_1_dos_1.png"],
+      "prompt": "gen_perso.py vue (VUES['dos']) du concept 1, graine 1, puis planche : animation 'walk'.",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
+      "frames": 4,
+      "frameWidth": 74,
+      "frameHeight": 74
+    },
+    "poulpette_walk_side.png": {
+      "asset_ids": ["perso/poulpette_concept_1_profil_2.png"],
+      "prompt": "gen_perso.py vue (VUES['profil']) du concept 1, graine 2 (la graine 1 rendait une vue de face), puis planche : animation 'walk'. Profil vers la droite, miroir par le moteur.",
+      "seed": 2,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
+      "frames": 4,
+      "frameWidth": 74,
+      "frameHeight": 74
+    },
+    "poulpette_idle.png": {
+      "asset_ids": ["perso/poulpette_concept_1.png"],
+      "prompt": "Concept 1 (vue de face), gen_perso.py planche : animation 'idle' (respiration).",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
+      "frames": 4,
+      "frameWidth": 74,
+      "frameHeight": 74
+    },
+    "poulpette_attack.png": {
+      "asset_ids": ["perso/poulpette_concept_1.png"],
+      "prompt": "Concept 1 (vue de face), gen_perso.py planche : animation 'attack' (ecrase, etire, bascule).",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
+      "frames": 4,
+      "frameWidth": 74,
+      "frameHeight": 74
+    },
+    "poulpette_attack_up.png": {
+      "asset_ids": ["perso/poulpette_concept_1_dos_1.png"],
+      "prompt": "Vue de dos du concept 1 (gen_perso.py vue, graine 1), gen_perso.py planche : animation 'attack_up' (ramassee puis bond vers le haut).",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
+      "frames": 4,
+      "frameWidth": 74,
+      "frameHeight": 74
+    },
+    "poulpette_attack_side.png": {
+      "asset_ids": ["perso/poulpette_concept_1_profil_2.png"],
+      "prompt": "Vue de profil du concept 1 (gen_perso.py vue, graine 2), gen_perso.py planche : animation 'attack_side' (recul, fente penchee vers l'avant). Vers la droite, miroir par le moteur.",
+      "seed": 2,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
+      "frames": 4,
+      "frameWidth": 74,
+      "frameHeight": 74
+    },
+    "poulpette_dash.png": {
+      "asset_ids": ["perso/poulpette_concept_1.png"],
+      "prompt": "Concept 1 (vue de face), gen_perso.py planche : animation 'dash' (Propulsion, etirement vertical).",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
+      "frames": 4,
+      "frameWidth": 74,
+      "frameHeight": 74
+    },
+    "npc_marmotte.png": {
+      "asset_ids": ["perso/marmotte_concept_1.png"],
+      "prompt": "gen_perso.py concept_texte marmotte (PERSOS['marmotte'], PROMPT_PERSO, carte seule en reference de style) graine 1, choisie par l'utilisateur ; puis planche_unique marmotte : animation 'idle' (respiration).",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "planche_nette : grille native, cadre 106 px dessine a 80 unites, personnage 50 unites, pieds ligne 52",
+      "frames": 4,
+      "frameWidth": 106,
+      "frameHeight": 106
+    },
+    "npc_chouette.png": {
+      "asset_ids": ["perso/chouette_concept_2.png"],
+      "prompt": "gen_perso.py concept_texte chouette (PERSOS['chouette'], rose) graine 2, choisie par l'utilisateur ; puis planche_unique chouette : animation 'chante' (balancement).",
+      "seed": 2,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "planche_nette : grille native, cadre 106 px dessine a 64 unites, personnage 38 unites, pieds ligne 44",
+      "frames": 4,
+      "frameWidth": 106,
+      "frameHeight": 106
+    },
+    "monster_chat.png": {
+      "asset_ids": ["perso/chat_concept_2.png"],
+      "prompt": "gen_perso.py concept_texte chat (PERSOS['chat']) graine 2, choisie par l'utilisateur ; puis planche_unique chat : animation 'walk' (trot).",
+      "seed": 2,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "planche_nette : grille native, cadre 87 px dessine a 48 unites, personnage 32 unites, pattes ligne 35",
+      "frames": 4,
+      "frameWidth": 87,
+      "frameHeight": 87
+    },
+    "monster_crabe.png": {
+      "asset_ids": ["perso/crabe_concept_3.png"],
+      "prompt": "gen_perso.py concept_texte crabe (PERSOS['crabe'], orange) graine 3, choisie par l'utilisateur ; puis planche_unique crabe : animation 'walk' (trot).",
+      "seed": 3,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "planche_nette : grille native, cadre 117 px dessine a 48 unites, personnage 30 unites, pattes ligne 34",
+      "frames": 4,
+      "frameWidth": 117,
+      "frameHeight": 117
+    },
+    "item_coquillage.png": {
+      "asset_ids": ["perso/item_coquillage_concept_1.png"],
+      "prompt": "gen_perso.py concept_objet item_coquillage (OBJETS, PROMPT_OBJET, carte seule en reference de style) graine 1 ; puis icone_nette.",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "icone_nette : grille native, cadre 74 px dessine a 26 px (icone du Sac), palette 32 couleurs",
+      "frames": 1,
+      "frameWidth": 74,
+      "frameHeight": 74
+    },
+    "item_beignet.png": {
+      "asset_ids": ["perso/item_beignet_concept_1.png"],
+      "prompt": "gen_perso.py concept_objet item_beignet graine 1 (variante choisie par l'utilisateur) ; puis icone_nette, trou du beignet rendu transparent.",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "icone_nette : grille native, cadre 55 px dessine a 26 px (icone du Sac), palette 32 couleurs",
+      "frames": 1,
+      "frameWidth": 55,
+      "frameHeight": 55
+    },
+    "item_cassonade.png": {
+      "asset_ids": ["perso/item_cassonade_concept_1.png"],
+      "prompt": "gen_perso.py concept_objet item_cassonade graine 1 (variante choisie par l'utilisateur) ; puis icone_nette.",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "icone_nette : grille native, cadre 77 px dessine a 26 px (icone du Sac), palette 32 couleurs",
+      "frames": 1,
+      "frameWidth": 77,
+      "frameHeight": 77
+    },
+    "node_huitre.png": {
+      "asset_ids": ["perso/node_huitre_concept_1.png"],
+      "prompt": "gen_perso.py concept_objet node_huitre graine 1 ; puis icone_nette.",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "icone_nette : grille native, cadre 120 px dessine a 30 unites monde, palette 32 couleurs",
+      "frames": 1,
+      "frameWidth": 120,
+      "frameHeight": 120
+    },
+    "node_cassonade.png": {
+      "asset_ids": ["perso/node_cassonade_concept_1.png"],
+      "prompt": "gen_perso.py concept_objet node_cassonade graine 1 ; puis icone_nette.",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "icone_nette : grille native, cadre 84 px dessine a 30 unites monde, palette 32 couleurs",
+      "frames": 1,
+      "frameWidth": 84,
+      "frameHeight": 84
+    },
+    "map_guilis.png": {
+      "asset_ids": ["map/brut_hd_U48_11_d90.png"],
+      "prompt": "gen_map.py unique 11 48 0.9 : Qwen-Image-Edit, image1 = maquette 2.5D de la grille reelle a 48 px/case (floutee, bordee de mer), image2 = reference de style (pixel art cozy 3/4 facon Stardew). Prompt : PROMPT_REGION_DEBUT + ELEMENTS_REGION + PROMPT_REGION_FIN de gen_map.py.",
+      "seed": 11,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0, denoise 0.9, euler/simple)",
+      "repixel": "gen_map.py carte_nette 48 : resolution du dessin d'origine (48 px/case, 1920x1152), dessinee a 1280x768 unites, palette 256 couleurs octree + k-means, sans tramage",
+      "frames": 1,
+      "frameWidth": 1920,
+      "frameHeight": 1152
+    },
+    "map_dodo.png": {
+      "asset_ids": ["map/dodo/brut_hd_U48_7_d90_tr.png"],
+      "prompt": "CARTE=dodo VARIANTE=_t gen_map.py unique 7 48 0.9 (maquette avec indices de texture lagon/mousse, ELEMENTS_CARTE dodo), puis gen_map.py retouche U48_7_d90_t bateau 3,22,7,26 (graine 5, denoise 0.85) pour le bateau oublie.",
+      "seed": 7,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0, denoise 0.9, euler/simple)",
+      "repixel": "gen_map.py carte_nette 48 (CARTE=dodo) : 48 px/case, 1728x1248, dessinee a 1152x832 unites, palette 256 couleurs sans tramage",
+      "frames": 1,
+      "frameWidth": 1728,
+      "frameHeight": 1248
+    },
+    "map_maison.png": {
+      "asset_ids": ["map/maison/brut_hd_U96_7_d90.png"],
+      "prompt": "CARTE=maison gen_map.py unique 7 96 0.9 : maquette de piece (plan_interieur, niveau 1, 14x9) a 96 px/case, PROMPT_INTERIEUR / NEGATIF_INTERIEUR de gen_map.py.",
+      "seed": 7,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0, denoise 0.9, euler/simple)",
+      "repixel": "gen_map.py carte_nette 64 (CARTE=maison) : 64 px/case, 896x576, dessinee a 448x288 unites, palette 256 couleurs sans tramage",
+      "frames": 1,
+      "frameWidth": 896,
+      "frameHeight": 576
+    }
+  }
 }

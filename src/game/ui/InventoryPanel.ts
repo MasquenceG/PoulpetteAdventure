@@ -2,6 +2,7 @@ import { ITEMS, type Inventory, type ItemId } from "../items";
 import { LEVEL_CAP, statsForLevel, xpForLevel } from "../stats";
 import type { Player } from "../entities/Player";
 import type { VoyageQuest, WelcomeQuest } from "../save/SaveManager";
+import type { SpriteBank, SpriteId } from "../render/Sprites";
 
 type Tab = "sac" | "poulpette" | "quetes";
 
@@ -14,6 +15,13 @@ const TABS: Tab[] = ["sac", "poulpette", "quetes"];
 
 /** Ordre d'affichage des objets dans le Sac. */
 const ITEM_ORDER: ItemId[] = ["beignet", "coquillage", "cassonade"];
+
+/** Icône de chaque objet ; sans planche livrée, la pastille de couleur reste. */
+const ITEM_SPRITES: Record<ItemId, SpriteId> = {
+  coquillage: "item_coquillage",
+  beignet: "item_beignet",
+  cassonade: "item_cassonade"
+};
 
 /**
  * Panneau du sac : 3 onglets (Sac / Poulpette / Quêtes).
@@ -84,7 +92,8 @@ export class InventoryPanel {
     inventory: Inventory,
     player: Player,
     welcome: WelcomeQuest,
-    voyage: VoyageQuest
+    voyage: VoyageQuest,
+    sprites?: SpriteBank
   ): void {
     if (!this.open) return;
     this.pw = Math.min(460, width - 60);
@@ -124,7 +133,7 @@ export class InventoryPanel {
     ctx.lineTo(x + w - 8, y + tabH + 2);
     ctx.stroke();
 
-    if (this.tab === "sac") this.drawBag(ctx, inventory);
+    if (this.tab === "sac") this.drawBag(ctx, inventory, sprites);
     else if (this.tab === "poulpette") this.drawStats(ctx, player);
     else this.drawQuests(ctx, welcome, voyage);
 
@@ -134,7 +143,7 @@ export class InventoryPanel {
     ctx.fillText("toucher 🎒 pour fermer", x + w / 2, y + h - 10);
   }
 
-  private drawBag(ctx: CanvasRenderingContext2D, inventory: Inventory): void {
+  private drawBag(ctx: CanvasRenderingContext2D, inventory: Inventory, sprites?: SpriteBank): void {
     const { px: x, py: y, pw: w } = this;
     this.rowItems.length = 0;
     for (const id of ITEM_ORDER) {
@@ -157,11 +166,13 @@ export class InventoryPanel {
       if (this.shakeItem === id && now < this.shakeUntil) {
         shakeX = Math.sin(now / 18) * 3;
       }
-      // Pastille placeholder de l'objet
-      ctx.fillStyle = def.color;
-      ctx.beginPath();
-      ctx.roundRect(x + 22 + shakeX, ry + 4, 20, 20, 5);
-      ctx.fill();
+      // Icône de l'objet (centrée sur la pastille), sinon pastille placeholder
+      if (!sprites?.draw(ctx, ITEM_SPRITES[id], 0, x + 32 + shakeX, ry + 14)) {
+        ctx.fillStyle = def.color;
+        ctx.beginPath();
+        ctx.roundRect(x + 22 + shakeX, ry + 4, 20, 20, 5);
+        ctx.fill();
+      }
       ctx.fillStyle = "#ffffff";
       ctx.font = "15px monospace";
       ctx.textAlign = "left";

@@ -3,6 +3,13 @@
 RPG temps réel mobile (Chrome Android, paysage) en pixel art façon Stardew Valley.
 Héroïne : Poulpette, pieuvre blanche. Carte de départ et hub : l'île des Guilis.
 
+📖 **[`GAME_DESIGN.md`](GAME_DESIGN.md)** est la référence canonique du game
+design (histoire, personnages, objets, cartes, liaisons entre cartes, quêtes,
+noms figés). Ce document-ci (CLAUDE.md) décrit comment on travaille ;
+GAME_DESIGN.md décrit ce qu'on raconte et à qui. **Tout agent doit le lire**
+avant de nommer un personnage/lieu/monstre/objet, d'écrire une quête ou un
+dialogue, ou de modifier une carte — et l'enrichir dès qu'un nom se fige.
+
 ## Où en est le projet (2 septembre 2026)
 
 **L'Alpha est terminée et déployée en production.** Itérations 0 (pre-Alpha),
@@ -18,16 +25,21 @@ améliorable, quêtes, combat, sauvegarde migrée, PWA installable.
 | Prochaine itération | **Beta 1 — les vrais assets** (voir ROADMAP.md) |
 
 Le moteur est **prêt à recevoir les sprites** : tout est déjà branché, il ne
-manque que les PNG (voir « Livraison des assets » plus bas).
+manque que les PNG (voir « Les assets » plus bas).
 
 ## Commandes
 
 - `npm run dev` — serveur de dev (ajouter `-- --host` pour tester sur téléphone).
 - `npm run build` — typecheck TypeScript **puis** build Vite. Doit passer avant tout commit.
-- `npm run icons` — régénère les icônes PWA placeholder (`public/icons/`).
-- `npm run assets:check` — valide les sprites livrés dans `public/assets/` contre
-  la liste de courses `assets-manifest.json` (dimensions, frames, transparence,
-  couleurs, provenance). `-- --batch <id>` pour un seul lot.
+- Icônes PWA (`public/icons/`) : icône « La vague », choisie par
+  l'utilisateur, générée par `assets-local-creation/gen_icone.py livrer`
+  (192, 512 et maskable 512). Android uniquement : pas d'icône Apple ni desktop.
+- `npm run assets:check` — valide les sprites contre `assets-manifest.json`,
+  l'ancienne liste de courses pixel art 32×32. **Obsolète** : elle décrit des
+  sprites abandonnés et ignore les cartes peintes.
+
+Aucun runtime n'est installé sur la machine : toutes ces commandes se lancent
+dans un conteneur (`docker run --rm -v "${PWD}:/app" -w /app node:20-slim sh -c "npm run build"`).
 
 ## Règles du projet
 
@@ -58,19 +70,17 @@ manque que les PNG (voir « Livraison des assets » plus bas).
 1. **Travailler sur la branche de session** (`claude/...`).
 2. **Valider avant de proposer quoi que ce soit** :
    - `npm run build` (typecheck + build) ;
-   - `npm run assets:check` si des assets sont concernés ;
+   - si des assets sont concernés, le test de fumée des cartes
+     (`assets-local-creation/README.md`, § Livrer dans le jeu) ;
    - un **test de fumée sous Chromium** (recette ci-dessous) avec de vraies
      assertions, pas seulement « la page s'affiche » ;
    - une **revue par l'agent `tech-lead`** avant toute PR. Corriger ce qu'il
      classe 🔴/🔶 avant de déployer.
-3. **En fin de session, utiliser le skill `end-session`** (`/end-session`) : il
-   met à jour la documentation, pousse la branche, ouvre une **PR vers `staging`**
-   (jamais de merge direct) et archive proprement la session. Ne jamais laisser
-   une session se terminer avec du travail non poussé ou non documenté.
-   ⚠️ Ce skill ne s'invoque que sur demande explicite de l'utilisateur — jamais
-   de sa propre initiative, même si le travail semble terminé.
-   Vérifier que le workflow GitHub Actions passe au vert sur la PR avant de
-   l'annoncer comme prête.
+3. **Ne jamais laisser du travail non poussé ou non documenté** : committer et
+   pousser la branche de session au fil de l'eau. Si l'utilisateur demande
+   d'ouvrir une PR (« ouvre une PR », « propose ça », etc.), le faire
+   directement (`git push`, mise à jour de la doc si besoin, PR vers `staging`
+   — jamais de merge direct).
 4. **Attendre le retour de l'utilisateur** (il teste sur son téléphone après
    merge sur `staging`), puis promouvoir en production **seulement s'il le
    demande explicitement** (PR de `staging` vers `main`).
@@ -103,44 +113,48 @@ avant tout geste utilisateur).
 
 ## Ce qui reste à faire
 
-### Beta 1 — les vrais assets (prochaine itération)
+### Beta 1 — les assets (en cours, branche `assets/poulpette-marche`)
 
-Le système est déjà en place, il ne manque que les fichiers :
+**Tous les assets sont générés en local par Claude Code, en dialogue direct
+avec l'utilisateur** (RTX 5080, Docker). Il n'y a plus de session cloud ni de
+liste de courses. **Mode d'emploi complet : [assets-local-creation/README.md](assets-local-creation/README.md)**
+— à lire avant toute génération, et à tenir à jour avec chaque leçon apprise.
 
-- `assets-manifest.json` — la **liste de courses** : 10 lots ordonnés, 36
-  fichiers, 57 frames, prompts déjà écrits.
-- `npm run assets:check` — le validateur : chaque échec affiche le réglage
-  `repixel` qui corrige le problème.
-- `src/game/render/Sprites.ts` — le banc de sprites. Il ne charge **que** les
-  fichiers déclarés dans `public/assets/assets.json` : livraison partielle =
-  aucun 404, les entités non livrées gardent leur placeholder.
+- **Direction artistique** : pixel art cozy en vue 3/4 (« 2.5D ») façon
+  Stardew, riche et détaillé. Abandonnés : sprites 32×32, feutrine.
+- **Cartes peintes** : une image de fond par île, générée *à partir de* la
+  grille de tuiles, qui reste la vérité des collisions (`MAP_BACKGROUNDS` dans
+  `Game.ts`, `SpriteBank.drawBackground`). Une carte peinte doit faire
+  exactement la taille de sa carte en unités monde (1 pixel = 1 unité), sinon
+  le rendu par tuiles reprend. Livrées, en attente de l'avis de l'utilisateur :
+  `map_guilis.png` (1280×768), `map_dodo.png` (1152×832) et `map_maison.png`
+  (448×288, pièce du niveau 1 seulement). L'île du Dodo a reçu 9 arbres
+  (tuile `Tree`, tronc solide) pour la carte peinte. En mode peint, lit et
+  établi sont dans l'image : `drawHomeDecor` n'est plus appelé.
+- **Poulpette** : sprites livrés (concept 1 choisi par l'utilisateur, d'après
+  la photo de sa peluche). Planches de 4 frames en cadres de 48 px (personnage
+  ~40 px, plus grand que son cercle de collision de rayon 14) : marche
+  bas/haut/côté, repos, attaque bas/haut/côté, propulsion, animées par
+  rebonds. Taille validée par l'utilisateur en jeu.
+- **Grosse Marmotte, Petite chouette qui chante, Chats, Crabes** : sprites
+  livrés (concepts choisis par l'utilisateur : 1, 2, 2, 3), 4 frames animées
+  (respiration, chant, trot avec miroir selon la direction).
+- **Objets** : icônes du Sac (Coquillage, Beignet de Guili, Cassonade, dans
+  `InventoryPanel` via `ITEM_SPRITES`) et ressources des cartes (bancs
+  d'huîtres, plants de cassonade) livrées.
+- **Netteté** : les sprites sont livrés à la résolution native de leur dessin
+  et dessinés à leur taille en jeu (`drawWidth`/`drawHeight` de `SpriteDef`) ;
+  les cartes à 48 px/case (64 pour la maison). Le canvas suit la densité de
+  l'écran jusqu'à 3× (`Game.resize`). Voir `assets-local-creation/README.md`,
+  « Netteté ».
+- Le moteur garde toujours son repli : un fichier absent ou mal dimensionné
+  laisse le placeholder.
 
-Reste ensuite : UI habillée (cadres, boutons, cœurs pixel art), écran titre et
-écran « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1`.
-
-### Livraison des assets : session cloud ↔ session locale
-
-Le générateur de pixel art tourne **sur la machine de l'utilisateur** (RTX 5080).
-Une session Claude Code lancée depuis le web **n'y a pas accès** : la connexion
-MCP au générateur est bloquée par la politique réseau de l'environnement cloud
-(`AUTH_HEADER_REJECTED` sur le tunnel Cloudflare), et la messagerie entre
-sessions n'a jamais vu la session locale. **Ne pas retenter, c'est structurel.**
-
-Le contrat est donc **le dépôt git** :
-
-| Session | Rôle |
-| --- | --- |
-| locale (machine de l'utilisateur) | génère les sprites, remplit `public/assets/assets.json`, pousse sur une branche `assets/*` |
-| cloud (ici) | écrit la liste de courses et le moteur, relit la livraison, merge, déploie |
-
-**⏳ Livraison en attente** : la branche `origin/assets/poulpette-marche`
-(commit `c1557fb`) contient les deux premières planches de Poulpette —
-`poulpette_walk_down.png` et `poulpette_walk_up.png` (4 frames de 32×32 chacune,
-palette verrouillée `poulpette` de 16 couleurs). `walk_side` manquait encore.
-Elle part de `f76ca65`, donc **avant** le système de sprites et les renommages :
-un simple merge ferait régresser le moteur. La reprendre en n'y prenant que
-`public/assets/` (`git checkout origin/assets/poulpette-marche -- public/assets/`),
-puis `npm run assets:check`, puis vérifier le rendu sous Chromium.
+Reste à faire : les autres cartes (Dodo, intérieur), les personnages animés,
+l'effet 2.5D complet (Poulpette qui passe *derrière* un toit ou un feuillage :
+calque de premier plan découpé depuis la maquette, tri en Y), l'UI habillée,
+l'écran titre et l'écran « installe-moi » PWA. Penser à passer `GAME_VERSION`
+en `0.4.0-beta1`.
 
 ### Contenu retiré (session du 2 septembre 2026)
 
@@ -171,27 +185,39 @@ puis `npm run assets:check`, puis vérifier le rendu sous Chromium.
 - `senior-developer` — implémentation.
 - `tech-lead` — revue de code et de PR (à solliciter avant merge).
 - `narrative-designer` — histoire, dialogues, noms des lieux et objets.
-- `pixel-artist` — style visuel, palettes, sprites et animations (à partir de la Beta).
-  Le générateur tourne **en local** sur la machine de l'utilisateur : seule une
-  session locale peut l'exécuter (voir `pixel-generator.md`).
+- `pixel-artist` — direction artistique et contrôle qualité des assets (voir
+  `assets-local-creation/README.md`).
 
 ## Architecture
 
 - `src/game/Game.ts` — boucle 60 Hz (timestep fixe), caméra, orchestration des
   cartes et des portails, quêtes, HUD. Porte aussi `firstTime(clé)` (messages à
   usage unique, mémorisés dans la sauvegarde), `requestSave()` (aucune écriture
-  localStorage dans la boucle) et le fondu de transition entre cartes.
+  localStorage dans la boucle), le fondu de transition entre cartes et le fondu
+  de sieste (tap sur le lit : `this.sleep`, même modèle que le fondu de
+  transition — jamais les deux en même temps).
 - `src/game/world/GameMap.ts` — classe de base des cartes (tuiles, collisions
   cercle/AABB, génération d'île).
 - `src/game/world/` — `GuilisIsland` (hub : maison, ponton, huîtres),
   `DodoIsland` (haut-fonds, récifs, jardin de cassonade), `HomeInterior`
-  (lit, établi — amélioration désactivée pour l'instant, voir « Contenu retiré »).
+  (lit, établi — amélioration désactivée pour l'instant, voir « Contenu retiré »),
+  `Normandie` (60×44, très grande : mer au nord, bocage sur les autres bords,
+  bâtiments posés en dur sans fonction de gameplay — pas encore accessible en
+  jeu, aucun trajet en bateau ni PNJ ; voir GAME_DESIGN.md section 4).
+  Les ressources ramassables (huîtres, cassonade) sont à usage unique : une
+  fois prises, elles ne repoussent jamais (`Game.updateNodes()`). Les
+  monstres de l'île des Guilis (tutoriel) ne réapparaissent pas non plus une
+  fois tués (`Game.addSpawns()`/`onMonsterKilled()`, `spawn.timer = Infinity`)
+  — contrairement à l'île du Dodo et à Normandie, qui gardent leur respawn habituel.
 - `src/game/stats.ts` — table de niveaux (PV/force/vitesse), courbe d'XP, cap.
 - `src/game/items.ts` — définitions d'objets et piles d'inventaire.
 - `src/game/entities/` — Player (stats par niveau, Propulsion, vitesse selon le
-  terrain), Npc (couleur de placeholder par PNJ), Monster (2 types : Chat et
-  Piquotin, chargeur télégraphié), Bubble (pool de projectiles pré-alloué,
-  inutilisé depuis le retrait du Gloutonet — prêt pour un futur ennemi à distance).
+  terrain), Npc (couleur de placeholder par PNJ), Monster (4 types, 2
+  machines à états génériques : Chat/Chat sauvage en poursuite simple,
+  Crabe/Mouette en chargeur télégraphié via `updateCharger` — la Mouette vole
+  en cercle pendant son « idle » au lieu de rester immobile comme le Crabe),
+  Bubble (pool de projectiles pré-alloué, inutilisé depuis le retrait du
+  Gloutonet — prêt pour un futur ennemi à distance).
 - `src/game/render/Sprites.ts` — banc de sprites : charge les planches déclarées
   dans `public/assets/assets.json` et les dessine, avec **repli automatique sur
   les placeholders**. Aucun fichier déclaré = aucune requête, rendu Alpha inchangé.
@@ -205,29 +231,9 @@ puis `npm run assets:check`, puis vérifier le rendu sous Chromium.
   désactivé, voir « Contenu retiré »). Tous mettent le jeu en pause.
 - `src/game/save/SaveManager.ts` — localStorage versionné + migrations.
 
-## Personnages et lieux (noms figés)
+## Personnages, lieux et noms figés
 
-Tout nom de personnage, lieu, monstre ou objet utilisé dans le jeu doit être
-ajouté à cette liste : c'est la seule source canonique des noms figés.
-
-- **Poulpette** — l'héroïne, petite pieuvre blanche.
-- **Île des Guilis** — carte de départ et hub. Habitants : les Guilis.
-- **Grosse Marmotte** — PNJ de l'île des Guilis, placeholder marron (id `marmotte`).
-  Voix de boulangère enjouée.
-- **Île du Dodo** — deuxième île, difficulté ★☆☆.
-- **Petite chouette qui chante** — PNJ de l'île du Dodo, placeholder rose
-  (id `chouette`). Elle chante pour endormir l'île, ce qui lui donne son nom
-  (« hou-hou »).
-- **Le Bato** — le bateau, au ponton (anciennement « La Coquillette »).
-  **La Mer des Bulles** — la carte du monde.
-- Monstres (id de code entre parenthèses) : **Chat** (`chat`, anciennement
-  « Chatouilleux » — de simples chats, Poulpette n'aime pas les chats),
-  **Piquotin** (`piquotin`, chargeur télégraphié).
-  Pincefort et Gloutonet ont été retirés (voir « Contenu retiré » plus bas) ;
-  ces noms sont libres pour de futurs monstres.
-- Objets (id de code entre parenthèses, nom d'affichage complet) :
-  - Coquillage (`coquillage`)
-  - Beignet de Guili (`beignet`)
-  - **Cassonade** (`cassonade`, anciennement « Sucrebulle »)
-  - Perle et Algue croquante ont été retirées (voir « Contenu retiré » plus bas) ;
-    ces noms sont libres pour de futurs objets.
+Déplacé dans **[`GAME_DESIGN.md`](GAME_DESIGN.md)** (section « Noms figés »)
+avec le reste du game design (histoire, quêtes, cartes, liaisons entre
+cartes). C'est la seule source canonique des noms figés : tout nom de
+personnage, lieu, monstre ou objet utilisé dans le jeu doit y être ajouté.

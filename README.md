@@ -42,8 +42,11 @@ npm install
 npm run dev        # serveur de dev (ouvrir sur le téléphone via l'IP locale)
 npm run build      # typecheck + build de production dans dist/
 npm run preview    # prévisualiser le build
-npm run assets:check  # valide les sprites livrés contre la liste de courses
 ```
+
+Aucun runtime n'est installé sur la machine de développement : ces commandes se
+lancent dans un conteneur, par exemple
+`docker run --rm -v "${PWD}:/app" -w /app node:20-slim sh -c "npm run build"`.
 
 Pour tester sur mobile : lancer `npm run dev -- --host` puis ouvrir
 `http://<ip-du-pc>:5173` dans Chrome Android (même réseau Wi-Fi).
@@ -93,27 +96,15 @@ Le projet est accompagné d'agents spécialisés (`.claude/agents/`) :
 - **senior-developer** — implémentation des fonctionnalités ;
 - **tech-lead** — revue de code et des PR ;
 - **narrative-designer** — histoire, dialogues, noms des lieux et objets ;
-- **pixel-artist** — style visuel, palettes, sprites et animations (Beta).
+- **pixel-artist** — direction artistique et contrôle qualité des assets (Beta).
 
 ## Feuille de route
 
 Voir **[ROADMAP.md](ROADMAP.md)** pour le plan par itérations (pre-Alpha → Beta).
 
-La génération des assets pixel art (prévue en Beta, en local sur RTX 5080) est
-décrite dans deux documents complémentaires :
-
-- **[assets-pipeline.md](assets-pipeline.md)** — l'installation de la pile
-  (pilotes RTX 5080, Docker, ComfyUI, LoRA pixel art).
-- **[pixel-generator.md](pixel-generator.md)** — le mode d'emploi au quotidien :
-  commandes, écriture des prompts, palette partagée, livraison dans le dépôt.
-- **`assets-manifest.json`** — la « liste de courses » : 10 lots ordonnés, 41
-  fichiers, prompts déjà écrits. Validée par `npm run assets:check`.
-
-⚠️ Le générateur tourne **sur la machine de l'utilisateur**. Les sessions Claude
-Code lancées depuis le web n'y ont pas accès : la production d'assets se fait
-depuis une session locale, qui livre les sprites par une branche `assets/*`.
-Une première livraison attend sur `assets/poulpette-marche` — comment la
-reprendre est expliqué dans [CLAUDE.md](CLAUDE.md).
+Les assets (Beta) sont générés en local sur la RTX 5080, dans Docker, par
+Claude Code en dialogue avec l'utilisateur : voir
+**[assets-local-creation/README.md](assets-local-creation/README.md)**.
 
 ## Reprendre le projet
 
