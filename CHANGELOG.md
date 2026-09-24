@@ -9,6 +9,15 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-24 — branche `claude/zone-attaque`
+
+- **Zone d'attaque de Poulpette rétablie** avec les sprites (elle n'était
+  dessinée que par le placeholder de l'Alpha). Elle montre désormais la
+  portée réelle du coup : éventail translucide à bord net, rayon + 26 unités,
+  ±100° devant elle, orienté comme au début du coup, estompé en 0,3 s.
+  Portée et angle partagés entre le dessin et le calcul du coup
+  (`ATTACK_REACH`, `ATTACK_MIN_DOT` dans `Player.ts`).
+
 ### 2026-09 — branche `assets/poulpette-marche` (en cours)
 
 - **Direction artistique fixée** : pixel art cozy en vue 3/4 façon Stardew,

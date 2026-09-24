@@ -15,6 +15,13 @@ import {
 const DASH_DISTANCE = 96; // 3 tuiles
 const DASH_DURATION = 0.18; // s
 
+/** Portée du coup au-delà du corps de Poulpette (unités monde). */
+export const ATTACK_REACH = 26;
+/** Un monstre est touché si cos(angle avec l'orientation) dépasse ce seuil. */
+export const ATTACK_MIN_DOT = -0.2;
+/** Demi-angle de la zone touchée (≈ 101,5°), pour la dessiner. */
+const ATTACK_HALF_ANGLE = Math.acos(ATTACK_MIN_DOT);
+
 interface InkPuff {
   x: number;
   y: number;
@@ -196,9 +203,36 @@ export class Player {
     this.drawEffects(ctx);
     // Clignote pendant l'invulnérabilité
     if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 10) % 2 === 0) return;
-    if (this.drawCutout(ctx)) return;
-    if (sprites && this.drawSprite(ctx, sprites)) return;
-    this.drawPlaceholder(ctx);
+    if (!this.drawCutout(ctx) && !(sprites && this.drawSprite(ctx, sprites))) {
+      this.drawPlaceholder(ctx);
+    }
+    this.drawAttackZone(ctx);
+  }
+
+  /**
+   * Zone d'attaque, par-dessus Poulpette quel que soit le rendu : montre la
+   * portée réelle du coup (Game.handleAttack : rayon + ATTACK_REACH, et tout
+   * ce qui n'est pas franchement derrière elle, cos > -0,2 ≈ ±100°),
+   * orientée comme au début du coup, et s'estompe en 0,3 s.
+   */
+  private drawAttackZone(ctx: CanvasRenderingContext2D): void {
+    if (this.attackTimer <= 0) return;
+    const angle = Math.atan2(this.attackFacingY, this.attackFacingX);
+    const reach = this.radius + ATTACK_REACH;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, this.attackTimer / 0.3);
+    ctx.fillStyle = "rgba(255,255,255,0.18)";
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(this.x, this.y);
+    ctx.arc(this.x, this.y, reach, angle - ATTACK_HALF_ANGLE, angle + ATTACK_HALF_ANGLE);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, reach, angle - ATTACK_HALF_ANGLE, angle + ATTACK_HALF_ANGLE);
+    ctx.stroke();
+    ctx.restore();
   }
 
   /**
@@ -296,7 +330,7 @@ export class Player {
     }
   }
 
-  /** Rendu placeholder (pre-Alpha/Alpha) : cercle blanc et arc d'attaque. */
+  /** Rendu placeholder (pre-Alpha/Alpha) : cercle blanc et yeux. */
   private drawPlaceholder(ctx: CanvasRenderingContext2D): void {
     // Corps : cercle blanc
     ctx.fillStyle = "#ffffff";
@@ -311,15 +345,5 @@ export class Player {
     ctx.arc(this.x + ex - 3, this.y + ey - 2, 1.8, 0, Math.PI * 2);
     ctx.arc(this.x + ex + 3, this.y + ey - 2, 1.8, 0, Math.PI * 2);
     ctx.fill();
-
-    // Arc d'attaque
-    if (this.attackTimer > 0) {
-      const angle = Math.atan2(this.facing.y, this.facing.x);
-      ctx.strokeStyle = "rgba(255,255,255,0.8)";
-      ctx.lineWidth = 4;
-      ctx.beginPath();
-      ctx.arc(this.x, this.y, this.radius + 12, angle - 0.9, angle + 0.9);
-      ctx.stroke();
-    }
   }
 }
