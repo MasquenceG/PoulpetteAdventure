@@ -20,7 +20,7 @@ import { InventoryPanel } from "./ui/InventoryPanel";
 import { WorldMapPanel } from "./ui/WorldMapPanel";
 import { HousePanel } from "./ui/HousePanel";
 import { Audio } from "./audio";
-import { SpriteBank, type SpriteId } from "./render/Sprites";
+import { SPRITES, SpriteBank, type SpriteId } from "./render/Sprites";
 import { CutoutBank } from "./render/CutoutBank";
 import { CUTOUT_RIGS } from "./render/rigs/poulpette";
 import {
@@ -828,7 +828,11 @@ export class Game {
   }
 
   private resize(): void {
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // Résolution réelle de l'écran (jusqu'à 3x) : plafonné à 2, le navigateur
+    // étirait le canvas avec lissage sur les téléphones à 2,6-3x, et tout le
+    // pixel art devenait flou. Si le téléphone n'arrive pas à tenir 60 fps à
+    // 3x, la boucle redescend le plafond à 2 (voir start()).
+    const dpr = Math.min(window.devicePixelRatio || 1, this.dprCap);
     this.width = window.innerWidth;
     this.height = window.innerHeight;
     this.canvas.width = Math.round(this.width * dpr);
@@ -842,11 +846,30 @@ export class Game {
 
   // ----------------------------------------------------------------- boucle
 
+  /** Plafond de densité du canvas : 3, ramené à 2 si le téléphone rame. */
+  private dprCap = 3;
+  /** Durée moyenne d'une image (ms), lissée : juge si le plafond tient. */
+  private frameMsAvg = 16.7;
+
   start(): void {
     this.lastTime = performance.now();
     const frame = (now: number) => {
-      const rawDt = Math.min((now - this.lastTime) / 1000, 0.25);
+      const frameMs = now - this.lastTime;
+      const rawDt = Math.min(frameMs / 1000, 0.25);
       this.lastTime = now;
+      // Repli de performance : après 4 s de jeu, si une image prend en moyenne
+      // plus de 18 ms (moins de ~55 fps), on redescend à 2x, une fois pour
+      // toutes. Les pauses d'onglet (> 250 ms) ne comptent pas.
+      if (frameMs < 250) this.frameMsAvg = this.frameMsAvg * 0.95 + frameMs * 0.05;
+      if (
+        this.dprCap === 3 &&
+        this.elapsed > 4 &&
+        this.frameMsAvg > 18 &&
+        (window.devicePixelRatio || 1) > 2
+      ) {
+        this.dprCap = 2;
+        this.resize();
+      }
       this.accumulator += rawDt;
       while (this.accumulator >= FIXED_DT) {
         this.update(FIXED_DT);
@@ -1045,8 +1068,12 @@ export class Game {
 
   private render(): void {
     const ctx = this.ctx;
-    ctx.fillStyle = this.currentMapId === "maison" ? "#0f1424" : TILE_COLORS[Tile.Water];
-    ctx.fillRect(0, 0, this.width, this.height);
+    // Fond uni seulement si la carte peinte ne couvre pas tout l'écran : une
+    // passe plein écran de moins par image (compte à 3x sur mobile).
+    if (!this.paintedMapCoversView()) {
+      ctx.fillStyle = this.currentMapId === "maison" ? "#0f1424" : TILE_COLORS[Tile.Water];
+      ctx.fillRect(0, 0, this.width, this.height);
+    }
 
     ctx.save();
     ctx.scale(this.scale, this.scale);
@@ -1197,6 +1224,22 @@ export class Game {
    * ne garde que les indices de jeu qu'elle ne peut pas porter (flèche d'appel
    * de la porte, cadenas du Bato tant qu'il n'est pas débloqué).
    */
+  /** La carte peinte est-elle livrée et remplit-elle toute la vue caméra ? */
+  private paintedMapCoversView(): boolean {
+    const background = MAP_BACKGROUNDS[this.currentMapId];
+    if (background === undefined || !this.sprites.has(background)) return false;
+    const def = SPRITES[background];
+    if (def.drawWidth !== this.map.width * TILE || def.drawHeight !== this.map.height * TILE) return false;
+    const viewW = this.width / this.scale;
+    const viewH = this.height / this.scale;
+    return (
+      this.camera.x >= 0 &&
+      this.camera.y >= 0 &&
+      this.camera.x + viewW <= def.drawWidth &&
+      this.camera.y + viewH <= def.drawHeight
+    );
+  }
+
   private drawPaintedMapOverlays(
     ctx: CanvasRenderingContext2D,
     startX: number,

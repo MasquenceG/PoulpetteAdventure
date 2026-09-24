@@ -17,9 +17,9 @@ adapté à un projet solo : date, branche/PR, résumé.
   unique générée à partir de sa grille de collision (`MAP_BACKGROUNDS`,
   `SpriteBank.drawBackground`). Nouvelle tuile solide `Tree` (seul le tronc
   bloque). Sans carte livrée, le rendu par tuiles de l'Alpha revient.
-- `map_guilis.png` passe en 1280×768, style riche (Qwen-Image-Edit, génération
+- `map_guilis.png` passe en 1920×1152 (dessinée sur 1280×768 unités), style riche (Qwen-Image-Edit, génération
   unique à 48 px/case, denoise 0,9).
-- **Île du Dodo peinte** (`map_dodo.png`, 1152×832) : lagon à nénuphars,
+- **Île du Dodo peinte** (`map_dodo.png`, 1728×1248 dessinée sur 1152×832 unités) : lagon à nénuphars,
   jardin de mousse à fougères, barrière de récifs en rochers. 9 arbres ajoutés
   à la grille (tronc solide), loin des Crabes, de la chouette et du jardin.
 - **Poulpette en pixel art**, d'après la peluche (concept 1) : marche dans les
@@ -27,7 +27,16 @@ adapté à un projet solo : date, branche/PR, résumé.
   de 48 px au lieu de 32. Attaque orientée : vers le bas, vers le haut (de dos)
   et de côté (fente de profil, miroir pour la gauche) ; repli sur l'attaque de
   face si une planche orientée manque.
-- **Intérieur de la maison peint** (`map_maison.png`, 448×288) : parquet, lit à
+- **Grosse Marmotte, Petite chouette qui chante (rose), Chats et Crabes en
+  pixel art**, animés : la marmotte respire, la chouette se balance en
+  chantant, chats et crabes trottinent et se retournent selon leur direction
+  (plus vite pendant la charge du crabe). « ! » des PNJ et barre de vie des
+  monstres replacés au-dessus des sprites.
+- **Netteté sur téléphone** : canvas à la densité réelle de l'écran (jusqu'à
+  3× au lieu de 2×, `image-rendering: pixelated`), personnages livrés à la
+  résolution native de leur dessin, cartes à 48 px/case (64 pour la maison).
+- **Intérieur de la maison peint** (`map_maison.png`, 896×576 dessinée sur
+  448×288 unités) : parquet, lit à
   courtepointe, établi et ses outils, tapis tressé, porte et paillasson.
 - Une carte peinte n'est affichée que si sa taille correspond exactement à
   celle de sa carte (garde-fou pour les pièces agrandies de la maison).

@@ -7,10 +7,10 @@
       "seed": 1,
       "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
       "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "planche 48x48, personnage 40 px, tentacules ligne 38, alpha franc, palette 24 couleurs de la vue de face",
+      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
       "frames": 4,
-      "frameWidth": 48,
-      "frameHeight": 48
+      "frameWidth": 74,
+      "frameHeight": 74
     },
     "poulpette_walk_up.png": {
       "asset_ids": ["perso/poulpette_concept_1_dos_1.png"],
@@ -18,10 +18,10 @@
       "seed": 1,
       "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
       "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "planche 48x48, personnage 40 px, tentacules ligne 38, alpha franc, palette 24 couleurs de la vue de face",
+      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
       "frames": 4,
-      "frameWidth": 48,
-      "frameHeight": 48
+      "frameWidth": 74,
+      "frameHeight": 74
     },
     "poulpette_walk_side.png": {
       "asset_ids": ["perso/poulpette_concept_1_profil_2.png"],
@@ -29,10 +29,10 @@
       "seed": 2,
       "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
       "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "planche 48x48, personnage 40 px, tentacules ligne 38, alpha franc, palette 24 couleurs de la vue de face",
+      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
       "frames": 4,
-      "frameWidth": 48,
-      "frameHeight": 48
+      "frameWidth": 74,
+      "frameHeight": 74
     },
     "poulpette_idle.png": {
       "asset_ids": ["perso/poulpette_concept_1.png"],
@@ -40,10 +40,10 @@
       "seed": 1,
       "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
       "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "planche 48x48, personnage 40 px, tentacules ligne 38, alpha franc, palette 24 couleurs de la vue de face",
+      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
       "frames": 4,
-      "frameWidth": 48,
-      "frameHeight": 48
+      "frameWidth": 74,
+      "frameHeight": 74
     },
     "poulpette_attack.png": {
       "asset_ids": ["perso/poulpette_concept_1.png"],
@@ -51,10 +51,10 @@
       "seed": 1,
       "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
       "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "planche 48x48, personnage 40 px, tentacules ligne 38, alpha franc, palette 24 couleurs de la vue de face",
+      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
       "frames": 4,
-      "frameWidth": 48,
-      "frameHeight": 48
+      "frameWidth": 74,
+      "frameHeight": 74
     },
     "poulpette_attack_up.png": {
       "asset_ids": ["perso/poulpette_concept_1_dos_1.png"],
@@ -62,10 +62,10 @@
       "seed": 1,
       "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
       "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "planche 48x48, personnage 40 px, tentacules ligne 38, alpha franc, palette 24 couleurs de la vue de face",
+      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
       "frames": 4,
-      "frameWidth": 48,
-      "frameHeight": 48
+      "frameWidth": 74,
+      "frameHeight": 74
     },
     "poulpette_attack_side.png": {
       "asset_ids": ["perso/poulpette_concept_1_profil_2.png"],
@@ -73,10 +73,10 @@
       "seed": 2,
       "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
       "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "planche 48x48, personnage 40 px, tentacules ligne 38, alpha franc, palette 24 couleurs de la vue de face",
+      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
       "frames": 4,
-      "frameWidth": 48,
-      "frameHeight": 48
+      "frameWidth": 74,
+      "frameHeight": 74
     },
     "poulpette_dash.png": {
       "asset_ids": ["perso/poulpette_concept_1.png"],
@@ -84,10 +84,54 @@
       "seed": 1,
       "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
       "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "planche 48x48, personnage 40 px, tentacules ligne 38, alpha franc, palette 24 couleurs de la vue de face",
+      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
       "frames": 4,
-      "frameWidth": 48,
-      "frameHeight": 48
+      "frameWidth": 74,
+      "frameHeight": 74
+    },
+    "npc_marmotte.png": {
+      "asset_ids": ["perso/marmotte_concept_1.png"],
+      "prompt": "gen_perso.py concept_texte marmotte (PERSOS['marmotte'], PROMPT_PERSO, carte seule en reference de style) graine 1, choisie par l'utilisateur ; puis planche_unique marmotte : animation 'idle' (respiration).",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "planche_nette : grille native, cadre 106 px dessine a 80 unites, personnage 50 unites, pieds ligne 52",
+      "frames": 4,
+      "frameWidth": 106,
+      "frameHeight": 106
+    },
+    "npc_chouette.png": {
+      "asset_ids": ["perso/chouette_concept_2.png"],
+      "prompt": "gen_perso.py concept_texte chouette (PERSOS['chouette'], rose) graine 2, choisie par l'utilisateur ; puis planche_unique chouette : animation 'chante' (balancement).",
+      "seed": 2,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "planche_nette : grille native, cadre 106 px dessine a 64 unites, personnage 38 unites, pieds ligne 44",
+      "frames": 4,
+      "frameWidth": 106,
+      "frameHeight": 106
+    },
+    "monster_chat.png": {
+      "asset_ids": ["perso/chat_concept_2.png"],
+      "prompt": "gen_perso.py concept_texte chat (PERSOS['chat']) graine 2, choisie par l'utilisateur ; puis planche_unique chat : animation 'walk' (trot).",
+      "seed": 2,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "planche_nette : grille native, cadre 87 px dessine a 48 unites, personnage 32 unites, pattes ligne 35",
+      "frames": 4,
+      "frameWidth": 87,
+      "frameHeight": 87
+    },
+    "monster_crabe.png": {
+      "asset_ids": ["perso/crabe_concept_3.png"],
+      "prompt": "gen_perso.py concept_texte crabe (PERSOS['crabe'], orange) graine 3, choisie par l'utilisateur ; puis planche_unique crabe : animation 'walk' (trot).",
+      "seed": 3,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "planche_nette : grille native, cadre 117 px dessine a 48 unites, personnage 30 unites, pattes ligne 34",
+      "frames": 4,
+      "frameWidth": 117,
+      "frameHeight": 117
     },
     "map_guilis.png": {
       "asset_ids": ["map/brut_hd_U48_11_d90.png"],
@@ -95,10 +139,10 @@
       "seed": 11,
       "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
       "lora": "aucune (24 steps, cfg 4.0, denoise 0.9, euler/simple)",
-      "repixel": "reduction BOX x2 (2560x1536 -> 1280x768) puis palette 128 couleurs octree + k-means, sans tramage - gen_map.py pixel",
+      "repixel": "gen_map.py carte_nette 48 : resolution du dessin d'origine (48 px/case, 1920x1152), dessinee a 1280x768 unites, palette 256 couleurs octree + k-means, sans tramage",
       "frames": 1,
-      "frameWidth": 1280,
-      "frameHeight": 768
+      "frameWidth": 1920,
+      "frameHeight": 1152
     },
     "map_dodo.png": {
       "asset_ids": ["map/dodo/brut_hd_U48_7_d90_tr.png"],
@@ -106,10 +150,10 @@
       "seed": 7,
       "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
       "lora": "aucune (24 steps, cfg 4.0, denoise 0.9, euler/simple)",
-      "repixel": "reduction BOX x2 (2304x1664 -> 1152x832) puis palette 128 couleurs octree + k-means, sans tramage - gen_map.py pixel",
+      "repixel": "gen_map.py carte_nette 48 (CARTE=dodo) : 48 px/case, 1728x1248, dessinee a 1152x832 unites, palette 256 couleurs sans tramage",
       "frames": 1,
-      "frameWidth": 1152,
-      "frameHeight": 832
+      "frameWidth": 1728,
+      "frameHeight": 1248
     },
     "map_maison.png": {
       "asset_ids": ["map/maison/brut_hd_U96_7_d90.png"],
@@ -117,10 +161,10 @@
       "seed": 7,
       "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
       "lora": "aucune (24 steps, cfg 4.0, denoise 0.9, euler/simple)",
-      "repixel": "reduction BOX x2 (896x576 -> 448x288) puis palette 128 couleurs octree + k-means, sans tramage - gen_map.py pixel",
+      "repixel": "gen_map.py carte_nette 64 (CARTE=maison) : 64 px/case, 896x576, dessinee a 448x288 unites, palette 256 couleurs sans tramage",
       "frames": 1,
-      "frameWidth": 448,
-      "frameHeight": 288
+      "frameWidth": 896,
+      "frameHeight": 576
     }
   }
 }

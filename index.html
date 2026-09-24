@@ -29,6 +29,10 @@
         display: block;
         width: 100%;
         height: 100%;
+        /* Si le navigateur doit encore étirer le canvas (écran très dense),
+           qu'il le fasse sans lissage : du pixel art reste net. */
+        image-rendering: crisp-edges;
+        image-rendering: pixelated;
       }
       #rotate-hint {
         position: fixed;

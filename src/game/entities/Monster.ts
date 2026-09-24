@@ -1,7 +1,7 @@
 import { GameMap } from "../world/GameMap";
 import { Player } from "./Player";
 import type { ItemId } from "../items";
-import { frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
+import { SPRITES, frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
 
 export type MonsterKindId = "chat" | "crabe";
 
@@ -84,6 +84,9 @@ export class Monster {
   private stateTimer = 0;
   private chargeDir = { x: 0, y: 1 };
   private chargeTraveled = 0;
+  // Animation du sprite
+  private moving = false;
+  private faceLeft = false;
 
   constructor(
     readonly kind: MonsterKindId,
@@ -120,6 +123,13 @@ export class Monster {
       vx = (tx - this.x) * (this.def.patrolSpeed / 15);
       vy = (ty - this.y) * (this.def.patrolSpeed / 15);
     }
+
+    // Animation : trot tant qu'il avance, tourné vers où il va (le recul d'un
+    // coup ne le fait pas se retourner)
+    this.moving = Math.abs(vx) + Math.abs(vy) > 4;
+    // Hystérésis : il ne se retourne que s'il va franchement de côté, sinon
+    // une poursuite presque verticale le ferait clignoter gauche/droite.
+    if (Math.abs(vx) > 12 && Math.abs(vx) > Math.abs(vy) * 0.4) this.faceLeft = vx < 0;
 
     vx += this.knockback.x;
     vy += this.knockback.y;
@@ -205,7 +215,8 @@ export class Monster {
   draw(ctx: CanvasRenderingContext2D, sprites?: SpriteBank, time = 0): void {
     if (!this.alive) return;
     if (sprites && this.drawSprite(ctx, sprites, time)) {
-      this.drawHealthBar(ctx, this.def.width, this.def.height);
+      // Au-dessus du cadre du sprite, plus haut que le carré placeholder
+      this.drawHealthBar(ctx, this.def.width, SPRITES[MONSTER_SPRITES[this.kind]].drawHeight - 12);
       return;
     }
     this.drawPlaceholder(ctx);
@@ -215,7 +226,9 @@ export class Monster {
   private drawSprite(ctx: CanvasRenderingContext2D, sprites: SpriteBank, time: number): boolean {
     const id = MONSTER_SPRITES[this.kind];
     if (!sprites.has(id)) return false;
-    const frame = frameAt(time, 1);
+    // Trot quand il avance (plus vif en charge), première frame à l'arrêt
+    const frame = this.moving ? frameAt(time, 4, this.state === "charge" ? 14 : 8) : 0;
+    const flip = this.faceLeft;
     const telegraphing = this.state === "telegraph";
     if (telegraphing) {
       ctx.save();
@@ -223,14 +236,14 @@ export class Monster {
       ctx.scale(1.2, 1.2);
       ctx.translate(-this.x, -this.y);
     }
-    const drawn = sprites.draw(ctx, id, frame, this.x, this.y);
+    const drawn = sprites.draw(ctx, id, frame, this.x, this.y, flip);
     if (telegraphing) ctx.restore();
     // Éclair blanc au moment du coup
     if (drawn && this.hurtTimer > 0) {
       ctx.save();
       ctx.globalCompositeOperation = "lighter";
       ctx.globalAlpha = 0.6;
-      sprites.draw(ctx, id, frame, this.x, this.y);
+      sprites.draw(ctx, id, frame, this.x, this.y, flip);
       ctx.restore();
     }
     return drawn;

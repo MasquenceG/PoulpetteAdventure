@@ -906,6 +906,26 @@ def retouche(tag: str, sorte: str, rects: list[tuple[int, int, int, int]], seed:
 
 # --------------------------------------------------------------- pixelisation
 
+def carte_nette(chemin: Path, px_case: int, couleurs: int = 256) -> Path:
+    """Carte livrée à la résolution du dessin d'origine (48 px/case pour une
+    île, 96 pour la maison), au lieu de 32 px/case.
+
+    Réduite à 32 px/case puis agrandie ~3,3 fois sur un téléphone, la carte
+    montrait de gros blocs aux bords doux : un aspect pâteux. À sa résolution
+    d'origine, le jeu l'agrandit moitié moins et les détails restent fins.
+    Palette de 256 couleurs sans tramage : le PNG reste léger.
+    """
+    data = json.loads(GRILLE.read_text())
+    img = Image.open(chemin).convert("RGB")
+    img = img.resize((data["width"] * px_case, data["height"] * px_case), Image.Resampling.LANCZOS)
+    q = img.quantize(colors=couleurs, method=Image.Quantize.FASTOCTREE, kmeans=4,
+                     dither=Image.Dither.NONE)
+    sortie = chemin.with_name(chemin.stem.replace("brut_hd", "net") + f"_{px_case}.png")
+    q.save(sortie, optimize=True)
+    print(f"  {sortie.name}  {q.width}x{q.height}, {sortie.stat().st_size // 1024} Ko")
+    return sortie
+
+
 def pixel(chemin: Path, facteur: int = 2, couleurs: int = 64) -> Path:
     """Donne une vraie grille de pixels à une sortie de diffusion.
 
@@ -945,6 +965,9 @@ if __name__ == "__main__":
         # unique <graine> [px par case] [denoise]
         unique(int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 48,
                denoise=float(sys.argv[4]) if len(sys.argv) > 4 else 1.0)
+    elif cmd == "carte_nette":
+        # carte_nette <brut_hd.png> <px par case>   (48 pour une île, 96 pour la maison)
+        carte_nette(DOSSIER / sys.argv[2], int(sys.argv[3]))
     elif cmd == "retouche":
         # retouche <tag> <herbe|sable|rivage|bateau> x0,y0,x1,y1 [...]
         #   ex. retouche U48_11 herbe 24,6,27,10   (CARTE=dodo pour une autre carte)

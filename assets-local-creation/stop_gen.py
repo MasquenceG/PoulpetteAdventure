@@ -1,4 +1,4 @@
-"""Arrête une génération en cours : processus gen_map.py et file ComfyUI.
+"""Arrête une génération en cours : processus gen_map.py / gen_perso.py et file ComfyUI.
 
 Arrêter la tâche côté hôte (docker exec interrompu) ne tue pas le processus
 dans le conteneur, et ComfyUI finirait de toute façon l'image en cours.
@@ -20,7 +20,7 @@ for p in os.listdir("/proc"):
         cmd = open(f"/proc/{p}/cmdline", "rb").read().replace(b"\0", b" ").decode()
     except OSError:
         continue
-    if "gen_map.py" in cmd:
+    if "gen_map.py" in cmd or "gen_perso.py" in cmd:
         os.kill(int(p), signal.SIGTERM)
         print("tué", p, cmd[:80])
 

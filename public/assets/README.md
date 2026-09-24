@@ -35,7 +35,14 @@ tard. Chaque fichier livré a donc son entrée.
 
 - **`frames` / `frameWidth` / `frameHeight`** : ils doivent correspondre à
   l'entrée de `SPRITES` dans `src/game/render/Sprites.ts` et à la taille réelle
-  du PNG. Sinon le moteur garde le placeholder.
+  du PNG (cadre de l'image, en pixels). Sinon le moteur garde le placeholder.
+- **Taille dessinée** : dans `SPRITES`, les deux derniers nombres (`drawWidth`,
+  `drawHeight`) donnent la taille en jeu, en unités monde. Un personnage ou une
+  carte est livré à la résolution de son dessin, plus fine que sa taille en
+  jeu (ex. Poulpette : cadre de 74 px dessiné sur 48 unités ; carte des
+  Guilis : 1920×1152 dessinée sur 1280×768) : c'est ce qui le garde net. Une
+  carte n'est affichée que si sa taille dessinée est exactement celle de sa
+  carte.
 - **`seed`** : la même pour toutes les frames d'une animation, sinon le style
   saute d'une image à l'autre.
 
