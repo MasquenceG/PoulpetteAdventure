@@ -151,7 +151,21 @@ Leçons apprises, chacune payée par un essai raté :
 
 ---
 
-## 4. Livrer dans le jeu
+## 4. Les personnages (`gen_perso.py`) — en exploration
+
+`concept <photo> <graines…>` redessine la photo de la peluche (image 1) en
+personnage pixel art dans le style de la référence (image 2), puis BiRefNet le
+détoure. `vue <concept.png> <graines…>` en tire les vues de dos et de profil.
+~190 s par image 1024×1024.
+
+Premiers essais (24/09/2026) : les concepts 2 et 4 sont mignons, fidèles à la
+peluche (crème, yeux noirs à reflets, sourire, joues roses, tentacules
+relevées). **À faire valider par l'utilisateur avant toute animation ou
+intégration** ; Poulpette reste en placeholder d'ici là. À la taille du jeu
+(~34 px), le personnage paraît petit à côté de la maison : prévoir un sprite
+plus grand que le cercle de collision.
+
+## 5. Livrer dans le jeu
 
 1. Le PNG dans `public/assets/` (ex. `map_guilis.png`).
 2. **Sa provenance dans `public/assets/assets.json`** : graine, modèle, LoRA,
@@ -176,7 +190,7 @@ revient tout seul.
 
 ---
 
-## 5. Les autres scripts de ce dossier
+## 6. Les autres scripts de ce dossier
 
 `make_tiles.py`, `make_pieces.py`, `make_pieces_edit.py`, `make_faces.py` et
 `rotate_test.py` datent de la phase feutrine (tuiles tissées, pantins découpés,
