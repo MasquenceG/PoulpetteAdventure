@@ -131,6 +131,11 @@ Leçons apprises, chacune payée par un essai raté :
   gardant 10 % de son signal, la disposition est tenue (plus d'arbre inventé,
   porte et ponton dans leur case) sans aplatir le style. À 1,0 (graine 11), le
   modèle inventait un arbre et des rochers, et décalait la porte (87 % → 94 %).
+- **Pour effacer un objet inventé, ne jamais aplatir la zone** : devant un
+  rectangle uni, le modèle y dessine un bâtiment. `retouche` recopie le
+  morceau de sol voisin le plus uniforme puis raccorde à denoise 0,55.
+- **Ne pas donner `brut_11` comme référence de style** (`STYLE=brut11`) : le
+  modèle recopie ses dalles grises en gros rochers et invente des blocs.
 - **L'échelle compte plus que le prompt.** À 32 px/case, le modèle zoome et
   invente un village. Vers 48–64 px/case, il peint à la bonne échelle.
 - **Tout décor peint qui bloque doit exister dans la grille** (d'où la tuile

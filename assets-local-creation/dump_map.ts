@@ -4,18 +4,25 @@
 //
 //   npx tsx assets-local-creation/dump_map.ts guilis > guilis.json
 //   npx tsx assets-local-creation/dump_map.ts dodo > dodo.json
+//   npx tsx assets-local-creation/dump_map.ts maison > maison.json
 import { Tile, TILE } from "../src/game/constants";
 import { DodoIsland } from "../src/game/world/DodoIsland";
 import { GuilisIsland } from "../src/game/world/GuilisIsland";
+import { HomeInterior } from "../src/game/world/HomeInterior";
 
 const id = process.argv[2] ?? "guilis";
 const names = Object.fromEntries(
   Object.entries(Tile).filter(([, v]) => typeof v === "number").map(([k, v]) => [v, k])
 );
 
-let map: GuilisIsland | DodoIsland;
+let map: GuilisIsland | DodoIsland | HomeInterior;
 let points: Record<string, unknown>;
-if (id === "dodo") {
+if (id === "maison") {
+  // Niveau 1 : l'amélioration de la maison est désactivée (voir CLAUDE.md)
+  const home = new HomeInterior(1);
+  map = home;
+  points = { spawn: home.spawn, bed: home.bed, workbench: home.workbench };
+} else if (id === "dodo") {
   const dodo = new DodoIsland();
   map = dodo;
   points = { spawn: dodo.spawn, boatSpot: dodo.boatSpot, sugar: dodo.sugarSpots };

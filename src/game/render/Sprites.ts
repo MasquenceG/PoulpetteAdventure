@@ -51,6 +51,7 @@ export const SPRITES = {
   // tuiles (1 pixel de carte = 1 unité monde). La grille garde les collisions.
   map_guilis: S("map_guilis.png", 1, 1280, 768),
   map_dodo: S("map_dodo.png", 1, 1152, 832),
+  map_maison: S("map_maison.png", 1, 448, 288), // pièce du niveau 1 (14×9)
 
   tile_grass: S("tile_grass.png"),
   tile_flower: S("tile_flower.png"),
@@ -214,6 +215,9 @@ export class SpriteBank {
   ): boolean {
     const sheet = this.sheets.get(id);
     if (!sheet?.ready) return false;
+    // Une carte peinte est faite pour une grille précise (1 pixel = 1 unité
+    // monde) : une pièce agrandie par la maison serait dessinée de travers.
+    if (sheet.def.frameWidth !== worldW || sheet.def.frameHeight !== worldH) return false;
     const kx = sheet.def.frameWidth / worldW;
     const ky = sheet.def.frameHeight / worldH;
     const x0 = Math.max(0, Math.floor(viewX * kx));

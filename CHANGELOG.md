@@ -19,6 +19,11 @@ adapté à un projet solo : date, branche/PR, résumé.
   bloque). Sans carte livrée, le rendu par tuiles de l'Alpha revient.
 - `map_guilis.png` passe en 1280×768, style riche (Qwen-Image-Edit, génération
   unique à 48 px/case, denoise 0,9).
+- **Île du Dodo peinte** (`map_dodo.png`, 1152×832) : lagon à nénuphars,
+  jardin de mousse à fougères, barrière de récifs en rochers. 9 arbres ajoutés
+  à la grille (tronc solide), loin des Piquotins, de la chouette et du jardin.
+- Une carte peinte n'est affichée que si sa taille correspond exactement à
+  celle de sa carte (garde-fou pour les pièces agrandies de la maison).
 - Génération des assets désormais 100 % locale avec Claude :
   `pixel-generator.md` remplacé par `assets-local-creation/README.md` ;
   `assets-manifest.json` et `assets:check` deviennent obsolètes.

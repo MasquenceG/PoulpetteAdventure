@@ -119,9 +119,11 @@ liste de courses. **Mode d'emploi complet : [assets-local-creation/README.md](as
   Stardew, riche et détaillé. Abandonnés : sprites 32×32, feutrine.
 - **Cartes peintes** : une image de fond par île, générée *à partir de* la
   grille de tuiles, qui reste la vérité des collisions (`MAP_BACKGROUNDS` dans
-  `Game.ts`, `SpriteBank.drawBackground`). Carte livrée : `map_guilis.png`
-  1280×768 (1 pixel = 1 unité monde), style riche, en attente de l'avis de
-  l'utilisateur.
+  `Game.ts`, `SpriteBank.drawBackground`). Une carte peinte doit faire
+  exactement la taille de sa carte en unités monde (1 pixel = 1 unité), sinon
+  le rendu par tuiles reprend. Livrées, en attente de l'avis de l'utilisateur :
+  `map_guilis.png` (1280×768) et `map_dodo.png` (1152×832). L'île du Dodo a
+  reçu 9 arbres (tuile `Tree`, tronc solide) pour la carte peinte.
 - **Personnages** : encore les placeholders de l'Alpha. Ils devront être animés.
 - Le moteur garde toujours son repli : un fichier absent ou mal dimensionné
   laisse le placeholder.

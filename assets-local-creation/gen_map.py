@@ -114,6 +114,14 @@ ELEMENTS_REGION = {
     "Moss": "The dark green plateau is a soft mossy garden: thick velvety moss, small ferns and tiny mushrooms.",
     "Reef": "Each pinkish-grey lumpy shape is one low mound of coral rocks and barnacles; together they form a thin diagonal reef barrier, only where drawn.",
 }
+# Variantes propres à une carte : au Dodo, l'eau peu profonde est surtout un
+# lagon, et une description de simple bande d'écume le laissait en aplat.
+ELEMENTS_CARTE = {
+    "dodo": {
+        "Shallow": "The light blue areas are shallow sparkling turquoise water: a calm lagoon in the middle with a visible sandy bottom, ripples, small light reflections and a few water lilies, and a foamy shallow band along the outer shore.",
+        "Moss": "The dark green block in the north-east is a raised mossy garden plateau: thick velvety moss in several deep greens, small ferns, clover and tiny mushrooms, with a low natural stone edge.",
+    },
+}
 PROMPT_REGION_FIN = (
     " Draw nothing else: no other trees, rocks, piers, boats or buildings, no "
     "village, no roads, no text, no characters, no vehicles, no frame, no border."
@@ -136,7 +144,8 @@ def prompts_region(x0: int, y0: int, rw: int, rh: int) -> tuple[str, str]:
         for x in range(x0, x0 + rw):
             n = noms[data["tiles"][y * w + x]]
             presents.add({"Flower": "Grass", "Door": "House"}.get(n, n))
-    phrases = [ELEMENTS_REGION[k] for k in ELEMENTS_REGION if k in presents]
+    elements = {**ELEMENTS_REGION, **ELEMENTS_CARTE.get(CARTE, {})}
+    phrases = [elements[k] for k in ELEMENTS_REGION if k in presents]
     absents = [mot for k, mot in (("Pontoon", "pier"), ("Boat", "boat"),
                                    ("House", "house, cottage"), ("Tree", "trees"))
                if k not in presents]
@@ -156,9 +165,103 @@ REGIONS = [
 MARGE = 1
 
 
+# ------------------------------------------------------- intérieur de maison
+
+PROMPT_INTERIEUR = (
+    "Redraw image 1 as a finished top-down video game room in the exact art style of "
+    "image 2: cozy cute pixel art like Stardew Valley, three-quarter top-down view, warm "
+    "saturated colors, rich shading with highlights and shadows, clean dark pixel "
+    "outlines, lots of small hand-made details. Image 1 is a soft colored layout sketch "
+    "of the inside of a small cozy wooden cottage: its color patches only say WHERE "
+    "things are; keep that exact placement, scale and framing. The dark brown border is "
+    "the thick wooden wall of the room; along the top, the back wall shows its inner "
+    "face made of wooden planks with a small shelf and a little framed picture. The "
+    "light brown area is a warm wooden plank floor. The pink and white shape at the top "
+    "left is a cozy single bed with a patchwork quilt and a white pillow. The brown "
+    "table at the top right is a wooden workbench with a few small tools on it. The red "
+    "shape in the middle is a round braided rug. The dark gap in the middle of the "
+    "bottom wall is the doorway, with a small doormat in front of it. Draw nothing "
+    "else: no people, no characters, no animals, no text, no other furniture."
+)
+NEGATIF_INTERIEUR = (
+    "text, letters, logo, watermark, user interface, people, characters, animals, "
+    "outdoors, grass, sea, trees, extra furniture, table and chairs, window, frame, "
+    "border, blurry, photorealistic, 3d render, monochrome, flat colors, simple"
+)
+
+
+def plan_interieur() -> Path:
+    """Maquette d'une pièce : pas de lissage (les murs sont droits), des
+    meubles en 3/4 qui débordent un peu vers le haut, une marge sombre."""
+    data = json.loads(GRILLE.read_text())
+    w, h, t = data["width"], data["height"], data["tile"]
+    noms = {int(k): v for k, v in data["legend"].items()}
+    img = Image.new("RGB", (w * t, h * t), (205, 160, 110))
+    d = ImageDraw.Draw(img)
+    cases: dict[str, list[tuple[int, int]]] = {}
+    for i, v in enumerate(data["tiles"]):
+        cases.setdefault(noms[v], []).append((i % w, i // w))
+    # Parquet : lattes horizontales, joints décalés
+    for y in range(0, h * t, 8):
+        d.line([(0, y), (w * t, y)], fill=(180, 136, 92))
+        for x in range((y // 8 % 2) * 24, w * t, 48):
+            d.line([(x, y), (x, y + 7)], fill=(180, 136, 92))
+    for x, y in cases.get("Wall", []):
+        if y == 0:
+            # Face intérieure du mur du fond, en planches verticales
+            d.rectangle([x * t, 0, x * t + t - 1, t - 1], fill=(150, 108, 74))
+            for px in range(x * t, x * t + t, 8):
+                d.line([(px, 0), (px, t - 1)], fill=(122, 86, 58))
+            d.rectangle([x * t, 0, x * t + t - 1, 4], fill=(96, 64, 44))
+        else:
+            d.rectangle([x * t, y * t, x * t + t - 1, y * t + t - 1], fill=(104, 70, 48))
+    if w > 8:
+        # Étagère et petit tableau sur le mur du fond
+        d.rectangle([4 * t + 4, 12, 6 * t - 4, 16], fill=(92, 60, 40))
+        d.rectangle([8 * t + 6, 6, 9 * t - 6, 24], fill=(236, 212, 150))
+        d.rectangle([8 * t + 9, 9, 9 * t - 9, 21], fill=(120, 170, 110))
+    for x, y in cases.get("Exit", []):
+        d.rectangle([x * t + 2, y * t, x * t + t - 3, y * t + t - 1], fill=(44, 30, 22))
+        d.rectangle([x * t + 3, y * t - 10, x * t + t - 4, y * t - 2], fill=(176, 110, 70))
+    lit = cases.get("Bed", [])
+    if lit:
+        x0, x1 = min(p[0] for p in lit) * t, (max(p[0] for p in lit) + 1) * t
+        y0, y1 = min(p[1] for p in lit) * t, (max(p[1] for p in lit) + 1) * t
+        d.rectangle([x0 - 2, y0 - 10, x1 + 1, y1 + 2], fill=(128, 84, 54))
+        d.rectangle([x0 + 2, y0 - 4, x0 + 18, y1 - 4], fill=(248, 244, 236))
+        d.rectangle([x0 + 20, y0 - 6, x1 - 3, y1 - 1], fill=(232, 140, 170))
+    etabli = cases.get("Workbench", [])
+    if etabli:
+        x0, x1 = min(p[0] for p in etabli) * t, (max(p[0] for p in etabli) + 1) * t
+        y0, y1 = min(p[1] for p in etabli) * t, (max(p[1] for p in etabli) + 1) * t
+        d.rectangle([x0 - 2, y0 - 8, x1 + 1, y1], fill=(126, 84, 52))
+        d.rectangle([x0, y0 - 8, x1 - 1, y0 + 4], fill=(170, 122, 78))
+        for k, c in enumerate([(150, 156, 164), (190, 70, 60), (150, 156, 164)]):
+            d.rectangle([x0 + 8 + k * 18, y0 - 6, x0 + 16 + k * 18, y0], fill=c)
+    tapis = cases.get("Rug", [])
+    if tapis:
+        x0, x1 = min(p[0] for p in tapis) * t, (max(p[0] for p in tapis) + 1) * t
+        y0, y1 = min(p[1] for p in tapis) * t, (max(p[1] for p in tapis) + 1) * t
+        d.ellipse([x0 - 6, y0 - 4, x1 + 5, y1 + 3], fill=(196, 84, 70))
+        d.ellipse([x0 + 4, y0 + 4, x1 - 5, y1 - 5], fill=(226, 150, 96))
+
+    sortie = DOSSIER / "plan.png"
+    img.save(sortie)
+    m = MARGE * PX_HD
+    hd = Image.new("RGB", (w * PX_HD + 2 * m, h * PX_HD + 2 * m), (28, 20, 16))
+    hd.paste(img.resize((w * PX_HD, h * PX_HD), Image.Resampling.NEAREST), (m, m))
+    hd.save(DOSSIER / "plan_hd.png")
+    ref = Image.open(BASE / "style_ref.png").convert("RGB")
+    ref.crop((290, 130, 640, 420)).save(DOSSIER / f"style_crop_{CARTE}.png")
+    print(f"plan : {sortie} ({img.width}x{img.height})")
+    return sortie
+
+
 # --------------------------------------------------------------- plan coloré
 
 def plan() -> Path:
+    if CARTE == "maison":
+        return plan_interieur()
     data = json.loads(GRILLE.read_text())
     w, h, t = data["width"], data["height"], data["tile"]
     noms = {int(k): v for k, v in data["legend"].items()}
@@ -232,6 +335,32 @@ def plan() -> Path:
             d.rectangle([px + 9, y1 - 22, px + 22, y1 - 1], fill=(110, 68, 36))
         for fx in (x0 + 8, x1 - 22):
             d.rectangle([fx, y0 + 16, fx + 13, y0 + 28], fill=(120, 170, 210))
+
+    # Indices de matière sur les grands aplats (lagon, mousse) : à denoise 0,9
+    # le modèle garde 10 % de la maquette, et un aplat y reste un aplat. Pas
+    # aux Guilis, dont la carte livrée a été faite sans (reproductibilité).
+    if CARTE != "guilis":
+        rng = np.random.default_rng(7)
+        for i, v in enumerate(data["tiles"]):
+            ix, iy = i % w, i // w
+            x, y = ix * t, iy * t
+            nom = noms[v]
+            voisins = [noms[data["tiles"][j * w + k]] for k, j in
+                       ((ix - 1, iy), (ix + 1, iy), (ix, iy - 1), (ix, iy + 1)) if 0 <= k < w and 0 <= j < h]
+            if nom == "Shallow" and "Water" not in voisins and rng.random() < 0.5:
+                # Ride claire, et parfois un nénuphar — dans le lagon seulement,
+                # à 3 cases au moins de l'eau profonde (pas dans l'écume du rivage).
+                ox, oy = rng.integers(2, 18), rng.integers(4, 24)
+                d.arc([x + ox, y + oy, x + ox + 12, y + oy + 5], 180, 360, fill=(170, 225, 240), width=2)
+                lagon = all(noms[data["tiles"][j * w + k]] != "Water"
+                            for j in range(max(0, iy - 3), min(h, iy + 4))
+                            for k in range(max(0, ix - 3), min(w, ix + 4)))
+                if lagon and rng.random() < 0.12:
+                    d.ellipse([x + 10, y + 10, x + 19, y + 17], fill=(70, 150, 80))
+            elif nom == "Moss" and rng.random() < 0.6:
+                ox, oy = rng.integers(2, 24), rng.integers(2, 24)
+                teinte = [(36, 88, 60), (80, 140, 90), (120, 160, 90)][int(rng.integers(0, 3))]
+                d.ellipse([x + ox, y + oy, x + ox + 6, y + oy + 5], fill=teinte)
 
     # Arbres en 3/4 : le tronc sur la case solide, le houppier au-dessus.
     for x, y in arbres:
@@ -431,14 +560,18 @@ def unique(seed: int, px_case: int = 48, cfg_q: float = 4.0, flou: float = 6.0,
     # travail d'une autre carte dans la file l'écraserait sinon.
     chemin = DOSSIER / f"plan_u{px_case}_{CARTE}.png"
     hd.save(chemin)
-    prompt, negatif = prompts_region(0, 0, w, h)
-    prompt = (prompt.replace("as one part of a finished", "as a finished")
-              .replace("of a part of an island", "of a whole small island"))
+    if CARTE == "maison":
+        prompt, negatif = PROMPT_INTERIEUR, NEGATIF_INTERIEUR
+    else:
+        prompt, negatif = prompts_region(0, 0, w, h)
+        prompt = (prompt.replace("as one part of a finished", "as a finished")
+                  .replace("of a part of an island", "of a whole small island"))
     debut = time.time()
     brut = execute(graphe(envoie(chemin), envoie(DOSSIER / f"style_crop_{CARTE}.png"), seed, 24, cfg_q,
                           denoise, False, prompt, negatif))
     tag = (f"U{px_case}_{seed}" + (f"_d{int(denoise * 100)}" if denoise < 1 else "")
-           + ("_s11" if os.environ.get("STYLE") == "brut11" else ""))
+           + ("_s11" if os.environ.get("STYLE") == "brut11" else "")
+           + os.environ.get("VARIANTE", ""))
     (DOSSIER / f"reg_{tag}.png").write_bytes(brut)
     img = Image.open(DOSSIER / f"reg_{tag}.png").convert("RGB").resize(hd.size, Image.Resampling.LANCZOS)
     m = MARGE * px_case
@@ -632,9 +765,13 @@ def controle(nom: str) -> None:
         proche = min(TEINTES, key=lambda k: float(((moy - np.array(TEINTES[k])) ** 2).sum()))
         bons.setdefault(attendu, []).append(int(proche == attendu))
 
-    total = sum(sum(v) for v in bons.values()) / sum(len(v) for v in bons.values())
-    detail = "  ".join(f"{k} {100 * sum(v) / len(v):.0f}%" for k, v in bons.items())
-    print(f"  {nom}  accord {100 * total:.0f}%   ({detail})")
+    if bons:
+        total = sum(sum(v) for v in bons.values()) / sum(len(v) for v in bons.values())
+        detail = "  ".join(f"{k} {100 * sum(v) / len(v):.0f}%" for k, v in bons.items())
+        print(f"  {nom}  accord {100 * total:.0f}%   ({detail})")
+    else:
+        # Intérieur : pas de sols d'extérieur à mesurer, seul le calque compte.
+        print(f"  {nom}  accord non mesuré (voir controle_{Path(nom).stem}.png)")
 
     # Calque : contour des cases solides (eau profonde, maison, rochers).
     calque = img.copy()
@@ -644,8 +781,11 @@ def controle(nom: str) -> None:
         x, y = (i % w) * t, (i // w) * t
         if n in ("House", "Rock", "Tree", "Reef"):
             d.rectangle([x, y, x + t - 1, y + t - 1], outline=(255, 0, 0), width=2)
-        elif n == "Door":
+        elif n in ("Door", "Exit"):
             d.rectangle([x, y, x + t - 1, y + t - 1], outline=(255, 255, 0), width=2)
+        elif n in ("Bed", "Workbench"):
+            # Zones à toucher (sieste, établi), pas des obstacles
+            d.rectangle([x, y, x + t - 1, y + t - 1], outline=(0, 220, 255), width=2)
         elif n == "Water":
             # Bord de l'eau profonde seulement, pour garder l'image lisible.
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
@@ -669,6 +809,15 @@ RETOUCHES = {
 }
 NEGATIF_RETOUCHE = ("tree, bush, rock, boulder, stone, house, cottage, hut, building, "
                     "object, shadow, text, blurry, flat colors")
+# Ajouts : un objet de la grille que le modèle a oublié. Pas de pré-remplissage
+# (l'indice de la maquette resté dans l'image guide la forme), denoise plus fort.
+AJOUTS = {
+    "bateau": ("At the end of the wooden pier, floating in the water, there is one small "
+               "wooden rowing boat moored with a rope, planks and a little bench, seen "
+               "from above. Change nothing else.",
+               "text, people, characters, house, tree, rock, second pier, blurry, flat colors",
+               0.85),
+}
 
 
 def retouche(tag: str, sorte: str, rects: list[tuple[int, int, int, int]], seed: int = 5) -> str:
@@ -703,9 +852,10 @@ def retouche(tag: str, sorte: str, rects: list[tuple[int, int, int, int]], seed:
             p = crop[y:y + rh_, x:x + rw_]
             lum = p @ np.array([0.299, 0.587, 0.114], np.float32)
             return float(lum.std() + 200 * (lum < 70).mean())
-        vy, vx = min(voisins, key=lambda v: desordre(*v))
         plat = crop.copy()
-        plat[ry0:ry1, rx0:rx1] = crop[vy:vy + rh_, vx:vx + rw_]
+        if sorte not in AJOUTS:
+            vy, vx = min(voisins, key=lambda v: desordre(*v))
+            plat[ry0:ry1, rx0:rx1] = crop[vy:vy + rh_, vx:vx + rw_]
         masque = np.zeros(crop.shape[:2], np.uint8)
         masque[ry0:ry1, rx0:rx1] = 255
         masque_flou = np.asarray(Image.fromarray(masque).filter(ImageFilter.GaussianBlur(PX_HD / 6)),
@@ -715,10 +865,11 @@ def retouche(tag: str, sorte: str, rects: list[tuple[int, int, int, int]], seed:
         chemin_m = DOSSIER / f"retouche_{n}_masque.png"
         Image.fromarray(masque).convert("RGB").save(chemin_m)
 
+        texte, negatif, denoise = AJOUTS.get(sorte, (RETOUCHES.get(sorte), NEGATIF_RETOUCHE, 0.55))
         prompt = ("Image 1 is a small part of a finished cozy pixel art video game map in "
                   "the style of image 2, Stardew Valley like, three-quarter top-down view. "
-                  + RETOUCHES[sorte])
-        wf = graphe(envoie(chemin), style_nom, seed, 24, 4.0, 0.55, False, prompt, NEGATIF_RETOUCHE)
+                  + texte)
+        wf = graphe(envoie(chemin), style_nom, seed, 24, 4.0, denoise, False, prompt, negatif)
         wf["15"] = {"class_type": "LoadImageMask", "inputs": {"image": envoie(chemin_m), "channel": "red"}}
         wf["16"] = {"class_type": "SetLatentNoiseMask", "inputs": {"samples": ["8", 0], "mask": ["15", 0]}}
         wf["11"]["inputs"]["latent_image"] = ["16", 0]
@@ -779,7 +930,8 @@ if __name__ == "__main__":
         unique(int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 48,
                denoise=float(sys.argv[4]) if len(sys.argv) > 4 else 1.0)
     elif cmd == "retouche":
-        # retouche <tag> <herbe|sable> x0,y0,x1,y1 [...]   ex. retouche U48_11 herbe 24,6,27,10
+        # retouche <tag> <herbe|sable|rivage|bateau> x0,y0,x1,y1 [...]
+        #   ex. retouche U48_11 herbe 24,6,27,10   (CARTE=dodo pour une autre carte)
         retouche(sys.argv[2], sys.argv[3],
                  [tuple(int(v) for v in r.split(",")) for r in sys.argv[4:]])
     elif cmd == "assemble":

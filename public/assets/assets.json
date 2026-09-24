@@ -11,6 +11,17 @@
       "frames": 1,
       "frameWidth": 1280,
       "frameHeight": 768
+    },
+    "map_dodo.png": {
+      "asset_ids": ["map/dodo/brut_hd_U48_7_d90_tr.png"],
+      "prompt": "CARTE=dodo VARIANTE=_t gen_map.py unique 7 48 0.9 (maquette avec indices de texture lagon/mousse, ELEMENTS_CARTE dodo), puis gen_map.py retouche U48_7_d90_t bateau 3,22,7,26 (graine 5, denoise 0.85) pour le bateau oublie.",
+      "seed": 7,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0, denoise 0.9, euler/simple)",
+      "repixel": "reduction BOX x2 (2304x1664 -> 1152x832) puis palette 128 couleurs octree + k-means, sans tramage - gen_map.py pixel",
+      "frames": 1,
+      "frameWidth": 1152,
+      "frameHeight": 832
     }
   }
 }

@@ -75,7 +75,8 @@ function tileVariant(x: number, y: number): number {
 /** Carte peinte par île : remplace les tuiles au rendu, jamais les collisions. */
 const MAP_BACKGROUNDS: Partial<Record<MapId, SpriteId>> = {
   guilis: "map_guilis",
-  dodo: "map_dodo"
+  dodo: "map_dodo",
+  maison: "map_maison"
 };
 
 /** Planche de sprites par type de ressource ramassable. */
