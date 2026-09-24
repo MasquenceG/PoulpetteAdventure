@@ -128,12 +128,19 @@ def vue(concept_png: Path, seeds: list[int]) -> None:
 
 
 # Animations par transformation de la vue validée : (étirement x, étirement y,
-# décalage vertical en fraction de hauteur, inclinaison en degrés) par frame.
-# Un poulpe qui avance en rebondissant : écrasé à l'appui, étiré en l'air.
+# décalage vertical en fraction de hauteur, inclinaison en degrés[, décalage
+# horizontal en fraction de taille]) par frame. Un poulpe qui avance en
+# rebondissant : écrasé à l'appui, étiré en l'air.
 ANIMS = {
     "walk": [(1.00, 1.00, 0.00, 0), (0.94, 1.08, -0.07, 0), (1.00, 1.00, 0.00, 0), (1.08, 0.92, 0.00, 0)],
     "idle": [(1.00, 1.00, 0.00, 0), (1.01, 0.985, 0.00, 0), (1.02, 0.97, 0.00, 0), (1.01, 0.985, 0.00, 0)],
     "attack": [(1.10, 0.88, 0.00, 0), (0.90, 1.12, -0.05, -12), (1.05, 0.97, 0.00, 8), (1.00, 1.00, 0.00, 0)],
+    # Vers le haut (vue de dos) : ramassée, puis bond étiré vers l'avant
+    "attack_up": [(1.10, 0.88, 0.00, 0), (0.88, 1.14, -0.10, 0), (1.04, 0.96, -0.03, 0), (1.00, 1.00, 0.00, 0)],
+    # De côté (profil vers la droite) : recul, fente penchée vers l'avant, retour.
+    # Étirement horizontal modéré : le cadre de 48 px doit contenir la fente.
+    "attack_side": [(1.06, 0.92, 0.00, 0, -0.05), (1.10, 0.94, -0.02, -10, 0.07),
+                    (1.04, 0.97, 0.00, -4, 0.03), (1.00, 1.00, 0.00, 0, 0.00)],
     "dash": [(0.86, 1.16, -0.03, 0), (0.80, 1.22, -0.06, 0), (0.86, 1.16, -0.03, 0), (0.95, 1.05, 0.00, 0)],
 }
 
@@ -160,14 +167,19 @@ def planche(vues: dict[str, Path], cadre: int = 48, taille: int = 40, bas: int =
     face = sources["down"].resize((cadre, cadre), Image.Resampling.LANCZOS)
     palette = face.convert("RGB").quantize(colors=couleurs, method=Image.Quantize.FASTOCTREE, kmeans=4)
 
-    def frame(src: Image.Image, sx: float, sy: float, dy: float, angle: float) -> Image.Image:
+    def frame(src: Image.Image, sx: float, sy: float, dy: float, angle: float,
+              dx: float = 0.0) -> Image.Image:
         im = src.resize((round(src.width * sx), round(src.height * sy)), Image.Resampling.LANCZOS)
         if angle:
             im = im.rotate(angle, resample=Image.Resampling.BICUBIC, expand=True)
-        toile = Image.new("RGBA", (GRAND, GRAND), (0, 0, 0, 0))
-        x = (GRAND - im.width) // 2
+        # Toile élargie d'une demi-toile de chaque côté : une fente qui déborde
+        # du cadre est rognée au lieu de faire échouer alpha_composite.
+        m = GRAND // 2
+        large = Image.new("RGBA", (GRAND + 2 * m, GRAND + 2 * m), (0, 0, 0, 0))
+        x = (GRAND - im.width) // 2 + round(dx * taille * k)
         y = round(bas * k - im.height + dy * taille * k)
-        toile.alpha_composite(im, (x, max(0, y)))
+        large.alpha_composite(im, (x + m, max(0, y) + m))
+        toile = large.crop((m, m, m + GRAND, m + GRAND))
         petit = toile.resize((cadre, cadre), Image.Resampling.LANCZOS)
         # Alpha franc (pas de demi-transparence en pixel art) et palette commune
         alpha = petit.getchannel("A").point(lambda a: 255 if a >= 128 else 0)
@@ -177,7 +189,8 @@ def planche(vues: dict[str, Path], cadre: int = 48, taille: int = 40, bas: int =
 
     sorties = {"walk_down": ("down", "walk"), "walk_up": ("up", "walk"),
                "walk_side": ("side", "walk"), "idle": ("down", "idle"),
-               "attack": ("down", "attack"), "dash": ("down", "dash")}
+               "attack": ("down", "attack"), "attack_up": ("up", "attack_up"),
+               "attack_side": ("side", "attack_side"), "dash": ("down", "dash")}
     for nom, (vue_nom, anim) in sorties.items():
         feuille = Image.new("RGBA", (cadre * 4, cadre), (0, 0, 0, 0))
         for i, params in enumerate(ANIMS[anim]):

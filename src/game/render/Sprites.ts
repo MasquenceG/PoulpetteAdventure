@@ -38,7 +38,9 @@ export const SPRITES = {
   poulpette_walk_up: S("poulpette_walk_up.png", 4, 48, 48),
   poulpette_walk_side: S("poulpette_walk_side.png", 4, 48, 48),
   poulpette_idle: S("poulpette_idle.png", 4, 48, 48),
-  poulpette_attack: S("poulpette_attack.png", 4, 48, 48),
+  poulpette_attack: S("poulpette_attack.png", 4, 48, 48), // vers le bas
+  poulpette_attack_up: S("poulpette_attack_up.png", 4, 48, 48),
+  poulpette_attack_side: S("poulpette_attack_side.png", 4, 48, 48), // vers la droite
   poulpette_dash: S("poulpette_dash.png", 4, 48, 48),
   // Monstres
   monster_chat: S("monster_chat.png"),

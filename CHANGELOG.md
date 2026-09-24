@@ -24,7 +24,9 @@ adapté à un projet solo : date, branche/PR, résumé.
   à la grille (tronc solide), loin des Crabes, de la chouette et du jardin.
 - **Poulpette en pixel art**, d'après la peluche (concept 1) : marche dans les
   quatre directions, repos, attaque et propulsion, animées par rebonds. Cadres
-  de 48 px au lieu de 32.
+  de 48 px au lieu de 32. Attaque orientée : vers le bas, vers le haut (de dos)
+  et de côté (fente de profil, miroir pour la gauche) ; repli sur l'attaque de
+  face si une planche orientée manque.
 - **Intérieur de la maison peint** (`map_maison.png`, 448×288) : parquet, lit à
   courtepointe, établi et ses outils, tapis tressé, porte et paillasson.
 - Une carte peinte n'est affichée que si sa taille correspond exactement à

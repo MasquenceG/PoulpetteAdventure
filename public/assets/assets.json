@@ -56,6 +56,28 @@
       "frameWidth": 48,
       "frameHeight": 48
     },
+    "poulpette_attack_up.png": {
+      "asset_ids": ["perso/poulpette_concept_1_dos_1.png"],
+      "prompt": "Vue de dos du concept 1 (gen_perso.py vue, graine 1), gen_perso.py planche : animation 'attack_up' (ramassee puis bond vers le haut).",
+      "seed": 1,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "planche 48x48, personnage 40 px, tentacules ligne 38, alpha franc, palette 24 couleurs de la vue de face",
+      "frames": 4,
+      "frameWidth": 48,
+      "frameHeight": 48
+    },
+    "poulpette_attack_side.png": {
+      "asset_ids": ["perso/poulpette_concept_1_profil_2.png"],
+      "prompt": "Vue de profil du concept 1 (gen_perso.py vue, graine 2), gen_perso.py planche : animation 'attack_side' (recul, fente penchee vers l'avant). Vers la droite, miroir par le moteur.",
+      "seed": 2,
+      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
+      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
+      "repixel": "planche 48x48, personnage 40 px, tentacules ligne 38, alpha franc, palette 24 couleurs de la vue de face",
+      "frames": 4,
+      "frameWidth": 48,
+      "frameHeight": 48
+    },
     "poulpette_dash.png": {
       "asset_ids": ["perso/poulpette_concept_1.png"],
       "prompt": "Concept 1 (vue de face), gen_perso.py planche : animation 'dash' (Propulsion, etirement vertical).",

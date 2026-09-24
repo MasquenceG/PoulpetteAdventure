@@ -238,9 +238,18 @@ export class Player {
       const progress = 1 - this.dashTimer / 0.18;
       return sprites.draw(ctx, "poulpette_dash", frameOnce(progress, 4), this.x, this.y, flip);
     }
-    if (this.attackTimer > 0 && sprites.has("poulpette_attack")) {
-      const progress = 1 - this.attackTimer / 0.3;
-      return sprites.draw(ctx, "poulpette_attack", frameOnce(progress, 4), this.x, this.y, flip);
+    if (this.attackTimer > 0) {
+      // Planche orientée si elle est livrée, sinon l'attaque de face
+      const oriented = horizontal
+        ? "poulpette_attack_side"
+        : this.facing.y < 0
+          ? "poulpette_attack_up"
+          : "poulpette_attack";
+      const attackId = sprites.has(oriented) ? oriented : "poulpette_attack";
+      if (sprites.has(attackId)) {
+        const progress = 1 - this.attackTimer / 0.3;
+        return sprites.draw(ctx, attackId, frameOnce(progress, 4), this.x, this.y, flip);
+      }
     }
 
     const id = horizontal
