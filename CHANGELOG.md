@@ -9,6 +9,42 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
+
+- **Page `/debug`** (`debug.html` + `src/debug/main.ts`), outil de
+  développement utilisable au téléphone. Accès en jeu, même en PWA plein
+  écran sans barre d'adresse : **5 taps sur le numéro de version** en bas à
+  gauche. On y trouve :
+  - infos de build (version, commit, date) et de sauvegarde ;
+  - scénarios de test en un tap (nouvelle partie, tutoriel prêt à rendre,
+    voyage à lancer, arrivée sur le Dodo, cassonade à rapporter, fin de
+    l'Alpha) ;
+  - édition de Poulpette (niveau, XP, PV), du Sac, des quêtes, des PNJ
+    rencontrés, de la carte et de la position (téléportation, Normandie
+    comprise), du Bato, de la maison, des ressources/monstres/messages
+    déjà vus, des réglages ;
+  - **triches en jeu** : invincible, un coup un KO, traverser les murs,
+    monstres figés, Propulsion sans recharge, vitesse ×0,5 à ×3, hitbox et
+    collisions, infos à l'écran (FPS, tuile, position). Rangées sous leur
+    propre clé `poulpette_debug`, hors de `SaveData` : pas de bump de
+    `SAVE_VERSION`. Le jeu affiche « 🛠 triches actives » tant qu'elles
+    touchent au gameplay ;
+  - test de chaque son et du vibreur ;
+  - sauvegarde brute JSON : copier, télécharger, importer (validé par le
+    chargeur du jeu) ou écrire tel quel (tests de migration), copies de
+    secours ;
+  - **supprimer la sauvegarde**, tout effacer, forcer la mise à jour
+    (vide le cache du service worker) ; infos sur l'appareil.
+- Le jeu se recharge sans sauvegarder quand `/debug` modifie la partie dans
+  un autre onglet (clé signal `poulpette_debug_signal`) ou au retour arrière
+  depuis `/debug` (cache du navigateur), pour que l'autosave n'écrase rien.
+- Avant chaque écriture, `/debug` met la partie de côté dans
+  `poulpette_save_backup_debug` (bouton « Restaurer »). Le jeu relit aussi la
+  clé signal avant chaque autosave, pour ne jamais écraser une écriture de
+  `/debug` arrivée avant l'événement `storage`.
+- `/debug` fonctionne hors ligne (précaché, exclu du repli vers
+  `index.html`) et en production (route dans `staticwebapp.config.json`).
+
 ### 2026-09-24 — branche `claude/game-design-summary-md-9ncnob`
 
 - **`GAME_DESIGN.md`** : le game design (histoire, personnages, objets,

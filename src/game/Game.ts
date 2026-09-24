@@ -1,6 +1,8 @@
 import {
   GAME_VERSION,
   PORTAL_LOCK,
+  PORTAL_TILES,
+  SOLID_TILES,
   TILE,
   TILE_COLORS,
   Tile,
@@ -24,6 +26,7 @@ import { Audio } from "./audio";
 import { SPRITES, SpriteBank, type SpriteId } from "./render/Sprites";
 import { CutoutBank } from "./render/CutoutBank";
 import { CUTOUT_RIGS } from "./render/rigs/poulpette";
+import { DEBUG, DEBUG_SIGNAL_KEY, DEBUG_STORAGE_KEY, cheatsActive } from "./debug";
 import {
   SaveManager,
   type MapId,
@@ -43,6 +46,9 @@ const SLEEP_DURATION = 1.4;
 const SLEEP_HALF = SLEEP_DURATION / 2;
 const AUTOSAVE_INTERVAL = 5; // secondes
 const QUEST_TARGET = 3;
+/** Taps sur le numéro de version (en bas à gauche) pour ouvrir /debug. */
+const DEBUG_TAPS = 5;
+const DEBUG_TAP_WINDOW = 3; // s
 const VOYAGE_CASSONADE = 3;
 
 /** Planche de sprites correspondant à chaque tuile (celles qui en ont une). */
@@ -247,6 +253,19 @@ export class Game {
   private floatingTexts: FloatingText[] = [];
   private onDialogueEnd: (() => void) | null = null;
 
+  /** Rechargement en cours (/debug a modifié la partie) : ne plus rien écrire. */
+  private reloading = false;
+  /** Signal /debug vu au démarrage : s'il a changé, la partie en mémoire est périmée. */
+  private readonly bootSignal = Game.readSignal();
+  private debugTaps = 0;
+  private debugTapStart = 0;
+  /** Une triche de gameplay est active : rappel permanent dans le HUD. */
+  private readonly cheating = cheatsActive(DEBUG);
+  /** Texte de l'overlay /debug, recalculé 4 fois par seconde seulement. */
+  private debugText = "";
+  private debugTextAt = 0;
+  private debugTextWidth = 0;
+
   constructor(private canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext("2d");
     if (!ctx) throw new Error("Canvas 2D non disponible");
@@ -293,6 +312,54 @@ export class Game {
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") this.saveNow();
     });
+
+    // La page /debug a modifié la partie ou les triches dans un autre onglet :
+    // on recharge sans sauvegarder, sinon l'autosave écraserait ses changements.
+    window.addEventListener("storage", (e) => {
+      if (e.key === DEBUG_STORAGE_KEY) {
+        // Seules les triches ont changé : la partie en cours peut être gardée
+        this.saveNow();
+        this.reloadFromStorage();
+      } else if (e.key === null || e.key === DEBUG_SIGNAL_KEY) {
+        this.reloadFromStorage();
+      }
+    });
+    // Retour arrière depuis /debug : la page ressort du cache du navigateur
+    // avec un état périmé. Même remède.
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) this.reloadFromStorage();
+    });
+  }
+
+  private static readSignal(): string | null {
+    try {
+      return localStorage.getItem(DEBUG_SIGNAL_KEY);
+    } catch {
+      return null;
+    }
+  }
+
+  private reloadFromStorage(): void {
+    if (this.reloading) return;
+    this.reloading = true;
+    location.reload();
+  }
+
+  /** Taps répétés sur le numéro de version : ouvre la page /debug. */
+  private handleDebugTap(): void {
+    if (this.elapsed - this.debugTapStart > DEBUG_TAP_WINDOW) {
+      this.debugTaps = 0;
+      this.debugTapStart = this.elapsed;
+    }
+    this.debugTaps++;
+    const left = DEBUG_TAPS - this.debugTaps;
+    if (left > 0) {
+      if (this.debugTaps >= 3) this.showHint(`🛠 Debug : encore ${left}`, 1.5);
+      return;
+    }
+    this.debugTaps = 0;
+    this.saveNow();
+    location.href = "/debug";
   }
 
   // ------------------------------------------------------------- sauvegarde
@@ -327,6 +394,13 @@ export class Game {
 
   private saveNow(): void {
     this.saveDirty = false;
+    if (this.reloading) return;
+    // /debug a écrit la sauvegarde et l'événement `storage` n'est pas encore
+    // arrivé (ou l'onglet sort du gel) : ne surtout pas l'écraser.
+    if (Game.readSignal() !== this.bootSignal) {
+      this.reloadFromStorage();
+      return;
+    }
     this.saveManager.save({
       currentMap: this.currentMapId,
       player: {
@@ -539,7 +613,7 @@ export class Game {
       const half = Math.max(m.def.width, m.def.height) / 2;
       const facingDot = (dx * this.player.facing.x + dy * this.player.facing.y) / (dist || 1);
       if (dist < range + half && facingDot > ATTACK_MIN_DOT) {
-        m.takeHit(this.player.force, this.player.x, this.player.y);
+        m.takeHit(DEBUG.oneHit ? m.hp : this.player.force, this.player.x, this.player.y);
         this.audio.play(m.alive ? "hit" : "kill");
         if (!m.alive) this.onMonsterKilled(spawn);
       }
@@ -653,6 +727,12 @@ export class Game {
     }
     if (this.inventoryPanel.open) {
       this.inventoryPanel.handleTap(sx, sy);
+      return;
+    }
+
+    // Numéro de version, en bas à gauche : accès caché à la page /debug
+    if (sx < 110 && sy > this.height - 32) {
+      this.handleDebugTap();
       return;
     }
 
@@ -947,7 +1027,7 @@ export class Game {
     this.player.update(dt, this.controls.direction, this.map);
     for (const spawn of this.spawns) {
       if (spawn.monster) {
-        spawn.monster.update(dt, this.player, this.map);
+        if (!DEBUG.freezeMonsters) spawn.monster.update(dt, this.player, this.map);
         if (!spawn.monster.alive) this.onMonsterKilled(spawn);
       } else {
         this.updateRespawn(spawn, dt);
@@ -1117,6 +1197,7 @@ export class Game {
     this.player.draw(ctx, this.sprites);
     this.drawFloatingTexts(ctx);
     if (this.sleep > 0) this.drawSleepFx(ctx);
+    if (DEBUG.hitboxes) this.drawHitboxes(ctx);
 
     ctx.restore();
 
@@ -1387,6 +1468,84 @@ export class Game {
     }
   }
 
+  /**
+   * Triche /debug : tuiles solides (rouge), portails (jaune), corps de
+   * Poulpette et portée d'attaque (blanc), monstres (orange), ressources (vert).
+   */
+  private drawHitboxes(ctx: CanvasRenderingContext2D): void {
+    const startX = Math.max(0, Math.floor(this.camera.x / TILE));
+    const startY = Math.max(0, Math.floor(this.camera.y / TILE));
+    const endX = Math.min(this.map.width, Math.ceil((this.camera.x + this.width / this.scale) / TILE) + 1);
+    const endY = Math.min(this.map.height, Math.ceil((this.camera.y + this.height / this.scale) / TILE) + 1);
+    ctx.lineWidth = 1;
+    for (let y = startY; y < endY; y++) {
+      for (let x = startX; x < endX; x++) {
+        const tile = this.map.get(x, y);
+        if (SOLID_TILES.has(tile)) {
+          ctx.fillStyle = "rgba(255,40,40,0.28)";
+        } else if (PORTAL_TILES.has(tile)) {
+          ctx.fillStyle = "rgba(255,220,40,0.45)";
+        } else {
+          continue;
+        }
+        ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
+      }
+    }
+    ctx.strokeStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(this.player.x, this.player.y, this.player.radius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "rgba(255,255,255,0.35)";
+    ctx.beginPath();
+    ctx.arc(this.player.x, this.player.y, this.player.radius + ATTACK_REACH, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.strokeStyle = "#ff9f40";
+    for (const spawn of this.spawns) {
+      const m = spawn.monster;
+      if (!m) {
+        // Point d'apparition vide : petite croix
+        ctx.strokeRect(spawn.x - 3, spawn.y - 3, 6, 6);
+        continue;
+      }
+      ctx.strokeRect(m.x - m.def.width / 2, m.y - m.def.height / 2, m.def.width, m.def.height);
+      ctx.beginPath();
+      ctx.arc(m.x, m.y, m.def.detectRange, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.strokeStyle = "#5dff8a";
+    for (const node of this.nodes) {
+      if ((this.nodesTaken[node.key] ?? 0) !== 0) continue;
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, this.player.radius + 8, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+  }
+
+  /** Triche /debug : FPS, carte, position, tuile sous Poulpette. */
+  private drawDebugOverlay(ctx: CanvasRenderingContext2D): void {
+    if (this.elapsed - this.debugTextAt > 0.25 || this.debugText === "") {
+      this.debugTextAt = this.elapsed;
+      const tx = Math.floor(this.player.x / TILE);
+      const ty = Math.floor(this.player.y / TILE);
+      let alive = 0;
+      for (const s of this.spawns) if (s.monster) alive++;
+      this.debugText =
+        `${Math.round(1000 / this.frameMsAvg)} fps · ${this.currentMapId} · ` +
+        `tuile ${tx},${ty} (${Tile[this.map.get(tx, ty)]}) · ` +
+        `${Math.round(this.player.x)},${Math.round(this.player.y)} · ` +
+        `monstres ${alive}/${this.spawns.length} · dpr ${Math.min(window.devicePixelRatio || 1, this.dprCap)}`;
+      ctx.font = "11px monospace";
+      this.debugTextWidth = ctx.measureText(this.debugText).width + 12;
+    }
+    // Sous la bulle d'astuce (y 44-74), pour ne jamais être masqué
+    ctx.font = "11px monospace";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "rgba(0,0,0,0.6)";
+    ctx.fillRect(10, 80, this.debugTextWidth, 18);
+    ctx.fillStyle = "#9dffb0";
+    ctx.fillText(this.debugText, 16, 93);
+  }
+
   private drawFloatingTexts(ctx: CanvasRenderingContext2D): void {
     ctx.font = "bold 11px monospace";
     ctx.textAlign = "center";
@@ -1415,6 +1574,11 @@ export class Game {
     ctx.fillStyle = "rgba(255,255,255,0.4)";
     ctx.font = "10px monospace";
     ctx.fillText(GAME_VERSION, 14, this.height - 10);
+    if (this.cheating) {
+      ctx.fillStyle = "#ff6b6b";
+      ctx.fillText("🛠 triches actives", 14, this.height - 24);
+    }
+    if (DEBUG.overlay) this.drawDebugOverlay(ctx);
 
     if (this.hint && this.elapsed < this.hint.until) {
       ctx.fillStyle = "rgba(20,25,50,0.85)";

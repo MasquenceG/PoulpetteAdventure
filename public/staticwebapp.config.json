@@ -11,6 +11,15 @@
   },
   "routes": [
     {
+      "route": "/debug",
+      "rewrite": "/debug.html"
+    },
+    {
+      "route": "/debug/",
+      "redirect": "/debug",
+      "statusCode": 301
+    },
+    {
       "route": "/sw.js",
       "headers": {
         "Cache-Control": "no-cache"

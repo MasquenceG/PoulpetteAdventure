@@ -34,6 +34,10 @@ manque que les PNG (voir « Les assets » plus bas).
 - Icônes PWA (`public/icons/`) : icône « La vague », choisie par
   l'utilisateur, générée par `assets-local-creation/gen_icone.py livrer`
   (192, 512 et maskable 512). Android uniquement : pas d'icône Apple ni desktop.
+- **Page `/debug`** (`npm run dev` puis `/debug`, ou en jeu : 5 taps sur le
+  numéro de version en bas à gauche) : éditer la sauvegarde, scénarios de
+  test, triches (invincible, noclip, hitbox…), supprimer la sauvegarde.
+  Voir « Architecture ».
 - `npm run assets:check` — valide les sprites contre `assets-manifest.json`,
   l'ancienne liste de courses pixel art 32×32. **Obsolète** : elle décrit des
   sprites abandonnés et ignore les cartes peintes.
@@ -230,6 +234,15 @@ en `0.4.0-beta1`.
   (améliorations de la maison — code conservé mais son déclencheur est
   désactivé, voir « Contenu retiré »). Tous mettent le jeu en pause.
 - `src/game/save/SaveManager.ts` — localStorage versionné + migrations.
+- `src/game/debug.ts` — triches de développement (`DEBUG`), lues une fois au
+  démarrage depuis la clé `poulpette_debug`, **hors** de `SaveData`. Tout
+  nouveau code de triche lit `DEBUG.xxx` sans allouer.
+- `debug.html` + `src/debug/main.ts` — page `/debug` (deuxième entrée Vite,
+  DOM classique, pas de canvas). Elle édite une copie de la sauvegarde et
+  l'écrit via `SaveManager`, puis écrit `poulpette_debug_signal` : un jeu
+  ouvert dans un autre onglet se recharge **sans sauvegarder**. Quand un
+  champ de `SaveData` change, penser à mettre à jour ses scénarios et ses
+  formulaires.
 
 ## Personnages, lieux et noms figés
 

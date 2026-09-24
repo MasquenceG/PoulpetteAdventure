@@ -52,7 +52,9 @@ export interface SaveData {
   savedAt: string;
 }
 
-const STORAGE_KEY = "poulpette_save";
+/** Clé localStorage de la partie (lue aussi par la page /debug). */
+export const SAVE_STORAGE_KEY = "poulpette_save";
+const STORAGE_KEY = SAVE_STORAGE_KEY;
 
 /** Version courante du format de sauvegarde. */
 export const SAVE_VERSION = 6;
@@ -326,6 +328,11 @@ function sanitize(data: Record<string, unknown>): SaveData {
     },
     savedAt: typeof data.savedAt === "string" ? data.savedAt : new Date().toISOString()
   };
+}
+
+/** Sauvegarde d'une partie neuve, telle que le jeu la créerait. */
+export function newGameSave(): SaveData {
+  return sanitize({});
 }
 
 export class SaveManager {
