@@ -81,10 +81,6 @@ dans un conteneur (`docker run --rm -v "${PWD}:/app" -w /app node:20-slim sh -c 
    d'ouvrir une PR (« ouvre une PR », « propose ça », etc.), le faire
    directement (`git push`, mise à jour de la doc si besoin, PR vers `staging`
    — jamais de merge direct).
-   ⚠️ Le skill `end-session` ne s'invoque **que** si l'utilisateur tape
-   littéralement `/end-session` (ou dit explicitement « termine/clos la
-   session ») — jamais pour une simple demande de PR, et jamais de sa propre
-   initiative. C'est un skill que l'utilisateur seul déclenche.
 4. **Attendre le retour de l'utilisateur** (il teste sur son téléphone après
    merge sur `staging`), puis promouvoir en production **seulement s'il le
    demande explicitement** (PR de `staging` vers `main`).
