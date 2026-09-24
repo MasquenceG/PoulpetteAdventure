@@ -46,14 +46,20 @@ await joystick(0, 80, 3600);
 await p.waitForTimeout(300);
 await p.screenshot({ path: "/out/c3-ponton.png" });
 
-// 4. Collision : Poulpette sous l'arbre (24,5), poussée vers le haut
+// 4. Collision : Poulpette sous un arbre, poussée vers le haut. CARTE=dodo
+// teste l'arbre (7, 9) de l'île du Dodo, sinon l'arbre (24, 5) des Guilis.
+// Arrêt attendu : bas du tronc + rayon de Poulpette (~14).
+const CARTE = process.env.CARTE || "guilis";
+const TEST = CARTE === "dodo"
+  ? { x: 240, y: 360, attendu: 9 * 32 + 32 + 14 }
+  : { x: 784, y: 232, attendu: 5 * 32 + 32 + 14 };
 const save = {
-  version: 6, currentMap: "guilis",
-  player: { x: 784, y: 232, hp: 5, level: 1, xp: 0 },
+  version: 6, currentMap: CARTE,
+  player: { x: TEST.x, y: TEST.y, hp: 5, level: 1, xp: 0 },
   inventory: {}, house: { level: 1 },
   quests: { welcome: {}, voyage: {} },
   nodesTaken: {}, spawnsKilled: {},
-  flags: { talkedTo: ["marmotte"], seenSkillToast: true, boatUnlocked: false, seen: [] },
+  flags: { talkedTo: ["marmotte"], seenSkillToast: true, boatUnlocked: CARTE === "dodo", seen: [] },
   settings: { sound: false, vibration: false },
   savedAt: new Date().toISOString()
 };
@@ -80,8 +86,16 @@ await p2.mouse.up();
 await p2.screenshot({ path: "/out/c4-arbre.png" });
 await p2.waitForTimeout(6500); // sauvegarde auto toutes les 5 s
 const pos = await p2.evaluate(() => JSON.parse(localStorage.getItem("poulpette_save") || "{}").player);
+// Balade vers l'est pour une dernière capture de la carte testée
+await p2.mouse.move(140, 300);
+await p2.mouse.down();
+await p2.mouse.move(220, 300, { steps: 8 });
+await p2.waitForTimeout(2500);
+await p2.mouse.up();
+await p2.screenshot({ path: "/out/c5-balade.png" });
 
 console.log("ASSETS CHARGES :", charges.join(", ") || "AUCUN");
-console.log("POSITION APRES POUSSEE VERS L'ARBRE :", JSON.stringify(pos));
+console.log(`CARTE ${CARTE}, POSITION APRES POUSSEE VERS L'ARBRE :`, JSON.stringify(pos),
+  Math.abs(pos.y - TEST.attendu) < 4 ? "OK" : `ECHEC (attendu y ≈ ${TEST.attendu})`);
 console.log("ERREURS :", erreurs.length ? erreurs.join(" | ") : "aucune");
 await b.close();

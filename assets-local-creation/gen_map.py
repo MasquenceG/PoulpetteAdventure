@@ -28,7 +28,13 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 COMFY = "http://comfyui:8188"
-DOSSIER = Path("/data/output/map")
+# La carte traitée se choisit par variable d'environnement (CARTE=dodo) : les
+# sorties de l'île des Guilis restent à la racine de map/, les autres dans un
+# sous-dossier à leur nom, avec leur grille `<carte>.json`.
+BASE = Path("/data/output/map")
+CARTE = os.environ.get("CARTE", "guilis")
+DOSSIER = BASE if CARTE == "guilis" else BASE / CARTE
+GRILLE = DOSSIER / f"{CARTE}.json"
 
 UNET = "qwen-image-edit-2511-Q4_K_M.gguf"
 CLIP = "qwen_2.5_vl_7b_fp8_scaled.safetensors"
@@ -47,6 +53,8 @@ COULEURS = {
     "Pontoon": (140, 100, 60),
     "Boat": (110, 70, 40),
     "Rock": (135, 138, 145),
+    "Moss": (52, 112, 80),
+    "Reef": (150, 120, 128),
 }
 
 PROMPT = (
@@ -103,6 +111,8 @@ ELEMENTS_REGION = {
     "Rock": "Each grey rounded shape is one mossy grey boulder with shading and a small shadow.",
     "Pontoon": "The thin brown strip is a wooden pier made of planks.",
     "Boat": "The dark brown shape at the end of the pier is a small wooden rowing boat.",
+    "Moss": "The dark green plateau is a soft mossy garden: thick velvety moss, small ferns and tiny mushrooms.",
+    "Reef": "Each pinkish-grey lumpy shape is one low mound of coral rocks and barnacles; together they form a thin diagonal reef barrier, only where drawn.",
 }
 PROMPT_REGION_FIN = (
     " Draw nothing else: no other trees, rocks, piers, boats or buildings, no "
@@ -118,7 +128,7 @@ NEGATIF_REGION = (
 
 def prompts_region(x0: int, y0: int, rw: int, rh: int) -> tuple[str, str]:
     """Prompt et négatif limités à ce que la région contient vraiment."""
-    data = json.loads((DOSSIER / "guilis.json").read_text())
+    data = json.loads(GRILLE.read_text())
     w = data["width"]
     noms = {int(k): v for k, v in data["legend"].items()}
     presents = set()
@@ -149,7 +159,7 @@ MARGE = 1
 # --------------------------------------------------------------- plan coloré
 
 def plan() -> Path:
-    data = json.loads((DOSSIER / "guilis.json").read_text())
+    data = json.loads(GRILLE.read_text())
     w, h, t = data["width"], data["height"], data["tile"]
     noms = {int(k): v for k, v in data["legend"].items()}
     img = Image.new("RGB", (w * t, h * t))
@@ -160,8 +170,16 @@ def plan() -> Path:
     d = ImageDraw.Draw(calque)
     maison: list[tuple[int, int]] = []
     arbres: list[tuple[int, int]] = []
-    SOL = ("Water", "Shallow", "Sand", "Grass")
+    SOL = ("Water", "Shallow", "Sand", "Grass", "Moss")
     sol = np.full((h, w), -1, np.int8)
+
+    def sol_voisin(ix: int, iy: int) -> str:
+        """Sol le plus fréquent autour d'une case occupée (ponton, récif)."""
+        vus = [noms[data["tiles"][j * w + i]] for i, j in
+               ((ix - 1, iy), (ix + 1, iy), (ix, iy - 1), (ix, iy + 1)) if 0 <= i < w and 0 <= j < h]
+        vus = [{"Flower": "Grass"}.get(n, n) for n in vus if {"Flower": "Grass"}.get(n, n) in SOL]
+        return max(set(vus), key=vus.count) if vus else "Shallow"
+
     for i, v in enumerate(data["tiles"]):
         x, y = (i % w) * t, (i // w) * t
         nom = noms[v]
@@ -179,11 +197,16 @@ def plan() -> Path:
             d.ellipse([x + 8, y + 5, x + 17, y + 11], fill=(170, 174, 180))
             nom = "Grass"
         elif nom in ("Pontoon", "Boat"):
-            # Sol sous le ponton : laissé aux voisins (le lissage le comble).
+            # Sol sous le ponton : celui des voisins (plage ou eau).
             d.rectangle([x + (6 if nom == "Pontoon" else 0), y, x + t - 1 - (6 if nom == "Pontoon" else 0), y + t - 1],
                         fill=COULEURS[nom])
-            dt.rectangle([x, y, x + t - 1, y + t - 1], fill=COULEURS["Shallow"])
-            continue
+            nom = sol_voisin(i % w, i // w)
+        elif nom == "Reef":
+            # Récif : amas de roches coralliennes posé sur le sol voisin.
+            d.ellipse([x - 3, y + 1, x + t + 2, y + t + 1], fill=(120, 96, 104))
+            d.ellipse([x + 2, y + 2, x + t - 4, y + t - 8], fill=COULEURS["Reef"])
+            d.ellipse([x + 7, y + 4, x + 15, y + 10], fill=(214, 150, 150))
+            nom = sol_voisin(i % w, i // w)
         elif nom == "Flower":
             d.ellipse([x + 12, y + 12, x + 19, y + 19], fill=(236, 120, 170))
             nom = "Grass"
@@ -245,10 +268,17 @@ def plan() -> Path:
     hd.paste(Image.alpha_composite(terrain, objets).convert("RGB"), (m, m))
     hd.save(DOSSIER / "plan_hd.png")
 
-    ref = Image.open(DOSSIER / "style_ref.png").convert("RGB")
-    # Seule la partie colorée de la vignette : le titre et le triangle en
-    # niveaux de gris seraient recopiés comme « style ».
-    ref.crop((290, 130, 640, 420)).save(DOSSIER / "style_crop.png")
+    if os.environ.get("STYLE") == "brut11":
+        # Le rendu que l'utilisateur a choisi (« c'est exactement ça qu'on
+        # veut ») : sa moitié droite — maison, gros arbres, plage — sans le
+        # village inventé du haut, qui serait recopié.
+        ref = Image.open(BASE / "brut_11.png").convert("RGB")
+        ref.crop((690, 140, 1280, 700)).save(DOSSIER / f"style_crop_{CARTE}.png")
+    else:
+        ref = Image.open(BASE / "style_ref.png").convert("RGB")
+        # Seule la partie colorée de la vignette : le titre et le triangle en
+        # niveaux de gris seraient recopiés comme « style ».
+        ref.crop((290, 130, 640, 420)).save(DOSSIER / f"style_crop_{CARTE}.png")
     print(f"plan : {sortie} ({img.width}x{img.height})")
     return sortie
 
@@ -344,7 +374,7 @@ def execute(wf: dict) -> bytes:
 def gen(seeds: list[int], denoise: float, lightning: bool, tag: str) -> None:
     plan()
     plan_nom = envoie(DOSSIER / "plan.png")
-    style_nom = envoie(DOSSIER / "style_crop.png")
+    style_nom = envoie(DOSSIER / f"style_crop_{CARTE}.png")
     steps, cfg = (4, 1.0) if lightning else (24, 2.5)
     for seed in seeds:
         debut = time.time()
@@ -368,7 +398,7 @@ def regions(seed: int, lightning: bool, quelles: list[int], cfg_q: float = 4.0,
     hd = Image.open(DOSSIER / "plan_hd.png")
     if flou > 0:
         hd = hd.filter(ImageFilter.GaussianBlur(radius=flou))
-    style_nom = envoie(DOSSIER / "style_crop.png")
+    style_nom = envoie(DOSSIER / f"style_crop_{CARTE}.png")
     steps, cfg = (4, 1.0) if lightning else (24, cfg_q)
     tag = f"{'L' if lightning else 'Q'}{seed}"
     for i in quelles:
@@ -393,19 +423,22 @@ def unique(seed: int, px_case: int = 48, cfg_q: float = 4.0, flou: float = 6.0,
     pour le style détaillé recherché.
     """
     plan()
-    data = json.loads((DOSSIER / "guilis.json").read_text())
+    data = json.loads(GRILLE.read_text())
     w, h = data["width"], data["height"]
     hd = Image.open(DOSSIER / "plan_hd.png").filter(ImageFilter.GaussianBlur(radius=flou))
     hd = hd.resize(((w + 2 * MARGE) * px_case, (h + 2 * MARGE) * px_case), Image.Resampling.LANCZOS)
-    chemin = DOSSIER / f"plan_u{px_case}.png"
+    # Nom propre à la carte : ComfyUI lit le fichier au moment d'exécuter, un
+    # travail d'une autre carte dans la file l'écraserait sinon.
+    chemin = DOSSIER / f"plan_u{px_case}_{CARTE}.png"
     hd.save(chemin)
     prompt, negatif = prompts_region(0, 0, w, h)
     prompt = (prompt.replace("as one part of a finished", "as a finished")
               .replace("of a part of an island", "of a whole small island"))
     debut = time.time()
-    brut = execute(graphe(envoie(chemin), envoie(DOSSIER / "style_crop.png"), seed, 24, cfg_q,
+    brut = execute(graphe(envoie(chemin), envoie(DOSSIER / f"style_crop_{CARTE}.png"), seed, 24, cfg_q,
                           denoise, False, prompt, negatif))
-    tag = f"U{px_case}_{seed}" + (f"_d{int(denoise * 100)}" if denoise < 1 else "")
+    tag = (f"U{px_case}_{seed}" + (f"_d{int(denoise * 100)}" if denoise < 1 else "")
+           + ("_s11" if os.environ.get("STYLE") == "brut11" else ""))
     (DOSSIER / f"reg_{tag}.png").write_bytes(brut)
     img = Image.open(DOSSIER / f"reg_{tag}.png").convert("RGB").resize(hd.size, Image.Resampling.LANCZOS)
     m = MARGE * px_case
@@ -422,7 +455,7 @@ def cadre_region(i: int) -> tuple[int, int, int, int]:
     ainsi la même taille (24+1 x 16+1 cases).
     """
     x0, y0, rw, rh = REGIONS[i]
-    data = json.loads((DOSSIER / "guilis.json").read_text())
+    data = json.loads(GRILLE.read_text())
     gx0 = x0 if x0 > 0 else x0 - MARGE
     gy0 = y0 if y0 > 0 else y0 - MARGE
     gx1 = x0 + rw if x0 + rw < data["width"] else x0 + rw + MARGE
@@ -517,7 +550,7 @@ def assemble(tag: str, tags: list[str] | None = None) -> None:
     `tags` choisit la graine de chaque région (ex. Q11 Q202 Q11 Q202) : on garde
     pour chaque région la version qui n'invente rien.
     """
-    data = json.loads((DOSSIER / "guilis.json").read_text())
+    data = json.loads(GRILLE.read_text())
     W, H = data["width"] * PX_HD, data["height"] * PX_HD
     m = MARGE * PX_HD
     classes_hd = np.load(DOSSIER / "classes_hd.npy")
@@ -575,15 +608,15 @@ def assemble(tag: str, tags: list[str] | None = None) -> None:
 # suffisante : on veut savoir si l'eau est peinte là où Poulpette ne peut pas
 # aller, pas juger la couleur exacte).
 TEINTES = {"Water": (30, 80, 180), "Shallow": (60, 190, 230),
-           "Sand": (235, 205, 150), "Grass": (95, 175, 75)}
+           "Sand": (235, 205, 150), "Grass": (95, 175, 75), "Moss": (55, 118, 70)}
 FAMILLE = {"Water": "Water", "Shallow": "Shallow", "Sand": "Sand", "Grass": "Grass",
-           "Flower": "Grass", "Pontoon": None, "Boat": None, "House": None,
-           "Door": None, "Rock": None, "Tree": None}
+           "Flower": "Grass", "Moss": "Moss", "Pontoon": None, "Boat": None, "House": None,
+           "Door": None, "Rock": None, "Tree": None, "Reef": None}
 
 
 def controle(nom: str) -> None:
     """Superpose la grille de collision et mesure l'accord case par case."""
-    data = json.loads((DOSSIER / "guilis.json").read_text())
+    data = json.loads(GRILLE.read_text())
     w, h, t = data["width"], data["height"], data["tile"]
     noms = {int(k): v for k, v in data["legend"].items()}
     img = Image.open(DOSSIER / nom).convert("RGB").resize((w * t, h * t), Image.Resampling.BOX)
@@ -609,7 +642,7 @@ def controle(nom: str) -> None:
     for i, v in enumerate(data["tiles"]):
         n = noms[v]
         x, y = (i % w) * t, (i // w) * t
-        if n in ("House", "Rock", "Tree"):
+        if n in ("House", "Rock", "Tree", "Reef"):
             d.rectangle([x, y, x + t - 1, y + t - 1], outline=(255, 0, 0), width=2)
         elif n == "Door":
             d.rectangle([x, y, x + t - 1, y + t - 1], outline=(255, 255, 0), width=2)
@@ -626,18 +659,16 @@ def controle(nom: str) -> None:
 # ------------------------------------------------------------------ retouche
 
 RETOUCHES = {
-    "herbe": "The flat green patch is plain open grassy meadow: paint it as grass "
-             "with tufts and a few tiny flowers, exactly matching the grass around it, "
-             "seamless. Change nothing else.",
-    "sable": "The flat beige patch is plain sandy beach: paint it as sand with a "
-             "few small pebbles, exactly matching the sand around it, seamless. "
-             "Change nothing else.",
-    "rivage": "The flat patch is the shoreline: continue the sandy beach, the white "
-              "foam line and the shallow turquoise water exactly as they run around "
-              "it, seamless. Change nothing else.",
+    "herbe": "It is plain open grassy meadow: grass with tufts and a few tiny "
+             "flowers, seamless, nothing standing on it. Change nothing else.",
+    "sable": "It is plain sandy beach with a few small pebbles, seamless, nothing "
+             "standing on it. Change nothing else.",
+    "rivage": "It is the shoreline: sandy beach, white foam line and shallow "
+              "turquoise water running continuously, seamless, nothing standing in "
+              "it. Change nothing else.",
 }
-NEGATIF_RETOUCHE = ("tree, bush, rock, boulder, stone, house, object, shadow, text, "
-                    "blurry, flat colors")
+NEGATIF_RETOUCHE = ("tree, bush, rock, boulder, stone, house, cottage, hut, building, "
+                    "object, shadow, text, blurry, flat colors")
 
 
 def retouche(tag: str, sorte: str, rects: list[tuple[int, int, int, int]], seed: int = 5) -> str:
@@ -645,14 +676,15 @@ def retouche(tag: str, sorte: str, rects: list[tuple[int, int, int, int]], seed:
 
     `rects` : rectangles en cases (x0, y0, x1, y1, bornes exclues à droite et
     en bas), choisis en regardant l'image de contrôle. Chaque rectangle est
-    d'abord aplati à la teinte du sol autour (sinon le modèle, qui voit
-    l'image, redessine l'objet), puis repeint par Qwen sous un masque de bruit
-    : hors du masque, l'image ressort inchangée.
+    d'abord rempli avec le morceau de sol voisin le plus uniforme (sinon le
+    modèle, qui voit l'image, redessine l'objet ; et un aplat, il le prend
+    pour un bâtiment à dessiner), puis raccordé par Qwen sous un masque de
+    bruit à denoise modéré : hors du masque, l'image ressort inchangée.
     """
-    data = json.loads((DOSSIER / "guilis.json").read_text())
+    data = json.loads(GRILLE.read_text())
     w, h, t = data["width"], data["height"], data["tile"]
     carte = np.asarray(Image.open(DOSSIER / f"brut_hd_{tag}.png").convert("RGB"), np.float32)
-    style_nom = envoie(DOSSIER / "style_crop.png")
+    style_nom = envoie(DOSSIER / f"style_crop_{CARTE}.png")
     marge = 3  # cases de contexte autour du rectangle
     for n, (x0, y0, x1, y1) in enumerate(rects):
         cx0, cy0 = max(0, x0 - marge), max(0, y0 - marge)
@@ -660,14 +692,20 @@ def retouche(tag: str, sorte: str, rects: list[tuple[int, int, int, int]], seed:
         crop = carte[cy0 * PX_HD:cy1 * PX_HD, cx0 * PX_HD:cx1 * PX_HD].copy()
         rx0, ry0 = (x0 - cx0) * PX_HD, (y0 - cy0) * PX_HD
         rx1, ry1 = (x1 - cx0) * PX_HD, (y1 - cy0) * PX_HD
-        # Teinte du sol : médiane de l'anneau d'une case autour du rectangle.
-        anneau = np.ones(crop.shape[:2], bool)
-        anneau[max(0, ry0 - PX_HD):ry1 + PX_HD, max(0, rx0 - PX_HD):rx1 + PX_HD] = False
-        anneau = ~anneau
-        anneau[ry0:ry1, rx0:rx1] = False
-        teinte = np.median(crop[anneau], axis=0)
+        # Morceau de sol voisin de même taille (à gauche, à droite, au-dessus,
+        # en dessous) le plus uniforme : le moins de pixels sombres ou gris.
+        rw_, rh_ = rx1 - rx0, ry1 - ry0
+        voisins = [(ry0, rx0 - rw_), (ry0, rx1), (ry0 - rh_, rx0), (ry1, rx0)]
+        voisins = [(y, x) for y, x in voisins
+                   if 0 <= y and y + rh_ <= crop.shape[0] and 0 <= x and x + rw_ <= crop.shape[1]]
+
+        def desordre(y: int, x: int) -> float:
+            p = crop[y:y + rh_, x:x + rw_]
+            lum = p @ np.array([0.299, 0.587, 0.114], np.float32)
+            return float(lum.std() + 200 * (lum < 70).mean())
+        vy, vx = min(voisins, key=lambda v: desordre(*v))
         plat = crop.copy()
-        plat[ry0:ry1, rx0:rx1] = teinte
+        plat[ry0:ry1, rx0:rx1] = crop[vy:vy + rh_, vx:vx + rw_]
         masque = np.zeros(crop.shape[:2], np.uint8)
         masque[ry0:ry1, rx0:rx1] = 255
         masque_flou = np.asarray(Image.fromarray(masque).filter(ImageFilter.GaussianBlur(PX_HD / 6)),
@@ -680,7 +718,7 @@ def retouche(tag: str, sorte: str, rects: list[tuple[int, int, int, int]], seed:
         prompt = ("Image 1 is a small part of a finished cozy pixel art video game map in "
                   "the style of image 2, Stardew Valley like, three-quarter top-down view. "
                   + RETOUCHES[sorte])
-        wf = graphe(envoie(chemin), style_nom, seed, 24, 4.0, 1.0, False, prompt, NEGATIF_RETOUCHE)
+        wf = graphe(envoie(chemin), style_nom, seed, 24, 4.0, 0.55, False, prompt, NEGATIF_RETOUCHE)
         wf["15"] = {"class_type": "LoadImageMask", "inputs": {"image": envoie(chemin_m), "channel": "red"}}
         wf["16"] = {"class_type": "SetLatentNoiseMask", "inputs": {"samples": ["8", 0], "mask": ["15", 0]}}
         wf["11"]["inputs"]["latent_image"] = ["16", 0]

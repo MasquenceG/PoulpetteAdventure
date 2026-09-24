@@ -50,6 +50,7 @@ export const SPRITES = {
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
   // tuiles (1 pixel de carte = 1 unité monde). La grille garde les collisions.
   map_guilis: S("map_guilis.png", 1, 1280, 768),
+  map_dodo: S("map_dodo.png", 1, 1152, 832),
 
   tile_grass: S("tile_grass.png"),
   tile_flower: S("tile_flower.png"),
