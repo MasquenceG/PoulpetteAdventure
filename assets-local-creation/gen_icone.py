@@ -137,8 +137,35 @@ def compositions() -> None:
     print(sorted(p.name for p in DOSSIER.iterdir()))
 
 
+def livrer(source: Path, nette: bool = True) -> None:
+    """Icônes de la PWA depuis l'image choisie : 192, 512 et maskable 512.
+
+    `nette` : retrouve la grille de pixels du dessin (grille.py) et la
+    réagrandit au plus proche voisin, comme les personnages : des bords francs
+    au lieu du léger flou de l'illustration.
+    """
+    im = Image.open(source).convert("RGB")
+    if nette:
+        g = gp.grille_mod.grille(im, pmin=4, pmax=24)
+        nat = gp.grille_mod.extrait(im, *g)
+        k = TAILLE / max(nat.size)
+        im = nat.resize((round(nat.width * k), round(nat.height * k)), Image.Resampling.NEAREST)
+        im = im.resize((TAILLE, TAILLE), Image.Resampling.NEAREST)
+        print(f"  grille {g[0]:.2f} x {g[2]:.2f} px -> natif {nat.size}")
+    sortie = DOSSIER / "pwa"
+    sortie.mkdir(parents=True, exist_ok=True)
+    im.save(sortie / "icon-512.png", optimize=True)
+    # Maskable : même image pleine page, sujet dans le disque central de 80 %
+    im.save(sortie / "icon-maskable-512.png", optimize=True)
+    im.resize((192, 192), Image.Resampling.LANCZOS).save(sortie / "icon-192.png", optimize=True)
+    print(sorted(p.name for p in sortie.iterdir()))
+
+
 if __name__ == "__main__":
-    if sys.argv[1] == "illustration":
+    if sys.argv[1] == "livrer":
+        # livrer <image choisie> [brute]
+        livrer(Path(sys.argv[2]), nette=len(sys.argv) < 4)
+    elif sys.argv[1] == "illustration":
         illustration([int(s) for s in sys.argv[2:]] or [1])
     elif sys.argv[1] == "compositions":
         compositions()

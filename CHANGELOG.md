@@ -9,6 +9,16 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-24 — branche `claude/icone-pwa`
+
+- **Vraie icône d'application** : « La vague » (Poulpette qui sort de l'eau
+  turquoise parmi les bulles), choisie parmi cinq propositions. Générée en
+  local (`assets-local-creation/gen_icone.py`), grille de pixels retrouvée
+  pour des bords nets. Manifeste : icônes `any` 192 et 512, et une icône
+  `maskable` 512 séparée (Android uniquement, pas d'icône Apple ni desktop).
+- Retrait du générateur d'icônes placeholder (`npm run icons`), qui aurait
+  écrasé la vraie icône.
+
 ### 2026-09-24 — branche `claude/zone-attaque`
 
 - **Zone d'attaque de Poulpette rétablie** avec les sprites (elle n'était
