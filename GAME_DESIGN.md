@@ -266,10 +266,24 @@ du monde** (« La Mer des Bulles »), une vue d'ensemble à marqueurs d'îles
 tapables avec fiche de destination — le voyage est gratuit dans les deux
 sens et ne consomme aucune ressource.
 
+```mermaid
+flowchart LR
+    Maison(["🏠 Maison de Poulpette<br/>intérieur"])
+    Guilis(["🏝️ Île des Guilis<br/>départ, hub"])
+    Dodo(["🏝️ Île du Dodo"])
+    Normandie(["🌍 Normandie"])
+    Devoir(["🏫 Devoir surveillé<br/>intérieur d'ESIGELEC"])
+
+    Maison <-->|porte| Guilis
+    Guilis <-->|Le Bato| Dodo
+    Dodo -.->|Le Bato| Normandie
+    Normandie -.->|ESIGELEC| Devoir
+
+    classDef design stroke-dasharray: 4 3
+    class Normandie,Devoir design
 ```
-Maison de Poulpette  ←→  Île des Guilis  ←(Le Bato)→  Île du Dodo  ←(Le Bato)→  Normandie
-   (porte de la maison)      (ponton)                    (ponton)                (côte nord)
-```
+
+*(traits pointillés = pas encore implémenté dans le code, voir section 4)*
 
 Ordre de découverte du joueur :
 
