@@ -136,8 +136,8 @@ liste de courses. **Mode d'emploi complet : [assets-local-creation/README.md](as
 - **Poulpette** : sprites livrés (concept 1 choisi par l'utilisateur, d'après
   la photo de sa peluche). Planches de 4 frames en cadres de 48 px (personnage
   ~40 px, plus grand que son cercle de collision de rayon 14) : marche
-  bas/haut/côté, repos, attaque, propulsion, animées par rebonds. Taille à
-  l'écran à confirmer par l'utilisateur en jeu.
+  bas/haut/côté, repos, attaque bas/haut/côté, propulsion, animées par
+  rebonds. Taille validée par l'utilisateur en jeu.
 - **Autres personnages** (Grosse Marmotte, Petite chouette, Chats, Crabes) :
   encore les placeholders de l'Alpha.
 - Le moteur garde toujours son repli : un fichier absent ou mal dimensionné

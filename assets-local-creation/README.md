@@ -174,8 +174,9 @@ Leçons apprises, chacune payée par un essai raté :
 2. `vue <concept.png> <graines…>` en tire les vues de dos et de profil (vers la
    droite ; le moteur fait le miroir). Essayer 2 graines : une sur deux rend
    parfois une vue de face au lieu du profil.
-3. `planche <face> <dos> <profil> [taille]` fabrique les 6 planches du jeu
-   (marche bas/haut/côté, repos, attaque, propulsion) par **rebonds** : chaque
+3. `planche <face> <dos> <profil> [taille]` fabrique les 8 planches du jeu
+   (marche bas/haut/côté, repos, attaque bas/haut/côté, propulsion) par
+   **rebonds** : chaque
    frame est la vue déformée (écrasée, étirée, soulevée, inclinée) en grand puis
    réduite, alpha franc, palette commune de 24 couleurs. Demander au modèle
    quatre poses de tentacules donnerait un personnage qui change d'une frame à
