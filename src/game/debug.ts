@@ -56,8 +56,8 @@ export const DEBUG_DEFAULTS: Readonly<DebugFlags> = {
   overlay: false
 };
 
-export const SPEED_MIN = 0.25;
-export const SPEED_MAX = 4;
+export const SPEED_MIN = 0.5;
+export const SPEED_MAX = 3;
 
 export function loadDebugFlags(): DebugFlags {
   const flags: DebugFlags = { ...DEBUG_DEFAULTS };

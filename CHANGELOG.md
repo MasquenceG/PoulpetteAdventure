@@ -38,6 +38,10 @@ adapté à un projet solo : date, branche/PR, résumé.
 - Le jeu se recharge sans sauvegarder quand `/debug` modifie la partie dans
   un autre onglet (clé signal `poulpette_debug_signal`) ou au retour arrière
   depuis `/debug` (cache du navigateur), pour que l'autosave n'écrase rien.
+- Avant chaque écriture, `/debug` met la partie de côté dans
+  `poulpette_save_backup_debug` (bouton « Restaurer »). Le jeu relit aussi la
+  clé signal avant chaque autosave, pour ne jamais écraser une écriture de
+  `/debug` arrivée avant l'événement `storage`.
 - `/debug` fonctionne hors ligne (précaché, exclu du repli vers
   `index.html`) et en production (route dans `staticwebapp.config.json`).
 

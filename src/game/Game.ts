@@ -255,6 +255,8 @@ export class Game {
 
   /** Rechargement en cours (/debug a modifié la partie) : ne plus rien écrire. */
   private reloading = false;
+  /** Signal /debug vu au démarrage : s'il a changé, la partie en mémoire est périmée. */
+  private readonly bootSignal = Game.readSignal();
   private debugTaps = 0;
   private debugTapStart = 0;
   /** Une triche de gameplay est active : rappel permanent dans le HUD. */
@@ -262,6 +264,7 @@ export class Game {
   /** Texte de l'overlay /debug, recalculé 4 fois par seconde seulement. */
   private debugText = "";
   private debugTextAt = 0;
+  private debugTextWidth = 0;
 
   constructor(private canvas: HTMLCanvasElement) {
     const ctx = canvas.getContext("2d");
@@ -313,7 +316,11 @@ export class Game {
     // La page /debug a modifié la partie ou les triches dans un autre onglet :
     // on recharge sans sauvegarder, sinon l'autosave écraserait ses changements.
     window.addEventListener("storage", (e) => {
-      if (e.key === null || e.key === DEBUG_SIGNAL_KEY || e.key === DEBUG_STORAGE_KEY) {
+      if (e.key === DEBUG_STORAGE_KEY) {
+        // Seules les triches ont changé : la partie en cours peut être gardée
+        this.saveNow();
+        this.reloadFromStorage();
+      } else if (e.key === null || e.key === DEBUG_SIGNAL_KEY) {
         this.reloadFromStorage();
       }
     });
@@ -322,6 +329,14 @@ export class Game {
     window.addEventListener("pageshow", (e) => {
       if (e.persisted) this.reloadFromStorage();
     });
+  }
+
+  private static readSignal(): string | null {
+    try {
+      return localStorage.getItem(DEBUG_SIGNAL_KEY);
+    } catch {
+      return null;
+    }
   }
 
   private reloadFromStorage(): void {
@@ -339,7 +354,7 @@ export class Game {
     this.debugTaps++;
     const left = DEBUG_TAPS - this.debugTaps;
     if (left > 0) {
-      if (this.debugTaps >= 2) this.showHint(`🛠 Debug : encore ${left}`, 1.5);
+      if (this.debugTaps >= 3) this.showHint(`🛠 Debug : encore ${left}`, 1.5);
       return;
     }
     this.debugTaps = 0;
@@ -380,6 +395,12 @@ export class Game {
   private saveNow(): void {
     this.saveDirty = false;
     if (this.reloading) return;
+    // /debug a écrit la sauvegarde et l'événement `storage` n'est pas encore
+    // arrivé (ou l'onglet sort du gel) : ne surtout pas l'écraser.
+    if (Game.readSignal() !== this.bootSignal) {
+      this.reloadFromStorage();
+      return;
+    }
     this.saveManager.save({
       currentMap: this.currentMapId,
       player: {
@@ -1506,20 +1527,23 @@ export class Game {
       this.debugTextAt = this.elapsed;
       const tx = Math.floor(this.player.x / TILE);
       const ty = Math.floor(this.player.y / TILE);
-      const alive = this.spawns.filter((s) => s.monster !== null).length;
+      let alive = 0;
+      for (const s of this.spawns) if (s.monster) alive++;
       this.debugText =
         `${Math.round(1000 / this.frameMsAvg)} fps · ${this.currentMapId} · ` +
         `tuile ${tx},${ty} (${Tile[this.map.get(tx, ty)]}) · ` +
         `${Math.round(this.player.x)},${Math.round(this.player.y)} · ` +
         `monstres ${alive}/${this.spawns.length} · dpr ${Math.min(window.devicePixelRatio || 1, this.dprCap)}`;
+      ctx.font = "11px monospace";
+      this.debugTextWidth = ctx.measureText(this.debugText).width + 12;
     }
+    // Sous la bulle d'astuce (y 44-74), pour ne jamais être masqué
     ctx.font = "11px monospace";
     ctx.textAlign = "left";
-    const w = ctx.measureText(this.debugText).width + 12;
     ctx.fillStyle = "rgba(0,0,0,0.6)";
-    ctx.fillRect(10, 40, w, 18);
+    ctx.fillRect(10, 80, this.debugTextWidth, 18);
     ctx.fillStyle = "#9dffb0";
-    ctx.fillText(this.debugText, 16, 53);
+    ctx.fillText(this.debugText, 16, 93);
   }
 
   private drawFloatingTexts(ctx: CanvasRenderingContext2D): void {

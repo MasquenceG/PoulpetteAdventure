@@ -48,6 +48,19 @@ import { Normandie } from "../game/world/Normandie";
 // ------------------------------------------------------------------ données
 
 const BACKUP_PREFIX = `${SAVE_STORAGE_KEY}_backup_`;
+/** Copie de la vraie partie, refaite avant chaque écriture depuis /debug. */
+const DEBUG_BACKUP_KEY = `${BACKUP_PREFIX}debug`;
+
+/** Met la sauvegarde actuelle de côté avant que /debug ne la remplace. */
+function backupBeforeWrite(): void {
+  const raw = readStorage(SAVE_STORAGE_KEY);
+  if (!raw) return;
+  try {
+    localStorage.setItem(DEBUG_BACKUP_KEY, raw);
+  } catch {
+    // Faute de place, tant pis pour la copie.
+  }
+}
 
 const MAP_NAMES: Record<MapId, string> = {
   guilis: "Île des Guilis",
@@ -907,13 +920,17 @@ function rawCard(): HTMLElement {
     ),
     h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, `Copies de secours (${backups.length})`)),
     backups.length === 0
-      ? h("span", { className: "hint" }, "Aucune. Le jeu en crée une quand il met de côté une sauvegarde illisible ou trop récente.")
+      ? h("span", { className: "hint" }, "Aucune. Le jeu en crée une quand il met de côté une sauvegarde illisible ou trop récente ; /debug en garde une (« debug ») avant chaque écriture.")
       : null,
     ...backups.map((key) =>
       h(
         "div",
         { className: "row" },
         labelEl(key.slice(BACKUP_PREFIX.length), formatBytes(readStorage(key)?.length ?? 0)),
+        btn("Restaurer", () => {
+          if (!confirm(`Remplacer la sauvegarde par la copie « ${key} » ?`)) return;
+          importRaw(readStorage(key) ?? "", true);
+        }, "small"),
         btn("Voir", () => {
           area.value = prettyRaw(readStorage(key));
           toast("Copie affichée dans l'éditeur (non importée)");
@@ -945,6 +962,7 @@ function importRaw(text: string, validate: boolean): void {
     return;
   }
   if (!validate && !confirm("Écrire ce texte tel quel, sans vérification ? La sauvegarde actuelle sera remplacée.")) return;
+  backupBeforeWrite();
   const previous = readStorage(SAVE_STORAGE_KEY);
   const backupsBefore = new Set(listBackups());
   try {
@@ -1122,10 +1140,14 @@ function render(): void {
 }
 
 function commit(): boolean {
+  backupBeforeWrite();
+  const before = readStorage(SAVE_STORAGE_KEY);
   saveManager.save(data);
+  const after = readStorage(SAVE_STORAGE_KEY);
   signalSaveChanged();
   const loaded = saveManager.load();
-  if (!loaded) {
+  // SaveManager.save avale les erreurs : une sauvegarde inchangée = échec
+  if (!loaded || after === null || after === before) {
     toast("Échec de l'enregistrement (stockage bloqué ?)", true);
     return false;
   }
