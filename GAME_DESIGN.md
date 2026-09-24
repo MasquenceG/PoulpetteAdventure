@@ -1,0 +1,297 @@
+# 🐙 Game design — Poulpette Adventure
+
+Document de référence canonique pour tout ce qui touche à l'histoire, aux
+personnages, aux lieux, aux objets et aux quêtes de PoulpetteAdventure. Il
+fait pendant à `CLAUDE.md` (guide technique/process) et à `ROADMAP.md`
+(planning) : **CLAUDE.md dit comment on travaille, ROADMAP.md dit dans quel
+ordre, GAME_DESIGN.md dit ce qu'on raconte et à qui**.
+
+Toute session (Claude ou humaine) qui invente un nom de personnage, de lieu,
+de monstre ou d'objet doit d'abord vérifier la section **Noms figés** en bas
+de ce fichier, et l'enrichir dès qu'un nom se fige. Ce document est construit
+à partir du code réel (`src/game/`), des dialogues qui y sont écrits et de
+l'historique consigné dans `CLAUDE.md`/`ROADMAP.md` : il ne fabule pas
+au-delà de ce que ces sources établissent déjà. Les zones encore ouvertes
+sont signalées explicitement comme telles plutôt que comblées d'office.
+
+État de référence : Alpha terminée et en production (`GAME_VERSION`
+0.3.0-alpha2), itération en cours **Beta 1 — les vrais assets**. Voir
+`ROADMAP.md` pour le détail des itérations.
+
+---
+
+## 1. Histoire et univers
+
+### Pitch
+
+Poulpette est une petite pieuvre blanche qui vit sur l'**île des Guilis**,
+au milieu d'une mer semée d'îles : **la Mer des Bulles**. Le jeu suit son
+quotidien d'exploratrice débutante : elle rend service aux habitants de son
+île (les **Guilis**), apprend à se défendre, répare et agrandit sa maison,
+puis prend Le Bato pour découvrir les îles voisines et aider leurs habitants
+à leur tour.
+
+### Ton
+
+Mignon, accessible, familial — pas de danger réel ni de mort à l'écran :
+les monstres sont « chatouillés », pas tués (voir plus bas), et les PNJ
+parlent d'un ton chaleureux, jamais menaçant. Les dialogues jouent sur
+l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
+
+### Ce qui est établi
+
+- Poulpette vit déjà sur l'île des Guilis au début du jeu : ce n'est pas une
+  arrivante, l'île est chez elle (sa maison y est, avec un lit et un établi).
+- Les **Guilis** sont le peuple/l'espèce qui habite l'île des Guilis ; la
+  **Grosse Marmotte** en est l'habitante que l'on rencontre (boulangère).
+- Les **Chats** embêtent la plage de l'île des Guilis et il faut les
+  chatouiller pour que ça cesse — c'est le conflit qui ouvre le jeu
+  (quête « Bienvenue chez les Guilis »).
+- La **Fête des Bulles** est un évènement à venir sur l'île des Guilis, dont
+  l'organisation motive toute la deuxième quête : la Grosse Marmotte veut
+  cuisiner des beignets pour la fête mais n'a plus de cassonade, ce qui pousse
+  Poulpette à prendre Le Bato pour l'île du Dodo.
+- L'île du Dodo est habitée par la **Petite chouette qui chante**, qui
+  chante pour endormir l'île (d'où son nom) et cultive un jardin de
+  cassonade.
+- Le monde s'appelle **la Mer des Bulles** et se parcourt via une carte du
+  monde (marqueurs d'îles tapables) et Le Bato, qui fait la traversée
+  gratuitement dans les deux sens.
+
+### Ce qui reste à inventer
+
+- L'origine de Poulpette (famille, pourquoi une pieuvre vit sur une île) —
+  non traité, et pas nécessaire pour l'instant : le jeu commence in medias
+  res sur l'île des Guilis.
+- Le déroulement et la signification de la Fête des Bulles elle-même (qui y
+  participe, ce qui s'y passe) — seule sa préparation (la cassonade) est
+  jouée pour l'instant.
+- Toute antagoniste ou enjeu à long terme : il n'y a ni méchant, ni menace
+  globale établis. Les Chats et Piquotins sont des nuisances locales, pas des
+  ennemis narratifs.
+- Le reste de la Mer des Bulles au-delà des deux îles actuelles : la carte du
+  monde est prête à accueillir de nouvelles destinations (voir Itération 4
+  dans `ROADMAP.md`), mais rien n'est encore nommé ou écrit pour elles.
+- Ce qu'il y a « après » l'île du Dodo dans l'histoire de Poulpette — la
+  boucle actuelle se referme proprement (quête rendue, cassonade livrée) sans
+  amorcer de suite.
+
+---
+
+## 2. Personnages
+
+### PNJ
+
+| Nom | Carte | Rôle | Description |
+| --- | --- | --- | --- |
+| **Grosse Marmotte** | Île des Guilis (devant/près de la maison de Poulpette) | Donneuse de quêtes du hub ; boulangère de l'île | Placeholder marron. Voix de boulangère enjouée. Lance la quête tutoriel (chatouiller les Chats, ramasser des coquillages) puis la quête du voyage vers l'île du Dodo (chercher de la cassonade pour la Fête des Bulles). Reste la donneuse/receveuse de quête même une fois toutes ses quêtes terminées (dialogue de remerciement en boucle). |
+| **Petite chouette qui chante** | Île du Dodo | PNJ de destination ; jardinière | Placeholder rose. Chante pour endormir l'île (« hou-hou »). Accueille Poulpette à son arrivée, indique le jardin de cassonade au nord-est, puis réceptionne la cassonade récoltée et donne des beignets pour la route. |
+
+### Monstres
+
+| Nom (id) | Carte(s) | Comportement |
+| --- | --- | --- |
+| **Chat** (`chat`) | Île des Guilis | Poursuit Poulpette dès qu'elle entre dans sa portée de détection, sinon patrouille en cercle autour de son point d'origine ; contact simple, dégâts faibles, PV bas — l'ennemi d'introduction. Ne réapparaît pas une fois tué (île tutoriel). |
+| **Piquotin** (`piquotin`) | Île des Guilis et île du Dodo | Chargeur télégraphié : reste immobile jusqu'à détecter Poulpette, se fige et « gonfle » 0,5 s (télégraphe visuel), puis charge en ligne droite à grande vitesse (dégâts doublés pendant la charge), s'arrête net sur un obstacle ou après une distance max, puis récupère avant de recommencer. Ne réapparaît pas sur l'île des Guilis (tutoriel) ; réapparaît normalement sur l'île du Dodo. |
+
+Tous les monstres laissent tomber un Coquillage à leur mort (butin uniforme,
+spec game-master).
+
+**Retirés du jeu** (voir `CLAUDE.md`, section « Contenu retiré ») : Pincefort
+et Gloutonet. Leurs noms sont libres pour de futurs monstres — ne pas les
+réutiliser pour autre chose sans le vouloir vraiment. Le Gloutonet était le
+premier ennemi à distance (bulles télégraphiées) ; le pool de projectiles
+`Bubble` reste en place dans le moteur, prêt à équiper un futur ennemi
+similaire.
+
+---
+
+## 3. Objets
+
+| Nom (id) | Usage |
+| --- | --- |
+| **Coquillage** (`coquillage`) | Objet de collecte et de butin (récolté aux bancs d'huîtres, laissé par tous les monstres à leur mort). Non consommable. Sert de monnaie de quête (Bienvenue chez les Guilis en demande 3) et de récompense (8 offerts en fin de quête du voyage). Aussi utilisé comme coût d'amélioration de la maison (code présent, fonctionnalité en pause — voir `CLAUDE.md`). |
+| **Beignet de Guili** (`beignet`) | Consommable : soigne Poulpette à fond au tap dans le sac. Récompense de quête (2 offerts à la fin de « Bienvenue chez les Guilis » et à mi-parcours de « Cap sur l'île du Dodo »). |
+| **Cassonade** (`cassonade`) | Objet de collecte (jardin de la Petite chouette qui chante, île du Dodo, à usage unique par plant) et objet de quête : 3 cassonades sont l'ingrédient que la Grosse Marmotte attend pour lancer sa pâte à beignets en vue de la Fête des Bulles. Aussi utilisée comme coût d'amélioration de la maison (fonctionnalité en pause). |
+
+**Retirés du jeu** : Perle et Algue croquante (voir `CLAUDE.md`). Ces noms
+sont libres pour de futurs objets.
+
+Piles d'inventaire limitées à 99 (`STACK_MAX`).
+
+---
+
+## 4. Cartes
+
+### Île des Guilis
+
+Carte de départ et hub du jeu (40×24 tuiles). C'est chez Poulpette : sa
+maison (3×2, porte au sud), le ponton avec Le Bato, des bancs d'huîtres à
+usage unique (4, ne repoussent jamais une fois pris), des rochers repaires
+de Piquotins, quelques fleurs décoratives sur l'herbe. Sert de tutoriel :
+c'est ici que Poulpette apprend à se battre (bouton attaque) et à parler aux
+PNJ. Peuplée de 4 Chats et 2 Piquotins **qui ne réapparaissent jamais** une
+fois tués — l'île tutoriel se « nettoie » définitivement, contrairement au
+reste du jeu. Ambiance : accueillante, sans danger réel, bordée d'une plage
+puis d'une eau peu profonde avant l'eau profonde (bordure de sécurité).
+
+### Île du Dodo
+
+Deuxième île (36×26 tuiles), difficulté ★☆☆. Signature visuelle : une
+lagune centrale de haut-fonds qui ralentit Poulpette, une barrière de récifs
+en diagonale avec trois passages, et au nord-est un plateau de mousse — le
+jardin de cassonade de la Petite chouette qui chante (5 plants, à usage
+unique chacun, il en faut 3 pour la quête). Ponton d'arrivée au sud-ouest
+avec Le Bato. Peuplée de 3 Piquotins qui, eux, **réapparaissent normalement**
+(respawn habituel, contrairement à l'île des Guilis). Aucun Chat ici. Nom en
+clin d'œil au chant endormant de la Petite chouette qui chante.
+
+### Maison de Poulpette (intérieur)
+
+Carte intérieure séparée, accessible par la porte de la maison sur l'île des
+Guilis. Contient un lit (tap = sieste, PV restaurés à fond, fondu bleuté
+propre — jamais en même temps que le fondu de transition entre cartes) et un
+établi (déclencheur d'amélioration de la maison, actuellement désactivé —
+voir `CLAUDE.md`, « Contenu retiré »). La pièce et son tapis s'agrandissent
+selon le niveau de la maison (Cabane → Maison douillette → Maison de
+l'exploratrice), mais `houseLevel` est bloqué à 1 tant que l'amélioration
+reste en pause. Ambiance : « un lit d'algues, une lampe-coquillage, et ça
+sent bon le sel » — encore un peu vide, mais déjà chez elle.
+
+---
+
+## 5. Liaisons entre les cartes
+
+Voyage par **Le Bato**, embarqué au ponton de chaque île, et par **la carte
+du monde** (« La Mer des Bulles »), une vue d'ensemble à marqueurs d'îles
+tapables avec fiche de destination — le voyage est gratuit dans les deux
+sens et ne consomme aucune ressource.
+
+```
+Maison de Poulpette  ←→  Île des Guilis  ←(Le Bato)→  Île du Dodo
+   (porte de la maison)      (ponton)                    (ponton)
+```
+
+Ordre de découverte du joueur :
+
+1. **Île des Guilis** dès le début de partie (spawn initial), avec accès
+   immédiat à l'intérieur de la **maison** par la porte.
+2. Le ponton et Le Bato sont visibles dès le début mais **verrouillés** :
+   tant que la quête du voyage n'est pas lancée, taper dessus affiche un
+   message qui explique juste que rien ne se passe encore (« Le Bato dort au
+   ponton. Il attend une bonne raison de partir. »).
+3. **Île du Dodo** ne devient accessible (Le Bato débloqué, carte du monde
+   ouverte sur cette destination) qu'après avoir terminé la quête
+   « Bienvenue chez les Guilis » et parlé à la Grosse Marmotte une fois de
+   plus, qui lance la quête du voyage.
+4. Une fois débarquée sur l'île du Dodo, Poulpette peut reprendre Le Bato à
+   tout moment pour rentrer aux Guilis, et inversement — aucune île ne se
+   « referme » après une première visite.
+
+---
+
+## 6. Quêtes
+
+### Bienvenue chez les Guilis
+
+- **Donnée par** : Grosse Marmotte, sur l'île des Guilis.
+- **Carte(s)** : île des Guilis uniquement.
+- **Déclenchement** : premier dialogue avec la Grosse Marmotte.
+- **Étapes** :
+  1. Chatouiller 3 Chats (bouton attaque).
+  2. Ramasser 3 Coquillages (aux bancs d'huîtres, ou laissés par des
+     monstres vaincus).
+  3. Revenir parler à la Grosse Marmotte une fois les deux objectifs
+     atteints pour rendre la quête.
+- **Récompense** : 2 Beignets de Guili + 20 XP.
+- **Détail de conception** : la progression se rattrape rétroactivement — un
+  joueur qui aurait déjà tué des Chats ou ramassé des coquillages avant de
+  parler à la Grosse Marmotte voit son compteur de quête se caler dessus dès
+  qu'elle est acceptée, plutôt que de perdre ce qu'il avait déjà fait.
+
+### Cap sur l'île du Dodo
+
+- **Donnée par** : Grosse Marmotte, sur l'île des Guilis (disponible une
+  fois « Bienvenue chez les Guilis » terminée).
+- **Carte(s)** : île des Guilis puis île du Dodo, puis retour aux Guilis.
+- **Motivation narrative** : la Fête des Bulles approche et la Grosse
+  Marmotte n'a plus de cassonade pour sa pâte à beignets.
+- **Étapes** (4, comme annoncé dans `ROADMAP.md`) :
+  1. Parler à la Grosse Marmotte : elle débloque Le Bato et la traversée
+     vers l'île du Dodo sur la carte du monde (+25 XP).
+  2. Prendre Le Bato, débarquer sur l'île du Dodo et parler à la Petite
+     chouette qui chante, qui indique son jardin de cassonade au nord-est.
+  3. Récolter 3 Cassonades dans le jardin (5 plants disponibles, à usage
+     unique chacun — de quoi se tromper une fois), puis revenir voir la
+     Petite chouette qui chante pour valider cette étape : elle donne
+     2 Beignets de Guili (+40 XP) et indique de rentrer voir la Marmotte.
+  4. Reprendre Le Bato, rentrer sur l'île des Guilis avec au moins 3
+     Cassonades en poche, et parler à la Grosse Marmotte pour rendre la
+     quête.
+- **Récompense finale** : 3 Cassonades consommées, 8 Coquillages + 60 XP
+  offerts. La Grosse Marmotte évoque aussi « un coussin et des planches »
+  pour rendre la maison plus douillette — un clin d'œil à l'amélioration de
+  la maison, actuellement en pause (voir `CLAUDE.md`).
+- **Point d'attention** : si la Grosse Marmotte réclame la cassonade avant
+  que le joueur ne l'ait en poche, elle le renvoie au jardin (dialogue
+  dédié) plutôt que de refuser silencieusement.
+- ⚠️ **Note technique** : un des messages d'accroche affiché en jeu au
+  lancement de cette quête dit encore « Cap sur l'île des Ronrons » — un
+  reliquat du nom de carte d'avant son renommage en « île du Dodo »
+  (`CLAUDE.md`, section « Renommages »). Le nom canonique de la quête et de
+  la carte est bien **île du Dodo** ; ce texte est à corriger dans le code
+  au prochain passage sur ces dialogues.
+
+### Quêtes reportées (non implémentées)
+
+Voir `ROADMAP.md` : marmite/recettes (cuisiner ses propres beignets) et une
+commande du jour d'un PNJ (échange répétable à cooldown). Aucune de ces deux
+idées n'a de nom de quête figé pour l'instant.
+
+---
+
+## 7. Noms figés
+
+Liste canonique — à consulter avant de nommer quoi que ce soit de nouveau,
+et à enrichir dès qu'un nom se fige.
+
+**Personnage principal**
+- **Poulpette** — l'héroïne, petite pieuvre blanche.
+
+**Lieux**
+- **Île des Guilis** — carte de départ et hub. Habitants : les Guilis.
+- **Île du Dodo** — deuxième île, difficulté ★☆☆.
+- **Maison de Poulpette** — intérieur jouable, accessible depuis l'île des
+  Guilis.
+- **La Mer des Bulles** — la carte du monde, le nom du monde dans son
+  ensemble.
+- **Le Bato** — le bateau, au ponton de chaque île (anciennement
+  « La Coquillette »).
+- **La Fête des Bulles** — évènement à venir sur l'île des Guilis, moteur de
+  la quête « Cap sur l'île du Dodo ».
+
+**PNJ**
+- **Grosse Marmotte** — PNJ de l'île des Guilis, placeholder marron
+  (id `marmotte`). Voix de boulangère enjouée.
+- **Petite chouette qui chante** — PNJ de l'île du Dodo, placeholder rose
+  (id `chouette`). Chante pour endormir l'île, d'où son nom (« hou-hou »).
+
+**Monstres** (id de code entre parenthèses)
+- **Chat** (`chat`) — de simples chats embêtants ; Poulpette n'aime pas les
+  chats. Anciennement « Chatouilleux ».
+- **Piquotin** (`piquotin`) — chargeur télégraphié.
+- *Libres pour de futurs monstres* : Pincefort, Gloutonet (retirés du jeu,
+  voir section 2).
+
+**Objets** (id de code entre parenthèses)
+- **Coquillage** (`coquillage`)
+- **Beignet de Guili** (`beignet`)
+- **Cassonade** (`cassonade`) — anciennement « Sucrebulle ».
+- *Libres pour de futurs objets* : Perle, Algue croquante (retirés du jeu,
+  voir section 3).
+
+**Quêtes**
+- **Bienvenue chez les Guilis** — quête tutoriel, donnée par la Grosse
+  Marmotte.
+- **Cap sur l'île du Dodo** — quête du voyage, donnée par la Grosse
+  Marmotte.
