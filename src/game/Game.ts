@@ -456,7 +456,7 @@ export class Game {
       ["chat_sauvage", 10 * TILE, 22 * TILE],
       ["chat_sauvage", 18 * TILE, 37 * TILE],
       ["chat_sauvage", 44 * TILE, 22 * TILE],
-      ["chat_sauvage", 15 * TILE, 12 * TILE],
+      ["chat_sauvage", 15 * TILE, 18 * TILE],
       ["chat_sauvage", 50 * TILE, 30 * TILE],
       ["mouette", 8 * TILE, 10 * TILE],
       ["mouette", 20 * TILE, 10 * TILE],
