@@ -426,6 +426,29 @@ function px.zoom(path, img, k, x0, y0, w, h)
   px.savePng(path, out)
 end
 
+--- Downscale plus-proche-voisin d'une Image, EXACTEMENT comme le moteur du
+--- jeu (ctx.drawImage avec imageSmoothingEnabled = false) : chaque pixel de
+--- sortie prend le pixel source dont le centre est le plus proche. A utiliser
+--- pour verifier un personnage dessine a une resolution native plus fine que
+--- sa taille d'affichage (drawWidth/drawHeight dans Sprites.ts) : ratio DOIT
+--- etre un entier exact (2 ou 3), sinon des colonnes/lignes de pixels sources
+--- disparaissent ou un moire apparait. w, h = taille de l'image reduite
+--- (round(img.width/ratio), round(img.height/ratio)) ; regarde le resultat
+--- avec px.zoom, pas seulement le dessin en haute resolution.
+function px.downscale(img, ratio, w, h)
+  w = w or math.floor(img.width / ratio + 0.5)
+  h = h or math.floor(img.height / ratio + 0.5)
+  local out = Image(w, h, ColorMode.RGB)
+  for y = 0, h - 1 do
+    for x = 0, w - 1 do
+      local sx = math.floor((x + 0.5) * ratio)
+      local sy = math.floor((y + 0.5) * ratio)
+      out:drawPixel(x, y, img:getPixel(sx, sy))
+    end
+  end
+  return out
+end
+
 --- Planche de revue : l'image posee sur plusieurs fonds (lignes) a plusieurs
 --- echelles (colonnes), dans des cases bordees. C'est la question qui compte :
 --- l'asset se lit-il A LA TAILLE DU JEU, sur les fonds ou il sera affiche ?

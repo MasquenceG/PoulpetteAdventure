@@ -34,6 +34,43 @@ l'aperçu, souvent d'une critique de l'utilisateur.
 
 ## 2. Personnage animé
 
+### Résolution native plus fine que l'affichage (« 1 pour 1 » mal compris)
+
+`SpriteDef` (`src/game/render/Sprites.ts`) sépare `frameWidth`/`frameHeight`
+(résolution du PNG livré) de `drawWidth`/`drawHeight` (taille affichée en
+unités monde) : **rien n'oblige à les faire coïncider**. « 1 pixel dessiné =
+1 unité monde » (Poulpette, les cartes) est un choix, pas une règle du
+moteur. Pour un petit personnage (PNJ, monstre), dessiner à 2× ou 3× la
+taille d'affichage donne beaucoup plus de place pour le détail (texture,
+doigts, plis), puis laisser le moteur réduire au plus proche voisin
+(`ctx.imageSmoothingEnabled = false` dans `Game.ts`) donne un résultat net
+tant que le ratio natif/affiché est un **entier exact** (2 ou 3, jamais un
+ratio fractionnaire qui ferait disparaître des colonnes de pixels sources ou
+créerait un moiré).
+
+- Multiplie **toutes** les coordonnées/rayons du script par `SCALE` (une
+  fonction `S(v) = v * SCALE`) : la construction géométrique reste identique,
+  seule l'échelle change. Les seuils d'éclairement (`th`) et les tables de
+  rampe ne changent pas (ils travaillent en éclairement normalisé, pas en
+  pixels).
+- **Un détail fin (1 caractère natif) ne survit pas forcément au downscale**
+  : l'échantillonnage plus-proche-voisin peut tomber juste à côté. Vu sur la
+  Chouette (25/09/2026) : le reflet d'œil (`W`) d'un seul caractère
+  disparaissait complètement une fois réduit à la taille d'affichage —
+  élargi à 2 caractères (`WW`), il redevient visible. Règle : tout détail
+  d'1 pixel « logique » doit occuper au moins `SCALE` pixels natifs pour
+  être garanti visible après downscale.
+- **Vérifie le downscale, pas seulement le dessin en haute résolution** :
+  extraire une frame, la réduire au plus proche voisin exactement comme le
+  fait le moteur (diviser par `SCALE`, échantillonner le pixel dont le
+  centre tombe le plus proche), puis zoomer ce résultat réduit pour
+  l'inspecter. Un script de contrôle réutilisable pour ça peut vivre à côté
+  du personnage ou dans le scratchpad ; s'il sert à plusieurs personnages,
+  le passer dans `pixel.lua`.
+- Déclare `frameWidth`/`frameHeight` à la résolution native dans `Sprites.ts`
+  et `assets.json`, **`drawWidth`/`drawHeight` inchangés** (taille en jeu,
+  cercle de collision et ligne de sol restent calculés dessus).
+
 **Structure** (voir `assets-src/personnages/poulpette/poulpette.lua`) :
 
 - Calques séparés : `fond` (membres derrière), `avant` (membres devant),
@@ -141,6 +178,8 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
 | Racines de tentacules collées au bord de la tête, tige courte avant la spirale | « articulation qui cloche », raide, mal raccordé | racines reculées sous le dôme, tige (`len`) allongée pour une courbe ample avant l'enroulement |
 | Côté droit = pur miroir géométrique du côté gauche | tentacules « en plastique », répétition mécanique | petite variation de longueur/angle par membre sur un des deux côtés (`RIGHT_JITTER`), jamais un miroir strict |
 | Tête petite par rapport aux tentacules et à la fiche modèle | « trop ronde/compacte » | comparer `rx`/`ryTop` du dôme à la fiche modèle, pas seulement à l'ancienne version |
+| Personnage dessiné au 1:1 (résolution native = taille affichée) | « tu dessines sur une trop petite zone [...] pas assez de détail » | dessiner à 2×/3× la taille d'affichage (`drawWidth`/`drawHeight` inchangés dans `Sprites.ts`), downscale plus-proche-voisin du moteur |
+| Reflet d'œil ou détail fin d'1 seul caractère natif à haute résolution | invisible une fois réduit à l'affichage | tout détail voulu visible doit occuper au moins `SCALE` pixels natifs (ex. `WW` au lieu de `W`) |
 
 ## 6. Liste de contrôle avant de montrer
 
