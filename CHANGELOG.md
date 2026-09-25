@@ -79,6 +79,17 @@ adapté à un projet solo : date, branche/PR, résumé.
   visible sur `walk_side`. Racines recalculées pour recouvrir le bord du
   dôme avec une marge, vérifié au zoom ×8/×10 sur toutes les frames de
   `walk_side` et `attack_side`.
+- **Poulpette, 4e passe** (retour utilisateur sur capture d'écran : « pourquoi
+  un demi-cercle et pas un cercle complet ? il fallait garder la même
+  dimension du noir, mais augmenter le blanc à l'intérieur comme sur la
+  peluche ») : bug de la 3e passe identifié (fond `Y` mal recouvert par une
+  pupille `E` 7×7 mal centrée, donnant un résidu de blanc en croissant sur un
+  bord au lieu d'un disque noir plein). Masques `EYE`/`EYE_SIDE` refaits :
+  couleur `Y` retirée, disque `E` de nouveau plein et rond (même silhouette
+  7×7 qu'avant, le noir ne rétrécit pas), deux reflets `W` distincts posés
+  directement dessus (un gros en haut à gauche, un petit séparé), comme les
+  deux touches de lumière sur l'œil de la peluche (`peluche_face.jpg`).
+  Vérifié au zoom ×10 sur face et profil, planche complète des 8 animations.
 
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 

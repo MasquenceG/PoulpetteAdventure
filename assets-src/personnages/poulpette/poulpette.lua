@@ -55,16 +55,25 @@ end
 -- large en haut a gauche.
 -- Yeux encore agrandis (retour utilisateur, ajustement post-2e-passe) :
 -- masque 5x5 -> 7x7 (diametre +2px), coins toujours vides pour rester rond.
--- Retour utilisateur (3e passe) : "grands yeux noirs, on dirait un demon".
--- Le masque etait presque entierement rempli de la pupille E (noir), avec
--- juste un reflet W : plus de blanc d'oeil qu'un disque noir plein. Meme
--- silhouette exterieure ronde (7x7, coins vides), mais fond en Y (blanc
--- d'oeil creme clair, cf palette.pxs) et pupille E nettement plus petite,
--- centree, avec son reflet W en haut a gauche -- construction classique
--- "cute" (Stardew/Animal Crossing) : contour, grand blanc, petite pupille.
-local EYE = { "..YYY..", ".YYYYY.", "YYEEEYY", "YEWEEEY", "YEEEEEY", ".YYYYY.", "..YYY.." }
+-- Retour utilisateur (3e passe, 1/3) : "grands yeux noirs, on dirait un
+-- demon". Essai : disque E presque plein -> fond Y (blanc d'oeil) avec
+-- petite pupille E centree. Rejete a la capture d'ecran (3e passe, 2/3) :
+-- "pourquoi un demi-cercle et pas un cercle complet ? il fallait garder la
+-- meme dimension du noir, mais augmenter le blanc A L'INTERIEUR de l'oeil
+-- comme sur la peluche (assets-src/reference/peluche_face.jpg)". Le bug
+-- venait du fond Y qui, combine a une pupille E mal centree dans le masque
+-- 7x7, donnait un residu de Y en croissant sur un cote au lieu d'un disque
+-- noir rond. Corrige : plus de fond Y (retire de ces masques), le disque
+-- noir E redevient plein et rond (meme silhouette exterieure 7x7, coins
+-- vides, que la 2e passe -- le noir ne retrecit pas). Deux reflets W poses
+-- SUR le disque noir (pas un anneau de blanc autour d'une pupille) : un
+-- gros rond en haut a gauche, un petit point distinct juste a cote/dessous,
+-- comme les deux touches de lumiere sur l'oeil de la peluche. Les deux
+-- reflets couvrent ~40-45% du disque (peluche : "elle ne fait pas peur car
+-- 45% de l'oeil est blanc").
+local EYE = { "..EEE..", ".WWEEE.", "WWWEEEE", "WWEEEEE", "EEWEEEE", ".EEEEE.", "..EEE.." }
 local EYE_SHUT = { ".......", ".......", "..EEE..", "EEEEEEE", "..EEE..", ".......", "......." }
-local EYE_SIDE = { ".YYYY..", "YYEEYY.", "YEWEEY.", "YEEEEY.", "YYEEYY.", ".YYYY..", "......." }
+local EYE_SIDE = { ".EEEE..", "WWEEEE.", "WWEEEE.", "EWEEEE.", "EEEEEE.", ".EEEE..", "......." }
 local EYE_SIDE_SHUT = { ".......", ".......", ".EEEE..", "EEEEEE.", ".EEEE..", ".......", "......." }
 
 -- Disposition des tentacules, cote gauche ; le cote droit n'est PAS un pur
