@@ -161,14 +161,19 @@ Beta 1**.
   exactement la carte en unités monde, sinon le rendu par tuiles reprend. En
   mode peint, lit et établi sont dans l'image : `drawHomeDecor` n'est plus
   appelé.
-- **Déjà en Aseprite** (étape 1, branche `claude/agent-aseprite`, en attente
-  de l'avis de l'utilisateur) : Poulpette (8 planches 48×48,
-  `assets-src/personnages/poulpette/`) et l'île des Guilis (`map_guilis.png`
-  1280×768, `assets-src/cartes/guilis/guilis.lua`, grille contrôlée contre le
-  jeu avec `grille=<sortie de dump_map.ts>`).
-- **Encore issus de l'IA** (troupe, objets, ressources, Dodo, maison,
-  icône) : en place jusqu'à leur remplacement. Les designs que l'utilisateur
-  y a choisis servent de fiches modèles (liste dans l'agent `pixel-artist`).
+- **Déjà en Aseprite** (branche `claude/agent-aseprite`, étapes 0 à 4 de
+  ROADMAP.md, en attente de l'avis final de l'utilisateur) : Poulpette (8
+  planches 48×48, `assets-src/personnages/poulpette/`), l'île des Guilis
+  (`map_guilis.png` 1280×768), la troupe (Marmotte, Chouette, Chat, Crabe),
+  les objets et ressources du Sac (coquillage, beignet, cassonade, huîtres,
+  plant de cassonade), l'île du Dodo (`map_dodo.png` 1152×832) et l'intérieur
+  de la maison (`map_maison.png` 448×288). Toutes les cartes ont leur grille
+  contrôlée contre le jeu (`grille=<sortie de dump_map.ts>`).
+- **Encore issus de l'IA** : seulement l'icône PWA (étape 5 de ROADMAP.md,
+  pas encore commencée). Le design choisi par l'utilisateur sert de fiche
+  modèle (liste dans l'agent `pixel-artist`). Les assets pas encore dessinés
+  du tout (Chat sauvage, Mouette, carte de Normandie et ses PNJ) restent
+  hors périmètre tant que l'utilisateur ne les demande pas.
 - **Tailles** : `S(fichier, frames, largeurImage, hauteurImage,
   largeurDessinée, hauteurDessinée)` dans `Sprites.ts`. Un asset Aseprite est
   dessiné à sa taille en jeu (image = taille dessinée). Le moteur ignore un
