@@ -66,6 +66,19 @@ adapté à un projet solo : date, branche/PR, résumé.
   tentacules avant légèrement rembobinées (`len` réduit sur les segments
   « cote » et « avant » de `FRONT_LEFT`), yeux encore agrandis (masque
   5×5 → 7×7).
+- **Poulpette, 3e passe** (retour utilisateur : yeux « démoniaques », deux
+  tentacules avant encore envahissantes, tentacules qui flottent sans
+  toucher la tête sur `walk_side`) : nouvelle couleur partagée `Y` (blanc
+  d'œil crème, `assets-src/palette.pxs`) et yeux restructurés — contour,
+  grand blanc `Y`, petite pupille `E` centrée avec reflet `W`, au lieu d'un
+  disque `E` presque plein. `FRONT_LEFT` (« cote »/« avant ») rembobiné une
+  nouvelle fois (`len`, `w0` réduits, spirale qui s'enroule plus tôt).
+  **Bug de raccord corrigé** : les racines de tentacules (`FRONT_LEFT` et
+  `SIDE` dans `poulpette.lua`) tombaient hors de l'ellipse réelle de la tête
+  (`px.sphere`) — un vide mesuré de 0,5 à 2,5 px selon le membre, surtout
+  visible sur `walk_side`. Racines recalculées pour recouvrir le bord du
+  dôme avec une marge, vérifié au zoom ×8/×10 sur toutes les frames de
+  `walk_side` et `attack_side`.
 
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 

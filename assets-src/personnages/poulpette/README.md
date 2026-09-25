@@ -116,3 +116,36 @@ Correctifs dans `poulpette.lua` :
 Avant/après à la taille du jeu, contre la 1re passe livrée :
 `poulpette_avant_apres_v2.png` (générée avec `compare.lua`,
 `olddir=public/assets`).
+
+## 3e passe (25/09/2026) : yeux, tentacules avant, raccord tête-tentacule
+
+Retour utilisateur sur la 2e passe (capture walk_side à l'appui) : les yeux
+« ont l'air démoniaques » (grands disques `E` presque pleins, juste un reflet
+`W`), les deux tentacules avant « ENCORE trop envahissantes » malgré la
+réduction précédente, et surtout un **bug de raccord** sur `walk_side` : les
+tentacules flottent, un vide visible entre la tête et le tentacule.
+
+Diagnostic du raccord (script de calcul, pas à l'œil) : le disque de départ
+d'un tentacule (`px.tube`, centre `(x,y)`, rayon `w0/2`) est comparé au bord
+réel de l'ellipse de tête (`px.sphere`, `rx`/`ryTop`/`ryBot`) le long du
+rayon qui passe par ce centre. Sur `SIDE`, les 4 racines avaient un vide de
+0,6 à 2,5 px ; sur `FRONT_LEFT`, 0,5 à 0,8 px (moins visible de face, mais
+réel).
+
+Correctifs dans `poulpette.lua` :
+
+- **Yeux** : nouvelle couleur `Y` (blanc d'œil crème, `assets-src/palette.pxs`),
+  masque restructuré — grand fond `Y`, pupille `E` nettement plus petite et
+  centrée, reflet `W` dedans. Construction classique « cute » (contour,
+  blanc, petite pupille) au lieu d'un disque noir plein.
+- **`FRONT_LEFT` (« cote »/« avant »)** : `len` et `w0` réduits une nouvelle
+  fois, `curl` renforcé (la spirale s'enroule plus tôt, le tentacule se
+  replie au lieu de s'étaler devant le visage).
+- **Racines de `FRONT_LEFT` et `SIDE`** avancées vers le centre de la tête
+  (delta calculé par script, marge ~1,5 px de recouvrement avec le bord de
+  l'ellipse), pour que chaque tentacule parte bien *du* dôme sur toutes les
+  vues.
+
+Vérifié au zoom ×8 (face/dos) et ×10 (profil) sur les 4 frames de chaque
+animation concernée, en particulier `walk_side` et `attack_side` où le raccord
+avait cassé.
