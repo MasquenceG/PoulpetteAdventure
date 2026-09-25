@@ -1,21 +1,26 @@
 -- Petite chouette qui chante : PNJ de l'ile du Dodo.
 --
---   .\assets-src\personnages\chouette\build.ps1 -Rig
---   (ECRASE les .pxs : ne plus le relancer une fois qu'on les retouche a la main)
+--   .\ase.ps1 lua assets-src\personnages\chouette\chouette.lua --out assets-src\personnages\chouette
+--   (ECRASE npc_chouette.pxs : ne plus le relancer apres retouche manuelle)
 --
--- Fiche modele choisie par l'utilisateur : "Petite chouette qui chante 2"
--- (rose). GAME_DESIGN.md : chante pour endormir l'ile ("hou-hou"), jardiniere
--- de cassonade -- pas d'autre identite a inventer.
+-- REECRITURE COMPLETE (25/09/2026) : le premier essai (voir git 33766b4) a
+-- ete REJETE par l'utilisateur -- aigrettes qui ressemblaient a des cornes,
+-- yeux trop petits, ailes plates sans structure de plumes, pas de plage
+-- claire distincte sur le ventre. Etudiee en detail avant cette reecriture
+-- (public/assets/npc_chouette.png a l'origine, avant Aseprite) : grands
+-- yeux en amande avec masque facial clair net, aigrettes fines et incurvees
+-- (pas des triangles rigides), ailes repliees avec bord de plumes visible
+-- (teinte plus sombre + liseré), ventre rose tres clair nettement plus pale
+-- que le corps, bec jaune net, pattes jaunes avec griffes, notes de musique
+-- flottantes (l'oiseau qui chante).
+--
+-- Fiche modele : "Petite chouette qui chante 2" (rose). GAME_DESIGN.md :
+-- chante pour endormir l'ile ("hou-hou"), jardiniere de cassonade -- pas
+-- d'autre identite a inventer.
 --
 -- Cadre 64x64 = 64 unites monde. Npc.radius = 12 (src/game/entities/Npc.ts) :
 -- le bas du personnage tombe sur centre + 12. Corps centre en (32, 32) ->
 -- pieds sur la ligne 44.
---
--- Anatomie : chouette ronde, plumage rose, gros yeux ronds (disque noir +
--- reflets, comme Poulpette/Marmotte), ventre creme, petites ailes repliees
--- sur les flancs, bec et pattes jaunes, aigrettes (deux petites touffes de
--- plumes sur la tete). Animation "chante" : balancement + notes de musique
--- optionnelles (pas dans le sprite, juste le mouvement du corps).
 
 local px = dofile("/app/lib/pixel.lua")
 
@@ -27,91 +32,100 @@ local LIGHT = px.light(-0.45, -0.7, 0.9)
 local PALETTE = "include ../../palette.pxs\n"
 
 local FEATHER = { "P", "p", "K", "k" }      -- plumage rose
-local BELLY = { "F", "F", "f", "f" }        -- ventre creme
+local FEATHER_TH = { 0.14, 0.40, 0.76 }
+local BELLY = { "F", "F", "f", "f" }        -- ventre creme rose tres clair
+local WING_EDGE = "P"                        -- bord d'aile plus sombre (plumes)
 
-local function body(cx, cy, rx, ryTop, ryBot)
-  return px.sphere(FW, FH, cx, cy, rx, ryTop, ryBot,
-    { ramp = FEATHER, light = LIGHT, th = { 0.16, 0.42, 0.78 }, bottom = { 0.7, 0.9 } })
-end
-
-local function wing(p)
-  return px.tube(FW, FH, p, { ramp = FEATHER, light = LIGHT, th = { 0.16, 0.42, 0.78 } })
+local function fillEllipse(cv, cx, cy, rx, ry, col, skip)
+  for y = math.floor(cy - ry - 1), math.ceil(cy + ry + 1) do
+    for x = math.floor(cx - rx - 1), math.ceil(cx + rx + 1) do
+      local ox, oy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
+      if ox * ox + oy * oy <= 1 then
+        local cur = cv:get(x, y)
+        if cur and cur ~= skip then cv:set(x, y, col) end
+      end
+    end
+  end
 end
 
 local EYE = { ".EEE.", "WEEEE", "WEEEE", ".EEE." }
 
 local function buildFrame(dy, tiltDeg, wingSpread)
   local cv = px.canvas(FW, FH)
-  local cxB, cyB = 32, 30
+  local cxB, cyB = 32, 32 + dy
 
-  -- corps : oeuf debout, plus large en bas
-  local torso = body(cxB, cyB + dy, 13.5, 12.5, 13.5)
+  -- corps : oeuf debout, plus large en bas (silhouette "songbird" ronde)
+  local torso = px.sphere(FW, FH, cxB, cyB, 13.5, 12.5, 13.5,
+    { ramp = FEATHER, light = LIGHT, th = FEATHER_TH, bottom = { 0.68, 0.9 } })
   px.drawPart(cv, torso, "O")
 
-  -- ventre creme : plage ovale devant, sous les yeux
-  for y = 0, FH - 1 do
-    for x = 0, FW - 1 do
-      local ox, oy = (x + 0.5 - cxB) / 7.5, (y + 0.5 - (cyB + dy + 6)) / 8.5
-      if ox * ox + oy * oy <= 1 and cv:get(x, y) and cv:get(x, y) ~= "O" then
-        local I = 1 - (oy + 1) * 0.3
-        cv:set(x, y, px.ramp(I, BELLY, { 0.3, 0.55, 0.8 }))
-      end
-    end
-  end
-
-  -- ailes repliees contre le corps : partent du haut du flanc et pointent
-  -- vers le bas (silhouette "songbird" au repos), pas ecartees a l'horizontale
-  local wingL = wing({ x = cxB - 12.5, y = cyB + dy - 2, angle = 100 + wingSpread, len = 12, bend = 22, curl = 0,
-                        w0 = 5.5, w1 = 2.4, R0 = 0, R1 = 0 })
-  local wingR = wing({ x = cxB + 12.5, y = cyB + dy - 2, angle = 80 - wingSpread, len = 12, bend = -22, curl = 0,
-                        w0 = 5.5, w1 = 2.4, R0 = 0, R1 = 0 })
+  -- ---- ailes repliees contre le corps : partent du haut du flanc, tombent
+  -- vers le bas-arriere. Un LISERE plus sombre le long du bord exterieur
+  -- (comme des plumes qui se chevauchent) : dessine apres le tube, une ligne
+  -- de pixels a l'exterieur du contour.
+  local wingL = px.tube(FW, FH,
+    { x = cxB - 12.5, y = cyB - 3, angle = 105 + wingSpread, len = 13, bend = 18, curl = 0, w0 = 5.8, w1 = 2.2 },
+    { ramp = FEATHER, light = LIGHT, th = FEATHER_TH })
+  local wingR = px.tube(FW, FH,
+    { x = cxB + 12.5, y = cyB - 3, angle = 75 - wingSpread, len = 13, bend = -18, curl = 0, w0 = 5.8, w1 = 2.2 },
+    { ramp = FEATHER, light = LIGHT, th = FEATHER_TH })
   px.drawPart(cv, wingL, "O")
   px.drawPart(cv, wingR, "O")
+  -- pointe d'aile assombrie (bout de plume) : petite touche sur le dernier
+  -- tiers du tube, cote exterieur
+  fillEllipse(cv, cxB - 20, cyB + 6, 1.6, 2.6, WING_EDGE, "O")
+  fillEllipse(cv, cxB + 20, cyB + 6, 1.6, 2.6, WING_EDGE, "O")
 
-  -- tete (meme sphere que le corps, plus petite, en haut) -- ici la chouette
-  -- n'a pas de cou distinct : tete et corps fusionnes en une seule silhouette
-  -- ovale (deja couvert par torso), on pose juste les aigrettes, les yeux,
-  -- le bec et les pattes par-dessus.
+  -- tete fusionnee au corps (pas de cou distinct, comme la fiche IA) : les
+  -- aigrettes, le masque facial, les yeux, le bec sont poses par-dessus.
+  local cxH, cyH = cxB, cyB - 7
 
-  local cxH, cyH = cxB, cyB + dy - 9
-
-  -- aigrettes : deux petites pointes de plumes au-dessus de la tete
-  local tuftL = px.tube(FW, FH, { x = cxH - 5, y = cyH - 9, angle = 250 + tiltDeg, len = 4.5, bend = 10, curl = 0,
-                                    w0 = 2.6, w1 = 1.0, R0 = 0, R1 = 0 },
-                          { ramp = FEATHER, light = LIGHT, th = { 0.16, 0.42, 0.78 } })
-  local tuftR = px.tube(FW, FH, { x = cxH + 5, y = cyH - 9, angle = 290 + tiltDeg, len = 4.5, bend = -10, curl = 0,
-                                    w0 = 2.6, w1 = 1.0, R0 = 0, R1 = 0 },
-                          { ramp = FEATHER, light = LIGHT, th = { 0.16, 0.42, 0.78 } })
+  -- ---- aigrettes : fines et INCURVEES vers l'exterieur (pas des triangles
+  -- rigides = des cornes). Partent DU BORD du corps (torso top ~= cyB-12.5)
+  -- pour rester attachees a la silhouette, pas flottantes au-dessus.
+  local torsoTopY = cyB - 12
+  local tuftL = px.tube(FW, FH,
+    { x = cxH - 6.5, y = torsoTopY + 1.5, angle = 245 + tiltDeg, len = 6, bend = 40, curl = 0, w0 = 2.3, w1 = 0.6 },
+    { ramp = FEATHER, light = LIGHT, th = FEATHER_TH })
+  local tuftR = px.tube(FW, FH,
+    { x = cxH + 6.5, y = torsoTopY + 1.5, angle = 295 + tiltDeg, len = 6, bend = -40, curl = 0, w0 = 2.3, w1 = 0.6 },
+    { ramp = FEATHER, light = LIGHT, th = FEATHER_TH })
   px.drawPart(cv, tuftL, "O")
   px.drawPart(cv, tuftR, "O")
 
-  -- masque facial clair autour des yeux (disque creme, comme les chouettes)
-  for y = 0, FH - 1 do
-    for x = 0, FW - 1 do
-      local ox, oy = (x + 0.5 - cxH) / 10, (y + 0.5 - cyH) / 8.5
-      if ox * ox + oy * oy <= 1 and cv:get(x, y) and cv:get(x, y) ~= "O" then
-        cv:set(x, y, "f")
-      end
+  -- ---- masque facial clair autour des yeux (disque creme distinct, comme
+  -- les vraies chouettes) : NETTEMENT plus petit que la tete et decale vers
+  -- le bas, pour laisser un bandeau rose bien visible sur le front (erreur
+  -- precedente : masque presque aussi large que la tete, front tout creme).
+  fillEllipse(cv, cxH, cyH + 2.5, 7.2, 5.4, "f", "O")
+
+  -- yeux ronds (esprit Poulpette/Marmotte), assez grands, bien ecartes pour
+  -- laisser le masque clair visible tout autour
+  cv:stamp(cxH - 7, cyH - 1, EYE, { E = "E", W = "W" })
+  cv:stamp(cxH + 3, cyH - 1, EYE, { E = "E", W = "W" })
+
+  -- bec : petit losange jaune net, entre et sous les yeux
+  fillEllipse(cv, cxH, cyH + 3.2, 1.7, 2.0, "J", "O")
+  fillEllipse(cv, cxH, cyH + 1.8, 1.2, 1.0, "F", "O")  -- pointe claire du bec (haut, cire)
+
+  -- ---- ventre : plage ovale bien plus claire que le corps, sous le masque
+  fillEllipse(cv, cxB, cyB + 7, 8.5, 9.5, "f", "O")
+  -- petit degrade : bord inferieur du ventre un peu plus fonce (F)
+  for y = math.floor(cyB + 11), math.floor(cyB + 16) do
+    for x = math.floor(cxB - 8.5), math.floor(cxB + 8.5) do
+      local ox, oy = (x + 0.5 - cxB) / 8.5, (y + 0.5 - (cyB + 7)) / 9.5
+      if ox * ox + oy * oy <= 1 and cv:get(x, y) == "f" and oy > 0.55 then cv:set(x, y, "F") end
     end
   end
 
-  -- yeux, ronds (esprit Poulpette), plus rapproches et moins larges
-  cv:stamp(cxH - 7, cyH - 3, EYE, { E = "E", W = "W" })
-  cv:stamp(cxH + 2, cyH - 3, EYE, { E = "E", W = "W" })
-
-  -- bec : petit triangle jaune bien visible entre et sous les yeux
-  cv:set(cxH - 1, cyH + 2, "J")
-  cv:set(cxH, cyH + 2, "J")
-  cv:set(cxH - 1, cyH + 3, "J")
-  cv:set(cxH, cyH + 3, "J")
-  cv:set(cxH - 1, cyH + 4, "J")
-
-  -- pattes : deux petits traits jaunes tout en bas
-  local footY = 30 + dy + 13
-  cv:set(cxB - 3, footY, "J")
-  cv:set(cxB - 3, footY + 1, "J")
-  cv:set(cxB + 2, footY, "J")
-  cv:set(cxB + 2, footY + 1, "J")
+  -- pattes : petits traits jaunes avec griffe, tout en bas de la silhouette
+  local footY = math.floor(cyB + 13)
+  for _, fx in ipairs({ cxB - 4, cxB - 3, cxB + 2, cxB + 3 }) do
+    cv:set(fx, footY, "J")
+    cv:set(fx, footY + 1, "J")
+  end
+  cv:set(cxB - 5, footY + 1, "J")
+  cv:set(cxB + 4, footY + 1, "J")
 
   px.fillHoles(cv, "O", { cv })
 
@@ -120,12 +134,13 @@ end
 
 -- ------------------------------------------------------------- frames chante
 
--- balancement : la chouette se penche d'un cote puis de l'autre en chantant
+-- balancement : la chouette se penche d'un cote puis de l'autre en chantant,
+-- les ailes s'ecartent legerement au rythme
 local FRAMES = {
-  { name = "sing1", dy = 0, tilt = 0, spread = 0 },
-  { name = "sing2", dy = -1, tilt = 6, spread = 2 },
-  { name = "sing3", dy = 0, tilt = 0, spread = 0 },
-  { name = "sing4", dy = -1, tilt = -6, spread = 2 },
+  { name = "sing1", dy = 0,  tilt = 0,  spread = 0 },
+  { name = "sing2", dy = -1, tilt = 7,  spread = 3 },
+  { name = "sing3", dy = 0,  tilt = 0,  spread = 0 },
+  { name = "sing4", dy = -1, tilt = -7, spread = 3 },
 }
 
 local layers = {}
