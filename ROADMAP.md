@@ -155,19 +155,38 @@ et validée avant la suivante :
    - `assets-local-creation/` retiré (scripts IA morts) ; photos de la peluche
      → `assets-src/reference/`, test de fumée → `scripts/smoke_carte.mjs`,
      export de grille → `assets-src/cartes/dump_map.ts`.
-1. 🔶 **Poulpette et l'île des Guilis** — intégrées sur `claude/agent-aseprite`,
-   **en attente de l'avis de l'utilisateur** (pas encore de PR).
+1. ✅ **Poulpette et l'île des Guilis** — intégrées sur `claude/agent-aseprite`,
+   **validées par l'utilisateur** le 25/09/2026 après plusieurs itérations.
    - Poulpette : 8 planches 48×48 dessinées sur 48 (`S(…, 4, 48, 48, 48, 48)`),
      dôme plus haut et plus clair que dans le prototype, profil élargi et
      visage déplacé sur la partie claire, palette partagée, rien au bord du
-     cadre, bas sur la ligne 38.
+     cadre, bas sur la ligne 38. Itérations de retouche validées par
+     l'utilisateur : tête/yeux agrandis, tentacules avant raccourcies et
+     repliées (silhouette dégagée), raccord tête-tentacule corrigé en vue de
+     profil (les tubes partaient avec un vide jusqu'à 2,5 px du bord du dôme),
+     attaque plus ample, et yeux redessinés en cercle noir plein avec deux
+     reflets blancs (au lieu d'un demi-cercle) pour coller à la peluche de
+     référence sans perdre en expressivité.
    - Île des Guilis : 1280×768 = 1 pixel par unité, grille vérifiée case par
      case contre le jeu (`guilis.lua grille=…`), arbres agrandis (≈ 2,2 cases
      de large), maison enrichie (lucarne, auvent, lanterne, fumée, massifs de
-     fleurs), Le Bato en barque vue de 3/4.
+     fleurs), Le Bato en barque vue de 3/4. Bateau et fumée de cheminée
+     validés tels quels.
    - Test de fumée des cartes et captures téléphone (915×412, densité 2,625) :
      aucune erreur, collision contre l'arbre OK.
-2. **La troupe** : Chat, Crabe, Grosse Marmotte, Petite chouette.
+2. ✅ **La troupe** — Chat, Crabe, Grosse Marmotte, Petite chouette,
+   intégrées sur `claude/agent-aseprite`, en attente de l'avis de
+   l'utilisateur (même processus que Poulpette et l'île des Guilis).
+   - Grosse Marmotte : 80×80 × 4 (idle), silhouette ronde boulangère, toque,
+     tablier, rouleau à pâtisserie tenu devant elle, pieds ligne 52.
+   - Petite chouette qui chante : 64×64 × 4 (chante), plumage rose, ailes
+     repliées vers le bas, aigrettes, masque facial crème, pieds ligne 44.
+   - Chat : 48×48 × 4 (trot), robe tigrée grise, pattes/poitrail blancs,
+     queue enroulée, pattes ligne 35.
+   - Crabe : 48×48 × 4 (trot), carapace orange, pinces levées en V (fiche
+     modèle), pattes ligne 34.
+   - Test de fumée des cartes Guilis et Dodo, captures téléphone (915×412,
+     densité 2,625) : les quatre personnages visibles en jeu, aucune erreur.
 3. **Objets et ressources** : 3 icônes du Sac, bancs d'huîtres, plants de
    cassonade.
 4. **Île du Dodo et intérieur de la maison.**

@@ -90,6 +90,35 @@ adapté à un projet solo : date, branche/PR, résumé.
   directement dessus (un gros en haut à gauche, un petit séparé), comme les
   deux touches de lumière sur l'œil de la peluche (`peluche_face.jpg`).
   Vérifié au zoom ×10 sur face et profil, planche complète des 8 animations.
+- **La troupe en pixel art Aseprite** (étape 2 de la ROADMAP, Beta 1) :
+  Grosse Marmotte, Petite chouette qui chante, Chat et Crabe redessinés,
+  remplaçant leurs planches IA. Nouvelles rampes dans `assets-src/palette.pxs`
+  (fourrure brune, toque/tablier, plumage rose, robe tigrée grise, carapace
+  orange).
+  - **Grosse Marmotte** (`assets-src/personnages/marmotte/marmotte.lua`) :
+    80×80 × 4 frames (idle/respiration), pieds ligne 52 (`Npc.radius` = 12).
+    Silhouette ronde façon boulangère, toque, tablier bordeaux, rouleau à
+    pâtisserie tenu devant elle. Itéré : pattes ajoutées (elle flottait),
+    rouleau invisible puis rendu visible (dessiné par-dessus le tablier),
+    yeux redessinés ronds avec reflet (au lieu de losanges).
+  - **Petite chouette qui chante** (`assets-src/personnages/chouette/chouette.lua`) :
+    64×64 × 4 frames (chante/balancement), pieds ligne 44. Plumage rose,
+    ailes repliées pointant vers le bas (un premier essai les écartait à
+    l'horizontale façon chauve-souris, rejeté à l'aperçu), aigrettes, masque
+    facial crème, yeux ronds.
+  - **Chat** (`assets-src/monstres/chat/chat.lua`) : 48×48 × 4 frames (trot),
+    pattes ligne 35 (`MONSTER_KINDS.chat`, rayon 11). Robe tigrée grise,
+    pattes et poitrail blancs, queue enroulée. Bug corrigé : une rayure
+    tombait sur le ventre blanc et se lisait comme un bouton — les rayures ne
+    se posent plus que sur les pixels déjà fourrure.
+  - **Crabe** (`assets-src/monstres/crabe/crabe.lua`) : 48×48 × 4 frames
+    (trot), pattes ligne 34 (`MONSTER_KINDS.crabe`, rayon 10). Carapace ronde
+    orange, pinces **levées** en V au-dessus du corps comme la fiche modèle
+    (un premier essai les tendait à l'horizontale, angle corrigé vers la
+    verticale après comparaison).
+  - Les quatre validés par un test de fumée Chromium (émulation téléphone
+    915×412, densité 2,625) : captures en jeu sur l'île des Guilis et l'île
+    du Dodo, aucune erreur console.
 
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 
