@@ -78,9 +78,10 @@
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/personnages/chouette/npc_chouette.pxs",
       "construire": ".\\ase.ps1 build assets-src/personnages/chouette/npc_chouette.pxs --out assets-src/personnages/chouette/build",
+      "note": "dessine natif 192x192 (3x) via chouette.lua, affiche 64x64 en jeu (downscale plus-proche-voisin)",
       "frames": 4,
-      "frameWidth": 64,
-      "frameHeight": 64
+      "frameWidth": 192,
+      "frameHeight": 192
     },
     "monster_chat.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
