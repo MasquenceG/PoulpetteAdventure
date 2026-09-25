@@ -128,7 +128,7 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `npc_chouette` | 106 → 64 | 64×64 × 4 | fiche modèle chouette 2 (rose) |
 | `monster_chat`, `monster_crabe` | 87 et 117 → 48 | 48×48 × 4 | fiches chat 2, crabe 3 |
 | `item_coquillage`, `_beignet`, `_cassonade` | 55 à 77 → 26 px d'écran | natif 68×68 → 26 px CSS (1 px natif = 1 px réel à densité 2,625) | coquillage, beignet et cassonade **intégrés** (étape 3) : `assets-src/objets/coquillage/` ; fiches objets variante 1 |
-| `node_huitre`, `node_cassonade` | 120 et 84 → 30 | natif 90×90 → 30 unités (1 px natif = 1 px réel au zoom entier 3) | huître **intégrée** (étape 3) : `assets-src/objets/huitre/` ; fiches variante 1 |
+| `node_huitre`, `node_cassonade` | 120 et 84 → 30 | natif 90×90 → 30 unités (1 px natif = 1 px réel au zoom entier 3) | huître et cassonade **intégrées** (étape 3) : `assets-src/objets/huitre/`, `assets-src/objets/node_cassonade/` ; fiches variante 1 |
 | icône PWA (`public/icons/`) | illustration « La vague » | 64×64, agrandie ×8 (512) et ×3 (192) | fiche « La vague » |
 | `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |
 | carte Normandie (60×44) | rendu par tuiles | 1920×1408 | quand la carte sera stabilisée |
@@ -230,7 +230,7 @@ et validée avant la suivante :
      `smoke_troupe.mjs`) après chaque personnage : les quatre PNG chargés
      sans erreur console/réseau, personnages visibles en jeu.
    - En attente de l'avis de l'utilisateur sur ce 4e essai.
-3. **Objets et ressources** : 3 icônes du Sac, bancs d'huîtres, plants de
+3. ✅ **Objets et ressources** : 3 icônes du Sac, bancs d'huîtres, plants de
    cassonade. Un objet à la fois (demande de l'utilisateur), même méthode
    que le 4e essai de la troupe (décalque de la fiche IA).
    - [x] `item_coquillage` (25/09/2026, en attente de l'avis de
@@ -269,7 +269,17 @@ et validée avant la suivante :
      3 pixels réels par unité sur le téléphone visé (densité 2,625 comme 2),
      soit 1 pixel natif = 1 pixel de l'écran. Test de fumée : visible sur
      les Guilis, aucune erreur.
-   - [ ] `node_cassonade`
+   - [x] `node_cassonade` (26/09/2026, en attente de l'avis de
+     l'utilisateur) : `assets-src/objets/node_cassonade/`
+     (`node_cassonade.lua` → `node_cassonade.pxs`), décalque du PNG IA
+     d'origine (git `ef3da69`, 84×84) : dôme de mousse olive, quatre boutons
+     roses mouchetés sur leurs tiges, trois feuilles à nervure sombre et leurs
+     ombres sur la mousse, relevés sur la fiche. Natif **90×90** sur 30×30
+     unités inchangées (même calcul que l'huître), palette locale (les 30
+     teintes de la fiche redéfinies dans le `.pxs`). Test de fumée : visible
+     sur l'île du Dodo, ramassage OK, aucune erreur.
+   - ✅ **Étape 3 terminée** (5 objets sur 5), en attente de l'avis de
+     l'utilisateur.
 4. **Île du Dodo et intérieur de la maison.**
 5. **Icône de l'application** en pixel art.
 6. **Normandie** : Chat sauvage, Mouette, puis la carte et ses PNJ (Geoffrey,

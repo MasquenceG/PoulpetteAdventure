@@ -259,6 +259,10 @@ adapté à un projet solo : date, branche/PR, résumé.
 - **Cassonade (icône du Sac) en pixel art Aseprite** (étape 3) : décalque de la
   fiche IA (`assets-src/objets/cassonade/`), natif 68×68 sur 26 px CSS, rampe
   de 10 roses en palette locale dans `item_cassonade.pxs`.
+- **Plant de cassonade (ressource du Dodo) en pixel art Aseprite** (étape 3,
+  qui est ainsi terminée) : décalque de la fiche IA
+  (`assets-src/objets/node_cassonade/`), natif 90×90 sur 30 unités, les 30
+  teintes de la fiche en palette locale dans `node_cassonade.pxs`.
 
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 
