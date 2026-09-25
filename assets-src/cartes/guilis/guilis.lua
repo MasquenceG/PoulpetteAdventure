@@ -1,14 +1,20 @@
+-- @livrable
 -- Ile des Guilis (PoulpetteAdventure) en vrai pixel art.
 --
---   cd output\aseprite\iles ; ..\..\..\ase.ps1 lua ..\..\..\sprites\iles\guilis.lua
+--   .\assets-src\build.ps1 -Filtre guilis
+--   (ou : .\ase.ps1 lua assets-src\cartes\guilis\guilis.lua --out assets-src\cartes\guilis\build)
 --
 -- 1280x768 : 40x24 cases de 32, 1 pixel = 1 unite monde. La grille est
 -- recalculee exactement comme GuilisIsland.ts / GameMap.ts (lecture seule du
 -- jeu) : chaque arbre, rocher, la maison, le ponton et le bateau tombent sur
 -- leur case de collision ; l'eau profonde (infranchissable) suit ses cases.
+-- Controle : `grille=<json>` (sortie de assets-src/cartes/dump_map.ts guilis)
+-- compare la grille recalculee a celle du jeu, case par case, et echoue au
+-- moindre ecart.
 --
--- Sortie : ile_guilis.aseprite (calques sol / decor), ile_guilis.png, et des
--- agrandissements de controle dans output\preview.
+-- Sortie : build\map_guilis.aseprite (calques sol / decor), build\map_guilis.png
+-- (livre dans public/assets/), agrandissements de controle dans
+-- assets-src\.apercu\.
 
 local px = dofile("/app/lib/pixel.lua")
 
@@ -73,6 +79,22 @@ do -- addShallowShoreline(2)
     end
   end
   for _, p in ipairs(list) do set(p[1], p[2], Shallow) end
+end
+
+-- controle contre la grille reelle du jeu (dump_map.ts), si fournie
+if app.params.grille then
+  local f = io.open(app.params.grille, "r") or error("grille illisible : " .. app.params.grille, 0)
+  local txt = f:read("a"); f:close()
+  local list = txt:match('"tiles":%[([%d,]+)%]') or error("grille : pas de \"tiles\"", 0)
+  local i, ecarts = 0, {}
+  for v in list:gmatch("%d+") do
+    local t = tonumber(v)
+    if tiles[i] ~= t then ecarts[#ecarts + 1] = string.format("(%d,%d) jeu=%d script=%d", i % TW, i // TW, t, tiles[i] or -1) end
+    i = i + 1
+  end
+  if i ~= TW * TH then error("grille : " .. i .. " cases au lieu de " .. TW * TH, 0) end
+  if #ecarts > 0 then error("grille differente du jeu : " .. table.concat(ecarts, " ; "), 0) end
+  print("[ok] grille identique au jeu (" .. i .. " cases)")
 end
 
 -- niveau de terrain par case : 0 eau profonde, 1 peu profonde, 2 sable, 3 herbe
@@ -269,25 +291,42 @@ end
 local LEAF = { C("2c6532"), C("3d8a3b"), C("59ab47"), C("8fd26b") }
 local LEAF_LINE, LEAF_OUT = C("2a5a2f"), C("1b3d24")
 local BARK = { C("3a2417"), C("5e3b22"), C("8a5a34"), C("a8743f") }
+-- Gros arbre touffu (~2,2 cases de large, ~2,8 de haut) : seul le tronc est
+-- sur la case solide, le feuillage deborde au-dessus (2.5D). Taille choisie
+-- d'apres la carte precedente, que l'utilisatrice aimait pour ses gros arbres.
+local TREE_S = 1.4
 local function tree(tx, ty)
   local bx, by = tx * T + 16, ty * T + 29
-  shadowEllipse(bx + 7, by - 1, 19, 6.5)
+  shadowEllipse(bx + 9, by - 1, 27, 8)
   -- tronc : colonne eclairee a gauche, racines evasees
-  for y = by - 18, by do
-    local w = (y > by - 3) and 5 or 3
+  for y = by - 22, by do
+    local w = (y > by - 3) and 6 or (y > by - 5) and 5 or 4
     for x = bx - w, bx + w - 1 do
       local rel = (x - (bx - w)) / (2 * w - 1)
       local col = (rel < 0.3) and BARK[4] or (rel < 0.7) and BARK[3] or BARK[2]
+      -- ecorce : quelques traits sombres verticaux
+      if col == BARK[3] and hash(x, y // 3, 51) < 0.18 then col = BARK[2] end
       dput(x, y, col)
     end
     dput(bx - w - 1, y, BARK[1]); dput(bx + w, y, BARK[1])
   end
-  for x = bx - 5, bx + 4 do dput(x, by + 1, BARK[1]) end
+  for x = bx - 6, bx + 5 do dput(x, by + 1, BARK[1]) end
   local jitter = math.floor(hash(tx, ty, 50) * 3) - 1
-  blobs(bx + jitter, by - 36, {
+  local s = TREE_S
+  local list = {}
+  for _, b in ipairs({
     { -4, -18, 8 }, { 7, -16, 8 }, { -12, -7, 9 }, { 12, -7, 9 }, { 0, -8, 14 },
     { -12, 4, 12 }, { 12, 4, 12 }, { 0, 8, 13 },
-  }, LEAF, LEAF_LINE, LEAF_OUT, 60 + tx)
+  }) do list[#list + 1] = { b[1] * s, b[2] * s, b[3] * s } end
+  blobs(bx + jitter, by - 44, list, LEAF, LEAF_LINE, LEAF_OUT, 60 + tx)
+  -- quelques fleurs roses dans le feuillage : 2 px, sur la moitie eclairee
+  for k = 1, 4 do
+    local fx = bx + jitter - 14 + math.floor(hash(tx, ty * 5 + k, 52) * 26)
+    local fy = by - 62 + math.floor(hash(tx * 3 + k, ty, 53) * 26)
+    if decorCv:get(fx, fy) == LEAF[3] and decorCv:get(fx + 1, fy) == LEAF[3] then
+      dput(fx, fy, C("f28cb1")); dput(fx + 1, fy, C("d9689a"))
+    end
+  end
 end
 
 -- rochers ---------------------------------------------------------------
@@ -398,6 +437,54 @@ local function house()
   for y = 128, 158 do dput(x1 - 31, y, OUT); dput(x1 - 19, y, OUT); dput(x1 - 21, y, C("7f8193")); dput(x1 - 20, y, C("7f8193")) end
   for x = x1 - 32, x1 - 18 do dput(x, 127, OUT); dput(x, 128, C("6c6c7c")) end
   for y = 128, 158 do if (y % 5) == 0 then for x = x1 - 30, x1 - 22 do dput(x, y, C("7f8193")) end end end
+
+  -- Details de la maison (la carte precedente plaisait pour sa maison
+  -- detaillee) : lucarne, auvent sur la porte, lanterne, fumee.
+  -- lucarne au milieu du toit
+  local lx = (x0 + x1) // 2 - 12            -- 579
+  rect(lx, 172, lx + 22, 194, OUT)
+  rect(lx + 1, 173, lx + 21, 194, WALL)
+  for y = 173, 194 do dput(lx + 21, y, WALL_SH); dput(lx + 1, y, WALL_LT) end
+  rect(lx + 5, 177, lx + 17, 190, OUT)
+  rect(lx + 6, 178, lx + 16, 189, C("6fb6e0"))
+  rect(lx + 6, 178, lx + 16, 179, C("a9dcf4"))
+  dput(lx + 7, 180, C("e8f8ff")); dput(lx + 8, 180, C("e8f8ff")); dput(lx + 7, 181, C("e8f8ff"))
+  rect(lx + 11, 178, lx + 11, 189, WOOD); rect(lx + 6, 183, lx + 16, 183, WOOD)
+  for x = lx - 1, lx + 23 do dput(x, 195, ROOF_DK) end
+  -- son petit toit a deux pans
+  for y = 160, 175 do
+    local half = (y - 160) + 1
+    local mx = lx + 11
+    for x = mx - half, mx + half do
+      local col = (x < mx) and ROOF_LT or ROOF
+      if y == 175 or (y - 160) % 5 == 4 then col = ROOF_DK end
+      dput(x, y, col)
+    end
+    dput(mx - half - 1, y, ROOF_OUT); dput(mx + half + 1, y, ROOF_OUT)
+  end
+  dput(lx + 11, 159, ROOF_OUT)
+  for x = lx - 5, lx + 27 do dput(x, 176, ROOF_OUT) end
+  -- auvent a rayures au-dessus de la porte
+  local ax0, ax1 = dx0 - 5, dx1 + 5
+  for y = 212, 217 do
+    for x = ax0, ax1 do
+      local col = (((x - ax0) // 4) % 2 == 0) and ROOF or C("fbf2dc")
+      if y == 217 then col = (((x - ax0) // 4) % 2 == 0) and ROOF_DK or WALL_SH end
+      dput(x, y, col)
+    end
+    dput(ax0 - 1, y, OUT); dput(ax1 + 1, y, OUT)
+  end
+  for x = ax0 - 1, ax1 + 1 do dput(x, 211, OUT); dput(x, 218, OUT) end
+  -- lanterne accrochee a la poutre d'angle gauche
+  local lnx = x0 + 6
+  rect(lnx - 1, 225, lnx + 4, 233, OUT)
+  rect(lnx, 226, lnx + 3, 232, C("f6d34a"))
+  dput(lnx, 226, C("fff4b8")); dput(lnx + 1, 226, C("fff4b8")); dput(lnx, 227, C("fff4b8"))
+  rect(lnx + 3, 229, lnx + 3, 232, C("d9a92c"))
+  dput(lnx + 1, 224, OUT); dput(lnx + 2, 224, OUT)
+  -- fumee de la cheminee : trois volutes qui s'eloignent
+  local SMOKE = { C("b7b9c6"), C("d6d8e1"), C("eceef4"), C("fbfcff") }
+  blobs(x1 - 25, 121, { { 0, 0, 4 }, { -3, -9, 5 }, { 1, -20, 6 } }, SMOKE, C("c4c6d2"), C("8f91a1"), nil)
 end
 
 -- ponton et bateau ------------------------------------------------------
@@ -428,33 +515,59 @@ local function pontoon()
   end
 end
 
+-- Le Bato : barque en travers, amarree au bout du ponton (case 20,23 ; la
+-- case est un portail, pas un obstacle). Vue 3/4 : le plat-bord et
+-- l'interieur vus d'en haut, le flanc visible en dessous. Proue a droite.
 local function boat()
-  local cx, cy = 20 * T + 16, 23 * T + 20
-  local HULL, HULL_LT, HULL_DK, IN, IN_DK, OUT = C("8e5630"), C("b57640"), C("6b3f22"), C("5a331b"), C("452614"), C("2e1a10")
-  shadowEllipse(cx + 4, cy + 3, 13, 15)
-  local rx, ry = 12, 15
-  for y = cy - ry - 1, cy + ry + 1 do
-    for x = cx - rx - 1, cx + rx + 1 do
-      local dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
-      -- coque en amande : plus fine vers la proue (en haut)
-      local k = (dy < 0) and (1 + dy * 0.45) or 1
-      local e = (dx / k) ^ 2 + dy * dy
-      if e <= 1 then
-        local col = HULL
-        if dx < -0.55 then col = HULL_LT elseif dx > 0.55 then col = HULL_DK end
-        local ie = (dx / (k * 0.72)) ^ 2 + ((y + 0.5 - cy - 1) / (ry * 0.78)) ^ 2
-        if ie <= 1 then
-          col = ((y - cy) % 5 == 0) and IN_DK or IN
-          if math.abs(y - (cy + 4)) <= 1 or math.abs(y - (cy - 5)) <= 1 then col = HULL_LT end
+  local cx, cy = 20 * T + 16, 23 * T + 15   -- 656, 751
+  local HULL, HULL_LT, HULL_DK, HULL_DK2 = C("8e5630"), C("b57640"), C("6b3f22"), C("4f2d17")
+  local IN, IN_DK, SEAT, SEAT_LT, OUT = C("5a331b"), C("452614"), C("a8703f"), C("c48a50"), C("2e1a10")
+  local rx, ry, side = 31, 9, 4
+  local function hull(x, y, oy)
+    local dx, dy = (x + 0.5 - cx) / rx, (y + 0.5 - cy - oy) / ry
+    local k = (dx > 0) and (1 - dx * 0.55) or (1 - dx * dx * 0.15)   -- proue effilee a droite
+    return dx * dx + (dy / k) ^ 2
+  end
+  shadowEllipse(cx + 5, cy + 8, 33, 7)
+  local inside = {}
+  for y = cy - ry - 2, cy + ry + side + 2 do
+    for x = cx - rx - 2, cx + rx + 2 do
+      local top, low = hull(x, y, 0), hull(x, y, side)
+      if top <= 1 then
+        local col = (y < cy) and HULL_LT or HULL                       -- plat-bord
+        if hull(x, y, 0) <= 1 and ((x + 0.5 - cx) / (rx - 4)) ^ 2 + ((y + 0.5 - cy - 1) / (ry - 3)) ^ 2 <= 1 then
+          col = ((x - cx) % 6 == 0) and IN_DK or IN                     -- fond de la barque, planches
+          inside[y * W + x] = true
         end
         dput(x, y, col)
-      elseif e <= 1.22 then
-        dput(x, y, OUT)
+      elseif low <= 1 then
+        dput(x, y, (y - cy - side > ry * 0.35) and HULL_DK2 or HULL_DK)  -- flanc
       end
     end
   end
-  -- amarre jusqu'au poteau du ponton
-  for k = 0, 6 do dput(cx + 7 + k // 2, cy - 12 - k, C("d8c08a")) end
+  -- contour 1 px autour de l'ensemble
+  for y = cy - ry - 2, cy + ry + side + 2 do
+    for x = cx - rx - 2, cx + rx + 2 do
+      if hull(x, y, 0) > 1 and hull(x, y, side) > 1 then
+        for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+          if hull(x + d[1], y + d[2], 0) <= 1 or hull(x + d[1], y + d[2], side) <= 1 then dput(x, y, OUT); break end
+        end
+      end
+    end
+  end
+  -- deux bancs en travers
+  for _, sx in ipairs({ cx - 12, cx + 8 }) do
+    for y = cy - ry, cy + ry do
+      if inside[y * W + sx] then dput(sx, y, SEAT_LT); dput(sx + 1, y, SEAT); dput(sx + 2, y, SEAT); dput(sx + 3, y, HULL_DK) end
+    end
+  end
+  -- rame posee en travers des bancs
+  for k = 0, 22 do
+    local x, y = cx - 14 + k, cy - 3 + k // 8
+    dput(x, y, (k > 17) and SEAT_LT or C("d8c08a"))
+  end
+  -- amarre : de la proue au poteau du ponton
+  for k = 0, 5 do dput(cx + 14 - k // 2, cy - 8 - k, C("d8c08a")) end
 end
 
 -- fleurs ------------------------------------------------------------------
@@ -483,6 +596,11 @@ for ty = 0, TH - 1 do
       end
     end
   end
+end
+-- massifs de fleurs de part et d'autre de la maison (decor praticable)
+for k, f in ipairs({ { 525, 244, 1 }, { 531, 249, 4 }, { 537, 244, 2 }, { 528, 254, 3 }, { 536, 253, 1 },
+                     { 648, 244, 3 }, { 654, 249, 1 }, { 660, 244, 4 }, { 651, 254, 2 }, { 659, 253, 3 } }) do
+  flower(f[1], f[2], f[3])
 end
 
 -- coquillages et galets sur le sable -------------------------------------
@@ -523,18 +641,18 @@ px.applyShadow(solCv, shadow, SHADE)
 
 -- ------------------------------------------------------------------ sortie
 local out = app.params.out
-local flat = px.save(out .. "/ile_guilis", W, H, {
+local flat = px.save(out .. "/map_guilis", W, H, {
   { name = "sol", img = px.toImage(solCv) },
   { name = "decor", img = px.toImage(decorCv) },
 })
 -- agrandissements de controle : c'est eux qu'on ouvre pour juger
 local prev = app.params.preview or out
-px.zoom(prev .. "/ile_guilis_maison_x3.png", flat, 3, 440, 110, 300, 190)
-px.zoom(prev .. "/ile_guilis_ponton_x3.png", flat, 3, 540, 560, 260, 208)
-px.zoom(prev .. "/ile_guilis_ouest_x3.png", flat, 3, 180, 250, 300, 250)
+px.zoom(prev .. "/map_guilis_maison_x3.png", flat, 3, 440, 110, 300, 190)
+px.zoom(prev .. "/map_guilis_ponton_x3.png", flat, 3, 540, 560, 260, 208)
+px.zoom(prev .. "/map_guilis_ouest_x3.png", flat, 3, 180, 250, 300, 250)
 
 local counts = {}
 local ncol = 0
 for y = 0, H - 1, 1 do for x = 0, W - 1 do local v = flat:getPixel(x, y); if not counts[v] then counts[v] = true; ncol = ncol + 1 end end end
-print(string.format("[ok] ile_guilis : %dx%d, %d couleurs, 2 calques (sol, decor)", W, H, ncol))
+print(string.format("[ok] map_guilis : %dx%d, %d couleurs, 2 calques (sol, decor)", W, H, ncol))
 end)
