@@ -201,6 +201,19 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
 - Silhouette nette et contrastée sur le fond où l'objet sera affiché
   (inventaire sombre, herbe…). Teste-le sur ce fond.
 - 1 ou 2 pixels de reflet suffisent à rendre une matière (métal, verre, eau).
+- **Icônes du Sac : leur taille se compte en pixels CSS, pas en unités
+  monde.** `InventoryPanel` les dessine sur 26 px CSS, et le canvas est
+  transformé par la densité de l'écran (`Game.resize`, `setTransform(dpr)`),
+  pas par le zoom entier du monde. Sur le téléphone visé (densité 2,625),
+  26 px CSS = 68 pixels réels : une icône native 68×68 y tombe à 1 pixel
+  natif = 1 pixel de l'écran (coquillage, 25/09/2026). Un natif « 3 × 26 =
+  78 » y perdrait 10 lignes au plus proche voisin. Vérifier aussi à densité
+  2 (52 px, le moteur y redescend si le téléphone rame) : les traits de
+  1 px peuvent sauter, contours de 2 px natifs. Comparaison à ces tailles :
+  `assets-src/objets/coquillage/compare.lua`.
+- Décalque d'une icône : même méthode que la troupe. Piège vu sur le
+  coquillage : deux passes `on` enchaînées (« ~ » puis « ^ sur ~ ») repeignent
+  toute la première ; poser d'abord la teinte conditionnelle.
 
 ## 5. Erreurs déjà commises (à ne pas refaire)
 

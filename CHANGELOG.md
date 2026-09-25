@@ -244,6 +244,10 @@ adapté à un projet solo : date, branche/PR, résumé.
       d'une zone). `smoke_troupe.mjs` passe en émulation téléphone
       (915×412, densité 2,625). `npm run build` et test de fumée après
       chaque personnage : aucune erreur console/réseau.
+- **Coquillage (icône du Sac) en pixel art Aseprite** (étape 3, premier
+  objet) : décalque de la fiche IA (`assets-src/objets/coquillage/`), natif
+  68×68 affiché sur 26 px CSS (1 pixel natif = 1 pixel réel à densité
+  2,625), 13 teintes relevées sur la fiche ajoutées à `palette.pxs`.
 
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 

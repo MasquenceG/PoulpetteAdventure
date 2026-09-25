@@ -127,7 +127,7 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `npc_marmotte` | 106 → 80 | 80×80 × 4 | fiche modèle marmotte 1 |
 | `npc_chouette` | 106 → 64 | 64×64 × 4 | fiche modèle chouette 2 (rose) |
 | `monster_chat`, `monster_crabe` | 87 et 117 → 48 | 48×48 × 4 | fiches chat 2, crabe 3 |
-| `item_coquillage`, `_beignet`, `_cassonade` | 55 à 77 → 26 px d'écran | 16×16, affichés ×2 | fiches objets variante 1 |
+| `item_coquillage`, `_beignet`, `_cassonade` | 55 à 77 → 26 px d'écran | natif 68×68 → 26 px CSS (1 px natif = 1 px réel à densité 2,625) | coquillage **intégré** (étape 3) : `assets-src/objets/coquillage/` ; fiches objets variante 1 |
 | `node_huitre`, `node_cassonade` | 120 et 84 → 30 | 32×32 | fiches variante 1 |
 | icône PWA (`public/icons/`) | illustration « La vague » | 64×64, agrandie ×8 (512) et ×3 (192) | fiche « La vague » |
 | `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |
@@ -231,7 +231,21 @@ et validée avant la suivante :
      sans erreur console/réseau, personnages visibles en jeu.
    - En attente de l'avis de l'utilisateur sur ce 4e essai.
 3. **Objets et ressources** : 3 icônes du Sac, bancs d'huîtres, plants de
-   cassonade.
+   cassonade. Un objet à la fois (demande de l'utilisateur), même méthode
+   que le 4e essai de la troupe (décalque de la fiche IA).
+   - [x] `item_coquillage` (25/09/2026, en attente de l'avis de
+     l'utilisateur) : `assets-src/objets/coquillage/` (`coquillage.lua` →
+     `item_coquillage.pxs`), décalque du PNG IA d'origine (git `ef3da69`,
+     74×74). Natif **68×68** affiché sur 26 px CSS inchangés : les icônes du
+     Sac sont en pixels CSS (`InventoryPanel`, transformation par la
+     densité), et 26 × 2,625 = 68,25 pixels réels sur le téléphone visé,
+     soit 1 pixel natif = 1 pixel de l'écran (un natif « 3 × 26 = 78 »
+     perdrait 10 lignes au plus proche voisin). Test de fumée : icône
+     chargée et visible dans le Sac, aucune erreur.
+   - [ ] `item_beignet`
+   - [ ] `item_cassonade`
+   - [ ] `node_huitre`
+   - [ ] `node_cassonade`
 4. **Île du Dodo et intérieur de la maison.**
 5. **Icône de l'application** en pixel art.
 6. **Normandie** : Chat sauvage, Mouette, puis la carte et ses PNJ (Geoffrey,
