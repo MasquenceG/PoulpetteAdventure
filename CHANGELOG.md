@@ -271,6 +271,15 @@ adapté à un projet solo : date, branche/PR, résumé.
   `assets-src/cartes/dodo/dodo.lua` : grille recalculée et comparée à
   `grille_dodo.json` (export du jeu), et contrôle au pixel que l'eau profonde
   et chaque obstacle tombent sur leur case (le build échoue sinon).
+- **Intérieur de la maison en pixel art Aseprite** (étape 4, qui est ainsi
+  terminée) : `map_maison.png` 448×288 (1 pixel = 1 unité) au lieu de 896×576
+  dessinée sur 448×288. Composition décalquée de l'ancienne carte IA (lit en
+  haut à gauche, étagère et cadre au mur, établi et outils à droite, tapis de
+  corde spiralée au centre, porte et paillasson en bas).
+  `assets-src/cartes/maison/maison.lua` : grille et points d'interaction
+  recalculés et comparés à `grille_maison.json` (export du jeu), contrôle au
+  pixel des murs, de la porte et des meubles sur leurs cases (le build échoue
+  sinon).
 
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 

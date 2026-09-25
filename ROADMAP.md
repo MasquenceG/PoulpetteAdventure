@@ -123,7 +123,7 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `poulpette_*` (8 planches) | cadres de 74 px dessinés sur 48 | 48×48 × 4 frames | **intégrées** (étape 1) : `assets-src/personnages/poulpette/` |
 | `map_guilis` | 1920×1152 dessinée sur 1280×768 | 1280×768 | **intégrée** (étape 1) : `assets-src/cartes/guilis/guilis.lua` |
 | `map_dodo` | 1728×1248 → 1152×832 | 1152×832 | **intégrée** (étape 4) : `assets-src/cartes/dodo/dodo.lua` |
-| `map_maison` | 896×576 → 448×288 | 448×288 | à faire (pièce niveau 1, 14×9 ; modèle : version A) |
+| `map_maison` | 896×576 → 448×288 | 448×288 | **intégrée** (étape 4) : `assets-src/cartes/maison/maison.lua` |
 | `npc_marmotte` | 106 → 80 | 80×80 × 4 | fiche modèle marmotte 1 |
 | `npc_chouette` | 106 → 64 | 64×64 × 4 | fiche modèle chouette 2 (rose) |
 | `monster_chat`, `monster_crabe` | 87 et 117 → 48 | 48×48 × 4 | fiches chat 2, crabe 3 |
@@ -292,7 +292,20 @@ et validée avant la suivante :
      praticables. Test de fumée (915×412, densité 2,625) : arbre, récif et eau
      profonde bloquent au bon endroit, lagon et passage de la barrière
      praticables, aucune erreur.
-   - [ ] `map_maison` (pièce niveau 1, 14×9 ; modèle : version A).
+   - [x] `map_maison` (26/09/2026, en attente de l'avis de l'utilisateur) :
+     `assets-src/cartes/maison/maison.lua`, pièce du niveau 1, 448×288
+     (1 pixel = 1 unité), composition décalquée de l'ancienne carte IA
+     (`reference/map_maison_ia.png`) : murs en « boîte » à onglets, plancher
+     de planches, lit à couette à losanges, étagère et cadre au trèfle, établi
+     et ses outils, tapis rond de corde spiralée, porte et paillasson. Grille
+     et points (arrivée, lit, établi) recalculés comme `HomeInterior.ts`,
+     comparés à `grille_maison.json` (export `dump_map.ts`), plus un contrôle
+     au pixel : murs peints exactement sur les cases de mur, porte sur la case
+     de sortie, lit/établi/tapis sur leurs cases. Test de fumée (915×412,
+     densité 2,625) : tap sur le lit = sieste (fondu bleu, PV au max), les
+     quatre murs bloquent au bon endroit, sortie par la porte vers les Guilis,
+     aucune erreur.
+   - ✅ **Étape 4 terminée**, en attente de l'avis de l'utilisateur.
 5. **Icône de l'application** en pixel art.
 6. **Normandie** : Chat sauvage, Mouette, puis la carte et ses PNJ (Geoffrey,
    Yoann, Vaches) au rythme du game design.
