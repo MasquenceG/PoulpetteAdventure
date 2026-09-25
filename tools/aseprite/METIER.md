@@ -71,6 +71,36 @@ créerait un moiré).
   et `assets.json`, **`drawWidth`/`drawHeight` inchangés** (taille en jeu,
   cercle de collision et ligne de sol restent calculés dessus).
 
+### Ressembler à une fiche modèle : la décalquer
+
+Quand l'utilisateur a choisi un design (fiche IA), « dans le même esprit » ne
+suffit pas : trois essais de la troupe construits avec des formes génériques
+(`px.sphere`, `px.tube`) ont été jugés « pas ressemblants » (25/09/2026). La
+méthode qui marche (4e essai) :
+
+1. Extraire la fiche **exacte** (`git show <commit>:public/assets/x.png`,
+   attention : dans `cmd`, `^` est un caractère d'échappement, utiliser
+   `~1`), la ranger dans `reference/` à côté du script.
+2. Relever sa carte de pixels en texte (un caractère par classe de teinte,
+   avec règles de colonnes) et son histogramme : coordonnées et teintes
+   exactes. Reprendre ces teintes dans `palette.pxs` (le Chat était
+   lavande, la fiche est gris neutre).
+3. Relever chaque zone en points de contrôle, en coordonnées de la fiche,
+   et la peindre avec `px.tracer` à la résolution native (échelle = natif /
+   largeur de frame de la fiche) : même placement dans le cadre, aucune
+   copie de pixel.
+4. Comparer côte à côte à chaque construction (`assets-src/cote_a_cote.lua`
+   à la taille du jeu, `assets-src/cote_zoom.lua` par zone) et **mesurer**
+   quand un écart est douteux (carte de pixels de son propre rendu) : un
+   zoom réduit à l'écran trompe d'un ou deux pixels.
+5. Vérifier en jeu : un détail fidèle à la fiche peut mal se lire en
+   mouvement (clignement dans un cycle de marche à 8 images/s = air
+   endormi ; reflet d'œil gris sur un chat gris = paupière).
+
+Contours : 2 px natifs (≈ 0,67 unité) partout ; sur un petit membre dont la
+largeur approche 4 px natifs, passer à `t = 1`, sinon il n'en reste que le
+contour.
+
 **Structure** (voir `assets-src/personnages/poulpette/poulpette.lua`) :
 
 - Calques séparés : `fond` (membres derrière), `avant` (membres devant),
@@ -180,6 +210,7 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
 | Tête petite par rapport aux tentacules et à la fiche modèle | « trop ronde/compacte » | comparer `rx`/`ryTop` du dôme à la fiche modèle, pas seulement à l'ancienne version |
 | Personnage dessiné au 1:1 (résolution native = taille affichée) | « tu dessines sur une trop petite zone [...] pas assez de détail » | dessiner à 2×/3× la taille d'affichage (`drawWidth`/`drawHeight` inchangés dans `Sprites.ts`), downscale plus-proche-voisin du moteur |
 | Reflet d'œil ou détail fin d'1 seul caractère natif à haute résolution | invisible une fois réduit à l'affichage | tout détail voulu visible doit occuper au moins `SCALE` pixels natifs (ex. `WW` au lieu de `W`) |
+| Personnage construit avec des formes génériques « d'après » la fiche | « toujours pas ressemblant aux images IA » (3 essais) | décalquer la fiche : carte de pixels, teintes exactes, zones relevées en coordonnées de la fiche, `px.tracer` |
 
 ## 6. Liste de contrôle avant de montrer
 

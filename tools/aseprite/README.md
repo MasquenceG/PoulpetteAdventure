@@ -185,6 +185,12 @@ end)
 | `px.writePxs` | écrit un `.pxs` à calques et frames |
 | `px.loadImage` | ouvre une image et renvoie l'Image aplatie d'une frame |
 | `px.review` | planche de revue : l'asset à ×1/×2/×4 sur fond d'inventaire clair, sombre et herbe |
+| `px.downscale` | réduction plus-proche-voisin identique au moteur (contrôle d'un sprite dessiné en résolution native plus fine) |
+| `px.tracer(w, h, k)` → `T:fill/stroke/mask/silhouette`, `px.spline` | décalque d'une fiche modèle : zones relevées en coordonnées de la fiche (courbes, ellipses, traits effilés), peintes à la résolution native avec contour intérieur d'épaisseur fixe ; options `on` (ne repeint que certaines teintes), `clip`, `line`/`t`, `lineOuter`, `xf` (animation). Exemples : scripts de la troupe (`assets-src/personnages/marmotte/`…) |
+
+Comparer à la fiche : `assets-src/cote_a_cote.lua` (fiche et sprite côte à
+côte à la taille du jeu) et `assets-src/cote_zoom.lua` (zoom d'une zone), voir
+leur en-tête.
 | `px.pc` | `app.pixelColor` (le `pc` interne de la bibliothèque n'est pas visible des scripts) |
 
 Le détail des paramètres est documenté en tête de chaque fonction. Une

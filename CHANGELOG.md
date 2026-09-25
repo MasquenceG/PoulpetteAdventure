@@ -207,6 +207,43 @@ adapté à un projet solo : date, branche/PR, résumé.
     à côté de chaque personnage sur sa carte.
   - Comparaisons à 3 colonnes (IA original / 2e essai rejeté / 3e essai
     downscalé à la taille d'affichage réelle) régénérées pour les quatre.
+  - **3e essai jugé insuffisant** (« niveau résolution on est mieux, mais ce
+    n'est toujours pas ressemblant aux images IA »).
+  - **4e essai : décalque de la fiche IA d'origine.** Les PNG IA exacts
+    (`git show 96a0728:public/assets/…`, frames 106/106/87/117 px) sont
+    rangés comme fiches strictes dans `reference/` à côté de chaque script.
+    Carte de pixels relevée en texte, teintes exactes reprises dans
+    `palette.pxs` (sections Marmotte, Chouette, Chat, Crabe réécrites ; le
+    Chat passe du gris lavande au gris neutre de la fiche, la chouette prend
+    son contour bleu nuit, le crabe ses oranges). Chaque zone relevée à la
+    main en coordonnées de la fiche, peinte à la résolution native avec la
+    nouvelle brique `px.tracer` (`pixel.lua` : courbes de Catmull-Rom,
+    ellipses, traits effilés, aplats restreints à une teinte ou à un masque,
+    contour intérieur d'épaisseur fixe). Aucun pixel de la fiche copié ni
+    réduit.
+    - Marmotte : toque à deux bouffants inclinée, oreilles rondes à
+      intérieur rose, grands yeux à reflet, museau crème, truffe, bouche
+      ouverte avec une dent et la langue, joues, tablier blanc à farine et
+      bretelles, main gauche sombre posée sur le tablier, rouleau en
+      diagonale tenu par la main droite, queue, pieds sombres.
+    - Chouette : contour bleu nuit, aigrettes, disques crème du visage,
+      grands yeux à fond plat et paupière rose, bec jaune ouvert, ventre
+      rose clair, ailes à bout prune, pattes orange, **notes de musique**
+      (présentes sur la fiche, elles montent d'une frame à l'autre).
+    - Chat : debout de trois quarts, oreilles droites, grands yeux noirs à
+      reflet en étoile, « M » sur le front, rayures, museau clair et sourire
+      en « w », moustaches, plastron en pointe, queue dressée enroulée,
+      quatre pattes blanches.
+    - Crabe : grosse boule orange (liseré clair en haut à gauche, ombre en
+      bas à droite), pinces en moufle levées, petite pince repliée sur le
+      flanc, yeux à reflet, joues, sourire, six pattes effilées.
+    - Écarts volontaires : pas de clignement dans les cycles de marche du
+      Chat et du Crabe (air endormi / clignotement en jeu).
+    - Outils de comparaison `assets-src/cote_a_cote.lua` (fiche et sprite
+      côte à côte à la taille du jeu) et `assets-src/cote_zoom.lua` (zoom
+      d'une zone). `smoke_troupe.mjs` passe en émulation téléphone
+      (915×412, densité 2,625). `npm run build` et test de fumée après
+      chaque personnage : aucune erreur console/réseau.
 
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 

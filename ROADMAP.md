@@ -204,27 +204,32 @@ et validée avant la suivante :
      seulement le dessin en haute résolution. Leçon retenue : un reflet
      d'œil trop fin (1 caractère natif) ne survit pas au downscale — élargi
      à 2 caractères sur les 4 personnages.
-   - Grosse Marmotte : 240×240 natif × 4 (idle) → affichée 80×80, silhouette
-     ronde boulangère, toque à bandeau, tablier à bavette + liens noués,
-     rouleau à pâtisserie tenu par la main levée, pieds clairs distincts
-     avec griffes, pieds ligne 52.
-   - Petite chouette qui chante : 192×192 natif × 4 (chante) → affichée
-     64×64, plumage rose, aigrettes fines rattachées à la silhouette (pas
-     des cornes), masque facial réduit laissant un bandeau rose sur le
-     front, ailes à pointe de plume, pieds ligne 44.
-   - Chat : 144×144 natif × 4 (trot) → affiché 48×48, robe tigrée grise avec
-     marque en « M » nette et rayures sur les flancs, oreilles à intérieur
-     rose, moustaches, queue à anneaux, pattes/poitrail blancs, pattes
-     ligne 35.
-   - Crabe : 144×144 natif × 4 (trot) → affiché 48×48, carapace orange,
-     pinces OUVERTES en V avec deux doigts articulés chacune, yeux ronds sur
-     le bord de la carapace, joues rosées, pattes ligne 34.
-   - Test de fumée Chromium (recette CLAUDE.md, conteneur unique) sur les
-     cartes Guilis et Dodo, un personnage à la fois puis en régression
-     complète (`smoke_carte.mjs` + `smoke_troupe.mjs`) : les quatre PNG
-     chargés sans erreur console/réseau, personnages visibles en jeu, nets
-     à la taille réelle d'affichage.
-   - En attente de l'avis de l'utilisateur sur ce 3e essai.
+   - **Troisième essai jugé insuffisant** (« niveau résolution on est
+     mieux, mais ce n'est toujours pas ressemblant aux images IA ») : la
+     résolution était bonne, la construction (formes génériques du 2e essai
+     agrandies) ne l'était pas.
+   - **Quatrième essai (25/09/2026) : décalque de la fiche modèle.** Pour
+     chaque personnage, le PNG IA d'origine exact (`git show 96a0728:…`,
+     rangé dans `assets-src/<famille>/<sujet>/reference/`) sert de fiche
+     stricte : carte de pixels relevée en texte, teintes exactes reprises
+     dans `palette.pxs` (gris neutre du Chat au lieu du lavande, contour
+     bleu nuit de la chouette…), puis chaque zone (silhouette, tablier,
+     rouleau, disques du visage, yeux, rayures, pinces…) relevée à la main
+     en coordonnées de la fiche et peinte à la résolution native avec
+     `px.tracer` (nouvelle brique de `pixel.lua` : courbes lisses, aplats,
+     contours de 2 px natifs). Aucun pixel de la fiche n'est copié ni
+     réduit. Comparaison côte à côte à chaque itération
+     (`assets-src/cote_a_cote.lua`, `assets-src/cote_zoom.lua`), à la taille
+     du jeu et en zoom par zone. Résolutions et tailles affichées
+     inchangées (240/192/144/144 → 80/64/48/48), même placement que la
+     fiche.
+   - Écarts volontaires à la fiche : plus de clignement dans le cycle de
+     marche du Chat et du Crabe (à 8–14 images/s, ça donnait un air endormi
+     ou un clignotement en jeu) ; reflets d'yeux plus marqués.
+   - Test de fumée Chromium en émulation téléphone (915×412, densité 2,625,
+     `smoke_troupe.mjs`) après chaque personnage : les quatre PNG chargés
+     sans erreur console/réseau, personnages visibles en jeu.
+   - En attente de l'avis de l'utilisateur sur ce 4e essai.
 3. **Objets et ressources** : 3 icônes du Sac, bancs d'huîtres, plants de
    cassonade.
 4. **Île du Dodo et intérieur de la maison.**
