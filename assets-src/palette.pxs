@@ -41,15 +41,21 @@ r #d39c57    # bois du rouleau
 R #af3f4c    # truffe, langue
 i #cf6a62    # langue claire
 6 #e4ab9b    # reflet de la truffe, interieur d'oreille
-# Petite chouette qui chante : plumage rose
-P #a8496a    # ombre profonde rose
-p #c96d8a    # ombre rose
-K #e991ab    # base rose
-k #f7bccb    # lumiere rose
-# Petite chouette qui chante : ventre creme, bec/pattes jaune
-F #e8d9b8    # ventre ombre
-f #f8ecd4    # ventre clair
-J #e0a83c    # bec et pattes
+# Petite chouette qui chante (4e essai, 25/09/2026) : teintes relevees sur la
+# fiche modele (PNG IA d'origine, git 96a0728:public/assets/npc_chouette.png)
+7 #151c2e    # contour et yeux (bleu nuit de la fiche)
+P #a4515d    # rose : ombre profonde, paupiere basse
+p #cd6472    # rose : ombre
+K #dd7483    # rose : base
+k #f1c2c5    # ventre rose clair
+f #e3abaa    # liseré rose des disques
+F #f0d9ca    # disques du visage, reflets des yeux (creme)
+9 #695056    # bout des ailes (prune gris)
+m #4d2930    # interieur du bec
+y #efc321    # bec, doigts (jaune)
+v #da9926    # bec : ombre
+J #c37930    # pattes (orange)
+8 #3b403e    # notes de musique
 # Chat : robe tigree grise
 G #4a4650    # ombre profonde grise
 g #6e6874    # ombre grise
