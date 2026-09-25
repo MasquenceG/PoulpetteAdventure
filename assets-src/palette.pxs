@@ -24,3 +24,38 @@ L #fdf9e6    # lumiere
 # Poulpette : dessous des tentacules, mauve
 D #7e5560    # fonce
 d #a77a73    # base
+# Grosse Marmotte : fourrure brune
+B #6b4226    # ombre profonde
+b #8a5a34    # ombre
+N #a97847    # base
+n #c99a66    # lumiere
+# Grosse Marmotte : toque et tablier (blanc casse)
+T #cfc6b8    # ombre du blanc
+t #f2ecdf    # blanc casse base
+# Grosse Marmotte : tablier bordeaux, rouleau a patisserie (bois clair)
+R #8a3b3b    # bordeaux tablier
+r #d8b27a    # bois clair (rouleau, poignees)
+# Petite chouette qui chante : plumage rose
+P #a8496a    # ombre profonde rose
+p #c96d8a    # ombre rose
+K #e991ab    # base rose
+k #f7bccb    # lumiere rose
+# Petite chouette qui chante : ventre creme, bec/pattes jaune
+F #e8d9b8    # ventre ombre
+f #f8ecd4    # ventre clair
+J #e0a83c    # bec et pattes
+# Chat : robe tigree grise
+G #4a4650    # ombre profonde grise
+g #6e6874    # ombre grise
+H #948da0    # base grise
+h #b8b2c2    # lumiere grise
+# Chat : rayures et pattes blanches
+M #37323c    # rayures (gris tres fonce)
+w #eae6ee    # blanc des pattes/poitrail
+# Crabe : carapace orange
+A #a3421a    # ombre profonde orange
+a #d9642a    # ombre orange
+X #ef8b46    # base orange
+x #fbb673    # lumiere orange
+# Crabe : ventre/pinces interieur clair
+Z #f6cfa0    # ventre et interieur des pinces

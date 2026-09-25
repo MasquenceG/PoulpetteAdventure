@@ -66,15 +66,12 @@
       "frameHeight": 48
     },
     "npc_marmotte.png": {
-      "asset_ids": ["perso/marmotte_concept_1.png"],
-      "prompt": "gen_perso.py concept_texte marmotte (PERSOS['marmotte'], PROMPT_PERSO, carte seule en reference de style) graine 1, choisie par l'utilisateur ; puis planche_unique marmotte : animation 'idle' (respiration).",
-      "seed": 1,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "planche_nette : grille native, cadre 106 px dessine a 80 unites, personnage 50 unites, pieds ligne 52",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/marmotte/npc_marmotte.pxs",
+      "construire": ".\\ase.ps1 build assets-src/personnages/marmotte/npc_marmotte.pxs --out assets-src/personnages/marmotte/build",
       "frames": 4,
-      "frameWidth": 106,
-      "frameHeight": 106
+      "frameWidth": 80,
+      "frameHeight": 80
     },
     "npc_chouette.png": {
       "asset_ids": ["perso/chouette_concept_2.png"],
