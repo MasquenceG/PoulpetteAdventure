@@ -167,10 +167,10 @@ local function buildFrame(f)
       T:stroke({ cx - rx, cy - ry + 2 * ry * lid + 0.2, cx, cy - ry + 2 * ry * lid - 0.3, cx + rx, cy - ry + 2 * ry * lid + 0.2 }, 1.0, "z", { clip = m })
     end
     -- etoile : croix de 4 branches + coeur
-    T:stroke({ sx - 1.15, sy, sx + 1.15, sy }, 0.7, "W", { clip = m, on = on("z") })
-    T:stroke({ sx, sy - 1.3, sx, sy + 1.3 }, 0.7, "W", { clip = m, on = on("z") })
-    T:fill({ ell = { sx, sy, 0.75, 0.75, 45 } }, "W", { clip = m, on = on("z") })
-    T:fill({ ell = { cx - rx * 0.5, cy + ry * 0.6, 0.6, 0.6 } }, "h", { clip = m, on = on("z") })
+    T:stroke({ sx - 1.6, sy, sx + 1.6, sy }, 0.8, "W", { clip = m, on = on("z") })
+    T:stroke({ sx, sy - 1.8, sx, sy + 1.8 }, 0.8, "W", { clip = m, on = on("z") })
+    T:fill({ ell = { sx, sy, 1.05, 1.05, 45 } }, "W", { clip = m, on = on("z") })
+    T:fill({ ell = { cx + rx * 0.35, cy + ry * 0.55, 1.1, 0.7, -30 } }, "g", { clip = m, on = on("z") })
   end
   eye(27.8, 25.3, 4.1, 5.4, 26.3, 22.8, f.lid)
   eye(43.1, 25.8, 4.8, 5.4, 41.2, 23.4, f.lid)
