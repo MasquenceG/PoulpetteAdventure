@@ -115,7 +115,11 @@ export const SPRITES = {
   prop_house: S("prop_house.png"),
   prop_door: S("prop_door.png"),
   // Ressources posées sur les cartes : résolution native, dessinées sur ~30 unités
-  node_huitre: S("node_huitre.png", 1, 120, 120, 30, 30),
+  // Huîtres : dessinées avec Aseprite (assets-src/objets/huitre/), natif
+  // 90x90 = 3x les 30 unités affichées : avec le zoom entier du monde (3
+  // pixels réels par unité sur le téléphone visé), 1 pixel natif = 1 pixel
+  // de l'écran.
+  node_huitre: S("node_huitre.png", 1, 90, 90, 30, 30),
   node_cassonade: S("node_cassonade.png", 1, 84, 84, 30, 30),
   // Objets
   // Icônes du Sac : résolution native, dessinées sur 26 px d'écran (CSS)

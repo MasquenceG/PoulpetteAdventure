@@ -124,8 +124,8 @@ local bot = T:fill(BOT, "<", { line = "!", t = 1 })
 striate(bot, function(x, y)
   local lip = 99.5 - 0.009 * (x - 57) ^ 2
   local w = 5.0 * (px.vnoise(x, y, 11, 31) - 0.5) + 1.6 * (px.vnoise(x, y, 4, 32) - 0.5)
-  local base = 6.3 - 0.045 * (x - 18) - 0.05 * math.max(0, y - 91) + 1.4 * (px.vnoise(x, y, 13, 33) - 0.5)
-  return base + 1.3 * math.sin(TAU * (lip - y + w) / 6)
+  local base = 5.7 - 0.045 * (x - 18) - 0.05 * math.max(0, y - 91) + 1.4 * (px.vnoise(x, y, 13, 33) - 0.5)
+  return base + 1.6 * math.sin(TAU * (lip - y + w) / 6)
 end)
 local function B(c, shape, only) return T:fill(shape, c, { clip = bot, on = on(only or SHELL) }) end
 local function Bs(c, pts, wd, only) return T:stroke(pts, wd, c, { clip = bot, on = on(only or SHELL) }) end
@@ -183,8 +183,8 @@ local mid = T:fill(MID, "<", { line = "!", t = 1 })
 striate(mid, function(x, y)
   local lip = 71 - 0.008 * (x - 57) ^ 2
   local w = 5.0 * (px.vnoise(x, y, 11, 21) - 0.5) + 1.6 * (px.vnoise(x, y, 4, 22) - 0.5)
-  local base = 6.3 - 0.045 * (x - 20) + 1.4 * (px.vnoise(x, y, 13, 23) - 0.5)
-  return base + 1.3 * math.sin(TAU * (lip - y + w) / 6)
+  local base = 5.7 - 0.045 * (x - 20) + 1.4 * (px.vnoise(x, y, 13, 23) - 0.5)
+  return base + 1.6 * math.sin(TAU * (lip - y + w) / 6)
 end)
 local function M(c, shape, only) return T:fill(shape, c, { clip = mid, on = on(only or SHELL) }) end
 local function Ms(c, pts, wd, only) return T:stroke(pts, wd, c, { clip = mid, on = on(only or SHELL) }) end
@@ -238,9 +238,9 @@ local top = T:fill(TOP, "<", { line = "!", t = 1 })
 striate(top, function(x, y)
   local u = math.sqrt(((x - 57) / 1.15) ^ 2 + (y - 6) ^ 2)
   local w = 5.0 * (px.vnoise(x, y, 12, 11) - 0.5) + 1.6 * (px.vnoise(x, y, 4, 12) - 0.5)
-  local base = 6.3 - 0.045 * u - 0.035 * math.max(0, x - 62) + 0.04 * math.max(0, 45 - x)
+  local base = 5.7 - 0.045 * u - 0.035 * math.max(0, x - 62) + 0.04 * math.max(0, 45 - x)
     + 1.4 * (px.vnoise(x, y, 13, 13) - 0.5)
-  return base + 1.3 * math.sin(TAU * (u + w) / 6.5)
+  return base + 1.6 * math.sin(TAU * (u + w) / 6.5)
 end)
 local function Tf(c, shape, only) return T:fill(shape, c, { clip = top, on = on(only or SHELL) }) end
 local function Ts(c, pts, wd, only) return T:stroke(pts, wd, c, { clip = top, on = on(only or SHELL) }) end
