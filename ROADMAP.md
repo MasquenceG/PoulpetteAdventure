@@ -93,26 +93,82 @@ senior-developer (implémentation), tech-lead (revue avant merge).
 ## Itération 3 — Beta 1 « les vrais assets »
 
 **Objectif : remplacer les placeholders par du pixel art cozy en vue 3/4 façon
-Stardew Valley.** Mode d'emploi : **[assets-local-creation/README.md](assets-local-creation/README.md)**.
+Stardew Valley, dessiné au pixel près avec Aseprite.**
 
-- [x] Génération locale opérationnelle (RTX 5080, Docker, ComfyUI,
-      Qwen-Image-Edit-2511). Pistes abandonnées : sprites 32×32, feutrine.
-- [x] Système de sprites dans le moteur : `SpriteBank`
-      (`src/game/render/Sprites.ts`), bascule automatique placeholder → sprite
-      pilotée par `public/assets/assets.json`.
-- [x] Cartes peintes : une image de fond par île, générée à partir de la grille
-      de collision (`MAP_BACKGROUNDS`, tuile `Tree`).
-- [ ] Île des Guilis dans le style riche recherché (livrée, en attente d'avis).
-- [ ] Île du Dodo et intérieur de la maison, niveau 1 (livrés, en attente d'avis).
-- [x] Poulpette animée d'après la peluche (concept 1, rebonds ; taille à confirmer en jeu).
-- [x] PNJ (Grosse Marmotte, Petite chouette) et monstres (Chat, Crabe) animés.
+**Changement de méthode (25/09/2026)** : la génération d'images par IA
+(ComfyUI, Qwen-Image-Edit) est abandonnée — pixels flous et irréguliers, même
+après extraction de grille. Tous les assets sont redessinés avec **Aseprite
+dans Docker** (`C:\Users\maxgo\source\claude-code\pixel-art\ase.ps1`) par
+l'agent **`pixel-artist`**. Les assets actuels du jeu, issus de l'IA, restent
+en place jusqu'à leur remplacement ; les designs que l'utilisateur y a choisis
+servent de fiches modèles.
+
+- [x] Système de sprites dans le moteur : `SpriteBank`, bascule automatique
+      placeholder → sprite pilotée par `public/assets/assets.json`, taille de
+      l'image distincte de la taille dessinée.
+- [x] Cartes peintes (`MAP_BACKGROUNDS`, tuile `Tree`), personnages, objets et
+      icône PWA livrés… en version IA, **à remplacer** (plan ci-dessous).
+- [x] Outillage Aseprite opérationnel, agent `pixel-artist` (Aseprite).
 - [ ] Effet 2.5D : passer derrière un toit ou un feuillage (calque de premier plan, tri en Y).
-- [ ] UI habillée (cadres, boutons, cœurs pixel art).
 - [ ] Écran titre + écran « installe-moi » PWA.
 - [ ] Passer `GAME_VERSION` à `0.4.0-beta1`.
 
-**Agents** : **pixel-artist** (direction artistique, contrôle qualité),
-game-master (lisibilité), senior-developer, tech-lead.
+### Plan de remplacement des assets (Aseprite)
+
+**Inventaire** : ce que le jeu affiche aujourd'hui, et la cible en pixel art
+natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
+
+| Asset (`public/assets/`) | Aujourd'hui (IA) | Cible Aseprite | Point de départ |
+| --- | --- | --- | --- |
+| `poulpette_*` (8 planches) | cadres de 74 px dessinés sur 48 | 48×48 × 4 frames | **déjà dessinées** : `pixel-art\sprites\poulpette\` |
+| `map_guilis` | 1920×1152 dessinée sur 1280×768 | 1280×768 | **déjà dessinée** : `pixel-art\sprites\iles\guilis.lua` |
+| `map_dodo` | 1728×1248 → 1152×832 | 1152×832 | à faire, même méthode que Guilis (grille de `DodoIsland.ts`, 9 arbres, récifs, lagon, mousse) |
+| `map_maison` | 896×576 → 448×288 | 448×288 | à faire (pièce niveau 1, 14×9 ; modèle : version A) |
+| `npc_marmotte` | 106 → 80 | 80×80 × 4 | fiche modèle marmotte 1 |
+| `npc_chouette` | 106 → 64 | 64×64 × 4 | fiche modèle chouette 2 (rose) |
+| `monster_chat`, `monster_crabe` | 87 et 117 → 48 | 48×48 × 4 | fiches chat 2, crabe 3 |
+| `item_coquillage`, `_beignet`, `_cassonade` | 55 à 77 → 26 px d'écran | 16×16, affichés ×2 | fiches objets variante 1 |
+| `node_huitre`, `node_cassonade` | 120 et 84 → 30 | 32×32 | fiches variante 1 |
+| icône PWA (`public/icons/`) | illustration « La vague » | 64×64, agrandie ×8 (512) et ×3 (192) | fiche « La vague » |
+| `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |
+| carte Normandie (60×44) | rendu par tuiles | 1920×1408 | quand la carte sera stabilisée |
+| `ui_heart` | cœurs dessinés par le code | 16×16 × 2 | nouveau |
+
+Les planches `tile_*` et `prop_*` déclarées dans `Sprites.ts` ne servent plus
+depuis les cartes peintes : à retirer à la fin, pas à dessiner.
+
+**Étapes** — une PR vers `staging` par étape, chacune montrée à l'utilisateur
+et validée avant la suivante :
+
+0. **Fondations** (sans changement visible)
+   - `assets-src/` dans le dépôt : sources versionnées avec le jeu (les
+     travaux Poulpette et Guilis y sont rapatriés depuis `pixel-art\sprites\`),
+     palette partagée `assets-src/palette.pxs` relevée sur ces deux assets,
+     script qui construit tout et copie les PNG dans `public/assets/`.
+   - Nouveau format de provenance dans `assets.json` (outil, source, commande).
+   - **Zoom entier** du moteur : le monde est aujourd'hui agrandi d'un facteur
+     non entier (≈ 3,38 pixels d'écran par unité sur un téléphone 1080p),
+     donc certaines rangées de pixels font 3 pixels d'écran et d'autres 4.
+     Arrondir le facteur (écran × densité) à l'entier le plus proche, pour le
+     monde comme pour les icônes du Sac. Change le cadrage (≈ 11 cases de haut
+     au lieu de 10) : à faire valider en jeu. Revue `tech-lead`.
+   - Retrait de `assets-local-creation/` : ses scripts dépendent de ComfyUI,
+     supprimé. On garde les photos de la peluche (→ `assets-src/reference/`)
+     et le test de fumée des cartes (→ `scripts/`).
+1. **Poulpette et l'île des Guilis**, déjà dessinées : avant/après en jeu,
+   validation, intégration. La nouvelle Guilis est plus sobre que la carte
+   peinte actuelle : la montrer côte à côte, retoucher avant d'intégrer.
+2. **La troupe** : Chat, Crabe, Grosse Marmotte, Petite chouette.
+3. **Objets et ressources** : 3 icônes du Sac, bancs d'huîtres, plants de
+   cassonade.
+4. **Île du Dodo et intérieur de la maison.**
+5. **Icône de l'application** en pixel art.
+6. **Normandie** : Chat sauvage, Mouette, puis la carte et ses PNJ (Geoffrey,
+   Yoann, Vaches) au rythme du game design.
+7. **Interface** : cœurs, cadres des panneaux, écran titre.
+
+**Agents** : **pixel-artist** (dessin Aseprite, intégration des assets),
+game-master (lisibilité), senior-developer (zoom entier), tech-lead (revue).
 
 ## Itération 4 — Beta 2 et suite
 

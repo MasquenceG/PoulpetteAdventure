@@ -9,6 +9,17 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-25 — branche `claude/agent-aseprite`
+
+- **Changement de méthode pour les assets** : fin de la génération d'images
+  par IA, tout est désormais dessiné au pixel près avec Aseprite dans Docker.
+- Agent `pixel-artist` réécrit : pixel artist expert d'Aseprite (outil,
+  contraintes du moteur lues dans le code, cycle construire/regarder/valider,
+  intégration, provenance, fiches modèles des designs choisis).
+- Plan de remplacement des assets (inventaire et 8 étapes) dans ROADMAP.md,
+  Beta 1. Docs (`CLAUDE.md`, `README.md`, `public/assets/README.md`) mises à
+  jour ; aucun asset ni code du jeu modifié.
+
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 
 - **Page `/debug`** (`debug.html` + `src/debug/main.ts`), outil de

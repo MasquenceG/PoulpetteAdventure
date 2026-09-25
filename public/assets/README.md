@@ -1,50 +1,50 @@
 # Assets du jeu
 
 Les vrais assets vivent ici. Ils sont servis tels quels par Vite et précachés
-par le service worker (le jeu reste jouable hors ligne).
+par le service worker (le jeu reste jouable hors ligne). Seuls les `.png`
+livrés y vont : les sources (`.pxs`, scripts Lua, `.aseprite`) vivent à part.
 
 ## Comment produire un asset
 
-Voir **[assets-local-creation/README.md](../../assets-local-creation/README.md)** :
-génération locale sur la RTX 5080, dans Docker.
+Avec **Aseprite dans Docker**, par l'agent `pixel-artist`
+(`.claude/agents/pixel-artist.md`) : dessin au pixel près, à la taille où le
+jeu l'affiche. Plus de génération d'images par IA (abandonnée le 25/09/2026) ;
+les assets actuels qui en sont issus sont remplacés au fil du plan de
+ROADMAP.md (Beta 1).
 
 ## `assets.json` — la provenance, et pourquoi elle est obligatoire
 
 Le moteur ne charge **que** les fichiers déclarés ici : un fichier présent mais
-non déclaré est ignoré. Et un asset sans sa graine ni ses réglages n'est **pas
-reproductible** : impossible de refaire une variante assortie six mois plus
-tard. Chaque fichier livré a donc son entrée.
+non déclaré est ignoré. Et un asset sans sa source ni sa commande de
+construction n'est **pas reproductible**. Chaque fichier livré a donc son
+entrée. Pour un asset Aseprite :
 
-```jsonc
+```json
 {
   "assets": {
-    "map_guilis.png": {
-      "asset_ids": ["map/brut_d100L_101.png"],      // sortie brute dans pixel-art/output
-      "prompt": "Qwen-Image-Edit : image1 = maquette, image2 = référence de style…",
-      "seed": 101,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "Lightning 4 steps (cfg 1.0, denoise 1.0)",
-      "repixel": "réduction BOX x2 puis 96 couleurs octree + k-means — gen_map.py pixel",
-      "frames": 1,
-      "frameWidth": 640,
-      "frameHeight": 384
+    "poulpette_idle.png": {
+      "outil": "Aseprite 1.3.18.6 (pixel-art/ase.ps1)",
+      "source": "assets-src/personnages/poulpette/poulpette_idle.pxs",
+      "construire": "ase.ps1 build assets-src/personnages/poulpette/poulpette_idle.pxs --out assets-src/personnages/poulpette/build",
+      "frames": 4,
+      "frameWidth": 48,
+      "frameHeight": 48
     }
   }
 }
 ```
 
+Les entrées des assets issus de l'IA gardent leur ancien format (graine,
+prompt, `repixel`) jusqu'à leur remplacement.
+
 - **`frames` / `frameWidth` / `frameHeight`** : ils doivent correspondre à
   l'entrée de `SPRITES` dans `src/game/render/Sprites.ts` et à la taille réelle
   du PNG (cadre de l'image, en pixels). Sinon le moteur garde le placeholder.
 - **Taille dessinée** : dans `SPRITES`, les deux derniers nombres (`drawWidth`,
-  `drawHeight`) donnent la taille en jeu, en unités monde. Un personnage ou une
-  carte est livré à la résolution de son dessin, plus fine que sa taille en
-  jeu (ex. Poulpette : cadre de 74 px dessiné sur 48 unités ; carte des
-  Guilis : 1920×1152 dessinée sur 1280×768) : c'est ce qui le garde net. Une
+  `drawHeight`) donnent la taille en jeu, en unités monde. Un asset Aseprite
+  est dessiné à cette taille (1 pixel = 1 unité, image = taille dessinée). Une
   carte n'est affichée que si sa taille dessinée est exactement celle de sa
   carte.
-- **`seed`** : la même pour toutes les frames d'une animation, sinon le style
-  saute d'une image à l'autre.
 
 ## Conventions de nommage
 
