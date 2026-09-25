@@ -127,7 +127,7 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `npc_marmotte` | 106 → 80 | 80×80 × 4 | fiche modèle marmotte 1 |
 | `npc_chouette` | 106 → 64 | 64×64 × 4 | fiche modèle chouette 2 (rose) |
 | `monster_chat`, `monster_crabe` | 87 et 117 → 48 | 48×48 × 4 | fiches chat 2, crabe 3 |
-| `item_coquillage`, `_beignet`, `_cassonade` | 55 à 77 → 26 px d'écran | natif 68×68 → 26 px CSS (1 px natif = 1 px réel à densité 2,625) | coquillage et beignet **intégrés** (étape 3) : `assets-src/objets/coquillage/` ; fiches objets variante 1 |
+| `item_coquillage`, `_beignet`, `_cassonade` | 55 à 77 → 26 px d'écran | natif 68×68 → 26 px CSS (1 px natif = 1 px réel à densité 2,625) | coquillage, beignet et cassonade **intégrés** (étape 3) : `assets-src/objets/coquillage/` ; fiches objets variante 1 |
 | `node_huitre`, `node_cassonade` | 120 et 84 → 30 | natif 90×90 → 30 unités (1 px natif = 1 px réel au zoom entier 3) | huître **intégrée** (étape 3) : `assets-src/objets/huitre/` ; fiches variante 1 |
 | icône PWA (`public/icons/`) | illustration « La vague » | 64×64, agrandie ×8 (512) et ×3 (192) | fiche « La vague » |
 | `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |
@@ -250,7 +250,16 @@ et validée avant la suivante :
      que le coquillage), trou transparent. Test de fumée : icône chargée
      et visible dans le Sac, aucune erreur. ⚠️ La palette partagée n'a
      plus aucun caractère libre (voir `tools/aseprite/METIER.md`).
-   - [ ] `item_cassonade`
+   - [x] `item_cassonade` (26/09/2026, en attente de l'avis de
+     l'utilisateur) : `assets-src/objets/cassonade/` (`cassonade.lua` →
+     `item_cassonade.pxs`), décalque du PNG IA d'origine (git `ef3da69`,
+     77×77) : silhouette du tas, bosses et grains isolés relevés sur la
+     fiche, grain du sucre en bruit déterministe modulé par l'éclairage d'un
+     cône (clair et scintillant à gauche, rose soutenu à droite). Natif
+     **68×68** sur 26 px CSS (même calcul que le coquillage), première
+     palette locale (10 roses redéfinis dans le `.pxs`, `palette.pxs`
+     inchangé). Test de fumée : icône chargée et visible dans le Sac, aucune
+     erreur.
    - [x] `node_huitre` (25/09/2026, en attente de l'avis de l'utilisateur) :
      `assets-src/objets/huitre/` (`huitre.lua` → `node_huitre.pxs`),
      décalque du PNG IA d'origine (git `ef3da69`, 120×120) : silhouettes,

@@ -256,6 +256,9 @@ adapté à un projet solo : date, branche/PR, résumé.
   fiche IA (`assets-src/objets/beignet/`), natif 68×68 sur 26 px CSS, trou
   transparent ; 5 teintes ajoutées (les derniers caractères libres de
   `palette.pxs`).
+- **Cassonade (icône du Sac) en pixel art Aseprite** (étape 3) : décalque de la
+  fiche IA (`assets-src/objets/cassonade/`), natif 68×68 sur 26 px CSS, rampe
+  de 10 roses en palette locale dans `item_cassonade.pxs`.
 
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 
