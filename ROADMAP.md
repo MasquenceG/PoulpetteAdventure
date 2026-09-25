@@ -120,8 +120,8 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 
 | Asset (`public/assets/`) | Aujourd'hui (IA) | Cible Aseprite | Point de départ |
 | --- | --- | --- | --- |
-| `poulpette_*` (8 planches) | cadres de 74 px dessinés sur 48 | 48×48 × 4 frames | **déjà dessinées** : `pixel-art\sprites\poulpette\` |
-| `map_guilis` | 1920×1152 dessinée sur 1280×768 | 1280×768 | **déjà dessinée** : `pixel-art\sprites\iles\guilis.lua` |
+| `poulpette_*` (8 planches) | cadres de 74 px dessinés sur 48 | 48×48 × 4 frames | **intégrées** (étape 1) : `assets-src/personnages/poulpette/` |
+| `map_guilis` | 1920×1152 dessinée sur 1280×768 | 1280×768 | **intégrée** (étape 1) : `assets-src/cartes/guilis/guilis.lua` |
 | `map_dodo` | 1728×1248 → 1152×832 | 1152×832 | à faire, même méthode que Guilis (grille de `DodoIsland.ts`, 9 arbres, récifs, lagon, mousse) |
 | `map_maison` | 896×576 → 448×288 | 448×288 | à faire (pièce niveau 1, 14×9 ; modèle : version A) |
 | `npc_marmotte` | 106 → 80 | 80×80 × 4 | fiche modèle marmotte 1 |
@@ -155,9 +155,18 @@ et validée avant la suivante :
    - `assets-local-creation/` retiré (scripts IA morts) ; photos de la peluche
      → `assets-src/reference/`, test de fumée → `scripts/smoke_carte.mjs`,
      export de grille → `assets-src/cartes/dump_map.ts`.
-1. **Poulpette et l'île des Guilis**, déjà dessinées : avant/après en jeu,
-   validation, intégration. La nouvelle Guilis est plus sobre que la carte
-   peinte actuelle : la montrer côte à côte, retoucher avant d'intégrer.
+1. 🔶 **Poulpette et l'île des Guilis** — intégrées sur `claude/agent-aseprite`,
+   **en attente de l'avis de l'utilisateur** (pas encore de PR).
+   - Poulpette : 8 planches 48×48 dessinées sur 48 (`S(…, 4, 48, 48, 48, 48)`),
+     dôme plus haut et plus clair que dans le prototype, profil élargi et
+     visage déplacé sur la partie claire, palette partagée, rien au bord du
+     cadre, bas sur la ligne 38.
+   - Île des Guilis : 1280×768 = 1 pixel par unité, grille vérifiée case par
+     case contre le jeu (`guilis.lua grille=…`), arbres agrandis (≈ 2,2 cases
+     de large), maison enrichie (lucarne, auvent, lanterne, fumée, massifs de
+     fleurs), Le Bato en barque vue de 3/4.
+   - Test de fumée des cartes et captures téléphone (915×412, densité 2,625) :
+     aucune erreur, collision contre l'arbre OK.
 2. **La troupe** : Chat, Crabe, Grosse Marmotte, Petite chouette.
 3. **Objets et ressources** : 3 icônes du Sac, bancs d'huîtres, plants de
    cassonade.

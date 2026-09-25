@@ -27,14 +27,20 @@ Aseprite (conteneur `ase.ps1`), sans génération par IA.
 
 ## Construire
 
-```bash
-.\sprites\poulpette\build.ps1
+```powershell
+.\assets-src\personnages\poulpette\build.ps1
 ```
 
-Construit tous les `poulpette_*.pxs` → `output\aseprite\poulpette\` (`.png`
-planche horizontale, `.gif`, `.aseprite`) et la planche de revue
-`output\preview\poulpette_planche.png`, qui montre toutes les animations sur de
-l'herbe.
+Construit tous les `poulpette_*.pxs` → `build\` (`.png` planche horizontale,
+`.gif`, `.aseprite`) et la planche de revue
+`assets-src\.apercu\poulpette_planche.png`, qui montre toutes les animations
+sur de l'herbe. Livrer au jeu : `.\assets-src\build.ps1 -Filtre poulpette -Livrer`.
+
+Avant / après à la taille du jeu, contre d'anciennes planches :
+
+```powershell
+.\ase.ps1 lua assets-src\personnages\poulpette\compare.lua olddir=<dossier des anciens PNG> newdir=assets-src\personnages\poulpette\build k=3
+```
 
 ## Les fichiers
 
@@ -61,9 +67,15 @@ l'interface Aseprite puis `ase.ps1 read`), on ne relance plus `-Rig`.
   tiges courtes qui s'écartent en diagonale, les spirales tournées vers
   l'intérieur et le petit tentacule central à l'arrière.
 
-## Intégration au jeu (pas encore faite)
+## Intégration au jeu (faite le 25/09/2026)
 
-Les PNG vont dans `PoulpetteAdventure/public/assets/` sous les mêmes noms. Dans
-`src/game/render/Sprites.ts`, passer les entrées `poulpette_*` de
-`S(..., 4, 74, 74, 48, 48)` à `S(..., 4, 48, 48, 48, 48)`, et mettre à jour
-`frameWidth` / `frameHeight` (48) et la provenance dans `assets.json`.
+Les PNG sont dans `public/assets/` sous les mêmes noms, déclarés
+`S(..., 4, 48, 48, 48, 48)` dans `src/game/render/Sprites.ts`, provenance
+Aseprite dans `public/assets/assets.json`.
+
+Réglages du 25/09/2026 (dans `poulpette.lua`, puis `-Rig`, les `.pxs`
+n'ayant pas encore de retouche à la main) : tête plus haute (`ryTop` 12) et
+plus claire (seuils de rampe), centre de la tête descendu d'un cran pour que
+rien ne touche la ligne 0, cœur des spirales en `d`, profil redessiné
+(4 tentacules, visage remonté sur la partie claire), palette incluse depuis
+`assets-src/palette.pxs`.

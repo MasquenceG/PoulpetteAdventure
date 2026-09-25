@@ -141,9 +141,14 @@ Beta 1**.
   exactement la carte en unités monde, sinon le rendu par tuiles reprend. En
   mode peint, lit et établi sont dans l'image : `drawHomeDecor` n'est plus
   appelé.
-- **Assets actuels du jeu** (Poulpette, troupe, objets, cartes, icône) : issus
-  de l'IA, en place jusqu'à leur remplacement. Les designs que l'utilisateur y
-  a choisis servent de fiches modèles (liste dans l'agent `pixel-artist`).
+- **Déjà en Aseprite** (étape 1, branche `claude/agent-aseprite`, en attente
+  de l'avis de l'utilisateur) : Poulpette (8 planches 48×48,
+  `assets-src/personnages/poulpette/`) et l'île des Guilis (`map_guilis.png`
+  1280×768, `assets-src/cartes/guilis/guilis.lua`, grille contrôlée contre le
+  jeu avec `grille=<sortie de dump_map.ts>`).
+- **Encore issus de l'IA** (troupe, objets, ressources, Dodo, maison,
+  icône) : en place jusqu'à leur remplacement. Les designs que l'utilisateur
+  y a choisis servent de fiches modèles (liste dans l'agent `pixel-artist`).
 - **Tailles** : `S(fichier, frames, largeurImage, hauteurImage,
   largeurDessinée, hauteurDessinée)` dans `Sprites.ts`. Un asset Aseprite est
   dessiné à sa taille en jeu (image = taille dessinée). Le moteur ignore un

@@ -55,6 +55,11 @@ l'aperçu, souvent d'une critique de l'utilisateur.
   l'herbe (`assets-src/personnages/poulpette/planche.lua`), et un avant/après à la taille du
   jeu (`compare.lua`).
 
+**Profil vers la droite** : avec la lumière en haut à gauche, le visage est
+côté ombre. Le placer assez haut sur la tête (sur la demi-ombre, pas sur le
+bas assombri), sinon yeux et bouche se fondent dans le contour ; la bouche
+en petite encoche au bord du visage se lit mieux qu'un trait sous l'œil.
+
 **Visage** : yeux 4×4 arrondis (coins vides) avec un reflet blanc en haut à
 gauche ; de profil 3×4. Clignement : une ligne horizontale. Bouche : 4 à 6 px
 en U. Pas de joues roses si le modèle n'en a pas.
@@ -78,7 +83,13 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
 
 - **Grille exacte du jeu** : recalcule-la avec le même code que le jeu
   (formules comprises). Chaque élément solide (arbre, rocher, maison) tombe
-  sur sa case de collision. L'eau infranchissable suit ses cases.
+  sur sa case de collision. L'eau infranchissable suit ses cases. Vérifie-la
+  contre la grille réelle exportée par `assets-src/cartes/dump_map.ts`
+  (`guilis.lua grille=<json>` échoue au moindre écart).
+- **Charme** : l'utilisatrice aimait la carte précédente pour ses gros arbres
+  touffus (≈ 2 cases de large, feuillage qui déborde au-dessus du tronc) et sa
+  maison détaillée (lucarne, auvent, lanterne, fumée, fleurs). Des objets trop
+  petits rendent la carte « vide ».
 - **Rivages** : un niveau par case (0 eau profonde, 1 peu profonde, 2 sable,
   3 herbe), interpolé linéairement entre les centres des cases, puis seuillé
   à 0,5 / 1,5 / 2,5. Les bords tombent sur les limites des cases, avec des
@@ -96,8 +107,8 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   bouquets de 4 à 7, sinon elles disparaissent à la taille réelle.
 - **Objets** : triés par leur base (y) avant d'être dessinés, contour sombre,
   ombre portée vers le bas et la droite, en ellipse aplatie (arbres, rochers)
-  ou en biseau (bâtiment). Arbres ≈ 1,5 case de large et 2 de haut : plus
-  petits, ils se perdent.
+  ou en biseau (bâtiment). Arbres ≈ 2,2 cases de large et 2,8 de haut
+  (Guilis, 25/09) : à 1,5 case ils se perdent.
 - **Calques** `sol` et `decor` dans le `.aseprite` : l'utilisateur peut
   retoucher l'un sans l'autre.
 - Du décor hors grille ne doit pas avoir l'air solide (un sentier, des

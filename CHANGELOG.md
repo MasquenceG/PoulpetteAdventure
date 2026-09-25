@@ -27,6 +27,23 @@ adapté à un projet solo : date, branche/PR, résumé.
 - **Zoom entier** : le monde est agrandi d'un nombre entier de pixels
   d'écran par unité (pixels réguliers) ; la hauteur visible varie un peu
   selon l'écran (≈ 11 cases au lieu de 10 sur un téléphone 1080p).
+- **Poulpette en pixel art Aseprite** (étape 1) : les 8 planches IA (cadres de
+  74 px) remplacées par des planches 48×48 dessinées sur 48 unités. Par
+  rapport au prototype : dôme plus haut et plus clair (plus proche de la
+  peluche et du concept 1), cœur des spirales en mauve clair (moins de
+  « beignets »), profil redessiné (tentacule qui traîne derrière, un qui
+  avance devant, visage sur la partie claire), marge d'au moins 1 px avec le
+  bord du cadre dans toutes les frames, palette partagée `assets-src/palette.pxs`.
+  `compare.lua` fait maintenant l'avant/après des 8 animations.
+- **Île des Guilis en pixel art Aseprite** (étape 1) : `map_guilis.png`
+  1280×768 (1 pixel = 1 unité) au lieu de 1920×1152 dessinée sur 1280×768.
+  Grille recalculée identique au jeu, contrôlée case par case
+  (`guilis.lua grille=<dump_map.ts>`). Gros arbres touffus, maison détaillée
+  (lucarne, auvent rayé, lanterne, fumée, massifs de fleurs), Le Bato en
+  barque de 3/4 au bout du ponton. `guilis.lua` est marqué `@livrable`.
+- `Sprites.ts` (tailles 48/48 et 1280×768, commentaires) et provenance
+  `assets.json` au format Aseprite pour ces 9 fichiers ; les autres assets
+  restent en version IA.
 
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 
