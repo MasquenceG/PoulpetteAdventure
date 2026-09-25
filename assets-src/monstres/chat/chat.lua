@@ -170,10 +170,10 @@ local function buildFrame(f)
     T:stroke({ sx - 1.6, sy, sx + 1.6, sy }, 0.8, "W", { clip = m, on = on("z") })
     T:stroke({ sx, sy - 1.8, sx, sy + 1.8 }, 0.8, "W", { clip = m, on = on("z") })
     T:fill({ ell = { sx, sy, 1.05, 1.05, 45 } }, "W", { clip = m, on = on("z") })
-    T:fill({ ell = { cx + rx * 0.35, cy + ry * 0.55, 1.1, 0.7, -30 } }, "g", { clip = m, on = on("z") })
+    T:fill({ ell = { cx - rx * 0.45, cy + ry * 0.5, 0.6, 0.6 } }, "u", { clip = m, on = on("z") })
   end
-  eye(27.8, 25.3, 4.1, 5.4, 26.3, 22.8, f.lid)
-  eye(43.1, 25.8, 4.8, 5.4, 41.2, 23.4, f.lid)
+  eye(27.7, 25.2, 4.4, 5.8, 26.2, 22.6, f.lid)
+  eye(43.2, 25.7, 5.1, 5.8, 41.2, 23.2, f.lid)
 
   -- truffe rose, bouche en "w"
   T:fill({ 30.9,28.5, 36.3,28.5, 35.2,30.4, 33.6,31.5, 32.1,30.4 }, "e", { line = "M", t = 1 })
