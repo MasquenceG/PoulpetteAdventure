@@ -186,22 +186,45 @@ et validée avant la suivante :
      (25/09/2026) en étudiant chaque PNG IA d'origine en détail avant de
      recoder, avec un niveau de détail intermédiaire (plusieurs teintes
      d'ombrage, texture lisible) au lieu du minimalisme de Poulpette.
-   - Grosse Marmotte : 80×80 × 4 (idle), silhouette ronde boulangère, toque à
-     bandeau, tablier à bavette + liens noués, rouleau à pâtisserie tenu par
-     la main levée, pieds clairs distincts avec griffes, pieds ligne 52.
-   - Petite chouette qui chante : 64×64 × 4 (chante), plumage rose, aigrettes
-     fines rattachées à la silhouette (pas des cornes), masque facial réduit
-     laissant un bandeau rose sur le front, ailes à pointe de plume, pieds
-     ligne 44.
-   - Chat : 48×48 × 4 (trot), robe tigrée grise avec marque en « M » nette
-     et rayures sur les flancs, oreilles à intérieur rose, moustaches,
-     queue à anneaux, pattes/poitrail blancs, pattes ligne 35.
-   - Crabe : 48×48 × 4 (trot), carapace orange, pinces OUVERTES en V avec
-     deux doigts articulés chacune, yeux ronds sur le bord de la carapace,
-     joues rosées, pattes ligne 34.
+   - **Deuxième essai rejeté** par l'utilisateur (« tu essaies de dessiner
+     sur une trop petite zone [...] réduis la taille des pixels en eux-
+     mêmes, et agrandis la zone de dessin pour avoir du 1 pour 1 ») : les
+     4 personnages étaient dessinés au 1:1 (résolution native = taille
+     affichée), alors que `Sprites.ts` sépare déjà `frameWidth`/`frameHeight`
+     (résolution du PNG) de `drawWidth`/`drawHeight` (taille affichée) —
+     rien n'imposait ce 1:1.
+   - **Troisième essai (25/09/2026)** : même construction/pose que le 2e
+     essai (déjà validées), redessinée à **3× la résolution d'affichage**
+     par personnage (240×240, 192×192, 144×144, 144×144), downscale
+     plus-proche-voisin exact vers `drawWidth`/`drawHeight` **inchangés**
+     (80×80, 64×64, 48×48, 48×48). Plus de détail permis par la résolution
+     (texture de fourrure/plumage/carapace, doigts et griffes distincts,
+     plis de toque, dégradé de ventre plus fin). Downscale vérifié net (pas
+     de moiré) avec un script de contrôle dédié à chaque itération, pas
+     seulement le dessin en haute résolution. Leçon retenue : un reflet
+     d'œil trop fin (1 caractère natif) ne survit pas au downscale — élargi
+     à 2 caractères sur les 4 personnages.
+   - Grosse Marmotte : 240×240 natif × 4 (idle) → affichée 80×80, silhouette
+     ronde boulangère, toque à bandeau, tablier à bavette + liens noués,
+     rouleau à pâtisserie tenu par la main levée, pieds clairs distincts
+     avec griffes, pieds ligne 52.
+   - Petite chouette qui chante : 192×192 natif × 4 (chante) → affichée
+     64×64, plumage rose, aigrettes fines rattachées à la silhouette (pas
+     des cornes), masque facial réduit laissant un bandeau rose sur le
+     front, ailes à pointe de plume, pieds ligne 44.
+   - Chat : 144×144 natif × 4 (trot) → affiché 48×48, robe tigrée grise avec
+     marque en « M » nette et rayures sur les flancs, oreilles à intérieur
+     rose, moustaches, queue à anneaux, pattes/poitrail blancs, pattes
+     ligne 35.
+   - Crabe : 144×144 natif × 4 (trot) → affiché 48×48, carapace orange,
+     pinces OUVERTES en V avec deux doigts articulés chacune, yeux ronds sur
+     le bord de la carapace, joues rosées, pattes ligne 34.
    - Test de fumée Chromium (recette CLAUDE.md, conteneur unique) sur les
-     cartes Guilis et Dodo : les quatre PNG chargés sans erreur
-     console/réseau, personnages visibles en jeu.
+     cartes Guilis et Dodo, un personnage à la fois puis en régression
+     complète (`smoke_carte.mjs` + `smoke_troupe.mjs`) : les quatre PNG
+     chargés sans erreur console/réseau, personnages visibles en jeu, nets
+     à la taille réelle d'affichage.
+   - En attente de l'avis de l'utilisateur sur ce 3e essai.
 3. **Objets et ressources** : 3 icônes du Sac, bancs d'huîtres, plants de
    cassonade.
 4. **Île du Dodo et intérieur de la maison.**

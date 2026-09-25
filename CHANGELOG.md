@@ -170,6 +170,43 @@ adapté à un projet solo : date, branche/PR, résumé.
   - Revalidé par `npm run build` et un test de fumée Chromium (recette
     CLAUDE.md, conteneur unique) : les 4 PNG chargés sans erreur
     console/réseau, personnages visibles sur l'île des Guilis.
+  - **2e essai (Marmotte, Chouette, Chat, Crabe) REJETÉ** : « tu vois bien
+    que ça ne va pas du tout... tu essaies de dessiner sur une trop petite
+    zone [...] réduis la taille des pixels en eux-mêmes, et agrandis la
+    zone de dessin pour avoir du 1 pour 1 ». Diagnostic : les 4 personnages
+    étaient dessinés au 1:1 (résolution native = taille affichée en jeu),
+    convention suivie pour Poulpette — mais `SpriteDef` (`Sprites.ts`)
+    sépare déjà `frameWidth`/`frameHeight` (résolution du PNG livré) de
+    `drawWidth`/`drawHeight` (taille affichée, en unités monde) ; c'est déjà
+    comme ça que fonctionnaient tous les anciens assets IA.
+  - **3e essai (Marmotte, Chouette, Chat, Crabe)** : chaque personnage
+    redessiné à **3× la résolution d'affichage** (Marmotte 240×240,
+    Chouette 192×192, Chat et Crabe 144×144), `drawWidth`/`drawHeight`
+    inchangés (80×80, 64×64, 48×48, 48×48) — le moteur réduit au plus
+    proche voisin (`ctx.imageSmoothingEnabled = false`), ratio entier exact
+    donc downscale net sans moiré (vérifié avec un script de contrôle
+    dédié : extraction d'une frame, downscale identique à celui du moteur,
+    zoom de contrôle du résultat réduit — pas seulement du dessin en haute
+    résolution). Même construction géométrique que le 2e essai (poses déjà
+    validées : rouleau tenu, ailes repositionnées, rayures/moustaches,
+    pinces ouvertes), toutes les coordonnées/rayons multipliés par 3, avec
+    plus de détail permis par la résolution (texture de fourrure/plumage/
+    carapace, doigts et griffes distincts, plis de la toque, degradé du
+    ventre de la Chouette plus fin, pois de farine plus nombreux).
+  - **Leçon retenue en cours de route** : un reflet d'œil (« W ») d'un seul
+    caractère natif ne survit pas au downscale plus-proche-voisin (trop fin,
+    l'échantillon peut tomber à côté) — vu sur la Chouette, corrigé en
+    élargissant à 2 caractères (« WW »), puis appliqué d'emblée au Chat et
+    au Crabe.
+  - `Sprites.ts` et `assets.json` mis à jour (`frameWidth`/`frameHeight` à
+    la résolution native ×3, `drawWidth`/`drawHeight` inchangés) pour les
+    4 fichiers. Chaque personnage livré, buildé et testé (smoke Chromium,
+    recette CLAUDE.md) individuellement avant de passer au suivant ;
+    `scripts/smoke_troupe.mjs` (généralisation de l'ancien
+    `smoke_marmotte.mjs`, contexte neuf + `addInitScript`) place Poulpette
+    à côté de chaque personnage sur sa carte.
+  - Comparaisons à 3 colonnes (IA original / 2e essai rejeté / 3e essai
+    downscalé à la taille d'affichage réelle) régénérées pour les quatre.
 
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 
