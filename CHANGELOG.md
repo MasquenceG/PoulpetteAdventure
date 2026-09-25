@@ -62,6 +62,10 @@ adapté à un projet solo : date, branche/PR, résumé.
   (aucune retouche manuelle n'existait encore sur les `.pxs`), planches et
   PNG reconstruits et livrés, avant/après à la taille du jeu comparé à la
   1re passe livrée.
+- **Poulpette, ajustement fin post-2e-passe** (retour utilisateur) : les deux
+  tentacules avant légèrement rembobinées (`len` réduit sur les segments
+  « cote » et « avant » de `FRONT_LEFT`), yeux encore agrandis (masque
+  5×5 → 7×7).
 
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 

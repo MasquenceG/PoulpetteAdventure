@@ -53,10 +53,12 @@ end
 -- Yeux agrandis (retour vers l'esprit de la fiche modele IA que
 -- l'utilisateur aimait) : plus grands, plus ronds, plus rapproches, reflet
 -- large en haut a gauche.
-local EYE = { ".EEE.", "EEWEE", "EEEEE", "EEEEE", ".EEE." }
-local EYE_SHUT = { ".....", ".....", "EEEEE", ".....", "....." }
-local EYE_SIDE = { ".EEE", "EEWE", "EEEE", "EEEE", ".EEE" }
-local EYE_SIDE_SHUT = { "....", "....", "EEEE", "....", "...." }
+-- Yeux encore agrandis (retour utilisateur, ajustement post-2e-passe) :
+-- masque 5x5 -> 7x7 (diametre +2px), coins toujours vides pour rester rond.
+local EYE = { "..EEE..", ".EEEEE.", "EEEWEEE", "EEEEEEE", "EEEEEEE", ".EEEEE.", "..EEE.." }
+local EYE_SHUT = { ".......", ".......", "..EEE..", "EEEEEEE", "..EEE..", ".......", "......." }
+local EYE_SIDE = { ".EEEE..", "EEEEEE.", "EEWEEE.", "EEEEEE.", "EEEEEE.", "EEEEEE.", ".EEEE.." }
+local EYE_SIDE_SHUT = { ".......", ".......", ".EEEE..", "EEEEEE.", ".EEEE..", ".......", "......." }
 
 -- Disposition des tentacules, cote gauche ; le cote droit n'est PAS un pur
 -- miroir (voir RIGHT_JITTER) : un vrai organisme n'a jamais deux moities
@@ -69,10 +71,14 @@ local EYE_SIDE_SHUT = { "....", "....", "EEEE", "....", "...." }
 -- une grande courbe ample avant que la spirale ne s'enroule (comme la fiche
 -- modele) au lieu d'un enroulement immediat contre la tete. w0 elargi : base
 -- charnue, raccord net au corps.
+-- Retour utilisateur (ajustement fin post-2e-passe) : les deux tentacules
+-- avant (de face) etaient un peu trop longues. Rembobinage leger, pas une
+-- refonte : len reduit d'environ 10-20% sur "cote" et "avant" (les segments
+-- qui contribuent le plus a la longueur visible en vue de face).
 local FRONT_LEFT = {
   { name = "haut", x = 12, y = 23, angle = 205, len = 6, w0 = 6.2, w1 = 2.4, bend = -14, curl = 340, R0 = 4.2, R1 = 1.7, layer = "fond" },
-  { name = "cote", x = 14, y = 27, angle = 158, len = 9, w0 = 6.4, w1 = 2.4, bend = -4, curl = 330, R0 = 4.2, R1 = 1.7, layer = "fond" },
-  { name = "avant", x = 18, y = 29, angle = 122, len = 11, w0 = 6.8, w1 = 2.4, bend = 20, curl = -340, R0 = 4.6, R1 = 1.7, layer = "avant" },
+  { name = "cote", x = 14, y = 27, angle = 158, len = 8, w0 = 6.4, w1 = 2.4, bend = -4, curl = 330, R0 = 4.2, R1 = 1.7, layer = "fond" },
+  { name = "avant", x = 18, y = 29, angle = 122, len = 9, w0 = 6.8, w1 = 2.4, bend = 20, curl = -340, R0 = 4.6, R1 = 1.7, layer = "avant" },
 }
 
 -- Petites variations fixes (pas aleatoires : reproductible) qui cassent la
@@ -186,16 +192,18 @@ local function render(view, fp)
 
   local cx, cy = math.floor(hd.cx + 0.5), math.floor(hd.cy + 0.5)
   if view == "down" then
-    -- yeux agrandis (5x5), plus rapproches : esprit de la fiche modele
+    -- yeux encore agrandis (7x7, ajustement post-2e-passe) : meme centrage
+    -- que le masque 5x5 precedent, stamp recale de -1 en x/y (demi-delta de
+    -- taille) pour garder les memes centres visuels.
     local ex = math.floor(5.5 * sx + 0.5)
     local eyes = fp.blink and EYE_SHUT or EYE
-    L.visage:stamp(cx - ex - 2, cy, eyes)
-    L.visage:stamp(cx + ex - 3, cy, eyes)
+    L.visage:stamp(cx - ex - 3, cy - 1, eyes)
+    L.visage:stamp(cx + ex - 4, cy - 1, eyes)
     L.visage:stamp(cx - 2, cy + 6, { "E..E", ".EE." })
   elseif view == "side" then
     -- face tournee vers la droite, donc cote ombre : yeux et bouche assez
     -- haut pour rester sur le creme, loin du bas assombri de la tete
-    L.visage:stamp(cx + 5, cy - 3, fp.blink and EYE_SIDE_SHUT or EYE_SIDE)
+    L.visage:stamp(cx + 4, cy - 4, fp.blink and EYE_SIDE_SHUT or EYE_SIDE)
     L.visage:stamp(cx + 9, cy + 3, { "E.", ".E" })
   end
   return L
