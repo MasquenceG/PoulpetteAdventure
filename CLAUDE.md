@@ -100,8 +100,8 @@ runtime). La recette utilisée jusqu'ici, à recréer dans le scratchpad :
 
 ```bash
 npm run build
-npm run preview -- --port 4173 &        # servir le build (garder le PID)
-npm i --no-save playwright-core         # pilote le Chromium préinstallé
+npm run preview -- --port 4173 --host 127.0.0.1 &   # servir le build (garder le PID)
+npm i --no-save playwright-core                      # pilote le Chromium préinstallé
 # puis un script node qui fait :
 #   chromium.launch({ executablePath: "/opt/pw-browsers/chromium" })
 #   page.setViewportSize({ width: 800, height: 400 })   // paysage mobile
@@ -116,8 +116,28 @@ intacte ; taper aux coordonnées d'un bouton et vérifier l'**effet**, pas juste
 l'absence d'erreur ; surveiller la console (Chrome refuse `navigator.vibrate`
 avant tout geste utilisateur).
 
-⚠️ `pkill -f "vite preview"` tue aussi la commande Bash qui l'exécute
-(code de sortie 144) : viser un PID explicite.
+**Erreurs déjà commises par des agents, à ne pas refaire :**
+
+- ⚠️ **`vite preview` répond 403 à un client Docker** (Vite 4/5/6, requêtes
+  dont le header `Host` n'est pas `localhost`/`127.0.0.1`, ex. Playwright
+  lancé depuis un autre conteneur) : `npm run preview` et le conteneur de
+  test **doivent tourner dans le même conteneur Docker**, jamais deux
+  conteneurs séparés qui se parlent en réseau. Lancer les deux dans une seule
+  invocation `docker run` (build, `vite preview --host 127.0.0.1`, puis le
+  script Playwright, dans le même `sh -c "..."`, `preview` en fond avec `&`
+  et un `sleep` avant le test) — voir la recette complète dans l'en-tête de
+  `scripts/smoke_carte.mjs`. Ne pas contourner en servant `dist/` via nginx :
+  ça marche mais ce n'est pas nécessaire et ça ajoute une étape.
+- ⚠️ `pkill -f "vite preview"` tue aussi la commande Bash qui l'exécute
+  (code de sortie 144) : viser un PID explicite, ou laisser le conteneur
+  Docker se terminer avec `--rm` plutôt que tuer le process à la main.
+- ⚠️ Toujours `--host 127.0.0.1` sur `npm run preview`, jamais l'option par
+  défaut : sans elle, Vite n'écoute que sur `localhost` côté conteneur et un
+  client dans le même conteneur qui vise `127.0.0.1` peut échouer selon la
+  résolution IPv4/IPv6.
+- Si un agent invente une nouvelle façon de contourner un blocage réseau/port
+  au lieu d'utiliser cette recette, c'est le signe qu'il n'a pas lu cette
+  section : la lire est la première étape de tout test de fumée.
 
 ## Ce qui reste à faire
 
