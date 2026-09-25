@@ -94,3 +94,25 @@ V #efbbc1    # bande rose : lumiere
 ^ #c97d66    # stries : ombre
 & #e89c7d    # charniere (umbo)
 @ #ac7167    # ombre des oreilles
+# Huitres (ressource des Guilis, 25/09/2026) : teintes relevees sur la fiche
+# modele (PNG IA d'origine, git ef3da69:public/assets/node_huitre.png).
+# Coquille gris-vert, du plus sombre au plus clair :
+! #171a1c    # contour (gris-noir de la fiche)
+$ #272c2c    # levres, sillons profonds
+: #3c4545    # ombre profonde (tranche droite)
+; #4a5555    # ombre
+< #596564    # base sombre
+> #697674    # base
+? #7a8884    # lumiere
+[ #8a9a92    # plateau clair
+{ #9aa79d    # plateau : lumiere
+] #b6c5b2    # reflets des stries
+_ #e5e9c1    # etincelle
+# Flaque de sable sous les huitres
+l #423a2e    # ombre de contact (sous la pile)
+( #856a45    # ombre portee
+) #8e7653    # bord
+, #a2875c    # sable : ombre
+- #ad9265    # sable : base
+/ #c2aa7b    # sable : lumiere
+| #d6cda2    # sable : reflet
