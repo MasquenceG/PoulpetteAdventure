@@ -35,6 +35,8 @@ t #f2ecdf    # blanc casse base
 # Grosse Marmotte : tablier bordeaux, rouleau a patisserie (bois clair)
 R #8a3b3b    # bordeaux tablier
 r #d8b27a    # bois clair (rouleau, poignees)
+Q #b5673f    # museau/interieur oreille (brun rose, plus clair que la fourrure)
+i #e7a08a    # truffe/nez rose et joues (marmotte)
 # Petite chouette qui chante : plumage rose
 P #a8496a    # ombre profonde rose
 p #c96d8a    # ombre rose

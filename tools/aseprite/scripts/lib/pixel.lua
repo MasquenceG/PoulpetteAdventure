@@ -95,8 +95,20 @@ function px.canvas(w, h)
   return setmetatable({ w = w, h = h, p = {} }, Canvas)
 end
 function Canvas:inside(x, y) return x >= 0 and y >= 0 and x < self.w and y < self.h end
-function Canvas:set(x, y, v) if self:inside(x, y) then self.p[y * self.w + x] = v end end
-function Canvas:get(x, y) if self:inside(x, y) then return self.p[y * self.w + x] end end
+-- x/y sont arrondis a l'entier inferieur : la table p est indexee par
+-- y*w+x, donc une coordonnee fractionnaire (frequente : cx/cy calcules en
+-- flottant) alise sur une AUTRE cellule entiere au lieu d'echouer -- un pixel
+-- peut apparaitre loin de l'endroit vise, sans aucune erreur. Vu sur la
+-- Grosse Marmotte (25/09/2026) : des yeux stampes a cyH-3 (cyH fractionnaire)
+-- atterrissaient a l'autre bout du sprite.
+function Canvas:set(x, y, v)
+  x, y = math.floor(x), math.floor(y)
+  if self:inside(x, y) then self.p[y * self.w + x] = v end
+end
+function Canvas:get(x, y)
+  x, y = math.floor(x), math.floor(y)
+  if self:inside(x, y) then return self.p[y * self.w + x] end
+end
 function Canvas:rect(x0, y0, x1, y1, v) for y = y0, y1 do for x = x0, x1 do self:set(x, y, v) end end end
 --- Pose une grille de caracteres (liste de chaines) ; '.' = rien.
 --- map (optionnel) traduit chaque caractere en valeur (ex. couleur).

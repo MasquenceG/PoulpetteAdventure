@@ -7,6 +7,7 @@ dist/
 # sont versionnés
 assets-src/**/build/
 assets-src/.apercu/
+assets-src/**/.etude/
 # Captures du test de fumée
 scripts/shots/
 
