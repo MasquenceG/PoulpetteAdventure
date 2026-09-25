@@ -155,15 +155,13 @@
       "frameHeight": 768
     },
     "map_dodo.png": {
-      "asset_ids": ["map/dodo/brut_hd_U48_7_d90_tr.png"],
-      "prompt": "CARTE=dodo VARIANTE=_t gen_map.py unique 7 48 0.9 (maquette avec indices de texture lagon/mousse, ELEMENTS_CARTE dodo), puis gen_map.py retouche U48_7_d90_t bateau 3,22,7,26 (graine 5, denoise 0.85) pour le bateau oublie.",
-      "seed": 7,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0, denoise 0.9, euler/simple)",
-      "repixel": "gen_map.py carte_nette 48 (CARTE=dodo) : 48 px/case, 1728x1248, dessinee a 1152x832 unites, palette 256 couleurs sans tramage",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/dodo/dodo.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre dodo",
+      "note": "1 pixel = 1 unite monde (36x26 cases). Composition decalquee de l'ancienne carte IA (assets-src/cartes/dodo/reference/map_dodo_ia.png). Grille recalculee comme DodoIsland.ts et comparee a grille_dodo.json (export du jeu par dump_map.ts) : le build echoue au moindre ecart, et si l'eau profonde peinte ou un obstacle ne tombe pas sur sa case.",
       "frames": 1,
-      "frameWidth": 1728,
-      "frameHeight": 1248
+      "frameWidth": 1152,
+      "frameHeight": 832
     },
     "map_maison.png": {
       "asset_ids": ["map/maison/brut_hd_U96_7_d90.png"],
