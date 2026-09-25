@@ -128,7 +128,7 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `npc_chouette` | 106 → 64 | 64×64 × 4 | fiche modèle chouette 2 (rose) |
 | `monster_chat`, `monster_crabe` | 87 et 117 → 48 | 48×48 × 4 | fiches chat 2, crabe 3 |
 | `item_coquillage`, `_beignet`, `_cassonade` | 55 à 77 → 26 px d'écran | natif 68×68 → 26 px CSS (1 px natif = 1 px réel à densité 2,625) | coquillage **intégré** (étape 3) : `assets-src/objets/coquillage/` ; fiches objets variante 1 |
-| `node_huitre`, `node_cassonade` | 120 et 84 → 30 | 32×32 | fiches variante 1 |
+| `node_huitre`, `node_cassonade` | 120 et 84 → 30 | natif 90×90 → 30 unités (1 px natif = 1 px réel au zoom entier 3) | huître **intégrée** (étape 3) : `assets-src/objets/huitre/` ; fiches variante 1 |
 | icône PWA (`public/icons/`) | illustration « La vague » | 64×64, agrandie ×8 (512) et ×3 (192) | fiche « La vague » |
 | `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |
 | carte Normandie (60×44) | rendu par tuiles | 1920×1408 | quand la carte sera stabilisée |
@@ -244,7 +244,15 @@ et validée avant la suivante :
      chargée et visible dans le Sac, aucune erreur.
    - [ ] `item_beignet`
    - [ ] `item_cassonade`
-   - [ ] `node_huitre`
+   - [x] `node_huitre` (25/09/2026, en attente de l'avis de l'utilisateur) :
+     `assets-src/objets/huitre/` (`huitre.lua` → `node_huitre.pxs`),
+     décalque du PNG IA d'origine (git `ef3da69`, 120×120) : silhouettes,
+     lèvres, tranches, reflets et sable relevés sur la fiche, stries de
+     croissance suivant la géométrie de chaque coquille. Natif **90×90**
+     affiché sur 30×30 unités inchangées : le zoom entier du monde vaut
+     3 pixels réels par unité sur le téléphone visé (densité 2,625 comme 2),
+     soit 1 pixel natif = 1 pixel de l'écran. Test de fumée : visible sur
+     les Guilis, aucune erreur.
    - [ ] `node_cassonade`
 4. **Île du Dodo et intérieur de la maison.**
 5. **Icône de l'application** en pixel art.

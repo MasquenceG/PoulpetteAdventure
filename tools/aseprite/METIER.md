@@ -211,6 +211,21 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   2 (52 px, le moteur y redescend si le téléphone rame) : les traits de
   1 px peuvent sauter, contours de 2 px natifs. Comparaison à ces tailles :
   `assets-src/objets/coquillage/compare.lua`.
+- **Ressources posées sur la carte (`node_*`) : taille en unités monde**, pas
+  en pixels CSS. Le zoom entier du monde (`Game.resize`) vaut 3 pixels réels
+  par unité sur le téléphone visé (412 px CSS de haut, densité 2,625 comme 2) :
+  natif = 3 × la taille dessinée (huîtres : 90×90 pour 30 unités, 25/09/2026)
+  donne 1 pixel natif = 1 pixel de l'écran ; le natif IA 120 (×4) y perdait
+  une ligne sur quatre. Comparaison posée sur la vraie carte :
+  `assets-src/objets/huitre/compare.lua`.
+- Texture fine et désordonnée (stries de croissance des huîtres) : relever
+  à la main silhouettes, lèvres, reflets, puis poser les stries comme des
+  bandes qui suivent la géométrie de la coquille (anneaux autour de la
+  charnière, bandes parallèles à la lèvre) ondulées par `px.vnoise`, avec
+  l'éclairage relevé sur la fiche. Tracer chaque strie à la main était
+  illisible (aplats trop lisses : « galets »). Relever les plages exactes
+  d'une teinte par ligne plutôt que compter à l'œil dans la carte de pixels
+  (erreurs de 2 à 5 px constatées).
 - Décalque d'une icône : même méthode que la troupe. Piège vu sur le
   coquillage : deux passes `on` enchaînées (« ~ » puis « ^ sur ~ ») repeignent
   toute la première ; poser d'abord la teinte conditionnelle.
