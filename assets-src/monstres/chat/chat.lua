@@ -3,265 +3,220 @@
 --   .\ase.ps1 lua assets-src\monstres\chat\chat.lua --out assets-src\monstres\chat
 --   (ECRASE monster_chat.pxs : ne plus le relancer apres retouche manuelle)
 --
--- TROISIEME essai (25/09/2026) : le 2e essai (git 420fb18) a ete REJETE --
--- pas assez de pixels/detail par rapport au PNG IA d'origine. Meme
--- diagnostic que la Marmotte/Chouette : dessin au 1:1 (48x48 natif = 48x48
--- affiche). Cette version dessine a 3x la taille d'affichage (144x144
--- natif, downscale plus-proche-voisin exact /3 vers 48x48 en jeu) : meme
--- construction/pose que le 2e essai (SCALE * chaque coordonnee/rayon), plus
--- de detail (rayures plus nombreuses et fines, texture de fourrure, reflet
--- d'oeil elargi a 2 caracteres pour survivre au downscale -- lecon de la
--- Chouette).
+-- QUATRIEME essai (25/09/2026). Le 3e essai avait la bonne resolution mais
+-- ne ressemblait pas a la fiche (chat assis, gris lavande, sans rayures
+-- lisibles). Cette version DECALQUE la fiche modele stricte : le PNG IA
+-- d'origine (reference/monster_chat_ia.png, git 96a0728, frames de 87x87,
+-- design "Chat 2") : chat tigre GRIS NEUTRE debout de trois quarts, oreilles
+-- droites a interieur rose, grands yeux noirs a reflet en etoile, museau et
+-- plastron clairs, sourire en "w", moustaches, rayures en "M" sur le front,
+-- rayures verticales sur le flanc, queue dressee enroulee au bout et
+-- annelee, quatre pattes blanches. Chaque zone relevee a la main sur la
+-- carte de pixels de la fiche (coordonnees 0..87), peinte a 144x144 avec
+-- px.tracer. Aucun pixel de la fiche n'est copie.
 --
--- Fiche modele : "Chat 2" (tigre gris, pattes blanches). GAME_DESIGN.md :
--- embete la plage, poursuite simple, contact faible -- ennemi d'introduction,
--- mignon jamais effrayant.
---
--- Cadre NATIF 144x144 (3x), affiche a 48x48 unites monde (Sprites.ts :
--- S("monster_chat.png", 4, 144, 144, 48, 48)). MONSTER_KINDS.chat : rayon 11
--- sur la taille AFFICHEE : pattes = centre(48,48 affiche) + 11 -> ligne 35 en
--- unites affichees, ligne 105 en pixels natifs.
+-- Cadre NATIF 144x144, affiche 48x48 unites (Sprites.ts :
+-- S("monster_chat.png", 4, 144, 144, 48, 48)), meme placement que la fiche :
+-- bas des pattes ligne 62,5/87 = 34,5 unites (MONSTER_KINDS.chat : 35).
 
 local px = dofile("/app/lib/pixel.lua")
 
 px.run(function()
 
-local SCALE = 3
-local FW, FH = 48 * SCALE, 48 * SCALE
-local LIGHT = px.light(-0.45, -0.7, 0.9)
+local FW, FH = 144, 144
+local K = FW / 87
+local LINE = { line = "z", t = 2 }
+local function on(s) local t = {} for c in s:gmatch(".") do t[c] = true end return t end
+local ID = function(x, y) return x, y end
 
-local PALETTE = "include ../../palette.pxs\n"
+local function buildFrame(f)
+  -- corps : leger etirement vertical autour de la ligne des pattes ; tete :
+  -- meme mouvement plus un petit hochement
+  local bodyXf = function(x, y) return x, 62 - (62 - y) * f.sy end
+  local headXf = function(x, y)
+    local a = math.rad(f.tilt)
+    local cx, cy = 37, 40
+    local dx, dy = x - cx, y - cy
+    x, y = cx + dx * math.cos(a) - dy * math.sin(a), cy + dx * math.sin(a) + dy * math.cos(a)
+    return bodyXf(x, y + f.hdy)
+  end
+  local T = px.tracer(FW, FH, K, { xf = bodyXf })
 
-local FUR = { "G", "g", "H", "h" }   -- robe grise
-local FUR_TH = { 0.16, 0.42, 0.78 }
-local WHITE = { "w", "w", "w", "w" }
-
-local function S(v) return v * SCALE end
-
-local function body(cx, cy, rx, ryTop, ryBot)
-  return px.sphere(FW, FH, cx, cy, rx, ryTop, ryBot, { ramp = FUR, light = LIGHT, th = FUR_TH, bottom = { 0.7, 0.9 } })
-end
-
-local function ear(cx, cy, r)
-  return px.sphere(FW, FH, cx, cy, r, r, r, { ramp = FUR, light = LIGHT, th = FUR_TH })
-end
-
-local function leg(p)
-  return px.tube(FW, FH, p, { ramp = FUR, light = LIGHT, th = FUR_TH })
-end
-
--- Reflet "WW" (2 caracteres, pas 1) : lecon de la Chouette -- un reflet trop
--- fin ne survit pas au downscale plus-proche-voisin vers l'affichage.
-local EYE = { ".EE.", "WWEE", "WWEE", ".EE." }
-
-local function stampEye(cv, x0, y0)
-  for j, row in ipairs(EYE) do
-    for i = 1, #row do
-      local c = row:sub(i, i)
-      if c ~= "." then
-        local v = (c == "W") and "W" or "E"
-        for dy2 = 0, SCALE - 1 do
-          for dx2 = 0, SCALE - 1 do
-            cv:set(x0 + (i - 1) * SCALE + dx2, y0 + (j - 1) * SCALE + dy2, v)
-          end
-        end
-      end
+  -- ---- queue dressee, enroulee vers la droite au bout (derriere le corps)
+  local tailPts = { 59.4,36, 60.9,30.5, 61.3,24.5, 61.1,19.2, 62,15.4, 64.2,13.2, 66.8,13.6 }
+  if f.tail ~= 0 then
+    for i = 1, #tailPts, 2 do
+      local k = math.max(0, (36 - tailPts[i + 1]) / 24)
+      tailPts[i] = tailPts[i] + f.tail * k
     end
   end
-end
+  local tail = T:stroke(tailPts, { 5.9, 8.0 }, "H", LINE)
+  for _, band in ipairs({ { 11.5, 16.3 }, { 20.8, 23.6 }, { 26, 28.6 }, { 30.8, 32.6 } }) do
+    T:fill({ poly = { 50, band[1], 75, band[1], 75, band[2], 50, band[2] }, sharp = true }, "M", { clip = tail, on = on("H") })
+  end
+  T:fill({ 64.4,15.4, 68,14.6, 69.6,16.6, 65.6,17.6 }, "G", { clip = tail, on = on("HM") })
+  T:stroke({ 64.6,18.5, 64.8,25, 64.6,31, 63.4,34 }, 1.2, "G", { clip = tail, on = on("H") })
+  T:stroke({ 60.4,17, 60.2,20.5 }, 1.0, "h", { clip = tail, on = on("H") })
 
--- rayure : trait EPAIS de SCALE px (pas 1) sur des pixels DEJA fourrure
--- grise (jamais sur le contour ni le blanc), pour rester nette au downscale.
-local function stripe(cv, x, y)
-  for dy2 = 0, SCALE - 1 do
-    for dx2 = 0, SCALE - 1 do
-      local c = cv:get(x + dx2, y + dy2)
-      if c == "G" or c == "g" or c == "H" or c == "h" then cv:set(x + dx2, y + dy2, "M") end
+  -- ---- corps + pattes (une seule silhouette)
+  local lf = f.lift or {}
+  local body = T:fill({ 26.2,39.6, 30,39.6, 44,39.4, 48,38.2, 51,34.2, 55,33, 58,35.2, 60.4,37.4, 61.9,40.2,
+    61.8,48, 61.6,55, 61.4,59.6 - (lf.rh or 0), 60.4,60.9 - (lf.rh or 0), 57,61.2 - (lf.rh or 0), 54.2,60.9 - (lf.rh or 0),
+    53.2,59.6 - (lf.rh or 0), 52.8,56.8, 50.5,56.6, 50,58.6, 46,58.8, 45.6,61.2 - (lf.rf or 0), 44.6,62.6 - (lf.rf or 0),
+    41,63 - (lf.rf or 0), 38,62.7 - (lf.rf or 0), 37,61.4 - (lf.rf or 0), 36.4,58.6, 35.5,60.6 - (lf.lf or 0),
+    34.5,61.9 - (lf.lf or 0), 31,62.1 - (lf.lf or 0), 28,61.8 - (lf.lf or 0), 27,60.6 - (lf.lf or 0), 26.8,56, 26.8,50, 26.4,44 }, "H", LINE)
+  -- ombres : sous la tete, bas du ventre, flanc droit, patte arriere gauche
+  T:fill({ 40,38, 49,37, 50,41.6, 46,42.2, 42,41.2 }, "G", { on = on("H") })
+  T:fill({ 45,53, 53,52.8, 53,58.8, 45,58.8 }, "G", { on = on("H") })
+  T:fill({ 53,52.6, 61,52.6, 61,61, 53,61 }, "g", { on = on("H") })
+  T:fill({ 59.4,38, 62.4,38, 62.4,58, 59.8,58 }, "g", { on = on("H") })
+  T:fill({ 35.5,53, 37.8,53, 37.8,59, 35.5,59 }, "g", { on = on("H") })
+  T:fill({ 26,40, 29.5,40, 29,44, 26,44 }, "G", { on = on("H") })
+  -- plastron clair en pointe entre les pattes avant
+  T:fill({ 28.6,39.6, 42.4,39.4, 42,42.6, 29,42.8 }, "h", { on = on("HG") })
+  T:fill({ 29,42.6, 35,42.2, 41.6,42.6, 40.6,45.6, 39,48.6, 38,51, 36.4,53.2, 34.6,51, 32.6,48.6, 30.4,45.6 }, "w", { on = on("Hh") })
+  T:fill({ 36.8,48.6, 38.4,48.6, 37.6,52.6, 36.8,52.6 }, "u", { on = on("w") })
+  -- separations des pattes
+  T:stroke({ 32.2,49.6, 33.8,51.5, 35.1,53.6, 35.2,61.6 - (lf.lf or 0) }, 1.0, "z")
+  T:stroke({ 38.4,49.6, 38.3,54, 37.8,58, 37.5,62.4 - (lf.rf or 0) }, 1.0, "z")
+  T:stroke({ 45.4,53, 45.4,56, 45.3,62.2 - (lf.rf or 0) }, 1.0, "z")
+  T:stroke({ 46,55.4, 50.3,55.3, 52.2,54.6 }, 1.0, "z")
+  T:stroke({ 53.4,54.4, 53.3,57, 53.5,60.6 - (lf.rh or 0) }, 1.0, "z")
+  T:stroke({ 49.6,55.8, 49.6,58.4 }, 0.9, "z")
+  -- rayures du flanc, du dos et des pattes
+  for _, s in ipairs({
+      { { 51.4,36.6, 52.3,40.6, 52.6,44.6 }, 1.2 },
+      { { 55.3,36.2, 55.6,41, 55.4,45.4 }, 1.2 },
+      { { 58.6,37, 59.2,41.4, 59.2,46.4 }, 1.2 },
+      { { 49.2,44.6, 50.2,48.4, 51.8,51.2 }, 1.0 },
+      { { 56.6,47.6, 57.2,50.6, 58.8,52.4 }, 1.0 },
+      { { 39.6,51.2, 43,50.8, 47.6,51 }, 1.5 },
+      { { 39.6,55, 42.6,55.2, 45,55 }, 1.1 },
+      { { 27.8,50.6, 30,50.2, 32,50.8 }, 1.3 },
+      { { 28.4,54, 30.2,53.8, 31.6,54.2 }, 1.0 },
+      { { 54.4,58.2 - (lf.rh or 0), 58,58.2 - (lf.rh or 0) }, 0.8 },
+      { { 46.6,57.2, 49.4,57 }, 0.9 },
+    }) do
+    T:stroke(s[1], s[2], "M", { on = on("HgG") })
+  end
+  -- pattes blanches, doigts marques
+  local function paw(cx, cy, rx, ry, toes)
+    local m = T:fill({ ell = { cx, cy, rx, ry } }, "u", { clip = body, on = on("HgGM") })
+    for _, x in ipairs(toes) do T:stroke({ x, cy - 0.2, x, cy + ry }, 0.9, "M", { clip = m }) end
+  end
+  paw(31, 60.8 - (lf.lf or 0), 4.3, 3.3, { 29.9, 32.3 })
+  paw(41.3, 61.6 - (lf.rf or 0), 4.3, 3.2, { 40, 42.6 })
+  paw(57.2, 59.8 - (lf.rh or 0), 4.1, 2.9, { 56, 58.6 })
+
+  -- ---- tete (oreilles d'abord)
+  T.xf = headXf
+
+  local head = T:fill({ 22.2,20, 22.6,16.6, 25,14, 29,12.4, 33,11.4, 38,11.1, 42,11.4, 47,12.4, 51.6,13.6,
+    53.6,16.4, 54,20.5, 54.4,25, 55,29.4, 55.2,32.6, 53,33.6, 50.2,34.2, 48.6,37, 46.6,39.3, 42,40.3,
+    36,40.7, 31,40.5, 27.4,39.8, 25,38.3, 22.8,36.3, 21,34.3, 20.2,31.6, 19.2,29, 19.3,25.8, 20.2,23, 21.2,21 }, "H", { line = "z", t = 2, lineOuter = true })
+  -- menton : trait net sous la tete a gauche, simple ombre vers l'epaule
+  T:stroke({ 24.6,37.8, 27.6,39.8, 31,40.4, 36,40.6, 42,40.2, 46.4,39.2, 48.2,37.4 }, 1.15, "z")
+  T:stroke({ 48.2,37.4, 50.2,34.6, 53.4,33.4 }, 1.0, "G")
+  -- oreilles par-dessus le haut de la tete (contour seulement cote vide)
+  T:fill({ 22,4.8, "c", 25,6.2, 28.8,8.2, 32.6,11.4, 30.6,14.6, 26.6,18, 22.3,20.6, "c" }, "H", { line = "z", t = 2, lineOuter = true })
+  T:fill({ 23.1,7.2, 25.8,8.6, 28.4,11.2, 26.2,14.6, 23.3,18 }, "e", { on = on("H") })
+  T:stroke({ 26.2,8.8, 28,11.4, 26,14.6, 24,17.4 }, 1.0, "c", { on = on("e") })
+  T:stroke({ 29.4,10.2, 30.2,13.2, 27.4,16.8 }, 1.0, "G", { on = on("H") })
+  T:fill({ 53.9,5.6, "c", 54.3,12, 54.4,18.6, "c", 50,15, 45.5,12.5, 41.8,11.2, 44.6,8.5, 48.8,6.2 }, "H", { line = "z", t = 2, lineOuter = true })
+  T:fill({ 53,7.4, 53.3,16.2, 50,13.6, 48.8,9.2 }, "e", { on = on("H") })
+  T:stroke({ 49.6,8.8, 50.4,13.4 }, 1.0, "c", { on = on("e") })
+  T:fill({ 50.8,8.6, 51.9,9, 52.1,12, 51,11.8 }, "q", { on = on("e") })
+  T:fill({ 45,9, 48.4,7.8, 48.8,11.6, 46,12 }, "G", { on = on("H") })
+  -- ombre du cote droit de la tete
+  T:fill({ 50.6,15, 55,15, 55.6,32, 50,34.4, 51.8,27, 51.4,20 }, "g", { on = on("H") })
+  T:stroke({ 52.2,16.6, 52.6,22, 53,27 }, 1.0, "G", { on = on("Hg") })
+  T:stroke({ 22,21.5, 21,24, 20.6,27 }, 0.9, "h", { on = on("H") })
+  -- rayures du front (le "M" du chat tigre)
+  for _, s in ipairs({
+      { { 31,12.8, 30.3,16.4, 29.9,19.8 }, 1.3 },
+      { { 35,12.4, 34.6,15.6, 32.8,17, 32.2,19.6 }, 1.3 },
+      { { 37.8,12.2, 37.4,15.6, 37.5,19.6 }, 1.2 },
+      { { 40,12.2, 39.4,15.6, 39.7,19.6 }, 1.2 },
+      { { 30.8,16.2, 33,16.4, 35.4,16 }, 1.3 },
+      { { 48,17.8, 50.4,18.6, 52.8,19.8 }, 1.1 },
+      { { 42.6,14.2, 43.4,17.2 }, 1.0 },
+      { { 24.6,21.4, 23.4,22.6 }, 1.0 },
+      { { 44.8,13, 45.6,15.4, 46,17.4 }, 1.0 },
+      -- joues
+      { { 19.8,26.2, 21.8,26.6, 23.6,26.2 }, 1.1 },
+      { { 20,27.8, 22,28.2 }, 1.0 },
+      { { 20.8,32, 22.6,32.6 }, 1.0 },
+      { { 47.4,26.2, 50.4,27.6, 54.4,28.8 }, 1.5 },
+      { { 47,31, 49.4,31.8, 51.6,32.6 }, 1.2 },
+      { { 47.6,21.8, 50.6,22.6, 53.4,24 }, 1.1 },
+    }) do
+    T:stroke(s[1], s[2], "M", { on = on("Hgh") })
+  end
+
+  -- museau et menton clairs
+  T:fill({ 27.4,29.6, 31,30.5, 33.3,30.9, 35.6,30.5, 39.6,29.8, 41.4,31.6, 41.6,34, 40.6,36.6, 38.6,38.4, 35,39.4,
+    31,39, 28,37.2, 25.8,35.2, 25.3,32.6 }, "w", { on = on("HgM") })
+  T:fill({ 30,38.2, 38.6,38, 36,40.6, 31.6,40.6 }, "h", { on = on("w") })
+
+  -- yeux : grands ovales noirs, reflet en etoile
+  local function eye(cx, cy, rx, ry, sx, sy, lid)
+    local m = T:fill({ ell = { cx, cy, rx, ry } }, "z")
+    if lid > 0 then
+      T:fill({ poly = { cx - rx - 1, cy - ry - 1, cx + rx + 1, cy - ry - 1, cx + rx + 1, cy - ry + 2 * ry * lid, cx - rx - 1, cy - ry + 2 * ry * lid }, sharp = true },
+        "H", { clip = m })
+      T:stroke({ cx - rx, cy - ry + 2 * ry * lid + 0.2, cx, cy - ry + 2 * ry * lid - 0.3, cx + rx, cy - ry + 2 * ry * lid + 0.2 }, 1.0, "z", { clip = m })
     end
+    -- etoile : croix de 4 branches + coeur
+    T:stroke({ sx - 1.15, sy, sx + 1.15, sy }, 0.7, "W", { clip = m, on = on("z") })
+    T:stroke({ sx, sy - 1.3, sx, sy + 1.3 }, 0.7, "W", { clip = m, on = on("z") })
+    T:fill({ ell = { sx, sy, 0.75, 0.75, 45 } }, "W", { clip = m, on = on("z") })
+    T:fill({ ell = { cx - rx * 0.5, cy + ry * 0.6, 0.6, 0.6 } }, "h", { clip = m, on = on("z") })
   end
-end
+  eye(27.8, 25.3, 4.1, 5.4, 26.3, 22.8, f.lid)
+  eye(43.1, 25.8, 4.8, 5.4, 41.2, 23.4, f.lid)
 
-local function buildFrame(dy, legPhase, tailCurl)
-  local cv = px.canvas(FW, FH)
-  local cxB, cyB = S(24), S(25)
+  -- truffe rose, bouche en "w"
+  T:fill({ 30.9,28.5, 36.3,28.5, 35.2,30.4, 33.6,31.5, 32.1,30.4 }, "e", { line = "M", t = 1 })
+  T:fill({ 33.8,29.6, 35.4,29, 34.6,30.6 }, "q", { on = on("e") })
+  T:stroke({ 33.4,31, 33.4,32.4 }, 0.8, "M")
+  T:stroke({ 28.2,32.2, 29.4,33.8, 31.4,34.2, 33.4,32.6 }, 0.8, "M")
+  T:stroke({ 33.4,32.6, 35.2,34.2, 37.2,33.9, 38.4,32.6 }, 0.8, "M")
 
-  -- pattes arriere (derriere le corps), deux petits tubes courts, alternees
-  local backL = leg({ x = cxB - S(6), y = cyB + S(6), angle = 90, len = S(5 + legPhase), bend = 0, curl = 0, w0 = S(3.4), w1 = S(3.0) })
-  local backR = leg({ x = cxB + S(6), y = cyB + S(6), angle = 90, len = S(5 - legPhase), bend = 0, curl = 0, w0 = S(3.4), w1 = S(3.0) })
-  px.drawPart(cv, backL, "O")
-  px.drawPart(cv, backR, "O")
+  -- moustaches (depassent a gauche, comme la fiche)
+  T.xf = headXf
+  T:stroke({ 16.6,32.6, 21,31.6, 26.4,31.3 }, 0.9, "M")
+  T:stroke({ 15.8,34, 20,34.1, 24.6,34.6 }, 0.9, "M")
+  T:fill({ ell = { 19.4, 36, 0.6, 0.6 } }, "M")
+  T:fill({ ell = { 15.2, 31.8, 0.55, 0.55 } }, "M")
+  T:stroke({ 41.6,33.6, 45.6,35.1, 49.6,36.6 }, 0.9, "M", { on = on("Hgwh") })
+  T:stroke({ 42.2,31.9, 45.4,32.2, 48.6,32.6 }, 0.8, "M", { on = on("HgwhM") })
 
-  -- ---- queue : tube qui s'enroule sur le cote, base charnue. Anneaux
-  -- sombres alternes.
-  local tailP = { x = cxB + S(9), y = cyB + S(5), angle = -55, len = S(9), bend = -18, curl = tailCurl,
-                  w0 = S(3.4), w1 = S(1.3), R0 = S(2.6), R1 = S(1.2) }
-  local tail = px.tube(FW, FH, tailP, { ramp = FUR, light = LIGHT, th = FUR_TH })
-  px.drawPart(cv, tail, "O")
-  do
-    local pts = px.tubePath(tailP)
-    for _, q in ipairs(pts) do
-      local band = math.floor(q.s / S(2.6)) % 2
-      if band == 1 then
-        local nx, ny = -math.sin(q.th), math.cos(q.th)
-        for t = -q.r, q.r do
-          local x, y = math.floor(q.x + nx * t + 0.5), math.floor(q.y + ny * t + 0.5)
-          local c = cv:get(x, y)
-          if c == "G" or c == "g" or c == "H" or c == "h" then cv:set(x, y, "M") end
-        end
-      end
-    end
-  end
-
-  -- corps : ovale plus large en bas
-  local torso = body(cxB, cyB + S(dy), S(9.5), S(8.5), S(9.5))
-  px.drawPart(cv, torso, "O")
-
-  -- texture de fourrure : legere granulosite deterministe (grain fin) sur le
-  -- dos, exploitant la resolution native.
-  for y = math.floor(cyB - S(9)), math.floor(cyB + S(9)) do
-    for x = math.floor(cxB - S(9.5)), math.floor(cxB + S(9.5)) do
-      local c = cv:get(x, y)
-      if c == "H" and px.hash(x // SCALE, y // SCALE, 91) > 0.76 then cv:set(x, y, "h") end
-      if c == "g" and px.hash(x // SCALE, y // SCALE, 92) > 0.80 then cv:set(x, y, "G") end
-    end
-  end
-
-  -- poitrail/ventre blanc
-  for y = 0, FH - 1 do
-    for x = 0, FW - 1 do
-      local ox, oy = (x + 0.5 - cxB) / S(5.5), (y + 0.5 - (cyB + S(dy) + S(4))) / S(6.5)
-      if ox * ox + oy * oy <= 1 and cv:get(x, y) and cv:get(x, y) ~= "O" then
-        cv:set(x, y, "w")
-      end
-    end
-  end
-
-  -- rayures sur les flancs du corps (des deux cotes du poitrail blanc) :
-  -- plus nombreuses, permises par la resolution.
-  for _, s in ipairs({ { -8, -3 }, { -7.5, -1 }, { -7, 1 }, { -8, 3 }, { -7, 5 }, { -6, 6.5 } }) do
-    stripe(cv, cxB + S(s[1]), cyB + S(dy) + S(s[2]))
-  end
-  for _, s in ipairs({ { 8, -3 }, { 7.5, -1 }, { 7, 1 }, { 8, 3 }, { 7, 5 }, { 6, 6.5 } }) do
-    stripe(cv, cxB + S(s[1]), cyB + S(dy) + S(s[2]))
-  end
-
-  -- pattes avant (devant le corps), blanches, avec separation des doigts
-  local frontL = px.tube(FW, FH, { x = cxB - S(5), y = cyB + S(dy) + S(7), angle = 90, len = S(4.5 - legPhase * 0.5), bend = 0, curl = 0, w0 = S(3.0), w1 = S(2.6) },
-                          { ramp = WHITE, light = LIGHT, th = { 0.3, 0.55, 0.8 } })
-  local frontR = px.tube(FW, FH, { x = cxB + S(5), y = cyB + S(dy) + S(7), angle = 90, len = S(4.5 + legPhase * 0.5), bend = 0, curl = 0, w0 = S(3.0), w1 = S(2.6) },
-                          { ramp = WHITE, light = LIGHT, th = { 0.3, 0.55, 0.8 } })
-  px.drawPart(cv, frontL, "O")
-  px.drawPart(cv, frontR, "O")
-  local footBaseY = math.floor(cyB + S(dy) + S(7) + S(4.5 - legPhase * 0.5))
-  for w2 = 0, S(1) - 1 do
-    cv:set(cxB - S(6) + w2, footBaseY, "G")
-    cv:set(cxB + S(6) + w2, footBaseY, "G")
-  end
-
-  -- tete
-  local cxH, cyH = cxB, cyB + S(dy) - S(9)
-
-  -- oreilles : triangulaires grises avec interieur rose bien visible
-  local earL = ear(cxH - S(6.5), cyH - S(6), S(3.2))
-  local earR = ear(cxH + S(6.5), cyH - S(6), S(3.2))
-  px.drawPart(cv, earL, "O")
-  px.drawPart(cv, earR, "O")
-  for _, e in ipairs({ { cxH - S(6.5), cyH - S(6) }, { cxH + S(6.5), cyH - S(6) } }) do
-    for y = math.floor(e[2] - S(1.4)), math.ceil(e[2] + S(1.4)) do
-      for x = math.floor(e[1] - S(1.2)), math.ceil(e[1] + S(1.2)) do
-        local ox, oy = (x + 0.5 - e[1]) / S(1.2), (y + 0.5 - e[2]) / S(1.5)
-        if ox * ox + oy * oy <= 1 then
-          local c = cv:get(x, y)
-          if c and c ~= "O" then cv:set(x, y, "e") end
-        end
-      end
-    end
-  end
-
-  local hd = px.sphere(FW, FH, cxH, cyH, S(7.5), S(7), S(7.5), { ramp = FUR, light = LIGHT, th = FUR_TH })
-  px.drawPart(cv, hd, "O")
-
-  -- museau clair (blanc) sous les yeux
-  for y = 0, FH - 1 do
-    for x = 0, FW - 1 do
-      local ox, oy = (x + 0.5 - cxH) / S(3.2), (y + 0.5 - (cyH + S(2.5))) / S(2.4)
-      if ox * ox + oy * oy <= 1 and cv:get(x, y) and cv:get(x, y) ~= "O" then
-        cv:set(x, y, "w")
-      end
-    end
-  end
-
-  -- ---- rayures tigrees : marque en "M" nette sur le front + rayures
-  -- obliques sur les joues, plus nombreuses/epaisses que le 2e essai.
-  stripe(cv, cxH, cyH - S(9)); stripe(cv, cxH, cyH - S(8))
-  stripe(cv, cxH - S(1), cyH - S(8)); stripe(cv, cxH + S(1), cyH - S(8))
-  stripe(cv, cxH - S(2), cyH - S(7)); stripe(cv, cxH + S(2), cyH - S(7))
-  stripe(cv, cxH - S(3), cyH - S(6)); stripe(cv, cxH + S(3), cyH - S(6))
-  stripe(cv, cxH - S(5), cyH - S(5)); stripe(cv, cxH - S(5), cyH - S(4))
-  stripe(cv, cxH + S(5), cyH - S(5)); stripe(cv, cxH + S(5), cyH - S(4))
-  stripe(cv, cxH - S(6), cyH - S(1)); stripe(cv, cxH - S(6), cyH)
-  stripe(cv, cxH - S(5), cyH + S(1))
-  stripe(cv, cxH + S(6), cyH - S(1)); stripe(cv, cxH + S(6), cyH)
-  stripe(cv, cxH + S(5), cyH + S(1))
-
-  -- yeux ronds
-  stampEye(cv, math.floor(cxH - S(5)), math.floor(cyH - S(3)))
-  stampEye(cv, math.floor(cxH + S(2)), math.floor(cyH - S(3)))
-
-  -- petit nez rose (triangle net) et bouche en U tres discrete
-  for w2 = 0, S(1) - 1 do
-    cv:set(cxH + w2, cyH + S(1), "e")
-    cv:set(cxH - S(1) + w2, cyH + S(1), "e")
-  end
-  for w2 = 0, S(1) - 1 do cv:set(cxH + w2, cyH + S(2), "M") end
-  for w2 = 0, S(1) - 1 do
-    cv:set(cxH - S(1) + w2, cyH + S(3), "M")
-    cv:set(cxH + S(1) + w2, cyH + S(3), "M")
-  end
-
-  -- moustaches : 3 fines lignes droites BLANCHES de chaque cote du museau
-  for _, ddy in ipairs({ -1, 0, 1 }) do
-    for t = 1, S(4) do
-      for w2 = 0, math.max(1, SCALE - 2) - 1 do
-        cv:set(math.floor(cxH - S(4) - t), math.floor(cyH + S(1) + S(ddy)) + w2, "w")
-        cv:set(math.floor(cxH + S(4) + t), math.floor(cyH + S(1) + S(ddy)) + w2, "w")
-      end
-    end
-  end
-
-  px.fillHoles(cv, "O", { cv })
-
-  return cv
+  return T.cv
 end
 
 -- ------------------------------------------------------------- frames walk (trot)
-
+-- Comme la fiche : la tete monte et descend, un clignement a la 4e frame, la
+-- queue se balance, une patte se leve a chaque pas.
 local FRAMES = {
-  { name = "walk1", dy = 0, legPhase = 1.2, curl = 20 },
-  { name = "walk2", dy = -1, legPhase = 0, curl = 30 },
-  { name = "walk3", dy = 0, legPhase = -1.2, curl = 20 },
-  { name = "walk4", dy = -1, legPhase = 0, curl = 10 },
+  { name = "walk1", sy = 1.0,  hdy = 0,    tilt = 0,  lid = 0,    tail = 0,    lift = {} },
+  { name = "walk2", sy = 1.02, hdy = -1.2, tilt = 0,  lid = 0,    tail = 0.8,  lift = { lf = 0.8, rh = 0.8 } },
+  { name = "walk3", sy = 1.0,  hdy = 0,    tilt = 0,  lid = 0,    tail = 0,    lift = {} },
+  { name = "walk4", sy = 0.98, hdy = 0.8,  tilt = -3, lid = 0.42, tail = -0.8, lift = { rf = 0.8 } },
 }
 
-local layers = {}
+local frames = {}
 for _, f in ipairs(FRAMES) do
-  layers[#layers + 1] = { name = f.name, cv = buildFrame(f.dy, f.legPhase, f.curl) }
+  frames[#frames + 1] = { name = f.name, ms = 150, layers = { { name = "main", cv = buildFrame(f) } } }
 end
 
 px.writePxs(app.params.out .. "/monster_chat.pxs", {
   w = FW, h = FH, scale = 2,
   comment = {
-    "Chat : trot (walk), genere par chat.lua -- ne pas relancer apres retouche manuelle.",
-    "Natif 144x144 (3x), affiche 48x48 (Sprites.ts drawWidth/drawHeight).",
+    "Chat : trot (walk), genere par chat.lua (decalque de la fiche IA) -- ne pas relancer apres retouche manuelle.",
+    "Natif 144x144, affiche 48x48 (Sprites.ts drawWidth/drawHeight).",
   },
-  palette = PALETTE,
-  frames = (function()
-    local out = {}
-    for _, l in ipairs(layers) do
-      out[#out + 1] = { name = l.name, ms = 150, layers = { { name = "main", cv = l.cv } } }
-    end
-    return out
-  end)(),
+  palette = "include ../../palette.pxs\n",
+  frames = frames,
   tags = { { "walk", 1, 4, "forward" } },
 })
 

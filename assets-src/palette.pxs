@@ -56,16 +56,19 @@ y #efc321    # bec, doigts (jaune)
 v #da9926    # bec : ombre
 J #c37930    # pattes (orange)
 8 #3b403e    # notes de musique
-# Chat : robe tigree grise
-G #4a4650    # ombre profonde grise
-g #6e6874    # ombre grise
-H #948da0    # base grise
-h #b8b2c2    # lumiere grise
-# Chat : rayures et pattes blanches
-M #37323c    # rayures (gris tres fonce)
-w #eae6ee    # blanc des pattes/poitrail
-e #d98a92    # interieur d'oreille et nez (rose chat)
-u #c7c2cc    # moustaches (gris tres clair, fin trait)
+# Chat (4e essai, 25/09/2026) : teintes relevees sur la fiche modele (PNG IA
+# d'origine, git 96a0728:public/assets/monster_chat.png) : gris neutre, pas lavande
+z #101d22    # contour (bleu-vert tres sombre de la fiche)
+M #36393b    # rayures
+G #58595a    # gris : ombre
+g #6d6e6b    # gris : demi-ombre
+H #83847f    # gris : base
+h #9a9894    # gris : lumiere
+w #c9c8c6    # plastron et museau
+u #ece2d3    # pattes blanches, reflets des yeux
+e #e79d89    # interieur d'oreille, truffe (rose)
+q #c57e71    # rose : ombre
+c #9a625a    # rose : ombre profonde
 # Crabe : carapace orange
 A #a3421a    # ombre profonde orange
 a #d9642a    # ombre orange
