@@ -69,11 +69,12 @@ u #ece2d3    # pattes blanches, reflets des yeux
 e #e79d89    # interieur d'oreille, truffe (rose)
 q #c57e71    # rose : ombre
 c #9a625a    # rose : ombre profonde
-# Crabe : carapace orange
-A #a3421a    # ombre profonde orange
-a #d9642a    # ombre orange
-X #ef8b46    # base orange
-x #fbb673    # lumiere orange
-# Crabe : ventre/pinces interieur clair
-Z #f6cfa0    # ventre et interieur des pinces
-j #e2794a    # joue rosee du crabe (blush, plus rose que l'ombre de carapace)
+# Crabe (4e essai, 25/09/2026) : teintes relevees sur la fiche modele (PNG IA
+# d'origine, git 96a0728:public/assets/monster_crabe.png)
+0 #24242a    # contour et yeux (gris-noir bleute de la fiche)
+j #8b3b2b    # orange : ombre la plus profonde
+A #b44e30    # orange : ombre profonde
+a #d45931    # orange : ombre, joues
+X #e9893e    # orange : base
+Z #ee9857    # orange : demi-lumiere
+x #f3aa63    # orange : lumiere

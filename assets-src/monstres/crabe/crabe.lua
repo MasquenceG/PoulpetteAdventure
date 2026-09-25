@@ -3,223 +3,161 @@
 --   .\ase.ps1 lua assets-src\monstres\crabe\crabe.lua --out assets-src\monstres\crabe
 --   (ECRASE monster_crabe.pxs : ne plus le relancer apres retouche manuelle)
 --
--- TROISIEME essai (25/09/2026) : le 2e essai (git c844431) a ete REJETE --
--- pas assez de pixels/detail par rapport au PNG IA d'origine. Meme
--- diagnostic que les 3 autres : dessin au 1:1 (48x48 natif = 48x48 affiche).
--- Cette version dessine a 3x la taille d'affichage (144x144 natif, downscale
--- plus-proche-voisin exact /3 vers 48x48 en jeu) : meme construction/pose
--- que le 2e essai (SCALE * chaque coordonnee/rayon), plus de detail (reflet
--- d'oeil elargi a 2 caracteres, texture de carapace, doigts de pince plus
--- longs et distincts) permis par la resolution.
+-- QUATRIEME essai (25/09/2026). Le 3e essai avait la bonne resolution mais
+-- ne ressemblait pas a la fiche (petit corps, pinces fines en fourche). Cette
+-- version DECALQUE la fiche modele stricte : le PNG IA d'origine
+-- (reference/monster_crabe_ia.png, git 96a0728, frames de 117x117, design
+-- "Crabe 3") : grosse boule orange a liseré clair en haut a gauche et ombre
+-- en bas a droite, deux grosses pinces levees en moufle (un grand doigt
+-- exterieur, un petit doigt interieur, encoche entre les deux), une petite
+-- pince repliee sur le flanc droit, yeux noirs ronds a reflet en haut a
+-- droite, petit sourire, joues orange fonce, six petites pattes segmentees.
+-- Chaque zone relevee a la main sur la carte de pixels de la fiche
+-- (coordonnees 0..117), peinte a 144x144 avec px.tracer. Aucun pixel de la
+-- fiche n'est copie.
 --
--- Fiche modele : "Crabe 3" (rond, orange, pinces levees). GAME_DESIGN.md :
--- "un petit crabe orange", chargeur telegraphie (pinces qui se dressent
--- avant la charge) -- pas d'autre identite a inventer.
---
--- Cadre NATIF 144x144 (3x), affiche a 48x48 unites monde (Sprites.ts :
--- S("monster_crabe.png", 4, 144, 144, 48, 48)). MONSTER_KINDS.crabe : rayon
--- 10 sur la taille AFFICHEE : pattes = centre(48,48 affiche) + 10 -> ligne 34
--- en unites affichees, ligne 102 en pixels natifs.
+-- Cadre NATIF 144x144, affiche 48x48 unites (Sprites.ts :
+-- S("monster_crabe.png", 4, 144, 144, 48, 48)), meme placement que la fiche :
+-- bas des pattes ligne 82/117 = 33,6 unites (MONSTER_KINDS.crabe : 34).
 
 local px = dofile("/app/lib/pixel.lua")
 
 px.run(function()
 
-local SCALE = 3
-local FW, FH = 48 * SCALE, 48 * SCALE
-local LIGHT = px.light(-0.45, -0.7, 0.9)
+local FW, FH = 144, 144
+local K = FW / 117
+local LINE = { line = "0", t = 2 }
+local function on(s) local t = {} for c in s:gmatch(".") do t[c] = true end return t end
 
-local PALETTE = "include ../../palette.pxs\n"
+local function buildFrame(f)
+  local bodyXf = function(x, y) return 57 + (x - 57) * f.sx, 74 - (74 - y) * f.sy + f.dy end
+  local function clawXf(side)
+    return function(x, y) return x + side * f.cspread, y + f.cdy end
+  end
+  local T = px.tracer(FW, FH, K, { xf = function(x, y) return x, y end })
 
-local SHELL = { "A", "a", "X", "x" }   -- carapace orange
-local SHELL_TH = { 0.16, 0.42, 0.78 }
-local INSIDE = { "Z", "Z", "Z", "Z" }  -- interieur clair des pinces
+  -- ---- pattes (derriere le corps), deux segments et une articulation
+  local legs = {
+    { { 43.6,67.6, 41.4,71.2, 41,74.6, 41.4,77.4 }, 5.0, 75.4 },
+    { { 48.6,71.4, 47.4,75.4, 47.4,79.4 }, 5.0, 76.2 },
+    { { 52.6,72, 52.6,74.6, 52.3,76 }, 4.6, 75.6 },
+    { { 63.4,72, 63.4,74.6, 63.6,76 }, 4.6, 75.6 },
+    { { 68.4,71.4, 69,75.4, 68.8,79.4 }, 5.0, 76.2 },
+    { { 72.6,67.6, 74.8,71.2, 75.2,74.6, 74.8,77.4 }, 5.0, 75.4 },
+  }
+  for i, l in ipairs(legs) do
+    local lift = (f.legs and f.legs[i]) or 0
+    local pts = {}
+    for k = 1, #l[1], 2 do pts[#pts + 1] = l[1][k]; pts[#pts + 1] = l[1][k + 1] - lift * ((k - 1) / (#l[1] - 2)) end
+    local m = T:stroke(pts, { l[2], l[2] * 0.62 }, "a", { line = "0", t = 1 })
+    local x0 = pts[#pts - 1]
+    T:stroke({ x0 - 2.2, l[3] - lift * 0.6, x0 + 2.2, l[3] - lift * 0.6 }, 0.9, "0", { clip = m })
+    T:stroke({ pts[1] - 0.7, pts[2], pts[#pts - 1] - 0.7, pts[#pts] }, 0.8, "X", { clip = m, on = on("a") })
+    T:stroke({ pts[1] + 0.8, pts[2], pts[#pts - 1] + 0.8, pts[#pts] }, 0.8, "A", { clip = m, on = on("a") })
+  end
 
-local function S(v) return v * SCALE end
+  -- ---- petite pince repliee sur le flanc droit
+  T.xf = bodyXf
+  local small = T:fill({ 82.4,53.6, 86.6,54.4, 88.2,57.4, 88,61.4, 86.4,64.4, 82.6,66.2, 78.2,65.8, 77.2,60, 78.6,55.2 }, "A", LINE)
+  T:fill({ ell = { 83.2, 59, 2.4, 3.8 } }, "a", { on = on("A") })
+  T:fill({ ell = { 83.4, 58.4, 1.3, 2.6 } }, "X", { on = on("a") })
+  T:fill({ 84,55, 87,56, 87,58, 85,57.4 }, "j", { on = on("Aa") })
 
-local function shell(cx, cy, rx, ryTop, ryBot, extra)
-  local o = { ramp = SHELL, light = LIGHT, th = SHELL_TH }
-  if extra then for k, v in pairs(extra) do o[k] = v end end
-  return px.sphere(FW, FH, cx, cy, rx, ryTop, ryBot, o)
-end
+  -- ---- bras (poignets) qui relient les pinces au corps
+  T.xf = function(x, y) local a, b = clawXf(-1)(x, y); return bodyXf(a, b) end
+  T:fill({ 32.5,47, 36.5,46.4, 40,48.4, 41.6,51.4, 39.6,53.2, 36.4,52.6, 33.6,50.4 }, "a", LINE)
+  T:stroke({ 34.4,48.6, 37.4,48.8, 39.6,50.4 }, 1.1, "X", { on = on("a") })
+  T:stroke({ 35.6,51.6, 38.6,52.2 }, 1.0, "A", { on = on("a") })
+  T.xf = function(x, y) local a, b = clawXf(1)(x, y); return bodyXf(a, b) end
+  T:fill({ 83.5,47, 79.6,46.4, 76.2,48.4, 74.4,51.4, 76.4,53.2, 79.8,52.6, 82.6,50.4 }, "a", LINE)
+  T:stroke({ 81.6,48.4, 78.6,48.6, 76.6,50.2 }, 1.1, "X", { on = on("a") })
+  T:stroke({ 80.6,51.6, 77.6,52.2 }, 1.0, "A", { on = on("a") })
 
-local function leg(p)
-  return px.tube(FW, FH, p, { ramp = SHELL, light = LIGHT, th = SHELL_TH })
-end
-
-local function fillEllipse(cv, cx, cy, rx, ry, col, skip)
-  local unconditional = skip == nil
-  for y = math.floor(cy - ry - 1), math.ceil(cy + ry + 1) do
-    for x = math.floor(cx - rx - 1), math.ceil(cx + rx + 1) do
-      local ox, oy = (x + 0.5 - cx) / rx, (y + 0.5 - cy) / ry
-      if ox * ox + oy * oy <= 1 then
-        if unconditional then
-          cv:set(x, y, col)
-        else
-          local cur = cv:get(x, y)
-          if cur and cur ~= skip then cv:set(x, y, col) end
-        end
-      end
+  -- ---- corps : boule orange
+  T.xf = bodyXf
+  local body = T:fill({ ell = { 58, 56.2, 20.2, 18.2 } }, "a", LINE)
+  -- zone eclairee (le reste du corps reste dans l'ombre "a", en bas a droite)
+  T:fill({ ell = { 56.6, 53.8, 18.6, 15.8 } }, "x", { on = on("a") })
+  -- base orange, decalee en bas a droite : il reste un croissant clair en haut a gauche
+  T:fill({ ell = { 58.6, 56, 18.1, 15.2 } }, "X", { on = on("x") })
+  T:fill({ ell = { 57.6, 55, 18.6, 15.6 } }, "Z", { on = on("x") })
+  -- liseré d'ombre profonde en bas
+  local inner = T:mask({ ell = { 57.2, 54.6, 19.4, 17.4 } })
+  local p = T.cv.p
+  for key in pairs(body) do
+    if not inner[key] and p[key] == "a" and (key // FW) > 60 * K then p[key] = "A" end
+  end
+  -- joues, yeux, sourire
+  T:fill({ ell = { 46.6, 55.9, 2.3, 1.15 } }, "a", { on = on("XxZ") })
+  T:fill({ ell = { 70.6, 55.9, 2.3, 1.15 } }, "a", { on = on("XxZ") })
+  local function eye(cx, cy, rx, ry, hx, hy)
+    local m = T:fill({ ell = { cx, cy, rx, ry } }, "0")
+    if f.lid > 0 then
+      local yl = cy - ry + 2 * ry * f.lid
+      T:fill({ poly = { cx - rx - 1, cy - ry - 1, cx + rx + 1, cy - ry - 1, cx + rx + 1, yl, cx - rx - 1, yl }, sharp = true }, "X", { clip = m })
+      T:stroke({ cx - rx, yl + 0.3, cx, yl - 0.2, cx + rx, yl + 0.3 }, 1.0, "0", { clip = m })
+    else
+      T:fill({ ell = { hx, hy, 1.2, 0.95 } }, "W", { clip = m })
     end
   end
+  eye(50.9, 51.1, 4.0, 3.9, 52.5, 49.5)
+  eye(65.8, 51.2, 4.1, 3.9, 67.4, 49.6)
+  -- petites ombres au-dessus des yeux (comme la fiche, sans froncer)
+  T:stroke({ 46.8,46.8, 48.6,46.2, 50.2,46.4 }, 0.9, "a", { on = on("XZx") })
+  T:stroke({ 65.2,46.2, 67,46.2, 68.4,46.9 }, 0.9, "a", { on = on("XZx") })
+  T:stroke({ 55.8,53.9, 57.1,55.3, 59.9,55.3, 61.3,53.9 }, 0.95, "0")
+
+  -- ---- grosses pinces levees (moufles : grand doigt exterieur, petit doigt
+  -- interieur, encoche entre les deux)
+  T.xf = function(x, y) local a, b = clawXf(-1)(x, y); return bodyXf(a, b) end
+  local cl = T:fill({ 25.6,29.9, 29.6,30.1, 30.1,33, 30.3,36.9, "c", 31.4,37.3, 32,35.8, 32,33.2, 33.6,32.8, 35.8,33.2,
+    37.3,35, 38.5,37.6, 38.7,42, 38.1,45.5, 36.6,47.6, 33.5,48.8, 29,49.2, 26,48.6, 23.8,46.5, 22.4,43, 22.2,38,
+    22.9,33.6, 24.2,31 }, "a", LINE)
+  T:stroke({ 25.2,32, 24.8,37, 25,42, 26.2,45.4 }, 2.4, "X", { clip = cl, on = on("a") })
+  T:stroke({ 26,31.6, 25.6,35 }, 0.9, "x", { clip = cl, on = on("aX") })
+  T:stroke({ 34,34.4, 35,36.2 }, 1.1, "X", { clip = cl, on = on("a") })
+  T:stroke({ 28.2,31.6, 28.4,36.4, 29.6,38.6, 31,38.8 }, 1.0, "A", { clip = cl, on = on("a") })
+  T:stroke({ 36.9,37.4, 37.3,41.6, 36.6,45.6, 34,47.6, 28,48.2, 25.4,47.2 }, 1.4, "A", { clip = cl, on = on("aX") })
+  T:stroke({ 32.3,37.3, 33.6,40.6, 35,45.6 }, 0.9, "0", { clip = cl })
+  T:stroke({ 29.4,38.4, 31,38.8 }, 0.9, "j", { clip = cl, on = on("aA") })
+
+  T.xf = function(x, y) local a, b = clawXf(1)(x, y); return bodyXf(a, b) end
+  local cr = T:fill({ 88.6,29.9, 92.5,30.2, 93.7,33, 94.3,37, 94.4,42, 93.6,44.6, 91.8,46.8, 89.6,48.5, 86,49.2,
+    82.5,48.8, 79.4,47.8, 78,45.5, 77.8,41, 78.2,37, 79,34.6, 80.6,32.9, 84.2,32.9, 84.6,35.5, 85.4,37.4,
+    86.8,37.4, "c", 87.3,34, 87.6,31.4 }, "a", LINE)
+  T:stroke({ 88.8,31.6, 88.6,36, 88.4,40, 86.4,41.6, 84.4,41.4 }, 1.4, "X", { clip = cr, on = on("a") })
+  T:stroke({ 79.6,35.6, 79.2,39.4, 79.4,42 }, 1.3, "X", { clip = cr, on = on("a") })
+  T:stroke({ 89.6,31.4, 89.6,34.6 }, 0.9, "x", { clip = cr, on = on("aX") })
+  T:stroke({ 92.8,33, 93.2,38, 93,43, 91,46.4, 87,48.4, 82.4,48 }, 1.5, "A", { clip = cr, on = on("aX") })
+  T:stroke({ 82.2,34.2, 82.6,37.6, 82.6,40 }, 1.0, "A", { clip = cr, on = on("aX") })
+  T:stroke({ 85.6,37.6, 83,40.6, 80.4,44.6 }, 0.9, "0", { clip = cr })
+
+  return T.cv
 end
 
--- Pince OUVERTE en V : un bras (tube), puis DEUX doigts au bout (tubes plus
--- fins qui divergent), avec un trait d'articulation sombre a leur base et un
--- interieur clair sur leur face en regard.
-local function drawClaw(cv, baseX, baseY, armAngle, armLen, spreadOut, mirror)
-  local arm = leg({ x = baseX, y = baseY, angle = armAngle, len = armLen, bend = mirror * 6, curl = 0, w0 = S(3.2), w1 = S(2.6) })
-  px.drawPart(cv, arm, "O")
-  local ra = math.rad(armAngle)
-  local tipX, tipY = baseX + math.cos(ra) * armLen, baseY + math.sin(ra) * armLen
-
-  local midAngle = armAngle - mirror * 6
-  local ma = math.rad(midAngle)
-  local palmX, palmY = tipX + math.cos(ma) * S(2.2), tipY + math.sin(ma) * S(2.2)
-  fillEllipse(cv, palmX, palmY, S(2.6), S(2.2), "Z", nil)
-
-  local outerAngle = armAngle - mirror * (28 + spreadOut)
-  local outer = leg({ x = tipX, y = tipY, angle = outerAngle, len = S(5.5), bend = mirror * 26, curl = 0, w0 = S(2.1), w1 = S(1.0) })
-  px.drawPart(cv, outer, "O")
-
-  local innerAngle = armAngle + mirror * (46 + spreadOut)
-  local inner = leg({ x = tipX, y = tipY, angle = innerAngle, len = S(3.2), bend = -mirror * 6, curl = 0, w0 = S(1.9), w1 = S(0.9) })
-  px.drawPart(cv, inner, "O")
-
-  fillEllipse(cv, tipX, tipY, S(1.0), S(1.0), "A", "O")
-end
-
--- Reflet "WW" (2 caracteres, pas 1) : lecon de la Chouette/du Chat -- survit
--- au downscale plus-proche-voisin vers l'affichage.
-local EYE = { ".EE.", "WWEE", "WWEE", ".EE." }
-
-local function stampEye(cv, x0, y0)
-  for j, row in ipairs(EYE) do
-    for i = 1, #row do
-      local c = row:sub(i, i)
-      if c ~= "." then
-        local v = (c == "W") and "W" or "E"
-        for dy2 = 0, SCALE - 1 do
-          for dx2 = 0, SCALE - 1 do
-            cv:set(x0 + (i - 1) * SCALE + dx2, y0 + (j - 1) * SCALE + dy2, v)
-          end
-        end
-      end
-    end
-  end
-end
-
-local function buildFrame(dy, clawLift, legPhase)
-  local cv = px.canvas(FW, FH)
-  local cxB, cyB = S(24), S(27)
-
-  -- ---- pattes : plusieurs pattes COURTES mais ARTICULEES (deux segments
-  -- visibles chacune) de chaque cote, sous la carapace.
-  for i = -1, 1 do
-    local baseAngL = 165 + i * 10 + legPhase
-    local baseAngR = 15 - i * 10 - legPhase
-    local legBaseL = { x = cxB - S(9), y = cyB + S(dy) + S(3) + S(i * 3) }
-    local legBaseR = { x = cxB + S(9), y = cyB + S(dy) + S(3) + S(i * 3) }
-    local seg1L = leg({ x = legBaseL.x, y = legBaseL.y, angle = baseAngL, len = S(3.2), bend = 0, curl = 0, w0 = S(2.0), w1 = S(1.5) })
-    px.drawPart(cv, seg1L, "O")
-    local a1 = math.rad(baseAngL)
-    local jx, jy = legBaseL.x + math.cos(a1) * S(3.2), legBaseL.y + math.sin(a1) * S(3.2)
-    local seg2L = leg({ x = jx, y = jy, angle = baseAngL + 25, len = S(2.6), bend = 0, curl = 0, w0 = S(1.5), w1 = S(0.7) })
-    px.drawPart(cv, seg2L, "O")
-
-    local seg1R = leg({ x = legBaseR.x, y = legBaseR.y, angle = baseAngR, len = S(3.2), bend = 0, curl = 0, w0 = S(2.0), w1 = S(1.5) })
-    px.drawPart(cv, seg1R, "O")
-    local a2 = math.rad(baseAngR)
-    local jx2, jy2 = legBaseR.x + math.cos(a2) * S(3.2), legBaseR.y + math.sin(a2) * S(3.2)
-    local seg2R = leg({ x = jx2, y = jy2, angle = baseAngR - 25, len = S(2.6), bend = 0, curl = 0, w0 = S(1.5), w1 = S(0.7) })
-    px.drawPart(cv, seg2R, "O")
-  end
-
-  -- ---- carapace ronde, avec une joue rosee de chaque cote (blush)
-  local torso = shell(cxB, cyB + S(dy), S(11.5), S(9.5), S(10.5), { bottom = { 0.68, 0.95 } })
-  px.drawPart(cv, torso, "O")
-
-  -- texture de carapace : legere granulosite deterministe, exploitant la
-  -- resolution native (grain fin, jamais un tramage a gros pixels).
-  for y = math.floor(cyB + S(dy) - S(10.5)), math.floor(cyB + S(dy) + S(10.5)) do
-    for x = math.floor(cxB - S(11.5)), math.floor(cxB + S(11.5)) do
-      local c = cv:get(x, y)
-      if c == "X" and px.hash(x // SCALE, y // SCALE, 101) > 0.78 then cv:set(x, y, "x") end
-      if c == "a" and px.hash(x // SCALE, y // SCALE, 102) > 0.80 then cv:set(x, y, "A") end
-    end
-  end
-
-  fillEllipse(cv, cxB - S(8.5), cyB + S(dy) - S(2), S(2.0), S(1.5), "j", "O")
-  fillEllipse(cv, cxB + S(8.5), cyB + S(dy) - S(2), S(2.0), S(1.5), "j", "O")
-
-  -- ---- pinces OUVERTES levees en V de chaque cote
-  local angL = 250 - clawLift
-  local angR = -70 + clawLift
-  drawClaw(cv, cxB - S(8), cyB + S(dy) - S(4), angL, S(7), clawLift * 0.3, -1)
-  drawClaw(cv, cxB + S(8), cyB + S(dy) - S(4), angR, S(7), clawLift * 0.3, 1)
-
-  -- ---- yeux : directement sur le bord superieur de la carapace
-  local eyeY = cyB + S(dy) - S(7.5)
-  local eyeball = { { cxB - S(5.5), eyeY, S(3.4) }, { cxB + S(5.5), eyeY, S(3.4) } }
-  for _, e in ipairs(eyeball) do
-    fillEllipse(cv, e[1], e[2], e[3], e[3], "Z", nil)
-  end
-  stampEye(cv, math.floor(cxB - S(5.5) - S(2)), math.floor(eyeY - S(2)))
-  stampEye(cv, math.floor(cxB + S(5.5) - S(2)), math.floor(eyeY - S(2)))
-  -- contour des yeux (4-voisinage simple, pose apres)
-  for _, e in ipairs(eyeball) do
-    for y = math.floor(e[2] - e[3] - 1), math.ceil(e[2] + e[3] + 1) do
-      for x = math.floor(e[1] - e[3] - 1), math.ceil(e[1] + e[3] + 1) do
-        local c = cv:get(x, y)
-        if c == "Z" or c == "E" or c == "W" then
-          for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
-            local nx, ny = x + d[1], y + d[2]
-            if not cv:get(nx, ny) then cv:set(nx, ny, "O") end
-          end
-        end
-      end
-    end
-  end
-
-  -- petit sourire (trait sombre, pas de dents)
-  for w2 = 0, S(1) - 1 do
-    cv:set(math.floor(cxB - S(1)) + w2, math.floor(cyB + S(dy) + S(1)), "a")
-    cv:set(math.floor(cxB) + w2, math.floor(cyB + S(dy) + S(1)), "a")
-  end
-
-  px.fillHoles(cv, "O", { cv })
-
-  return cv
-end
-
--- ------------------------------------------------------------- frames walk (trot lateral)
-
+-- ------------------------------------------------------------- frames walk
+-- Comme la fiche : le crabe se dresse (pinces plus hautes), retombe, puis
+-- s'ecrase en plissant les yeux, pinces ecartees.
 local FRAMES = {
-  { name = "walk1", dy = 0, lift = 2, phase = 3 },
-  { name = "walk2", dy = -1, lift = 0, phase = 0 },
-  { name = "walk3", dy = 0, lift = 2, phase = -3 },
-  { name = "walk4", dy = -1, lift = 4, phase = 0 },
+  { name = "walk1", sx = 1.0,  sy = 1.0,  dy = 0,    cdy = 0,    cspread = 0,   lid = 0,    legs = {} },
+  { name = "walk2", sx = 0.98, sy = 1.02, dy = -1.6, cdy = -3.6, cspread = 0,   lid = 0,    legs = { 1.2, 0, 1.2, 0, 1.2, 0 } },
+  { name = "walk3", sx = 1.0,  sy = 1.0,  dy = 0,    cdy = 0,    cspread = 0,   lid = 0,    legs = {} },
+  { name = "walk4", sx = 1.05, sy = 0.94, dy = 0,    cdy = 1.8,  cspread = 1.4, lid = 0.48, legs = { 0, 1.2, 0, 1.2, 0, 1.2 } },
 }
 
-local layers = {}
+local frames = {}
 for _, f in ipairs(FRAMES) do
-  layers[#layers + 1] = { name = f.name, cv = buildFrame(f.dy, f.lift, f.phase) }
+  frames[#frames + 1] = { name = f.name, ms = 150, layers = { { name = "main", cv = buildFrame(f) } } }
 end
 
 px.writePxs(app.params.out .. "/monster_crabe.pxs", {
   w = FW, h = FH, scale = 2,
   comment = {
-    "Crabe : trot (walk), genere par crabe.lua -- ne pas relancer apres retouche manuelle.",
-    "Natif 144x144 (3x), affiche 48x48 (Sprites.ts drawWidth/drawHeight).",
+    "Crabe : marche (walk), genere par crabe.lua (decalque de la fiche IA) -- ne pas relancer apres retouche manuelle.",
+    "Natif 144x144, affiche 48x48 (Sprites.ts drawWidth/drawHeight).",
   },
-  palette = PALETTE,
-  frames = (function()
-    local out = {}
-    for _, l in ipairs(layers) do
-      out[#out + 1] = { name = l.name, ms = 150, layers = { { name = "main", cv = l.cv } } }
-    end
-    return out
-  end)(),
+  palette = "include ../../palette.pxs\n",
+  frames = frames,
   tags = { { "walk", 1, 4, "forward" } },
 })
 
