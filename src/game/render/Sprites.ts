@@ -72,7 +72,10 @@ export const SPRITES = {
   // cadre 80x80 = 80 unites, bas sur la ligne 52 (cercle de collision Npc :
   // centre 40, rayon 12).
   npc_marmotte: S("npc_marmotte.png", 4, 80, 80, 80, 80),
-  npc_chouette: S("npc_chouette.png", 4, 106, 106, 64, 64),
+  // Petite chouette qui chante : dessinee avec Aseprite (assets-src/personnages/
+  // chouette/), cadre 64x64 = 64 unites, bas sur la ligne 44 (cercle de
+  // collision Npc : centre 32, rayon 12).
+  npc_chouette: S("npc_chouette.png", 4, 64, 64, 64, 64),
   // Tuiles
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
   // tuiles et dessinée à la taille de la carte en unités monde (deux derniers
