@@ -127,7 +127,7 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `npc_marmotte` | 106 → 80 | 80×80 × 4 | fiche modèle marmotte 1 |
 | `npc_chouette` | 106 → 64 | 64×64 × 4 | fiche modèle chouette 2 (rose) |
 | `monster_chat`, `monster_crabe` | 87 et 117 → 48 | 48×48 × 4 | fiches chat 2, crabe 3 |
-| `item_coquillage`, `_beignet`, `_cassonade` | 55 à 77 → 26 px d'écran | natif 68×68 → 26 px CSS (1 px natif = 1 px réel à densité 2,625) | coquillage **intégré** (étape 3) : `assets-src/objets/coquillage/` ; fiches objets variante 1 |
+| `item_coquillage`, `_beignet`, `_cassonade` | 55 à 77 → 26 px d'écran | natif 68×68 → 26 px CSS (1 px natif = 1 px réel à densité 2,625) | coquillage et beignet **intégrés** (étape 3) : `assets-src/objets/coquillage/` ; fiches objets variante 1 |
 | `node_huitre`, `node_cassonade` | 120 et 84 → 30 | natif 90×90 → 30 unités (1 px natif = 1 px réel au zoom entier 3) | huître **intégrée** (étape 3) : `assets-src/objets/huitre/` ; fiches variante 1 |
 | icône PWA (`public/icons/`) | illustration « La vague » | 64×64, agrandie ×8 (512) et ×3 (192) | fiche « La vague » |
 | `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |
@@ -242,7 +242,14 @@ et validée avant la suivante :
      soit 1 pixel natif = 1 pixel de l'écran (un natif « 3 × 26 = 78 »
      perdrait 10 lignes au plus proche voisin). Test de fumée : icône
      chargée et visible dans le Sac, aucune erreur.
-   - [ ] `item_beignet`
+   - [x] `item_beignet` (25/09/2026, en attente de l'avis de
+     l'utilisateur) : `assets-src/objets/beignet/` (`beignet.lua` →
+     `item_beignet.pxs`), décalque du PNG IA d'origine (git `ef3da69`,
+     55×55) : glaçage blanc zébré de bandes roses relevées sur la fiche,
+     paroi du trou, flanc doré. Natif **68×68** sur 26 px CSS (même calcul
+     que le coquillage), trou transparent. Test de fumée : icône chargée
+     et visible dans le Sac, aucune erreur. ⚠️ La palette partagée n'a
+     plus aucun caractère libre (voir `tools/aseprite/METIER.md`).
    - [ ] `item_cassonade`
    - [x] `node_huitre` (25/09/2026, en attente de l'avis de l'utilisateur) :
      `assets-src/objets/huitre/` (`huitre.lua` → `node_huitre.pxs`),

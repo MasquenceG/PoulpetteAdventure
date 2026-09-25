@@ -252,6 +252,10 @@ adapté à un projet solo : date, branche/PR, résumé.
   décalque de la fiche IA (`assets-src/objets/huitre/`), natif 90×90
   affiché sur 30×30 unités monde inchangées (1 pixel natif = 1 pixel réel
   avec le zoom entier 3), 18 teintes de la fiche ajoutées à `palette.pxs`.
+- **Beignet (icône du Sac) en pixel art Aseprite** (étape 3) : décalque de la
+  fiche IA (`assets-src/objets/beignet/`), natif 68×68 sur 26 px CSS, trou
+  transparent ; 5 teintes ajoutées (les derniers caractères libres de
+  `palette.pxs`).
 
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 

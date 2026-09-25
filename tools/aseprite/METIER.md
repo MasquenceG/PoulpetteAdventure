@@ -226,6 +226,20 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   illisible (aplats trop lisses : « galets »). Relever les plages exactes
   d'une teinte par ligne plutôt que compter à l'œil dans la carte de pixels
   (erreurs de 2 à 5 px constatées).
+- **Palette partagée pleine** (beignet, 25/09/2026) : `build.lua` lit un
+  octet par pixel, et toutes les lettres, chiffres et signes ASCII sont
+  pris (le beignet a utilisé les 5 derniers : guillemet, apostrophe, accent
+  grave, antislash, accolade fermante). Le beignet a
+  donc repris les teintes voisines déjà présentes (contour `O`, pâte
+  `N J r`, rose clair `V`, blanc `w T`). Pour le prochain asset qui apporte
+  une nouvelle matière : réutiliser les rampes existantes, ou faire
+  évoluer le format `.pxs` (codes à 2 caractères, palette par famille) —
+  décision à prendre avec l'utilisateur, pas de palette locale en douce.
+- Glaçage zébré (beignet) : relever les bandes roses comme des traits
+  (`T:stroke`, liseré sombre puis cœur décalé vers la lumière), le blanc
+  comme une zone pleine, puis ombrer le blanc automatiquement sur son bord
+  bas-droit (demi-teinte, gris dans les coins). Les largeurs relevées bord à
+  bord sur la fiche donnent des bandes trop épaisses : ×0,82.
 - Décalque d'une icône : même méthode que la troupe. Piège vu sur le
   coquillage : deux passes `on` enchaînées (« ~ » puis « ^ sur ~ ») repeignent
   toute la première ; poser d'abord la teinte conditionnelle.
