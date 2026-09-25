@@ -138,6 +138,9 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
 | Fleurs de 1–2 px | invisibles | fleurs 3×3 en bouquets |
 | Ombre de maison rectangulaire et haute | un bloc noir | ombre en biseau, seulement au niveau des murs |
 | Tête collée au bord du cadre | tête coupée | contrôle de la première ligne non vide |
+| Racines de tentacules collées au bord de la tête, tige courte avant la spirale | « articulation qui cloche », raide, mal raccordé | racines reculées sous le dôme, tige (`len`) allongée pour une courbe ample avant l'enroulement |
+| Côté droit = pur miroir géométrique du côté gauche | tentacules « en plastique », répétition mécanique | petite variation de longueur/angle par membre sur un des deux côtés (`RIGHT_JITTER`), jamais un miroir strict |
+| Tête petite par rapport aux tentacules et à la fiche modèle | « trop ronde/compacte » | comparer `rx`/`ryTop` du dôme à la fiche modèle, pas seulement à l'ancienne version |
 
 ## 6. Liste de contrôle avant de montrer
 

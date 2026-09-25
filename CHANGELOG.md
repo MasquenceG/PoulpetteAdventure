@@ -44,6 +44,24 @@ adapté à un projet solo : date, branche/PR, résumé.
 - `Sprites.ts` (tailles 48/48 et 1280×768, commentaires) et provenance
   `assets.json` au format Aseprite pour ces 9 fichiers ; les autres assets
   restent en version IA.
+- **Poulpette, 2e passe** (retour utilisateur sur la 1re passe : « trop
+  ronde/compacte », yeux trop petits, attaque pas assez dynamique,
+  articulation des tentacules qui cloche) : dôme agrandi (`rx` 11.5→13.5,
+  `ryTop` 12→14, `ryBot` 9.5→11, vers l'esprit de la fiche modèle IA
+  appréciée), yeux agrandis (4×4 → 5×5, plus rapprochés, reflet plus
+  large). Tentacules repensés dans `poulpette.lua` : racines reculées sous
+  le dôme (au lieu de naître collées à mi-hauteur), tige avant spirale
+  allongée (grande courbe ample avant l'enroulement plutôt qu'un
+  enroulement immédiat contre la tête), largeur de base élargie (raccord
+  charnu), et surtout **fin du miroir strict gauche/droite** : le côté
+  droit garde une petite variation propre à chaque membre (`RIGHT_JITTER`)
+  pour casser la répétition mécanique qui donnait l'impression de
+  tentacules « en plastique ». Attaque (face/dos/profil) largement plus
+  ample (anticipation et impact ~doublés en amplitude d'écartement,
+  d'enroulement et d'étirement). `poulpette.lua` régénéré avec `-Rig`
+  (aucune retouche manuelle n'existait encore sur les `.pxs`), planches et
+  PNG reconstruits et livrés, avant/après à la taille du jeu comparé à la
+  1re passe livrée.
 
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 
