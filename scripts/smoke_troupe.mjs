@@ -25,7 +25,7 @@ const save = {
 // Contexte neuf + addInitScript : un simple reload() laisse une fenêtre où
 // le jeu démarre sans sauvegarde et pourrait la réécrire avant l'injection
 // (voir CLAUDE.md, recette de test de fumée).
-const ctx = await b.newContext({ viewport: { width: 800, height: 400 } });
+const ctx = await b.newContext({ viewport: { width: 915, height: 412 }, deviceScaleFactor: 2.625, isMobile: true, hasTouch: true });
 await ctx.addInitScript((s) => {
   if (!sessionStorage.getItem("injecte")) {
     localStorage.setItem("poulpette_save", JSON.stringify(s));
@@ -38,7 +38,7 @@ page.on("console", (m) => { if (m.type() === "error") erreurs.push(`console: ${m
 page.on("response", (r) => { if (r.status() >= 400) erreurs.push(`${r.status()} ${r.url()}`); });
 await page.goto("http://localhost:4173/", { waitUntil: "domcontentloaded" });
 await page.waitForTimeout(1500);
-for (let i = 0; i < 3; i++) { await page.mouse.click(400, 120); await page.waitForTimeout(300); }
+for (let i = 0; i < 3; i++) { await page.mouse.click(457, 120); await page.waitForTimeout(300); }
 await page.waitForTimeout(500);
 
 const charges = await page.evaluate(() =>

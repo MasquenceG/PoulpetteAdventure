@@ -24,19 +24,23 @@ L #fdf9e6    # lumiere
 # Poulpette : dessous des tentacules, mauve
 D #7e5560    # fonce
 d #a77a73    # base
-# Grosse Marmotte : fourrure brune
-B #6b4226    # ombre profonde
-b #8a5a34    # ombre
-N #a97847    # base
-n #c99a66    # lumiere
-# Grosse Marmotte : toque et tablier (blanc casse)
-T #cfc6b8    # ombre du blanc
-t #f2ecdf    # blanc casse base
-# Grosse Marmotte : tablier bordeaux, rouleau a patisserie (bois clair)
-R #8a3b3b    # bordeaux tablier
-r #d8b27a    # bois clair (rouleau, poignees)
-Q #b5673f    # museau/interieur oreille (brun rose, plus clair que la fourrure)
-i #e7a08a    # truffe/nez rose et joues (marmotte)
+# Grosse Marmotte (4e essai, 25/09/2026) : teintes relevees sur la fiche
+# modele (PNG IA d'origine, git 96a0728:public/assets/npc_marmotte.png)
+B #532c18    # fourrure : ombre profonde (pattes, mains, queue)
+b #79492b    # fourrure : ombre
+N #a67445    # fourrure : base
+n #b48755    # fourrure : lumiere
+Q #f4db9a    # museau, ventre, reflet du bois (creme)
+4 #e9c275    # creme ombre (farine)
+T #b3b3ad    # toque et tablier : ombre
+t #f7f9e8    # toque et tablier : blanc
+2 #6a635e    # toque et tablier : pli sombre
+r #d39c57    # bois du rouleau
+5 #b5803e    # bois du rouleau : ombre
+1 #d59764    # joues
+R #af3f4c    # truffe, langue
+i #cf6a62    # langue claire
+6 #e4ab9b    # reflet de la truffe, interieur d'oreille
 # Petite chouette qui chante : plumage rose
 P #a8496a    # ombre profonde rose
 p #c96d8a    # ombre rose

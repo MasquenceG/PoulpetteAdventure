@@ -286,6 +286,244 @@ function px.tube(w, h, p, o)
   return m
 end
 
+-- ------------------------------------------------------------ calque trace
+-- Decalquer une fiche modele (25/09/2026, 4e essai de la troupe) : on RELEVE
+-- a la main, dans les coordonnees de la fiche (ex. la frame 106x106 du PNG
+-- IA), les contours de chaque zone (tete, tablier, oeil, rayure...) sous
+-- forme de points de controle, puis on les PEINT a la resolution native du
+-- sprite (ex. 240x240) : courbes lisses, aplats de palette, contours d'une
+-- epaisseur fixe en pixels natifs. Aucun pixel n'est copie ni reechantillonne
+-- depuis la fiche : elle ne sert qu'a relever des coordonnees et des teintes.
+--
+--   local T = px.tracer(240, 240, 240 / 106)      -- toile, echelle fiche -> natif
+--   local tete = T:fill({ 30,20, 50,12, 70,20, 72,40, 50,48, 30,40 }, "N", { line = "O", t = 2 })
+--   T:fill({ ell = { 45, 28, 3, 4 } }, "E")                -- ellipse cx cy rx ry [angle]
+--   T:fill({ 34,30, 40,26, 44,40 }, "b", { on = { N = true } })   -- ombre : ne repeint que le N
+--   T:stroke({ 40,40, 45,42, 50,40 }, 1.2, "O")           -- trait courbe, largeur en unites fiche
+--   T.cv                                                  -- la toile px.canvas resultante
+--
+-- Forme = liste plate x1,y1,x2,y2... (courbe de Catmull-Rom fermee passant
+-- par les points ; un point suivi de "c" dans la liste = angle vif), ou
+-- { ell = {cx, cy, rx, ry, angleDeg} }, ou { poly = {...}, sharp = true }
+-- (polygone a bords droits). Options de fill/stroke :
+--   on    = { lettre = true } : ne peint que par-dessus ces teintes (ombres,
+--           reflets, motifs a l'interieur d'une zone deja posee) ;
+--   clip  = masque renvoye par un fill precedent (reste dans cette zone) ;
+--   line  = teinte du contour interieur, t = son epaisseur en pixels natifs
+--           (defaut 2) ; lineOuter = true : contour seulement la ou la zone
+--           touche le vide (silhouette), pas contre les zones deja peintes ;
+--   xf    = function(x, y) -> x, y : deformation en coordonnees fiche
+--           (animation : respiration, bras qui bouge), sinon T.xf.
+
+--- Courbe de Catmull-Rom passant par les points { {x, y, sharp}, ... }.
+--- closed : boucle. steps : points par segment. Un point sharp = angle vif.
+function px.spline(pts, closed, steps)
+  steps = steps or 10
+  local n, out = #pts, {}
+  local function P(i)
+    if closed then return pts[(i - 1) % n + 1] end
+    return pts[math.max(1, math.min(n, i))]
+  end
+  local last = closed and n or n - 1
+  for i = 1, last do
+    local p0, p1, p2, p3 = P(i - 1), P(i), P(i + 1), P(i + 2)
+    if p1[3] then p0 = p1 end
+    if p2[3] then p3 = p2 end
+    for s = 0, steps - 1 do
+      local t = s / steps
+      local t2, t3 = t * t, t * t * t
+      local function c(a0, a1, a2, a3)
+        return 0.5 * ((2 * a1) + (-a0 + a2) * t + (2 * a0 - 5 * a1 + 4 * a2 - a3) * t2 + (-a0 + 3 * a1 - 3 * a2 + a3) * t3)
+      end
+      out[#out + 1] = { c(p0[1], p1[1], p2[1], p3[1]), c(p0[2], p1[2], p2[2], p3[2]) }
+    end
+  end
+  if not closed then out[#out + 1] = { pts[n][1], pts[n][2] } end
+  return out
+end
+
+-- liste plate {x1,y1,x2,y2,"c",...} -> { {x,y,sharp}, ... }
+local function flatPoints(list)
+  local pts, i = {}, 1
+  while i <= #list do
+    local p = { list[i], list[i + 1] }
+    i = i + 2
+    if list[i] == "c" then p[3] = true; i = i + 1 end
+    pts[#pts + 1] = p
+  end
+  return pts
+end
+
+local Tracer = {}
+Tracer.__index = Tracer
+
+--- Toile de decalque w x h (pixels natifs) ; k = pixels natifs par unite de
+--- la fiche ; o.ox, o.oy = decalage natif ; o.xf = deformation par defaut.
+function px.tracer(w, h, k, o)
+  o = o or {}
+  return setmetatable({ w = w, h = h, k = k, ox = o.ox or 0, oy = o.oy or 0, xf = o.xf, cv = px.canvas(w, h) }, Tracer)
+end
+
+-- contour (liste de points natifs) d'une forme
+function Tracer:outline(shape, xf)
+  xf = xf or self.xf
+  local pts
+  if shape.ell then
+    local e = shape.ell
+    local a = math.rad(e[5] or 0)
+    pts = {}
+    local n = 72
+    for i = 0, n - 1 do
+      local t = 2 * math.pi * i / n
+      local x, y = math.cos(t) * e[3], math.sin(t) * e[4]
+      pts[#pts + 1] = { e[1] + x * math.cos(a) - y * math.sin(a), e[2] + x * math.sin(a) + y * math.cos(a) }
+    end
+  elseif shape.poly then
+    pts = flatPoints(shape.poly)
+    if not shape.sharp then pts = px.spline(pts, true) end
+  else
+    pts = px.spline(flatPoints(shape), true)
+  end
+  local out = {}
+  for i, p in ipairs(pts) do
+    local x, y = p[1], p[2]
+    if xf then x, y = xf(x, y) end
+    out[i] = { x * self.k + self.ox, y * self.k + self.oy }
+  end
+  return out
+end
+
+-- masque (cle -> true) des pixels dont le centre est dans le polygone
+function Tracer:polyMask(poly)
+  local m, w, h = {}, self.w, self.h
+  local y0, y1 = math.huge, -math.huge
+  for _, p in ipairs(poly) do y0 = math.min(y0, p[2]); y1 = math.max(y1, p[2]) end
+  for y = math.max(0, math.floor(y0)), math.min(h - 1, math.ceil(y1)) do
+    local cy = y + 0.5
+    local xs = {}
+    local n = #poly
+    for i = 1, n do
+      local a, b = poly[i], poly[i % n + 1]
+      if (a[2] <= cy and b[2] > cy) or (b[2] <= cy and a[2] > cy) then
+        xs[#xs + 1] = a[1] + (cy - a[2]) / (b[2] - a[2]) * (b[1] - a[1])
+      end
+    end
+    table.sort(xs)
+    for i = 1, #xs - 1, 2 do
+      for x = math.max(0, math.ceil(xs[i] - 0.5)), math.min(w - 1, math.floor(xs[i + 1] - 0.5)) do
+        m[y * w + x] = true
+      end
+    end
+  end
+  return m
+end
+
+--- Masque d'une forme (voir en-tete de section).
+function Tracer:mask(shape, xf)
+  return self:polyMask(self:outline(shape, xf))
+end
+
+--- Masque d'un trait : courbe ouverte (liste plate) de largeur wd (unites de
+--- la fiche), ou wd = { debut, fin } pour un trait effile.
+function Tracer:strokeMask(list, wd, xf)
+  xf = xf or self.xf
+  local pts = px.spline(flatPoints(list), false)
+  for i, p in ipairs(pts) do
+    local x, y = p[1], p[2]
+    if xf then x, y = xf(x, y) end
+    pts[i] = { x * self.k + self.ox, y * self.k + self.oy }
+  end
+  local w0 = (type(wd) == "table" and wd[1] or wd) * self.k / 2
+  local w1 = (type(wd) == "table" and wd[2] or wd) * self.k / 2
+  local total, acc = 0, { 0 }
+  for i = 2, #pts do
+    total = total + math.sqrt((pts[i][1] - pts[i - 1][1]) ^ 2 + (pts[i][2] - pts[i - 1][2]) ^ 2)
+    acc[i] = total
+  end
+  local m, w, h = {}, self.w, self.h
+  local r = math.max(w0, w1)
+  local bx0, by0, bx1, by1 = math.huge, math.huge, -math.huge, -math.huge
+  for _, p in ipairs(pts) do
+    bx0 = math.min(bx0, p[1]); by0 = math.min(by0, p[2]); bx1 = math.max(bx1, p[1]); by1 = math.max(by1, p[2])
+  end
+  for y = math.max(0, math.floor(by0 - r - 1)), math.min(h - 1, math.ceil(by1 + r + 1)) do
+    for x = math.max(0, math.floor(bx0 - r - 1)), math.min(w - 1, math.ceil(bx1 + r + 1)) do
+      local cx, cy = x + 0.5, y + 0.5
+      for i = 2, #pts do
+        local a, b = pts[i - 1], pts[i]
+        local dx, dy = b[1] - a[1], b[2] - a[2]
+        local l2 = dx * dx + dy * dy
+        local t = l2 > 0 and math.max(0, math.min(1, ((cx - a[1]) * dx + (cy - a[2]) * dy) / l2)) or 0
+        local px_, py_ = a[1] + t * dx, a[2] + t * dy
+        local s = total > 0 and (acc[i - 1] + t * math.sqrt(l2)) / total or 0
+        local rr = w0 + (w1 - w0) * s
+        if (cx - px_) ^ 2 + (cy - py_) ^ 2 <= rr * rr then m[y * w + x] = true; break end
+      end
+    end
+  end
+  return m
+end
+
+-- anneau interieur d'epaisseur t (4-voisinage) d'un masque
+local function innerRing(m, w, h, t, onlyVoid, cv)
+  local dist, frontier = {}, {}
+  for key in pairs(m) do
+    local x, y = key % w, key // w
+    for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+      local nx, ny = x + d[1], y + d[2]
+      local nk = ny * w + nx
+      local out = nx < 0 or ny < 0 or nx >= w or ny >= h or not m[nk]
+      if out and onlyVoid and nx >= 0 and ny >= 0 and nx < w and ny < h and cv.p[nk] ~= nil then out = false end
+      if out then dist[key] = 1; frontier[#frontier + 1] = key; break end
+    end
+  end
+  for step = 2, t do
+    local nf = {}
+    for _, key in ipairs(frontier) do
+      local x, y = key % w, key // w
+      for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+        local nx, ny = x + d[1], y + d[2]
+        local nk = ny * w + nx
+        if m[nk] and not dist[nk] and nx >= 0 and nx < w then dist[nk] = step; nf[#nf + 1] = nk end
+      end
+    end
+    frontier = nf
+  end
+  return dist
+end
+
+-- peint le masque m (options : voir l'en-tete de section)
+function Tracer:paint(m, col, o)
+  o = o or {}
+  local p = self.cv.p
+  local final = {}
+  for key in pairs(m) do
+    if (not o.clip or o.clip[key]) and (not o.on or o.on[p[key]]) then final[key] = true end
+  end
+  local ring = o.line and innerRing(final, self.w, self.h, o.t or 2, o.lineOuter, self.cv) or {}
+  for key in pairs(final) do p[key] = ring[key] and o.line or col end
+  return final
+end
+
+--- Remplit une forme ; renvoie son masque (utilisable en clip).
+function Tracer:fill(shape, col, o)
+  return self:paint(self:mask(shape, o and o.xf), col, o)
+end
+
+--- Trace un trait (courbe ouverte) ; renvoie son masque.
+function Tracer:stroke(list, wd, col, o)
+  return self:paint(self:strokeMask(list, wd, o and o.xf), col, o)
+end
+
+--- Contour de silhouette : entoure tout ce qui est peint d'un trait de t
+--- pixels (a l'interieur) dans la teinte v, la ou ca touche le vide.
+function Tracer:silhouette(v, t)
+  local all = {}
+  for key in pairs(self.cv.p) do all[key] = true end
+  local ring = innerRing(all, self.w, self.h, t or 2)
+  for key in pairs(ring) do self.cv.p[key] = v end
+end
+
 -- ------------------------------------------------------------ contours, trous
 
 --- Pose une piece : contour 1 px (4-voisinage) puis remplissage. Une piece
