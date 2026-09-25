@@ -50,20 +50,34 @@ local function tentacle(p)
 end
 -- ---------------------------------------------------------------- vues
 
-local EYE = { ".EE.", "EWEE", "EEEE", ".EE." }
-local EYE_SHUT = { "....", "....", "EEEE", "...." }
-local EYE_SIDE = { ".EE", "EWE", "EEE", ".EE" }
-local EYE_SIDE_SHUT = { "...", "...", "EEE", "..." }
+-- Yeux agrandis (retour vers l'esprit de la fiche modele IA que
+-- l'utilisateur aimait) : plus grands, plus ronds, plus rapproches, reflet
+-- large en haut a gauche.
+local EYE = { ".EEE.", "EEWEE", "EEEEE", "EEEEE", ".EEE." }
+local EYE_SHUT = { ".....", ".....", "EEEEE", ".....", "....." }
+local EYE_SIDE = { ".EEE", "EEWE", "EEEE", "EEEE", ".EEE" }
+local EYE_SIDE_SHUT = { "....", "....", "EEEE", "....", "...." }
 
--- Disposition des tentacules, cote gauche ; le cote droit est son miroir.
--- angle : 0 = droite, 90 = bas. curl > 0 : la pointe s'enroule dans le sens
--- horaire (vers l'exterieur et le haut pour le cote gauche).
+-- Disposition des tentacules, cote gauche ; le cote droit n'est PAS un pur
+-- miroir (voir RIGHT_JITTER) : un vrai organisme n'a jamais deux moities
+-- rigoureusement identiques, et la repetition mecanique est ce qui donnait
+-- l'impression de tentacules "en plastique" mal raccordes au corps.
+--
+-- Racines reculees plus bas et plus loin sous le dome (y avance, x elargi) :
+-- avec la tete agrandie (rx 13.5), les tentacules doivent clairement sortir
+-- de SOUS le dome, pas naitre colles a mi-hauteur. Tige (len) allongee pour
+-- une grande courbe ample avant que la spirale ne s'enroule (comme la fiche
+-- modele) au lieu d'un enroulement immediat contre la tete. w0 elargi : base
+-- charnue, raccord net au corps.
 local FRONT_LEFT = {
-  { name = "haut", x = 15, y = 18, angle = 198, len = 4, w0 = 5.0, w1 = 2.2, bend = -10, curl = 330, R0 = 3.8, R1 = 1.6, layer = "fond" },
-  { name = "cote", x = 17, y = 21, angle = 150, len = 6, w0 = 5.0, w1 = 2.2, bend = 0, curl = 320, R0 = 3.8, R1 = 1.6, layer = "fond" },
--- { name = "milieu", x = 22, y = 23, angle = 96, len = 7, w0 = 5.0, w1 = 2.2, bend = -12, curl = 300, R0 = 3.4, R1 = 1.6, layer = "fond" },
-  { name = "avant", x = 20, y = 22, angle = 125, len = 8, w0 = 5.5, w1 = 2.2, bend = 25, curl = -330, R0 = 4.2, R1 = 1.6, layer = "avant" },
+  { name = "haut", x = 12, y = 23, angle = 205, len = 6, w0 = 6.2, w1 = 2.4, bend = -14, curl = 340, R0 = 4.2, R1 = 1.7, layer = "fond" },
+  { name = "cote", x = 14, y = 27, angle = 158, len = 9, w0 = 6.4, w1 = 2.4, bend = -4, curl = 330, R0 = 4.2, R1 = 1.7, layer = "fond" },
+  { name = "avant", x = 18, y = 29, angle = 122, len = 11, w0 = 6.8, w1 = 2.4, bend = 20, curl = -340, R0 = 4.6, R1 = 1.7, layer = "avant" },
 }
+
+-- Petites variations fixes (pas aleatoires : reproductible) qui cassent la
+-- symetrie miroir sur le cote droit, membre par membre.
+local RIGHT_JITTER = { haut = { dlen = 1, dangle = -4 }, cote = { dlen = -1, dangle = 3 }, avant = { dlen = 1, dangle = -3 } }
 
 local function mirror(t)
   local m = {}
@@ -72,6 +86,11 @@ local function mirror(t)
   m.angle = 180 - t.angle
   m.bend = -(t.bend or 0)
   m.curl = -t.curl
+  local j = RIGHT_JITTER[t.name]
+  if j then
+    m.len = m.len + (j.dlen or 0)
+    m.angle = m.angle + (j.dangle or 0)
+  end
   return m
 end
 
@@ -102,7 +121,7 @@ local function tentaclesFront(fp, back)
   end
   -- petit tentacule du milieu, a l'arriere : casse l'arche entre les deux
   -- tentacules avant (sinon on croirait deux jambes)
-  local m = { x = 24, y = 24, angle = 90, len = 3, w0 = 5.0, w1 = 2.2, bend = 0, curl = 260, R0 = 3.0, R1 = 1.6 }
+  local m = { x = 24, y = 28, angle = 90, len = 4, w0 = 5.6, w1 = 2.2, bend = 0, curl = 260, R0 = 3.2, R1 = 1.6 }
   m.y = m.y + (fp.ty or 0)
   m.curl = m.curl + (fp.curl or 0)
   m.layer = "fond"
@@ -115,10 +134,10 @@ end
 -- (a droite), deux dessous. Silhouette plus large que la tete, comme la
 -- fiche modele de profil ; aucun ne remonte sur le visage.
 local SIDE = {
-  { x = 16, y = 21, angle = 172, len = 7, w0 = 5.0, w1 = 2.2, bend = 8, curl = 320, R0 = 3.8, R1 = 1.6, layer = "fond", dark = true, ph = 0 },
-  { x = 28, y = 23, angle = 22, len = 8, w0 = 5.0, w1 = 2.2, bend = -10, curl = -300, R0 = 3.8, R1 = 1.6, layer = "fond", dark = true, ph = 2 },
-  { x = 18, y = 23, angle = 118, len = 5, w0 = 5.5, w1 = 2.2, bend = 10, curl = 320, R0 = 4.0, R1 = 1.6, layer = "avant", ph = 1 },
-  { x = 25, y = 24, angle = 68, len = 5, w0 = 5.5, w1 = 2.2, bend = -10, curl = -320, R0 = 4.0, R1 = 1.6, layer = "avant", ph = 3 },
+  { x = 14, y = 26, angle = 172, len = 10, w0 = 6.2, w1 = 2.4, bend = 8, curl = 320, R0 = 4.2, R1 = 1.7, layer = "fond", dark = true, ph = 0 },
+  { x = 30, y = 28, angle = 22, len = 11, w0 = 6.2, w1 = 2.4, bend = -10, curl = -300, R0 = 4.2, R1 = 1.7, layer = "fond", dark = true, ph = 2 },
+  { x = 16, y = 28, angle = 118, len = 7, w0 = 6.6, w1 = 2.4, bend = 10, curl = 320, R0 = 4.4, R1 = 1.7, layer = "avant", ph = 1 },
+  { x = 27, y = 29, angle = 68, len = 7, w0 = 6.6, w1 = 2.4, bend = -10, curl = -320, R0 = 4.4, R1 = 1.7, layer = "avant", ph = 3 },
 }
 
 local function tentaclesSide(fp)
@@ -146,12 +165,14 @@ local function render(view, fp)
   local sx, sy = fp.sx or 1, fp.sy or 1
   local hd = {
     cx = (view == "side" and 22 or 24) + (fp.hx or 0),
-    -- tete haute (dome) : son centre descend d'un cran pour que le sommet
-    -- ne touche jamais la ligne 0, meme etiree (attaque, propulsion) ; de
-    -- profil, la tete descend de 1 et les tentacules de 3, pour garder le
-    -- sommet et le bas sur les memes lignes que de face
-    cy = 14 + GY + (view == "side" and 1 or 0) + (fp.hy or 0),
-    rx = 11.5 * sx, ryTop = 12 * sy, ryBot = 9.5 * sy,
+    -- tete haute (dome), agrandie vers l'esprit de la fiche modele IA
+    -- (dome dominant, ~60% de la largeur du cadre) : son centre descend
+    -- d'un cran pour que le sommet ne touche jamais la ligne 0, meme etiree
+    -- (attaque, propulsion) ; de profil, la tete descend de 1 et les
+    -- tentacules de 3, pour garder le sommet et le bas sur les memes lignes
+    -- que de face
+    cy = 15 + GY + (view == "side" and 1 or 0) + (fp.hy or 0),
+    rx = 13.5 * sx, ryTop = 14 * sy, ryBot = 11 * sy,
   }
   local tents = (view == "side") and tentaclesSide(fp) or tentaclesFront(fp, view == "up")
   for _, t in ipairs(tents) do t.y = t.y + GY + (view == "side" and 3 or 0) end
@@ -165,16 +186,17 @@ local function render(view, fp)
 
   local cx, cy = math.floor(hd.cx + 0.5), math.floor(hd.cy + 0.5)
   if view == "down" then
-    local ex = math.floor(6.5 * sx + 0.5)
+    -- yeux agrandis (5x5), plus rapproches : esprit de la fiche modele
+    local ex = math.floor(5.5 * sx + 0.5)
     local eyes = fp.blink and EYE_SHUT or EYE
-    L.visage:stamp(cx - ex - 1, cy + 1, eyes)
-    L.visage:stamp(cx + ex - 3, cy + 1, eyes)
-    L.visage:stamp(cx - 2, cy + 5, { "E..E", ".EE." })
+    L.visage:stamp(cx - ex - 2, cy, eyes)
+    L.visage:stamp(cx + ex - 3, cy, eyes)
+    L.visage:stamp(cx - 2, cy + 6, { "E..E", ".EE." })
   elseif view == "side" then
     -- face tournee vers la droite, donc cote ombre : yeux et bouche assez
     -- haut pour rester sur le creme, loin du bas assombri de la tete
-    L.visage:stamp(cx + 5, cy - 2, fp.blink and EYE_SIDE_SHUT or EYE_SIDE)
-    L.visage:stamp(cx + 8, cy + 3, { "E.", ".E" })
+    L.visage:stamp(cx + 5, cy - 3, fp.blink and EYE_SIDE_SHUT or EYE_SIDE)
+    L.visage:stamp(cx + 9, cy + 3, { "E.", ".E" })
   end
   return L
 end
@@ -206,23 +228,26 @@ local ANIMS = {
     { wave = { -12, 0, 12, 0 } },
     { hy = -1, ty = -1, wave = { 0, -12, 0, 12 } },
   } },
+  -- Attaque plus dynamique (retour utilisateur, 2e passe) : anticipation
+  -- (repli) plus marquee, impact plus explosif (etirement et ecartement
+  -- plus amples, tentacules plus longs), retour plus visible avant le repos.
   { file = "poulpette_attack", view = "down", ms = 90, frames = {
-    { hy = -1, sx = 0.95, sy = 1.05, spread = -8, curl = 60 },
-    { hy = 2, sx = 1.08, sy = 0.92, spread = 18, lenFront = 2, curl = -40 },
-    { hy = 1, sx = 1.04, sy = 0.96, spread = 10, lenFront = 1, curl = -20 },
-    { },
+    { hy = -2, sx = 0.88, sy = 1.14, spread = -16, len = -1, curl = 90 },
+    { hy = 3, sx = 1.16, sy = 0.84, spread = 30, lenFront = 4, curl = -60 },
+    { hy = 1, sx = 1.07, sy = 0.94, spread = 16, lenFront = 2, curl = -28 },
+    { hy = 0, sx = 1.0, sy = 1.0, spread = 4 },
   } },
   { file = "poulpette_attack_up", view = "up", ms = 90, frames = {
-    { hy = 2, sx = 0.95, sy = 1.05, spread = -8, curl = 60 },
-    { hy = -1, ty = -2, sx = 0.94, sy = 1.06, spread = 18, curl = -40 },
-    { hy = 0, ty = -1, sx = 0.97, sy = 1.03, spread = 10, curl = -20 },
-    { },
+    { hy = 3, sx = 0.88, sy = 1.14, spread = -16, len = -1, curl = 90 },
+    { hy = -3, ty = -3, sx = 1.14, sy = 0.86, spread = 30, curl = -60 },
+    { hy = -1, ty = -1, sx = 1.05, sy = 0.96, spread = 16, curl = -28 },
+    { hy = 0, ty = 0, spread = 4 },
   } },
   { file = "poulpette_attack_side", view = "side", ms = 90, frames = {
-    { hx = -2, tx = -1, lean = 10, curl = 60 },
-    { hx = 3, tx = 2, lean = -12, reach = 3, curl = -40 },
-    { hx = 2, tx = 1, lean = -6, reach = 2, curl = -20 },
-    { },
+    { hx = -3, tx = -2, lean = 16, curl = 90 },
+    { hx = 5, tx = 4, lean = -20, reach = 5, curl = -60 },
+    { hx = 3, tx = 2, lean = -9, reach = 3, curl = -28 },
+    { hx = 0, tx = 0, lean = 2 },
   } },
   -- dash : ramassee en boule, tentacules replies sous la tete
   { file = "poulpette_dash", view = "down", ms = 80, frames = {
