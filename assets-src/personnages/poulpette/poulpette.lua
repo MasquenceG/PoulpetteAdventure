@@ -115,8 +115,8 @@ end
 -- (a droite), deux dessous. Silhouette plus large que la tete, comme la
 -- fiche modele de profil ; aucun ne remonte sur le visage.
 local SIDE = {
-  { x = 16, y = 21, angle = 172, len = 5, w0 = 5.0, w1 = 2.2, bend = 8, curl = 320, R0 = 3.8, R1 = 1.6, layer = "fond", dark = true, ph = 0 },
-  { x = 28, y = 23, angle = 22, len = 6, w0 = 5.0, w1 = 2.2, bend = -10, curl = -300, R0 = 3.8, R1 = 1.6, layer = "fond", dark = true, ph = 2 },
+  { x = 16, y = 21, angle = 172, len = 7, w0 = 5.0, w1 = 2.2, bend = 8, curl = 320, R0 = 3.8, R1 = 1.6, layer = "fond", dark = true, ph = 0 },
+  { x = 28, y = 23, angle = 22, len = 8, w0 = 5.0, w1 = 2.2, bend = -10, curl = -300, R0 = 3.8, R1 = 1.6, layer = "fond", dark = true, ph = 2 },
   { x = 18, y = 23, angle = 118, len = 5, w0 = 5.5, w1 = 2.2, bend = 10, curl = 320, R0 = 4.0, R1 = 1.6, layer = "avant", ph = 1 },
   { x = 25, y = 24, angle = 68, len = 5, w0 = 5.5, w1 = 2.2, bend = -10, curl = -320, R0 = 4.0, R1 = 1.6, layer = "avant", ph = 3 },
 }

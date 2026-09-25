@@ -1,46 +1,48 @@
 -- Avant / apres, a la taille ou le jeu les dessine (48 unites), agrandis k fois
--- au plus proche voisin sur de l'herbe : a gauche la planche actuelle du jeu
--- (74 px ramenes a 48, comme le fait le canvas), a droite le vrai pixel art.
+-- au plus proche voisin sur de l'herbe. Une ligne par animation : a gauche
+-- les 4 frames de l'ancienne planche (ramenees a 48, comme le fait le
+-- canvas), a droite les 4 frames de la nouvelle.
 --
---   ..\..\ase.ps1 lua compare.lua old=/host/.../poulpette_idle.png new=/host/.../poulpette_idle.png k=4
-local ok, err = pcall(function()
-  local pc = app.pixelColor
-  local k = tonumber(app.params.k or "4")
-  local function frame1(path)
-    local spr = app.open(path)
-    local img = Image(spr.width, spr.height, ColorMode.RGB)
-    img:drawSprite(spr, 1)
-    spr:close()
-    local fw = img.height -- planches carrees : largeur d'une frame = hauteur
-    local f = Image(fw, fw, ColorMode.RGB)
-    f:drawImage(img, Point(0, 0))
-    return f
-  end
-  local old, new = frame1(app.params.old), frame1(app.params.new)
-  local S = 48
-  local W, H = S * 2 + 16, S + 8
+--   .\ase.ps1 lua assets-src\personnages\poulpette\compare.lua olddir=<dossier des anciens PNG> newdir=assets-src\personnages\poulpette\build k=3
+--
+-- (anciens PNG : par exemple `git archive <commit> public/assets | tar -x`)
+local px = dofile("/app/lib/pixel.lua")
+px.run(function()
+  local pc = px.pc
+  local k = tonumber(app.params.k or "3")
+  local names = { "idle", "walk_down", "walk_up", "walk_side", "attack", "attack_up", "attack_side", "dash" }
+  local S, GAP, SEP = 48, 2, 10
+  local rowW = 4 * S + 3 * GAP
+  local W, H = rowW * 2 + SEP + 8, #names * (S + GAP) + 6
   local out = Image(W * k, H * k, ColorMode.RGB)
-  math.randomseed(3)
-  local grass = { pc.rgba(104, 158, 70), pc.rgba(96, 148, 64), pc.rgba(114, 168, 76) }
+  local grass = { pc.rgba(108, 182, 74), pc.rgba(99, 171, 68), pc.rgba(120, 192, 82) }
+  local canvas = {}
   for y = 0, H - 1 do
     for x = 0, W - 1 do
-      local r = math.random()
-      local c = r < 0.15 and grass[2] or (r < 0.25 and grass[3] or grass[1])
-      local function put(img, ox)
-        local u, v = x - ox, y - 4
-        if u >= 0 and u < S and v >= 0 and v < S then
-          local p = img:getPixel(u * img.width // S, v * img.height // S)
-          if pc.rgbaA(p) > 128 then c = p end
-        end
-      end
-      put(old, 4)
-      put(new, S + 12)
-      for dy = 0, k - 1 do for dx = 0, k - 1 do out:drawPixel(x * k + dx, y * k + dy, c) end end
+      local h = px.hash(x, y, 7)
+      canvas[y * W + x] = (h < 0.12) and grass[2] or ((h < 0.2) and grass[3] or grass[1])
     end
   end
-  local s = Sprite(out.width, out.height, ColorMode.RGB)
-  s:newCel(s.layers[1], 1, out, Point(0, 0))
-  s:saveAs(app.params.out .. "/" .. (app.params.name or "poulpette_avant_apres") .. ".png")
-  print("[ok] " .. (app.params.name or "poulpette_avant_apres") .. ".png")
+  local function put(img, fw, f, ox, oy)
+    for v = 0, S - 1 do
+      for u = 0, S - 1 do
+        local p = img:getPixel(f * fw + u * fw // S, v * fw // S)
+        if pc.rgbaA(p) > 128 then canvas[(oy + v) * W + ox + u] = p end
+      end
+    end
+  end
+  for r, n in ipairs(names) do
+    local oy = 3 + (r - 1) * (S + GAP)
+    for side, dir in ipairs({ app.params.olddir, app.params.newdir }) do
+      local img = px.loadImage(dir .. "/poulpette_" .. n .. ".png")
+      local fw = img.height
+      for f = 0, 3 do put(img, fw, f, 4 + (side - 1) * (rowW + SEP) + f * (S + GAP), oy) end
+    end
+  end
+  for y = 0, H * k - 1 do
+    for x = 0, W * k - 1 do out:drawPixel(x, y, canvas[(y // k) * W + x // k]) end
+  end
+  local name = app.params.name or "poulpette_avant_apres"
+  px.savePng((app.params.preview or app.params.out) .. "/" .. name .. ".png", out)
+  print("[ok] " .. name .. ".png")
 end)
-if not ok then print("[erreur] " .. tostring(err)); error("", 0) end

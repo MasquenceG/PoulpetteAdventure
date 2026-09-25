@@ -19,10 +19,11 @@ export interface SpriteDef {
   frameWidth: number;
   frameHeight: number;
   /**
-   * Taille dessinée, en unités monde. Un personnage est livré à la résolution
-   * native de son dessin (plus fine que sa taille en jeu) : le réduire au
-   * pixel près mélangeait ses pixels et le rendait flou. Le canvas l'agrandit
-   * ensuite sans lissage, à la densité de l'écran.
+   * Taille dessinée, en unités monde. Un asset dessiné avec Aseprite l'est à
+   * sa taille en jeu (1 pixel = 1 unité) : drawWidth = frameWidth, et le zoom
+   * entier du canvas (`Game.resize`) le rend net, pixels réguliers. Les
+   * assets encore issus de l'ancienne génération ont une résolution plus fine
+   * que leur taille en jeu, d'où drawWidth < frameWidth pour eux.
    */
   drawWidth: number;
   drawHeight: number;
@@ -43,20 +44,23 @@ const S = (file: string, frames = 1, w = 32, h = 32, dw = w, dh = h): SpriteDef 
 });
 
 export const SPRITES = {
-  // Personnages : planches à la résolution native du dessin (cadre en pixels),
-  // dessinées à leur taille en jeu (cadre en unités monde, deux derniers
-  // nombres). Leurs pieds tombent au bas de leur cercle de collision (voir
-  // PLANCHES_UNIQUES et planche_nette dans gen_perso.py).
-  // Poulpette : dessinée sur 48 unités, cercle de collision de rayon 14.
-  poulpette_walk_down: S("poulpette_walk_down.png", 4, 74, 74, 48, 48),
-  poulpette_walk_up: S("poulpette_walk_up.png", 4, 74, 74, 48, 48),
-  poulpette_walk_side: S("poulpette_walk_side.png", 4, 74, 74, 48, 48),
-  poulpette_idle: S("poulpette_idle.png", 4, 74, 74, 48, 48),
-  poulpette_attack: S("poulpette_attack.png", 4, 74, 74, 48, 48), // vers le bas
-  poulpette_attack_up: S("poulpette_attack_up.png", 4, 74, 74, 48, 48),
-  poulpette_attack_side: S("poulpette_attack_side.png", 4, 74, 74, 48, 48), // vers la droite
-  poulpette_dash: S("poulpette_dash.png", 4, 74, 74, 48, 48),
-  // Monstres : 4 frames de trot (vue de face, miroir selon la direction)
+  // Personnages : planches horizontales de 4 frames (cadre en pixels), dessinées
+  // à leur taille en jeu (cadre en unités monde, deux derniers nombres). Le
+  // bas du personnage tombe au bas de son cercle de collision.
+  // Poulpette : dessinée au pixel près avec Aseprite (assets-src/personnages/
+  // poulpette/), cadre 48×48 = 48 unités, bas sur la ligne 38 (cercle de
+  // collision : centre 24, rayon 14).
+  poulpette_walk_down: S("poulpette_walk_down.png", 4, 48, 48, 48, 48),
+  poulpette_walk_up: S("poulpette_walk_up.png", 4, 48, 48, 48, 48),
+  poulpette_walk_side: S("poulpette_walk_side.png", 4, 48, 48, 48, 48),
+  poulpette_idle: S("poulpette_idle.png", 4, 48, 48, 48, 48),
+  poulpette_attack: S("poulpette_attack.png", 4, 48, 48, 48, 48), // vers le bas
+  poulpette_attack_up: S("poulpette_attack_up.png", 4, 48, 48, 48, 48),
+  poulpette_attack_side: S("poulpette_attack_side.png", 4, 48, 48, 48, 48), // vers la droite
+  poulpette_dash: S("poulpette_dash.png", 4, 48, 48, 48, 48),
+  // Monstres (encore issus de l'ancienne génération, résolution plus fine
+  // que leur taille en jeu) : 4 frames de trot (vue de face, miroir selon la
+  // direction)
   monster_chat: S("monster_chat.png", 4, 87, 87, 48, 48),
   monster_crabe: S("monster_crabe.png", 4, 117, 117, 48, 48),
   // Pas encore livrés : planches non déclarées dans assets.json, repli placeholder
@@ -69,10 +73,12 @@ export const SPRITES = {
   // Tuiles
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
   // tuiles et dessinée à la taille de la carte en unités monde (deux derniers
-  // nombres). L'image garde la résolution du dessin d'origine (48 px par case
-  // pour une île, 64 pour la maison) : plus nette qu'à 32. La grille garde
-  // les collisions.
-  map_guilis: S("map_guilis.png", 1, 1920, 1152, 1280, 768),
+  // nombres). La grille garde les collisions.
+  // Île des Guilis : dessinée avec Aseprite (assets-src/cartes/guilis/),
+  // 1 pixel = 1 unité monde.
+  map_guilis: S("map_guilis.png", 1, 1280, 768, 1280, 768),
+  // Encore issues de l'ancienne génération : 48 px par case (64 pour la
+  // maison), dessinées sur 32.
   map_dodo: S("map_dodo.png", 1, 1728, 1248, 1152, 832),
   map_maison: S("map_maison.png", 1, 896, 576, 448, 288), // pièce du niveau 1 (14×9)
 
