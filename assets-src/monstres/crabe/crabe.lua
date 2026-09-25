@@ -137,12 +137,13 @@ end
 
 -- ------------------------------------------------------------- frames walk
 -- Comme la fiche : le crabe se dresse (pinces plus hautes), retombe, puis
--- s'ecrase en plissant les yeux, pinces ecartees.
+-- s'ecrase, pinces ecartees (la fiche plissait les yeux a la 4e frame :
+-- retire, a 8-14 images/s ca clignotait en jeu).
 local FRAMES = {
   { name = "walk1", sx = 1.0,  sy = 1.0,  dy = 0,    cdy = 0,    cspread = 0,   lid = 0,    legs = {} },
   { name = "walk2", sx = 0.98, sy = 1.02, dy = -1.6, cdy = -3.6, cspread = 0,   lid = 0,    legs = { 1.2, 0, 1.2, 0, 1.2, 0 } },
   { name = "walk3", sx = 1.0,  sy = 1.0,  dy = 0,    cdy = 0,    cspread = 0,   lid = 0,    legs = {} },
-  { name = "walk4", sx = 1.05, sy = 0.94, dy = 0,    cdy = 1.8,  cspread = 1.4, lid = 0.48, legs = { 0, 1.2, 0, 1.2, 0, 1.2 } },
+  { name = "walk4", sx = 1.05, sy = 0.94, dy = 0,    cdy = 1.8,  cspread = 1.4, lid = 0, legs = { 0, 1.2, 0, 1.2, 0, 1.2 } },
 }
 
 local frames = {}

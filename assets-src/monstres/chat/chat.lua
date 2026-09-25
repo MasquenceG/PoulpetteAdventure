@@ -195,13 +195,14 @@ local function buildFrame(f)
 end
 
 -- ------------------------------------------------------------- frames walk (trot)
--- Comme la fiche : la tete monte et descend, un clignement a la 4e frame, la
+-- Comme la fiche : la tete monte et descend (la fiche clignait a la 4e frame :
+-- retire, a 8 images/s le chat avait l'air endormi en jeu), la
 -- queue se balance, une patte se leve a chaque pas.
 local FRAMES = {
   { name = "walk1", sy = 1.0,  hdy = 0,    tilt = 0,  lid = 0,    tail = 0,    lift = {} },
   { name = "walk2", sy = 1.02, hdy = -1.2, tilt = 0,  lid = 0,    tail = 0.8,  lift = { lf = 0.8, rh = 0.8 } },
   { name = "walk3", sy = 1.0,  hdy = 0,    tilt = 0,  lid = 0,    tail = 0,    lift = {} },
-  { name = "walk4", sy = 0.98, hdy = 0.8,  tilt = -3, lid = 0.42, tail = -0.8, lift = { rf = 0.8 } },
+  { name = "walk4", sy = 0.98, hdy = 0.8,  tilt = -3, lid = 0, tail = -0.8, lift = { rf = 0.8 } },
 }
 
 local frames = {}
