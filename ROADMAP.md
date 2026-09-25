@@ -129,7 +129,7 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `monster_chat`, `monster_crabe` | 87 et 117 → 48 | 48×48 × 4 | fiches chat 2, crabe 3 |
 | `item_coquillage`, `_beignet`, `_cassonade` | 55 à 77 → 26 px d'écran | natif 68×68 → 26 px CSS (1 px natif = 1 px réel à densité 2,625) | coquillage, beignet et cassonade **intégrés** (étape 3) : `assets-src/objets/coquillage/` ; fiches objets variante 1 |
 | `node_huitre`, `node_cassonade` | 120 et 84 → 30 | natif 90×90 → 30 unités (1 px natif = 1 px réel au zoom entier 3) | huître et cassonade **intégrées** (étape 3) : `assets-src/objets/huitre/`, `assets-src/objets/node_cassonade/` ; fiches variante 1 |
-| icône PWA (`public/icons/`) | illustration « La vague » | 64×64, agrandie ×8 (512) et ×3 (192) | fiche « La vague » |
+| icône PWA (`public/icons/`) | illustration « La vague » | 64×64, agrandie ×8 (512) et ×3 (192) | **intégrée** (étape 5) : `assets-src/icones/pwa/icone.lua` |
 | `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |
 | carte Normandie (60×44) | rendu par tuiles | 1920×1408 | quand la carte sera stabilisée |
 | `ui_heart` | cœurs dessinés par le code | 16×16 × 2 | nouveau |
@@ -306,7 +306,22 @@ et validée avant la suivante :
      quatre murs bloquent au bon endroit, sortie par la porte vers les Guilis,
      aucune erreur.
    - ✅ **Étape 4 terminée**, en attente de l'avis de l'utilisateur.
-5. **Icône de l'application** en pixel art.
+5. ✅ **Icône de l'application** (26/09/2026, en attente de l'avis de
+   l'utilisateur) : `assets-src/icones/pwa/` (`icone.lua`, `build.ps1
+   -Livrer`). Grille logique 64×64 agrandie d'un facteur entier au plus
+   proche voisin (×3 → `icon-192.png`, ×8 → `icon-512.png` et
+   `icon-maskable-512.png`, même image). Poulpette n'est pas redessinée
+   d'après l'ancienne icône IA : c'est la frame 1 de `poulpette_idle` validée,
+   posée pixel pour pixel. Fond « La vague » décalqué de l'icône IA
+   (`reference/`) : sable, écume, mer turquoise en bandes, remous autour de
+   Poulpette, bulles-cristaux et scintillements. Poulpette tient dans le
+   disque central de 80 % de l'icône maskable (contrôlé sur
+   `icone_maskable.png`). Test de fumée : manifeste servi, 3 icônes aux
+   tailles déclarées, aucune erreur.
+   - **À ce stade, tous les assets déjà présents dans le jeu sont dessinés
+     avec Aseprite** : plus aucun PNG issu de l'IA n'est livré. Restent
+     seulement des assets qui n'ont encore jamais été dessinés (Chat sauvage,
+     Mouette, carte Normandie : étape 6 ; interface : étape 7).
 6. **Normandie** : Chat sauvage, Mouette, puis la carte et ses PNJ (Geoffrey,
    Yoann, Vaches) au rythme du game design.
 7. **Interface** : cœurs, cadres des panneaux, écran titre.

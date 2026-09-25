@@ -280,6 +280,16 @@ adapté à un projet solo : date, branche/PR, résumé.
   recalculés et comparés à `grille_maison.json` (export du jeu), contrôle au
   pixel des murs, de la porte et des meubles sur leurs cases (le build échoue
   sinon).
+- **Icône de l'application en pixel art Aseprite** (étape 5) : les trois
+  icônes PWA (`public/icons/icon-192.png`, `icon-512.png`,
+  `icon-maskable-512.png`, noms et tailles inchangés) sont une grille 64×64
+  agrandie ×3 et ×8 au plus proche voisin. Poulpette y est la frame 1 de
+  `poulpette_idle` validée, posée pixel pour pixel (plus l'ancienne Poulpette
+  IA) ; le fond « La vague » est décalqué de l'icône IA (sable, écume, mer
+  turquoise, bulles-cristaux, scintillements). Poulpette tient dans la zone
+  sûre de 80 % de l'icône maskable. Sources `assets-src/icones/pwa/`
+  (`build.ps1 -Livrer`), provenance sous la clé `icones` de `assets.json`.
+  **Plus aucun asset livré n'est issu de l'IA.**
 
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 

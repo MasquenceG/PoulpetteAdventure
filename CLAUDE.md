@@ -32,8 +32,9 @@ manque que les PNG (voir « Les assets » plus bas).
 - `npm run dev` — serveur de dev (ajouter `-- --host` pour tester sur téléphone).
 - `npm run build` — typecheck TypeScript **puis** build Vite. Doit passer avant tout commit.
 - Icônes PWA (`public/icons/`) : icône « La vague » (192, 512 et maskable
-  512), choisie par l'utilisateur, version IA à redessiner en pixel art.
-  Android uniquement : pas d'icône Apple ni desktop.
+  512), choisie par l'utilisateur, dessinée avec Aseprite
+  (`assets-src/icones/pwa/`, `build.ps1 -Livrer`). Android uniquement : pas
+  d'icône Apple ni desktop.
 - `.\ase.ps1 <build|lua|read|version|ui>` — Aseprite dans Docker
   (`tools/aseprite/`), pour dessiner les assets ; `.\assets-src\build.ps1
   [-Filtre x] [-Livrer]` construit toutes les sources et livre les PNG.
@@ -169,9 +170,11 @@ Beta 1**.
   plant de cassonade), l'île du Dodo (`map_dodo.png` 1152×832) et l'intérieur
   de la maison (`map_maison.png` 448×288). Toutes les cartes ont leur grille
   contrôlée contre le jeu (`grille=<sortie de dump_map.ts>`).
-- **Encore issus de l'IA** : seulement l'icône PWA (étape 5 de ROADMAP.md,
-  pas encore commencée). Le design choisi par l'utilisateur sert de fiche
-  modèle (liste dans l'agent `pixel-artist`). Les assets pas encore dessinés
+- **Icône PWA** (étape 5) : dessinée avec Aseprite aussi
+  (`assets-src/icones/pwa/`), Poulpette idle validée posée pixel pour pixel
+  sur le fond « La vague ». **Plus aucun asset livré n'est issu de l'IA.**
+  Les designs IA choisis par l'utilisateur restent des fiches modèles
+  (liste dans l'agent `pixel-artist`). Les assets pas encore dessinés
   du tout (Chat sauvage, Mouette, carte de Normandie et ses PNJ) restent
   hors périmètre tant que l'utilisateur ne les demande pas.
 - **Tailles** : `S(fichier, frames, largeurImage, hauteurImage,

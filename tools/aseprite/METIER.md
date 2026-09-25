@@ -263,6 +263,14 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   comme une zone pleine, puis ombrer le blanc automatiquement sur son bord
   bas-droit (demi-teinte, gris dans les coins). Les largeurs relevées bord à
   bord sur la fiche donnent des bandes trop épaisses : ×0,82.
+- **Icône d'application (PWA, 26/09/2026)** : 192 et 512 n'ont que 64 (et
+  32) comme diviseur commun utile, d'où une grille logique 64×64 agrandie ×3
+  et ×8 au plus proche voisin (`assets-src/icones/pwa/icone.lua`). Un
+  personnage déjà validé en jeu s'y **pose pixel pour pixel** (frame 1 de son
+  PNG livré), on ne le redessine pas d'après l'ancienne illustration. Icône
+  maskable : tout ce qui compte dans le disque central de rayon 0,4 × côté
+  (25,6 px logiques) ; contrôle visuel avec le cercle du lanceur superposé
+  (`revue.lua`).
 - Décalque d'une icône : même méthode que la troupe. Piège vu sur le
   coquillage : deux passes `on` enchaînées (« ~ » puis « ^ sur ~ ») repeignent
   toute la première ; poser d'abord la teinte conditionnelle.
