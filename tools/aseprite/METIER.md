@@ -165,6 +165,21 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   sur sa case de collision. L'eau infranchissable suit ses cases. Vérifie-la
   contre la grille réelle exportée par `assets-src/cartes/dump_map.ts`
   (`guilis.lua grille=<json>` échoue au moindre écart).
+- **Eau profonde infranchissable : pas d'interpolation bilinéaire simple**
+  (Dodo, 26/09/2026). Sur un rivage en escalier, la bilinéaire trace une
+  diagonale qui peint jusqu'à ~11 px d'eau profonde sur des cases
+  praticables, et l'inverse. `assets-src/cartes/dodo/dodo.lua` la calcule à
+  part, sur un champ « eau profonde oui/non » dont la transition est
+  resserrée autour de la frontière de case (fraction `(a - 0,5) × 2,5 + 0,5`) :
+  coins arrondis de ~3 px, et les bandes praticables (peu profond, sable,
+  herbe) restent lisses. Un contrôle au pixel fait échouer le build si l'eau
+  profonde déborde de ses cases (marge 6 px) ou si une case solide n'a pas son
+  objet. Les « pas japonais » du Dodo sont des récifs solides : un galet qui
+  remplit chaque case, pour qu'on lise une barrière et ses passages.
+- **Plan d'eau intérieur praticable** (lagon) : masque à part, rectangle
+  arrondi posé sur les limites de ses cases (la bilinéaire coupait les coins à
+  45°), berge de terre de 3 px seulement sur la rive nord (vue 3/4), écume sur
+  les autres rives, rides d'écume autour de ce qui est posé dans l'eau.
 - **Charme** : l'utilisatrice aimait la carte précédente pour ses gros arbres
   touffus (≈ 2 cases de large, feuillage qui déborde au-dessus du tronc) et sa
   maison détaillée (lucarne, auvent, lanterne, fumée, fleurs). Des objets trop

@@ -122,7 +122,7 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | --- | --- | --- | --- |
 | `poulpette_*` (8 planches) | cadres de 74 px dessinés sur 48 | 48×48 × 4 frames | **intégrées** (étape 1) : `assets-src/personnages/poulpette/` |
 | `map_guilis` | 1920×1152 dessinée sur 1280×768 | 1280×768 | **intégrée** (étape 1) : `assets-src/cartes/guilis/guilis.lua` |
-| `map_dodo` | 1728×1248 → 1152×832 | 1152×832 | à faire, même méthode que Guilis (grille de `DodoIsland.ts`, 9 arbres, récifs, lagon, mousse) |
+| `map_dodo` | 1728×1248 → 1152×832 | 1152×832 | **intégrée** (étape 4) : `assets-src/cartes/dodo/dodo.lua` |
 | `map_maison` | 896×576 → 448×288 | 448×288 | à faire (pièce niveau 1, 14×9 ; modèle : version A) |
 | `npc_marmotte` | 106 → 80 | 80×80 × 4 | fiche modèle marmotte 1 |
 | `npc_chouette` | 106 → 64 | 64×64 × 4 | fiche modèle chouette 2 (rose) |
@@ -281,6 +281,18 @@ et validée avant la suivante :
    - ✅ **Étape 3 terminée** (5 objets sur 5), en attente de l'avis de
      l'utilisateur.
 4. **Île du Dodo et intérieur de la maison.**
+   - [x] `map_dodo` (26/09/2026, en attente de l'avis de l'utilisateur) :
+     `assets-src/cartes/dodo/dodo.lua`, 1152×832 (1 pixel = 1 unité),
+     composition décalquée de l'ancienne carte IA
+     (`reference/map_dodo_ia.png`). Grille recalculée comme `DodoIsland.ts`,
+     comparée case par case à `grille_dodo.json` (export `dump_map.ts`), plus
+     un contrôle au pixel : eau profonde peinte sur ses seules cases (marge
+     6 px) et un objet sur chaque case solide. Les « pas japonais » sont les
+     récifs (`Reef`, solides) ; lagon et bordure sont des haut-fonds
+     praticables. Test de fumée (915×412, densité 2,625) : arbre, récif et eau
+     profonde bloquent au bon endroit, lagon et passage de la barrière
+     praticables, aucune erreur.
+   - [ ] `map_maison` (pièce niveau 1, 14×9 ; modèle : version A).
 5. **Icône de l'application** en pixel art.
 6. **Normandie** : Chat sauvage, Mouette, puis la carte et ses PNJ (Geoffrey,
    Yoann, Vaches) au rythme du game design.

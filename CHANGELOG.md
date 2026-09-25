@@ -263,6 +263,14 @@ adapté à un projet solo : date, branche/PR, résumé.
   qui est ainsi terminée) : décalque de la fiche IA
   (`assets-src/objets/node_cassonade/`), natif 90×90 sur 30 unités, les 30
   teintes de la fiche en palette locale dans `node_cassonade.pxs`.
+- **Île du Dodo en pixel art Aseprite** (étape 4, première moitié) :
+  `map_dodo.png` 1152×832 (1 pixel = 1 unité) au lieu de 1728×1248 dessinée
+  sur 1152×832. Composition décalquée de l'ancienne carte IA (lagon, barrière
+  de récifs en diagonale avec ses 3 passages, jardin de mousse et fougères,
+  ponton et Bato) ; eau, sable, herbe, arbres, ponton repris des Guilis.
+  `assets-src/cartes/dodo/dodo.lua` : grille recalculée et comparée à
+  `grille_dodo.json` (export du jeu), et contrôle au pixel que l'eau profonde
+  et chaque obstacle tombent sur leur case (le build échoue sinon).
 
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 
