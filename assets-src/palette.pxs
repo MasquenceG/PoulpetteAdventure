@@ -13,8 +13,9 @@
 palette
 . transparent
 O #2a1c24    # contour (commun a tous les sprites)
-E #1a1216    # yeux, bouche
+E #1a1216    # pupille des yeux, bouche
 W #ffffff    # reflet des yeux
+Y #f5ead2    # blanc d'oeil (creme tres clair, distinct de la peau)
 # Poulpette : creme
 S #c9a98f    # ombre
 s #e3cfae    # demi-ombre

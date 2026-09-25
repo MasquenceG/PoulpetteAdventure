@@ -55,9 +55,16 @@ end
 -- large en haut a gauche.
 -- Yeux encore agrandis (retour utilisateur, ajustement post-2e-passe) :
 -- masque 5x5 -> 7x7 (diametre +2px), coins toujours vides pour rester rond.
-local EYE = { "..EEE..", ".EEEEE.", "EEEWEEE", "EEEEEEE", "EEEEEEE", ".EEEEE.", "..EEE.." }
+-- Retour utilisateur (3e passe) : "grands yeux noirs, on dirait un demon".
+-- Le masque etait presque entierement rempli de la pupille E (noir), avec
+-- juste un reflet W : plus de blanc d'oeil qu'un disque noir plein. Meme
+-- silhouette exterieure ronde (7x7, coins vides), mais fond en Y (blanc
+-- d'oeil creme clair, cf palette.pxs) et pupille E nettement plus petite,
+-- centree, avec son reflet W en haut a gauche -- construction classique
+-- "cute" (Stardew/Animal Crossing) : contour, grand blanc, petite pupille.
+local EYE = { "..YYY..", ".YYYYY.", "YYEEEYY", "YEWEEEY", "YEEEEEY", ".YYYYY.", "..YYY.." }
 local EYE_SHUT = { ".......", ".......", "..EEE..", "EEEEEEE", "..EEE..", ".......", "......." }
-local EYE_SIDE = { ".EEEE..", "EEEEEE.", "EEWEEE.", "EEEEEE.", "EEEEEE.", "EEEEEE.", ".EEEE.." }
+local EYE_SIDE = { ".YYYY..", "YYEEYY.", "YEWEEY.", "YEEEEY.", "YYEEYY.", ".YYYY..", "......." }
 local EYE_SIDE_SHUT = { ".......", ".......", ".EEEE..", "EEEEEE.", ".EEEE..", ".......", "......." }
 
 -- Disposition des tentacules, cote gauche ; le cote droit n'est PAS un pur
@@ -71,14 +78,20 @@ local EYE_SIDE_SHUT = { ".......", ".......", ".EEEE..", "EEEEEE.", ".EEEE..", "
 -- une grande courbe ample avant que la spirale ne s'enroule (comme la fiche
 -- modele) au lieu d'un enroulement immediat contre la tete. w0 elargi : base
 -- charnue, raccord net au corps.
--- Retour utilisateur (ajustement fin post-2e-passe) : les deux tentacules
--- avant (de face) etaient un peu trop longues. Rembobinage leger, pas une
--- refonte : len reduit d'environ 10-20% sur "cote" et "avant" (les segments
--- qui contribuent le plus a la longueur visible en vue de face).
+-- Retour utilisateur (3e passe) : "les 2 tentacules avant sont ENCORE trop
+-- envahissantes" malgre la reduction precedente (10-20%). Cette fois on va
+-- plus loin sur "cote" et "avant" (les deux qui debordent le plus devant le
+-- visage en vue de face) : len rabote une nouvelle fois (~25-30% de plus),
+-- ET la spirale s'enroule plus tot (curl un peu plus fort) pour que le
+-- tentacule se replie sur lui-meme au lieu de s'etaler loin devant le corps.
+-- Racines "cote"/"avant" avancees vers le centre de la tete (dx/dy calcules
+-- contre l'ellipse reelle de px.sphere, marge ~1.5px) : au rayon w0/2
+-- d'alors, leur disque de depart tombait hors du dome (gap mesure, pas
+-- visuel) -- raccord manquant meme si peu visible de face. Voir point 3.
 local FRONT_LEFT = {
   { name = "haut", x = 12, y = 23, angle = 205, len = 6, w0 = 6.2, w1 = 2.4, bend = -14, curl = 340, R0 = 4.2, R1 = 1.7, layer = "fond" },
-  { name = "cote", x = 14, y = 27, angle = 158, len = 8, w0 = 6.4, w1 = 2.4, bend = -4, curl = 330, R0 = 4.2, R1 = 1.7, layer = "fond" },
-  { name = "avant", x = 18, y = 29, angle = 122, len = 9, w0 = 6.8, w1 = 2.4, bend = 20, curl = -340, R0 = 4.6, R1 = 1.7, layer = "avant" },
+  { name = "cote", x = 15.5, y = 25.3, angle = 158, len = 5.5, w0 = 6.0, w1 = 2.3, bend = -4, curl = 345, R0 = 4.0, R1 = 1.6, layer = "fond" },
+  { name = "avant", x = 18.9, y = 26.9, angle = 122, len = 6, w0 = 6.4, w1 = 2.3, bend = 20, curl = -350, R0 = 4.3, R1 = 1.6, layer = "avant" },
 }
 
 -- Petites variations fixes (pas aleatoires : reproductible) qui cassent la
@@ -139,11 +152,18 @@ end
 -- Profil : un tentacule qui traine derriere (a gauche), un qui avance devant
 -- (a droite), deux dessous. Silhouette plus large que la tete, comme la
 -- fiche modele de profil ; aucun ne remonte sur le visage.
+--
+-- BUG corrige (point 3, 3e passe) : sur walk_side, les 4 racines tombaient
+-- hors de l'ellipse de tete (gap mesure de 0.6 a 2.5px selon le membre, en
+-- comparant le disque de racine, rayon w0/2, au bord reel de px.sphere a cet
+-- angle) -- un vide visible entre le dome et le tentacule. x/y avances vers
+-- le centre de la tete (calcul par script, marge ~1.5px de recouvrement)
+-- pour que chaque tentacule parte bien DU bord du dome, sur toutes les vues.
 local SIDE = {
-  { x = 14, y = 26, angle = 172, len = 10, w0 = 6.2, w1 = 2.4, bend = 8, curl = 320, R0 = 4.2, R1 = 1.7, layer = "fond", dark = true, ph = 0 },
-  { x = 30, y = 28, angle = 22, len = 11, w0 = 6.2, w1 = 2.4, bend = -10, curl = -300, R0 = 4.2, R1 = 1.7, layer = "fond", dark = true, ph = 2 },
-  { x = 16, y = 28, angle = 118, len = 7, w0 = 6.6, w1 = 2.4, bend = 10, curl = 320, R0 = 4.4, R1 = 1.7, layer = "avant", ph = 1 },
-  { x = 27, y = 29, angle = 68, len = 7, w0 = 6.6, w1 = 2.4, bend = -10, curl = -320, R0 = 4.4, R1 = 1.7, layer = "avant", ph = 3 },
+  { x = 15.1, y = 24.2, angle = 172, len = 10, w0 = 6.2, w1 = 2.4, bend = 8, curl = 320, R0 = 4.2, R1 = 1.7, layer = "fond", dark = true, ph = 0 },
+  { x = 28.1, y = 24.5, angle = 22, len = 11, w0 = 6.2, w1 = 2.4, bend = -10, curl = -300, R0 = 4.2, R1 = 1.7, layer = "fond", dark = true, ph = 2 },
+  { x = 17.1, y = 25.1, angle = 118, len = 7, w0 = 6.6, w1 = 2.4, bend = 10, curl = 320, R0 = 4.4, R1 = 1.7, layer = "avant", ph = 1 },
+  { x = 25.9, y = 25.4, angle = 68, len = 7, w0 = 6.6, w1 = 2.4, bend = -10, curl = -320, R0 = 4.4, R1 = 1.7, layer = "avant", ph = 3 },
 }
 
 local function tentaclesSide(fp)
