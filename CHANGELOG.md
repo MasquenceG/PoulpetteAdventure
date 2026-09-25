@@ -119,6 +119,57 @@ adapté à un projet solo : date, branche/PR, résumé.
   - Les quatre validés par un test de fumée Chromium (émulation téléphone
     915×412, densité 2,625) : captures en jeu sur l'île des Guilis et l'île
     du Dodo, aucune erreur console.
+- **La troupe, reprise complète** (premier essai ci-dessus **rejeté** par
+  l'utilisateur : « Ho non ça ne va pas du tout... Aucun ne va. Il aurait
+  mieux fallu reprendre les assets actuels et en faire des vrais pixel art à
+  ce niveau-là »). Diagnostic : formes trop schématiques (primitives
+  génériques appliquées mécaniquement, esprit « boule + tubes courts » de
+  Poulpette plaqué sur des sujets qui demandaient plus de détail) et
+  silhouette/pose trop éloignées des PNG IA remplacés. Les 4 scripts Lua
+  réécrits en profondeur après étude détaillée de chaque PNG IA d'origine
+  (zoom ×6/×8 par frame), visant un niveau de détail intermédiaire proche de
+  l'IA plutôt que le minimalisme de Poulpette.
+  - **Grosse Marmotte** : rouleau à pâtisserie désormais tenu par la main
+    levée (dessiné après le bras, invisible sinon — il était caché dans un
+    essai intermédiaire), tablier à grande bavette avec pois de farine et
+    liens noués sur les hanches (au lieu d'une ellipse sans structure),
+    pieds clairs distincts avec griffes, oreilles qui dépassent sous la
+    toque avec intérieur rose, truffe et joues roses.
+  - **Petite chouette qui chante** : aigrettes fines et incurvées
+    **rattachées au bord réel du corps** (elles partaient plusieurs pixels
+    au-dessus de la silhouette dans le 1er essai, d'où la lecture « cornes
+    flottantes ») ; masque facial réduit et décalé vers le bas pour laisser
+    un bandeau rose net sur le front (le masque couvrait presque toute la
+    tête) ; ailes avec pointe de plume assombrie ; ventre à dégradé.
+  - **Chat** : marque en « M » continue sur le front (segments qui se
+    touchent, contre quelques points épars quasi invisibles à la taille du
+    jeu) ; rayures obliques sur les flancs ; queue à anneaux sombres
+    alternés (calculés le long du tracé du tube) ; intérieur d'oreille rose ;
+    moustaches blanches ; petit nez rose et sourire net (le 1er essai
+    utilisait deux points de contour qui se lisaient comme deux taches
+    noires disjointes).
+  - **Crabe** : pinces **ouvertes** en V, chacune avec deux doigts distincts
+    (un long extérieur courbe, un court intérieur), séparés par un point
+    d'articulation et une paume claire — le 1er essai les fermait en simple
+    mitaine ronde sans doigts. Yeux ronds directement sur le bord de la
+    carapace (le 1er essai les plaçait à l'endroit où les pinces auraient dû
+    s'attacher, illisible). Joues rosées ajoutées, pattes à deux segments
+    (jointure visible) au lieu de simples pointes.
+  - Deux bugs de bibliothèque/script corrigés au passage : `Canvas:set`/`get`
+    (`pixel.lua`) n'arrondissaient pas les coordonnées fractionnaires à
+    l'entier, ce qui aliasait un pixel loin de sa position voulue sans
+    erreur (yeux de la Marmotte projetés à l'autre bout du sprite) — corrigé
+    à la source, bénéficie à tous les scripts futurs. `fillEllipse` (script
+    Crabe) ne peignait que sur des pixels déjà occupés, empêchant de
+    dessiner les yeux qui débordent légèrement de la silhouette.
+  - Nouvelles teintes dans `assets-src/palette.pxs` : museau/oreille et
+    truffe/joues de la Marmotte, intérieur d'oreille/nez du Chat, joue du
+    Crabe.
+  - Comparaisons à 3 colonnes (IA original / 1er essai rejeté / nouvel
+    essai) générées pour les quatre (`compare.lua` dans chaque dossier).
+  - Revalidé par `npm run build` et un test de fumée Chromium (recette
+    CLAUDE.md, conteneur unique) : les 4 PNG chargés sans erreur
+    console/réseau, personnages visibles sur l'île des Guilis.
 
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 
