@@ -1,6 +1,7 @@
 -- Poulpette : construction des formes de base, pour toutes ses animations.
 --
---   cd sprites\poulpette ; ..\..\ase.ps1 lua poulpette.lua
+--   .\assets-src\personnages\poulpette\build.ps1 -Rig
+--   (ECRASE les .pxs : ne plus le relancer une fois qu'on les retouche a la main)
 --
 -- Ecrit un fichier .pxs par animation du jeu (poulpette_idle.pxs, ...), en
 -- vrai pixel art : cadre natif 48x48 affiche sur 48 unites monde (1 pixel =
@@ -11,7 +12,7 @@
 -- Anatomie : une pieuvre n'a pas de jambes. Une tete ronde, et des tentacules
 -- effiles qui partent de sous la tete et s'enroulent en spirale au bout, le
 -- dessous (ventouses) plus sombre et mauve. Reference : la peluche
--- (muses/*.jpg) et les planches actuelles du jeu.
+-- (assets-src/reference/*.jpg) et la fiche modele choisie (concept 1).
 --
 -- Chaque tentacule est un trace : on avance pas a pas en tournant de plus en
 -- plus (la spirale), en tamponnant un disque qui s'affine vers la pointe.
@@ -23,19 +24,9 @@ px.run(function()
 local FW, FH = 48, 48
 local LIGHT = px.light(-0.45, -0.7, 0.9)   -- lumiere en haut a gauche
 
-local PALETTE = [[
-palette
-. transparent
-O #2a1c24    # contour
-D #7e5560    # dessous des tentacules, fonce
-d #a77a73    # dessous des tentacules
-S #c9a98f    # ombre
-s #e3cfae    # demi-ombre
-C #f7eecb    # creme
-L #fdf9e6    # lumiere
-E #1a1216    # yeux, bouche
-W #ffffff    # reflet des yeux
-]]
+-- Palette partagee du jeu (assets-src/palette.pxs) : O contour, E yeux,
+-- W reflet, S s C L creme (ombre -> lumiere), D d dessous mauve.
+local PALETTE = "include ../../palette.pxs\n"
 
 local RAMP = { "S", "s", "C", "L" }
 local DARKER = { L = "C", C = "s", s = "s", S = "S", d = "d", D = "D", O = "O" }
@@ -47,7 +38,7 @@ local DARKER = { L = "C", C = "s", s = "s", S = "S", d = "d", D = "D", O = "O" }
 
 local function head(p)
   -- bas de la tete dans l'ombre des tentacules
-  return px.sphere(FW, FH, p.cx, p.cy, p.rx, p.ryTop, p.ryBot, { ramp = RAMP, light = LIGHT, bottom = { 0.75, 1.2 } })
+  return px.sphere(FW, FH, p.cx, p.cy, p.rx, p.ryTop, p.ryBot, { ramp = RAMP, light = LIGHT, bottom = { 0.75, 1.2 }, th = { 0.18, 0.40, 0.80 } })
 end
 
 local function tentacle(p)
@@ -120,12 +111,14 @@ local function tentaclesFront(fp, back)
   return list
 end
 
+-- Profil : un tentacule qui traine derriere (a gauche), un qui avance devant
+-- (a droite), deux dessous. Silhouette plus large que la tete, comme la
+-- fiche modele de profil ; aucun ne remonte sur le visage.
 local SIDE = {
-  { x = 17, y = 19, angle = 190, len = 3, w0 = 5.0, w1 = 2.2, bend = -10, curl = 320, R0 = 3.6, R1 = 1.6, layer = "fond", dark = true, ph = 0 },
-  { x = 27, y = 22, angle = 25, len = 4, w0 = 5.0, w1 = 2.2, bend = 10, curl = -300, R0 = 3.6, R1 = 1.6, layer = "fond", dark = true, ph = 2 },
-  { x = 18, y = 22, angle = 130, len = 5, w0 = 5.5, w1 = 2.2, bend = 10, curl = 320, R0 = 4.0, R1 = 1.6, layer = "avant", ph = 1 },
-  { x = 23, y = 23, angle = 100, len = 5, w0 = 5.5, w1 = 2.2, bend = -10, curl = -320, R0 = 4.0, R1 = 1.6, layer = "avant", ph = 3 },
-  { x = 28, y = 23, angle = 40, len = 5, w0 = 5.5, w1 = 2.2, bend = 10, curl = 300, R0 = 4.0, R1 = 1.6, layer = "avant", ph = 2 },
+  { x = 16, y = 21, angle = 172, len = 5, w0 = 5.0, w1 = 2.2, bend = 8, curl = 320, R0 = 3.8, R1 = 1.6, layer = "fond", dark = true, ph = 0 },
+  { x = 28, y = 23, angle = 22, len = 6, w0 = 5.0, w1 = 2.2, bend = -10, curl = -300, R0 = 3.8, R1 = 1.6, layer = "fond", dark = true, ph = 2 },
+  { x = 18, y = 23, angle = 118, len = 5, w0 = 5.5, w1 = 2.2, bend = 10, curl = 320, R0 = 4.0, R1 = 1.6, layer = "avant", ph = 1 },
+  { x = 25, y = 24, angle = 68, len = 5, w0 = 5.5, w1 = 2.2, bend = -10, curl = -320, R0 = 4.0, R1 = 1.6, layer = "avant", ph = 3 },
 }
 
 local function tentaclesSide(fp)
@@ -152,19 +145,23 @@ local function render(view, fp)
   local L = { fond = px.canvas(FW, FH), avant = px.canvas(FW, FH), tete = px.canvas(FW, FH), visage = px.canvas(FW, FH) }
   local sx, sy = fp.sx or 1, fp.sy or 1
   local hd = {
-    cx = (view == "side" and 23 or 24) + (fp.hx or 0),
-    cy = 13 + GY + (fp.hy or 0),
-    rx = 11.5 * sx, ryTop = 10.5 * sy, ryBot = 9.5 * sy,
+    cx = (view == "side" and 22 or 24) + (fp.hx or 0),
+    -- tete haute (dome) : son centre descend d'un cran pour que le sommet
+    -- ne touche jamais la ligne 0, meme etiree (attaque, propulsion) ; de
+    -- profil, la tete descend de 1 et les tentacules de 3, pour garder le
+    -- sommet et le bas sur les memes lignes que de face
+    cy = 14 + GY + (view == "side" and 1 or 0) + (fp.hy or 0),
+    rx = 11.5 * sx, ryTop = 12 * sy, ryBot = 9.5 * sy,
   }
   local tents = (view == "side") and tentaclesSide(fp) or tentaclesFront(fp, view == "up")
-  for _, t in ipairs(tents) do t.y = t.y + GY end
+  for _, t in ipairs(tents) do t.y = t.y + GY + (view == "side" and 3 or 0) end
   for _, t in ipairs(tents) do if t.layer == "fond" then px.drawPart(L.fond, tentacle(t), "O") end end
   for _, t in ipairs(tents) do if t.layer == "avant" then px.drawPart(L.avant, tentacle(t), "O") end end
   px.drawPart(L.tete, head(hd), "O")
 
   -- Coeur des spirales : un trou ferme laisserait voir le sol au milieu
   -- d'une boucle ; on le bouche avec la couleur du dessous des tentacules.
-  px.fillHoles(L.fond, "D", { L.fond, L.avant, L.tete })
+  px.fillHoles(L.fond, "d", { L.fond, L.avant, L.tete })
 
   local cx, cy = math.floor(hd.cx + 0.5), math.floor(hd.cy + 0.5)
   if view == "down" then
@@ -174,8 +171,10 @@ local function render(view, fp)
     L.visage:stamp(cx + ex - 3, cy + 1, eyes)
     L.visage:stamp(cx - 2, cy + 5, { "E..E", ".EE." })
   elseif view == "side" then
-    L.visage:stamp(cx + 5, cy + 1, fp.blink and EYE_SIDE_SHUT or EYE_SIDE)
-    L.visage:stamp(cx + 6, cy + 5, { "..E", "EE." })
+    -- face tournee vers la droite, donc cote ombre : yeux et bouche assez
+    -- haut pour rester sur le creme, loin du bas assombri de la tete
+    L.visage:stamp(cx + 5, cy - 2, fp.blink and EYE_SIDE_SHUT or EYE_SIDE)
+    L.visage:stamp(cx + 8, cy + 3, { "E.", ".E" })
   end
   return L
 end
