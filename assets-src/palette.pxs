@@ -116,3 +116,12 @@ l #423a2e    # ombre de contact (sous la pile)
 - #ad9265    # sable : base
 / #c2aa7b    # sable : lumiere
 | #d6cda2    # sable : reflet
+# Beignet (icone du Sac, 25/09/2026) : teintes relevees sur la fiche modele
+# (PNG IA d'origine, git ef3da69:public/assets/item_beignet.png). Les 5
+# derniers caracteres libres (" ' ` \ }) : les teintes voisines reprennent la
+# palette existante (contour O, pate N J r, rose clair V, blanc w T).
+} #874613    # pate : ombre profonde
+' #b9722a    # pate : base
+` #e9799d    # glacage rose : base
+" #a24a6b    # glacage rose : liseré sombre
+\ #ebeae4    # glacage blanc
