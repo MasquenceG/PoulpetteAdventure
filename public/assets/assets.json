@@ -102,15 +102,13 @@
       "frameHeight": 144
     },
     "item_coquillage.png": {
-      "asset_ids": ["perso/item_coquillage_concept_1.png"],
-      "prompt": "gen_perso.py concept_objet item_coquillage (OBJETS, PROMPT_OBJET, carte seule en reference de style) graine 1 ; puis icone_nette.",
-      "seed": 1,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "icone_nette : grille native, cadre 74 px dessine a 26 px (icone du Sac), palette 32 couleurs",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/coquillage/item_coquillage.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre coquillage",
+      "note": "decalque de la fiche IA (assets-src/objets/coquillage/reference/item_coquillage_ia.png, git ef3da69) via coquillage.lua ; natif 68x68, affiche 26x26 px CSS dans le Sac (68 pixels reels a densite 2,625)",
       "frames": 1,
-      "frameWidth": 74,
-      "frameHeight": 74
+      "frameWidth": 68,
+      "frameHeight": 68
     },
     "item_beignet.png": {
       "asset_ids": ["perso/item_beignet_concept_1.png"],

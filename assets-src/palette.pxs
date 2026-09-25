@@ -78,3 +78,19 @@ a #d45931    # orange : ombre, joues
 X #e9893e    # orange : base
 Z #ee9857    # orange : demi-lumiere
 x #f3aa63    # orange : lumiere
+# Coquillage (icone du Sac, 25/09/2026) : teintes relevees sur la fiche
+# modele (PNG IA d'origine, git ef3da69:public/assets/item_coquillage.png).
+# Plus de lettres libres : ponctuation (tout caractere sauf '#' et espace).
+% #351d20    # contour (brun-prune de la fiche)
+I #f4e6c3    # nacre : creme (base)
+o #f2dbb7    # nacre : creme ombre
+U #eaa39d    # bande rose : base
+V #efbbc1    # bande rose : lumiere
+3 #e39486    # bande rose : ombre
++ #f3cba5    # peche clair (bas de la coquille, cote ombre des cotes)
+* #ecba96    # peche
+= #e6a887    # peche : ombre
+~ #d99474    # stries
+^ #c97d66    # stries : ombre
+& #e89c7d    # charniere (umbo)
+@ #ac7167    # ombre des oreilles
