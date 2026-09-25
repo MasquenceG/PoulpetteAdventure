@@ -229,12 +229,20 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
 - **Palette partagée pleine** (beignet, 25/09/2026) : `build.lua` lit un
   octet par pixel, et toutes les lettres, chiffres et signes ASCII sont
   pris (le beignet a utilisé les 5 derniers : guillemet, apostrophe, accent
-  grave, antislash, accolade fermante). Le beignet a
-  donc repris les teintes voisines déjà présentes (contour `O`, pâte
-  `N J r`, rose clair `V`, blanc `w T`). Pour le prochain asset qui apporte
-  une nouvelle matière : réutiliser les rampes existantes, ou faire
-  évoluer le format `.pxs` (codes à 2 caractères, palette par famille) —
-  décision à prendre avec l'utilisateur, pas de palette locale en douce.
+  grave, antislash, accolade fermante).
+  **Tranché (26/09/2026) : palette locale autorisée, dans le `.pxs` de
+  l'objet lui-même, après `include ../../palette.pxs`.** Une nouvelle
+  entrée `palette` / `<car> <couleur>` placée après l'include redéfinit ce
+  caractère pour CE fichier seulement (chaque `.pxs` est compilé isolément :
+  pas de collision entre objets). Réutilise donc n'importe quelle lettre
+  déjà prise ailleurs (ex. `2`/`4` de la Marmotte) tant qu'elle ne sert à
+  rien dans ce sprite précis — mais ne touche jamais `palette.pxs` partagé
+  pour une teinte qui n'appartient qu'à un seul objet. Exemple :
+  ```
+  include ../../palette.pxs
+  palette
+  2 #9c6b3a   # cassonade : grain sombre (reprend la lettre de la Marmotte, sans lien)
+  ```
 - Glaçage zébré (beignet) : relever les bandes roses comme des traits
   (`T:stroke`, liseré sombre puis cœur décalé vers la lumière), le blanc
   comme une zone pleine, puis ombrer le blanc automatiquement sur son bord
