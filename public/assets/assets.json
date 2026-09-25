@@ -164,15 +164,13 @@
       "frameHeight": 832
     },
     "map_maison.png": {
-      "asset_ids": ["map/maison/brut_hd_U96_7_d90.png"],
-      "prompt": "CARTE=maison gen_map.py unique 7 96 0.9 : maquette de piece (plan_interieur, niveau 1, 14x9) a 96 px/case, PROMPT_INTERIEUR / NEGATIF_INTERIEUR de gen_map.py.",
-      "seed": 7,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0, denoise 0.9, euler/simple)",
-      "repixel": "gen_map.py carte_nette 64 (CARTE=maison) : 64 px/case, 896x576, dessinee a 448x288 unites, palette 256 couleurs sans tramage",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/maison/maison.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre maison",
+      "note": "1 pixel = 1 unite monde (piece du niveau 1, 14x9 cases). Composition decalquee de l'ancienne carte IA (assets-src/cartes/maison/reference/map_maison_ia.png). Grille et points (arrivee, lit, etabli) recalcules comme HomeInterior.ts et compares a grille_maison.json (export du jeu par dump_map.ts) : le build echoue au moindre ecart, si un mur peint ne couvre pas exactement ses cases, si la porte n'est pas sur la case de sortie ou si lit, etabli et tapis ne sont pas poses sur leurs cases.",
       "frames": 1,
-      "frameWidth": 896,
-      "frameHeight": 576
+      "frameWidth": 448,
+      "frameHeight": 288
     }
   }
 }
