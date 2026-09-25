@@ -63,7 +63,10 @@ export const SPRITES = {
   // 48 unites, pattes sur la ligne 35 (MONSTER_KINDS.chat : centre 24,
   // rayon 11).
   monster_chat: S("monster_chat.png", 4, 48, 48, 48, 48),
-  monster_crabe: S("monster_crabe.png", 4, 117, 117, 48, 48),
+  // Crabe : dessine avec Aseprite (assets-src/monstres/crabe/), cadre 48x48 =
+  // 48 unites, pattes sur la ligne 34 (MONSTER_KINDS.crabe : centre 24,
+  // rayon 10).
+  monster_crabe: S("monster_crabe.png", 4, 48, 48, 48, 48),
   // Pas encore livrés : planches non déclarées dans assets.json, repli placeholder
   monster_chat_sauvage: S("monster_chat_sauvage.png"),
   monster_mouette: S("monster_mouette.png"),

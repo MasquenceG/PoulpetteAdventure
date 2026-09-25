@@ -90,15 +90,12 @@
       "frameHeight": 48
     },
     "monster_crabe.png": {
-      "asset_ids": ["perso/crabe_concept_3.png"],
-      "prompt": "gen_perso.py concept_texte crabe (PERSOS['crabe'], orange) graine 3, choisie par l'utilisateur ; puis planche_unique crabe : animation 'walk' (trot).",
-      "seed": 3,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "planche_nette : grille native, cadre 117 px dessine a 48 unites, personnage 30 unites, pattes ligne 34",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/monstres/crabe/monster_crabe.pxs",
+      "construire": ".\\ase.ps1 build assets-src/monstres/crabe/monster_crabe.pxs --out assets-src/monstres/crabe/build",
       "frames": 4,
-      "frameWidth": 117,
-      "frameHeight": 117
+      "frameWidth": 48,
+      "frameHeight": 48
     },
     "item_coquillage.png": {
       "asset_ids": ["perso/item_coquillage_concept_1.png"],
