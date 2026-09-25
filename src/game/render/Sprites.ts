@@ -58,10 +58,11 @@ export const SPRITES = {
   poulpette_attack_up: S("poulpette_attack_up.png", 4, 48, 48, 48, 48),
   poulpette_attack_side: S("poulpette_attack_side.png", 4, 48, 48, 48, 48), // vers la droite
   poulpette_dash: S("poulpette_dash.png", 4, 48, 48, 48, 48),
-  // Monstres (encore issus de l'ancienne génération, résolution plus fine
-  // que leur taille en jeu) : 4 frames de trot (vue de face, miroir selon la
-  // direction)
-  monster_chat: S("monster_chat.png", 4, 87, 87, 48, 48),
+  // Monstres : 4 frames de trot (vue de face, miroir selon la direction).
+  // Chat : dessine avec Aseprite (assets-src/monstres/chat/), cadre 48x48 =
+  // 48 unites, pattes sur la ligne 35 (MONSTER_KINDS.chat : centre 24,
+  // rayon 11).
+  monster_chat: S("monster_chat.png", 4, 48, 48, 48, 48),
   monster_crabe: S("monster_crabe.png", 4, 117, 117, 48, 48),
   // Pas encore livrés : planches non déclarées dans assets.json, repli placeholder
   monster_chat_sauvage: S("monster_chat_sauvage.png"),
