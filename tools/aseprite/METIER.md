@@ -75,8 +75,20 @@ créerait un moiré).
 
 Quand l'utilisateur a choisi un design (fiche IA), « dans le même esprit » ne
 suffit pas : trois essais de la troupe construits avec des formes génériques
-(`px.sphere`, `px.tube`) ont été jugés « pas ressemblants » (25/09/2026). La
-méthode qui marche (4e essai) :
+(`px.sphere`, `px.tube`) ont été jugés « pas ressemblants » (25/09/2026). Le
+4e essai, nettement meilleur, combine deux changements — les deux comptent,
+pas un seul :
+
+- **Modèle** : agent `pixel-artist` lancé explicitement avec `model: opus`
+  (au lieu du `sonnet` par défaut de l'agent) pour ce travail de jugement
+  visuel fin (comparer objectivement une teinte, une proportion, la lecture
+  d'une expression). Sonnet, avec la même méthode ci-dessous, restait en
+  dessous. Repasser en Opus (`Agent(..., model: "opus")`) dès qu'un rendu
+  pixel art est jugé « pas assez ressemblant » après un essai en Sonnet, avant
+  de retenter d'autres ajustements de méthode.
+- **Méthode** (ce qui suit) : décalquer la fiche plutôt que réinterpréter.
+
+La méthode qui marche (4e essai) :
 
 1. Extraire la fiche **exacte** (`git show <commit>:public/assets/x.png`,
    attention : dans `cmd`, `^` est un caractère d'échappement, utiliser
