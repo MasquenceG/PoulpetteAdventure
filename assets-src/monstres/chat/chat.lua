@@ -1,19 +1,24 @@
 -- Chat : premier monstre de l'ile des Guilis (a chatouiller, pas a faire peur).
 --
---   .\assets-src\monstres\chat\build.ps1 -Rig
---   (ECRASE les .pxs : ne plus le relancer une fois qu'on les retouche a la main)
+--   .\ase.ps1 lua assets-src\monstres\chat\chat.lua --out assets-src\monstres\chat
+--   (ECRASE monster_chat.pxs : ne plus le relancer apres retouche manuelle)
 --
--- Fiche modele choisie par l'utilisateur : "Chat 2" (tigre gris, pattes
--- blanches). GAME_DESIGN.md : embete la plage, poursuite simple, contact
--- faible -- ennemi d'introduction, mignon jamais effrayant.
+-- REECRITURE COMPLETE (25/09/2026) : le premier essai (voir git aaa6343) a
+-- ete REJETE par l'utilisateur -- rayures trop discretes (presque invisibles
+-- a la taille du jeu), pas d'oreilles roses, pas de moustaches, queue sans
+-- anneaux visibles. Etudiee en detail avant cette reecriture
+-- (public/assets/monster_chat.png a l'origine, avant Aseprite) : marque en
+-- "M" nette sur le front, plusieurs rayures obliques sur les joues et les
+-- flancs, interieur d'oreille rose distinct, queue à anneaux clairement
+-- alternes, moustaches fines, pattes blanches avec separation des doigts.
+--
+-- Fiche modele : "Chat 2" (tigre gris, pattes blanches). GAME_DESIGN.md :
+-- embete la plage, poursuite simple, contact faible -- ennemi d'introduction,
+-- mignon jamais effrayant.
 --
 -- Cadre 48x48 = 48 unites monde. MONSTER_KINDS.chat : width/height 22 donc
--- rayon ~11 (src/game/entities/Monster.ts, moitie de width). Corps centre en
+-- rayon 11 (src/game/entities/Monster.ts, moitie de width). Corps centre en
 -- (24, 24) -> pattes sur la ligne 35 (centre + rayon).
---
--- Anatomie : petit chat assis/debout de face, robe grise tigree (rayures plus
--- sombres sur le dos/la tete), pattes et poitrail blancs, oreilles triangulaires,
--- queue enroulee sur le cote, gros yeux ronds (esprit Poulpette).
 
 local px = dofile("/app/lib/pixel.lua")
 
@@ -25,22 +30,30 @@ local LIGHT = px.light(-0.45, -0.7, 0.9)
 local PALETTE = "include ../../palette.pxs\n"
 
 local FUR = { "G", "g", "H", "h" }   -- robe grise
-local DARKER = { h = "H", H = "g", g = "G", G = "G" }
+local FUR_TH = { 0.16, 0.42, 0.78 }
+local WHITE = { "w", "w", "w", "w" }
 
 local function body(cx, cy, rx, ryTop, ryBot)
-  return px.sphere(FW, FH, cx, cy, rx, ryTop, ryBot,
-    { ramp = FUR, light = LIGHT, th = { 0.16, 0.42, 0.78 }, bottom = { 0.7, 0.9 } })
+  return px.sphere(FW, FH, cx, cy, rx, ryTop, ryBot, { ramp = FUR, light = LIGHT, th = FUR_TH, bottom = { 0.7, 0.9 } })
 end
 
 local function ear(cx, cy, r)
-  return px.sphere(FW, FH, cx, cy, r, r, r, { ramp = FUR, light = LIGHT, th = { 0.16, 0.42, 0.78 } })
+  return px.sphere(FW, FH, cx, cy, r, r, r, { ramp = FUR, light = LIGHT, th = FUR_TH })
 end
 
 local function leg(p)
-  return px.tube(FW, FH, p, { ramp = FUR, light = LIGHT, th = { 0.16, 0.42, 0.78 } })
+  return px.tube(FW, FH, p, { ramp = FUR, light = LIGHT, th = FUR_TH })
 end
 
 local EYE = { ".EE.", "WEEE", "WEEE", ".EE." }
+
+-- rayure : trait de 1-2 px uniquement sur des pixels DEJA fourrure grise
+-- (jamais sur le contour ni le blanc), pour ne jamais tomber en tache sur
+-- le poitrail.
+local function stripe(cv, x, y)
+  local c = cv:get(x, y)
+  if c == "G" or c == "g" or c == "H" or c == "h" then cv:set(x, y, "M") end
+end
 
 local function buildFrame(dy, legPhase, tailCurl)
   local cv = px.canvas(FW, FH)
@@ -52,12 +65,29 @@ local function buildFrame(dy, legPhase, tailCurl)
   px.drawPart(cv, backL, "O")
   px.drawPart(cv, backR, "O")
 
-  -- queue : tube qui s'enroule legerement sur le cote, base bien charnue
-  -- pour ne pas se perdre a cote du corps
-  local tail = px.tube(FW, FH, { x = cxB + 9, y = cyB + 5, angle = -55, len = 8, bend = -18, curl = tailCurl,
-                                   w0 = 3.4, w1 = 1.4, R0 = 2.6, R1 = 1.2 },
-                        { ramp = FUR, light = LIGHT, th = { 0.16, 0.42, 0.78 } })
+  -- ---- queue : tube qui s'enroule sur le cote, base charnue. Anneaux
+  -- sombres alternes dessines APRES (par-dessus la fourrure de base) pour
+  -- bien se lire, comme la fiche IA -- pas juste 1-2 rayures eparses.
+  local tailP = { x = cxB + 9, y = cyB + 5, angle = -55, len = 9, bend = -18, curl = tailCurl,
+                  w0 = 3.4, w1 = 1.3, R0 = 2.6, R1 = 1.2 }
+  local tail = px.tube(FW, FH, tailP, { ramp = FUR, light = LIGHT, th = FUR_TH })
   px.drawPart(cv, tail, "O")
+  -- anneaux : on reparcourt le trace du tube et on assombrit des tranches
+  -- regulieres (tous les ~2.6 px de longueur d'arc)
+  do
+    local pts = px.tubePath(tailP)
+    for _, q in ipairs(pts) do
+      local band = math.floor(q.s / 2.6) % 2
+      if band == 1 then
+        local nx, ny = -math.sin(q.th), math.cos(q.th)
+        for t = -q.r, q.r do
+          local x, y = math.floor(q.x + nx * t + 0.5), math.floor(q.y + ny * t + 0.5)
+          local c = cv:get(x, y)
+          if c == "G" or c == "g" or c == "H" or c == "h" then cv:set(x, y, "M") end
+        end
+      end
+    end
+  end
 
   -- corps : ovale plus large en bas
   local torso = body(cxB, cyB + dy, 9.5, 8.5, 9.5)
@@ -73,21 +103,49 @@ local function buildFrame(dy, legPhase, tailCurl)
     end
   end
 
-  -- pattes avant (devant le corps), blanches
+  -- rayures sur les flancs du corps (des deux cotes du poitrail blanc) :
+  -- plusieurs traits obliques courts, pas juste 2 points epars.
+  for _, s in ipairs({ { -8, -2 }, { -7, 0 }, { -6, 2 }, { -8, 4 }, { -6, 5 } }) do
+    stripe(cv, cxB + s[1], cyB + dy + s[2])
+  end
+  for _, s in ipairs({ { 8, -2 }, { 7, 0 }, { 6, 2 }, { 8, 4 }, { 6, 5 } }) do
+    stripe(cv, cxB + s[1], cyB + dy + s[2])
+  end
+
+  -- pattes avant (devant le corps), blanches, avec une petite separation de
+  -- doigts (2 traits sombres courts au bout)
   local frontL = px.tube(FW, FH, { x = cxB - 5, y = cyB + dy + 7, angle = 90, len = 4.5 - legPhase * 0.5, bend = 0, curl = 0, w0 = 3.0, w1 = 2.6 },
-                          { ramp = { "w", "w", "w", "w" }, light = LIGHT, th = { 0.3, 0.55, 0.8 } })
+                          { ramp = WHITE, light = LIGHT, th = { 0.3, 0.55, 0.8 } })
   local frontR = px.tube(FW, FH, { x = cxB + 5, y = cyB + dy + 7, angle = 90, len = 4.5 + legPhase * 0.5, bend = 0, curl = 0, w0 = 3.0, w1 = 2.6 },
-                          { ramp = { "w", "w", "w", "w" }, light = LIGHT, th = { 0.3, 0.55, 0.8 } })
+                          { ramp = WHITE, light = LIGHT, th = { 0.3, 0.55, 0.8 } })
   px.drawPart(cv, frontL, "O")
   px.drawPart(cv, frontR, "O")
+  local footBaseY = math.floor(cyB + dy + 7 + (4.5 - legPhase * 0.5))
+  cv:set(cxB - 6, footBaseY, "G")
+  cv:set(cxB + 6, footBaseY, "G")
 
   -- tete
   local cxH, cyH = cxB, cyB + dy - 9
+
+  -- oreilles : triangulaires grises avec interieur rose bien visible
   local earL = ear(cxH - 6.5, cyH - 6, 3.2)
   local earR = ear(cxH + 6.5, cyH - 6, 3.2)
   px.drawPart(cv, earL, "O")
   px.drawPart(cv, earR, "O")
-  local hd = head_sphere(cxH, cyH)
+  -- interieur rose : petite ellipse au centre de chaque oreille
+  for _, e in ipairs({ { cxH - 6.5, cyH - 6 }, { cxH + 6.5, cyH - 6 } }) do
+    for y = math.floor(e[2] - 1.4), math.ceil(e[2] + 1.4) do
+      for x = math.floor(e[1] - 1.2), math.ceil(e[1] + 1.2) do
+        local ox, oy = (x + 0.5 - e[1]) / 1.2, (y + 0.5 - e[2]) / 1.5
+        if ox * ox + oy * oy <= 1 then
+          local c = cv:get(x, y)
+          if c and c ~= "O" then cv:set(x, y, "e") end
+        end
+      end
+    end
+  end
+
+  local hd = px.sphere(FW, FH, cxH, cyH, 7.5, 7, 7.5, { ramp = FUR, light = LIGHT, th = FUR_TH })
   px.drawPart(cv, hd, "O")
 
   -- museau clair (blanc) sous les yeux
@@ -100,37 +158,48 @@ local function buildFrame(dy, legPhase, tailCurl)
     end
   end
 
-  -- rayures tigrees : uniquement sur les pixels DEJA fourrure grise (jamais
-  -- sur le contour ni le blanc du poitrail), sinon un trait tombe sur le
-  -- ventre blanc et se lit comme une tache/un bouton.
-  local function stripe(x, y)
-    local c = cv:get(x, y)
-    if c == "G" or c == "g" or c == "H" or c == "h" then cv:set(x, y, "M") end
-  end
-  -- front/dessus de la tete
-  stripe(cxH - 1, cyH - 8); stripe(cxH, cyH - 8)
-  stripe(cxH - 3, cyH - 7); stripe(cxH + 3, cyH - 7)
-  stripe(cxH - 4, cyH - 5); stripe(cxH + 4, cyH - 5)
-  -- dos du corps (cote gauche/droit du poitrail blanc, pas dessus)
-  stripe(cxB - 7, cyB + dy - 1); stripe(cxB - 6, cyB + dy + 2)
-  stripe(cxB + 7, cyB + dy - 1); stripe(cxB + 6, cyB + dy + 2)
+  -- ---- rayures tigrees : marque en "M" nette sur le front + plusieurs
+  -- rayures obliques sur les joues (erreur precedente : 6 points epars,
+  -- presque invisibles a la taille du jeu -- ici une vraie marque continue).
+  -- front : "M" fait de segments qui se touchent
+  stripe(cv, cxH, cyH - 9); stripe(cv, cxH, cyH - 8)
+  stripe(cv, cxH - 1, cyH - 8); stripe(cv, cxH + 1, cyH - 8)
+  stripe(cv, cxH - 2, cyH - 7); stripe(cv, cxH + 2, cyH - 7)
+  stripe(cv, cxH - 3, cyH - 6); stripe(cv, cxH + 3, cyH - 6)
+  -- rayures obliques sur le sommet/derriere de la tete
+  stripe(cv, cxH - 5, cyH - 5); stripe(cv, cxH - 5, cyH - 4)
+  stripe(cv, cxH + 5, cyH - 5); stripe(cv, cxH + 5, cyH - 4)
+  -- rayures sur les joues (sous et a cote des yeux, plusieurs traits courts)
+  stripe(cv, cxH - 6, cyH - 1); stripe(cv, cxH - 6, cyH)
+  stripe(cv, cxH - 5, cyH + 1)
+  stripe(cv, cxH + 6, cyH - 1); stripe(cv, cxH + 6, cyH)
+  stripe(cv, cxH + 5, cyH + 1)
 
   -- yeux ronds
   cv:stamp(cxH - 5, cyH - 3, EYE, { E = "E", W = "W" })
   cv:stamp(cxH + 2, cyH - 3, EYE, { E = "E", W = "W" })
 
-  -- petit nez et bouche en U (pas de dents, ferme)
-  cv:set(cxH, cyH + 1, "P")
-  cv:set(cxH - 1, cyH + 2, "O")
-  cv:set(cxH + 1, cyH + 2, "O")
+  -- petit nez rose (triangle net) et bouche en U tres discrete (pas de
+  -- dents, fermee) -- la bouche precedente (2 points "O") se lisait comme
+  -- deux taches noires disjointes plutot qu'un sourire.
+  cv:set(cxH, cyH + 1, "e")
+  cv:set(cxH - 1, cyH + 1, "e")
+  cv:set(cxH, cyH + 2, "M")
+  cv:set(cxH - 1, cyH + 3, "M"); cv:set(cxH + 1, cyH + 3, "M")
+
+  -- moustaches : 3 fines lignes droites BLANCHES (contraste net requis, "u"
+  -- gris clair se perdait sur fond gris/transparent) de chaque cote du
+  -- museau, qui depassent dans le vide hors de la silhouette (fiche IA).
+  for _, ddy in ipairs({ -1, 0, 1 }) do
+    for t = 1, 4 do
+      cv:set(math.floor(cxH - 4 - t), math.floor(cyH + 1 + ddy), "w")
+      cv:set(math.floor(cxH + 4 + t), math.floor(cyH + 1 + ddy), "w")
+    end
+  end
 
   px.fillHoles(cv, "O", { cv })
 
   return cv
-end
-
-function head_sphere(cxH, cyH)
-  return px.sphere(FW, FH, cxH, cyH, 7.5, 7, 7.5, { ramp = FUR, light = LIGHT, th = { 0.16, 0.42, 0.78 } })
 end
 
 -- ------------------------------------------------------------- frames walk (trot)
