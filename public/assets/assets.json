@@ -69,9 +69,10 @@
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/personnages/marmotte/npc_marmotte.pxs",
       "construire": ".\\ase.ps1 build assets-src/personnages/marmotte/npc_marmotte.pxs --out assets-src/personnages/marmotte/build",
+      "note": "dessine natif 240x240 (3x) via marmotte.lua, affiche 80x80 en jeu (downscale plus-proche-voisin)",
       "frames": 4,
-      "frameWidth": 80,
-      "frameHeight": 80
+      "frameWidth": 240,
+      "frameHeight": 240
     },
     "npc_chouette.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",

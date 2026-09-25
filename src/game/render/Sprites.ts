@@ -73,9 +73,10 @@ export const SPRITES = {
   fx_bubble: S("fx_bubble.png"),
   // PNJ : 4 frames d'attente (la Grosse Marmotte respire, la chouette chante)
   // Grosse Marmotte : dessinee avec Aseprite (assets-src/personnages/marmotte/),
-  // cadre 80x80 = 80 unites, bas sur la ligne 52 (cercle de collision Npc :
+  // native 240x240 (3x le detail, downscale plus-proche-voisin net), AFFICHEE
+  // a 80x80 unites inchangees, bas sur la ligne 52 (cercle de collision Npc :
   // centre 40, rayon 12).
-  npc_marmotte: S("npc_marmotte.png", 4, 80, 80, 80, 80),
+  npc_marmotte: S("npc_marmotte.png", 4, 240, 240, 80, 80),
   // Petite chouette qui chante : dessinee avec Aseprite (assets-src/personnages/
   // chouette/), cadre 64x64 = 64 unites, bas sur la ligne 44 (cercle de
   // collision Npc : centre 32, rayon 12).
