@@ -117,8 +117,6 @@ local pinks = {
   -- N : le long du trou a gauche, puis vers le bas a gauche
   { { 19.6,24.4, 21,26.6, 21.2,28.6, 19.8,30.4, 18.4,32.6, 17,35.4, 15.8,38.2, 14.8,40.6, 14.6,42.6 }, 3.6 },
   { { 13.8,42.8, 16.6,43.2, 19.6,42.6 }, 3 },
-  -- bord gauche
-  { { 5.8,26.2, 5.4,29, 5.2,31.4, 6.6,32.8, 9.4,32.4 }, 4 },
   -- sous le trou : levre rose, deux coulures vers le bas
   { { 24.8,34.4, 27.6,34.6, 30.6,34.4 }, 1.8 },
   { { 24.6,35, 22.8,37.4, 21.2,39.4, 19.4,41.2 }, 3.2 },
@@ -132,6 +130,9 @@ for _, s in ipairs(pinks) do
   s[2] = type(s[2]) == "table" and { s[2][1] * PW, s[2][2] * PW } or s[2] * PW
 end
 for _, s in ipairs(pinks) do T:stroke(s[1], s[2], PKD, ON_ICE) end
+-- flaque rose sur le bord gauche
+T:fill({ 4.2,25.8, 6.6,25.2, 8.6,25.8, 8.8,27.6, 7.8,29.4, 8.6,30.8, 11.4,30.8, 12,32.4,
+  10.6,34, 8,34.8, 5.6,34.4, 4,32.6, 3.6,29.4 }, PK, { clip = body, on = ON_ICE.on, line = PKD, t = 1 })
 for _, s in ipairs(pinks) do
   local wd = s[2]
   local function core(v) return math.max(v - 1.7, 1) end
@@ -165,6 +166,11 @@ for key, v in pairs(P) do
   end
 end
 for key, v in pairs(shade) do P[key] = v end
+-- quelques grains gris dans le blanc (fiche : 'H', 'K' epars)
+for _, g in ipairs({ { 41,9.6, 42.2,10.2 }, { 16.2,25.4, 17.2,25.8 }, { 14.2,27, 15,27.4 },
+    { 12.6,13.4, 13.4,13.4 }, { 33.4,37.4, 34.2,37.4 }, { 19.4,36.6, 20.2,36.6 }, { 42.4,28.4, 43.2,28.4 } }) do
+  T:stroke(g, 1, WHM, { on = on(WH) })
+end
 
 -- ------------------------------------------------------------ paroi et trou
 local HOLE = { 28.6,23, 31,23.7, 33,25, 34,27.5, 33.8,30, 32.6,31.8, 30.5,33, 27.6,33,

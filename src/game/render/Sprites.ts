@@ -123,11 +123,11 @@ export const SPRITES = {
   node_cassonade: S("node_cassonade.png", 1, 84, 84, 30, 30),
   // Objets
   // Icônes du Sac : résolution native, dessinées sur 26 px d'écran (CSS)
-  // Coquillage : dessiné avec Aseprite (assets-src/objets/coquillage/),
+  // Coquillage et beignet : dessinés avec Aseprite (assets-src/objets/),
   // natif 68x68 : 26 px CSS x densité 2,625 (téléphone visé) = 68 pixels
   // réels, soit 1 pixel natif = 1 pixel de l'écran.
   item_coquillage: S("item_coquillage.png", 1, 68, 68, 26, 26),
-  item_beignet: S("item_beignet.png", 1, 55, 55, 26, 26),
+  item_beignet: S("item_beignet.png", 1, 68, 68, 26, 26),
   item_cassonade: S("item_cassonade.png", 1, 77, 77, 26, 26),
   // Interface
   ui_heart: S("ui_heart.png", 2, 16, 16)

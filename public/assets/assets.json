@@ -111,15 +111,13 @@
       "frameHeight": 68
     },
     "item_beignet.png": {
-      "asset_ids": ["perso/item_beignet_concept_1.png"],
-      "prompt": "gen_perso.py concept_objet item_beignet graine 1 (variante choisie par l'utilisateur) ; puis icone_nette, trou du beignet rendu transparent.",
-      "seed": 1,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "icone_nette : grille native, cadre 55 px dessine a 26 px (icone du Sac), palette 32 couleurs",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/beignet/item_beignet.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre beignet",
+      "note": "decalque de la fiche IA (assets-src/objets/beignet/reference/item_beignet_ia.png, git ef3da69) via beignet.lua ; natif 68x68, affiche 26x26 px CSS dans le Sac (68 pixels reels a densite 2,625) ; trou du beignet transparent",
       "frames": 1,
-      "frameWidth": 55,
-      "frameHeight": 55
+      "frameWidth": 68,
+      "frameHeight": 68
     },
     "item_cassonade.png": {
       "asset_ids": ["perso/item_cassonade_concept_1.png"],
