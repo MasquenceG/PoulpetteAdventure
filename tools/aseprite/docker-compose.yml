@@ -1,0 +1,47 @@
+name: poulpette-aseprite
+
+# Aseprite compile depuis les sources, en deux images construites par le
+# Dockerfile voisin. Images LOCALES uniquement : l'EULA d'Aseprite autorise la
+# compilation pour un usage personnel, pas la redistribution du binaire (ne
+# jamais les pousser sur un registre). Les noms d'images reprennent ceux du
+# prototype pixel-art : les images deja compilees sur cette machine servent
+# telles quelles.
+
+services:
+  # Aseprite en ligne de commande, pilote en Lua par ase.ps1 (racine du depot).
+  # Declare ici seulement pour le construire :
+  #   docker compose -f tools\aseprite\docker-compose.yml build aseprite
+  # ase.ps1 le lance a la demande, dans un conteneur jetable sans reseau.
+  aseprite:
+    build:
+      context: .
+      target: cli
+    image: pixelart-aseprite
+    profiles: ["aseprite"]
+    network_mode: none
+
+  # L'interface d'Aseprite dans le navigateur : http://127.0.0.1:5800
+  # Demarrage : `.\ase.ps1 ui` (construit l'image au premier lancement).
+  aseprite-ui:
+    build:
+      context: .
+      target: gui
+    image: pixelart-aseprite-ui
+    container_name: poulpette-aseprite-ui
+    profiles: ["aseprite-ui"]
+    restart: "no"
+    environment:
+      DARK_MODE: "1"
+      DISPLAY_WIDTH: "1920"
+      DISPLAY_HEIGHT: "1080"
+    volumes:
+      # Le depot du jeu : /workspace/assets-src, /workspace/public/assets...
+      - ../..:/workspace
+      # Preferences d'Aseprite, conservees entre deux demarrages.
+      - aseprite-config:/config
+    ports:
+      # 127.0.0.1 uniquement : joignable depuis ce PC seulement.
+      - "127.0.0.1:5800:5800"
+
+volumes:
+  aseprite-config:

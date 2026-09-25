@@ -140,21 +140,21 @@ depuis les cartes peintes : à retirer à la fin, pas à dessiner.
 **Étapes** — une PR vers `staging` par étape, chacune montrée à l'utilisateur
 et validée avant la suivante :
 
-0. **Fondations** (sans changement visible)
-   - `assets-src/` dans le dépôt : sources versionnées avec le jeu (les
-     travaux Poulpette et Guilis y sont rapatriés depuis `pixel-art\sprites\`),
-     palette partagée `assets-src/palette.pxs` relevée sur ces deux assets,
-     script qui construit tout et copie les PNG dans `public/assets/`.
+0. ✅ **Fondations** (branche `claude/agent-aseprite`)
+   - Outillage Aseprite rapatrié dans le dépôt, le prototype `pixel-art`
+     n'est plus utilisé : `.\ase.ps1`, `tools/aseprite/` (Dockerfile, scripts,
+     bibliothèque Lua, `METIER.md`, `API-LUA.md`).
+   - `assets-src/` : sources versionnées avec le jeu (travaux Poulpette et
+     Guilis rapatriés), palette partagée `palette.pxs`, `build.ps1` qui
+     construit tout et livre les PNG déclarés « Aseprite ».
    - Nouveau format de provenance dans `assets.json` (outil, source, commande).
-   - **Zoom entier** du moteur : le monde est aujourd'hui agrandi d'un facteur
-     non entier (≈ 3,38 pixels d'écran par unité sur un téléphone 1080p),
-     donc certaines rangées de pixels font 3 pixels d'écran et d'autres 4.
-     Arrondir le facteur (écran × densité) à l'entier le plus proche, pour le
-     monde comme pour les icônes du Sac. Change le cadrage (≈ 11 cases de haut
-     au lieu de 10) : à faire valider en jeu. Revue `tech-lead`.
-   - Retrait de `assets-local-creation/` : ses scripts dépendent de ComfyUI,
-     supprimé. On garde les photos de la peluche (→ `assets-src/reference/`)
-     et le test de fumée des cartes (→ `scripts/`).
+   - **Zoom entier** du moteur (`Game.resize`) : ≈ 3,38 pixels d'écran par
+     unité sur un téléphone 1080p devient 3, donc des pixels réguliers ;
+     ≈ 11 cases de haut au lieu de 10. À valider en jeu. Reste à faire pour
+     les icônes du Sac (étape 3).
+   - `assets-local-creation/` retiré (scripts IA morts) ; photos de la peluche
+     → `assets-src/reference/`, test de fumée → `scripts/smoke_carte.mjs`,
+     export de grille → `assets-src/cartes/dump_map.ts`.
 1. **Poulpette et l'île des Guilis**, déjà dessinées : avant/après en jeu,
    validation, intégration. La nouvelle Guilis est plus sobre que la carte
    peinte actuelle : la montrer côte à côte, retoucher avant d'intégrer.

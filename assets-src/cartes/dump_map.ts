@@ -2,13 +2,13 @@
 // peinte soit générée sur la disposition réelle (et donc alignée avec les
 // collisions). Réutilise le code du jeu plutôt que de recopier la géométrie.
 //
-//   npx tsx assets-local-creation/dump_map.ts guilis > guilis.json
-//   npx tsx assets-local-creation/dump_map.ts dodo > dodo.json
-//   npx tsx assets-local-creation/dump_map.ts maison > maison.json
-import { Tile, TILE } from "../src/game/constants";
-import { DodoIsland } from "../src/game/world/DodoIsland";
-import { GuilisIsland } from "../src/game/world/GuilisIsland";
-import { HomeInterior } from "../src/game/world/HomeInterior";
+//   npx tsx assets-src/cartes/dump_map.ts guilis > guilis.json
+//   npx tsx assets-src/cartes/dump_map.ts dodo > dodo.json
+//   npx tsx assets-src/cartes/dump_map.ts maison > maison.json
+import { Tile, TILE } from "../../src/game/constants";
+import { DodoIsland } from "../../src/game/world/DodoIsland";
+import { GuilisIsland } from "../../src/game/world/GuilisIsland";
+import { HomeInterior } from "../../src/game/world/HomeInterior";
 
 const id = process.argv[2] ?? "guilis";
 const names = Object.fromEntries(

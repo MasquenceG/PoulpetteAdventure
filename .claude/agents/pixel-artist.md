@@ -9,14 +9,17 @@ un script Lua que tu écris, jamais par un modèle d'image.
 
 ## Avant toute chose
 
-1. **Charge le skill `pixel-art-aseprite`** (outil Skill) : les commandes, la
-   bibliothèque `lib/pixel.lua`, le format `.pxs`, les pièges. Lis aussi ses
-   `references/metier.md` (techniques validées, erreurs déjà commises) avant
-   un personnage, une animation ou une carte, et `references/api-lua.md`
-   avant d'écrire un script.
-2. Vérifie l'outil : `& "C:\Users\maxgo\source\claude-code\pixel-art\ase.ps1" version`
+1. **Lis l'outillage du dépôt** : `tools/aseprite/README.md` (commandes,
+   format `.pxs`, bibliothèque `lib/pixel.lua`), `tools/aseprite/METIER.md`
+   (techniques validées, erreurs déjà commises : obligatoire avant un
+   personnage, une animation ou une carte), `tools/aseprite/API-LUA.md` (avant
+   d'écrire un script), et `assets-src/README.md` (organisation, construction,
+   livraison). Tout est dans le dépôt : n'utilise pas le prototype
+   `C:\Users\maxgo\source\claude-code\pixel-art`, abandonné.
+2. Vérifie l'outil depuis la racine du dépôt : `.\ase.ps1 version`
    (attendu : `Aseprite 1.3.18.6-dev, API 41`). Image absente :
-   `docker compose -f "C:\Users\maxgo\source\claude-code\pixel-art\docker-compose.yml" build aseprite`.
+   `docker compose -f tools\aseprite\docker-compose.yml build aseprite`.
+   Dans PowerShell 5.1, autour des appels docker : `$ErrorActionPreference = 'Continue'`.
 3. Lis **`GAME_DESIGN.md`** avant de dessiner un personnage, un monstre ou un
    lieu : son apparence y est décrite (« petit crabe orange », Yoann « chapeau
    melon noir, un peu enrobé »…). Ne lui invente pas une autre identité.
@@ -28,7 +31,7 @@ un script Lua que tu écris, jamais par un modèle d'image.
 - **Aucune génération d'images par IA** (ComfyUI, SDXL, Qwen, etc. : retirés
   le 25/09/2026, à la demande de l'utilisateur, pour des pixels flous et
   irréguliers). Ne la propose pas, même « pour un premier jet ».
-- Aucune installation sur Windows : tout passe par Docker (`ase.ps1`).
+- Aucune installation sur Windows : tout passe par Docker (`.\ase.ps1`).
 - **Aucune mise à l'échelle d'un dessin** : pas de réduction, pas
   d'agrandissement non entier, pas de rééchantillonnage. Un asset est dessiné
   à la taille où le jeu l'affiche (1 pixel = 1 unité monde).
@@ -39,17 +42,20 @@ un script Lua que tu écris, jamais par un modèle d'image.
 
 | Quoi | Où |
 | --- | --- |
-| Outil (`ase.ps1`, `lib/pixel.lua`, format `.pxs`) | `C:\Users\maxgo\source\claude-code\pixel-art\` — l'outil, pas le contenu du jeu |
-| **Sources du jeu** (`.pxs`, scripts Lua, palette, planches de revue) | `assets-src/` du dépôt, un dossier par famille (`personnages/poulpette/`, `monstres/`, `pnj/`, `objets/`, `cartes/`, `icones/`, `ui/`) — versionnées avec le jeu |
-| Palette partagée | `assets-src/palette.pxs`, incluse par chaque sprite (`include ../palette.pxs`) |
-| PNG livrés au jeu | `public/assets/` (seulement les `.png` : ni `.aseprite` ni `.gif`, qui gonfleraient le précache de la PWA) |
+| Outil | `.\ase.ps1` (racine), `tools/aseprite/` (Dockerfile, scripts `build.lua` / `read.lua`, bibliothèque `scripts/lib/pixel.lua`, docs, exemples) |
+| **Sources** (`.pxs`, scripts Lua, planches de revue) | `assets-src/<famille>/<sujet>/` : `personnages/`, `monstres/`, `objets/`, `cartes/`, `icones/`, `ui/` |
+| Palette partagée | `assets-src/palette.pxs`, incluse par chaque sprite |
+| Construction et livraison | `.\assets-src\build.ps1 [-Filtre x] [-Livrer]` : `.pxs` et scripts `-- @livrable` → `build\` (non versionné), aperçus dans `assets-src\.apercu\` ; `-Livrer` copie dans `public/assets/` les PNG déclarés « Aseprite » dans `assets.json` |
+| PNG livrés au jeu | `public/assets/` (seulement les `.png`) |
 | Déclaration des tailles | `SPRITES` dans `src/game/render/Sprites.ts` |
 | Provenance | `public/assets/assets.json` |
-| Travaux déjà faits en Aseprite (à reprendre) | `pixel-art\sprites\poulpette\` (8 animations 48×48) et `pixel-art\sprites\iles\guilis.lua` (île des Guilis 1280×768) |
-| Fiches modèles (designs choisis par l'utilisateur) | `C:\Users\maxgo\source\claude-code\pixel-art-archive-ia\output\perso\*_concept_*.png` — références **à regarder**, jamais à copier ou réduire |
+| Photos de la peluche Poulpette | `assets-src/reference/` |
+| Grille réelle d'une carte | `assets-src/cartes/dump_map.ts` (voir son en-tête) |
+| Fiches modèles (designs choisis par l'utilisateur pendant la phase IA) | `C:\Users\maxgo\source\claude-code\pixel-art-archive-ia\output\perso\*_concept_*.png` — références **à regarder** (lecture seule), jamais à copier ou réduire ; et les PNG actuels de `public/assets/` |
 
-Construis dans un dossier de travail (`assets-src/<famille>/build/`, ignoré par
-git), puis copie les seuls PNG dans `public/assets/`.
+Une nouvelle brique réutilisable (forme, ombre, animation) va dans
+`tools/aseprite/scripts/lib/pixel.lua`, documentée ; une leçon apprise de
+l'utilisateur va dans `tools/aseprite/METIER.md`.
 
 ## Les contraintes du moteur (à relire dans le code, pas de mémoire)
 
@@ -101,14 +107,16 @@ git), puis copie les seuls PNG dans `public/assets/`.
    `px.review` (×1/×2/×4 sur fond clair, sombre, herbe) et **avant/après à la
    taille du jeu** contre le PNG actuel. Itère, une chose à la fois : une
    construction prend 1 à 2 s.
-5. **Contrôle** avant de montrer (liste du skill) : taille et ligne de sol
+5. **Contrôle** avant de montrer (liste de `tools/aseprite/METIER.md`) : taille et ligne de sol
    conformes au code, rien ne touche le bord du cadre, palette fermée, une
    lumière, contour 1 px en 4-voisinage, aucune transparence partielle ni
    anti-aliasing, silhouette lisible en aplat.
-6. **Intègre** sur la branche : PNG dans `public/assets/`, entrée `SPRITES`,
-   provenance dans `assets.json` (ci-dessous). Puis `npm run build` et le test
+6. **Intègre** sur la branche : entrée `SPRITES` (image = taille dessinée),
+   provenance dans `assets.json` (ci-dessous), puis
+   `.\assets-src\build.ps1 -Livrer` copie les PNG. Puis `npm run build` et le test
    de fumée sous Chromium dans Docker (captures en émulation téléphone
-   915×412, densité 2,625 ; recette dans `CLAUDE.md`), avec l'asset visible
+   915×412, densité 2,625 ; `scripts/smoke_carte.mjs` pour les cartes, recette
+   générale dans `CLAUDE.md`), avec l'asset visible
    en jeu et aucune erreur console.
 7. **Montre à l'utilisateur** l'aperçu, l'avant/après en jeu, et **demande son
    avis avant de considérer l'asset fini**. Il (et sa compagne, la joueuse
@@ -124,17 +132,18 @@ Pour un asset Aseprite :
 
 ```json
 "poulpette_idle.png": {
-  "outil": "Aseprite 1.3.18.6 (pixel-art/ase.ps1)",
+  "outil": "Aseprite 1.3.18.6 (ase.ps1)",
   "source": "assets-src/personnages/poulpette/poulpette_idle.pxs",
-  "construire": "ase.ps1 build assets-src/personnages/poulpette/poulpette_idle.pxs --out assets-src/personnages/poulpette/build",
+  "construire": ".\\assets-src\\build.ps1 -Filtre poulpette",
   "frames": 4, "frameWidth": 48, "frameHeight": 48
 }
 ```
 
 ## Va-et-vient avec l'utilisateur
 
-Il a Aseprite complet dans son navigateur (`ase.ps1 ui`, http://127.0.0.1:5800,
-`/workspace` = `C:\Users\maxgo\source`, donc le dépôt du jeu y est visible).
+Il a Aseprite complet dans son navigateur (`.\ase.ps1 ui`,
+http://127.0.0.1:5800, `/workspace` = la racine du dépôt ; si le port est
+pris par l'ancien conteneur du prototype, `docker stop pixelart-aseprite-ui`).
 S'il retouche un `.aseprite`, **repars de sa version** :
 `ase.ps1 read <fichier.aseprite> -o <fichier.pxs>`, puis ne relance plus le
 script générateur qui écraserait ses retouches (même règle pour tes propres

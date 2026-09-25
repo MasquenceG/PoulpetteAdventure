@@ -34,8 +34,10 @@ manque que les PNG (voir « Les assets » plus bas).
 - Icônes PWA (`public/icons/`) : icône « La vague » (192, 512 et maskable
   512), choisie par l'utilisateur, version IA à redessiner en pixel art.
   Android uniquement : pas d'icône Apple ni desktop.
-- Assets : `& "C:\Users\maxgo\source\claude-code\pixel-art\ase.ps1" <build|lua|read|version|ui>`
-  (Aseprite dans Docker) — voir l'agent `pixel-artist`.
+- `.\ase.ps1 <build|lua|read|version|ui>` — Aseprite dans Docker
+  (`tools/aseprite/`), pour dessiner les assets ; `.\assets-src\build.ps1
+  [-Filtre x] [-Livrer]` construit toutes les sources et livre les PNG.
+  Voir l'agent `pixel-artist` et `assets-src/README.md`.
 - **Page `/debug`** (`npm run dev` puis `/debug`, ou en jeu : 5 taps sur le
   numéro de version en bas à gauche) : éditer la sauvegarde, scénarios de
   test, triches (invincible, noclip, hitbox…), supprimer la sauvegarde.
@@ -122,11 +124,12 @@ avant tout geste utilisateur).
 ### Beta 1 — les assets (en cours)
 
 **Les assets sont dessinés au pixel près avec Aseprite**, dans Docker, par
-l'agent **`pixel-artist`** (`.claude/agents/pixel-artist.md`, qui s'appuie sur
-le skill `pixel-art-aseprite` et l'outil
-`C:\Users\maxgo\source\claude-code\pixel-art\ase.ps1`). **Plus aucune
-génération d'images par IA** (abandonnée le 25/09/2026 : pixels flous et
-irréguliers). Plan de remplacement, inventaire et étapes : **ROADMAP.md,
+l'agent **`pixel-artist`** (`.claude/agents/pixel-artist.md`). Tout est dans
+ce dépôt : outil `.\ase.ps1` et `tools/aseprite/` (Dockerfile, scripts,
+bibliothèque Lua, `METIER.md`), sources dans `assets-src/`. Le prototype
+`C:\Users\maxgo\source\claude-code\pixel-art` n'est plus utilisé. **Plus
+aucune génération d'images par IA** (abandonnée le 25/09/2026 : pixels flous
+et irréguliers). Plan de remplacement, inventaire et étapes : **ROADMAP.md,
 Beta 1**.
 
 - **Direction artistique** : pixel art cozy en vue 3/4 (« 2.5D ») façon
@@ -145,8 +148,10 @@ Beta 1**.
   largeurDessinée, hauteurDessinée)` dans `Sprites.ts`. Un asset Aseprite est
   dessiné à sa taille en jeu (image = taille dessinée). Le moteur ignore un
   PNG de mauvaise taille et garde le placeholder.
-- `assets-local-creation/` : scripts de l'ancienne génération IA (ComfyUI,
-  supprimé), obsolètes, à retirer (ROADMAP, étape 0).
+- **Zoom entier** (`Game.resize`) : le monde est agrandi d'un nombre entier
+  de pixels réels d'écran par unité, le plus proche de 10 cases de haut ;
+  sinon les rangées de pixels sont irrégulières. La hauteur visible varie
+  donc un peu selon l'écran.
 
 Reste aussi à faire : l'effet 2.5D complet (Poulpette qui passe *derrière* un
 toit ou un feuillage : calque de premier plan, tri en Y), l'écran titre et

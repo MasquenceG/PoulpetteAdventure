@@ -1,5 +1,6 @@
 // Test de fumée d'une carte peinte : captures, assets chargés, erreurs, et
-// collision contre l'arbre (24, 5). Commande dans README.md de ce dossier.
+// collision contre un obstacle (CARTE=guilis|dodo|maison). Depuis la racine :
+//   docker run --rm -e CARTE=guilis -v "${PWD}:/app" -v "${PWD}\scripts\shots:/out" -w /app mcr.microsoft.com/playwright:v1.48.0-jammy sh -c "npm install --silent --no-save playwright-core@1.48.0 >/dev/null 2>&1; npm run build >/tmp/b.log 2>&1 || cat /tmp/b.log; npx vite preview --port 4173 --host 127.0.0.1 >/tmp/v.log 2>&1 & sleep 6; node scripts/smoke_carte.mjs"
 import { chromium } from "playwright-core";
 
 const erreurs = [];

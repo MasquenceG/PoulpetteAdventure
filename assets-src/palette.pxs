@@ -1,0 +1,25 @@
+# Palette partagee du jeu : a inclure dans chaque sprite (`include ../../palette.pxs`
+# selon la profondeur du dossier). Tous les assets tirent leurs couleurs d'ici :
+# c'est ce qui fait tenir le jeu ensemble.
+#
+# Regles : une rampe de 4 teintes par matiere (ombre profonde, ombre, base,
+# lumiere), ombres un peu plus froides, lumieres un peu plus chaudes ; contour
+# brun-prune, jamais noir pur ; une lumiere unique en haut a gauche. Une
+# nouvelle matiere = une nouvelle rampe ICI (avec des lettres libres), pas une
+# palette locale. '#' interdit comme lettre (commentaire).
+#
+# Point de depart : la palette de Poulpette (assets-src/personnages/poulpette/).
+
+palette
+. transparent
+O #2a1c24    # contour (commun a tous les sprites)
+E #1a1216    # yeux, bouche
+W #ffffff    # reflet des yeux
+# Poulpette : creme
+S #c9a98f    # ombre
+s #e3cfae    # demi-ombre
+C #f7eecb    # creme
+L #fdf9e6    # lumiere
+# Poulpette : dessous des tentacules, mauve
+D #7e5560    # fonce
+d #a77a73    # base

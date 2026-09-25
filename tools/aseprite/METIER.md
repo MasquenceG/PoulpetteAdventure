@@ -1,0 +1,139 @@
+# Le métier : techniques validées et erreurs déjà commises
+
+Tout ce qui suit a été appris en produisant les assets de PoulpetteAdventure
+avec l'utilisateur, en septembre 2026. Chaque point vient d'un essai regardé à
+l'aperçu, souvent d'une critique de l'utilisateur.
+
+## Sommaire
+
+1. Avant de dessiner
+2. Personnage animé
+3. Carte / décor
+4. Petits objets et icônes
+5. Erreurs déjà commises (à ne pas refaire)
+6. Liste de contrôle avant de montrer
+
+---
+
+## 1. Avant de dessiner
+
+- **Mesure l'existant.** Si l'asset en remplace un, relève sa taille réelle
+  dans le jeu, sa largeur utile, sa ligne de sol, sa palette
+  (`ase.ps1 read existant.png` liste les couleurs par fréquence). La première
+  Poulpette était trop petite et trop tassée par rapport à l'ancienne : ça ne
+  se voit qu'en les comparant côte à côte à la taille du jeu.
+- **Lis le code du jeu** pour les dimensions : taille de tuile, cadre et
+  taille dessinée des sprites, grille des cartes. Ne devine pas.
+- **Regarde les références** fournies (photos, captures de style). Décris-toi
+  ce qui fait l'identité du sujet avant de poser un pixel. Pour Poulpette :
+  dôme crème, petits yeux noirs brillants écartés, sourire fin, tentacules
+  duveteux qui s'enroulent, dessous côtelé.
+- **Palette** : 4 teintes par matière (ombre profonde, ombre, base, lumière),
+  plus un contour. Ombres légèrement plus froides/saturées, lumières plus
+  chaudes. Réutilise la palette d'un asset voisin pour la cohérence.
+
+## 2. Personnage animé
+
+**Structure** (voir `assets-src/personnages/poulpette/poulpette.lua`) :
+
+- Calques séparés : `fond` (membres derrière), `avant` (membres devant),
+  `tete` / corps, `visage`. Le visage à part permet clignement et
+  expressions en ne redessinant qu'un calque.
+- Chaque frame est une **variation de paramètres** de la même construction :
+  décalage vertical de 1 px (respiration, rebond de marche), écrasement
+  `sx`/`sy` de ±4 à 8 % (anticipation, impact), écartement et enroulement des
+  membres. Le style reste identique d'une frame à l'autre par construction.
+- Vues : face, dos (même disposition, sans visage, membres avant passés
+  derrière), profil vers la droite (le jeu fait le miroir). Le profil
+  demande sa propre disposition, plus compacte, pas la vue de face décalée.
+- 4 frames par animation, planche horizontale. Durées : repos 250 ms,
+  marche 125 ms, attaque 90 ms, dash 80 ms.
+- **Vérifie les bords** : rien ne doit toucher la ligne 0 du cadre (la tête
+  était coupée dans l'attaque vers le haut et le dash). Un petit contrôle
+  automatique (première/dernière ligne non vide de chaque calque) évite ça.
+- **Planche de revue** : toutes les animations, une ligne chacune, sur de
+  l'herbe (`assets-src/personnages/poulpette/planche.lua`), et un avant/après à la taille du
+  jeu (`compare.lua`).
+
+**Visage** : yeux 4×4 arrondis (coins vides) avec un reflet blanc en haut à
+gauche ; de profil 3×4. Clignement : une ligne horizontale. Bouche : 4 à 6 px
+en U. Pas de joues roses si le modèle n'en a pas.
+
+**Tentacules / membres souples** (`px.tube`) :
+
+- Tige **courte** qui part en éventail, puis spirale. Rayon de spirale
+  décroissant (R0 ≈ 3,5–4,2 → R1 ≈ 1,6), largeur 5–5,5 → 2,2 px : il faut que
+  la boucle soit nettement plus large que le membre, sinon elle devient un
+  beignet plein avec un trou.
+- Face intérieure de la spirale dans la teinte « dessous » (mauve pour
+  Poulpette) : c'est ce qui fait lire l'enroulement.
+- Trait entre deux tours dans la teinte la plus sombre, pas en noir.
+- `px.fillHoles` pour boucher le cœur des spirales (sinon on voit le sol).
+- Trop de membres qui se recouvrent dans un petit espace = fouillis
+  illisible. En retirer vaut mieux qu'en ajouter.
+
+## 3. Carte / décor
+
+Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcul).
+
+- **Grille exacte du jeu** : recalcule-la avec le même code que le jeu
+  (formules comprises). Chaque élément solide (arbre, rocher, maison) tombe
+  sur sa case de collision. L'eau infranchissable suit ses cases.
+- **Rivages** : un niveau par case (0 eau profonde, 1 peu profonde, 2 sable,
+  3 herbe), interpolé linéairement entre les centres des cases, puis seuillé
+  à 0,5 / 1,5 / 2,5. Les bords tombent sur les limites des cases, avec des
+  coins arrondis. Ajoute un bruit faible (amplitude ≈ 0,22 sur une période
+  de 17 px, plus 0,06 sur 6 px) : plus fort, les bords font « papier
+  déchiré ».
+- **Relief** : liseré sombre de 1 px sur le bord de l'herbe, et 2 px de sable
+  assombri *sous* l'herbe (bords sud seulement) : l'herbe paraît surélevée.
+- **Eau** : bande d'écume claire tramée le long du sable, bande plus foncée
+  vers le large, vaguelettes = tirets de 3 à 6 px clairsemés ; étoiles dans
+  l'eau profonde (le style des cartes du jeu).
+- **Herbe** : grandes plages plus claires ou plus sombres à **bords nets**
+  (seuil sur un bruit lent), sans tramage. Touffes en « v » de 3 px
+  clairsemées, quelques mottes. Fleurs 3×3 à 5 pétales sur deux feuilles, en
+  bouquets de 4 à 7, sinon elles disparaissent à la taille réelle.
+- **Objets** : triés par leur base (y) avant d'être dessinés, contour sombre,
+  ombre portée vers le bas et la droite, en ellipse aplatie (arbres, rochers)
+  ou en biseau (bâtiment). Arbres ≈ 1,5 case de large et 2 de haut : plus
+  petits, ils se perdent.
+- **Calques** `sol` et `decor` dans le `.aseprite` : l'utilisateur peut
+  retoucher l'un sans l'autre.
+- Du décor hors grille ne doit pas avoir l'air solide (un sentier, des
+  coquillages : oui ; un buisson : non). Les entités que le jeu dessine
+  lui-même (ressources, PNJ) ne vont pas sur la carte.
+
+## 4. Petits objets et icônes
+
+- À 16–32 px, chaque pixel compte : écris le `.pxs` à la main, ou pose les
+  volumes avec `px.sphere` / `px.blobs` puis retouche la grille.
+- Silhouette nette et contrastée sur le fond où l'objet sera affiché
+  (inventaire sombre, herbe…). Teste-le sur ce fond.
+- 1 ou 2 pixels de reflet suffisent à rendre une matière (métal, verre, eau).
+
+## 5. Erreurs déjà commises (à ne pas refaire)
+
+| Erreur | Ce que l'utilisateur a vu | Correction |
+| --- | --- | --- |
+| Pieuvre avec deux tentacules droits et parallèles | « Pourquoi Poulpette a des jambes ? » (rejet total) | tiges courtes en éventail, spirales, petit tentacule central à l'arrière |
+| Bande sombre verticale entre deux membres | une cravate | arche ouverte, ou remplissage par un membre arrière |
+| Spirales épaisses à petit rayon | des beignets | membre plus fin, boucle plus large |
+| Traits noirs dans les petites spirales | des gribouillis | trait dans la teinte sombre de la rampe |
+| Personnage plus petit que l'existant | « trop tassée » | mesurer l'existant, comparer à la taille du jeu |
+| Herbe tramée en taches | du camouflage | plages nettes sans tramage |
+| Bruit fort sur les rivages | papier déchiré | amplitude de bruit ≈ 0,2 |
+| Taches sombres dans l'eau profonde | des salissures | eau unie + vaguelettes + étoiles |
+| Fleurs de 1–2 px | invisibles | fleurs 3×3 en bouquets |
+| Ombre de maison rectangulaire et haute | un bloc noir | ombre en biseau, seulement au niveau des murs |
+| Tête collée au bord du cadre | tête coupée | contrôle de la première ligne non vide |
+
+## 6. Liste de contrôle avant de montrer
+
+- [ ] Aperçu ouvert et regardé (et agrandissements ×3 pour une grande image).
+- [ ] Rendu à la taille du jeu, sur un fond réaliste, à côté de l'existant.
+- [ ] Taille, cadre, ligne de sol conformes au code du jeu.
+- [ ] Palette fermée, une lumière, contours 1 px, aucun anti-aliasing.
+- [ ] Rien ne touche les bords du cadre.
+- [ ] Sources (`.pxs`, script Lua) rangées à côté des sorties, et la commande
+      pour tout reconstruire notée dans un README.

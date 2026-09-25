@@ -18,7 +18,15 @@ adapté à un projet solo : date, branche/PR, résumé.
   intégration, provenance, fiches modèles des designs choisis).
 - Plan de remplacement des assets (inventaire et 8 étapes) dans ROADMAP.md,
   Beta 1. Docs (`CLAUDE.md`, `README.md`, `public/assets/README.md`) mises à
-  jour ; aucun asset ni code du jeu modifié.
+  jour.
+- **Fondations Aseprite dans le dépôt** : `.\ase.ps1` et `tools/aseprite/`
+  (rapatriés du prototype `pixel-art`, plus utilisé), sources dans
+  `assets-src/` (palette partagée, `build.ps1` qui construit et livre).
+  Retrait de `assets-local-creation/` (scripts de génération IA) ; photos de
+  la peluche, test de fumée et export de grille conservés ailleurs.
+- **Zoom entier** : le monde est agrandi d'un nombre entier de pixels
+  d'écran par unité (pixels réguliers) ; la hauteur visible varie un peu
+  selon l'écran (≈ 11 cases au lieu de 10 sur un téléphone 1080p).
 
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 
