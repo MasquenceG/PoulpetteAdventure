@@ -1498,8 +1498,10 @@ export class Game {
   }
 
   /**
-   * Triche /debug : tuiles solides (rouge), portails (jaune), corps de
-   * Poulpette et portée d'attaque (blanc), monstres (orange), ressources (vert).
+   * Triche /debug : tuiles solides (rouge), portails (jaune), zone
+   * d'embarquement élargie du Bato si la carte en a une (contour jaune),
+   * corps de Poulpette et portée d'attaque (blanc), monstres (orange),
+   * ressources (vert).
    */
   private drawHitboxes(ctx: CanvasRenderingContext2D): void {
     const startX = Math.max(0, Math.floor(this.camera.x / TILE));
@@ -1519,6 +1521,13 @@ export class Game {
         }
         ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
       }
+    }
+    if (this.map.boatZone) {
+      const z = this.map.boatZone;
+      ctx.strokeStyle = "rgba(255,220,40,0.9)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(z.x0, z.y0, z.x1 - z.x0, z.y1 - z.y0);
+      ctx.lineWidth = 1;
     }
     ctx.strokeStyle = "#ffffff";
     ctx.beginPath();
