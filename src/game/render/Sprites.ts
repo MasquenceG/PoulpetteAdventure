@@ -69,9 +69,15 @@ export const SPRITES = {
   // 48x48 unites inchangees, pattes sur la ligne 34 (MONSTER_KINDS.crabe :
   // centre 24, rayon 10).
   monster_crabe: S("monster_crabe.png", 4, 144, 144, 48, 48),
-  // Pas encore livrés : planches non déclarées dans assets.json, repli placeholder
-  monster_chat_sauvage: S("monster_chat_sauvage.png"),
-  monster_mouette: S("monster_mouette.png"),
+  // Chat sauvage (Normandie) : dessine avec Aseprite (assets-src/monstres/
+  // chat_sauvage/), meme construction que le Chat, natif 144x144, AFFICHE a
+  // 48x48 unites, pattes sur la ligne 35 (MONSTER_KINDS.chat_sauvage : rayon 11).
+  monster_chat_sauvage: S("monster_chat_sauvage.png", 4, 144, 144, 48, 48),
+  // Mouette (Normandie) : dessinee avec Aseprite (assets-src/monstres/
+  // mouette/), 4 frames de vol, natif 144x144, AFFICHEE a 48x48 unites, corps
+  // centre sur le cercle de collision (MONSTER_KINDS.mouette : rayon 10).
+  monster_mouette: S("monster_mouette.png", 4, 144, 144, 48, 48),
+  // Pas encore livré : planche non déclarée dans assets.json, repli placeholder
   fx_bubble: S("fx_bubble.png"),
   // PNJ : 4 frames d'attente (la Grosse Marmotte respire, la chouette chante)
   // Grosse Marmotte : dessinee avec Aseprite (assets-src/personnages/marmotte/),
