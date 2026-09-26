@@ -151,9 +151,10 @@ export class Normandie extends GameMap {
     for (let x = 0; x < this.width; x++) this.set(x, this.height - 1, Tile.Hedge);
 
     // Bâtiments : posés en dur, chacun avec une porte au centre du mur sud.
-    // Premier appartement et ESIGELEC ont un vrai portail vers un intérieur
-    // (DoorApartment/DoorEsigelec) ; Rotomagus et la Boucherie de Yoann
-    // restent fermés (DoorClosed : solide, pas de portail).
+    // Premier appartement, ESIGELEC et Boucherie ont un vrai portail vers un
+    // intérieur (DoorApartment/DoorEsigelec/DoorBoucherie, cette dernière
+    // posée fermée — DoorClosed — jusqu'à unlockBoucherie()) ; Rotomagus
+    // reste fermé en permanence.
     for (const b of BUILDINGS) {
       this.fillRect(b.x0, b.y0, b.x1, b.y1, Tile.House);
       this.addDoor(b.x0, b.x1, b.y1, b.door);
