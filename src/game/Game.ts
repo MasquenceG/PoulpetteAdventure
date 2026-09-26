@@ -89,7 +89,8 @@ function tileVariant(x: number, y: number): number {
 const MAP_BACKGROUNDS: Partial<Record<MapId, SpriteId>> = {
   guilis: "map_guilis",
   dodo: "map_dodo",
-  maison: "map_maison"
+  maison: "map_maison",
+  normandie: "map_normandie"
 };
 
 /** Planche de sprites par type de ressource ramassable. */
@@ -1777,7 +1778,15 @@ export class Game {
     for (let y = startY; y < endY; y++) {
       for (let x = startX; x < endX; x++) {
         const tile = this.map.get(x, y);
-        if (tile === Tile.Door || tile === Tile.Exit) {
+        // Mêmes portes que le rendu par tuiles (drawMap) : la flèche d'appel
+        // reste un indice de jeu que l'image peinte ne porte pas.
+        if (
+          tile === Tile.Door ||
+          tile === Tile.Exit ||
+          tile === Tile.DoorApartment ||
+          tile === Tile.DoorEsigelec ||
+          tile === Tile.DoorDst
+        ) {
           const near = Math.hypot(this.player.x - (x + 0.5) * TILE, this.player.y - (y + 0.5) * TILE) < TILE * 3;
           if (near && Math.floor(this.elapsed / 0.6) % 2 === 0) {
             ctx.font = "bold 12px monospace";

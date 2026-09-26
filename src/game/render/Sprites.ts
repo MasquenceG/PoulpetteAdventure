@@ -88,11 +88,12 @@ export const SPRITES = {
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
   // tuiles et dessinée à la taille de la carte en unités monde (deux derniers
   // nombres). La grille garde les collisions.
-  // Îles des Guilis et du Dodo, maison : dessinées avec Aseprite
-  // (assets-src/cartes/guilis/, dodo/, maison/), 1 pixel = 1 unité monde.
+  // Îles des Guilis et du Dodo, maison, Normandie : dessinées avec Aseprite
+  // (assets-src/cartes/guilis/, dodo/, maison/, normandie/), 1 pixel = 1 unité monde.
   map_guilis: S("map_guilis.png", 1, 1280, 768, 1280, 768),
   map_dodo: S("map_dodo.png", 1, 1152, 832, 1152, 832),
   map_maison: S("map_maison.png", 1, 448, 288, 448, 288), // pièce du niveau 1 (14×9)
+  map_normandie: S("map_normandie.png", 1, 1920, 1408, 1920, 1408), // 60×44
 
   tile_grass: S("tile_grass.png"),
   tile_flower: S("tile_flower.png"),

@@ -171,6 +171,15 @@
       "frames": 1,
       "frameWidth": 448,
       "frameHeight": 288
+    },
+    "map_normandie.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/normandie/normandie.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre normandie",
+      "note": "1 pixel = 1 unite monde (60x44 cases). Creation originale, sans fiche modele : mer au nord, plage normande, bocage, batiments normands (colombages, brique, chaumiere) avec enseignes en lettres de pixels. Grille recalculee comme Normandie.ts et comparee a grille_normandie.json (export du jeu par dump_map.ts) : le build echoue au moindre ecart, si l'eau profonde peinte ne suit pas ses cases, si une case solide (haie, arbre, rocher, batiment) n'a pas son objet ou si un batiment deborde de ses cases.",
+      "frames": 1,
+      "frameWidth": 1920,
+      "frameHeight": 1408
     }
   },
   "icones": {
