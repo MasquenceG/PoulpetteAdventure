@@ -180,8 +180,12 @@ Beta 1**.
   sur le fond « La vague ». **Plus aucun asset livré n'est issu de l'IA.**
   Les designs IA choisis par l'utilisateur restent des fiches modèles
   (liste dans l'agent `pixel-artist`). Les assets pas encore dessinés
-  du tout (Chat sauvage, Mouette, PNJ et objets de Normandie) restent
-  hors périmètre tant que l'utilisateur ne les demande pas.
+  du tout (PNJ et objets de Normandie) restent hors périmètre tant que
+  l'utilisateur ne les demande pas.
+- **Chat sauvage et Mouette** (branche `claude/normandie-assets`, en attente
+  de l'avis de l'utilisateur) : `assets-src/monstres/chat_sauvage/` et
+  `assets-src/monstres/mouette/`, natif 144×144 affiché 48×48. Test de
+  fumée : `scripts/smoke_monstres.mjs`.
 - **Carte extérieure de Normandie** (branche `claude/normandie-assets`, en
   attente de l'avis de l'utilisateur) : `map_normandie.png` 1920×1408,
   `assets-src/cartes/normandie/normandie.lua`, création originale, grille

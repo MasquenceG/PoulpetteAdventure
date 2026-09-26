@@ -324,9 +324,9 @@ et validée avant la suivante :
      Mouette, carte Normandie : étape 6 ; interface : étape 7).
 6. **Normandie** — la carte, ses intérieurs, PNJ et quêtes sont déjà
    **entièrement implémentés et jouables en code** (rendu par tuiles). Côté
-   assets, la carte extérieure et les cinq intérieurs sont dessinés ; il
-   reste le Chat sauvage, la Mouette, les deux PNJ humains et les deux
-   objets du Sac. Descriptions et identités dans
+   assets, la carte extérieure, les cinq intérieurs, le Chat sauvage et la
+   Mouette sont dessinés ; il reste les deux PNJ humains et les deux objets
+   du Sac. Descriptions et identités dans
    `GAME_DESIGN.md` (sections 2, 3, 4) ; dimensions et grilles ci-dessous,
    directement dérivées du code (`src/game/world/*.ts`,
    `src/game/entities/Monster.ts`), à recalculer comme les cartes déjà
@@ -334,7 +334,10 @@ et validée avant la suivante :
    les copier sans vérifier contre le code au moment de dessiner, il peut
    avoir bougé depuis cette liste.
 
-   - [ ] **Chat sauvage** (`monster_chat_sauvage`) — même famille visuelle
+   - [x] **Chat sauvage** (26/09/2026, en attente de l'avis de
+     l'utilisateur) : `assets-src/monstres/chat_sauvage/chat_sauvage.lua`,
+     chat forestier fauve sur la construction du Chat. Fiche d'origine :
+     (`monster_chat_sauvage`) — même famille visuelle
      que le Chat (`monster_chat`, déjà livré), un ton plus corsé. Cadre
      48×48 affiché (`width`/`height` 22×22 dans `MONSTER_KINDS.chat_sauvage`),
      4 frames de trot, même méthode que le Chat/Crabe (résolution native ×3
@@ -342,7 +345,10 @@ et validée avant la suivante :
      `Sprites.ts` n'est encore qu'un stub (`S("monster_chat_sauvage.png")`,
      32×32 par défaut) : à mettre à jour vers `S(file, 4, 144, 144, 48, 48)`
      au moment de l'intégration, comme `monster_chat`.
-   - [ ] **Mouette** (`monster_mouette`) — nouveau monstre, aérien, jamais
+   - [x] **Mouette** (26/09/2026, en attente de l'avis de l'utilisateur) :
+     `assets-src/monstres/mouette/mouette.lua`, création originale, 4 frames
+     de vol. Test de fumée des deux monstres : `scripts/smoke_monstres.mjs`.
+     Fiche d'origine : (`monster_mouette`) — nouveau monstre, aérien, jamais
      posé. Cadre 48×48 affiché (`width`/`height` 20×20), vole en cercle en
      « idle » (pas d'immobilité comme le Crabe), se fige puis pique en
      piqué rapide. Placeholder actuel : triangle blanc-gris (`#c9d6de`).

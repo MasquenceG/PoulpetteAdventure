@@ -11,6 +11,22 @@ adapté à un projet solo : date, branche/PR, résumé.
 
 ### 2026-09-26 — branche `claude/normandie-assets`
 
+- **Chat sauvage et Mouette** dessinés avec Aseprite, natif 144×144 (3×),
+  affichés 48×48 comme le Chat et le Crabe. Le **Chat sauvage**
+  (`assets-src/monstres/chat_sauvage/chat_sauvage.lua`) reprend la
+  construction et le trot du Chat en chat forestier : pelage fauve à
+  rayures brun-noir épaisses, raie sur le dos, yeux ambre, queue touffue à
+  anneaux et bout noir, oreille entaillée. La **Mouette**
+  (`assets-src/monstres/mouette/mouette.lua`) est une création originale :
+  goéland dodu, tête ronde, bec jaune à tache rouge, ailes gris perle à bouts
+  noirs, pattes roses repliées. Elle a 4 frames de vol (plané, ailes hautes,
+  mi-course, ailes basses) ; la première, le plané, sert aussi à l'arrêt et
+  pendant le télégraphe. Les deux utilisent une palette locale dans leur
+  `.pxs`. Entrées `Sprites.ts` et `assets.json` mises à jour.
+- Contrôle `assets-src/monstres/controle.lua` : rendu du téléphone visé posé
+  sur la carte de Normandie à côté d'un monstre déjà validé, réduction ×1 du
+  pire cas et marges du cadre. Test de fumée `scripts/smoke_monstres.mjs` :
+  planches chargées, sprites visibles et animés en jeu, aucune erreur.
 - **Carte peinte de Normandie** (`map_normandie.png`, 1920×1408 = 60×44
   cases, 1 pixel = 1 unité monde), dessinée avec Aseprite
   (`assets-src/cartes/normandie/normandie.lua`). C'est une création originale,

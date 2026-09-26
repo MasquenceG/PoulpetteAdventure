@@ -67,6 +67,14 @@ créerait un moiré).
   l'inspecter. Un script de contrôle réutilisable pour ça peut vivre à côté
   du personnage ou dans le scratchpad ; s'il sert à plusieurs personnages,
   le passer dans `pixel.lua`.
+- **Sur le téléphone visé, le natif ×3 s'affiche pixel pour pixel** (zoom
+  entier 3 de `Game.resize`, même quand la densité redescend à 2) : c'est
+  ce rendu-là qu'on juge d'abord (`assets-src/monstres/controle.lua`, posé
+  sur la vraie carte). La réduction ×1 reste le pire cas d'un autre écran.
+  Pour qu'un œil y survive (Mouette, 26/09/2026), on le cale sur la grille
+  des pixels d'affichage : ellipse qui couvre exactement un bloc de 2×3
+  unités, reflet rond centré dans le bloc du haut à gauche. Un œil posé à
+  une position quelconque se réduisait en « >< », l'air de plisser les yeux.
 - Déclare `frameWidth`/`frameHeight` à la résolution native dans `Sprites.ts`
   et `assets.json`, **`drawWidth`/`drawHeight` inchangés** (taille en jeu,
   cercle de collision et ligne de sol restent calculés dessus).
