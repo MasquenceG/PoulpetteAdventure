@@ -345,9 +345,10 @@ de Poulpette : retrouver ChatChoux et Choupisson).
 - [x] Trajet en bateau depuis l'île des Guilis, dialogue de révélation de la
       Grosse Marmotte, PNJ Geoffrey et Yoann, Vaches.
 - [x] Fonction de gameplay des bâtiments : Premier appartement, ESIGELEC
-      (Hall d'entrée + « Devoir surveillé ») et Boucherie de Yoann ont tous
-      les trois un intérieur jouable. Rotomagus reste fermé, sans fonction
-      précisée par l'utilisateur.
+      (Hall d'entrée + « Devoir surveillé »), Boucherie de Yoann et Rotomagus
+      ont tous les quatre un intérieur jouable.
+- [ ] Serveur du Rotomagus : donnera la suite de la quête (piste de ChatChoux
+      et Choupisson) — pas encore posé, à écrire par l'utilisateur.
 - [ ] Objets uniques légendaires : DST de math et Terrine de Yoann
       implémentés, 1 autre encore non nommé ; réécriture du coût de la
       première amélioration de la maison toujours en attente.

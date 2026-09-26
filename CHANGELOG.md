@@ -9,6 +9,32 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-26 — branche `claude/rotomagus`
+
+- **Le Rotomagus devient un intérieur jouable** (nouvelle carte
+  `RotomagusInterior.ts`, 20×13 tuiles — plus grand que la maison de
+  Poulpette). Un restaurant chaleureux : de grands frigos à viande contre le
+  mur gauche (nouvelle tuile `Tile.MeatFridge`), quatre tables doubles pour
+  les clients au centre (nouvelle tuile `Tile.DinerTable` + `Tile.Chair`
+  déjà existant).
+- **La porte du Rotomagus se débloque avec la terrine de Yoann** : même
+  principe que la Boucherie (`Normandie.ts::unlockRotomagus()`, tant que
+  Poulpette n'a pas `inventory.terrine`, porte fermée classique ; débloquée
+  au ramassage comme au chargement d'une sauvegarde qui l'aurait déjà). Pas
+  de nouveau champ de sauvegarde, donc pas de bump de `SAVE_VERSION`.
+- **Pas encore de serveur** : c'est au Rotomagus que Poulpette doit
+  retrouver la piste de ChatChoux et Choupisson, mais le contenu de cette
+  scène (dialogue du serveur, ce qu'il révèle) est encore à écrire par
+  l'utilisateur — même consigne que pour Geoffrey et Yoann en leur temps,
+  ne pas l'inventer par avance.
+- Page `/debug` : deux nouveaux scénarios (porte fermée, à l'intérieur du
+  Rotomagus) et une nouvelle téléportation.
+- `GAME_DESIGN.md` et `ROADMAP.md` mis à jour (sections 1, 4, 5, 6, 7).
+- Vérifié sous Chromium (captures d'écran, aucune erreur console) : porte
+  fermée tant que la terrine n'est pas en poche, porte débloquée aussi bien
+  au ramassage qu'au chargement d'une sauvegarde qui l'a déjà, intérieur
+  affiché correctement (frigos, quatre tables doubles).
+
 ### 2026-09-26 — branche `claude/boucherie-yoann`
 
 - **La Boucherie de Yoann devient un intérieur jouable** (nouvelle carte
