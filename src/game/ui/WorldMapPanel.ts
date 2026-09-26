@@ -8,12 +8,22 @@ interface Destination {
   fy: number;
   stars: number;
   info: string;
+  /** N'apparaît sur la carte qu'une fois débloquée (pas de pastille verrouillée). */
+  revealOnly?: boolean;
 }
 
 const DESTINATIONS: Destination[] = [
   { id: "guilis", name: "Île des Guilis", fx: 0.28, fy: 0.58, stars: 1, info: "Ta maison, Guili et la plage." },
   { id: "dodo", name: "Île du Dodo", fx: 0.72, fy: 0.32, stars: 1, info: "Le jardin de cassonade de la Petite chouette." },
-  { id: "normandie", name: "Normandie", fx: 0.85, fy: 0.18, stars: 2, info: "Un bocage inconnu, et la piste de ChatChoux et Choupisson." }
+  {
+    id: "normandie",
+    name: "Normandie",
+    fx: 0.85,
+    fy: 0.18,
+    stars: 2,
+    info: "Un bocage inconnu, et la piste de ChatChoux et Choupisson.",
+    revealOnly: true
+  }
 ];
 
 const MARKER_R = 34;
@@ -44,6 +54,11 @@ export class WorldMapPanel {
     return { x: 16 + d.fx * (this.width - 32), y: 16 + d.fy * (this.height - 120) };
   }
 
+  /** Destinations à afficher : celles "reveal only" restent cachées tant qu'elles ne sont pas débloquées. */
+  private visibleDestinations(): Destination[] {
+    return DESTINATIONS.filter((d) => !d.revealOnly || this.unlocked.has(d.id));
+  }
+
   handleTap(x: number, y: number): void {
     if (!this.open) return;
     // Bouton de fermeture
@@ -66,7 +81,7 @@ export class WorldMapPanel {
       }
     }
     // Marqueurs
-    for (const d of DESTINATIONS) {
+    for (const d of this.visibleDestinations()) {
       const p = this.markerPos(d);
       if (Math.hypot(x - p.x, y - p.y) <= TAP_R) {
         this.selected = d.id;
@@ -96,13 +111,15 @@ export class WorldMapPanel {
     ctx.font = "13px monospace";
     ctx.fillText("Où va-t-on aujourd'hui ?", 20, 56);
 
+    const visible = this.visibleDestinations();
+
     // Traits pointillés reliant les destinations consécutives (route du Bato)
     ctx.strokeStyle = "rgba(255,255,255,0.45)";
     ctx.lineWidth = 2;
     ctx.setLineDash([6, 6]);
-    for (let i = 0; i < DESTINATIONS.length - 1; i++) {
-      const a = this.markerPos(DESTINATIONS[i]);
-      const b = this.markerPos(DESTINATIONS[i + 1]);
+    for (let i = 0; i < visible.length - 1; i++) {
+      const a = this.markerPos(visible[i]);
+      const b = this.markerPos(visible[i + 1]);
       ctx.beginPath();
       ctx.moveTo(a.x, a.y);
       ctx.lineTo(b.x, b.y);
@@ -111,7 +128,7 @@ export class WorldMapPanel {
     ctx.setLineDash([]);
 
     // Marqueurs
-    for (const d of DESTINATIONS) {
+    for (const d of visible) {
       const p = this.markerPos(d);
       const locked = !this.unlocked.has(d.id);
       ctx.fillStyle = locked

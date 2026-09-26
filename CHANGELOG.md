@@ -9,6 +9,21 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-26 — branche `claude/normandie-carte-dodo`
+
+- **Normandie ne doit apparaître sur la carte du monde qu'une fois
+  débloquée** (auparavant toujours visible, avec un cadenas, comme l'île du
+  Dodo) : `WorldMapPanel` filtre désormais Normandie (marqueur, nom et
+  trait pointillé de route) tant que `unlocked` ne la contient pas.
+  L'île du Dodo garde son comportement d'origine (visible et cadenassée
+  avant d'être débloquée) — seule Normandie est concernée. Une fois
+  débloquée, le trait pointillé de la route relie bien Dodo → Normandie,
+  cohérent avec le fait qu'on parte de l'île du Dodo pour y aller.
+- Vérifié en instanciant `WorldMapPanel` directement (script `tsx`, sans
+  navigateur) et en interceptant les appels `fillText`/`arc` de `draw()` :
+  Normandie absente du rendu tant que `capNormandie.step < 2`, présente dès
+  que débloquée, l'île du Dodo restant visible dans les deux cas.
+
 ### 2026-09-26 — branche `claude/cap-sur-la-normandie`
 
 - **Nouvelle quête « Cap sur la Normandie »** (premier tronçon, jusqu'à
