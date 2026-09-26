@@ -46,7 +46,8 @@ export type MapId =
   | "appartement"
   | "esigelecHall"
   | "devoirSurveille"
-  | "boucherie";
+  | "boucherie"
+  | "rotomagus";
 
 export interface SaveData {
   version: number;
@@ -347,7 +348,8 @@ function sanitize(data: Record<string, unknown>): SaveData {
       currentMap === "appartement" ||
       currentMap === "esigelecHall" ||
       currentMap === "devoirSurveille" ||
-      currentMap === "boucherie"
+      currentMap === "boucherie" ||
+      currentMap === "rotomagus"
         ? currentMap
         : "guilis",
     player: {

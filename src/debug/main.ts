@@ -48,6 +48,7 @@ import { ApartmentInterior } from "../game/world/ApartmentInterior";
 import { EsigelecHallInterior } from "../game/world/EsigelecHallInterior";
 import { DevoirSurveilleInterior } from "../game/world/DevoirSurveilleInterior";
 import { BoucherieInterior } from "../game/world/BoucherieInterior";
+import { RotomagusInterior } from "../game/world/RotomagusInterior";
 
 // ------------------------------------------------------------------ données
 
@@ -74,7 +75,8 @@ const MAP_NAMES: Record<MapId, string> = {
   appartement: "Premier appartement",
   esigelecHall: "Hall d'entrée (ESIGELEC)",
   devoirSurveille: "Devoir surveillé",
-  boucherie: "Boucherie de Yoann"
+  boucherie: "Boucherie de Yoann",
+  rotomagus: "Rotomagus"
 };
 
 const STAGE_NAMES: Record<QuestStage, string> = {
@@ -152,6 +154,7 @@ const apartment = new ApartmentInterior();
 const esigelecHall = new EsigelecHallInterior();
 const devoirSurveille = new DevoirSurveilleInterior();
 const boucherie = new BoucherieInterior();
+const rotomagus = new RotomagusInterior();
 
 const TELEPORTS: Teleport[] = [
   { label: "Guilis — départ", map: "guilis", point: () => guilis.spawn },
@@ -171,7 +174,8 @@ const TELEPORTS: Teleport[] = [
     point: () => ({ x: esigelecHall.geoffreySpot.x, y: esigelecHall.geoffreySpot.y + TILE })
   },
   { label: "Devoir surveillé — bureau du prof (DST)", map: "devoirSurveille", point: () => ({ x: devoirSurveille.deskPickup.x, y: devoirSurveille.deskPickup.y + TILE }) },
-  { label: "Boucherie de Yoann — devant l'étale", map: "boucherie", point: () => boucherie.counterFront }
+  { label: "Boucherie de Yoann — devant l'étale", map: "boucherie", point: () => boucherie.counterFront },
+  { label: "Rotomagus — entrée", map: "rotomagus", point: () => rotomagus.spawn }
 ];
 
 // ------------------------------------------------------------------- état
@@ -767,6 +771,62 @@ const SCENARIOS: Scenario[] = [
         "normandie:arrival"
       );
       placeAt(d, "boucherie", boucherie.counterFront);
+      return d;
+    }
+  },
+  {
+    label: "🍽️ Devant le Rotomagus (fermé)",
+    hint: "Poulpette devant la porte du Rotomagus, terrine pas encore reçue : la porte reste fermée.",
+    build: () => {
+      const d = fresh();
+      tutorialDone(d);
+      d.quests.voyage = { stage: "done", step: 4, gloutonets: 0, cassonade: 3 };
+      d.quests.capNormandie = { stage: "active", step: 4 };
+      d.player.level = 5;
+      d.player.xp = xpForLevel(5);
+      d.player.hp = maxHpOf(d);
+      d.flags.boatUnlocked = true;
+      d.inventory.dst_math = 1;
+      addUnique(d.flags.talkedTo, "chouette", "chouette_intro");
+      addUnique(
+        d.flags.seen,
+        "boat:depart",
+        "map:dodo",
+        "map:maison",
+        "home:first",
+        "marmotte:photo_hint",
+        "normandie:arrival"
+      );
+      const rotomagusDoor = normandie.buildings.find((b) => b.door === "rotomagus")!;
+      placeAt(d, "normandie", rotomagusDoor.outsideSpawn);
+      return d;
+    }
+  },
+  {
+    label: "🍽️ Dans le Rotomagus",
+    hint: "Terrine en poche, porte débloquée : Poulpette à l'intérieur (serveur pas encore posé, WIP).",
+    build: () => {
+      const d = fresh();
+      tutorialDone(d);
+      d.quests.voyage = { stage: "done", step: 4, gloutonets: 0, cassonade: 3 };
+      d.quests.capNormandie = { stage: "active", step: 4 };
+      d.player.level = 5;
+      d.player.xp = xpForLevel(5);
+      d.player.hp = maxHpOf(d);
+      d.flags.boatUnlocked = true;
+      d.inventory.dst_math = 1;
+      d.inventory.terrine = 1;
+      addUnique(d.flags.talkedTo, "chouette", "chouette_intro");
+      addUnique(
+        d.flags.seen,
+        "boat:depart",
+        "map:dodo",
+        "map:maison",
+        "home:first",
+        "marmotte:photo_hint",
+        "normandie:arrival"
+      );
+      placeAt(d, "rotomagus", rotomagus.spawn);
       return d;
     }
   },

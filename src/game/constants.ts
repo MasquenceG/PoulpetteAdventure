@@ -70,7 +70,14 @@ export enum Tile {
   /** Étale/présentoir de boucherie : solide, barre la pièce en horizontal (l'arrière-boutique n'est jamais accessible). */
   ButcherCounter = 33,
   /** Portail (non solide) vers l'intérieur de la Boucherie de Yoann, en Normandie. Débloqué une fois le DST de math récupéré (voir `Normandie.ts::unlockBoucherie`). */
-  DoorBoucherie = 34
+  DoorBoucherie = 34,
+  // Intérieur du Rotomagus
+  /** Grand frigo à viande : solide, aligné contre le mur gauche du restaurant. */
+  MeatFridge = 35,
+  /** Table double pour les clients, style restaurant. */
+  DinerTable = 36,
+  /** Portail (non solide) vers l'intérieur du Rotomagus, en Normandie. Débloqué une fois la terrine de Yoann récupérée (voir `Normandie.ts::unlockRotomagus`). */
+  DoorRotomagus = 37
 }
 
 export const TILE_COLORS: Record<Tile, string> = {
@@ -108,7 +115,10 @@ export const TILE_COLORS: Record<Tile, string> = {
   [Tile.Chair]: "#4a6b7a",
   [Tile.LoungeTable]: "#b8b0a0",
   [Tile.ButcherCounter]: "#c94f4f",
-  [Tile.DoorBoucherie]: "#5a3a20"
+  [Tile.DoorBoucherie]: "#5a3a20",
+  [Tile.MeatFridge]: "#9fb4c2",
+  [Tile.DinerTable]: "#c9a06a",
+  [Tile.DoorRotomagus]: "#5a3a20"
 };
 
 export const SOLID_TILES: ReadonlySet<Tile> = new Set([
@@ -129,7 +139,9 @@ export const SOLID_TILES: ReadonlySet<Tile> = new Set([
   Tile.GlassWall,
   Tile.Chair,
   Tile.LoungeTable,
-  Tile.ButcherCounter
+  Tile.ButcherCounter,
+  Tile.MeatFridge,
+  Tile.DinerTable
 ]);
 
 /** Tuiles qui déclenchent une transition quand Poulpette marche dessus. */
@@ -139,6 +151,7 @@ export const PORTAL_TILES: ReadonlySet<Tile> = new Set([
   Tile.DoorEsigelec,
   Tile.DoorDst,
   Tile.DoorBoucherie,
+  Tile.DoorRotomagus,
   Tile.Exit,
   Tile.Boat
 ]);

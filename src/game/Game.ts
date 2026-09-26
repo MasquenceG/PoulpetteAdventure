@@ -17,6 +17,7 @@ import { ApartmentInterior } from "./world/ApartmentInterior";
 import { EsigelecHallInterior } from "./world/EsigelecHallInterior";
 import { DevoirSurveilleInterior } from "./world/DevoirSurveilleInterior";
 import { BoucherieInterior } from "./world/BoucherieInterior";
+import { RotomagusInterior } from "./world/RotomagusInterior";
 import { ATTACK_MIN_DOT, ATTACK_REACH, Player } from "./entities/Player";
 import { Npc } from "./entities/Npc";
 import { Monster, MONSTER_KINDS, rollLoot, type MonsterKindId } from "./entities/Monster";
@@ -284,6 +285,7 @@ export class Game {
     esigelecHall: EsigelecHallInterior;
     devoirSurveille: DevoirSurveilleInterior;
     boucherie: BoucherieInterior;
+    rotomagus: RotomagusInterior;
   };
   private currentMapId: MapId = "guilis";
   private map: GameMap;
@@ -366,16 +368,19 @@ export class Game {
       appartement: new ApartmentInterior(),
       esigelecHall: new EsigelecHallInterior(),
       devoirSurveille: new DevoirSurveilleInterior(),
-      boucherie: new BoucherieInterior()
+      boucherie: new BoucherieInterior(),
+      rotomagus: new RotomagusInterior()
     };
     this.map = this.maps.guilis;
     this.player = new Player(this.maps.guilis.spawn.x, this.maps.guilis.spawn.y);
 
     const save = this.saveManager.load();
     if (save) this.applySave(save);
-    // La porte de la Boucherie est un vrai portail dès que le DST de math est
-    // en poche (y compris pour une sauvegarde d'avant cette fonctionnalité).
+    // Les portes de la Boucherie et du Rotomagus sont de vrais portails dès
+    // que leur objet légendaire est en poche (y compris pour une sauvegarde
+    // d'avant cette fonctionnalité).
     if ((this.inventory.dst_math ?? 0) > 0) this.maps.normandie.unlockBoucherie();
+    if ((this.inventory.terrine ?? 0) > 0) this.maps.normandie.unlockRotomagus();
     this.enterMap(this.currentMapId, null, false);
 
     this.controls = new TouchControls(canvas);
@@ -712,7 +717,8 @@ export class Game {
         appartement: this.maps.appartement.spawn,
         esigelecHall: this.maps.esigelecHall.spawn,
         devoirSurveille: this.maps.devoirSurveille.spawn,
-        boucherie: this.maps.boucherie.spawn
+        boucherie: this.maps.boucherie.spawn,
+        rotomagus: this.maps.rotomagus.spawn
       };
       const target = targets[to];
       this.enterMap(to, { x: target.x, y: target.y - TILE });
@@ -919,13 +925,15 @@ export class Game {
     }
 
     if (this.currentMapId === "normandie") {
-      // Rotomagus reste fermé : ni PNJ ni fonction de jeu précisée (voir
-      // GAME_DESIGN.md, section 4). La Boucherie de Yoann l'est aussi tant
-      // que le DST de math n'est pas récupéré. Le Premier appartement,
-      // ESIGELEC et la Boucherie débloquée ont un vrai portail : on y entre
-      // en marchant dessus, pas au tap.
+      // La Boucherie de Yoann et le Rotomagus restent fermés tant que leur
+      // objet légendaire n'est pas récupéré (DST de math / terrine). Le
+      // Premier appartement, ESIGELEC et les deux portes débloquées ont un
+      // vrai portail : on y entre en marchant dessus, pas au tap.
       for (const b of this.maps.normandie.buildings) {
-        const locked = b.door === "closed" || (b.door === "boucherie" && !this.maps.normandie.boucherieUnlocked);
+        const locked =
+          b.door === "closed" ||
+          (b.door === "boucherie" && !this.maps.normandie.boucherieUnlocked) ||
+          (b.door === "rotomagus" && !this.maps.normandie.rotomagusUnlocked);
         if (locked && this.nearTap(wx, wy, { x: b.doorX, y: b.doorY })) {
           this.showHint(BUILDING_DOOR_LOCKED, 2.5);
           return;
@@ -1160,7 +1168,10 @@ export class Game {
       this.dialogue.show(npc.name, YOANN_REPEAT);
     } else {
       this.dialogue.show(npc.name, YOANN_INTRO);
-      this.onDialogueEnd = () => this.gainItem("terrine", 1);
+      this.onDialogueEnd = () => {
+        this.gainItem("terrine", 1);
+        this.maps.normandie.unlockRotomagus();
+      };
     }
   }
 
@@ -1377,7 +1388,8 @@ export class Game {
       tile === Tile.DoorApartment ||
       tile === Tile.DoorEsigelec ||
       tile === Tile.DoorDst ||
-      tile === Tile.DoorBoucherie;
+      tile === Tile.DoorBoucherie ||
+      tile === Tile.DoorRotomagus;
     if (!isDoor && tile !== Tile.Exit && !onBoat) {
       this.portalArmed = true; // sortie de la zone : le portail se réarme
       return;
@@ -1424,12 +1436,25 @@ export class Game {
         this.enterMap("boucherie", this.maps.boucherie.spawn);
         this.saveNow();
       });
+    } else if (tile === Tile.DoorRotomagus) {
+      this.audio.play("portal");
+      this.startFade(() => {
+        this.enterMap("rotomagus", this.maps.rotomagus.spawn);
+        this.saveNow();
+      });
     } else if (tile === Tile.Exit) {
       this.audio.play("portal");
       const from = this.currentMapId;
       this.startFade(() => {
-        if (from === "appartement" || from === "esigelecHall" || from === "boucherie") {
-          const doorKind = from === "appartement" ? "apartment" : from === "esigelecHall" ? "esigelec" : "boucherie";
+        if (from === "appartement" || from === "esigelecHall" || from === "boucherie" || from === "rotomagus") {
+          const doorKind =
+            from === "appartement"
+              ? "apartment"
+              : from === "esigelecHall"
+                ? "esigelec"
+                : from === "boucherie"
+                  ? "boucherie"
+                  : "rotomagus";
           const door = this.maps.normandie.buildings.find((b) => b.door === doorKind)!;
           this.enterMap("normandie", door.outsideSpawn);
         } else if (from === "devoirSurveille") {

@@ -118,9 +118,11 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   plus là — encore un « raté de peu ». Ce tronçon de la quête se termine sur
   cette révélation. **Implémenté** aussi : la Boucherie de Yoann, débloquée
   par ce même DST de math, avec une scène similaire chez **Yoann** (voir
-  section 6). Reste ouvert : la suite de l'arc après ces deux révélations, à
-  écrire par l'utilisateur ; la fonction de gameplay de Rotomagus reste
-  encore non précisée.
+  section 6). La suite se passe au **Rotomagus** : c'est là que Poulpette
+  doit retrouver la piste de ChatChoux et Choupisson, une fois la terrine de
+  Yoann en poche. **Implémenté** : l'intérieur du restaurant (voir section
+  4) ; **reste à écrire par l'utilisateur** : le serveur qui donnera la
+  suite de la quête, pas encore posé (voir section 6).
 - L'origine de ChatChoux et Choupisson (qui ils sont pour Poulpette, comment
   elle les a perdus de vue) et le dénouement de fin de jeu (comment et où on
   les retrouve enfin) — non traités, à inventer le moment venu.
@@ -298,11 +300,11 @@ côtière ».
 tuile `Tile.House` réutilisée), le trajet en Bato depuis l'île des Guilis
 (carte accessible dans le déroulé normal du jeu, via la quête « Cap sur la
 Normandie »), les monstres extérieurs (voir section 2), les Vaches, et les
-intérieurs du Premier appartement, de « Devoir surveillé » et de la
-Boucherie de Yoann — voir `src/game/world/Normandie.ts`,
+quatre intérieurs (Premier appartement, « Devoir surveillé », Boucherie de
+Yoann, Rotomagus) — voir `src/game/world/Normandie.ts`,
 `ApartmentInterior.ts`, `DevoirSurveilleInterior.ts`, `BoucherieInterior.ts`,
-testés sous Chromium sans erreur console.
-⚠️ **Pas encore implémenté** : toute fonction de gameplay pour Rotomagus.
+`RotomagusInterior.ts`, testés sous Chromium sans erreur console.
+⚠️ **Pas encore implémenté** : le serveur du Rotomagus (voir section 6).
 
 **Géographie** :
 - **Nord** : la mer — **la Mer des Bulles elle-même** : Normandie a une façade
@@ -329,18 +331,17 @@ carte, volontairement très grande, se sente divisée en zones distinctes.
 | **ESIGELEC** | Nord, entre la mer et l'appartement | École d'ingénieurs. On y entre par un **Hall d'entrée** (`EsigelecHallInterior.ts`, carte `esigelecHall`) avant d'atteindre la salle de DST de math **Devoir surveillé**. Poulpette y croise **Geoffrey** (voir section 2), une fois la note de l'appartement lue. |
 | **Hall d'entrée** | Intérieur d'ESIGELEC, entre la porte de la rue et Devoir surveillé | **Intérieur jouable** (carte `esigelecHall`, 16×10 tuiles). Le mur sud (côté porte de la rue) est **vitré** (`Tile.GlassWall`) — un hall d'école qui laisse entrer la lumière. Un coin salon de chaque côté : petite table entourée de 4 chaises (`Tile.LoungeTable`/`Tile.Chair`), « style école d'ingénieurs en 2015 ». Porte au mur nord vers Devoir surveillé, sortie au mur sud vers Normandie. **Geoffrey** s'y tient, entre les deux coins salon, une fois que Poulpette a lu la note de l'appartement (voir section 2 et 6). |
 | **Devoir surveillé** | Intérieur d'ESIGELEC, au-delà du Hall d'entrée | **Intérieur jouable** (`DevoirSurveilleInterior.ts`, carte `devoirSurveille`) : la salle de DST de math où se déroulent les contrôles, pupitres en rangées, bureau du prof à l'avant. Sur le bureau, Poulpette récupère le **DST de math de ChatChoux** (objet légendaire, voir section 3). |
-| **Rotomagus** | Nord-est | Un restaurant. |
-| **Boucherie de Yoann** | Sud-ouest | **Intérieur jouable** (`BoucherieInterior.ts`, carte `boucherie`, même taille que la maison de Poulpette au niveau 1), tenue par **Yoann** (voir section 2). Un étale (présentoir) barre toute la largeur de la pièce en horizontal : l'arrière-boutique (où se tient Yoann) n'est jamais accessible, Poulpette lui parle par-dessus le comptoir. **N'est accessible qu'une fois le DST de math de ChatChoux récupéré** (voir section 3 et 6) — avant ça, sa porte reste fermée comme celle de Rotomagus. |
+| **Rotomagus** | Nord-est | **Intérieur jouable** (`RotomagusInterior.ts`, carte `rotomagus`, 20×13 tuiles — plus grand que la maison de Poulpette). Un restaurant chaleureux : de grands frigos à viande contre le mur gauche (`Tile.MeatFridge`), plusieurs tables doubles pour les clients au centre (`Tile.DinerTable`/`Tile.Chair`). **N'est accessible qu'une fois la terrine de Yoann récupérée** (voir section 3 et 6) — avant ça, sa porte reste fermée comme le reste. C'est là que Poulpette doit retrouver la piste de ChatChoux et Choupisson (voir section 1 et 6) — le serveur qui donnera la suite n'est pas encore posé. |
+| **Boucherie de Yoann** | Sud-ouest | **Intérieur jouable** (`BoucherieInterior.ts`, carte `boucherie`, même taille que la maison de Poulpette au niveau 1), tenue par **Yoann** (voir section 2). Un étale (présentoir) barre toute la largeur de la pièce en horizontal : l'arrière-boutique (où se tient Yoann) n'est jamais accessible, Poulpette lui parle par-dessus le comptoir. **N'est accessible qu'une fois le DST de math de ChatChoux récupéré** (voir section 3 et 6). |
 
-⚠️ **Fonction à définir** : sur consigne explicite de l'utilisateur, Rotomagus
-reste sans mécanique de jeu pour l'instant — pas de boutique, pas de PNJ
-marchand, pas de quête associée, et sa porte reste fermée (voir plus bas). Le
-Premier appartement, ESIGELEC et la Boucherie de Yoann, eux, ont tous les
-trois un intérieur jouable (demande explicite de l'utilisateur : « il faut
-que Poulpette puisse rentrer dans les bâtiments, comme pour sa maison »)
-— avec **Geoffrey** posé dans le Hall d'entrée (voir section 2), le DST de
-math ramassable sur le bureau de « Devoir surveillé », et **Yoann** posé
-derrière l'étale de sa Boucherie, débloquée par ce même DST de math.
+Le Premier appartement, ESIGELEC, la Boucherie de Yoann et le Rotomagus ont
+tous les quatre un intérieur jouable (demande explicite de l'utilisateur :
+« il faut que Poulpette puisse rentrer dans les bâtiments, comme pour sa
+maison ») — avec **Geoffrey** posé dans le Hall d'entrée (voir section 2), le
+DST de math ramassable sur le bureau de « Devoir surveillé », **Yoann** posé
+derrière l'étale de sa Boucherie (débloquée par ce même DST de math), et le
+Rotomagus débloqué par la terrine que Yoann offre — son serveur reste à
+poser (voir section 6).
 
 Chaque bâtiment a une porte au centre de son mur sud (`Normandie.ts::addDoor`,
 un `DoorKind` par bâtiment). Pour le Premier appartement et ESIGELEC, c'est
@@ -351,16 +352,16 @@ Poulpette sur l'île des Guilis. Pour le Premier appartement, la sortie (tuile
 porte mène au Hall d'entrée ; de là, une seconde porte (`Tile.DoorDst`, mur
 nord) mène à Devoir surveillé, et sa propre sortie ramène dans le Hall
 (pas directement en Normandie) — trois cartes en enfilade, comme une vraie
-école avec son hall avant les salles. La porte de la Boucherie de Yoann
-(`Tile.DoorBoucherie`) suit le même principe qu'un portail direct
-(`Tile.DoorApartment`), mais seulement **une fois débloquée** : tant que
-Poulpette n'a pas le DST de math, elle reste posée comme
-`Tile.DoorClosed` (solide, pas de portail) — dès qu'elle l'obtient,
-`Normandie.ts::unlockBoucherie()` bascule la tuile vers le vrai portail,
-au ramassage comme au chargement d'une sauvegarde qui l'aurait déjà
-(`Game.ts`, pas de nouveau champ de sauvegarde : purement dérivé de
-l'inventaire). Rotomagus garde une porte fermée en permanence
-(`Tile.DoorClosed`) ; taper sur une porte encore fermée affiche « C'est
+école avec son hall avant les salles. Les portes de la Boucherie de Yoann
+(`Tile.DoorBoucherie`) et du Rotomagus (`Tile.DoorRotomagus`) suivent le
+même principe qu'un portail direct (`Tile.DoorApartment`), mais seulement
+**une fois débloquées** : tant que Poulpette n'a pas le DST de math /
+la terrine, elles restent posées comme `Tile.DoorClosed` (solide, pas de
+portail) — dès qu'elle l'obtient, `Normandie.ts::unlockBoucherie()` /
+`unlockRotomagus()` bascule la tuile vers le vrai portail, au ramassage
+comme au chargement d'une sauvegarde qui l'aurait déjà (`Game.ts`, pas de
+nouveau champ de sauvegarde : purement dérivé de l'inventaire). Taper sur une
+porte encore fermée affiche « C'est
 fermé pour l'instant. Reviens plus tard ! » (même principe que l'établi
 désactivé de la maison). Chaque bâtiment affiche aussi son nom au-dessus du
 toit en jeu (`buildings`, `Game.ts::drawMap`) — pour le joueur comme pour le
@@ -392,6 +393,7 @@ flowchart LR
     Hall(["🚪 Hall d'entrée<br/>intérieur d'ESIGELEC"])
     Devoir(["🏫 Devoir surveillé<br/>intérieur d'ESIGELEC"])
     Boucherie(["🥩 Boucherie de Yoann<br/>intérieur"])
+    Rotomagus(["🍽️ Rotomagus<br/>intérieur"])
 
     Maison <-->|porte| Guilis
     Guilis <-->|Le Bato| Dodo
@@ -400,17 +402,19 @@ flowchart LR
     Normandie <-->|porte| Hall
     Hall <-->|porte| Devoir
     Normandie <-->|porte, débloquée par le DST de math| Boucherie
+    Normandie <-->|porte, débloquée par la terrine| Rotomagus
 ```
 
 Le Premier appartement, le Hall d'entrée, « Devoir surveillé » (les deux
-derniers formant l'intérieur d'ESIGELEC) et la Boucherie de Yoann sont des
-cartes à part entière (`ApartmentInterior.ts`, `EsigelecHallInterior.ts`,
-`DevoirSurveilleInterior.ts`, `BoucherieInterior.ts`), au même principe que
-la maison de Poulpette : une porte fait entrer, une sortie (mur sud) fait
-ressortir juste avant la porte franchie. Pour l'appartement et la Boucherie,
-ça ramène directement en Normandie ; pour ESIGELEC, ça remonte d'une carte à
-la fois (Devoir surveillé → Hall d'entrée → Normandie), jamais directement de
-la salle de classe à la rue.
+derniers formant l'intérieur d'ESIGELEC), la Boucherie de Yoann et le
+Rotomagus sont des cartes à part entière (`ApartmentInterior.ts`,
+`EsigelecHallInterior.ts`, `DevoirSurveilleInterior.ts`,
+`BoucherieInterior.ts`, `RotomagusInterior.ts`), au même principe que la
+maison de Poulpette : une porte fait entrer, une sortie (mur sud) fait
+ressortir juste avant la porte franchie. Pour l'appartement, la Boucherie et
+le Rotomagus, ça ramène directement en Normandie ; pour ESIGELEC, ça remonte
+d'une carte à la fois (Devoir surveillé → Hall d'entrée → Normandie), jamais
+directement de la salle de classe à la rue.
 
 Ordre de découverte du joueur :
 
@@ -549,7 +553,7 @@ sans allonger « Cap sur la Normandie ».
 - **Déclencheur** : le DST de math de ChatChoux en poche (`inventory.dst_math`,
   récupéré dans « Devoir surveillé », voir section 3). Dès que Poulpette
   l'a, la porte de la **Boucherie de Yoann** (voir section 4) devient un vrai
-  portail — avant ça, elle reste fermée comme celle de Rotomagus.
+  portail — avant ça, elle reste fermée.
 - **Scène** : Poulpette entre, s'approche de l'étale ; **Yoann** (voir
   section 2) est de l'autre côté, dans l'arrière-boutique. Poulpette lui
   décrit ChatChoux et Choupisson ; il répond que ça fait longtemps qu'il ne
@@ -557,8 +561,26 @@ sans allonger « Cap sur la Normandie ».
   section 3) — cadeau pour la route, la première fois seulement.
 - **Ensuite** : reparler à Yoann, il s'excuse d'avoir des clients et lui
   souhaite bonne chance.
-- **Reste à écrire par l'utilisateur** : tout ce qui suit cette scène,
-  comme pour Geoffrey.
+- **Suite** : la terrine débloque la porte du **Rotomagus** (voir
+  ci-dessous), où la piste continue.
+
+### Le Rotomagus
+
+C'est là que Poulpette doit retrouver la piste de ChatChoux et Choupisson
+(voir section 1) — la suite directe de la scène chez Yoann. Comme pour la
+Boucherie, pas une quête suivie dans le Sac : débloqué par un objet, pas par
+une étape de `capNormandie`.
+
+- **Déclencheur** : la terrine de Yoann en poche (`inventory.terrine`, voir
+  ci-dessus). Dès que Poulpette l'a, la porte du **Rotomagus** (voir
+  section 4) devient un vrai portail — avant ça, elle reste fermée.
+- **Implémenté** : l'intérieur du restaurant (grands frigos à viande,
+  plusieurs tables doubles pour les clients, voir section 4).
+- ⚠️ **Reste à écrire par l'utilisateur** : le serveur qui accueille
+  Poulpette et lui donne la suite de la quête — son dialogue, ce qu'il
+  révèle sur ChatChoux et Choupisson, n'est pas encore posé. Ne pas
+  l'inventer avant que l'utilisateur ne le précise (même consigne que pour
+  Geoffrey et Yoann en leur temps).
 
 ### Quêtes reportées (non implémentées)
 
@@ -590,10 +612,10 @@ et à enrichir dès qu'un nom se fige.
 - **Normandie** — troisième carte, style Normandie côtière (Mer des Bulles au
   nord, bocage sur les autres bords). Atteignable au Bato depuis l'île des
   Guilis (carte du monde, voir section 5). Chaque bâtiment a une porte au
-  centre de son mur sud (voir section 4) — fermée (Rotomagus, et la
-  Boucherie de Yoann tant que le DST de math n'est pas récupéré) ou vrai
-  portail vers un intérieur jouable (Premier appartement, ESIGELEC,
-  Boucherie de Yoann).
+  centre de son mur sud (voir section 4), un vrai portail vers un intérieur
+  jouable (Premier appartement, ESIGELEC, Boucherie de Yoann, Rotomagus) —
+  ces deux derniers fermés tant que leur objet légendaire n'est pas
+  récupéré (DST de math / terrine).
 - **Premier appartement** — bâtiment au centre de Normandie, l'ancien
   appartement de ChatChoux et Choupisson (désormais vide). **Intérieur
   jouable** (carte `appartement`, même taille que la maison de Poulpette au
@@ -611,7 +633,12 @@ et à enrichir dès qu'un nom se fige.
   jouable** d'ESIGELEC (carte `devoirSurveille`), au-delà du Hall d'entrée.
   Le **DST de math de ChatChoux** (`dst_math`) s'y ramasse sur le bureau du
   prof.
-- **Rotomagus** — restaurant, au nord-est de Normandie ; fonction à définir.
+- **Rotomagus** — restaurant, au nord-est de Normandie. **Intérieur jouable**
+  (carte `rotomagus`, 20×13 tuiles, plus grand que la maison de Poulpette) :
+  grands frigos à viande contre le mur gauche, plusieurs tables doubles pour
+  les clients. Débloqué une fois la terrine de Yoann récupérée (voir
+  section 6). Le serveur qui donne la suite de la quête n'est pas encore
+  posé.
 - **Boucherie de Yoann** — bâtiment au sud-ouest de Normandie. **Intérieur
   jouable** (carte `boucherie`, même taille que la maison de Poulpette au
   niveau 1) : un étale barre la pièce en horizontal, **Yoann** posé derrière
