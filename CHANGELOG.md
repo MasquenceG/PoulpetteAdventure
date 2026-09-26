@@ -9,6 +9,44 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-26 — branche `claude/normandie-carte-dodo`
+
+- **Normandie ne doit apparaître sur la carte du monde qu'une fois
+  débloquée** (auparavant toujours visible, avec un cadenas, comme l'île du
+  Dodo) : `WorldMapPanel` filtre désormais Normandie (marqueur, nom et
+  trait pointillé de route) tant que `unlocked` ne la contient pas.
+  L'île du Dodo garde son comportement d'origine (visible et cadenassée
+  avant d'être débloquée) — seule Normandie est concernée. Une fois
+  débloquée, le trait pointillé de la route relie bien Dodo → Normandie,
+  cohérent avec le fait qu'on parte de l'île du Dodo pour y aller.
+- Vérifié sous Chromium (recette CLAUDE.md, coordonnées de tap réelles) :
+  sauvegarde avec Poulpette posée sur la tuile du Bato (portail auto au
+  chargement), interception de `CanvasRenderingContext2D.fillText` pour
+  confirmer sans ambiguïté qu'aucun texte « Normandie » n'apparaît tant que
+  `capNormandie.step < 2`, qu'un tap aux coordonnées exactes de son
+  marqueur (caché) ne sélectionne rien, puis qu'une fois `step = 2` le
+  marqueur apparaît et qu'un tap dessus fait bien apparaître le bouton
+  « Larguer les amarres » — captures d'écran à l'appui, aucune erreur
+  console.
+- **Revue `tech-lead`** : 🔶 approuvé avec réserves — le test de fumée
+  Chromium manquait initialement (fait ci-dessus, remplace la vérification
+  `tsx` isolée initiale) ; 🟢 `GAME_DESIGN.md` enrichi (section 5, point 6)
+  avec la distinction entre l'île du Dodo (visible verrouillée) et
+  Normandie (invisible tant que non débloquée), et le schéma Mermaid des
+  liaisons entre cartes mis à jour (Dodo→Normandie n'est plus en pointillé,
+  c'est désormais implémenté) ; allocation `filter()` par frame dans le
+  panneau jugée négligeable, non corrigée.
+- **Correction : Le Bato de Normandie était posé sur la plage, pas dans
+  l'eau** (`Normandie.ts`) — la tuile `Tile.Boat` était placée sur la ligne
+  de sable (`SEA_ROWS`), au lieu de continuer dans l'eau au-delà du ponton
+  comme sur l'île des Guilis et l'île du Dodo. Déplacée d'un cran plus loin
+  dans l'eau (`SEA_ROWS - 4`), sans toucher à `boatSpot` (le calcul du
+  point d'arrivée en provenance d'une autre carte reste inchangé, il
+  atterrit toujours sur le ponton). Vérifié sous Chromium : capture d'écran
+  confirmant le Bato dans l'eau, et portail toujours déclenché en se tenant
+  sur sa nouvelle tuile (ouverture de la carte du monde), sans erreur
+  console.
+
 ### 2026-09-26 — branche `claude/cap-sur-la-normandie`
 
 - **Nouvelle quête « Cap sur la Normandie »** (premier tronçon, jusqu'à

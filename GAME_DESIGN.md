@@ -357,14 +357,15 @@ flowchart LR
 
     Maison <-->|porte| Guilis
     Guilis <-->|Le Bato| Dodo
-    Dodo -.->|Le Bato| Normandie
+    Dodo <-->|Le Bato| Normandie
     Normandie -.->|ESIGELEC| Devoir
 
     classDef design stroke-dasharray: 4 3
-    class Normandie,Devoir design
+    class Devoir design
 ```
 
-*(traits pointillés = pas encore implémenté dans le code, voir section 4)*
+*(trait pointillé restant = pas encore implémenté dans le code, voir section 4 —
+Devoir surveillé/ESIGELEC n'existe pas encore comme carte)*
 
 Ordre de découverte du joueur :
 
@@ -384,11 +385,18 @@ Ordre de découverte du joueur :
 5. **Normandie**, la troisième carte, s'ouvre après la révélation de la
    Grosse Marmotte (voir section 1) : Poulpette y suit la piste de ChatChoux
    et Choupisson. Sa côte nord donne sur la Mer des Bulles (voir section 4),
-   donc on s'y rend **au Bato**, comme pour l'île du Dodo, débarquement
-   quelque part sur cette côte nord (point d'accostage précis à définir au
-   moment de modéliser la carte). Une fois débarquée, Poulpette peut
-   reprendre Le Bato pour repartir, même logique que les deux îles
-   précédentes.
+   donc on s'y rend **au Bato**, comme pour l'île du Dodo, débarquement au
+   ponton nord de Normandie (`Normandie.ts::boatSpot`). Une fois débarquée,
+   Poulpette peut reprendre Le Bato pour repartir, même logique que les
+   deux îles précédentes.
+6. Contrairement au ponton/Bato (point 2 ci-dessus) et à l'île du Dodo
+   (visible avec un cadenas 🔒 dès le début), **Normandie n'apparaît pas du
+   tout sur la carte du monde** tant que la quête « Cap sur la Normandie »
+   n'a pas atteint son étape 2 (révélation de la Grosse Marmotte) : ni
+   marqueur, ni trait de route vers elle. Une fois débloquée, elle apparaît
+   directement disponible (jamais verrouillée-visible) et le trait pointillé
+   de la route relie Dodo → Normandie, cohérent avec le fait qu'on parte de
+   l'île du Dodo pour y aller (`WorldMapPanel.ts::revealOnly`).
 
 ---
 
