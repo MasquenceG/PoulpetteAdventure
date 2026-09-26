@@ -19,6 +19,10 @@ adapté à un projet solo : date, branche/PR, résumé.
   (Guilis↔Dodo et Guilis↔Normandie), plus robuste si une 4e destination
   s'ajoute un jour. `GAME_DESIGN.md` (sections 4, 5, 7) et le schéma
   Mermaid mis à jour en conséquence.
+- **Marqueur Normandie repositionné** sur la carte du monde (`fx/fy`), en
+  bas à gauche de l'île des Guilis (autre retour utilisateur), au lieu du
+  coin supérieur droit — repris de la position provisoire posée lors de sa
+  création.
 - **Ajout de portes sur les bâtiments de Normandie** (Premier appartement,
   ESIGELEC, Rotomagus, Boucherie de Yoann) : ils n'avaient aucune porte,
   juste des blocs pleins. Nouvelle tuile `Tile.DoorClosed` (solide, sans

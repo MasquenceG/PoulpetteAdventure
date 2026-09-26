@@ -18,8 +18,8 @@ const DESTINATIONS: Destination[] = [
   {
     id: "normandie",
     name: "Normandie",
-    fx: 0.85,
-    fy: 0.18,
+    fx: 0.12,
+    fy: 0.82,
     stars: 2,
     info: "Un bocage inconnu, et la piste de ChatChoux et Choupisson.",
     revealOnly: true
