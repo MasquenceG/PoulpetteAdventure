@@ -150,7 +150,7 @@ proches ? des compagnons de voyage perdus ?) n'est pas précisé pour l'instant
 | --- | --- | --- |
 | **Chat** (`chat`) | Île des Guilis | Poursuit Poulpette dès qu'elle entre dans sa portée de détection, sinon patrouille en cercle autour de son point d'origine ; contact simple, dégâts faibles, PV bas — l'ennemi d'introduction. Ne réapparaît pas une fois tué (île tutoriel). |
 | **Crabe** (`crabe`) | Île des Guilis et île du Dodo | Un petit crabe orange. Chargeur télégraphié : reste immobile jusqu'à détecter Poulpette, se fige et « gonfle » 0,5 s (télégraphe visuel — ses pinces se dressent), puis charge en ligne droite à grande vitesse (dégâts doublés pendant la charge), s'arrête net sur un obstacle ou après une distance max, puis récupère avant de recommencer. Ne réapparaît pas sur l'île des Guilis (tutoriel) ; réapparaît normalement sur l'île du Dodo. |
-| **Chat sauvage** (`chat_sauvage`) | Normandie (bocage à l'est/sud/ouest) | Variant plus corsé du Chat pour Normandie — même poursuite simple et lisible, stats relevées pour rester intéressant à ce stade de la partie : PV 5 (contre 3), vitesse de poursuite 65 (contre 55), détection 130 (contre 120), dégâts de contact **inchangés** (1 — le ton « pas de danger réel » ne bouge pas), xp 10 (contre 5). Réapparaît normalement (Normandie n'est pas une carte tutoriel), respawn 55 s. Même placeholder carré que le Chat (même famille visuelle). |
+| **Chat sauvage** (`chat_sauvage`) | Normandie (bocage à l'est/sud/ouest) | Variant plus corsé du Chat pour Normandie — même poursuite simple et lisible, stats relevées pour rester intéressant à ce stade de la partie : PV 5 (contre 3), vitesse de poursuite 65 (contre 55), détection 130 (contre 120), dégâts de contact **inchangés** (1 — le ton « pas de danger réel » ne bouge pas), xp 10 (contre 1 pour le Chat, une île tutoriel où l'XP des quêtes suffit à progresser). Réapparaît normalement (Normandie n'est pas une carte tutoriel), respawn 55 s. Même placeholder carré que le Chat (même famille visuelle). |
 | **Mouette** (`mouette`) | Normandie (façade nord, bord de mer) | Monstre aérien. Vole en cercle en patrouille (ne se pose jamais, contrairement au Crabe planqué) ; à portée de détection (100), se fige et « gonfle » (télégraphe 0,5 s, même grammaire que le Crabe), puis pique en ligne droite vers Poulpette à grande vitesse (180, plus rapide que la charge du Crabe), dégâts doublés pendant le piqué, puis remonte et reprend son vol (récupération courte, 0,6 s). PV 2 (fragile, embêtante pas dangereuse), dégâts 1 hors piqué / 2 en piqué, xp 10, respawn 60 s. Placeholder triangle, blanc-gris. Pas de projectile (pool `Bubble` non réutilisée, gardée pour un futur ennemi à distance). |
 
 Tous les monstres laissent tomber un Coquillage à leur mort (butin uniforme,
@@ -402,20 +402,20 @@ Ordre de découverte du joueur :
   Marmotte n'a plus de cassonade pour sa pâte à beignets.
 - **Étapes** (4, comme annoncé dans `ROADMAP.md`) :
   1. Parler à la Grosse Marmotte : elle débloque Le Bato et la traversée
-     vers l'île du Dodo sur la carte du monde (+25 XP).
+     vers l'île du Dodo sur la carte du monde (+5 XP).
   2. Prendre Le Bato, débarquer sur l'île du Dodo et parler à la Petite
      chouette qui chante, qui indique son jardin de cassonade au nord-est.
   3. Récolter 3 Cassonades dans le jardin (5 plants disponibles, à usage
      unique chacun — de quoi se tromper une fois), puis revenir voir la
      Petite chouette qui chante pour valider cette étape : elle donne
-     2 Beignets de Guili (+40 XP) et indique de rentrer voir la Marmotte.
+     2 Beignets de Guili (+5 XP) et indique de rentrer voir la Marmotte.
   4. Reprendre Le Bato, rentrer sur l'île des Guilis avec au moins 3
      Cassonades en poche, et parler à la Grosse Marmotte pour rendre la
      quête.
-- **Récompense finale** : 3 Cassonades consommées, 8 Coquillages + 60 XP
-  offerts. La Grosse Marmotte évoque aussi « un coussin et des planches »
-  pour rendre la maison plus douillette — un clin d'œil à l'amélioration de
-  la maison, actuellement en pause (voir `CLAUDE.md`).
+- **Récompense finale** : 3 Cassonades consommées, 8 Coquillages + 10 XP
+  offerts. La Grosse Marmotte ne fait plus référence à la maison dans ce
+  dialogue (l'amélioration de la maison est actuellement en pause, voir
+  `CLAUDE.md` — inutile de la teaser tant qu'elle n'est pas réactivée).
 - **Point d'attention** : si la Grosse Marmotte réclame la cassonade avant
   que le joueur ne l'ait en poche, elle le renvoie au jardin (dialogue
   dédié) plutôt que de refuser silencieusement.

@@ -145,7 +145,7 @@ const MARMOTTE_MISSING_SUGAR = [
 const MARMOTTE_VOYAGE_TURN_IN = [
   "Oooh, de la cassonade toute fraîche ! Elle sent encore les embruns.",
   "Je lance la pâte tout de suite. La Fête des Bulles est sauvée !",
-  "Tiens, prends ce coussin et ces planches : ta maison sera plus douillette."
+  "Tiens, voilà de quoi te remercier, Poulpette !"
 ];
 const MARMOTTE_DONE = [
   "Ça sent le beignet chaud dans toute l'île. Merci Poulpette !",
@@ -827,7 +827,7 @@ export class Game {
         this.controls.inventoryBadge = true;
         this.audio.play("quest");
         this.showHint("Nouvelle quête : Cap sur l'île des Ronrons (voir 🎒)", 4);
-        if (this.player.addXp(25) > 0) this.onLevelUp();
+        if (this.player.addXp(5) > 0) this.onLevelUp();
       };
       return;
     }
@@ -847,8 +847,8 @@ export class Game {
           addItem(this.inventory, "coquillage", 8);
           this.controls.inventoryBadge = true;
           this.audio.play("quest");
-          this.showHint("Récompense : 8 Coquillages + 60 XP !", 4);
-          if (this.player.addXp(60) > 0) this.onLevelUp();
+          this.showHint("Récompense : 8 Coquillages + 10 XP !", 4);
+          if (this.player.addXp(10) > 0) this.onLevelUp();
         };
       } else {
         this.dialogue.show(npc.name, MARMOTTE_VOYAGE_PROGRESS);
@@ -884,7 +884,7 @@ export class Game {
           this.controls.inventoryBadge = true;
           this.audio.play("quest");
           this.showHint("Rentre voir Guili avec la cassonade !", 4);
-          if (this.player.addXp(40) > 0) this.onLevelUp();
+          if (this.player.addXp(5) > 0) this.onLevelUp();
         };
       } else {
         this.dialogue.show(npc.name, CHOUETTE_DONE);
