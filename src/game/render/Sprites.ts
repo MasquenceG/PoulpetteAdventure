@@ -48,8 +48,8 @@ export const SPRITES = {
   // à leur taille en jeu (cadre en unités monde, deux derniers nombres). Le
   // bas du personnage tombe au bas de son cercle de collision.
   // Poulpette : dessinée au pixel près avec Aseprite (assets-src/personnages/
-  // poulpette/), cadre 48×48 = 48 unités, bas sur la ligne 38 (cercle de
-  // collision : centre 24, rayon 14).
+  // poulpette/), cadre 48×48 = 48 unités, bas sur la ligne 36 (cercle de
+  // collision : centre 24, rayon 12, voir Player.radius).
   poulpette_walk_down: S("poulpette_walk_down.png", 4, 48, 48, 48, 48),
   poulpette_walk_up: S("poulpette_walk_up.png", 4, 48, 48, 48, 48),
   poulpette_walk_side: S("poulpette_walk_side.png", 4, 48, 48, 48, 48),
