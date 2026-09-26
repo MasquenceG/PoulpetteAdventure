@@ -9,6 +9,29 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-26 — branche `claude/align-collisions-aseprite-assets`
+
+- **Réaligne la zone d'embarquement du Bato sur les nouveaux assets
+  Aseprite** : après la livraison des cartes peintes à la main
+  (`claude/agent-aseprite`), audit visuel complet (grid overlay sur les PNG
+  + `DEBUG.hitboxes` en jeu réel) des points de collision de l'île des
+  Guilis, l'île du Dodo et l'intérieur de la maison. Arbres, rochers,
+  récifs, murs, lit, établi et porte de la maison sont bien alignés avec le
+  nouvel art. Seul le Bato (même coque réutilisée sur les deux îles)
+  déborde d'environ 15-16 unités monde de chaque côté de sa tuile logique
+  `Tile.Boat` : un joueur pouvait marcher visuellement sur le bateau sans
+  déclencher le portail.
+- Réintroduit un rectangle `boatZone` optionnel sur `GameMap`
+  (`GuilisIsland`, `DodoIsland`), mesuré précisément sur les PNG. Le
+  portail du Bato se déclenche désormais depuis `Tile.Boat` ou depuis une
+  tuile `Tile.Pontoon` dans `boatZone` — jamais depuis une simple tuile de
+  plage/eau peu profonde voisine qui chevaucherait seulement le rectangle.
+- `DEBUG.hitboxes` (page `/debug`, triche « hitbox ») dessine maintenant le
+  contour de `boatZone` quand la carte en a une, pour que ce mode de debug
+  reflète la vraie zone d'interaction du Bato lors des prochains audits de
+  collision.
+- Aucun changement de `SaveData` / `SAVE_VERSION`.
+
 ### 2026-09-25 — branche `claude/agent-aseprite`
 
 - **Changement de méthode pour les assets** : fin de la génération d'images
