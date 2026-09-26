@@ -19,10 +19,23 @@ adapté à un projet solo : date, branche/PR, résumé.
   avant d'être débloquée) — seule Normandie est concernée. Une fois
   débloquée, le trait pointillé de la route relie bien Dodo → Normandie,
   cohérent avec le fait qu'on parte de l'île du Dodo pour y aller.
-- Vérifié en instanciant `WorldMapPanel` directement (script `tsx`, sans
-  navigateur) et en interceptant les appels `fillText`/`arc` de `draw()` :
-  Normandie absente du rendu tant que `capNormandie.step < 2`, présente dès
-  que débloquée, l'île du Dodo restant visible dans les deux cas.
+- Vérifié sous Chromium (recette CLAUDE.md, coordonnées de tap réelles) :
+  sauvegarde avec Poulpette posée sur la tuile du Bato (portail auto au
+  chargement), interception de `CanvasRenderingContext2D.fillText` pour
+  confirmer sans ambiguïté qu'aucun texte « Normandie » n'apparaît tant que
+  `capNormandie.step < 2`, qu'un tap aux coordonnées exactes de son
+  marqueur (caché) ne sélectionne rien, puis qu'une fois `step = 2` le
+  marqueur apparaît et qu'un tap dessus fait bien apparaître le bouton
+  « Larguer les amarres » — captures d'écran à l'appui, aucune erreur
+  console.
+- **Revue `tech-lead`** : 🔶 approuvé avec réserves — le test de fumée
+  Chromium manquait initialement (fait ci-dessus, remplace la vérification
+  `tsx` isolée initiale) ; 🟢 `GAME_DESIGN.md` enrichi (section 5, point 6)
+  avec la distinction entre l'île du Dodo (visible verrouillée) et
+  Normandie (invisible tant que non débloquée), et le schéma Mermaid des
+  liaisons entre cartes mis à jour (Dodo→Normandie n'est plus en pointillé,
+  c'est désormais implémenté) ; allocation `filter()` par frame dans le
+  panneau jugée négligeable, non corrigée.
 
 ### 2026-09-26 — branche `claude/cap-sur-la-normandie`
 
