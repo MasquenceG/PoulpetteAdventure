@@ -38,6 +38,40 @@ adapté à un projet solo : date, branche/PR, résumé.
   collisions (mur de la Boucherie, haie du bord, eau profonde, haie de la
   pâture) sont correctes et la console ne montre aucune erreur. Captures en
   émulation téléphone.
+- **Les cinq intérieurs de Normandie peints avec Aseprite** (1 pixel = 1
+  unité monde, créations originales) :
+  - `map_appartement.png` (448×288) : murs blancs, parquet à bâtons rompus,
+    fenêtres sans rideaux et taches de soleil, traces des cadres décrochés,
+    canapé anthracite, meuble télé gris et petite télé noire, table blanche
+    avec la note ESIGELEC, carton plié. Vide, un peu triste, pas abandonné.
+  - `map_esigelec_hall.png` (512×320) : brique et pierre comme la façade,
+    mur sud vitré qui laisse voir le parvis, porte bleue « SALLE DST »,
+    horloge, panneau d'affichage, enseigne, dallage clair et médaillon « E »,
+    deux coins salon (table basse ronde, quatre fauteuils bleu-gris).
+  - `map_devoir_surveille.png` (384×288) : tableau vert (sujet du DST à la
+    craie), estrade et bureau du prof (pile de copies, pomme), huit pupitres
+    et leur chaise, sol en lino. Le DST de ChatChoux n'est pas peint à part.
+  - `map_boucherie.png` (448×288) : faïence blanche et frise rouge, sol à
+    cabochons, étale réfrigérée sur toute la largeur (barquettes de viande,
+    balance, caisse) ; arrière-boutique avec jambons et saucissons, chambre
+    froide, billot, trancheuse. La place de Yoann reste libre.
+  - `map_rotomagus.png` (640×416) : mur vert sapin et tasseaux de chêne,
+    enseigne en laiton, appliques et flaques de lumière chaude, frigos de
+    maturation vitrés, quatre tables de noyer dressées, chaises à coussin
+    vert, tapis terre cuite.
+- Briques communes dans `assets-src/cartes/interieur.lua` (boîte de murs à
+  onglets, porte, contrôles). Chaque grille est recalculée comme sa classe
+  `*Interior.ts` et comparée à l'export `dump_map.ts` (qui connaît
+  maintenant les cinq intérieurs). Le build échoue aussi si un mur, une
+  porte, un meuble ou un point de tap ne tombe pas sur sa case, ou si un
+  point d'arrivée est encombré.
+- Moteur : cinq entrées `SPRITES` et `MAP_BACKGROUNDS`. En mode peint, les
+  étiquettes « canapé », « télé », « table », « bureau » et « étale »
+  disparaissent, comme « lit » et « établi » dans la maison.
+- Test de fumée `scripts/smoke_interieurs.mjs` : les cinq cartes se
+  chargent, 11 collisions (murs, mur vitré, canapé, table, fauteuil,
+  pupitre, étale, frigos, chaise) et 5 portes (sorties, porte du hall vers
+  la salle de DST) correctes, aucune erreur console. Captures téléphone.
 
 ### 2026-09-26 — branche `claude/rotomagus`
 

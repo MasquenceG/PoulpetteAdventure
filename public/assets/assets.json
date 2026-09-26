@@ -180,6 +180,51 @@
       "frames": 1,
       "frameWidth": 1920,
       "frameHeight": 1408
+    },
+    "map_appartement.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/appartement/appartement.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre appartement",
+      "note": "1 pixel = 1 unite monde (14x9 cases). Creation originale, briques communes dans assets-src/cartes/interieur.lua. Grille recalculee comme ApartmentInterior.ts et comparee a grille_appartement.json (export dump_map.ts) : le build echoue au moindre ecart, et si un mur, la porte, un meuble ou le point de tap de la note ne tombe pas sur sa case.",
+      "frames": 1,
+      "frameWidth": 448,
+      "frameHeight": 288
+    },
+    "map_esigelec_hall.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/esigelec_hall/esigelec_hall.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre esigelec_hall",
+      "note": "1 pixel = 1 unite monde (16x10 cases). Creation originale, briques communes dans assets-src/cartes/interieur.lua. Grille recalculee comme EsigelecHallInterior.ts et comparee a grille_esigelec_hall.json (export dump_map.ts), controle au pixel des murs, du mur vitre, des deux portes et des coins salon.",
+      "frames": 1,
+      "frameWidth": 512,
+      "frameHeight": 320
+    },
+    "map_devoir_surveille.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/devoir_surveille/devoir_surveille.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre devoir_surveille",
+      "note": "1 pixel = 1 unite monde (12x9 cases). Creation originale, briques communes dans assets-src/cartes/interieur.lua. Grille recalculee comme DevoirSurveilleInterior.ts et comparee a grille_devoir_surveille.json (export dump_map.ts), controle au pixel des murs, de la porte, du bureau (point de tap du DST) et des pupitres.",
+      "frames": 1,
+      "frameWidth": 384,
+      "frameHeight": 288
+    },
+    "map_boucherie.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/boucherie/boucherie.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre boucherie",
+      "note": "1 pixel = 1 unite monde (14x9 cases). Creation originale, briques communes dans assets-src/cartes/interieur.lua. Grille recalculee comme BoucherieInterior.ts et comparee a grille_boucherie.json (export dump_map.ts), controle au pixel des murs, de la porte et de l'etale ; place de Yoann degagee.",
+      "frames": 1,
+      "frameWidth": 448,
+      "frameHeight": 288
+    },
+    "map_rotomagus.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/rotomagus/rotomagus.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre rotomagus",
+      "note": "1 pixel = 1 unite monde (20x13 cases). Creation originale, briques communes dans assets-src/cartes/interieur.lua. Grille recalculee comme RotomagusInterior.ts et comparee a grille_rotomagus.json (export dump_map.ts), controle au pixel des murs, de la porte, des frigos, des tables et des chaises.",
+      "frames": 1,
+      "frameWidth": 640,
+      "frameHeight": 416
     }
   },
   "icones": {

@@ -222,6 +222,21 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
 - **Haies** : une case = 5 boules serrées plus 0 à 2 bosses sur le dessus,
   posées en un seul `px.blobs` par groupe et triées par leur base. Des
   boules identiques d'une case à l'autre donnent un « chapelet ».
+- **Intérieurs** (Normandie, 26/09/2026) : `assets-src/cartes/interieur.lua`
+  met en commun la méthode de `maison.lua` (boîte de murs à onglets vue de
+  dessus, porte du mur du bas, ombres par tables de teintes calculées,
+  contrôle de la grille et contrôle au pixel). Chaque meuble est peint sous
+  un nom (`R.cur`) : le build échoue s'il manque au centre d'une de ses
+  cases, s'il déborde de plus de ~14 px sur une case praticable, s'il
+  mord sur un mur, ou si un point d'arrivée est encombré. Un objet haut
+  contre le mur du fond (frigos du Rotomagus) monte sur la face du mur
+  (`overWall`). Ce qui est à plat (tapis, estrade, papiers au sol) est
+  déclaré `flat` et peut être n'importe où. Pour un objet vu de côté contre
+  un mur latéral (portes vitrées des frigos), on triche comme Stardew : on
+  montre la façade, sinon on ne lit plus ce que c'est. Sols déjà essayés :
+  bâtons rompus (`I.herringbone`, lames de 8×16 : à 6×12 le motif fait
+  « briques »), dalles de 32, lino de 16, octogones à cabochons (un damier
+  terre cuite/crème de 16 était trop criard).
 - Du décor hors grille ne doit pas avoir l'air solide (un sentier, des
   coquillages : oui ; un buisson : non). Les entités que le jeu dessine
   lui-même (ressources, PNJ) ne vont pas sur la carte.

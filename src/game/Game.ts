@@ -90,7 +90,12 @@ const MAP_BACKGROUNDS: Partial<Record<MapId, SpriteId>> = {
   guilis: "map_guilis",
   dodo: "map_dodo",
   maison: "map_maison",
-  normandie: "map_normandie"
+  normandie: "map_normandie",
+  appartement: "map_appartement",
+  esigelecHall: "map_esigelec_hall",
+  devoirSurveille: "map_devoir_surveille",
+  boucherie: "map_boucherie",
+  rotomagus: "map_rotomagus"
 };
 
 /** Planche de sprites par type de ressource ramassable. */

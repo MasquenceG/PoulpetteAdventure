@@ -324,9 +324,9 @@ et validée avant la suivante :
      Mouette, carte Normandie : étape 6 ; interface : étape 7).
 6. **Normandie** — la carte, ses intérieurs, PNJ et quêtes sont déjà
    **entièrement implémentés et jouables en code** (rendu par tuiles). Côté
-   assets, seule la carte extérieure est dessinée ; il reste le Chat sauvage,
-   la Mouette, les cinq intérieurs, les deux PNJ humains et les deux objets
-   du Sac. Descriptions et identités dans
+   assets, la carte extérieure et les cinq intérieurs sont dessinés ; il
+   reste le Chat sauvage, la Mouette, les deux PNJ humains et les deux
+   objets du Sac. Descriptions et identités dans
    `GAME_DESIGN.md` (sections 2, 3, 4) ; dimensions et grilles ci-dessous,
    directement dérivées du code (`src/game/world/*.ts`,
    `src/game/entities/Monster.ts`), à recalculer comme les cartes déjà
@@ -368,13 +368,20 @@ et validée avant la suivante :
      verger de pommiers (cases 16–18 × 32–34) à peindre aussi. Trois Vaches
      (PNJ animal, pas encore décrites en détail — blanc et noir, placeholder
      actuel `#f5f0e6`/`#2c2c2c`) y errent.
-   - [ ] **Premier appartement** (`map_appartement`, carte `appartement`) —
+   - ✅ **Les cinq intérieurs ci-dessous sont peints** (26/09/2026, en
+     attente de l'avis de l'utilisateur) : un script par carte dans
+     `assets-src/cartes/<carte>/`, briques communes dans
+     `assets-src/cartes/interieur.lua`, grille comparée à
+     `grille_<carte>.json` (export `dump_map.ts`) et contrôle au pixel.
+     Test de fumée `scripts/smoke_interieurs.mjs` : collisions et portes
+     correctes, aucune erreur.
+   - [x] **Premier appartement** (`map_appartement`, carte `appartement`) —
      14×9 cases = **448×288** (même grille que `map_maison`, `ROOM_SIZE[1]`).
      Murs blancs (nouvelle teinte, `Tile.WallWhite` = `#e8e4da`, à distinguer
      des murs bruns des autres pièces), canapé anthracite en (2,2)–(3,2),
      meuble télé gris + petite télé noire en (11,2), table blanche en (7,4)
      — porte une note tapable. Sortie au centre du mur sud (case 7,8).
-   - [ ] **Hall d'entrée d'ESIGELEC** (`map_esigelec_hall`, carte
+   - [x] **Hall d'entrée d'ESIGELEC** (`map_esigelec_hall`, carte
      `esigelecHall`) — 16×10 cases = **512×320**. Mur sud (côté porte de la
      rue, vers Normandie) entièrement **vitré** (`Tile.GlassWall` =
      `#a8d8e8`) sauf la case de la porte (8,9) ; porte vers Devoir surveillé
@@ -383,14 +390,14 @@ et validée avant la suivante :
      (`Tile.Chair` = `#4a6b7a`) — centrés en (4,5) et (12,5). **Geoffrey**
      se tient au centre de la case (6,7) (`geoffreySpot`, voir PNJ
      ci-dessous), entre les deux coins salon.
-   - [ ] **Devoir surveillé** (`map_devoir_surveille`, carte
+   - [x] **Devoir surveillé** (`map_devoir_surveille`, carte
      `devoirSurveille`) — 12×9 cases = **384×288**. Bureau du prof
      (`Tile.TeacherDesk` = même brun que les murs, `#6b4a2e`) à l'avant de
      la salle, case (6,2) — porte le DST de math à ramasser. Pupitres
      d'élèves (`Tile.Desk` = `#8a6a3a`) en deux rangées de 4, cases x∈{3,5,7,9},
      y∈{4,6}, allée centrale (x=6) libre. Sortie au centre du mur sud
      (6,8), vers le Hall d'entrée (pas directement Normandie).
-   - [ ] **Boucherie de Yoann** (`map_boucherie`, carte `boucherie`) —
+   - [x] **Boucherie de Yoann** (`map_boucherie`, carte `boucherie`) —
      14×9 cases = **448×288** (même grille que le Premier appartement).
      Étale (`Tile.ButcherCounter` = `#c94f4f`) en ligne horizontale
      complète sur la rangée y=4 (x=1 à 12) : sépare l'entrée (bas,
@@ -398,7 +405,7 @@ et validée avant la suivante :
      (haut, jamais accessible — peut donc être peinte librement, le joueur
      ne s'en approchera jamais). **Yoann** se tient juste derrière l'étale
      (`yoannSpot`, voir PNJ ci-dessous). Sortie au centre du mur sud (7,8).
-   - [ ] **Rotomagus** (`map_rotomagus`, carte `rotomagus`) — 20×13 cases =
+   - [x] **Rotomagus** (`map_rotomagus`, carte `rotomagus`) — 20×13 cases =
      **640×416** (plus grand que la maison de Poulpette, sur demande
      explicite de l'utilisateur). Ambiance « restaurant chaleureux, bois
      moderne » (murs actuellement `Tile.Wall`, la même teinte brune que les
