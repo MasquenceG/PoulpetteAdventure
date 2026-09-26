@@ -113,17 +113,22 @@ export class WorldMapPanel {
 
     const visible = this.visibleDestinations();
 
-    // Traits pointillés reliant les destinations consécutives (route du Bato)
+    // Traits pointillés reliant chaque île à l'île des Guilis (le hub : on
+    // part toujours de là, jamais d'une île à l'autre) — route du Bato.
     ctx.strokeStyle = "rgba(255,255,255,0.45)";
     ctx.lineWidth = 2;
     ctx.setLineDash([6, 6]);
-    for (let i = 0; i < visible.length - 1; i++) {
-      const a = this.markerPos(visible[i]);
-      const b = this.markerPos(visible[i + 1]);
-      ctx.beginPath();
-      ctx.moveTo(a.x, a.y);
-      ctx.lineTo(b.x, b.y);
-      ctx.stroke();
+    const hub = visible.find((d) => d.id === "guilis");
+    if (hub) {
+      const hubPos = this.markerPos(hub);
+      for (const d of visible) {
+        if (d.id === hub.id) continue;
+        const p = this.markerPos(d);
+        ctx.beginPath();
+        ctx.moveTo(hubPos.x, hubPos.y);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      }
     }
     ctx.setLineDash([]);
 

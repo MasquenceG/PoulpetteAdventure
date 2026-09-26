@@ -334,6 +334,13 @@ amélioration de la maison. Pour tout le reste (Premier appartement, ESIGELEC
 en tant que tel, Rotomagus, Boucherie de Yoann), l'utilisateur expliquera
 leur fonction dans une prochaine session : ne pas combler ce vide d'ici là.
 
+Chacun des quatre bâtiments a tout de même une **porte décorative** au
+centre de son mur sud (`Tile.DoorClosed`, `Normandie.ts::addDoor`) : solide,
+sans portail, juste pour que le bâtiment ne ressemble pas à un simple bloc
+plein — aucun intérieur n'est modélisé derrière (à part « Devoir surveillé »
+pour ESIGELEC, qui reste un point de futur PNJ/objet, pas une vraie porte
+fonctionnelle).
+
 **Champ à Vaches** : au sud-est de la carte, un champ où paissent les
 **Vaches** (voir section 2) — PNJ animaux d'ambiance très identifiés à la
 Normandie, qui ne font que meuh.
@@ -357,7 +364,7 @@ flowchart LR
 
     Maison <-->|porte| Guilis
     Guilis <-->|Le Bato| Dodo
-    Dodo <-->|Le Bato| Normandie
+    Guilis <-->|Le Bato| Normandie
     Normandie -.->|ESIGELEC| Devoir
 
     classDef design stroke-dasharray: 4 3
@@ -394,9 +401,12 @@ Ordre de découverte du joueur :
    tout sur la carte du monde** tant que la quête « Cap sur la Normandie »
    n'a pas atteint son étape 2 (révélation de la Grosse Marmotte) : ni
    marqueur, ni trait de route vers elle. Une fois débloquée, elle apparaît
-   directement disponible (jamais verrouillée-visible) et le trait pointillé
-   de la route relie Dodo → Normandie, cohérent avec le fait qu'on parte de
-   l'île du Dodo pour y aller (`WorldMapPanel.ts::revealOnly`).
+   directement disponible (jamais verrouillée-visible) (`WorldMapPanel.ts::revealOnly`).
+7. Sur la carte du monde, les traits pointillés partent tous de **l'île des
+   Guilis**, le hub (Guilis↔Dodo, Guilis↔Normandie) : on repart toujours de
+   là, jamais d'une île secondaire vers une autre, même si narrativement
+   Poulpette découvre Normandie en ayant déjà visité l'île du Dodo
+   (`WorldMapPanel.ts::visibleDestinations`, tracé centré sur `guilis`).
 
 ---
 
@@ -515,9 +525,10 @@ et à enrichir dès qu'un nom se fige.
 - **La Fête des Bulles** — évènement à venir sur l'île des Guilis, moteur de
   la quête « Cap sur l'île du Dodo ».
 - **Normandie** — troisième carte, style Normandie côtière (Mer des Bulles au
-  nord, bocage sur les autres bords). Atteignable au Bato depuis l'île du
-  Dodo. Bâtiments sans fonction de gameplay définie pour l'instant (voir
-  section 4).
+  nord, bocage sur les autres bords). Atteignable au Bato depuis l'île des
+  Guilis (carte du monde, voir section 5). Bâtiments sans fonction de
+  gameplay définie pour l'instant (voir section 4), chacun avec une porte
+  décorative (solide, pas d'intérieur modélisé) au centre de son mur sud.
 - **Premier appartement** — bâtiment au centre de Normandie, l'ancien
   appartement de ChatChoux et Choupisson (désormais vide) ; contient la note
   « Diplôme ESIGELEC » qui lance la suite de la quête « Cap sur la
