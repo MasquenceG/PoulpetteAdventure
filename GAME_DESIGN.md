@@ -218,12 +218,15 @@ attendant sa réécriture.
 
 | Nom (id) | Où le trouver | Rôle |
 | --- | --- | --- |
-| **DST de math** (id à définir) | Sur le bureau du prof, dans **Devoir surveillé** (ESIGELEC, Normandie — voir section 4) | 1 des 3 objets uniques légendaires de la première amélioration de la maison. |
+| **DST de math de ChatChoux** (`dst_math`) | Sur le bureau du prof, dans **Devoir surveillé** (ESIGELEC, Normandie — voir section 4) | 1 des 3 objets uniques légendaires de la première amélioration de la maison. **Implémenté** : tap sur le bureau pour le récupérer (une seule fois). |
 | *(2 emplacements libres)* | — | Les deux autres objets uniques légendaires de ce trio ne sont pas encore nommés ni situés — à inventer dans une prochaine session. |
 
-⚠️ Rien n'est implémenté : ni le DST de math, ni son ramassage, ni le
-nouveau modèle de coût de l'amélioration (elle-même toujours en pause, voir
-`CLAUDE.md`).
+✅ **Le DST de math est ramassable** (`dst_math` dans `items.ts`, tap sur
+`DevoirSurveilleInterior.ts::deskPickup`) et s'affiche dans une section
+dédiée **« Objets légendaires »** en bas de l'onglet Sac (`ItemDef.legendary`,
+`InventoryPanel.ts`), séparée des objets courants. ⚠️ Toujours pas
+implémenté : le nouveau modèle de coût de l'amélioration elle-même
+(toujours en pause, voir `CLAUDE.md`), ni les 2 autres objets légendaires.
 
 ---
 
@@ -318,9 +321,10 @@ carte, volontairement très grande, se sente divisée en zones distinctes.
 
 | Nom | Position | Description |
 | --- | --- | --- |
-| **Premier appartement** | Centre de la carte | **L'ancien appartement de ChatChoux et Choupisson** (pas celui de Poulpette), désormais vide — c'est là qu'elle pense d'abord les trouver en arrivant. **Intérieur jouable** (`ApartmentInterior.ts`, carte `appartement`) : murs blancs, canapé anthracite, meuble télé gris avec une petite télé noire, table blanche. Sur la table, une note tapable (« Diplôme ESIGELEC — à récupérer ! ») qui pousse Poulpette vers l'ESIGELEC. |
-| **ESIGELEC** | Nord, entre la mer et l'appartement | École d'ingénieurs. Son intérieur est directement la salle **Devoir surveillé** (pas de hall/couloir séparé). Poulpette y croisera **Geoffrey** un jour (voir section 2, pas encore posé). |
-| **Devoir surveillé** | Intérieur d'ESIGELEC | **Intérieur jouable** (`DevoirSurveilleInterior.ts`, carte `devoirSurveille`) : salle de classe où se déroulent les contrôles, pupitres en rangées, bureau du prof à l'avant. Encore vide pour l'instant : ni Geoffrey ni le **DST de math** (voir section 3) n'y sont posés — l'utilisateur précisera dans une prochaine session, comme prévu ci-dessous. |
+| **Premier appartement** | Centre de la carte | **L'ancien appartement de ChatChoux et Choupisson** (pas celui de Poulpette), désormais vide — c'est là qu'elle pense d'abord les trouver en arrivant. **Intérieur jouable** (`ApartmentInterior.ts`, carte `appartement`) : même taille que la maison de Poulpette au niveau 1 (demande utilisateur). Murs blancs, canapé anthracite, meuble télé gris avec une petite télé noire, table blanche. Sur la table, une note tapable (« Diplôme ESIGELEC — à récupérer ! ») qui pousse Poulpette vers l'ESIGELEC. |
+| **ESIGELEC** | Nord, entre la mer et l'appartement | École d'ingénieurs. On y entre par un **Hall d'entrée** (`EsigelecHallInterior.ts`, carte `esigelecHall`) — une petite pièce de passage — avant d'atteindre la salle de DST de math **Devoir surveillé**. Poulpette y croisera **Geoffrey** un jour (voir section 2, pas encore posé). |
+| **Hall d'entrée** | Intérieur d'ESIGELEC, entre la porte de la rue et Devoir surveillé | **Intérieur jouable** (carte `esigelecHall`) : petite pièce vide, purement une pièce de passage. Porte au mur nord vers Devoir surveillé, sortie au mur sud vers Normandie. |
+| **Devoir surveillé** | Intérieur d'ESIGELEC, au-delà du Hall d'entrée | **Intérieur jouable** (`DevoirSurveilleInterior.ts`, carte `devoirSurveille`) : la salle de DST de math où se déroulent les contrôles, pupitres en rangées, bureau du prof à l'avant. Sur le bureau, Poulpette récupère le **DST de math de ChatChoux** (objet légendaire, voir section 3). Geoffrey n'y est pas encore posé — l'utilisateur précisera dans une prochaine session. |
 | **Rotomagus** | Nord-est | Un restaurant. |
 | **Boucherie de Yoann** | Sud-ouest | Une boucherie, tenue par **Yoann** (voir section 2). |
 
@@ -330,22 +334,27 @@ de boutique, pas de PNJ marchand, pas de quête associée, et leur porte reste
 fermée (voir plus bas). Le Premier appartement et ESIGELEC, eux, ont
 maintenant un intérieur jouable (demande explicite de l'utilisateur : « il
 faut que Poulpette puisse rentrer dans les bâtiments, comme pour sa maison »)
-— mais Geoffrey et le DST de math restent volontairement absents de « Devoir
-surveillé » : l'utilisateur expliquera leur fonction dans une prochaine
-session, ne pas combler ce vide d'ici là.
+— mais Geoffrey reste volontairement absent de « Devoir surveillé » (le DST
+de math, lui, est désormais ramassable) : l'utilisateur expliquera la
+fonction de Geoffrey dans une prochaine session, ne pas combler ce vide
+d'ici là.
 
 Chaque bâtiment a une porte au centre de son mur sud (`Normandie.ts::addDoor`,
 un `DoorKind` par bâtiment). Pour le Premier appartement et ESIGELEC, c'est
 un vrai portail (`Tile.DoorApartment`/`Tile.DoorEsigelec`) : marcher dessus
 fait entrer dans l'intérieur correspondant, comme la porte de la maison de
-Poulpette sur l'île des Guilis — en ressortant (tuile `Exit` au mur sud de la
-pièce), Poulpette réapparaît juste devant la porte, côté Normandie. Rotomagus
-et la Boucherie de Yoann gardent une porte fermée (`Tile.DoorClosed` : solide,
-pas de portail) ; taper dessus affiche « C'est fermé pour l'instant. Reviens
-plus tard ! » (même principe que l'établi désactivé de la maison). Chaque
-bâtiment affiche aussi son nom au-dessus du toit en jeu (`buildings`,
-`Game.ts::drawMap`) — pour le joueur comme pour le pixel-artist, tant que
-la carte n'est pas peinte.
+Poulpette sur l'île des Guilis. Pour le Premier appartement, la sortie (tuile
+`Exit`) ramène directement devant la porte, côté Normandie. Pour ESIGELEC, la
+porte mène au Hall d'entrée ; de là, une seconde porte (`Tile.DoorDst`, mur
+nord) mène à Devoir surveillé, et sa propre sortie ramène dans le Hall
+(pas directement en Normandie) — trois cartes en enfilade, comme une vraie
+école avec son hall avant les salles. Rotomagus et la Boucherie de Yoann
+gardent une porte fermée (`Tile.DoorClosed` : solide, pas de portail) ;
+taper dessus affiche « C'est fermé pour l'instant. Reviens plus tard ! »
+(même principe que l'établi désactivé de la maison). Chaque bâtiment affiche
+aussi son nom au-dessus du toit en jeu (`buildings`, `Game.ts::drawMap`) —
+pour le joueur comme pour le pixel-artist, tant que la carte n'est pas
+peinte.
 
 **Champ à Vaches** : au sud-est de la carte, un enclos de haies agrandi
 (15×9 tuiles intérieures) où paissent les **3 Vaches** (voir section 2) —
@@ -370,19 +379,25 @@ flowchart LR
     Dodo(["🏝️ Île du Dodo"])
     Normandie(["🌍 Normandie"])
     Appartement(["🛋️ Premier appartement<br/>intérieur"])
+    Hall(["🚪 Hall d'entrée<br/>intérieur d'ESIGELEC"])
     Devoir(["🏫 Devoir surveillé<br/>intérieur d'ESIGELEC"])
 
     Maison <-->|porte| Guilis
     Guilis <-->|Le Bato| Dodo
     Guilis <-->|Le Bato| Normandie
     Normandie <-->|porte| Appartement
-    Normandie <-->|porte| Devoir
+    Normandie <-->|porte| Hall
+    Hall <-->|porte| Devoir
 ```
 
-Le Premier appartement et « Devoir surveillé » (intérieur d'ESIGELEC) sont
-des cartes à part entière (`ApartmentInterior.ts`, `DevoirSurveilleInterior.ts`),
+Le Premier appartement, le Hall d'entrée et « Devoir surveillé » (les deux
+derniers formant l'intérieur d'ESIGELEC) sont des cartes à part entière
+(`ApartmentInterior.ts`, `EsigelecHallInterior.ts`, `DevoirSurveilleInterior.ts`),
 au même principe que la maison de Poulpette : une porte fait entrer, une
-sortie (mur sud) fait ressortir juste devant la porte, côté Normandie.
+sortie (mur sud) fait ressortir juste avant la porte franchie. Pour
+l'appartement, ça ramène directement en Normandie ; pour ESIGELEC, ça
+remonte d'une carte à la fois (Devoir surveillé → Hall d'entrée → Normandie),
+jamais directement de la salle de classe à la rue.
 
 Ordre de découverte du joueur :
 
@@ -542,15 +557,21 @@ et à enrichir dès qu'un nom se fige.
   ESIGELEC).
 - **Premier appartement** — bâtiment au centre de Normandie, l'ancien
   appartement de ChatChoux et Choupisson (désormais vide). **Intérieur
-  jouable** (carte `appartement`) : contient la note « Diplôme ESIGELEC »
-  sur la table, qui lance la suite de la quête « Cap sur la Normandie »
-  (voir section 6).
+  jouable** (carte `appartement`, même taille que la maison de Poulpette au
+  niveau 1) : contient la note « Diplôme ESIGELEC » sur la table, qui lance
+  la suite de la quête « Cap sur la Normandie » (voir section 6).
 - **ESIGELEC** — école d'ingénieurs, au nord de Normandie, entre la mer et
-  le Premier appartement. Son intérieur est directement la salle **Devoir
-  surveillé** ; fonction du bâtiment lui-même à définir.
-- **Devoir surveillé** — salle de classe (contrôles), **intérieur jouable**
-  d'ESIGELEC (carte `devoirSurveille`) ; encore vide (ni Geoffrey ni le DST
-  de math), fonction à définir par l'utilisateur.
+  le Premier appartement. On y entre par le **Hall d'entrée**, puis
+  **Devoir surveillé** ; fonction du bâtiment lui-même (au-delà de ces deux
+  salles) à définir.
+- **Hall d'entrée** — **intérieur jouable** d'ESIGELEC (carte `esigelecHall`),
+  entre la porte de la rue et Devoir surveillé ; petite pièce de passage,
+  encore vide.
+- **Devoir surveillé** — la salle de DST de math (contrôles), **intérieur
+  jouable** d'ESIGELEC (carte `devoirSurveille`), au-delà du Hall d'entrée.
+  Le **DST de math de ChatChoux** (`dst_math`) s'y ramasse sur le bureau du
+  prof. Geoffrey n'y est pas encore posé, fonction à définir par
+  l'utilisateur.
 - **Rotomagus** — restaurant, au nord-est de Normandie ; fonction à définir.
 - **Boucherie de Yoann** — boucherie, au sud-ouest de Normandie, tenue par
   Yoann ; fonction à définir.
@@ -594,9 +615,11 @@ et à enrichir dès qu'un nom se fige.
   voir section 3).
 
 **Objets uniques légendaires** (voir section 3)
-- **DST de math** (id à définir) — trouvé dans Devoir surveillé, Normandie ;
-  1 des 3 objets uniques légendaires de la première amélioration de la
-  maison. Les deux autres ne sont pas encore nommés.
+- **DST de math de ChatChoux** (`dst_math`) — ramassé sur le bureau du prof,
+  dans Devoir surveillé (ESIGELEC, Normandie). 1 des 3 objets uniques
+  légendaires de la première amélioration de la maison. **Implémenté** :
+  affiché dans sa propre section « Objets légendaires » du Sac
+  (`ItemDef.legendary`). Les deux autres ne sont pas encore nommés.
 
 **Quêtes**
 - **Bienvenue chez les Guilis** — quête tutoriel, donnée par la Grosse

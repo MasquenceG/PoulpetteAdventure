@@ -1,8 +1,12 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
 
-/** Taille de la pièce selon le niveau de la maison. */
-const ROOM_SIZE = [
+/**
+ * Taille de la pièce selon le niveau de la maison. Exporté : le Premier
+ * appartement (Normandie) reprend explicitement la taille du niveau 1
+ * (demande utilisateur), pour ne jamais dévier si cette table change.
+ */
+export const ROOM_SIZE = [
   { w: 14, h: 9 }, // (inutilisé : index 0)
   { w: 14, h: 9 }, // niveau 1 — Cabane
   { w: 18, h: 11 }, // niveau 2 — Maison douillette

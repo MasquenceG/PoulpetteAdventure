@@ -13,14 +13,18 @@ const TAB_LABELS: Record<Tab, string> = {
 };
 const TABS: Tab[] = ["sac", "poulpette", "quetes"];
 
-/** Ordre d'affichage des objets dans le Sac. */
+/** Ordre d'affichage des objets courants dans le Sac. */
 const ITEM_ORDER: ItemId[] = ["beignet", "coquillage", "cassonade"];
+
+/** Ordre d'affichage des objets légendaires, dans leur propre section du Sac. */
+const LEGENDARY_ORDER: ItemId[] = ["dst_math"];
 
 /** Icône de chaque objet ; sans planche livrée, la pastille de couleur reste. */
 const ITEM_SPRITES: Record<ItemId, SpriteId> = {
   coquillage: "item_coquillage",
   beignet: "item_beignet",
-  cassonade: "item_cassonade"
+  cassonade: "item_cassonade",
+  dst_math: "item_dst_math"
 };
 
 /**
@@ -45,6 +49,8 @@ export class InventoryPanel {
   private pw = 0;
   private ph = 0;
   private rowItems: ItemId[] = [];
+  /** Position Y (unités monde) de chaque ligne de `rowItems`, alignées entre elles. */
+  private rowItemY: number[] = [];
 
   toggle(): void {
     this.open = !this.open;
@@ -70,11 +76,11 @@ export class InventoryPanel {
       }
       return;
     }
-    // Objets du Sac
+    // Objets du Sac (rangées non uniformes : en-tête « Objets légendaires »
+    // intercalé, donc recherche par position Y plutôt que par division fixe)
     if (this.tab === "sac") {
-      const rowY0 = this.py + tabH + 16;
-      const idx = Math.floor((y - rowY0) / 34);
-      if (idx >= 0 && idx < this.rowItems.length && x >= this.px && x <= this.px + this.pw) {
+      const idx = this.rowItemY.findIndex((ry) => y >= ry && y < ry + 30);
+      if (idx >= 0 && x >= this.px && x <= this.px + this.pw) {
         const id = this.rowItems[idx];
         const consumed = this.onConsume?.(id) ?? false;
         if (!consumed) {
@@ -145,45 +151,75 @@ export class InventoryPanel {
   }
 
   private drawBag(ctx: CanvasRenderingContext2D, inventory: Inventory, sprites?: SpriteBank): void {
-    const { px: x, py: y, pw: w } = this;
+    const { px: x, py: y } = this;
     this.rowItems.length = 0;
-    for (const id of ITEM_ORDER) {
-      if ((inventory[id] ?? 0) > 0) this.rowItems.push(id);
-    }
+    this.rowItemY.length = 0;
+    const regular = ITEM_ORDER.filter((id) => (inventory[id] ?? 0) > 0);
+    const legendary = LEGENDARY_ORDER.filter((id) => (inventory[id] ?? 0) > 0);
+
     const rowY0 = y + 36 + 16;
-    if (this.rowItems.length === 0) {
+    if (regular.length === 0 && legendary.length === 0) {
       ctx.fillStyle = "rgba(255,255,255,0.7)";
       ctx.font = "15px monospace";
       ctx.textAlign = "left";
       ctx.fillText("(vide pour l'instant…)", x + 24, rowY0 + 16);
       return;
     }
-    const now = performance.now();
-    for (let i = 0; i < this.rowItems.length; i++) {
-      const id = this.rowItems[i];
-      const def = ITEMS[id];
-      const ry = rowY0 + i * 34;
-      let shakeX = 0;
-      if (this.shakeItem === id && now < this.shakeUntil) {
-        shakeX = Math.sin(now / 18) * 3;
-      }
-      // Icône de l'objet (centrée sur la pastille), sinon pastille placeholder
-      if (!sprites?.draw(ctx, ITEM_SPRITES[id], 0, x + 32 + shakeX, ry + 14)) {
-        ctx.fillStyle = def.color;
-        ctx.beginPath();
-        ctx.roundRect(x + 22 + shakeX, ry + 4, 20, 20, 5);
-        ctx.fill();
-      }
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "15px monospace";
+
+    let ry = rowY0;
+    for (const id of regular) {
+      this.rowItems.push(id);
+      this.rowItemY.push(ry);
+      this.drawItemRow(ctx, id, inventory, ry, sprites);
+      ry += 34;
+    }
+    if (legendary.length > 0) {
+      ry += 8;
+      ctx.fillStyle = "#ffd76a";
+      ctx.font = "bold 13px monospace";
       ctx.textAlign = "left";
-      ctx.fillText(`${def.name} × ${inventory[id]}`, x + 54, ry + 19);
-      if (def.heal !== 0) {
-        ctx.fillStyle = "rgba(140,230,150,0.9)";
-        ctx.font = "12px monospace";
-        ctx.textAlign = "right";
-        ctx.fillText(def.heal === -1 ? "soigne tout" : `+${def.heal} PV`, x + w - 22, ry + 19);
+      ctx.fillText("Objets légendaires", x + 24, ry + 12);
+      ry += 24;
+      for (const id of legendary) {
+        this.rowItems.push(id);
+        this.rowItemY.push(ry);
+        this.drawItemRow(ctx, id, inventory, ry, sprites);
+        ry += 34;
       }
+    }
+  }
+
+  /** Une ligne d'objet (icône, nom × quantité, soin éventuel), à une position Y donnée. */
+  private drawItemRow(
+    ctx: CanvasRenderingContext2D,
+    id: ItemId,
+    inventory: Inventory,
+    ry: number,
+    sprites?: SpriteBank
+  ): void {
+    const { px: x, pw: w } = this;
+    const def = ITEMS[id];
+    const now = performance.now();
+    let shakeX = 0;
+    if (this.shakeItem === id && now < this.shakeUntil) {
+      shakeX = Math.sin(now / 18) * 3;
+    }
+    // Icône de l'objet (centrée sur la pastille), sinon pastille placeholder
+    if (!sprites?.draw(ctx, ITEM_SPRITES[id], 0, x + 32 + shakeX, ry + 14)) {
+      ctx.fillStyle = def.color;
+      ctx.beginPath();
+      ctx.roundRect(x + 22 + shakeX, ry + 4, 20, 20, 5);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "15px monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(`${def.name} × ${inventory[id]}`, x + 54, ry + 19);
+    if (def.heal !== 0) {
+      ctx.fillStyle = "rgba(140,230,150,0.9)";
+      ctx.font = "12px monospace";
+      ctx.textAlign = "right";
+      ctx.fillText(def.heal === -1 ? "soigne tout" : `+${def.heal} PV`, x + w - 22, ry + 19);
     }
   }
 

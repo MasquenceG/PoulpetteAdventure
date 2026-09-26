@@ -9,6 +9,46 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-26 — branche `claude/appartement-esigelec-dst`
+
+- **Premier appartement agrandi** à la même taille que la maison de
+  Poulpette au niveau 1 (14×9, `ROOM_SIZE[1]` de `HomeInterior.ts`,
+  désormais exportée et réutilisée pour ne jamais dévier). Canapé, télé et
+  table repositionnés en conséquence.
+- **ESIGELEC gagne un Hall d'entrée**, avant la salle de DST de math
+  (nouvelle carte `EsigelecHallInterior.ts`) : on entre par la rue dans le
+  Hall (petite pièce de passage), puis une seconde porte (`Tile.DoorDst`)
+  mène à **Devoir surveillé** — la salle de DST de math elle-même. En
+  ressortant, on remonte d'une carte à la fois (Devoir surveillé → Hall →
+  Normandie), jamais directement de la salle de classe à la rue.
+  `checkPortals()` généralisé en conséquence (dispatch de `Tile.Exit` par
+  carte d'origine).
+- **Le DST de math de ChatChoux est maintenant ramassable** : nouvel objet
+  `dst_math` (`items.ts`), posé sur le bureau du prof dans Devoir surveillé
+  (tap pour le récupérer, une seule fois — texte narratif dédié). Nouveau
+  champ `ItemDef.legendary` : les objets légendaires (pour l'instant, seul
+  le DST de math) s'affichent dans une section à part, « Objets
+  légendaires », en bas de l'onglet Sac — `InventoryPanel.ts` refactorisé
+  pour supporter des rangées non uniformes (en-tête de section intercalé).
+- `GAME_DESIGN.md` mis à jour (sections 3, 4, 5, 7).
+- Vérifié sous Chromium (captures d'écran, aucune erreur console) :
+  appartement agrandi avec mobilier repositionné et note toujours
+  fonctionnelle, Hall d'entrée et Devoir surveillé traversables dans les
+  deux sens (entrée depuis Normandie, porte interne, sortie qui remonte
+  d'une carte à la fois), ramassage du DST de math (dialogue + item dans
+  l'inventaire), section « Objets légendaires » affichée correctement dans
+  le Sac.
+- **Revue `tech-lead`** : 🔶 deux téléports/scénarios `/debug` (bureau du
+  prof, table de l'appartement) plaçaient Poulpette **pile sur** une tuile
+  solide (`Tile.TeacherDesk`/`Tile.TableWhite`) — le filet de sécurité de
+  `enterMap()` la renvoyait alors silencieusement au spawn, sans erreur
+  console, donnant l'illusion d'avoir testé le tap alors que la position
+  réelle différait. Corrigé (décalage d'une case, même principe que
+  « Guilis — ponton du Bato » déjà existant) sur les 4 occurrences (2
+  téléports + 2 scénarios). 🟢 Garde défensive ajoutée dans `consumeItem()`
+  (`if (def.legendary) return false`) pour que « jamais consommable » soit
+  porté par le code plutôt que par une coïncidence (`dst_math.heal === 0`).
+
 ### 2026-09-26 — branche `claude/normandie-interieurs`
 
 - **Le Premier appartement et ESIGELEC sont maintenant de vrais intérieurs
