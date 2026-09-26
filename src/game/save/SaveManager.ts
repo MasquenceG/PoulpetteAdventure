@@ -31,9 +31,11 @@ export interface NormandyQuest {
    * 0 = pas commencée
    * 1 = souvenir déclenché par la photo, en attente de parler à la Marmotte
    * 2 = Marmotte a révélé la Normandie, Bato débloqué, en route
-   * 3 = note lue à l'appartement, en route pour l'ESIGELEC (fin de ce tronçon)
+   * 3 = note lue à l'appartement, en route pour l'ESIGELEC
+   * 4 = Geoffrey rencontré à ESIGELEC : ChatChoux et Choupisson viennent de
+   *     finir leurs études, plus là (fin de ce tronçon)
    */
-  step: 0 | 1 | 2 | 3;
+  step: 0 | 1 | 2 | 3 | 4;
 }
 
 export type MapId =
@@ -271,11 +273,11 @@ function sanitizeVoyage(v: Record<string, unknown>): VoyageQuest {
 /** Quête « Cap sur la Normandie » : l'étape doit rester cohérente avec l'état. */
 function sanitizeCapNormandie(v: Record<string, unknown>): NormandyQuest {
   const stage = sanitizeStage(v.stage);
-  let step = clampInt(v.step, 0, 3, 0);
+  let step = clampInt(v.step, 0, 4, 0);
   if (stage === "none") step = 0;
   else if (stage === "active" && step === 0) step = 1;
-  else if (stage === "done") step = 3;
-  return { stage, step: step as 0 | 1 | 2 | 3 };
+  else if (stage === "done") step = 4;
+  return { stage, step: step as 0 | 1 | 2 | 3 | 4 };
 }
 
 /**

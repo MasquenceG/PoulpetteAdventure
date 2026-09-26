@@ -9,6 +9,35 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-26 — branche `claude/esigelec-hall-geoffrey`
+
+- **Hall d'entrée d'ESIGELEC agrandi** (8×6 → 16×10 tuiles). Son mur sud
+  (côté porte de la rue) est désormais **vitré** (nouvelle tuile
+  `Tile.GlassWall`), et deux coins salon avec petite table et 4 chaises
+  chacun (`Tile.LoungeTable`/`Tile.Chair`) meublent la pièce, « style école
+  d'ingénieurs en 2015 ».
+- **Geoffrey rejoint le Hall d'entrée**, mais seulement une fois que
+  Poulpette a lu la note sur la table du Premier appartement
+  (`capNormandie.step >= 3`) — `Game.ts::populateEsigelecHall()`, premier
+  PNJ du jeu dont la présence même est conditionnelle (les autres PNJ sont
+  toujours là, seul leur dialogue varie). Sa réplique (5 lignes) explique
+  que ChatChoux et Choupisson viennent tout juste de finir leurs études à
+  l'ESIGELEC et ne sont donc plus là — encore un « raté de peu ». Ça fait
+  passer `capNormandie.step` à 4 (nouvelle valeur du format de sauvegarde,
+  additive, pas de bump de `SAVE_VERSION`) et clôt ce tronçon de la quête ;
+  en reparlant à Geoffrey ensuite, il n'a plus qu'une réplique de regret.
+- Onglet Quêtes (`InventoryPanel.ts`) : 4e ligne de la checklist « Cap sur la
+  Normandie » ajoutée (« Trouver quelqu'un qui les a connus à l'ESIGELEC »),
+  l'indice contextuel ne s'affiche plus qu'à l'étape 3 exactement (avant la
+  rencontre avec Geoffrey).
+- Page `/debug` : scénario « Geoffrey déjà rencontré » ajouté, téléportation
+  vers le Hall d'entrée repositionnée près de Geoffrey.
+- `GAME_DESIGN.md` mis à jour (sections 1, 2, 4, 6, 7).
+- Vérifié sous Chromium (captures d'écran, aucune erreur console) : Geoffrey
+  absent tant que la note n'est pas lue, dialogue complet (5 répliques) puis
+  passage à l'étape 4 et 4e ligne de quête visible dans le Sac, dialogue de
+  répétition après une première rencontre.
+
 ### 2026-09-26 — branche `claude/appartement-esigelec-dst`
 
 - **Premier appartement agrandi** à la même taille que la maison de

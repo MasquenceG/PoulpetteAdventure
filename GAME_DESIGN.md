@@ -112,11 +112,13 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   Choupisson, au Bato comme pour l'île du Dodo. Le déroulé jusqu'à son
   arrivée au **Premier appartement** — l'ancien appartement de ChatChoux et
   Choupisson, désormais vide, avec une note qui pousse Poulpette vers
-  l'ESIGELEC — est écrit en section 6. Reste ouvert : ce qui se passe à
-  l'ESIGELEC (Geoffrey, etc. — la suite de l'arc à partir de l'arrivée
-  devant l'école), à écrire par l'utilisateur ; la fonction de gameplay des
-  autres bâtiments de Normandie (ESIGELEC en tant que tel, Rotomagus,
-  Boucherie de Yoann) reste elle aussi non précisée.
+  l'ESIGELEC — est écrit en section 6. **Implémenté** : dans le Hall d'entrée
+  d'ESIGELEC, Poulpette rencontre **Geoffrey**, qui lui apprend que ChatChoux
+  et Choupisson viennent tout juste de finir leurs études et ne sont donc
+  plus là — encore un « raté de peu ». Ce tronçon de la quête se termine sur
+  cette révélation. Reste ouvert : la suite de l'arc après Geoffrey, à écrire
+  par l'utilisateur ; la fonction de gameplay des autres bâtiments de
+  Normandie (Rotomagus, Boucherie de Yoann) reste elle aussi non précisée.
 - L'origine de ChatChoux et Choupisson (qui ils sont pour Poulpette, comment
   elle les a perdus de vue) et le dénouement de fin de jeu (comment et où on
   les retrouve enfin) — non traités, à inventer le moment venu.
@@ -131,7 +133,7 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 | --- | --- | --- | --- |
 | **Grosse Marmotte** | Île des Guilis (devant/près de la maison de Poulpette) | Donneuse de quêtes du hub ; boulangère de l'île | Placeholder marron. Voix de boulangère enjouée. Lance la quête tutoriel (chatouiller les Chats, ramasser des coquillages) puis la quête du voyage vers l'île du Dodo (chercher de la cassonade pour la Fête des Bulles). Reste la donneuse/receveuse de quête même une fois toutes ses quêtes terminées (dialogue de remerciement en boucle). |
 | **Petite chouette qui chante** | Île du Dodo | PNJ de destination ; jardinière | Placeholder rose. Chante pour endormir l'île (« hou-hou »). Accueille Poulpette à son arrivée, indique le jardin de cassonade au nord-est, puis réceptionne la cassonade récoltée et donne des beignets pour la route. |
-| **Geoffrey** | Normandie (ESIGELEC) | PNJ de l'arc d'arrivée en Normandie ; ami de ChatChoux et Choupisson | Un humain, cheveux foncés, assez grand. **Ami de ChatChoux et Choupisson** — ce qui explique qu'il soit en mesure de confirmer à Poulpette qu'ils sont passés par l'ESIGELEC et repartis (encore un « raté de peu », voir section 1). Placeholder à définir (couleur). Aucune autre fonction pour l'instant : ne pas lui inventer de quête ou de commerce sans que l'utilisateur ne le précise. |
+| **Geoffrey** | Normandie (Hall d'entrée d'ESIGELEC, `esigelecHall`) | PNJ de l'arc d'arrivée en Normandie ; ami de ChatChoux et Choupisson | Un humain, cheveux foncés, assez grand. **Ami de ChatChoux et Choupisson** — ce qui explique qu'il soit en mesure de confirmer à Poulpette qu'ils sont passés par l'ESIGELEC et repartis (encore un « raté de peu », voir section 1). **Implémenté** (`Game.ts::populateEsigelecHall`/`talkToGeoffrey`) : posé dans le coin salon du Hall d'entrée, mais seulement une fois que Poulpette a lu la note sur la table du Premier appartement (`capNormandie.step >= 3`) — avant ça, personne dans la pièce. Son dialogue (5 répliques) révèle que ChatChoux et Choupisson viennent tout juste de finir leurs études à l'ESIGELEC et ne sont donc plus là ; ça passe `capNormandie.step` à 4 et clôt ce tronçon de la quête. Répété ensuite, il n'a plus qu'une réplique de regret. Placeholder marron foncé, yeux beige clair. Aucune autre fonction : ne pas lui inventer de quête ou de commerce sans que l'utilisateur ne le précise. |
 | **Yoann** | Normandie (Boucherie de Yoann, sud-ouest) | Tenancier de la Boucherie de Yoann | Un humain, chapeau melon noir, un peu enrobé. Un homme vraiment adorable. Placeholder à définir (couleur). Aucune fonction de gameplay pour l'instant (voir section 4) : ne pas lui inventer de commerce ou de quête sans que l'utilisateur ne le précise. |
 | **Vaches** | Normandie (champ au sud-est) | PNJ animaux d'ambiance, collectifs | **Implémentées** (3, `Game.ts::populateNormandie`) : errent dans leur enclos sans jamais en sortir, ne font que meuh — aucune quête, pur décor vivant. Symbole d'ambiance normande explicitement voulu par l'utilisateur. |
 
@@ -296,9 +298,8 @@ Normandie »), les monstres extérieurs (voir section 2), les Vaches, et les
 intérieurs du Premier appartement et de « Devoir surveillé » — voir
 `src/game/world/Normandie.ts`, `ApartmentInterior.ts`,
 `DevoirSurveilleInterior.ts`, testés sous Chromium sans erreur console.
-⚠️ **Pas encore implémenté** : les PNJ humains Geoffrey et Yoann, le DST de
-math (posé sur le bureau du prof dans « Devoir surveillé », voir section 3),
-et toute fonction de gameplay pour Rotomagus/la Boucherie de Yoann.
+⚠️ **Pas encore implémenté** : le PNJ humain Yoann, et toute fonction de
+gameplay pour Rotomagus/la Boucherie de Yoann.
 
 **Géographie** :
 - **Nord** : la mer — **la Mer des Bulles elle-même** : Normandie a une façade
@@ -322,9 +323,9 @@ carte, volontairement très grande, se sente divisée en zones distinctes.
 | Nom | Position | Description |
 | --- | --- | --- |
 | **Premier appartement** | Centre de la carte | **L'ancien appartement de ChatChoux et Choupisson** (pas celui de Poulpette), désormais vide — c'est là qu'elle pense d'abord les trouver en arrivant. **Intérieur jouable** (`ApartmentInterior.ts`, carte `appartement`) : même taille que la maison de Poulpette au niveau 1 (demande utilisateur). Murs blancs, canapé anthracite, meuble télé gris avec une petite télé noire, table blanche. Sur la table, une note tapable (« Diplôme ESIGELEC — à récupérer ! ») qui pousse Poulpette vers l'ESIGELEC. |
-| **ESIGELEC** | Nord, entre la mer et l'appartement | École d'ingénieurs. On y entre par un **Hall d'entrée** (`EsigelecHallInterior.ts`, carte `esigelecHall`) — une petite pièce de passage — avant d'atteindre la salle de DST de math **Devoir surveillé**. Poulpette y croisera **Geoffrey** un jour (voir section 2, pas encore posé). |
-| **Hall d'entrée** | Intérieur d'ESIGELEC, entre la porte de la rue et Devoir surveillé | **Intérieur jouable** (carte `esigelecHall`) : petite pièce vide, purement une pièce de passage. Porte au mur nord vers Devoir surveillé, sortie au mur sud vers Normandie. |
-| **Devoir surveillé** | Intérieur d'ESIGELEC, au-delà du Hall d'entrée | **Intérieur jouable** (`DevoirSurveilleInterior.ts`, carte `devoirSurveille`) : la salle de DST de math où se déroulent les contrôles, pupitres en rangées, bureau du prof à l'avant. Sur le bureau, Poulpette récupère le **DST de math de ChatChoux** (objet légendaire, voir section 3). Geoffrey n'y est pas encore posé — l'utilisateur précisera dans une prochaine session. |
+| **ESIGELEC** | Nord, entre la mer et l'appartement | École d'ingénieurs. On y entre par un **Hall d'entrée** (`EsigelecHallInterior.ts`, carte `esigelecHall`) avant d'atteindre la salle de DST de math **Devoir surveillé**. Poulpette y croise **Geoffrey** (voir section 2), une fois la note de l'appartement lue. |
+| **Hall d'entrée** | Intérieur d'ESIGELEC, entre la porte de la rue et Devoir surveillé | **Intérieur jouable** (carte `esigelecHall`, 16×10 tuiles). Le mur sud (côté porte de la rue) est **vitré** (`Tile.GlassWall`) — un hall d'école qui laisse entrer la lumière. Un coin salon de chaque côté : petite table entourée de 4 chaises (`Tile.LoungeTable`/`Tile.Chair`), « style école d'ingénieurs en 2015 ». Porte au mur nord vers Devoir surveillé, sortie au mur sud vers Normandie. **Geoffrey** s'y tient, entre les deux coins salon, une fois que Poulpette a lu la note de l'appartement (voir section 2 et 6). |
+| **Devoir surveillé** | Intérieur d'ESIGELEC, au-delà du Hall d'entrée | **Intérieur jouable** (`DevoirSurveilleInterior.ts`, carte `devoirSurveille`) : la salle de DST de math où se déroulent les contrôles, pupitres en rangées, bureau du prof à l'avant. Sur le bureau, Poulpette récupère le **DST de math de ChatChoux** (objet légendaire, voir section 3). |
 | **Rotomagus** | Nord-est | Un restaurant. |
 | **Boucherie de Yoann** | Sud-ouest | Une boucherie, tenue par **Yoann** (voir section 2). |
 
@@ -334,10 +335,8 @@ de boutique, pas de PNJ marchand, pas de quête associée, et leur porte reste
 fermée (voir plus bas). Le Premier appartement et ESIGELEC, eux, ont
 maintenant un intérieur jouable (demande explicite de l'utilisateur : « il
 faut que Poulpette puisse rentrer dans les bâtiments, comme pour sa maison »)
-— mais Geoffrey reste volontairement absent de « Devoir surveillé » (le DST
-de math, lui, est désormais ramassable) : l'utilisateur expliquera la
-fonction de Geoffrey dans une prochaine session, ne pas combler ce vide
-d'ici là.
+— avec **Geoffrey** désormais posé dans le Hall d'entrée (voir section 2),
+et le DST de math ramassable sur le bureau de « Devoir surveillé ».
 
 Chaque bâtiment a une porte au centre de son mur sud (`Normandie.ts::addDoor`,
 un `DoorKind` par bâtiment). Pour le Premier appartement et ESIGELEC, c'est
@@ -517,10 +516,14 @@ concrétisation du mécanisme « raté de peu » façon Mario.
      ChatChoux et Choupisson (voir section 4) : ils ont déménagé. Une note
      sur la table blanche (« Diplôme ESIGELEC — à récupérer ! ») pousse
      Poulpette vers l'ESIGELEC.
-- **Fin de ce tronçon** : la quête reste **active** une fois Poulpette en
-  route pour l'ESIGELEC — aucune récompense finale, aucune clôture pour
-  l'instant. **Reste à écrire par l'utilisateur** : ce qui se passe à
-  l'ESIGELEC (Geoffrey, etc.), qui clôturera la quête.
+  5. Poulpette entre dans le **Hall d'entrée** d'ESIGELEC et y trouve
+     **Geoffrey** (voir section 2), un ami de ChatChoux et Choupisson. Il lui
+     apprend qu'ils viennent tout juste de finir leurs études et ne sont donc
+     plus là — encore un « raté de peu ».
+- **Fin de ce tronçon** : la quête reste **active** une fois Geoffrey
+  rencontré (`capNormandie.step = 4`) — aucune récompense finale, aucune
+  clôture pour l'instant. **Reste à écrire par l'utilisateur** : la suite de
+  l'arc après cette révélation.
 
 ### Quêtes reportées (non implémentées)
 
@@ -564,14 +567,14 @@ et à enrichir dès qu'un nom se fige.
   le Premier appartement. On y entre par le **Hall d'entrée**, puis
   **Devoir surveillé** ; fonction du bâtiment lui-même (au-delà de ces deux
   salles) à définir.
-- **Hall d'entrée** — **intérieur jouable** d'ESIGELEC (carte `esigelecHall`),
-  entre la porte de la rue et Devoir surveillé ; petite pièce de passage,
-  encore vide.
+- **Hall d'entrée** — **intérieur jouable** d'ESIGELEC (carte `esigelecHall`,
+  16×10 tuiles), entre la porte de la rue et Devoir surveillé ; mur sud vitré,
+  deux coins salon (table + 4 chaises chacun), **Geoffrey** posé une fois la
+  note de l'appartement lue.
 - **Devoir surveillé** — la salle de DST de math (contrôles), **intérieur
   jouable** d'ESIGELEC (carte `devoirSurveille`), au-delà du Hall d'entrée.
   Le **DST de math de ChatChoux** (`dst_math`) s'y ramasse sur le bureau du
-  prof. Geoffrey n'y est pas encore posé, fonction à définir par
-  l'utilisateur.
+  prof.
 - **Rotomagus** — restaurant, au nord-est de Normandie ; fonction à définir.
 - **Boucherie de Yoann** — boucherie, au sud-ouest de Normandie, tenue par
   Yoann ; fonction à définir.
@@ -581,9 +584,11 @@ et à enrichir dès qu'un nom se fige.
   (id `marmotte`). Voix de boulangère enjouée.
 - **Petite chouette qui chante** — PNJ de l'île du Dodo, placeholder rose
   (id `chouette`). Chante pour endormir l'île, d'où son nom (« hou-hou »).
-- **Geoffrey** — PNJ de Normandie (ESIGELEC), humain, cheveux foncés, assez
-  grand. Ami de ChatChoux et Choupisson. Confirme à Poulpette leur absence
-  lors de l'arc d'arrivée en Normandie (voir section 6).
+- **Geoffrey** — PNJ du Hall d'entrée d'ESIGELEC (Normandie), humain,
+  cheveux foncés, assez grand. Ami de ChatChoux et Choupisson. Posé une fois
+  la note de l'appartement lue ; confirme à Poulpette qu'ils viennent de
+  finir leurs études et ne sont plus là, lors de l'arc d'arrivée en
+  Normandie (voir section 6).
 - **Yoann** — PNJ de Normandie (Boucherie de Yoann), humain, chapeau melon
   noir, un peu enrobé. Un homme vraiment adorable.
 - **Vaches** — PNJ animaux collectifs, champ au sud-est de Normandie. Ne
