@@ -45,9 +45,12 @@ export class Normandie extends GameMap {
 
     // Ponton et Le Bato (dans la mer, au nord) : embarquement pour repartir
     // vers les autres cartes. Pas de carte peinte pour cette carte : la
-    // seule tuile Tile.Boat suffit au portail, sans boatZone.
+    // seule tuile Tile.Boat suffit au portail, sans boatZone. Le Bato est
+    // posé un cran plus loin dans l'eau que le ponton (SEA_ROWS - 4), pas
+    // sur la plage (SEA_ROWS) : la plage n'est qu'une bande de transition,
+    // pas un point d'amarrage.
     for (let y = SEA_ROWS - 3; y < SEA_ROWS; y++) this.set(30, y, Tile.Pontoon);
-    this.set(30, SEA_ROWS, Tile.Boat);
+    this.set(30, SEA_ROWS - 4, Tile.Boat);
 
     // Haies de bocage : referment la carte sur ses trois bords non côtiers
     for (let y = SEA_ROWS; y < this.height; y++) {

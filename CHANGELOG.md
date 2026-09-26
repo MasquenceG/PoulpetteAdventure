@@ -36,6 +36,16 @@ adapté à un projet solo : date, branche/PR, résumé.
   liaisons entre cartes mis à jour (Dodo→Normandie n'est plus en pointillé,
   c'est désormais implémenté) ; allocation `filter()` par frame dans le
   panneau jugée négligeable, non corrigée.
+- **Correction : Le Bato de Normandie était posé sur la plage, pas dans
+  l'eau** (`Normandie.ts`) — la tuile `Tile.Boat` était placée sur la ligne
+  de sable (`SEA_ROWS`), au lieu de continuer dans l'eau au-delà du ponton
+  comme sur l'île des Guilis et l'île du Dodo. Déplacée d'un cran plus loin
+  dans l'eau (`SEA_ROWS - 4`), sans toucher à `boatSpot` (le calcul du
+  point d'arrivée en provenance d'une autre carte reste inchangé, il
+  atterrit toujours sur le ponton). Vérifié sous Chromium : capture d'écran
+  confirmant le Bato dans l'eau, et portail toujours déclenché en se tenant
+  sur sa nouvelle tuile (ouverture de la carte du monde), sans erreur
+  console.
 
 ### 2026-09-26 — branche `claude/cap-sur-la-normandie`
 
