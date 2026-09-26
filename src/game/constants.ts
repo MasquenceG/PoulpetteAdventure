@@ -58,7 +58,14 @@ export enum Tile {
   /** Bureau du professeur, à l'avant de la salle. */
   TeacherDesk = 28,
   /** Portail (non solide), depuis le Hall d'entrée d'ESIGELEC, vers la salle de DST de math. */
-  DoorDst = 29
+  DoorDst = 29,
+  // Hall d'entrée d'ESIGELEC
+  /** Mur vitré : le mur du côté porte (au sud) est en verre, style hall d'école. */
+  GlassWall = 30,
+  /** Siège du coin salon (chaises autour des petites tables). */
+  Chair = 31,
+  /** Petite table du coin salon, style école d'ingénieurs. */
+  LoungeTable = 32
 }
 
 export const TILE_COLORS: Record<Tile, string> = {
@@ -91,7 +98,10 @@ export const TILE_COLORS: Record<Tile, string> = {
   [Tile.TableWhite]: "#f5f0dc",
   [Tile.Desk]: "#8a6a3a",
   [Tile.TeacherDesk]: "#6b4a2e",
-  [Tile.DoorDst]: "#5a3a20"
+  [Tile.DoorDst]: "#5a3a20",
+  [Tile.GlassWall]: "#a8d8e8",
+  [Tile.Chair]: "#4a6b7a",
+  [Tile.LoungeTable]: "#b8b0a0"
 };
 
 export const SOLID_TILES: ReadonlySet<Tile> = new Set([
@@ -108,7 +118,10 @@ export const SOLID_TILES: ReadonlySet<Tile> = new Set([
   Tile.TvStand,
   Tile.TableWhite,
   Tile.Desk,
-  Tile.TeacherDesk
+  Tile.TeacherDesk,
+  Tile.GlassWall,
+  Tile.Chair,
+  Tile.LoungeTable
 ]);
 
 /** Tuiles qui déclenchent une transition quand Poulpette marche dessus. */

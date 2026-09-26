@@ -31,9 +31,11 @@ export interface NormandyQuest {
    * 0 = pas commencée
    * 1 = souvenir déclenché par la photo, en attente de parler à la Marmotte
    * 2 = Marmotte a révélé la Normandie, Bato débloqué, en route
-   * 3 = note lue à l'appartement, en route pour l'ESIGELEC (fin de ce tronçon)
+   * 3 = note lue à l'appartement, en route pour l'ESIGELEC
+   * 4 = Geoffrey rencontré à ESIGELEC : ChatChoux et Choupisson viennent de
+   *     finir leurs études, plus là (fin de ce tronçon)
    */
-  step: 0 | 1 | 2 | 3;
+  step: 0 | 1 | 2 | 3 | 4;
 }
 
 export type MapId =
@@ -76,7 +78,7 @@ export const SAVE_STORAGE_KEY = "poulpette_save";
 const STORAGE_KEY = SAVE_STORAGE_KEY;
 
 /** Version courante du format de sauvegarde. */
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 /**
  * Migrations : à chaque changement de format, ajouter une entrée
@@ -224,7 +226,13 @@ const MIGRATIONS: Record<number, Migration> = {
       ...((old.quests ?? {}) as Record<string, unknown>),
       capNormandie: { stage: "none", step: 0 }
     }
-  })
+  }),
+  // v7 -> v8 : « Cap sur la Normandie » gagne une étape 4 (rencontre de
+  // Geoffrey à l'ESIGELEC). Migration no-op : sanitizeCapNormandie() accepte
+  // déjà step jusqu'à 4, une sauvegarde v7 reste donc valide telle quelle ;
+  // ce bump documente le changement de format conformément à la convention
+  // du projet.
+  7: (old) => ({ ...old, version: 8 })
 };
 
 /**
@@ -271,11 +279,11 @@ function sanitizeVoyage(v: Record<string, unknown>): VoyageQuest {
 /** Quête « Cap sur la Normandie » : l'étape doit rester cohérente avec l'état. */
 function sanitizeCapNormandie(v: Record<string, unknown>): NormandyQuest {
   const stage = sanitizeStage(v.stage);
-  let step = clampInt(v.step, 0, 3, 0);
+  let step = clampInt(v.step, 0, 4, 0);
   if (stage === "none") step = 0;
   else if (stage === "active" && step === 0) step = 1;
-  else if (stage === "done") step = 3;
-  return { stage, step: step as 0 | 1 | 2 | 3 };
+  else if (stage === "done") step = 4;
+  return { stage, step: step as 0 | 1 | 2 | 3 | 4 };
 }
 
 /**

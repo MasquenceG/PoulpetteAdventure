@@ -95,7 +95,8 @@ const CAP_NORMANDIE_STEPS: Array<[number, string]> = [
   [0, "0 — pas commencée"],
   [1, "1 — souvenir déclenché par la photo, retour voir la Marmotte"],
   [2, "2 — Marmotte a révélé la Normandie, Bato débloqué"],
-  [3, "3 — note lue à l'appartement, en route pour l'ESIGELEC"]
+  [3, "3 — note lue à l'appartement, en route pour l'ESIGELEC"],
+  [4, "4 — Geoffrey rencontré, ChatChoux et Choupisson viennent de partir"]
 ];
 
 /** PNJ (et étapes de dialogue) mémorisés dans flags.talkedTo. */
@@ -161,6 +162,11 @@ const TELEPORTS: Teleport[] = [
   // se téléporter pile dessus ferait renvoyer Poulpette au spawn (collides()).
   { label: "Premier appartement — table", map: "appartement", point: () => ({ x: apartment.table.x, y: apartment.table.y + TILE }) },
   { label: "Hall d'entrée ESIGELEC — entrée", map: "esigelecHall", point: () => esigelecHall.spawn },
+  {
+    label: "Hall d'entrée ESIGELEC — près de Geoffrey",
+    map: "esigelecHall",
+    point: () => ({ x: esigelecHall.geoffreySpot.x, y: esigelecHall.geoffreySpot.y + TILE })
+  },
   { label: "Devoir surveillé — bureau du prof (DST)", map: "devoirSurveille", point: () => ({ x: devoirSurveille.deskPickup.x, y: devoirSurveille.deskPickup.y + TILE }) }
 ];
 
@@ -412,7 +418,7 @@ function syncVoyage(): void {
 function syncCapNormandie(): void {
   const cn = data.quests.capNormandie;
   if (cn.stage === "none") cn.step = 0;
-  else if (cn.stage === "done") cn.step = 3;
+  else if (cn.stage === "done") cn.step = 4;
   else if (cn.step === 0) cn.step = 1;
 }
 
@@ -600,7 +606,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     label: "🚪 Hall d'entrée ESIGELEC",
-    hint: "Poulpette dans le hall d'entrée d'ESIGELEC, entre la rue et la salle de DST.",
+    hint: "Poulpette dans le hall d'entrée d'ESIGELEC, près de Geoffrey (note déjà lue, pas encore rencontré).",
     build: () => {
       const d = fresh();
       tutorialDone(d);
@@ -620,7 +626,33 @@ const SCENARIOS: Scenario[] = [
         "marmotte:photo_hint",
         "normandie:arrival"
       );
-      placeAt(d, "esigelecHall", esigelecHall.spawn);
+      placeAt(d, "esigelecHall", { x: esigelecHall.geoffreySpot.x, y: esigelecHall.geoffreySpot.y + TILE });
+      return d;
+    }
+  },
+  {
+    label: "🧑‍🎓 Geoffrey déjà rencontré",
+    hint: "Poulpette a déjà parlé à Geoffrey : ChatChoux et Choupisson viennent de finir leurs études.",
+    build: () => {
+      const d = fresh();
+      tutorialDone(d);
+      d.quests.voyage = { stage: "done", step: 4, gloutonets: 0, cassonade: 3 };
+      d.quests.capNormandie = { stage: "active", step: 4 };
+      d.player.level = 5;
+      d.player.xp = xpForLevel(5);
+      d.player.hp = maxHpOf(d);
+      d.flags.boatUnlocked = true;
+      addUnique(d.flags.talkedTo, "chouette", "chouette_intro");
+      addUnique(
+        d.flags.seen,
+        "boat:depart",
+        "map:dodo",
+        "map:maison",
+        "home:first",
+        "marmotte:photo_hint",
+        "normandie:arrival"
+      );
+      placeAt(d, "esigelecHall", { x: esigelecHall.geoffreySpot.x, y: esigelecHall.geoffreySpot.y + TILE });
       return d;
     }
   },
@@ -845,7 +877,7 @@ function questsCard(): HTMLElement {
       markDirty();
     }, "Nécessite « Cap sur l'île du Dodo » terminée pour apparaître en jeu"),
     selectRow("Étape", CAP_NORMANDIE_STEPS, cn.step, (n) => {
-      cn.step = n as 0 | 1 | 2 | 3;
+      cn.step = n as 0 | 1 | 2 | 3 | 4;
       if (n > 0 && cn.stage === "none") cn.stage = "active";
       syncCapNormandie();
       markDirty();

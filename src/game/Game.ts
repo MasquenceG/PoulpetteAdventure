@@ -217,6 +217,14 @@ const DST_MATH_FOUND = [
   "Elle la glisse précieusement dans son sac. Un petit bout de ChatChoux, retrouvé."
 ];
 const DST_MATH_REPEAT = ["La copie de ChatChoux est bien à l'abri dans le sac de Poulpette."];
+const GEOFFREY_INTRO = [
+  "Un grand jeune homme aux cheveux foncés lève les yeux de son téléphone. « Oh, une petite pieuvre ! Tu cherches quelqu'un ? »",
+  "Poulpette décrit ChatChoux et Choupisson du mieux qu'elle peut. Le visage de Geoffrey s'éclaire aussitôt.",
+  "« Ah, ces deux-là ! Bien sûr que je les connais, on a fait toute la promo ensemble. »",
+  "« Mais ils ne sont plus à l'ESIGELEC, tu sais. Ils viennent tout juste de finir leurs études ! »",
+  "Poulpette sent son cœur se serrer un peu. Encore raté de peu."
+];
+const GEOFFREY_REPEAT = ["« Toujours pas de nouvelles de plus, désolé, petite pieuvre. »"];
 
 const CHOUETTE_INTRO = [
   "Hou-hou… ? Oh, une petite bulle toute blanche. Bienvenue, bienvenue.",
@@ -538,6 +546,7 @@ export class Game {
     if (id === "guilis") this.populateGuilis();
     else if (id === "dodo") this.populateDodo();
     else if (id === "normandie") this.populateNormandie();
+    else if (id === "esigelecHall") this.populateEsigelecHall();
 
     this.worldMap.unlocked = new Set<MapId>([
       "guilis",
@@ -622,6 +631,16 @@ export class Game {
       ["mouette", 53 * TILE, 10 * TILE]
     ];
     this.addSpawns("normandie", points);
+  }
+
+  /**
+   * Hall d'entrée d'ESIGELEC : Geoffrey n'y apparaît qu'une fois la note de
+   * l'appartement lue (`capNormandie.step >= 3`) — avant ça, la salle reste vide.
+   */
+  private populateEsigelecHall(): void {
+    if (this.capNormandie.step < 3) return;
+    const spot = this.maps.esigelecHall.geoffreySpot;
+    this.npcs.push(new Npc("geoffrey", spot.x, spot.y, "Geoffrey", GEOFFREY_INTRO, "#3a2e28", "#e0b48c"));
   }
 
   /** Crée les points d'apparition en tenant compte des morts déjà enregistrées. */
@@ -924,6 +943,7 @@ export class Game {
         if (dist < TILE * 2.5) {
           if (npc.id === "marmotte") this.talkToMarmotte(npc);
           else if (npc.id === "chouette") this.talkToChouette(npc);
+          else if (npc.id === "geoffrey") this.talkToGeoffrey(npc);
           else this.talkToVache(npc);
         } else {
           this.showHint(`Approche-toi de ${npc.name} pour lui parler`, 2.5);
@@ -1089,6 +1109,18 @@ export class Game {
   private talkToVache(npc: Npc): void {
     this.audio.play("dialogue");
     this.dialogue.show(npc.name, VACHE_LINES);
+  }
+
+  private talkToGeoffrey(npc: Npc): void {
+    this.audio.play("dialogue");
+    if (this.capNormandie.step < 4) {
+      this.dialogue.show(npc.name, GEOFFREY_INTRO);
+      this.onDialogueEnd = () => {
+        this.capNormandie.step = 4;
+      };
+    } else {
+      this.dialogue.show(npc.name, GEOFFREY_REPEAT);
+    }
   }
 
   private upgradeHouse(): boolean {

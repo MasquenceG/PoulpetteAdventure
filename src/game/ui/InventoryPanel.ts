@@ -373,7 +373,8 @@ export class InventoryPanel {
     const cnSteps: Array<[boolean, string]> = [
       [capNormandie.step >= 1, "Repenser à ChatChoux et Choupisson (revoir la photo)"],
       [capNormandie.step >= 2, "Demander à la Grosse Marmotte si elle sait où ils sont"],
-      [capNormandie.step >= 3, "Trouver leur appartement en Normandie"]
+      [capNormandie.step >= 3, "Trouver leur appartement en Normandie"],
+      [capNormandie.step >= 4, "Trouver quelqu'un qui les a connus à l'ESIGELEC"]
     ];
     // N'affiche que les étapes atteintes, pour ne pas spoiler
     const cnVisible = Math.min(cnSteps.length, capNormandie.step + 1);
@@ -383,7 +384,7 @@ export class InventoryPanel {
       ctx.fillText(`${done ? "✓" : "•"} ${label}`, x + 24, ly);
       ly += 20;
     }
-    if (capNormandie.step >= 3) {
+    if (capNormandie.step === 3) {
       ctx.fillStyle = "#ffd76a";
       ctx.fillText("→ Direction : ESIGELEC !", x + 24, ly);
     }
