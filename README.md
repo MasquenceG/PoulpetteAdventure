@@ -102,9 +102,9 @@ Le projet est accompagné d'agents spécialisés (`.claude/agents/`) :
 
 Voir **[ROADMAP.md](ROADMAP.md)** pour le plan par itérations (pre-Alpha → Beta).
 
-Les assets (Beta) sont générés en local sur la RTX 5080, dans Docker, par
-Claude Code en dialogue avec l'utilisateur : voir
-**[assets-local-creation/README.md](assets-local-creation/README.md)**.
+Les assets (Beta) sont dessinés au pixel près avec **Aseprite**, dans Docker,
+par l'agent Claude Code `pixel-artist` (`.claude/agents/pixel-artist.md`) en
+dialogue avec l'utilisateur. Plan de remplacement : ROADMAP.md, Beta 1.
 
 ## Reprendre le projet
 

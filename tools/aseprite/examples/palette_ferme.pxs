@@ -1,0 +1,12 @@
+# Palette partagee : a inclure dans chaque sprite (`include palette_ferme.pxs`)
+# pour que tous les assets du jeu utilisent exactement les memes couleurs.
+# Un caractere par couleur ; '#' est interdit (il ouvre un commentaire).
+palette
+. transparent
+K #2b2233    # contour
+E #1a1424    # pupille
+H #ffffff    # reflet
+W #f7f4f0    # blanc
+S #d8d2e0    # blanc ombre
+P #f5a3b8    # joues
+G #00000040  # ombre portee (25 %)

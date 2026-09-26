@@ -950,7 +950,14 @@ export class Game {
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     // Pixel art : pas de lissage, sinon les sprites deviennent flous
     this.ctx.imageSmoothingEnabled = false;
-    this.scale = this.height / (VISIBLE_TILES_Y * TILE);
+    // Zoom entier : chaque pixel d'asset (1 unité monde) couvre un nombre
+    // ENTIER de pixels réels de l'écran. Avec un facteur non entier (≈ 3,38
+    // sur un téléphone 1080p), certaines rangées de pixels faisaient 3 pixels
+    // d'écran et d'autres 4 : le pixel art paraissait irrégulier. On garde le
+    // facteur entier le plus proche de « 10 cases de haut » ; la hauteur
+    // visible varie donc un peu selon l'écran (≈ 11 cases sur un 1080p).
+    const devicePerUnit = Math.max(1, Math.round((this.height * dpr) / (VISIBLE_TILES_Y * TILE)));
+    this.scale = devicePerUnit / dpr;
     this.controls.layout(this.width, this.height);
   }
 

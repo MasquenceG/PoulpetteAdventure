@@ -1,0 +1,5 @@
+local px = dofile("/app/lib/pixel.lua")
+px.run(function()
+  local img = px.loadImage(app.params.src)
+  px.zoom(app.params.out .. "/chat_f1_zoom.png", img, 12, 0, 0, 48, 48)
+end)

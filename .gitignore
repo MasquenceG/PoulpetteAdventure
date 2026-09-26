@@ -3,8 +3,13 @@ dist/
 *.log
 .DS_Store
 .vite/
-# Captures du test de fumée des assets
-assets-local-creation/shots/
+# Constructions et aperçus des assets : seuls les .pxs, scripts et PNG livrés
+# sont versionnés
+assets-src/**/build/
+assets-src/.apercu/
+assets-src/**/.etude/
+# Captures du test de fumée
+scripts/shots/
 
 # Configuration MCP locale : contient un jeton, ne pas committer
 .mcp.json

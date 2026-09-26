@@ -93,26 +93,241 @@ senior-developer (implémentation), tech-lead (revue avant merge).
 ## Itération 3 — Beta 1 « les vrais assets »
 
 **Objectif : remplacer les placeholders par du pixel art cozy en vue 3/4 façon
-Stardew Valley.** Mode d'emploi : **[assets-local-creation/README.md](assets-local-creation/README.md)**.
+Stardew Valley, dessiné au pixel près avec Aseprite.**
 
-- [x] Génération locale opérationnelle (RTX 5080, Docker, ComfyUI,
-      Qwen-Image-Edit-2511). Pistes abandonnées : sprites 32×32, feutrine.
-- [x] Système de sprites dans le moteur : `SpriteBank`
-      (`src/game/render/Sprites.ts`), bascule automatique placeholder → sprite
-      pilotée par `public/assets/assets.json`.
-- [x] Cartes peintes : une image de fond par île, générée à partir de la grille
-      de collision (`MAP_BACKGROUNDS`, tuile `Tree`).
-- [ ] Île des Guilis dans le style riche recherché (livrée, en attente d'avis).
-- [ ] Île du Dodo et intérieur de la maison, niveau 1 (livrés, en attente d'avis).
-- [x] Poulpette animée d'après la peluche (concept 1, rebonds ; taille à confirmer en jeu).
-- [x] PNJ (Grosse Marmotte, Petite chouette) et monstres (Chat, Crabe) animés.
+**Changement de méthode (25/09/2026)** : la génération d'images par IA
+(ComfyUI, Qwen-Image-Edit) est abandonnée — pixels flous et irréguliers, même
+après extraction de grille. Tous les assets sont redessinés avec **Aseprite
+dans Docker** (`C:\Users\maxgo\source\claude-code\pixel-art\ase.ps1`) par
+l'agent **`pixel-artist`**. Les assets actuels du jeu, issus de l'IA, restent
+en place jusqu'à leur remplacement ; les designs que l'utilisateur y a choisis
+servent de fiches modèles.
+
+- [x] Système de sprites dans le moteur : `SpriteBank`, bascule automatique
+      placeholder → sprite pilotée par `public/assets/assets.json`, taille de
+      l'image distincte de la taille dessinée.
+- [x] Cartes peintes (`MAP_BACKGROUNDS`, tuile `Tree`), personnages, objets et
+      icône PWA livrés… en version IA, **à remplacer** (plan ci-dessous).
+- [x] Outillage Aseprite opérationnel, agent `pixel-artist` (Aseprite).
 - [ ] Effet 2.5D : passer derrière un toit ou un feuillage (calque de premier plan, tri en Y).
-- [ ] UI habillée (cadres, boutons, cœurs pixel art).
 - [ ] Écran titre + écran « installe-moi » PWA.
 - [ ] Passer `GAME_VERSION` à `0.4.0-beta1`.
 
-**Agents** : **pixel-artist** (direction artistique, contrôle qualité),
-game-master (lisibilité), senior-developer, tech-lead.
+### Plan de remplacement des assets (Aseprite)
+
+**Inventaire** : ce que le jeu affiche aujourd'hui, et la cible en pixel art
+natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
+
+| Asset (`public/assets/`) | Aujourd'hui (IA) | Cible Aseprite | Point de départ |
+| --- | --- | --- | --- |
+| `poulpette_*` (8 planches) | cadres de 74 px dessinés sur 48 | 48×48 × 4 frames | **intégrées** (étape 1) : `assets-src/personnages/poulpette/` |
+| `map_guilis` | 1920×1152 dessinée sur 1280×768 | 1280×768 | **intégrée** (étape 1) : `assets-src/cartes/guilis/guilis.lua` |
+| `map_dodo` | 1728×1248 → 1152×832 | 1152×832 | **intégrée** (étape 4) : `assets-src/cartes/dodo/dodo.lua` |
+| `map_maison` | 896×576 → 448×288 | 448×288 | **intégrée** (étape 4) : `assets-src/cartes/maison/maison.lua` |
+| `npc_marmotte` | 106 → 80 | 80×80 × 4 | fiche modèle marmotte 1 |
+| `npc_chouette` | 106 → 64 | 64×64 × 4 | fiche modèle chouette 2 (rose) |
+| `monster_chat`, `monster_crabe` | 87 et 117 → 48 | 48×48 × 4 | fiches chat 2, crabe 3 |
+| `item_coquillage`, `_beignet`, `_cassonade` | 55 à 77 → 26 px d'écran | natif 68×68 → 26 px CSS (1 px natif = 1 px réel à densité 2,625) | coquillage, beignet et cassonade **intégrés** (étape 3) : `assets-src/objets/coquillage/` ; fiches objets variante 1 |
+| `node_huitre`, `node_cassonade` | 120 et 84 → 30 | natif 90×90 → 30 unités (1 px natif = 1 px réel au zoom entier 3) | huître et cassonade **intégrées** (étape 3) : `assets-src/objets/huitre/`, `assets-src/objets/node_cassonade/` ; fiches variante 1 |
+| icône PWA (`public/icons/`) | illustration « La vague » | 64×64, agrandie ×8 (512) et ×3 (192) | **intégrée** (étape 5) : `assets-src/icones/pwa/icone.lua` |
+| `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |
+| carte Normandie (60×44) | rendu par tuiles | 1920×1408 | quand la carte sera stabilisée |
+| `ui_heart` | cœurs dessinés par le code | 16×16 × 2 | nouveau |
+
+Les planches `tile_*` et `prop_*` déclarées dans `Sprites.ts` ne servent plus
+depuis les cartes peintes : à retirer à la fin, pas à dessiner.
+
+**Étapes** — une PR vers `staging` par étape, chacune montrée à l'utilisateur
+et validée avant la suivante :
+
+0. ✅ **Fondations** (branche `claude/agent-aseprite`)
+   - Outillage Aseprite rapatrié dans le dépôt, le prototype `pixel-art`
+     n'est plus utilisé : `.\ase.ps1`, `tools/aseprite/` (Dockerfile, scripts,
+     bibliothèque Lua, `METIER.md`, `API-LUA.md`).
+   - `assets-src/` : sources versionnées avec le jeu (travaux Poulpette et
+     Guilis rapatriés), palette partagée `palette.pxs`, `build.ps1` qui
+     construit tout et livre les PNG déclarés « Aseprite ».
+   - Nouveau format de provenance dans `assets.json` (outil, source, commande).
+   - **Zoom entier** du moteur (`Game.resize`) : ≈ 3,38 pixels d'écran par
+     unité sur un téléphone 1080p devient 3, donc des pixels réguliers ;
+     ≈ 11 cases de haut au lieu de 10. À valider en jeu. Reste à faire pour
+     les icônes du Sac (étape 3).
+   - `assets-local-creation/` retiré (scripts IA morts) ; photos de la peluche
+     → `assets-src/reference/`, test de fumée → `scripts/smoke_carte.mjs`,
+     export de grille → `assets-src/cartes/dump_map.ts`.
+1. ✅ **Poulpette et l'île des Guilis** — intégrées sur `claude/agent-aseprite`,
+   **validées par l'utilisateur** le 25/09/2026 après plusieurs itérations.
+   - Poulpette : 8 planches 48×48 dessinées sur 48 (`S(…, 4, 48, 48, 48, 48)`),
+     dôme plus haut et plus clair que dans le prototype, profil élargi et
+     visage déplacé sur la partie claire, palette partagée, rien au bord du
+     cadre, bas sur la ligne 38. Itérations de retouche validées par
+     l'utilisateur : tête/yeux agrandis, tentacules avant raccourcies et
+     repliées (silhouette dégagée), raccord tête-tentacule corrigé en vue de
+     profil (les tubes partaient avec un vide jusqu'à 2,5 px du bord du dôme),
+     attaque plus ample, et yeux redessinés en cercle noir plein avec deux
+     reflets blancs (au lieu d'un demi-cercle) pour coller à la peluche de
+     référence sans perdre en expressivité.
+   - Île des Guilis : 1280×768 = 1 pixel par unité, grille vérifiée case par
+     case contre le jeu (`guilis.lua grille=…`), arbres agrandis (≈ 2,2 cases
+     de large), maison enrichie (lucarne, auvent, lanterne, fumée, massifs de
+     fleurs), Le Bato en barque vue de 3/4. Bateau et fumée de cheminée
+     validés tels quels.
+   - Test de fumée des cartes et captures téléphone (915×412, densité 2,625) :
+     aucune erreur, collision contre l'arbre OK.
+2. ✅ **La troupe** — Chat, Crabe, Grosse Marmotte, Petite chouette,
+   intégrées sur `claude/agent-aseprite`, en attente de l'avis de
+   l'utilisateur (même processus que Poulpette et l'île des Guilis).
+   - **Premier essai rejeté** par l'utilisateur (« Ho non ça ne va pas du
+     tout... Aucun ne va ») : trop schématique par rapport aux PNG IA
+     remplacés (formes génériques `px.sphere`/`px.tube` appliquées
+     mécaniquement, silhouette/pose trop éloignées de l'original — rouleau à
+     pâtisserie non tenu, ailes lues comme des cornes, rayures du Chat
+     invisibles, pinces du Crabe fermées sans doigts). Repris intégralement
+     (25/09/2026) en étudiant chaque PNG IA d'origine en détail avant de
+     recoder, avec un niveau de détail intermédiaire (plusieurs teintes
+     d'ombrage, texture lisible) au lieu du minimalisme de Poulpette.
+   - **Deuxième essai rejeté** par l'utilisateur (« tu essaies de dessiner
+     sur une trop petite zone [...] réduis la taille des pixels en eux-
+     mêmes, et agrandis la zone de dessin pour avoir du 1 pour 1 ») : les
+     4 personnages étaient dessinés au 1:1 (résolution native = taille
+     affichée), alors que `Sprites.ts` sépare déjà `frameWidth`/`frameHeight`
+     (résolution du PNG) de `drawWidth`/`drawHeight` (taille affichée) —
+     rien n'imposait ce 1:1.
+   - **Troisième essai (25/09/2026)** : même construction/pose que le 2e
+     essai (déjà validées), redessinée à **3× la résolution d'affichage**
+     par personnage (240×240, 192×192, 144×144, 144×144), downscale
+     plus-proche-voisin exact vers `drawWidth`/`drawHeight` **inchangés**
+     (80×80, 64×64, 48×48, 48×48). Plus de détail permis par la résolution
+     (texture de fourrure/plumage/carapace, doigts et griffes distincts,
+     plis de toque, dégradé de ventre plus fin). Downscale vérifié net (pas
+     de moiré) avec un script de contrôle dédié à chaque itération, pas
+     seulement le dessin en haute résolution. Leçon retenue : un reflet
+     d'œil trop fin (1 caractère natif) ne survit pas au downscale — élargi
+     à 2 caractères sur les 4 personnages.
+   - **Troisième essai jugé insuffisant** (« niveau résolution on est
+     mieux, mais ce n'est toujours pas ressemblant aux images IA ») : la
+     résolution était bonne, la construction (formes génériques du 2e essai
+     agrandies) ne l'était pas.
+   - **Quatrième essai (25/09/2026) : décalque de la fiche modèle.** Pour
+     chaque personnage, le PNG IA d'origine exact (`git show 96a0728:…`,
+     rangé dans `assets-src/<famille>/<sujet>/reference/`) sert de fiche
+     stricte : carte de pixels relevée en texte, teintes exactes reprises
+     dans `palette.pxs` (gris neutre du Chat au lieu du lavande, contour
+     bleu nuit de la chouette…), puis chaque zone (silhouette, tablier,
+     rouleau, disques du visage, yeux, rayures, pinces…) relevée à la main
+     en coordonnées de la fiche et peinte à la résolution native avec
+     `px.tracer` (nouvelle brique de `pixel.lua` : courbes lisses, aplats,
+     contours de 2 px natifs). Aucun pixel de la fiche n'est copié ni
+     réduit. Comparaison côte à côte à chaque itération
+     (`assets-src/cote_a_cote.lua`, `assets-src/cote_zoom.lua`), à la taille
+     du jeu et en zoom par zone. Résolutions et tailles affichées
+     inchangées (240/192/144/144 → 80/64/48/48), même placement que la
+     fiche.
+   - Écarts volontaires à la fiche : plus de clignement dans le cycle de
+     marche du Chat et du Crabe (à 8–14 images/s, ça donnait un air endormi
+     ou un clignotement en jeu) ; reflets d'yeux plus marqués.
+   - Test de fumée Chromium en émulation téléphone (915×412, densité 2,625,
+     `smoke_troupe.mjs`) après chaque personnage : les quatre PNG chargés
+     sans erreur console/réseau, personnages visibles en jeu.
+   - En attente de l'avis de l'utilisateur sur ce 4e essai.
+3. ✅ **Objets et ressources** : 3 icônes du Sac, bancs d'huîtres, plants de
+   cassonade. Un objet à la fois (demande de l'utilisateur), même méthode
+   que le 4e essai de la troupe (décalque de la fiche IA).
+   - [x] `item_coquillage` (25/09/2026, en attente de l'avis de
+     l'utilisateur) : `assets-src/objets/coquillage/` (`coquillage.lua` →
+     `item_coquillage.pxs`), décalque du PNG IA d'origine (git `ef3da69`,
+     74×74). Natif **68×68** affiché sur 26 px CSS inchangés : les icônes du
+     Sac sont en pixels CSS (`InventoryPanel`, transformation par la
+     densité), et 26 × 2,625 = 68,25 pixels réels sur le téléphone visé,
+     soit 1 pixel natif = 1 pixel de l'écran (un natif « 3 × 26 = 78 »
+     perdrait 10 lignes au plus proche voisin). Test de fumée : icône
+     chargée et visible dans le Sac, aucune erreur.
+   - [x] `item_beignet` (25/09/2026, en attente de l'avis de
+     l'utilisateur) : `assets-src/objets/beignet/` (`beignet.lua` →
+     `item_beignet.pxs`), décalque du PNG IA d'origine (git `ef3da69`,
+     55×55) : glaçage blanc zébré de bandes roses relevées sur la fiche,
+     paroi du trou, flanc doré. Natif **68×68** sur 26 px CSS (même calcul
+     que le coquillage), trou transparent. Test de fumée : icône chargée
+     et visible dans le Sac, aucune erreur. ⚠️ La palette partagée n'a
+     plus aucun caractère libre (voir `tools/aseprite/METIER.md`).
+   - [x] `item_cassonade` (26/09/2026, en attente de l'avis de
+     l'utilisateur) : `assets-src/objets/cassonade/` (`cassonade.lua` →
+     `item_cassonade.pxs`), décalque du PNG IA d'origine (git `ef3da69`,
+     77×77) : silhouette du tas, bosses et grains isolés relevés sur la
+     fiche, grain du sucre en bruit déterministe modulé par l'éclairage d'un
+     cône (clair et scintillant à gauche, rose soutenu à droite). Natif
+     **68×68** sur 26 px CSS (même calcul que le coquillage), première
+     palette locale (10 roses redéfinis dans le `.pxs`, `palette.pxs`
+     inchangé). Test de fumée : icône chargée et visible dans le Sac, aucune
+     erreur.
+   - [x] `node_huitre` (25/09/2026, en attente de l'avis de l'utilisateur) :
+     `assets-src/objets/huitre/` (`huitre.lua` → `node_huitre.pxs`),
+     décalque du PNG IA d'origine (git `ef3da69`, 120×120) : silhouettes,
+     lèvres, tranches, reflets et sable relevés sur la fiche, stries de
+     croissance suivant la géométrie de chaque coquille. Natif **90×90**
+     affiché sur 30×30 unités inchangées : le zoom entier du monde vaut
+     3 pixels réels par unité sur le téléphone visé (densité 2,625 comme 2),
+     soit 1 pixel natif = 1 pixel de l'écran. Test de fumée : visible sur
+     les Guilis, aucune erreur.
+   - [x] `node_cassonade` (26/09/2026, en attente de l'avis de
+     l'utilisateur) : `assets-src/objets/node_cassonade/`
+     (`node_cassonade.lua` → `node_cassonade.pxs`), décalque du PNG IA
+     d'origine (git `ef3da69`, 84×84) : dôme de mousse olive, quatre boutons
+     roses mouchetés sur leurs tiges, trois feuilles à nervure sombre et leurs
+     ombres sur la mousse, relevés sur la fiche. Natif **90×90** sur 30×30
+     unités inchangées (même calcul que l'huître), palette locale (les 30
+     teintes de la fiche redéfinies dans le `.pxs`). Test de fumée : visible
+     sur l'île du Dodo, ramassage OK, aucune erreur.
+   - ✅ **Étape 3 terminée** (5 objets sur 5), en attente de l'avis de
+     l'utilisateur.
+4. **Île du Dodo et intérieur de la maison.**
+   - [x] `map_dodo` (26/09/2026, en attente de l'avis de l'utilisateur) :
+     `assets-src/cartes/dodo/dodo.lua`, 1152×832 (1 pixel = 1 unité),
+     composition décalquée de l'ancienne carte IA
+     (`reference/map_dodo_ia.png`). Grille recalculée comme `DodoIsland.ts`,
+     comparée case par case à `grille_dodo.json` (export `dump_map.ts`), plus
+     un contrôle au pixel : eau profonde peinte sur ses seules cases (marge
+     6 px) et un objet sur chaque case solide. Les « pas japonais » sont les
+     récifs (`Reef`, solides) ; lagon et bordure sont des haut-fonds
+     praticables. Test de fumée (915×412, densité 2,625) : arbre, récif et eau
+     profonde bloquent au bon endroit, lagon et passage de la barrière
+     praticables, aucune erreur.
+   - [x] `map_maison` (26/09/2026, en attente de l'avis de l'utilisateur) :
+     `assets-src/cartes/maison/maison.lua`, pièce du niveau 1, 448×288
+     (1 pixel = 1 unité), composition décalquée de l'ancienne carte IA
+     (`reference/map_maison_ia.png`) : murs en « boîte » à onglets, plancher
+     de planches, lit à couette à losanges, étagère et cadre au trèfle, établi
+     et ses outils, tapis rond de corde spiralée, porte et paillasson. Grille
+     et points (arrivée, lit, établi) recalculés comme `HomeInterior.ts`,
+     comparés à `grille_maison.json` (export `dump_map.ts`), plus un contrôle
+     au pixel : murs peints exactement sur les cases de mur, porte sur la case
+     de sortie, lit/établi/tapis sur leurs cases. Test de fumée (915×412,
+     densité 2,625) : tap sur le lit = sieste (fondu bleu, PV au max), les
+     quatre murs bloquent au bon endroit, sortie par la porte vers les Guilis,
+     aucune erreur.
+   - ✅ **Étape 4 terminée**, en attente de l'avis de l'utilisateur.
+5. ✅ **Icône de l'application** (26/09/2026, en attente de l'avis de
+   l'utilisateur) : `assets-src/icones/pwa/` (`icone.lua`, `build.ps1
+   -Livrer`). Grille logique 64×64 agrandie d'un facteur entier au plus
+   proche voisin (×3 → `icon-192.png`, ×8 → `icon-512.png` et
+   `icon-maskable-512.png`, même image). Poulpette n'est pas redessinée
+   d'après l'ancienne icône IA : c'est la frame 1 de `poulpette_idle` validée,
+   posée pixel pour pixel. Fond « La vague » décalqué de l'icône IA
+   (`reference/`) : sable, écume, mer turquoise en bandes, remous autour de
+   Poulpette, bulles-cristaux et scintillements. Poulpette tient dans le
+   disque central de 80 % de l'icône maskable (contrôlé sur
+   `icone_maskable.png`). Test de fumée : manifeste servi, 3 icônes aux
+   tailles déclarées, aucune erreur.
+   - **À ce stade, tous les assets déjà présents dans le jeu sont dessinés
+     avec Aseprite** : plus aucun PNG issu de l'IA n'est livré. Restent
+     seulement des assets qui n'ont encore jamais été dessinés (Chat sauvage,
+     Mouette, carte Normandie : étape 6 ; interface : étape 7).
+6. **Normandie** : Chat sauvage, Mouette, puis la carte et ses PNJ (Geoffrey,
+   Yoann, Vaches) au rythme du game design.
+7. **Interface** : cœurs, cadres des panneaux, écran titre.
+
+**Agents** : **pixel-artist** (dessin Aseprite, intégration des assets),
+game-master (lisibilité), senior-developer (zoom entier), tech-lead (revue).
 
 ## Itération 4 — Beta 2 et suite
 

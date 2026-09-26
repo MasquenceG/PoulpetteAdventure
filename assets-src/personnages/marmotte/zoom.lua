@@ -1,0 +1,7 @@
+local px = dofile("/app/lib/pixel.lua")
+px.run(function()
+  local img = px.loadImage(app.params.src)
+  px.zoom(app.params.out .. "/marmotte_f1_zoom.png", img, 8, 0, 0, 80, 80)
+  px.zoom(app.params.out .. "/marmotte_eyes_zoom.png", img, 16, 22, 17, 22, 12)
+  px.zoom(app.params.out .. "/marmotte_feet_zoom.png", img, 10, 18, 38, 44, 20)
+end)

@@ -1,0 +1,7 @@
+# Fichiers lus dans les conteneurs Linux d'Aseprite : fins de ligne LF
+# obligatoires (un script shell en CRLF ne demarre pas ; les .pxs et scripts
+# Lua sont lus caractere par caractere).
+*.sh        text eol=lf
+*.pxs       text eol=lf
+*.lua       text eol=lf
+Dockerfile  text eol=lf

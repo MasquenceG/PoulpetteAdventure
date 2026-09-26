@@ -9,6 +9,288 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-25 — branche `claude/agent-aseprite`
+
+- **Changement de méthode pour les assets** : fin de la génération d'images
+  par IA, tout est désormais dessiné au pixel près avec Aseprite dans Docker.
+- Agent `pixel-artist` réécrit : pixel artist expert d'Aseprite (outil,
+  contraintes du moteur lues dans le code, cycle construire/regarder/valider,
+  intégration, provenance, fiches modèles des designs choisis).
+- Plan de remplacement des assets (inventaire et 8 étapes) dans ROADMAP.md,
+  Beta 1. Docs (`CLAUDE.md`, `README.md`, `public/assets/README.md`) mises à
+  jour.
+- **Fondations Aseprite dans le dépôt** : `.\ase.ps1` et `tools/aseprite/`
+  (rapatriés du prototype `pixel-art`, plus utilisé), sources dans
+  `assets-src/` (palette partagée, `build.ps1` qui construit et livre).
+  Retrait de `assets-local-creation/` (scripts de génération IA) ; photos de
+  la peluche, test de fumée et export de grille conservés ailleurs.
+- **Zoom entier** : le monde est agrandi d'un nombre entier de pixels
+  d'écran par unité (pixels réguliers) ; la hauteur visible varie un peu
+  selon l'écran (≈ 11 cases au lieu de 10 sur un téléphone 1080p).
+- **Poulpette en pixel art Aseprite** (étape 1) : les 8 planches IA (cadres de
+  74 px) remplacées par des planches 48×48 dessinées sur 48 unités. Par
+  rapport au prototype : dôme plus haut et plus clair (plus proche de la
+  peluche et du concept 1), cœur des spirales en mauve clair (moins de
+  « beignets »), profil redessiné (tentacule qui traîne derrière, un qui
+  avance devant, visage sur la partie claire), marge d'au moins 1 px avec le
+  bord du cadre dans toutes les frames, palette partagée `assets-src/palette.pxs`.
+  `compare.lua` fait maintenant l'avant/après des 8 animations.
+- **Île des Guilis en pixel art Aseprite** (étape 1) : `map_guilis.png`
+  1280×768 (1 pixel = 1 unité) au lieu de 1920×1152 dessinée sur 1280×768.
+  Grille recalculée identique au jeu, contrôlée case par case
+  (`guilis.lua grille=<dump_map.ts>`). Gros arbres touffus, maison détaillée
+  (lucarne, auvent rayé, lanterne, fumée, massifs de fleurs), Le Bato en
+  barque de 3/4 au bout du ponton. `guilis.lua` est marqué `@livrable`.
+- `Sprites.ts` (tailles 48/48 et 1280×768, commentaires) et provenance
+  `assets.json` au format Aseprite pour ces 9 fichiers ; les autres assets
+  restent en version IA.
+- **Poulpette, 2e passe** (retour utilisateur sur la 1re passe : « trop
+  ronde/compacte », yeux trop petits, attaque pas assez dynamique,
+  articulation des tentacules qui cloche) : dôme agrandi (`rx` 11.5→13.5,
+  `ryTop` 12→14, `ryBot` 9.5→11, vers l'esprit de la fiche modèle IA
+  appréciée), yeux agrandis (4×4 → 5×5, plus rapprochés, reflet plus
+  large). Tentacules repensés dans `poulpette.lua` : racines reculées sous
+  le dôme (au lieu de naître collées à mi-hauteur), tige avant spirale
+  allongée (grande courbe ample avant l'enroulement plutôt qu'un
+  enroulement immédiat contre la tête), largeur de base élargie (raccord
+  charnu), et surtout **fin du miroir strict gauche/droite** : le côté
+  droit garde une petite variation propre à chaque membre (`RIGHT_JITTER`)
+  pour casser la répétition mécanique qui donnait l'impression de
+  tentacules « en plastique ». Attaque (face/dos/profil) largement plus
+  ample (anticipation et impact ~doublés en amplitude d'écartement,
+  d'enroulement et d'étirement). `poulpette.lua` régénéré avec `-Rig`
+  (aucune retouche manuelle n'existait encore sur les `.pxs`), planches et
+  PNG reconstruits et livrés, avant/après à la taille du jeu comparé à la
+  1re passe livrée.
+- **Poulpette, ajustement fin post-2e-passe** (retour utilisateur) : les deux
+  tentacules avant légèrement rembobinées (`len` réduit sur les segments
+  « cote » et « avant » de `FRONT_LEFT`), yeux encore agrandis (masque
+  5×5 → 7×7).
+- **Poulpette, 3e passe** (retour utilisateur : yeux « démoniaques », deux
+  tentacules avant encore envahissantes, tentacules qui flottent sans
+  toucher la tête sur `walk_side`) : nouvelle couleur partagée `Y` (blanc
+  d'œil crème, `assets-src/palette.pxs`) et yeux restructurés — contour,
+  grand blanc `Y`, petite pupille `E` centrée avec reflet `W`, au lieu d'un
+  disque `E` presque plein. `FRONT_LEFT` (« cote »/« avant ») rembobiné une
+  nouvelle fois (`len`, `w0` réduits, spirale qui s'enroule plus tôt).
+  **Bug de raccord corrigé** : les racines de tentacules (`FRONT_LEFT` et
+  `SIDE` dans `poulpette.lua`) tombaient hors de l'ellipse réelle de la tête
+  (`px.sphere`) — un vide mesuré de 0,5 à 2,5 px selon le membre, surtout
+  visible sur `walk_side`. Racines recalculées pour recouvrir le bord du
+  dôme avec une marge, vérifié au zoom ×8/×10 sur toutes les frames de
+  `walk_side` et `attack_side`.
+- **Poulpette, 4e passe** (retour utilisateur sur capture d'écran : « pourquoi
+  un demi-cercle et pas un cercle complet ? il fallait garder la même
+  dimension du noir, mais augmenter le blanc à l'intérieur comme sur la
+  peluche ») : bug de la 3e passe identifié (fond `Y` mal recouvert par une
+  pupille `E` 7×7 mal centrée, donnant un résidu de blanc en croissant sur un
+  bord au lieu d'un disque noir plein). Masques `EYE`/`EYE_SIDE` refaits :
+  couleur `Y` retirée, disque `E` de nouveau plein et rond (même silhouette
+  7×7 qu'avant, le noir ne rétrécit pas), deux reflets `W` distincts posés
+  directement dessus (un gros en haut à gauche, un petit séparé), comme les
+  deux touches de lumière sur l'œil de la peluche (`peluche_face.jpg`).
+  Vérifié au zoom ×10 sur face et profil, planche complète des 8 animations.
+- **La troupe en pixel art Aseprite** (étape 2 de la ROADMAP, Beta 1) :
+  Grosse Marmotte, Petite chouette qui chante, Chat et Crabe redessinés,
+  remplaçant leurs planches IA. Nouvelles rampes dans `assets-src/palette.pxs`
+  (fourrure brune, toque/tablier, plumage rose, robe tigrée grise, carapace
+  orange).
+  - **Grosse Marmotte** (`assets-src/personnages/marmotte/marmotte.lua`) :
+    80×80 × 4 frames (idle/respiration), pieds ligne 52 (`Npc.radius` = 12).
+    Silhouette ronde façon boulangère, toque, tablier bordeaux, rouleau à
+    pâtisserie tenu devant elle. Itéré : pattes ajoutées (elle flottait),
+    rouleau invisible puis rendu visible (dessiné par-dessus le tablier),
+    yeux redessinés ronds avec reflet (au lieu de losanges).
+  - **Petite chouette qui chante** (`assets-src/personnages/chouette/chouette.lua`) :
+    64×64 × 4 frames (chante/balancement), pieds ligne 44. Plumage rose,
+    ailes repliées pointant vers le bas (un premier essai les écartait à
+    l'horizontale façon chauve-souris, rejeté à l'aperçu), aigrettes, masque
+    facial crème, yeux ronds.
+  - **Chat** (`assets-src/monstres/chat/chat.lua`) : 48×48 × 4 frames (trot),
+    pattes ligne 35 (`MONSTER_KINDS.chat`, rayon 11). Robe tigrée grise,
+    pattes et poitrail blancs, queue enroulée. Bug corrigé : une rayure
+    tombait sur le ventre blanc et se lisait comme un bouton — les rayures ne
+    se posent plus que sur les pixels déjà fourrure.
+  - **Crabe** (`assets-src/monstres/crabe/crabe.lua`) : 48×48 × 4 frames
+    (trot), pattes ligne 34 (`MONSTER_KINDS.crabe`, rayon 10). Carapace ronde
+    orange, pinces **levées** en V au-dessus du corps comme la fiche modèle
+    (un premier essai les tendait à l'horizontale, angle corrigé vers la
+    verticale après comparaison).
+  - Les quatre validés par un test de fumée Chromium (émulation téléphone
+    915×412, densité 2,625) : captures en jeu sur l'île des Guilis et l'île
+    du Dodo, aucune erreur console.
+- **La troupe, reprise complète** (premier essai ci-dessus **rejeté** par
+  l'utilisateur : « Ho non ça ne va pas du tout... Aucun ne va. Il aurait
+  mieux fallu reprendre les assets actuels et en faire des vrais pixel art à
+  ce niveau-là »). Diagnostic : formes trop schématiques (primitives
+  génériques appliquées mécaniquement, esprit « boule + tubes courts » de
+  Poulpette plaqué sur des sujets qui demandaient plus de détail) et
+  silhouette/pose trop éloignées des PNG IA remplacés. Les 4 scripts Lua
+  réécrits en profondeur après étude détaillée de chaque PNG IA d'origine
+  (zoom ×6/×8 par frame), visant un niveau de détail intermédiaire proche de
+  l'IA plutôt que le minimalisme de Poulpette.
+  - **Grosse Marmotte** : rouleau à pâtisserie désormais tenu par la main
+    levée (dessiné après le bras, invisible sinon — il était caché dans un
+    essai intermédiaire), tablier à grande bavette avec pois de farine et
+    liens noués sur les hanches (au lieu d'une ellipse sans structure),
+    pieds clairs distincts avec griffes, oreilles qui dépassent sous la
+    toque avec intérieur rose, truffe et joues roses.
+  - **Petite chouette qui chante** : aigrettes fines et incurvées
+    **rattachées au bord réel du corps** (elles partaient plusieurs pixels
+    au-dessus de la silhouette dans le 1er essai, d'où la lecture « cornes
+    flottantes ») ; masque facial réduit et décalé vers le bas pour laisser
+    un bandeau rose net sur le front (le masque couvrait presque toute la
+    tête) ; ailes avec pointe de plume assombrie ; ventre à dégradé.
+  - **Chat** : marque en « M » continue sur le front (segments qui se
+    touchent, contre quelques points épars quasi invisibles à la taille du
+    jeu) ; rayures obliques sur les flancs ; queue à anneaux sombres
+    alternés (calculés le long du tracé du tube) ; intérieur d'oreille rose ;
+    moustaches blanches ; petit nez rose et sourire net (le 1er essai
+    utilisait deux points de contour qui se lisaient comme deux taches
+    noires disjointes).
+  - **Crabe** : pinces **ouvertes** en V, chacune avec deux doigts distincts
+    (un long extérieur courbe, un court intérieur), séparés par un point
+    d'articulation et une paume claire — le 1er essai les fermait en simple
+    mitaine ronde sans doigts. Yeux ronds directement sur le bord de la
+    carapace (le 1er essai les plaçait à l'endroit où les pinces auraient dû
+    s'attacher, illisible). Joues rosées ajoutées, pattes à deux segments
+    (jointure visible) au lieu de simples pointes.
+  - Deux bugs de bibliothèque/script corrigés au passage : `Canvas:set`/`get`
+    (`pixel.lua`) n'arrondissaient pas les coordonnées fractionnaires à
+    l'entier, ce qui aliasait un pixel loin de sa position voulue sans
+    erreur (yeux de la Marmotte projetés à l'autre bout du sprite) — corrigé
+    à la source, bénéficie à tous les scripts futurs. `fillEllipse` (script
+    Crabe) ne peignait que sur des pixels déjà occupés, empêchant de
+    dessiner les yeux qui débordent légèrement de la silhouette.
+  - Nouvelles teintes dans `assets-src/palette.pxs` : museau/oreille et
+    truffe/joues de la Marmotte, intérieur d'oreille/nez du Chat, joue du
+    Crabe.
+  - Comparaisons à 3 colonnes (IA original / 1er essai rejeté / nouvel
+    essai) générées pour les quatre (`compare.lua` dans chaque dossier).
+  - Revalidé par `npm run build` et un test de fumée Chromium (recette
+    CLAUDE.md, conteneur unique) : les 4 PNG chargés sans erreur
+    console/réseau, personnages visibles sur l'île des Guilis.
+  - **2e essai (Marmotte, Chouette, Chat, Crabe) REJETÉ** : « tu vois bien
+    que ça ne va pas du tout... tu essaies de dessiner sur une trop petite
+    zone [...] réduis la taille des pixels en eux-mêmes, et agrandis la
+    zone de dessin pour avoir du 1 pour 1 ». Diagnostic : les 4 personnages
+    étaient dessinés au 1:1 (résolution native = taille affichée en jeu),
+    convention suivie pour Poulpette — mais `SpriteDef` (`Sprites.ts`)
+    sépare déjà `frameWidth`/`frameHeight` (résolution du PNG livré) de
+    `drawWidth`/`drawHeight` (taille affichée, en unités monde) ; c'est déjà
+    comme ça que fonctionnaient tous les anciens assets IA.
+  - **3e essai (Marmotte, Chouette, Chat, Crabe)** : chaque personnage
+    redessiné à **3× la résolution d'affichage** (Marmotte 240×240,
+    Chouette 192×192, Chat et Crabe 144×144), `drawWidth`/`drawHeight`
+    inchangés (80×80, 64×64, 48×48, 48×48) — le moteur réduit au plus
+    proche voisin (`ctx.imageSmoothingEnabled = false`), ratio entier exact
+    donc downscale net sans moiré (vérifié avec un script de contrôle
+    dédié : extraction d'une frame, downscale identique à celui du moteur,
+    zoom de contrôle du résultat réduit — pas seulement du dessin en haute
+    résolution). Même construction géométrique que le 2e essai (poses déjà
+    validées : rouleau tenu, ailes repositionnées, rayures/moustaches,
+    pinces ouvertes), toutes les coordonnées/rayons multipliés par 3, avec
+    plus de détail permis par la résolution (texture de fourrure/plumage/
+    carapace, doigts et griffes distincts, plis de la toque, degradé du
+    ventre de la Chouette plus fin, pois de farine plus nombreux).
+  - **Leçon retenue en cours de route** : un reflet d'œil (« W ») d'un seul
+    caractère natif ne survit pas au downscale plus-proche-voisin (trop fin,
+    l'échantillon peut tomber à côté) — vu sur la Chouette, corrigé en
+    élargissant à 2 caractères (« WW »), puis appliqué d'emblée au Chat et
+    au Crabe.
+  - `Sprites.ts` et `assets.json` mis à jour (`frameWidth`/`frameHeight` à
+    la résolution native ×3, `drawWidth`/`drawHeight` inchangés) pour les
+    4 fichiers. Chaque personnage livré, buildé et testé (smoke Chromium,
+    recette CLAUDE.md) individuellement avant de passer au suivant ;
+    `scripts/smoke_troupe.mjs` (généralisation de l'ancien
+    `smoke_marmotte.mjs`, contexte neuf + `addInitScript`) place Poulpette
+    à côté de chaque personnage sur sa carte.
+  - Comparaisons à 3 colonnes (IA original / 2e essai rejeté / 3e essai
+    downscalé à la taille d'affichage réelle) régénérées pour les quatre.
+  - **3e essai jugé insuffisant** (« niveau résolution on est mieux, mais ce
+    n'est toujours pas ressemblant aux images IA »).
+  - **4e essai : décalque de la fiche IA d'origine.** Les PNG IA exacts
+    (`git show 96a0728:public/assets/…`, frames 106/106/87/117 px) sont
+    rangés comme fiches strictes dans `reference/` à côté de chaque script.
+    Carte de pixels relevée en texte, teintes exactes reprises dans
+    `palette.pxs` (sections Marmotte, Chouette, Chat, Crabe réécrites ; le
+    Chat passe du gris lavande au gris neutre de la fiche, la chouette prend
+    son contour bleu nuit, le crabe ses oranges). Chaque zone relevée à la
+    main en coordonnées de la fiche, peinte à la résolution native avec la
+    nouvelle brique `px.tracer` (`pixel.lua` : courbes de Catmull-Rom,
+    ellipses, traits effilés, aplats restreints à une teinte ou à un masque,
+    contour intérieur d'épaisseur fixe). Aucun pixel de la fiche copié ni
+    réduit.
+    - Marmotte : toque à deux bouffants inclinée, oreilles rondes à
+      intérieur rose, grands yeux à reflet, museau crème, truffe, bouche
+      ouverte avec une dent et la langue, joues, tablier blanc à farine et
+      bretelles, main gauche sombre posée sur le tablier, rouleau en
+      diagonale tenu par la main droite, queue, pieds sombres.
+    - Chouette : contour bleu nuit, aigrettes, disques crème du visage,
+      grands yeux à fond plat et paupière rose, bec jaune ouvert, ventre
+      rose clair, ailes à bout prune, pattes orange, **notes de musique**
+      (présentes sur la fiche, elles montent d'une frame à l'autre).
+    - Chat : debout de trois quarts, oreilles droites, grands yeux noirs à
+      reflet en étoile, « M » sur le front, rayures, museau clair et sourire
+      en « w », moustaches, plastron en pointe, queue dressée enroulée,
+      quatre pattes blanches.
+    - Crabe : grosse boule orange (liseré clair en haut à gauche, ombre en
+      bas à droite), pinces en moufle levées, petite pince repliée sur le
+      flanc, yeux à reflet, joues, sourire, six pattes effilées.
+    - Écarts volontaires : pas de clignement dans les cycles de marche du
+      Chat et du Crabe (air endormi / clignotement en jeu).
+    - Outils de comparaison `assets-src/cote_a_cote.lua` (fiche et sprite
+      côte à côte à la taille du jeu) et `assets-src/cote_zoom.lua` (zoom
+      d'une zone). `smoke_troupe.mjs` passe en émulation téléphone
+      (915×412, densité 2,625). `npm run build` et test de fumée après
+      chaque personnage : aucune erreur console/réseau.
+- **Coquillage (icône du Sac) en pixel art Aseprite** (étape 3, premier
+  objet) : décalque de la fiche IA (`assets-src/objets/coquillage/`), natif
+  68×68 affiché sur 26 px CSS (1 pixel natif = 1 pixel réel à densité
+  2,625), 13 teintes relevées sur la fiche ajoutées à `palette.pxs`.
+- **Huîtres (ressource des Guilis) en pixel art Aseprite** (étape 3) :
+  décalque de la fiche IA (`assets-src/objets/huitre/`), natif 90×90
+  affiché sur 30×30 unités monde inchangées (1 pixel natif = 1 pixel réel
+  avec le zoom entier 3), 18 teintes de la fiche ajoutées à `palette.pxs`.
+- **Beignet (icône du Sac) en pixel art Aseprite** (étape 3) : décalque de la
+  fiche IA (`assets-src/objets/beignet/`), natif 68×68 sur 26 px CSS, trou
+  transparent ; 5 teintes ajoutées (les derniers caractères libres de
+  `palette.pxs`).
+- **Cassonade (icône du Sac) en pixel art Aseprite** (étape 3) : décalque de la
+  fiche IA (`assets-src/objets/cassonade/`), natif 68×68 sur 26 px CSS, rampe
+  de 10 roses en palette locale dans `item_cassonade.pxs`.
+- **Plant de cassonade (ressource du Dodo) en pixel art Aseprite** (étape 3,
+  qui est ainsi terminée) : décalque de la fiche IA
+  (`assets-src/objets/node_cassonade/`), natif 90×90 sur 30 unités, les 30
+  teintes de la fiche en palette locale dans `node_cassonade.pxs`.
+- **Île du Dodo en pixel art Aseprite** (étape 4, première moitié) :
+  `map_dodo.png` 1152×832 (1 pixel = 1 unité) au lieu de 1728×1248 dessinée
+  sur 1152×832. Composition décalquée de l'ancienne carte IA (lagon, barrière
+  de récifs en diagonale avec ses 3 passages, jardin de mousse et fougères,
+  ponton et Bato) ; eau, sable, herbe, arbres, ponton repris des Guilis.
+  `assets-src/cartes/dodo/dodo.lua` : grille recalculée et comparée à
+  `grille_dodo.json` (export du jeu), et contrôle au pixel que l'eau profonde
+  et chaque obstacle tombent sur leur case (le build échoue sinon).
+- **Intérieur de la maison en pixel art Aseprite** (étape 4, qui est ainsi
+  terminée) : `map_maison.png` 448×288 (1 pixel = 1 unité) au lieu de 896×576
+  dessinée sur 448×288. Composition décalquée de l'ancienne carte IA (lit en
+  haut à gauche, étagère et cadre au mur, établi et outils à droite, tapis de
+  corde spiralée au centre, porte et paillasson en bas).
+  `assets-src/cartes/maison/maison.lua` : grille et points d'interaction
+  recalculés et comparés à `grille_maison.json` (export du jeu), contrôle au
+  pixel des murs, de la porte et des meubles sur leurs cases (le build échoue
+  sinon).
+- **Icône de l'application en pixel art Aseprite** (étape 5) : les trois
+  icônes PWA (`public/icons/icon-192.png`, `icon-512.png`,
+  `icon-maskable-512.png`, noms et tailles inchangés) sont une grille 64×64
+  agrandie ×3 et ×8 au plus proche voisin. Poulpette y est la frame 1 de
+  `poulpette_idle` validée, posée pixel pour pixel (plus l'ancienne Poulpette
+  IA) ; le fond « La vague » est décalqué de l'icône IA (sable, écume, mer
+  turquoise, bulles-cristaux, scintillements). Poulpette tient dans la zone
+  sûre de 80 % de l'icône maskable. Sources `assets-src/icones/pwa/`
+  (`build.ps1 -Livrer`), provenance sous la clé `icones` de `assets.json`.
+  **Plus aucun asset livré n'est issu de l'IA.**
+
 ### 2026-09-24 — branche `claude/debug-page-development-42rwqi`
 
 - **Page `/debug`** (`debug.html` + `src/debug/main.ts`), outil de

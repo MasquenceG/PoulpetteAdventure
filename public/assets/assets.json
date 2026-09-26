@@ -2,224 +2,202 @@
   "$comment": "Registre de provenance des sprites. Une entrée par fichier livré dans public/assets/. Voir README.md de ce dossier.",
   "assets": {
     "poulpette_walk_down.png": {
-      "asset_ids": ["perso/poulpette_concept_1.png"],
-      "prompt": "gen_perso.py concept (photo reference/PXL_20260827_085751156_small.jpg, PROMPT_POULPETTE) graine 1, puis gen_perso.py planche : animation 'walk' par rebond (ANIMS) de la vue de face.",
-      "seed": 1,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/poulpette/poulpette_walk_down.pxs",
+      "construire": ".\\ase.ps1 build assets-src/personnages/poulpette/poulpette_walk_down.pxs --out assets-src/personnages/poulpette/build",
       "frames": 4,
-      "frameWidth": 74,
-      "frameHeight": 74
+      "frameWidth": 48,
+      "frameHeight": 48
     },
     "poulpette_walk_up.png": {
-      "asset_ids": ["perso/poulpette_concept_1_dos_1.png"],
-      "prompt": "gen_perso.py vue (VUES['dos']) du concept 1, graine 1, puis planche : animation 'walk'.",
-      "seed": 1,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/poulpette/poulpette_walk_up.pxs",
+      "construire": ".\\ase.ps1 build assets-src/personnages/poulpette/poulpette_walk_up.pxs --out assets-src/personnages/poulpette/build",
       "frames": 4,
-      "frameWidth": 74,
-      "frameHeight": 74
+      "frameWidth": 48,
+      "frameHeight": 48
     },
     "poulpette_walk_side.png": {
-      "asset_ids": ["perso/poulpette_concept_1_profil_2.png"],
-      "prompt": "gen_perso.py vue (VUES['profil']) du concept 1, graine 2 (la graine 1 rendait une vue de face), puis planche : animation 'walk'. Profil vers la droite, miroir par le moteur.",
-      "seed": 2,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/poulpette/poulpette_walk_side.pxs",
+      "construire": ".\\ase.ps1 build assets-src/personnages/poulpette/poulpette_walk_side.pxs --out assets-src/personnages/poulpette/build",
       "frames": 4,
-      "frameWidth": 74,
-      "frameHeight": 74
+      "frameWidth": 48,
+      "frameHeight": 48
     },
     "poulpette_idle.png": {
-      "asset_ids": ["perso/poulpette_concept_1.png"],
-      "prompt": "Concept 1 (vue de face), gen_perso.py planche : animation 'idle' (respiration).",
-      "seed": 1,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/poulpette/poulpette_idle.pxs",
+      "construire": ".\\ase.ps1 build assets-src/personnages/poulpette/poulpette_idle.pxs --out assets-src/personnages/poulpette/build",
       "frames": 4,
-      "frameWidth": 74,
-      "frameHeight": 74
+      "frameWidth": 48,
+      "frameHeight": 48
     },
     "poulpette_attack.png": {
-      "asset_ids": ["perso/poulpette_concept_1.png"],
-      "prompt": "Concept 1 (vue de face), gen_perso.py planche : animation 'attack' (ecrase, etire, bascule).",
-      "seed": 1,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/poulpette/poulpette_attack.pxs",
+      "construire": ".\\ase.ps1 build assets-src/personnages/poulpette/poulpette_attack.pxs --out assets-src/personnages/poulpette/build",
       "frames": 4,
-      "frameWidth": 74,
-      "frameHeight": 74
+      "frameWidth": 48,
+      "frameHeight": 48
     },
     "poulpette_attack_up.png": {
-      "asset_ids": ["perso/poulpette_concept_1_dos_1.png"],
-      "prompt": "Vue de dos du concept 1 (gen_perso.py vue, graine 1), gen_perso.py planche : animation 'attack_up' (ramassee puis bond vers le haut).",
-      "seed": 1,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/poulpette/poulpette_attack_up.pxs",
+      "construire": ".\\ase.ps1 build assets-src/personnages/poulpette/poulpette_attack_up.pxs --out assets-src/personnages/poulpette/build",
       "frames": 4,
-      "frameWidth": 74,
-      "frameHeight": 74
+      "frameWidth": 48,
+      "frameHeight": 48
     },
     "poulpette_attack_side.png": {
-      "asset_ids": ["perso/poulpette_concept_1_profil_2.png"],
-      "prompt": "Vue de profil du concept 1 (gen_perso.py vue, graine 2), gen_perso.py planche : animation 'attack_side' (recul, fente penchee vers l'avant). Vers la droite, miroir par le moteur.",
-      "seed": 2,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/poulpette/poulpette_attack_side.pxs",
+      "construire": ".\\ase.ps1 build assets-src/personnages/poulpette/poulpette_attack_side.pxs --out assets-src/personnages/poulpette/build",
       "frames": 4,
-      "frameWidth": 74,
-      "frameHeight": 74
+      "frameWidth": 48,
+      "frameHeight": 48
     },
     "poulpette_dash.png": {
-      "asset_ids": ["perso/poulpette_concept_1.png"],
-      "prompt": "Concept 1 (vue de face), gen_perso.py planche : animation 'dash' (Propulsion, etirement vertical).",
-      "seed": 1,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "gen_perso.py planche_nette : grille native du dessin (grille.py, une couleur par vrai pixel), cadre natif 74 px dessine a 48 unites, personnage 40 unites, tentacules ligne 38, deformations au plus proche voisin, palette 32 couleurs de la vue de face",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/poulpette/poulpette_dash.pxs",
+      "construire": ".\\ase.ps1 build assets-src/personnages/poulpette/poulpette_dash.pxs --out assets-src/personnages/poulpette/build",
       "frames": 4,
-      "frameWidth": 74,
-      "frameHeight": 74
+      "frameWidth": 48,
+      "frameHeight": 48
     },
     "npc_marmotte.png": {
-      "asset_ids": ["perso/marmotte_concept_1.png"],
-      "prompt": "gen_perso.py concept_texte marmotte (PERSOS['marmotte'], PROMPT_PERSO, carte seule en reference de style) graine 1, choisie par l'utilisateur ; puis planche_unique marmotte : animation 'idle' (respiration).",
-      "seed": 1,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "planche_nette : grille native, cadre 106 px dessine a 80 unites, personnage 50 unites, pieds ligne 52",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/marmotte/npc_marmotte.pxs",
+      "construire": ".\\ase.ps1 build assets-src/personnages/marmotte/npc_marmotte.pxs --out assets-src/personnages/marmotte/build",
+      "note": "dessine natif 240x240 (3x) via marmotte.lua, affiche 80x80 en jeu (downscale plus-proche-voisin)",
       "frames": 4,
-      "frameWidth": 106,
-      "frameHeight": 106
+      "frameWidth": 240,
+      "frameHeight": 240
     },
     "npc_chouette.png": {
-      "asset_ids": ["perso/chouette_concept_2.png"],
-      "prompt": "gen_perso.py concept_texte chouette (PERSOS['chouette'], rose) graine 2, choisie par l'utilisateur ; puis planche_unique chouette : animation 'chante' (balancement).",
-      "seed": 2,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "planche_nette : grille native, cadre 106 px dessine a 64 unites, personnage 38 unites, pieds ligne 44",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/chouette/npc_chouette.pxs",
+      "construire": ".\\ase.ps1 build assets-src/personnages/chouette/npc_chouette.pxs --out assets-src/personnages/chouette/build",
+      "note": "dessine natif 192x192 (3x) via chouette.lua, affiche 64x64 en jeu (downscale plus-proche-voisin)",
       "frames": 4,
-      "frameWidth": 106,
-      "frameHeight": 106
+      "frameWidth": 192,
+      "frameHeight": 192
     },
     "monster_chat.png": {
-      "asset_ids": ["perso/chat_concept_2.png"],
-      "prompt": "gen_perso.py concept_texte chat (PERSOS['chat']) graine 2, choisie par l'utilisateur ; puis planche_unique chat : animation 'walk' (trot).",
-      "seed": 2,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "planche_nette : grille native, cadre 87 px dessine a 48 unites, personnage 32 unites, pattes ligne 35",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/monstres/chat/monster_chat.pxs",
+      "construire": ".\\ase.ps1 build assets-src/monstres/chat/monster_chat.pxs --out assets-src/monstres/chat/build",
+      "note": "dessine natif 144x144 (3x) via chat.lua, affiche 48x48 en jeu (downscale plus-proche-voisin)",
       "frames": 4,
-      "frameWidth": 87,
-      "frameHeight": 87
+      "frameWidth": 144,
+      "frameHeight": 144
     },
     "monster_crabe.png": {
-      "asset_ids": ["perso/crabe_concept_3.png"],
-      "prompt": "gen_perso.py concept_texte crabe (PERSOS['crabe'], orange) graine 3, choisie par l'utilisateur ; puis planche_unique crabe : animation 'walk' (trot).",
-      "seed": 3,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "planche_nette : grille native, cadre 117 px dessine a 48 unites, personnage 30 unites, pattes ligne 34",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/monstres/crabe/monster_crabe.pxs",
+      "construire": ".\\ase.ps1 build assets-src/monstres/crabe/monster_crabe.pxs --out assets-src/monstres/crabe/build",
+      "note": "dessine natif 144x144 (3x) via crabe.lua, affiche 48x48 en jeu (downscale plus-proche-voisin)",
       "frames": 4,
-      "frameWidth": 117,
-      "frameHeight": 117
+      "frameWidth": 144,
+      "frameHeight": 144
     },
     "item_coquillage.png": {
-      "asset_ids": ["perso/item_coquillage_concept_1.png"],
-      "prompt": "gen_perso.py concept_objet item_coquillage (OBJETS, PROMPT_OBJET, carte seule en reference de style) graine 1 ; puis icone_nette.",
-      "seed": 1,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "icone_nette : grille native, cadre 74 px dessine a 26 px (icone du Sac), palette 32 couleurs",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/coquillage/item_coquillage.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre coquillage",
+      "note": "decalque de la fiche IA (assets-src/objets/coquillage/reference/item_coquillage_ia.png, git ef3da69) via coquillage.lua ; natif 68x68, affiche 26x26 px CSS dans le Sac (68 pixels reels a densite 2,625)",
       "frames": 1,
-      "frameWidth": 74,
-      "frameHeight": 74
+      "frameWidth": 68,
+      "frameHeight": 68
     },
     "item_beignet.png": {
-      "asset_ids": ["perso/item_beignet_concept_1.png"],
-      "prompt": "gen_perso.py concept_objet item_beignet graine 1 (variante choisie par l'utilisateur) ; puis icone_nette, trou du beignet rendu transparent.",
-      "seed": 1,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "icone_nette : grille native, cadre 55 px dessine a 26 px (icone du Sac), palette 32 couleurs",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/beignet/item_beignet.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre beignet",
+      "note": "decalque de la fiche IA (assets-src/objets/beignet/reference/item_beignet_ia.png, git ef3da69) via beignet.lua ; natif 68x68, affiche 26x26 px CSS dans le Sac (68 pixels reels a densite 2,625) ; trou du beignet transparent",
       "frames": 1,
-      "frameWidth": 55,
-      "frameHeight": 55
+      "frameWidth": 68,
+      "frameHeight": 68
     },
     "item_cassonade.png": {
-      "asset_ids": ["perso/item_cassonade_concept_1.png"],
-      "prompt": "gen_perso.py concept_objet item_cassonade graine 1 (variante choisie par l'utilisateur) ; puis icone_nette.",
-      "seed": 1,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "icone_nette : grille native, cadre 77 px dessine a 26 px (icone du Sac), palette 32 couleurs",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/cassonade/item_cassonade.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre objets\\cassonade",
+      "note": "decalque de la fiche IA (assets-src/objets/cassonade/reference/item_cassonade_ia.png, git ef3da69) via cassonade.lua ; natif 68x68, affiche 26x26 px CSS dans le Sac (68 pixels reels a densite 2,625) ; palette locale (rampe du sucre rose) dans le .pxs",
       "frames": 1,
-      "frameWidth": 77,
-      "frameHeight": 77
+      "frameWidth": 68,
+      "frameHeight": 68
     },
     "node_huitre.png": {
-      "asset_ids": ["perso/node_huitre_concept_1.png"],
-      "prompt": "gen_perso.py concept_objet node_huitre graine 1 ; puis icone_nette.",
-      "seed": 1,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "icone_nette : grille native, cadre 120 px dessine a 30 unites monde, palette 32 couleurs",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/huitre/node_huitre.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre huitre",
+      "note": "decalque de la fiche IA (assets-src/objets/huitre/reference/node_huitre_ia.png, git ef3da69) via huitre.lua ; natif 90x90, affiche 30x30 unites monde (zoom entier 3 : 1 pixel natif = 1 pixel de l'ecran sur le telephone vise)",
       "frames": 1,
-      "frameWidth": 120,
-      "frameHeight": 120
+      "frameWidth": 90,
+      "frameHeight": 90
     },
     "node_cassonade.png": {
-      "asset_ids": ["perso/node_cassonade_concept_1.png"],
-      "prompt": "gen_perso.py concept_objet node_cassonade graine 1 ; puis icone_nette.",
-      "seed": 1,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0), detourage BiRefNet",
-      "repixel": "icone_nette : grille native, cadre 84 px dessine a 30 unites monde, palette 32 couleurs",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/node_cassonade/node_cassonade.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre node_cassonade",
+      "note": "decalque de la fiche IA (assets-src/objets/node_cassonade/reference/node_cassonade_ia.png, git ef3da69) via node_cassonade.lua ; natif 90x90, affiche 30x30 unites monde (zoom entier 3 : 1 pixel natif = 1 pixel de l'ecran sur le telephone vise) ; palette locale (30 teintes de la fiche) dans le .pxs",
       "frames": 1,
-      "frameWidth": 84,
-      "frameHeight": 84
+      "frameWidth": 90,
+      "frameHeight": 90
     },
     "map_guilis.png": {
-      "asset_ids": ["map/brut_hd_U48_11_d90.png"],
-      "prompt": "gen_map.py unique 11 48 0.9 : Qwen-Image-Edit, image1 = maquette 2.5D de la grille reelle a 48 px/case (floutee, bordee de mer), image2 = reference de style (pixel art cozy 3/4 facon Stardew). Prompt : PROMPT_REGION_DEBUT + ELEMENTS_REGION + PROMPT_REGION_FIN de gen_map.py.",
-      "seed": 11,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0, denoise 0.9, euler/simple)",
-      "repixel": "gen_map.py carte_nette 48 : resolution du dessin d'origine (48 px/case, 1920x1152), dessinee a 1280x768 unites, palette 256 couleurs octree + k-means, sans tramage",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/guilis/guilis.lua",
+      "construire": ".\\ase.ps1 lua assets-src/cartes/guilis/guilis.lua --out assets-src/cartes/guilis/build",
       "frames": 1,
-      "frameWidth": 1920,
-      "frameHeight": 1152
+      "frameWidth": 1280,
+      "frameHeight": 768
     },
     "map_dodo.png": {
-      "asset_ids": ["map/dodo/brut_hd_U48_7_d90_tr.png"],
-      "prompt": "CARTE=dodo VARIANTE=_t gen_map.py unique 7 48 0.9 (maquette avec indices de texture lagon/mousse, ELEMENTS_CARTE dodo), puis gen_map.py retouche U48_7_d90_t bateau 3,22,7,26 (graine 5, denoise 0.85) pour le bateau oublie.",
-      "seed": 7,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0, denoise 0.9, euler/simple)",
-      "repixel": "gen_map.py carte_nette 48 (CARTE=dodo) : 48 px/case, 1728x1248, dessinee a 1152x832 unites, palette 256 couleurs sans tramage",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/dodo/dodo.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre dodo",
+      "note": "1 pixel = 1 unite monde (36x26 cases). Composition decalquee de l'ancienne carte IA (assets-src/cartes/dodo/reference/map_dodo_ia.png). Grille recalculee comme DodoIsland.ts et comparee a grille_dodo.json (export du jeu par dump_map.ts) : le build echoue au moindre ecart, et si l'eau profonde peinte ou un obstacle ne tombe pas sur sa case.",
       "frames": 1,
-      "frameWidth": 1728,
-      "frameHeight": 1248
+      "frameWidth": 1152,
+      "frameHeight": 832
     },
     "map_maison.png": {
-      "asset_ids": ["map/maison/brut_hd_U96_7_d90.png"],
-      "prompt": "CARTE=maison gen_map.py unique 7 96 0.9 : maquette de piece (plan_interieur, niveau 1, 14x9) a 96 px/case, PROMPT_INTERIEUR / NEGATIF_INTERIEUR de gen_map.py.",
-      "seed": 7,
-      "checkpoint": "qwen-image-edit-2511-Q4_K_M.gguf",
-      "lora": "aucune (24 steps, cfg 4.0, denoise 0.9, euler/simple)",
-      "repixel": "gen_map.py carte_nette 64 (CARTE=maison) : 64 px/case, 896x576, dessinee a 448x288 unites, palette 256 couleurs sans tramage",
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/maison/maison.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre maison",
+      "note": "1 pixel = 1 unite monde (piece du niveau 1, 14x9 cases). Composition decalquee de l'ancienne carte IA (assets-src/cartes/maison/reference/map_maison_ia.png). Grille et points (arrivee, lit, etabli) recalcules comme HomeInterior.ts et compares a grille_maison.json (export du jeu par dump_map.ts) : le build echoue au moindre ecart, si un mur peint ne couvre pas exactement ses cases, si la porte n'est pas sur la case de sortie ou si lit, etabli et tapis ne sont pas poses sur leurs cases.",
       "frames": 1,
-      "frameWidth": 896,
-      "frameHeight": 576
+      "frameWidth": 448,
+      "frameHeight": 288
+    }
+  },
+  "icones": {
+    "$comment": "Icones PWA de public/icons/ (manifeste dans vite.config.ts). Hors de la cle assets : le moteur ne les charge pas et assets-src/build.ps1 -Livrer ne les copie pas.",
+    "icon-192.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/icones/pwa/icone.lua",
+      "construire": ".\\assets-src\\icones\\pwa\\build.ps1 -Livrer",
+      "note": "Grille logique 64x64 agrandie x3 au plus proche voisin. Poulpette = frame 1 de poulpette_idle.png posee pixel pour pixel ; fond decalque de l'icone IA La vague (assets-src/icones/pwa/reference/).",
+      "width": 192,
+      "height": 192
+    },
+    "icon-512.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/icones/pwa/icone.lua",
+      "construire": ".\\assets-src\\icones\\pwa\\build.ps1 -Livrer",
+      "note": "Meme grille 64x64 agrandie x8.",
+      "width": 512,
+      "height": 512
+    },
+    "icon-maskable-512.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/icones/pwa/icone.lua",
+      "construire": ".\\assets-src\\icones\\pwa\\build.ps1 -Livrer",
+      "note": "Meme image que icon-512.png : Poulpette tient dans le disque central de 80 % garanti visible.",
+      "width": 512,
+      "height": 512
     }
   }
 }

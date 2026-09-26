@@ -31,9 +31,14 @@ manque que les PNG (voir « Les assets » plus bas).
 
 - `npm run dev` — serveur de dev (ajouter `-- --host` pour tester sur téléphone).
 - `npm run build` — typecheck TypeScript **puis** build Vite. Doit passer avant tout commit.
-- Icônes PWA (`public/icons/`) : icône « La vague », choisie par
-  l'utilisateur, générée par `assets-local-creation/gen_icone.py livrer`
-  (192, 512 et maskable 512). Android uniquement : pas d'icône Apple ni desktop.
+- Icônes PWA (`public/icons/`) : icône « La vague » (192, 512 et maskable
+  512), choisie par l'utilisateur, dessinée avec Aseprite
+  (`assets-src/icones/pwa/`, `build.ps1 -Livrer`). Android uniquement : pas
+  d'icône Apple ni desktop.
+- `.\ase.ps1 <build|lua|read|version|ui>` — Aseprite dans Docker
+  (`tools/aseprite/`), pour dessiner les assets ; `.\assets-src\build.ps1
+  [-Filtre x] [-Livrer]` construit toutes les sources et livre les PNG.
+  Voir l'agent `pixel-artist` et `assets-src/README.md`.
 - **Page `/debug`** (`npm run dev` puis `/debug`, ou en jeu : 5 taps sur le
   numéro de version en bas à gauche) : éditer la sauvegarde, scénarios de
   test, triches (invincible, noclip, hitbox…), supprimer la sauvegarde.
@@ -74,8 +79,8 @@ dans un conteneur (`docker run --rm -v "${PWD}:/app" -w /app node:20-slim sh -c 
 1. **Travailler sur la branche de session** (`claude/...`).
 2. **Valider avant de proposer quoi que ce soit** :
    - `npm run build` (typecheck + build) ;
-   - si des assets sont concernés, le test de fumée des cartes
-     (`assets-local-creation/README.md`, § Livrer dans le jeu) ;
+   - si des assets sont concernés, l'asset vu en jeu en émulation téléphone
+     (915×412, densité 2,625) et l'avis de l'utilisateur (agent `pixel-artist`) ;
    - un **test de fumée sous Chromium** (recette ci-dessous) avec de vraies
      assertions, pas seulement « la page s'affiche » ;
    - une **revue par l'agent `tech-lead`** avant toute PR. Corriger ce qu'il
@@ -96,8 +101,8 @@ runtime). La recette utilisée jusqu'ici, à recréer dans le scratchpad :
 
 ```bash
 npm run build
-npm run preview -- --port 4173 &        # servir le build (garder le PID)
-npm i --no-save playwright-core         # pilote le Chromium préinstallé
+npm run preview -- --port 4173 --host 127.0.0.1 &   # servir le build (garder le PID)
+npm i --no-save playwright-core                      # pilote le Chromium préinstallé
 # puis un script node qui fait :
 #   chromium.launch({ executablePath: "/opt/pw-browsers/chromium" })
 #   page.setViewportSize({ width: 800, height: 400 })   // paysage mobile
@@ -112,53 +117,78 @@ intacte ; taper aux coordonnées d'un bouton et vérifier l'**effet**, pas juste
 l'absence d'erreur ; surveiller la console (Chrome refuse `navigator.vibrate`
 avant tout geste utilisateur).
 
-⚠️ `pkill -f "vite preview"` tue aussi la commande Bash qui l'exécute
-(code de sortie 144) : viser un PID explicite.
+**Erreurs déjà commises par des agents, à ne pas refaire :**
+
+- ⚠️ **`vite preview` répond 403 à un client Docker** (Vite 4/5/6, requêtes
+  dont le header `Host` n'est pas `localhost`/`127.0.0.1`, ex. Playwright
+  lancé depuis un autre conteneur) : `npm run preview` et le conteneur de
+  test **doivent tourner dans le même conteneur Docker**, jamais deux
+  conteneurs séparés qui se parlent en réseau. Lancer les deux dans une seule
+  invocation `docker run` (build, `vite preview --host 127.0.0.1`, puis le
+  script Playwright, dans le même `sh -c "..."`, `preview` en fond avec `&`
+  et un `sleep` avant le test) — voir la recette complète dans l'en-tête de
+  `scripts/smoke_carte.mjs`. Ne pas contourner en servant `dist/` via nginx :
+  ça marche mais ce n'est pas nécessaire et ça ajoute une étape.
+- ⚠️ `pkill -f "vite preview"` tue aussi la commande Bash qui l'exécute
+  (code de sortie 144) : viser un PID explicite, ou laisser le conteneur
+  Docker se terminer avec `--rm` plutôt que tuer le process à la main.
+- ⚠️ Toujours `--host 127.0.0.1` sur `npm run preview`, jamais l'option par
+  défaut : sans elle, Vite n'écoute que sur `localhost` côté conteneur et un
+  client dans le même conteneur qui vise `127.0.0.1` peut échouer selon la
+  résolution IPv4/IPv6.
+- Si un agent invente une nouvelle façon de contourner un blocage réseau/port
+  au lieu d'utiliser cette recette, c'est le signe qu'il n'a pas lu cette
+  section : la lire est la première étape de tout test de fumée.
 
 ## Ce qui reste à faire
 
-### Beta 1 — les assets (en cours, branche `assets/poulpette-marche`)
+### Beta 1 — les assets (en cours)
 
-**Tous les assets sont générés en local par Claude Code, en dialogue direct
-avec l'utilisateur** (RTX 5080, Docker). Il n'y a plus de session cloud ni de
-liste de courses. **Mode d'emploi complet : [assets-local-creation/README.md](assets-local-creation/README.md)**
-— à lire avant toute génération, et à tenir à jour avec chaque leçon apprise.
+**Les assets sont dessinés au pixel près avec Aseprite**, dans Docker, par
+l'agent **`pixel-artist`** (`.claude/agents/pixel-artist.md`). Tout est dans
+ce dépôt : outil `.\ase.ps1` et `tools/aseprite/` (Dockerfile, scripts,
+bibliothèque Lua, `METIER.md`), sources dans `assets-src/`. Le prototype
+`C:\Users\maxgo\source\claude-code\pixel-art` n'est plus utilisé. **Plus
+aucune génération d'images par IA** (abandonnée le 25/09/2026 : pixels flous
+et irréguliers). Plan de remplacement, inventaire et étapes : **ROADMAP.md,
+Beta 1**.
 
 - **Direction artistique** : pixel art cozy en vue 3/4 (« 2.5D ») façon
-  Stardew, riche et détaillé. Abandonnés : sprites 32×32, feutrine.
-- **Cartes peintes** : une image de fond par île, générée *à partir de* la
+  Stardew, lisible sur téléphone en paysage. Abandonnés : génération IA,
+  feutrine.
+- **Cartes peintes** : une image de fond par carte, dessinée *à partir de* la
   grille de tuiles, qui reste la vérité des collisions (`MAP_BACKGROUNDS` dans
-  `Game.ts`, `SpriteBank.drawBackground`). Une carte peinte doit faire
-  exactement la taille de sa carte en unités monde (1 pixel = 1 unité), sinon
-  le rendu par tuiles reprend. Livrées, en attente de l'avis de l'utilisateur :
-  `map_guilis.png` (1280×768), `map_dodo.png` (1152×832) et `map_maison.png`
-  (448×288, pièce du niveau 1 seulement). L'île du Dodo a reçu 9 arbres
-  (tuile `Tree`, tronc solide) pour la carte peinte. En mode peint, lit et
-  établi sont dans l'image : `drawHomeDecor` n'est plus appelé.
-- **Poulpette** : sprites livrés (concept 1 choisi par l'utilisateur, d'après
-  la photo de sa peluche). Planches de 4 frames en cadres de 48 px (personnage
-  ~40 px, plus grand que son cercle de collision de rayon 14) : marche
-  bas/haut/côté, repos, attaque bas/haut/côté, propulsion, animées par
-  rebonds. Taille validée par l'utilisateur en jeu.
-- **Grosse Marmotte, Petite chouette qui chante, Chats, Crabes** : sprites
-  livrés (concepts choisis par l'utilisateur : 1, 2, 2, 3), 4 frames animées
-  (respiration, chant, trot avec miroir selon la direction).
-- **Objets** : icônes du Sac (Coquillage, Beignet de Guili, Cassonade, dans
-  `InventoryPanel` via `ITEM_SPRITES`) et ressources des cartes (bancs
-  d'huîtres, plants de cassonade) livrées.
-- **Netteté** : les sprites sont livrés à la résolution native de leur dessin
-  et dessinés à leur taille en jeu (`drawWidth`/`drawHeight` de `SpriteDef`) ;
-  les cartes à 48 px/case (64 pour la maison). Le canvas suit la densité de
-  l'écran jusqu'à 3× (`Game.resize`). Voir `assets-local-creation/README.md`,
-  « Netteté ».
-- Le moteur garde toujours son repli : un fichier absent ou mal dimensionné
-  laisse le placeholder.
+  `Game.ts`, `SpriteBank.drawBackground`). Sa taille dessinée doit valoir
+  exactement la carte en unités monde, sinon le rendu par tuiles reprend. En
+  mode peint, lit et établi sont dans l'image : `drawHomeDecor` n'est plus
+  appelé.
+- **Déjà en Aseprite** (branche `claude/agent-aseprite`, étapes 0 à 4 de
+  ROADMAP.md, en attente de l'avis final de l'utilisateur) : Poulpette (8
+  planches 48×48, `assets-src/personnages/poulpette/`), l'île des Guilis
+  (`map_guilis.png` 1280×768), la troupe (Marmotte, Chouette, Chat, Crabe),
+  les objets et ressources du Sac (coquillage, beignet, cassonade, huîtres,
+  plant de cassonade), l'île du Dodo (`map_dodo.png` 1152×832) et l'intérieur
+  de la maison (`map_maison.png` 448×288). Toutes les cartes ont leur grille
+  contrôlée contre le jeu (`grille=<sortie de dump_map.ts>`).
+- **Icône PWA** (étape 5) : dessinée avec Aseprite aussi
+  (`assets-src/icones/pwa/`), Poulpette idle validée posée pixel pour pixel
+  sur le fond « La vague ». **Plus aucun asset livré n'est issu de l'IA.**
+  Les designs IA choisis par l'utilisateur restent des fiches modèles
+  (liste dans l'agent `pixel-artist`). Les assets pas encore dessinés
+  du tout (Chat sauvage, Mouette, carte de Normandie et ses PNJ) restent
+  hors périmètre tant que l'utilisateur ne les demande pas.
+- **Tailles** : `S(fichier, frames, largeurImage, hauteurImage,
+  largeurDessinée, hauteurDessinée)` dans `Sprites.ts`. Un asset Aseprite est
+  dessiné à sa taille en jeu (image = taille dessinée). Le moteur ignore un
+  PNG de mauvaise taille et garde le placeholder.
+- **Zoom entier** (`Game.resize`) : le monde est agrandi d'un nombre entier
+  de pixels réels d'écran par unité, le plus proche de 10 cases de haut ;
+  sinon les rangées de pixels sont irrégulières. La hauteur visible varie
+  donc un peu selon l'écran.
 
-Reste à faire : les autres cartes (Dodo, intérieur), les personnages animés,
-l'effet 2.5D complet (Poulpette qui passe *derrière* un toit ou un feuillage :
-calque de premier plan découpé depuis la maquette, tri en Y), l'UI habillée,
-l'écran titre et l'écran « installe-moi » PWA. Penser à passer `GAME_VERSION`
-en `0.4.0-beta1`.
+Reste aussi à faire : l'effet 2.5D complet (Poulpette qui passe *derrière* un
+toit ou un feuillage : calque de premier plan, tri en Y), l'écran titre et
+l'écran « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1`.
 
 ### Contenu retiré (session du 2 septembre 2026)
 
@@ -189,8 +219,8 @@ en `0.4.0-beta1`.
 - `senior-developer` — implémentation.
 - `tech-lead` — revue de code et de PR (à solliciter avant merge).
 - `narrative-designer` — histoire, dialogues, noms des lieux et objets.
-- `pixel-artist` — direction artistique et contrôle qualité des assets (voir
-  `assets-local-creation/README.md`).
+- `pixel-artist` — pixel artist expert d'Aseprite (dans Docker) : dessine,
+  anime, retouche et intègre tous les assets au pixel près. Jamais d'IA.
 
 ## Architecture
 

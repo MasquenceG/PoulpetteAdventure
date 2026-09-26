@@ -1,0 +1,127 @@
+# Palette partagee du jeu : a inclure dans chaque sprite (`include ../../palette.pxs`
+# selon la profondeur du dossier). Tous les assets tirent leurs couleurs d'ici :
+# c'est ce qui fait tenir le jeu ensemble.
+#
+# Regles : une rampe de 4 teintes par matiere (ombre profonde, ombre, base,
+# lumiere), ombres un peu plus froides, lumieres un peu plus chaudes ; contour
+# brun-prune, jamais noir pur ; une lumiere unique en haut a gauche. Une
+# nouvelle matiere = une nouvelle rampe ICI (avec des lettres libres), pas une
+# palette locale. '#' interdit comme lettre (commentaire).
+#
+# Point de depart : la palette de Poulpette (assets-src/personnages/poulpette/).
+
+palette
+. transparent
+O #2a1c24    # contour (commun a tous les sprites)
+E #1a1216    # pupille des yeux, bouche
+W #ffffff    # reflet des yeux
+Y #f5ead2    # blanc d'oeil (creme tres clair, distinct de la peau)
+# Poulpette : creme
+S #c9a98f    # ombre
+s #e3cfae    # demi-ombre
+C #f7eecb    # creme
+L #fdf9e6    # lumiere
+# Poulpette : dessous des tentacules, mauve
+D #7e5560    # fonce
+d #a77a73    # base
+# Grosse Marmotte (4e essai, 25/09/2026) : teintes relevees sur la fiche
+# modele (PNG IA d'origine, git 96a0728:public/assets/npc_marmotte.png)
+B #532c18    # fourrure : ombre profonde (pattes, mains, queue)
+b #79492b    # fourrure : ombre
+N #a67445    # fourrure : base
+n #b48755    # fourrure : lumiere
+Q #f4db9a    # museau, ventre, reflet du bois (creme)
+4 #e9c275    # creme ombre (farine)
+T #b3b3ad    # toque et tablier : ombre
+t #f7f9e8    # toque et tablier : blanc
+2 #6a635e    # toque et tablier : pli sombre
+r #d39c57    # bois du rouleau
+5 #b5803e    # bois du rouleau : ombre
+1 #d59764    # joues
+R #af3f4c    # truffe, langue
+i #cf6a62    # langue claire
+6 #e4ab9b    # reflet de la truffe, interieur d'oreille
+# Petite chouette qui chante (4e essai, 25/09/2026) : teintes relevees sur la
+# fiche modele (PNG IA d'origine, git 96a0728:public/assets/npc_chouette.png)
+7 #151c2e    # contour et yeux (bleu nuit de la fiche)
+P #a4515d    # rose : ombre profonde, paupiere basse
+p #cd6472    # rose : ombre
+K #dd7483    # rose : base
+k #f1c2c5    # ventre rose clair
+f #e3abaa    # liseré rose des disques
+F #f0d9ca    # disques du visage, reflets des yeux (creme)
+9 #695056    # bout des ailes (prune gris)
+m #4d2930    # interieur du bec
+y #efc321    # bec, doigts (jaune)
+v #da9926    # bec : ombre
+J #c37930    # pattes (orange)
+8 #3b403e    # notes de musique
+# Chat (4e essai, 25/09/2026) : teintes relevees sur la fiche modele (PNG IA
+# d'origine, git 96a0728:public/assets/monster_chat.png) : gris neutre, pas lavande
+z #101d22    # contour (bleu-vert tres sombre de la fiche)
+M #36393b    # rayures
+G #58595a    # gris : ombre
+g #6d6e6b    # gris : demi-ombre
+H #83847f    # gris : base
+h #9a9894    # gris : lumiere
+w #c9c8c6    # plastron et museau
+u #ece2d3    # pattes blanches, reflets des yeux
+e #e79d89    # interieur d'oreille, truffe (rose)
+q #c57e71    # rose : ombre
+c #9a625a    # rose : ombre profonde
+# Crabe (4e essai, 25/09/2026) : teintes relevees sur la fiche modele (PNG IA
+# d'origine, git 96a0728:public/assets/monster_crabe.png)
+0 #24242a    # contour et yeux (gris-noir bleute de la fiche)
+j #8b3b2b    # orange : ombre la plus profonde
+A #b44e30    # orange : ombre profonde
+a #d45931    # orange : ombre, joues
+X #e9893e    # orange : base
+Z #ee9857    # orange : demi-lumiere
+x #f3aa63    # orange : lumiere
+# Coquillage (icone du Sac, 25/09/2026) : teintes relevees sur la fiche
+# modele (PNG IA d'origine, git ef3da69:public/assets/item_coquillage.png).
+# Plus de lettres libres : ponctuation (tout caractere sauf '#' et espace).
+% #351d20    # contour (brun-prune de la fiche)
+I #f4e6c3    # nacre : creme (base)
+o #f2dbb7    # nacre : creme ombre
+U #eaa39d    # bande rose : base
+V #efbbc1    # bande rose : lumiere
+3 #e39486    # bande rose : ombre
++ #f3cba5    # peche clair (bas de la coquille, cote ombre des cotes)
+* #ecba96    # peche
+= #e6a887    # peche : ombre
+~ #d99474    # stries
+^ #c97d66    # stries : ombre
+& #e89c7d    # charniere (umbo)
+@ #ac7167    # ombre des oreilles
+# Huitres (ressource des Guilis, 25/09/2026) : teintes relevees sur la fiche
+# modele (PNG IA d'origine, git ef3da69:public/assets/node_huitre.png).
+# Coquille gris-vert, du plus sombre au plus clair :
+! #171a1c    # contour (gris-noir de la fiche)
+$ #272c2c    # levres, sillons profonds
+: #3c4545    # ombre profonde (tranche droite)
+; #4a5555    # ombre
+< #596564    # base sombre
+> #697674    # base
+? #7a8884    # lumiere
+[ #8a9a92    # plateau clair
+{ #9aa79d    # plateau : lumiere
+] #b6c5b2    # reflets des stries
+_ #e5e9c1    # etincelle
+# Flaque de sable sous les huitres
+l #423a2e    # ombre de contact (sous la pile)
+( #856a45    # ombre portee
+) #8e7653    # bord
+, #a2875c    # sable : ombre
+- #ad9265    # sable : base
+/ #c2aa7b    # sable : lumiere
+| #d6cda2    # sable : reflet
+# Beignet (icone du Sac, 25/09/2026) : teintes relevees sur la fiche modele
+# (PNG IA d'origine, git ef3da69:public/assets/item_beignet.png). Les 5
+# derniers caracteres libres (" ' ` \ }) : les teintes voisines reprennent la
+# palette existante (contour O, pate N J r, rose clair V, blanc w T).
+} #874613    # pate : ombre profonde
+' #b9722a    # pate : base
+` #e9799d    # glacage rose : base
+" #a24a6b    # glacage rose : liseré sombre
+\ #ebeae4    # glacage blanc

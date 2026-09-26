@@ -1,0 +1,308 @@
+# Le métier : techniques validées et erreurs déjà commises
+
+Tout ce qui suit a été appris en produisant les assets de PoulpetteAdventure
+avec l'utilisateur, en septembre 2026. Chaque point vient d'un essai regardé à
+l'aperçu, souvent d'une critique de l'utilisateur.
+
+## Sommaire
+
+1. Avant de dessiner
+2. Personnage animé
+3. Carte / décor
+4. Petits objets et icônes
+5. Erreurs déjà commises (à ne pas refaire)
+6. Liste de contrôle avant de montrer
+
+---
+
+## 1. Avant de dessiner
+
+- **Mesure l'existant.** Si l'asset en remplace un, relève sa taille réelle
+  dans le jeu, sa largeur utile, sa ligne de sol, sa palette
+  (`ase.ps1 read existant.png` liste les couleurs par fréquence). La première
+  Poulpette était trop petite et trop tassée par rapport à l'ancienne : ça ne
+  se voit qu'en les comparant côte à côte à la taille du jeu.
+- **Lis le code du jeu** pour les dimensions : taille de tuile, cadre et
+  taille dessinée des sprites, grille des cartes. Ne devine pas.
+- **Regarde les références** fournies (photos, captures de style). Décris-toi
+  ce qui fait l'identité du sujet avant de poser un pixel. Pour Poulpette :
+  dôme crème, petits yeux noirs brillants écartés, sourire fin, tentacules
+  duveteux qui s'enroulent, dessous côtelé.
+- **Palette** : 4 teintes par matière (ombre profonde, ombre, base, lumière),
+  plus un contour. Ombres légèrement plus froides/saturées, lumières plus
+  chaudes. Réutilise la palette d'un asset voisin pour la cohérence.
+
+## 2. Personnage animé
+
+### Résolution native plus fine que l'affichage (« 1 pour 1 » mal compris)
+
+`SpriteDef` (`src/game/render/Sprites.ts`) sépare `frameWidth`/`frameHeight`
+(résolution du PNG livré) de `drawWidth`/`drawHeight` (taille affichée en
+unités monde) : **rien n'oblige à les faire coïncider**. « 1 pixel dessiné =
+1 unité monde » (Poulpette, les cartes) est un choix, pas une règle du
+moteur. Pour un petit personnage (PNJ, monstre), dessiner à 2× ou 3× la
+taille d'affichage donne beaucoup plus de place pour le détail (texture,
+doigts, plis), puis laisser le moteur réduire au plus proche voisin
+(`ctx.imageSmoothingEnabled = false` dans `Game.ts`) donne un résultat net
+tant que le ratio natif/affiché est un **entier exact** (2 ou 3, jamais un
+ratio fractionnaire qui ferait disparaître des colonnes de pixels sources ou
+créerait un moiré).
+
+- Multiplie **toutes** les coordonnées/rayons du script par `SCALE` (une
+  fonction `S(v) = v * SCALE`) : la construction géométrique reste identique,
+  seule l'échelle change. Les seuils d'éclairement (`th`) et les tables de
+  rampe ne changent pas (ils travaillent en éclairement normalisé, pas en
+  pixels).
+- **Un détail fin (1 caractère natif) ne survit pas forcément au downscale**
+  : l'échantillonnage plus-proche-voisin peut tomber juste à côté. Vu sur la
+  Chouette (25/09/2026) : le reflet d'œil (`W`) d'un seul caractère
+  disparaissait complètement une fois réduit à la taille d'affichage —
+  élargi à 2 caractères (`WW`), il redevient visible. Règle : tout détail
+  d'1 pixel « logique » doit occuper au moins `SCALE` pixels natifs pour
+  être garanti visible après downscale.
+- **Vérifie le downscale, pas seulement le dessin en haute résolution** :
+  extraire une frame, la réduire au plus proche voisin exactement comme le
+  fait le moteur (diviser par `SCALE`, échantillonner le pixel dont le
+  centre tombe le plus proche), puis zoomer ce résultat réduit pour
+  l'inspecter. Un script de contrôle réutilisable pour ça peut vivre à côté
+  du personnage ou dans le scratchpad ; s'il sert à plusieurs personnages,
+  le passer dans `pixel.lua`.
+- Déclare `frameWidth`/`frameHeight` à la résolution native dans `Sprites.ts`
+  et `assets.json`, **`drawWidth`/`drawHeight` inchangés** (taille en jeu,
+  cercle de collision et ligne de sol restent calculés dessus).
+
+### Ressembler à une fiche modèle : la décalquer
+
+Quand l'utilisateur a choisi un design (fiche IA), « dans le même esprit » ne
+suffit pas : trois essais de la troupe construits avec des formes génériques
+(`px.sphere`, `px.tube`) ont été jugés « pas ressemblants » (25/09/2026). Le
+4e essai, nettement meilleur, combine deux changements — les deux comptent,
+pas un seul :
+
+- **Modèle** : agent `pixel-artist` lancé explicitement avec `model: opus`
+  (au lieu du `sonnet` par défaut de l'agent) pour ce travail de jugement
+  visuel fin (comparer objectivement une teinte, une proportion, la lecture
+  d'une expression). Sonnet, avec la même méthode ci-dessous, restait en
+  dessous. Repasser en Opus (`Agent(..., model: "opus")`) dès qu'un rendu
+  pixel art est jugé « pas assez ressemblant » après un essai en Sonnet, avant
+  de retenter d'autres ajustements de méthode.
+- **Méthode** (ce qui suit) : décalquer la fiche plutôt que réinterpréter.
+
+La méthode qui marche (4e essai) :
+
+1. Extraire la fiche **exacte** (`git show <commit>:public/assets/x.png`,
+   attention : dans `cmd`, `^` est un caractère d'échappement, utiliser
+   `~1`), la ranger dans `reference/` à côté du script.
+2. Relever sa carte de pixels en texte (un caractère par classe de teinte,
+   avec règles de colonnes) et son histogramme : coordonnées et teintes
+   exactes. Reprendre ces teintes dans `palette.pxs` (le Chat était
+   lavande, la fiche est gris neutre).
+3. Relever chaque zone en points de contrôle, en coordonnées de la fiche,
+   et la peindre avec `px.tracer` à la résolution native (échelle = natif /
+   largeur de frame de la fiche) : même placement dans le cadre, aucune
+   copie de pixel.
+4. Comparer côte à côte à chaque construction (`assets-src/cote_a_cote.lua`
+   à la taille du jeu, `assets-src/cote_zoom.lua` par zone) et **mesurer**
+   quand un écart est douteux (carte de pixels de son propre rendu) : un
+   zoom réduit à l'écran trompe d'un ou deux pixels.
+5. Vérifier en jeu : un détail fidèle à la fiche peut mal se lire en
+   mouvement (clignement dans un cycle de marche à 8 images/s = air
+   endormi ; reflet d'œil gris sur un chat gris = paupière).
+
+Contours : 2 px natifs (≈ 0,67 unité) partout ; sur un petit membre dont la
+largeur approche 4 px natifs, passer à `t = 1`, sinon il n'en reste que le
+contour.
+
+**Structure** (voir `assets-src/personnages/poulpette/poulpette.lua`) :
+
+- Calques séparés : `fond` (membres derrière), `avant` (membres devant),
+  `tete` / corps, `visage`. Le visage à part permet clignement et
+  expressions en ne redessinant qu'un calque.
+- Chaque frame est une **variation de paramètres** de la même construction :
+  décalage vertical de 1 px (respiration, rebond de marche), écrasement
+  `sx`/`sy` de ±4 à 8 % (anticipation, impact), écartement et enroulement des
+  membres. Le style reste identique d'une frame à l'autre par construction.
+- Vues : face, dos (même disposition, sans visage, membres avant passés
+  derrière), profil vers la droite (le jeu fait le miroir). Le profil
+  demande sa propre disposition, plus compacte, pas la vue de face décalée.
+- 4 frames par animation, planche horizontale. Durées : repos 250 ms,
+  marche 125 ms, attaque 90 ms, dash 80 ms.
+- **Vérifie les bords** : rien ne doit toucher la ligne 0 du cadre (la tête
+  était coupée dans l'attaque vers le haut et le dash). Un petit contrôle
+  automatique (première/dernière ligne non vide de chaque calque) évite ça.
+- **Planche de revue** : toutes les animations, une ligne chacune, sur de
+  l'herbe (`assets-src/personnages/poulpette/planche.lua`), et un avant/après à la taille du
+  jeu (`compare.lua`).
+
+**Profil vers la droite** : avec la lumière en haut à gauche, le visage est
+côté ombre. Le placer assez haut sur la tête (sur la demi-ombre, pas sur le
+bas assombri), sinon yeux et bouche se fondent dans le contour ; la bouche
+en petite encoche au bord du visage se lit mieux qu'un trait sous l'œil.
+
+**Visage** : yeux 4×4 arrondis (coins vides) avec un reflet blanc en haut à
+gauche ; de profil 3×4. Clignement : une ligne horizontale. Bouche : 4 à 6 px
+en U. Pas de joues roses si le modèle n'en a pas.
+
+**Tentacules / membres souples** (`px.tube`) :
+
+- Tige **courte** qui part en éventail, puis spirale. Rayon de spirale
+  décroissant (R0 ≈ 3,5–4,2 → R1 ≈ 1,6), largeur 5–5,5 → 2,2 px : il faut que
+  la boucle soit nettement plus large que le membre, sinon elle devient un
+  beignet plein avec un trou.
+- Face intérieure de la spirale dans la teinte « dessous » (mauve pour
+  Poulpette) : c'est ce qui fait lire l'enroulement.
+- Trait entre deux tours dans la teinte la plus sombre, pas en noir.
+- `px.fillHoles` pour boucher le cœur des spirales (sinon on voit le sol).
+- Trop de membres qui se recouvrent dans un petit espace = fouillis
+  illisible. En retirer vaut mieux qu'en ajouter.
+
+## 3. Carte / décor
+
+Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcul).
+
+- **Grille exacte du jeu** : recalcule-la avec le même code que le jeu
+  (formules comprises). Chaque élément solide (arbre, rocher, maison) tombe
+  sur sa case de collision. L'eau infranchissable suit ses cases. Vérifie-la
+  contre la grille réelle exportée par `assets-src/cartes/dump_map.ts`
+  (`guilis.lua grille=<json>` échoue au moindre écart).
+- **Eau profonde infranchissable : pas d'interpolation bilinéaire simple**
+  (Dodo, 26/09/2026). Sur un rivage en escalier, la bilinéaire trace une
+  diagonale qui peint jusqu'à ~11 px d'eau profonde sur des cases
+  praticables, et l'inverse. `assets-src/cartes/dodo/dodo.lua` la calcule à
+  part, sur un champ « eau profonde oui/non » dont la transition est
+  resserrée autour de la frontière de case (fraction `(a - 0,5) × 2,5 + 0,5`) :
+  coins arrondis de ~3 px, et les bandes praticables (peu profond, sable,
+  herbe) restent lisses. Un contrôle au pixel fait échouer le build si l'eau
+  profonde déborde de ses cases (marge 6 px) ou si une case solide n'a pas son
+  objet. Les « pas japonais » du Dodo sont des récifs solides : un galet qui
+  remplit chaque case, pour qu'on lise une barrière et ses passages.
+- **Plan d'eau intérieur praticable** (lagon) : masque à part, rectangle
+  arrondi posé sur les limites de ses cases (la bilinéaire coupait les coins à
+  45°), berge de terre de 3 px seulement sur la rive nord (vue 3/4), écume sur
+  les autres rives, rides d'écume autour de ce qui est posé dans l'eau.
+- **Charme** : l'utilisatrice aimait la carte précédente pour ses gros arbres
+  touffus (≈ 2 cases de large, feuillage qui déborde au-dessus du tronc) et sa
+  maison détaillée (lucarne, auvent, lanterne, fumée, fleurs). Des objets trop
+  petits rendent la carte « vide ».
+- **Rivages** : un niveau par case (0 eau profonde, 1 peu profonde, 2 sable,
+  3 herbe), interpolé linéairement entre les centres des cases, puis seuillé
+  à 0,5 / 1,5 / 2,5. Les bords tombent sur les limites des cases, avec des
+  coins arrondis. Ajoute un bruit faible (amplitude ≈ 0,22 sur une période
+  de 17 px, plus 0,06 sur 6 px) : plus fort, les bords font « papier
+  déchiré ».
+- **Relief** : liseré sombre de 1 px sur le bord de l'herbe, et 2 px de sable
+  assombri *sous* l'herbe (bords sud seulement) : l'herbe paraît surélevée.
+- **Eau** : bande d'écume claire tramée le long du sable, bande plus foncée
+  vers le large, vaguelettes = tirets de 3 à 6 px clairsemés ; étoiles dans
+  l'eau profonde (le style des cartes du jeu).
+- **Herbe** : grandes plages plus claires ou plus sombres à **bords nets**
+  (seuil sur un bruit lent), sans tramage. Touffes en « v » de 3 px
+  clairsemées, quelques mottes. Fleurs 3×3 à 5 pétales sur deux feuilles, en
+  bouquets de 4 à 7, sinon elles disparaissent à la taille réelle.
+- **Objets** : triés par leur base (y) avant d'être dessinés, contour sombre,
+  ombre portée vers le bas et la droite, en ellipse aplatie (arbres, rochers)
+  ou en biseau (bâtiment). Arbres ≈ 2,2 cases de large et 2,8 de haut
+  (Guilis, 25/09) : à 1,5 case ils se perdent.
+- **Calques** `sol` et `decor` dans le `.aseprite` : l'utilisateur peut
+  retoucher l'un sans l'autre.
+- Du décor hors grille ne doit pas avoir l'air solide (un sentier, des
+  coquillages : oui ; un buisson : non). Les entités que le jeu dessine
+  lui-même (ressources, PNJ) ne vont pas sur la carte.
+
+## 4. Petits objets et icônes
+
+- À 16–32 px, chaque pixel compte : écris le `.pxs` à la main, ou pose les
+  volumes avec `px.sphere` / `px.blobs` puis retouche la grille.
+- Silhouette nette et contrastée sur le fond où l'objet sera affiché
+  (inventaire sombre, herbe…). Teste-le sur ce fond.
+- 1 ou 2 pixels de reflet suffisent à rendre une matière (métal, verre, eau).
+- **Icônes du Sac : leur taille se compte en pixels CSS, pas en unités
+  monde.** `InventoryPanel` les dessine sur 26 px CSS, et le canvas est
+  transformé par la densité de l'écran (`Game.resize`, `setTransform(dpr)`),
+  pas par le zoom entier du monde. Sur le téléphone visé (densité 2,625),
+  26 px CSS = 68 pixels réels : une icône native 68×68 y tombe à 1 pixel
+  natif = 1 pixel de l'écran (coquillage, 25/09/2026). Un natif « 3 × 26 =
+  78 » y perdrait 10 lignes au plus proche voisin. Vérifier aussi à densité
+  2 (52 px, le moteur y redescend si le téléphone rame) : les traits de
+  1 px peuvent sauter, contours de 2 px natifs. Comparaison à ces tailles :
+  `assets-src/objets/coquillage/compare.lua`.
+- **Ressources posées sur la carte (`node_*`) : taille en unités monde**, pas
+  en pixels CSS. Le zoom entier du monde (`Game.resize`) vaut 3 pixels réels
+  par unité sur le téléphone visé (412 px CSS de haut, densité 2,625 comme 2) :
+  natif = 3 × la taille dessinée (huîtres : 90×90 pour 30 unités, 25/09/2026)
+  donne 1 pixel natif = 1 pixel de l'écran ; le natif IA 120 (×4) y perdait
+  une ligne sur quatre. Comparaison posée sur la vraie carte :
+  `assets-src/objets/huitre/compare.lua`.
+- Texture fine et désordonnée (stries de croissance des huîtres) : relever
+  à la main silhouettes, lèvres, reflets, puis poser les stries comme des
+  bandes qui suivent la géométrie de la coquille (anneaux autour de la
+  charnière, bandes parallèles à la lèvre) ondulées par `px.vnoise`, avec
+  l'éclairage relevé sur la fiche. Tracer chaque strie à la main était
+  illisible (aplats trop lisses : « galets »). Relever les plages exactes
+  d'une teinte par ligne plutôt que compter à l'œil dans la carte de pixels
+  (erreurs de 2 à 5 px constatées).
+- **Palette partagée pleine** (beignet, 25/09/2026) : `build.lua` lit un
+  octet par pixel, et toutes les lettres, chiffres et signes ASCII sont
+  pris (le beignet a utilisé les 5 derniers : guillemet, apostrophe, accent
+  grave, antislash, accolade fermante).
+  **Tranché (26/09/2026) : palette locale autorisée, dans le `.pxs` de
+  l'objet lui-même, après `include ../../palette.pxs`.** Une nouvelle
+  entrée `palette` / `<car> <couleur>` placée après l'include redéfinit ce
+  caractère pour CE fichier seulement (chaque `.pxs` est compilé isolément :
+  pas de collision entre objets). Réutilise donc n'importe quelle lettre
+  déjà prise ailleurs (ex. `2`/`4` de la Marmotte) tant qu'elle ne sert à
+  rien dans ce sprite précis — mais ne touche jamais `palette.pxs` partagé
+  pour une teinte qui n'appartient qu'à un seul objet. Exemple :
+  ```
+  include ../../palette.pxs
+  palette
+  2 #9c6b3a   # cassonade : grain sombre (reprend la lettre de la Marmotte, sans lien)
+  ```
+- Glaçage zébré (beignet) : relever les bandes roses comme des traits
+  (`T:stroke`, liseré sombre puis cœur décalé vers la lumière), le blanc
+  comme une zone pleine, puis ombrer le blanc automatiquement sur son bord
+  bas-droit (demi-teinte, gris dans les coins). Les largeurs relevées bord à
+  bord sur la fiche donnent des bandes trop épaisses : ×0,82.
+- **Icône d'application (PWA, 26/09/2026)** : 192 et 512 n'ont que 64 (et
+  32) comme diviseur commun utile, d'où une grille logique 64×64 agrandie ×3
+  et ×8 au plus proche voisin (`assets-src/icones/pwa/icone.lua`). Un
+  personnage déjà validé en jeu s'y **pose pixel pour pixel** (frame 1 de son
+  PNG livré), on ne le redessine pas d'après l'ancienne illustration. Icône
+  maskable : tout ce qui compte dans le disque central de rayon 0,4 × côté
+  (25,6 px logiques) ; contrôle visuel avec le cercle du lanceur superposé
+  (`revue.lua`).
+- Décalque d'une icône : même méthode que la troupe. Piège vu sur le
+  coquillage : deux passes `on` enchaînées (« ~ » puis « ^ sur ~ ») repeignent
+  toute la première ; poser d'abord la teinte conditionnelle.
+
+## 5. Erreurs déjà commises (à ne pas refaire)
+
+| Erreur | Ce que l'utilisateur a vu | Correction |
+| --- | --- | --- |
+| Pieuvre avec deux tentacules droits et parallèles | « Pourquoi Poulpette a des jambes ? » (rejet total) | tiges courtes en éventail, spirales, petit tentacule central à l'arrière |
+| Bande sombre verticale entre deux membres | une cravate | arche ouverte, ou remplissage par un membre arrière |
+| Spirales épaisses à petit rayon | des beignets | membre plus fin, boucle plus large |
+| Traits noirs dans les petites spirales | des gribouillis | trait dans la teinte sombre de la rampe |
+| Personnage plus petit que l'existant | « trop tassée » | mesurer l'existant, comparer à la taille du jeu |
+| Herbe tramée en taches | du camouflage | plages nettes sans tramage |
+| Bruit fort sur les rivages | papier déchiré | amplitude de bruit ≈ 0,2 |
+| Taches sombres dans l'eau profonde | des salissures | eau unie + vaguelettes + étoiles |
+| Fleurs de 1–2 px | invisibles | fleurs 3×3 en bouquets |
+| Ombre de maison rectangulaire et haute | un bloc noir | ombre en biseau, seulement au niveau des murs |
+| Tête collée au bord du cadre | tête coupée | contrôle de la première ligne non vide |
+| Racines de tentacules collées au bord de la tête, tige courte avant la spirale | « articulation qui cloche », raide, mal raccordé | racines reculées sous le dôme, tige (`len`) allongée pour une courbe ample avant l'enroulement |
+| Côté droit = pur miroir géométrique du côté gauche | tentacules « en plastique », répétition mécanique | petite variation de longueur/angle par membre sur un des deux côtés (`RIGHT_JITTER`), jamais un miroir strict |
+| Tête petite par rapport aux tentacules et à la fiche modèle | « trop ronde/compacte » | comparer `rx`/`ryTop` du dôme à la fiche modèle, pas seulement à l'ancienne version |
+| Personnage dessiné au 1:1 (résolution native = taille affichée) | « tu dessines sur une trop petite zone [...] pas assez de détail » | dessiner à 2×/3× la taille d'affichage (`drawWidth`/`drawHeight` inchangés dans `Sprites.ts`), downscale plus-proche-voisin du moteur |
+| Reflet d'œil ou détail fin d'1 seul caractère natif à haute résolution | invisible une fois réduit à l'affichage | tout détail voulu visible doit occuper au moins `SCALE` pixels natifs (ex. `WW` au lieu de `W`) |
+| Personnage construit avec des formes génériques « d'après » la fiche | « toujours pas ressemblant aux images IA » (3 essais) | décalquer la fiche : carte de pixels, teintes exactes, zones relevées en coordonnées de la fiche, `px.tracer` |
+
+## 6. Liste de contrôle avant de montrer
+
+- [ ] Aperçu ouvert et regardé (et agrandissements ×3 pour une grande image).
+- [ ] Rendu à la taille du jeu, sur un fond réaliste, à côté de l'existant.
+- [ ] Taille, cadre, ligne de sol conformes au code du jeu.
+- [ ] Palette fermée, une lumière, contours 1 px, aucun anti-aliasing.
+- [ ] Rien ne touche les bords du cadre.
+- [ ] Sources (`.pxs`, script Lua) rangées à côté des sorties, et la commande
+      pour tout reconstruire notée dans un README.
