@@ -30,6 +30,7 @@ import { DEBUG, DEBUG_SIGNAL_KEY, DEBUG_STORAGE_KEY, cheatsActive } from "./debu
 import {
   SaveManager,
   type MapId,
+  type NormandyQuest,
   type SaveData,
   type VoyageQuest,
   type WelcomeQuest
@@ -152,6 +153,58 @@ const MARMOTTE_DONE = [
   "Repasse quand tu veux, la marmite est toujours pleine."
 ];
 
+const MARMOTTE_PHOTO_HINT = [
+  "Dis, Poulpette... j'ai toujours aimé cette photo chez toi.",
+  "Celle sur ton mur, avec deux visages qu'on ne voit plus par ici.",
+  "Ça ne te dirait pas d'aller la regarder, à l'occasion ?"
+];
+const MARMOTTE_PHOTO_REMINDER = [
+  "Tu es repassée devant ta photo, Poulpette ? Vas-y, ça te fera du bien."
+];
+const MARMOTTE_WHEREABOUTS = [
+  "Ah, cette photo ! Je me souviens bien de ces deux-là, tiens.",
+  "La dernière fois que je les ai vus, c'était en Normandie.",
+  "Ils avaient un appartement là-bas, tous les deux, à l'autre bout de la mer.",
+  "Le Bato peut t'y mener, Poulpette. Il connaît la route !",
+  "Va donc voir si tu les retrouves. Et dis-leur bonjour de ma part !"
+];
+const MARMOTTE_NORMANDIE_REMINDER = [
+  "Le Bato t'attend, Poulpette. La Normandie, c'est par là !"
+];
+const MARMOTTE_ESIGELEC_REMINDER = [
+  "Alors, cette ESIGELEC ? Je croise les doigts pour toi, Poulpette !"
+];
+
+const PHOTO_FLAVOR = [
+  "Une photo sur le mur : Poulpette entre ChatChoux et Choupisson, tout sourire.",
+  "Ça, c'était le bon temps..."
+];
+const PHOTO_MEMORY = [
+  "Poulpette s'arrête devant la photo, plus longtemps que d'habitude.",
+  "Ça fait un sacré bail qu'elle n'a pas vu ChatChoux et Choupisson...",
+  "Elle devrait peut-être demander à la Grosse Marmotte si elle sait où ils sont."
+];
+const PHOTO_ACTIVE_LOOP = [
+  "La photo, encore. Poulpette sourit, un peu nostalgique.",
+  "Elle les retrouvera. Elle en est sûre."
+];
+
+const NORMANDIE_ARRIVAL = [
+  "Poulpette pose une tentacule sur la plage. L'air a un goût différent, ici.",
+  "Pas d'îles rondes ni de Guilis à l'horizon : juste un bocage à perte de vue.",
+  "Leur appartement doit être par là. Direction le centre de la carte."
+];
+const NOTE_ESIGELEC = [
+  "Poulpette pousse la porte de l'appartement. Personne ne répond.",
+  "Le canapé est là, la télé aussi... mais plus une seule affaire à eux.",
+  "Sur la table blanche, une note : « Diplôme ESIGELEC — à récupérer ! »",
+  "L'ESIGELEC... Poulpette n'a jamais entendu ce mot. Une piste, peut-être.",
+  "Direction l'école, alors. Ce n'est pas si loin d'ici."
+];
+const NOTE_ESIGELEC_REPEAT = [
+  "« Diplôme ESIGELEC — à récupérer ! » Poulpette la connaît par cœur, maintenant."
+];
+
 const CHOUETTE_INTRO = [
   "Hou-hou… ? Oh, une petite bulle toute blanche. Bienvenue, bienvenue.",
   "Je chante pour endormir l'île. C'est pour ça qu'on l'appelle le Dodo.",
@@ -220,6 +273,7 @@ export class Game {
   private inventory: Inventory = {};
   private welcome: WelcomeQuest = { stage: "none", kills: 0, shells: 0 };
   private voyage: VoyageQuest = { stage: "none", step: 0, gloutonets: 0, cassonade: 0 };
+  private capNormandie: NormandyQuest = { stage: "none", step: 0 };
   private houseLevel = 1;
   private talkedTo = new Set<string>();
   private seenSkillToast = false;
@@ -375,6 +429,7 @@ export class Game {
     this.inventory = save.inventory;
     this.welcome = save.quests.welcome;
     this.voyage = save.quests.voyage;
+    this.capNormandie = save.quests.capNormandie;
     this.talkedTo = new Set(save.flags.talkedTo);
     this.seenSkillToast = save.flags.seenSkillToast;
     this.boatUnlocked = save.flags.boatUnlocked;
@@ -412,7 +467,7 @@ export class Game {
       },
       inventory: this.inventory,
       house: { level: this.houseLevel },
-      quests: { welcome: this.welcome, voyage: this.voyage },
+      quests: { welcome: this.welcome, voyage: this.voyage, capNormandie: this.capNormandie },
       nodesTaken: this.nodesTaken,
       spawnsKilled: this.spawnsKilled,
       flags: {
@@ -465,9 +520,11 @@ export class Game {
     else if (id === "dodo") this.populateDodo();
     else if (id === "normandie") this.populateNormandie();
 
-    this.worldMap.unlocked = new Set<MapId>(
-      this.boatUnlocked ? ["guilis", "dodo"] : ["guilis"]
-    );
+    this.worldMap.unlocked = new Set<MapId>([
+      "guilis",
+      ...(this.boatUnlocked ? (["dodo"] as MapId[]) : []),
+      ...(this.capNormandie.step >= 2 ? (["normandie"] as MapId[]) : [])
+    ]);
 
     // Le nom du lieu ne s'affiche qu'à la première visite
     if (announce && this.firstTime(`map:${id}`)) {
@@ -577,12 +634,23 @@ export class Game {
   private travelTo(to: MapId): void {
     this.audio.play("travel");
     this.startFade(() => {
-      const target = to === "dodo" ? this.maps.dodo.spawn : this.maps.guilis.boatSpot;
+      const targets: Record<MapId, { x: number; y: number }> = {
+        guilis: this.maps.guilis.boatSpot,
+        dodo: this.maps.dodo.spawn,
+        normandie: this.maps.normandie.boatSpot,
+        maison: this.maps.maison.spawn // jamais atteint via le Bato, juste pour satisfaire le type
+      };
+      const target = targets[to];
       this.enterMap(to, { x: target.x, y: target.y - TILE });
       // Étape 2 : première arrivée chez les Ronrons
       if (to === "dodo" && this.voyage.stage === "active" && this.voyage.step === 1) {
         this.voyage.step = 2;
         this.showHint("Trouve la Petite chouette sur le ponton !", 4);
+      }
+      if (to === "normandie" && this.firstTime("normandie:arrival")) {
+        this.dialogue.show("Normandie", NORMANDIE_ARRIVAL);
+        this.onDialogueEnd = () =>
+          this.showHint("Direction : l'appartement de ChatChoux et Choupisson, au centre !", 4);
       }
       this.saveNow();
     });
@@ -756,6 +824,38 @@ export class Game {
         this.audio.play("ui");
         return;
       }
+      if (this.nearTap(wx, wy, home.photo)) {
+        this.audio.play("dialogue");
+        if (!this.seen.has("marmotte:photo_hint")) {
+          this.dialogue.show("La photo", PHOTO_FLAVOR);
+        } else if (this.capNormandie.stage === "none") {
+          this.dialogue.show("La photo", PHOTO_MEMORY);
+          this.onDialogueEnd = () => {
+            this.capNormandie = { stage: "active", step: 1 };
+            this.showHint("Va demander à la Grosse Marmotte si elle sait où ils sont !", 4);
+          };
+        } else {
+          this.dialogue.show("La photo", PHOTO_ACTIVE_LOOP);
+        }
+        return;
+      }
+    }
+
+    if (this.currentMapId === "normandie") {
+      const norm = this.maps.normandie;
+      if (this.nearTap(wx, wy, norm.appartementNote)) {
+        this.audio.play("dialogue");
+        if (this.capNormandie.step < 3) {
+          this.dialogue.show("La note", NOTE_ESIGELEC);
+          this.onDialogueEnd = () => {
+            this.capNormandie.step = 3;
+            this.showHint("Direction : ESIGELEC !", 4);
+          };
+        } else {
+          this.dialogue.show("La note", NOTE_ESIGELEC_REPEAT);
+        }
+        return;
+      }
     }
 
     for (const npc of this.npcs) {
@@ -854,6 +954,36 @@ export class Game {
         this.dialogue.show(npc.name, MARMOTTE_VOYAGE_PROGRESS);
       }
       return;
+    }
+
+    // Quête « Cap sur la Normandie »
+    if (this.voyage.stage === "done") {
+      if (this.capNormandie.stage === "none") {
+        if (this.firstTime("marmotte:photo_hint")) {
+          this.dialogue.show(npc.name, MARMOTTE_PHOTO_HINT);
+        } else {
+          this.dialogue.show(npc.name, MARMOTTE_PHOTO_REMINDER);
+        }
+        return;
+      }
+      if (this.capNormandie.stage === "active" && this.capNormandie.step === 1) {
+        this.dialogue.show(npc.name, MARMOTTE_WHEREABOUTS);
+        this.onDialogueEnd = () => {
+          this.capNormandie.step = 2;
+          this.worldMap.unlocked.add("normandie");
+          this.audio.play("quest");
+          this.showHint("Nouvelle destination : Normandie ! (voir la carte du monde)", 4);
+          if (this.player.addXp(5) > 0) this.onLevelUp();
+        };
+        return;
+      }
+      if (this.capNormandie.stage === "active") {
+        this.dialogue.show(
+          npc.name,
+          this.capNormandie.step >= 3 ? MARMOTTE_ESIGELEC_REMINDER : MARMOTTE_NORMANDIE_REMINDER
+        );
+        return;
+      }
     }
     this.dialogue.show(npc.name, MARMOTTE_DONE);
   }

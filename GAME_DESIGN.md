@@ -70,10 +70,18 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   monde (marqueurs d'îles tapables) et Le Bato, qui fait la traversée
   gratuitement dans les deux sens.
 - Le but ultime de Poulpette est de retrouver **ChatChoux** (une chouette) et
-  **Choupisson** (un hérisson). La Grosse Marmotte le lui apprend une fois les
-  quêtes actuelles terminées (« Bienvenue chez les Guilis » puis « Cap sur
-  l'île du Dodo ») : elle lui dit que Poulpette doit absolument les
-  rattraper. C'est le déclic qui donne un sens à la suite du voyage.
+  **Choupisson** (un hérisson). Le déclic ne vient pas d'un aveu spontané de
+  la Grosse Marmotte, mais d'un objet très simple : une photo, déjà accrochée
+  au mur de la maison de Poulpette, où on la voit avec ChatChoux et
+  Choupisson. Une fois les quêtes actuelles terminées (« Bienvenue chez les
+  Guilis » puis « Cap sur l'île du Dodo »), la Grosse Marmotte dit
+  simplement qu'elle aime bien cette photo et que Poulpette devrait aller la
+  regarder — sans rien révéler elle-même. C'est en retapant la photo que
+  Poulpette se souvient qu'elle n'a pas vu ses deux ami·es depuis longtemps :
+  ce souvenir, pas un dialogue de la Marmotte, est ce qui déclenche la suite.
+  Poulpette retourne alors voir la Grosse Marmotte, qui lui apprend qu'elle
+  les a vus pour la dernière fois en Normandie, dans leur appartement, et
+  débloque Le Bato vers cette destination.
 - Le mécanisme narratif prévu pour enchaîner les futures cartes : à chaque
   fin d'île, un PNJ annonce à Poulpette qu'elle a raté ChatChoux et
   Choupisson de peu — ils viennent de repartir vers une autre île. On ne les
@@ -101,13 +109,14 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 - Ce qu'il y a « après » l'île du Dodo dans l'histoire de Poulpette : la
   destination est désormais posée — **Normandie** (voir section 4) est la
   troisième carte, où Poulpette arrive en suivant la piste de ChatChoux et
-  Choupisson, au Bato comme pour l'île du Dodo. Le déroulé de son arrivée
-  (appartement vide, puis ESIGELEC où Geoffrey confirme qu'ils ne sont pas
-  là) est écrit en section 6. Restent ouverts : le dialogue de révélation de
-  la Grosse Marmotte lui-même, et la fonction de gameplay des bâtiments de
-  Normandie (Premier appartement, ESIGELEC/Devoir surveillé, Rotomagus,
-  Boucherie de Yoann) — volontairement non définie pour l'instant, à
-  préciser par l'utilisateur dans une prochaine session.
+  Choupisson, au Bato comme pour l'île du Dodo. Le déroulé jusqu'à son
+  arrivée au **Premier appartement** — l'ancien appartement de ChatChoux et
+  Choupisson, désormais vide, avec une note qui pousse Poulpette vers
+  l'ESIGELEC — est écrit en section 6. Reste ouvert : ce qui se passe à
+  l'ESIGELEC (Geoffrey, etc. — la suite de l'arc à partir de l'arrivée
+  devant l'école), à écrire par l'utilisateur ; la fonction de gameplay des
+  autres bâtiments de Normandie (ESIGELEC en tant que tel, Rotomagus,
+  Boucherie de Yoann) reste elle aussi non précisée.
 - L'origine de ChatChoux et Choupisson (qui ils sont pour Poulpette, comment
   elle les a perdus de vue) et le dénouement de fin de jeu (comment et où on
   les retrouve enfin) — non traités, à inventer le moment venu.
@@ -259,6 +268,15 @@ l'exploratrice), mais `houseLevel` est bloqué à 1 tant que l'amélioration
 reste en pause. Ambiance : « un lit d'algues, une lampe-coquillage, et ça
 sent bon le sel » — encore un peu vide, mais déjà chez elle.
 
+Un troisième objet mural, tapable comme le lit et l'établi : **la photo**
+(le cadre doré déjà peint sur `map_maison.png`, à repeindre par le
+pixel-artist en portrait plutôt qu'en trèfle). C'est une photo de Poulpette
+avec ChatChoux et Choupisson. Avant que la Grosse Marmotte n'y fasse
+allusion (fin de « Cap sur l'île du Dodo »), la taper affiche un texte
+neutre qui nomme simplement les deux ami·es. Une fois l'indice de la
+Marmotte donné, le tap suivant déclenche le souvenir qui lance la quête
+« Cap sur la Normandie » (voir section 6).
+
 ### Normandie
 
 Troisième carte du jeu, et la première fois que le mécanisme « raté de peu »
@@ -299,7 +317,7 @@ gameplay définie pour l'instant**, voir note ci-dessous) :
 
 | Nom | Position | Description |
 | --- | --- | --- |
-| **Premier appartement** | Centre de la carte | L'appartement où Poulpette pense d'abord trouver ChatChoux et Choupisson en arrivant. |
+| **Premier appartement** | Centre de la carte | **L'ancien appartement de ChatChoux et Choupisson** (pas celui de Poulpette), désormais vide — c'est là qu'elle pense d'abord les trouver en arrivant. Déco pour le pixel-artist : murs blancs, canapé anthracite, meuble télé gris avec une petite télé noire, table blanche. Sur la table, une note tapable (« Diplôme ESIGELEC — à récupérer ! ») qui pousse Poulpette vers l'ESIGELEC — même principe que la photo de la maison (un point d'interaction, pas une nouvelle pièce ni une nouvelle tuile). |
 | **ESIGELEC** | Nord, entre la mer et l'appartement | École d'ingénieurs. Contient une sous-pièce/intérieur : **Devoir surveillé**. Poulpette y croise **Geoffrey** (voir section 2). |
 | **Devoir surveillé** | Intérieur d'ESIGELEC | Salle de classe où se déroulent les contrôles. Sur le bureau du prof : un **DST de math** à ramasser (voir section 3). |
 | **Rotomagus** | Nord-est | Un restaurant. |
@@ -419,12 +437,10 @@ Ordre de découverte du joueur :
 - **Point d'attention** : si la Grosse Marmotte réclame la cassonade avant
   que le joueur ne l'ait en poche, elle le renvoie au jardin (dialogue
   dédié) plutôt que de refuser silencieusement.
-- ⚠️ **Écart design/implémentation** : c'est ici, une fois la quête rendue,
-  que la Grosse Marmotte devrait révéler à Poulpette son but ultime —
-  retrouver ChatChoux et Choupisson (voir section 1) — pour amorcer la suite
-  du jeu. Ce dialogue n'existe pas encore dans le code actuel : la quête se
-  referme aujourd'hui sur la seule récompense (coquillages, XP, clin d'œil à
-  la maison). À écrire lors d'une prochaine session touchant à ce dialogue.
+- **Suite** : une fois cette quête rendue, la Grosse Marmotte pousse
+  Poulpette vers la photo accrochée dans sa maison — le déclencheur de la
+  quête suivante, « Cap sur la Normandie » (voir ci-dessous), plutôt qu'une
+  révélation directe à ce moment-là.
 - ⚠️ **Note technique** : un des messages d'accroche affiché en jeu au
   lancement de cette quête dit encore « Cap sur l'île des Ronrons » — un
   reliquat du nom de carte d'avant son renommage en « île du Dodo »
@@ -432,29 +448,36 @@ Ordre de découverte du joueur :
   la carte est bien **île du Dodo** ; ce texte est à corriger dans le code
   au prochain passage sur ces dialogues.
 
-### Arc narratif : l'arrivée en Normandie (à venir)
+### Cap sur la Normandie
 
 Suite directe du fil ChatChoux/Choupisson (voir section 1) : la première
-concrétisation du mécanisme « raté de peu » façon Mario. Ce n'est pas encore
-une quête au sens du code (pas d'étapes suivies dans une sauvegarde, pas de
-récompense définie) — un enchaînement de dialogues posé au niveau du design,
-à formaliser en quête le moment venu.
+concrétisation du mécanisme « raté de peu » façon Mario.
 
-- **Déroulé** :
-  1. Poulpette arrive en Normandie au Bato, débarquant sur sa côte nord
-     (voir section 5).
-  2. Elle va directement vérifier le **Premier appartement** — le premier
-     endroit où elle penserait trouver ChatChoux et Choupisson : ils n'y
-     sont plus.
-  3. Elle se rend ensuite à l'**ESIGELEC**, où **Geoffrey** lui apprend
-     qu'ils ne sont pas là non plus — encore un « raté de peu ».
-- ⚠️ **Écart design/implémentation** : rien de cet arc n'existe dans le code
-  actuel — ni la carte Normandie, ni le PNJ Geoffrey, ni les bâtiments
-  (Premier appartement, ESIGELEC/Devoir surveillé, Rotomagus, Boucherie de
-  Yoann), ni le champ à Vaches. C'est un ajout de design pur pour l'instant,
-  au même titre que le fil ChatChoux/Choupisson introduit lors de la session
-  précédente (voir section 1). La suite (où Poulpette part ensuite, et quelle
-  quête concrète en résulte) n'est pas écrite.
+- **Donnée par** : Grosse Marmotte, sur l'île des Guilis (disponible une
+  fois « Cap sur l'île du Dodo » terminée).
+- **Carte(s)** : île des Guilis, maison de Poulpette, puis Normandie.
+- **Déclenchement** : pas un dialogue direct — voir « Étapes » ci-dessous,
+  le vrai déclencheur est le deuxième tap sur la photo de la maison.
+- **Étapes** :
+  1. La Grosse Marmotte, dès que « Cap sur l'île du Dodo » est terminée,
+     dit à Poulpette qu'elle aime bien la photo accrochée chez elle et
+     qu'elle devrait aller la revoir (indice donné une seule fois).
+  2. De retour chez elle, Poulpette tape sur la photo : elle se souvient que
+     ça fait longtemps qu'elle n'a pas vu ChatChoux et Choupisson. C'est ce
+     souvenir qui lance la quête pour de bon.
+  3. Poulpette retourne voir la Grosse Marmotte lui demander si elle sait où
+     ils sont. La Marmotte répond qu'elle les a vus pour la dernière fois en
+     Normandie, dans leur appartement, et débloque Le Bato vers cette
+     destination (+5 XP).
+  4. Poulpette prend Le Bato, débarque en Normandie (voir section 5) et se
+     rend au **Premier appartement** — l'ancien appartement de ChatChoux et
+     Choupisson (voir section 4) : ils ont déménagé. Une note sur la table
+     (« Diplôme ESIGELEC — à récupérer ! ») pousse Poulpette vers
+     l'ESIGELEC.
+- **Fin de ce tronçon** : la quête reste **active** une fois Poulpette en
+  route pour l'ESIGELEC — aucune récompense finale, aucune clôture pour
+  l'instant. **Reste à écrire par l'utilisateur** : ce qui se passe à
+  l'ESIGELEC (Geoffrey, etc.), qui clôturera la quête.
 
 ### Quêtes reportées (non implémentées)
 
@@ -487,8 +510,10 @@ et à enrichir dès qu'un nom se fige.
   nord, bocage sur les autres bords). Atteignable au Bato depuis l'île du
   Dodo. Bâtiments sans fonction de gameplay définie pour l'instant (voir
   section 4).
-- **Premier appartement** — bâtiment au centre de Normandie ; fonction à
-  définir.
+- **Premier appartement** — bâtiment au centre de Normandie, l'ancien
+  appartement de ChatChoux et Choupisson (désormais vide) ; contient la note
+  « Diplôme ESIGELEC » qui lance la suite de la quête « Cap sur la
+  Normandie » (voir section 6).
 - **ESIGELEC** — école d'ingénieurs, au nord de Normandie, entre la mer et
   le Premier appartement. Contient l'intérieur **Devoir surveillé** ;
   fonction à définir.
@@ -546,3 +571,5 @@ et à enrichir dès qu'un nom se fige.
   Marmotte.
 - **Cap sur l'île du Dodo** — quête du voyage, donnée par la Grosse
   Marmotte.
+- **Cap sur la Normandie** — quête déclenchée par la photo de la maison de
+  Poulpette, donnée par la Grosse Marmotte.

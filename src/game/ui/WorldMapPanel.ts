@@ -12,7 +12,8 @@ interface Destination {
 
 const DESTINATIONS: Destination[] = [
   { id: "guilis", name: "Île des Guilis", fx: 0.28, fy: 0.58, stars: 1, info: "Ta maison, Guili et la plage." },
-  { id: "dodo", name: "Île du Dodo", fx: 0.72, fy: 0.32, stars: 1, info: "Le jardin de cassonade de la Petite chouette." }
+  { id: "dodo", name: "Île du Dodo", fx: 0.72, fy: 0.32, stars: 1, info: "Le jardin de cassonade de la Petite chouette." },
+  { id: "normandie", name: "Normandie", fx: 0.85, fy: 0.18, stars: 2, info: "Un bocage inconnu, et la piste de ChatChoux et Choupisson." }
 ];
 
 const MARKER_R = 34;
@@ -95,23 +96,31 @@ export class WorldMapPanel {
     ctx.font = "13px monospace";
     ctx.fillText("Où va-t-on aujourd'hui ?", 20, 56);
 
-    // Trait pointillé entre les deux îles
-    const a = this.markerPos(DESTINATIONS[0]);
-    const b = this.markerPos(DESTINATIONS[1]);
+    // Traits pointillés reliant les destinations consécutives (route du Bato)
     ctx.strokeStyle = "rgba(255,255,255,0.45)";
     ctx.lineWidth = 2;
     ctx.setLineDash([6, 6]);
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
+    for (let i = 0; i < DESTINATIONS.length - 1; i++) {
+      const a = this.markerPos(DESTINATIONS[i]);
+      const b = this.markerPos(DESTINATIONS[i + 1]);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
     ctx.setLineDash([]);
 
     // Marqueurs
     for (const d of DESTINATIONS) {
       const p = this.markerPos(d);
       const locked = !this.unlocked.has(d.id);
-      ctx.fillStyle = locked ? "#5a6470" : d.id === "dodo" ? "#d9a3b8" : "#5aa84e";
+      ctx.fillStyle = locked
+        ? "#5a6470"
+        : d.id === "dodo"
+          ? "#d9a3b8"
+          : d.id === "normandie"
+            ? "#8a9e5a"
+            : "#5aa84e";
       ctx.beginPath();
       ctx.arc(p.x, p.y, MARKER_R, 0, Math.PI * 2);
       ctx.fill();

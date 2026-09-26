@@ -84,6 +84,14 @@ const VOYAGE_STEPS: Array<[number, string]> = [
   [4, "4 — rapporter la cassonade à la Marmotte"]
 ];
 
+/** Étapes de « Cap sur la Normandie » (NormandyQuest.step), telles que Game.ts les lit. */
+const CAP_NORMANDIE_STEPS: Array<[number, string]> = [
+  [0, "0 — pas commencée"],
+  [1, "1 — souvenir déclenché par la photo, retour voir la Marmotte"],
+  [2, "2 — Marmotte a révélé la Normandie, Bato débloqué"],
+  [3, "3 — note lue à l'appartement, en route pour l'ESIGELEC"]
+];
+
 /** PNJ (et étapes de dialogue) mémorisés dans flags.talkedTo. */
 const TALKED_TO: Array<[string, string]> = [
   ["marmotte", "Grosse Marmotte"],
@@ -382,6 +390,18 @@ function syncVoyage(): void {
   if (v.stage !== "none") data.flags.boatUnlocked = true;
 }
 
+/**
+ * Cohérence état/étape de « Cap sur la Normandie », comme Game.ts la lit.
+ * La Normandie se débloque sur la carte du monde dès l'étape 2 (calculé au
+ * chargement par Game.enterMap, rien à répliquer ici côté flags).
+ */
+function syncCapNormandie(): void {
+  const cn = data.quests.capNormandie;
+  if (cn.stage === "none") cn.step = 0;
+  else if (cn.stage === "done") cn.step = 3;
+  else if (cn.step === 0) cn.step = 1;
+}
+
 function addUnique(list: string[], ...keys: string[]): void {
   for (const k of keys) if (!list.includes(k)) list.push(k);
 }
@@ -489,6 +509,49 @@ const SCENARIOS: Scenario[] = [
       addUnique(d.flags.talkedTo, "chouette", "chouette_intro");
       addUnique(d.flags.seen, "boat:depart", "map:dodo");
       placeAt(d, "guilis", { x: guilis.boatSpot.x, y: guilis.boatSpot.y - TILE });
+      return d;
+    }
+  },
+  {
+    label: "🖼️ Photo à revoir",
+    hint: "Cap sur l'île du Dodo terminée, indice de la Marmotte déjà donné : taper la photo lance la quête.",
+    build: () => {
+      const d = fresh();
+      tutorialDone(d);
+      d.quests.voyage = { stage: "done", step: 4, gloutonets: 0, cassonade: 3 };
+      d.player.level = 5;
+      d.player.xp = xpForLevel(5);
+      d.player.hp = maxHpOf(d);
+      d.flags.boatUnlocked = true;
+      addUnique(d.flags.talkedTo, "chouette", "chouette_intro");
+      addUnique(d.flags.seen, "boat:depart", "map:dodo", "map:maison", "home:first", "marmotte:photo_hint");
+      placeAt(d, "maison", new HomeInterior(d.house.level).photo);
+      return d;
+    }
+  },
+  {
+    label: "🌍 Cap sur la Normandie",
+    hint: "Normandie débloquée sur la carte du monde, Poulpette au pied de l'appartement de ChatChoux et Choupisson.",
+    build: () => {
+      const d = fresh();
+      tutorialDone(d);
+      d.quests.voyage = { stage: "done", step: 4, gloutonets: 0, cassonade: 3 };
+      d.quests.capNormandie = { stage: "active", step: 2 };
+      d.player.level = 5;
+      d.player.xp = xpForLevel(5);
+      d.player.hp = maxHpOf(d);
+      d.flags.boatUnlocked = true;
+      addUnique(d.flags.talkedTo, "chouette", "chouette_intro");
+      addUnique(
+        d.flags.seen,
+        "boat:depart",
+        "map:dodo",
+        "map:maison",
+        "home:first",
+        "marmotte:photo_hint",
+        "normandie:arrival"
+      );
+      placeAt(d, "normandie", { x: normandie.appartementNote.x, y: normandie.appartementNote.y + TILE / 2 });
       return d;
     }
   },
@@ -631,6 +694,7 @@ function bagCard(): HTMLElement {
 function questsCard(): HTMLElement {
   const w = data.quests.welcome;
   const v = data.quests.voyage;
+  const cn = data.quests.capNormandie;
   const stages = Object.entries(STAGE_NAMES) as Array<[QuestStage, string]>;
   return card(
     "quetes",
@@ -677,6 +741,18 @@ function questsCard(): HTMLElement {
       v.cassonade = n;
       markDirty();
     }, { hint: "Il en faut aussi 3 dans le Sac pour rendre la quête" }),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Cap sur la Normandie")),
+    selectRow("État", stages, cn.stage, (s) => {
+      cn.stage = s;
+      syncCapNormandie();
+      markDirty();
+    }, "Nécessite « Cap sur l'île du Dodo » terminée pour apparaître en jeu"),
+    selectRow("Étape", CAP_NORMANDIE_STEPS, cn.step, (n) => {
+      cn.step = n as 0 | 1 | 2 | 3;
+      if (n > 0 && cn.stage === "none") cn.stage = "active";
+      syncCapNormandie();
+      markDirty();
+    }),
     h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Déjà rencontrés")),
     ...TALKED_TO.map(([key, label]) =>
       toggleRow(label, data.flags.talkedTo.includes(key), (on) => {

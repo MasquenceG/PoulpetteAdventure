@@ -19,6 +19,16 @@ export class Normandie extends GameMap {
   readonly spawn = { x: 14 * TILE, y: 12 * TILE };
   readonly respawn = { x: 14 * TILE, y: 12 * TILE };
 
+  /** Bout du ponton, au nord : embarquement sur Le Bato vers les autres cartes. */
+  readonly boatSpot = { x: 30.5 * TILE, y: SEA_ROWS * TILE };
+
+  /**
+   * Note sur la table de l'appartement vide de ChatChoux et Choupisson
+   * (« Diplôme ESIGELEC »), juste au sud du bâtiment — il n'y a pas de
+   * vraie pièce intérieure modélisée pour l'instant.
+   */
+  readonly appartementNote = { x: 29 * TILE, y: 27 * TILE };
+
   constructor() {
     super(60, 44);
     this.generate();
@@ -32,6 +42,12 @@ export class Normandie extends GameMap {
     }
     // Plage de transition entre la mer et le bocage
     for (let x = 0; x < this.width; x++) this.set(x, SEA_ROWS, Tile.Sand);
+
+    // Ponton et Le Bato (dans la mer, au nord) : embarquement pour repartir
+    // vers les autres cartes. Pas de carte peinte pour cette carte : la
+    // seule tuile Tile.Boat suffit au portail, sans boatZone.
+    for (let y = SEA_ROWS - 3; y < SEA_ROWS; y++) this.set(30, y, Tile.Pontoon);
+    this.set(30, SEA_ROWS, Tile.Boat);
 
     // Haies de bocage : referment la carte sur ses trois bords non côtiers
     for (let y = SEA_ROWS; y < this.height; y++) {

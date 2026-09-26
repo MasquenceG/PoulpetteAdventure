@@ -24,6 +24,14 @@ export class HomeInterior extends GameMap {
   readonly bed: { x: number; y: number };
   /** Centre de l'établi (tap pour ouvrir le panneau Maison). */
   readonly workbench: { x: number; y: number };
+  /**
+   * Centre du cadre photo (tap : Poulpette et la photo de ChatChoux et
+   * Choupisson). Position calée sur le cadre doré peint dans
+   * `map_maison.png` — valide seulement au niveau 1 de la maison, seule
+   * taille de pièce ayant un fond peint (l'amélioration est désactivée,
+   * `houseLevel` reste toujours à 1 en pratique).
+   */
+  readonly photo = { x: 275, y: 16 };
 
   constructor(readonly houseLevel: number) {
     const size = ROOM_SIZE[Math.min(Math.max(houseLevel, 1), 3)];

@@ -24,6 +24,18 @@ export interface VoyageQuest {
   cassonade: number;
 }
 
+/** Quête « Cap sur la Normandie ». */
+export interface NormandyQuest {
+  stage: QuestStage; // "done" n'est pas encore utilisé dans ce tronçon
+  /**
+   * 0 = pas commencée
+   * 1 = souvenir déclenché par la photo, en attente de parler à la Marmotte
+   * 2 = Marmotte a révélé la Normandie, Bato débloqué, en route
+   * 3 = note lue à l'appartement, en route pour l'ESIGELEC (fin de ce tronçon)
+   */
+  step: 0 | 1 | 2 | 3;
+}
+
 export type MapId = "guilis" | "dodo" | "maison" | "normandie";
 
 export interface SaveData {
@@ -32,7 +44,7 @@ export interface SaveData {
   player: { x: number; y: number; hp: number; level: number; xp: number };
   inventory: Inventory;
   house: { level: number };
-  quests: { welcome: WelcomeQuest; voyage: VoyageQuest };
+  quests: { welcome: WelcomeQuest; voyage: VoyageQuest; capNormandie: NormandyQuest };
   /** Clé « carte:index » -> date de cueillette (epoch ms) : une ressource prise ne repousse plus. */
   nodesTaken: Record<string, number>;
   /**
@@ -57,7 +69,7 @@ export const SAVE_STORAGE_KEY = "poulpette_save";
 const STORAGE_KEY = SAVE_STORAGE_KEY;
 
 /** Version courante du format de sauvegarde. */
-export const SAVE_VERSION = 6;
+export const SAVE_VERSION = 7;
 
 /**
  * Migrations : à chaque changement de format, ajouter une entrée
@@ -196,7 +208,16 @@ const MIGRATIONS: Record<number, Migration> = {
       quests: { ...oldQuests, voyage },
       nodesTaken: renameNodes(old.nodesTaken)
     };
-  }
+  },
+  // v6 -> v7 : nouvelle quête « Cap sur la Normandie ».
+  6: (old) => ({
+    ...old,
+    version: 7,
+    quests: {
+      ...((old.quests ?? {}) as Record<string, unknown>),
+      capNormandie: { stage: "none", step: 0 }
+    }
+  })
 };
 
 /**
@@ -240,6 +261,16 @@ function sanitizeVoyage(v: Record<string, unknown>): VoyageQuest {
   };
 }
 
+/** Quête « Cap sur la Normandie » : l'étape doit rester cohérente avec l'état. */
+function sanitizeCapNormandie(v: Record<string, unknown>): NormandyQuest {
+  const stage = sanitizeStage(v.stage);
+  let step = clampInt(v.step, 0, 3, 0);
+  if (stage === "none") step = 0;
+  else if (stage === "active" && step === 0) step = 1;
+  else if (stage === "done") step = 3;
+  return { stage, step: step as 0 | 1 | 2 | 3 };
+}
+
 /**
  * Ne garde que les entrées « clé -> date » valides. Une date future (horloge
  * de l'appareil reculée) est ramenée à maintenant plutôt que supprimée : ces
@@ -278,6 +309,7 @@ function sanitize(data: Record<string, unknown>): SaveData {
   const quests = (data.quests ?? {}) as Record<string, unknown>;
   const w = (quests.welcome ?? {}) as Record<string, unknown>;
   const v = (quests.voyage ?? {}) as Record<string, unknown>;
+  const cn = (quests.capNormandie ?? {}) as Record<string, unknown>;
 
   const f = (data.flags ?? {}) as Record<string, unknown>;
   const talkedTo = Array.isArray(f.talkedTo)
@@ -312,7 +344,8 @@ function sanitize(data: Record<string, unknown>): SaveData {
         kills: clampInt(w.kills, 0, 3, 0),
         shells: clampInt(w.shells, 0, 3, 0)
       },
-      voyage: sanitizeVoyage(v)
+      voyage: sanitizeVoyage(v),
+      capNormandie: sanitizeCapNormandie(cn)
     },
     nodesTaken: sanitizeTimestamps(data.nodesTaken),
     spawnsKilled: sanitizeTimestamps(data.spawnsKilled),
