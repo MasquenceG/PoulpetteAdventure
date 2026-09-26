@@ -336,12 +336,16 @@ et validée avant la suivante :
      que le Chat (`monster_chat`, déjà livré), un ton plus corsé. Cadre
      48×48 affiché (`width`/`height` 22×22 dans `MONSTER_KINDS.chat_sauvage`),
      4 frames de trot, même méthode que le Chat/Crabe (résolution native ×3
-     = 144×144, downscale plus-proche-voisin).
+     = 144×144, downscale plus-proche-voisin). Son entrée `SPRITES` dans
+     `Sprites.ts` n'est encore qu'un stub (`S("monster_chat_sauvage.png")`,
+     32×32 par défaut) : à mettre à jour vers `S(file, 4, 144, 144, 48, 48)`
+     au moment de l'intégration, comme `monster_chat`.
    - [ ] **Mouette** (`monster_mouette`) — nouveau monstre, aérien, jamais
      posé. Cadre 48×48 affiché (`width`/`height` 20×20), vole en cercle en
      « idle » (pas d'immobilité comme le Crabe), se fige puis pique en
      piqué rapide. Placeholder actuel : triangle blanc-gris (`#c9d6de`).
-     4 frames, même méthode que les autres monstres.
+     4 frames, même méthode que les autres monstres ; même remarque que le
+     Chat sauvage, l'entrée `SPRITES` est encore un stub à mettre à jour.
    - [ ] **Carte Normandie** (`map_normandie`, carte `normandie`) — 60×44
      cases = **1920×1408**, 1 pixel = 1 unité monde. Mer au nord (8 rangées
      de haut-fond), bocage sur les trois autres bords (haies), ponton en
@@ -370,8 +374,8 @@ et validée avant la suivante :
      au centre du mur nord (8,0). Deux coins salon symétriques — petite
      table (`Tile.LoungeTable` = `#b8b0a0`) entourée de 4 chaises
      (`Tile.Chair` = `#4a6b7a`) — centrés en (4,5) et (12,5). **Geoffrey**
-     se tient en (6,7)-ish (`geoffreySpot`, voir PNJ ci-dessous), entre les
-     deux coins salon.
+     se tient au centre de la case (6,7) (`geoffreySpot`, voir PNJ
+     ci-dessous), entre les deux coins salon.
    - [ ] **Devoir surveillé** (`map_devoir_surveille`, carte
      `devoirSurveille`) — 12×9 cases = **384×288**. Bureau du prof
      (`Tile.TeacherDesk` = même brun que les murs, `#6b4a2e`) à l'avant de
