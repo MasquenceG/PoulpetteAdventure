@@ -9,6 +9,31 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-26 — branche `claude/nerf-xp-progression`
+
+- **On montait de niveau beaucoup trop vite avant la Normandie** : les
+  récompenses XP des deux quêtes du tutoriel (« Bienvenue chez les Guilis »
+  et « Cap sur l'île du Dodo »), à elles seules et sans tuer le moindre
+  monstre, totalisaient déjà 145 XP — plus que le seuil du niveau 4 (120)
+  sur une courbe où le niveau 2 ne demande que 20 XP. Rééquilibrage complet :
+  - Récompenses de quête (`Game.ts`) : « Cap sur l'île du Dodo » passe de
+    25/40/60 XP (étapes 1/3/4) à 5/5/10 XP. « Bienvenue chez les Guilis »
+    reste à 20 XP (elle amène pile au seuil du niveau 2).
+  - XP par monstre (`Monster.ts`, `MONSTER_KINDS`) : Chat 5 → 1 XP, Crabe
+    15 → 3 XP. Chat sauvage et Mouette (Normandie uniquement, hors
+    tutoriel) inchangés.
+  - Résultat vérifié via `xpForLevel` (`stats.ts`) : même en tuant tous les
+    monstres rencontrés une fois (4 Chats + 2 Crabes sur les Guilis, 3
+    Crabes sur le Dodo, sans farmer les repops), le total atteint 59 XP en
+    fin de tutoriel — juste sous le seuil du niveau 3 (60), donc « un peu
+    plus que le niveau 2 » comme demandé. Un peu de farming au-delà ne fait
+    plus que grignoter le niveau 3, plus l'envolée vers le niveau 5+
+    d'avant.
+  - `GAME_DESIGN.md` mis à jour (récompenses XP des deux quêtes, comparaison
+    Chat sauvage/Chat) pour rester la source canonique.
+- Aucun changement de `SaveData` / `SAVE_VERSION` (les champs XP/niveau
+  existants restent au même format, seules les valeurs gagnées changent).
+
 ### 2026-09-26 — branche `claude/align-collisions-aseprite-assets`
 
 - **Réaligne la zone d'embarquement du Bato sur les nouveaux assets

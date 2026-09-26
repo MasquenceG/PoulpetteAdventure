@@ -41,7 +41,7 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
     chaseSpeed: 55,
     detectRange: 120,
     contactDamage: 1,
-    xp: 5,
+    xp: 1,
     respawn: 45
   },
   crabe: {
@@ -55,7 +55,7 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
     chaseSpeed: 150, // vitesse de charge
     detectRange: 70,
     contactDamage: 1, // 2 pendant la charge
-    xp: 15,
+    xp: 3,
     respawn: 120
   },
   // Normandie (voir GAME_DESIGN.md, section 2)
