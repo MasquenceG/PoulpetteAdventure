@@ -196,6 +196,11 @@ Beta 1**.
   `map_rotomagus` 640×416 ; un script par carte dans `assets-src/cartes/`,
   briques communes dans `assets-src/cartes/interieur.lua`, grilles
   contrôlées contre le jeu. Test de fumée : `scripts/smoke_interieurs.mjs`.
+- **Objets légendaires du Sac** (même branche, en attente de l'avis de
+  l'utilisateur) : `item_dst_math` et `item_terrine`, natif 68×68,
+  créations originales (`assets-src/objets/dst_math/`,
+  `assets-src/objets/terrine/`). Test de fumée :
+  `scripts/smoke_objets_legendaires.mjs`.
 - **Tailles** : `S(fichier, frames, largeurImage, hauteurImage,
   largeurDessinée, hauteurDessinée)` dans `Sprites.ts`. Un asset Aseprite est
   dessiné à sa taille en jeu (image = taille dessinée). Le moteur ignore un

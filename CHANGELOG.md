@@ -9,6 +9,24 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-27 — branche `claude/normandie-assets`
+
+- **Objets légendaires du Sac** dessinés avec Aseprite, créations originales
+  (aucune fiche modèle), natif 68×68 affiché sur 26 px CSS comme les autres
+  icônes du Sac. Le **DST de math de ChatChoux**
+  (`assets-src/objets/dst_math/dst_math.lua`) : copie double à carreaux
+  Seyès, marge rouge, « ChatChoux » à l'encre bleue souligné deux fois en
+  rouge, note entourée, lignes manuscrites, coin corné, gommette étoile dorée.
+  La **Terrine de Yoann** (`assets-src/objets/terrine/terrine.lua`) : pot en
+  grès vernissé brun-roux coiffé d'un tissu vichy rouge noué d'une ficelle,
+  étiquette kraft « TERRINE ». Les deux portent trois étincelles dorées
+  (signe commun des objets légendaires) et une palette locale dans leur
+  `.pxs`. Entrées `assets.json` ajoutées (les stubs `Sprites.ts` existaient).
+- Planche `assets-src/objets/compare_sac.lua` (icônes du Sac côte à côte à
+  68 et 52 pixels réels, sur le fond du Sac). Test de fumée
+  `scripts/smoke_objets_legendaires.mjs` : PNG chargés, icônes lues dans le
+  canvas du Sac ouvert en émulation téléphone, aucune erreur.
+
 ### 2026-09-26 — branche `claude/normandie-assets`
 
 - **Chat sauvage et Mouette** dessinés avec Aseprite, natif 144×144 (3×),

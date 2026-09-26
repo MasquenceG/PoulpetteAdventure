@@ -298,6 +298,14 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   palette
   2 #9c6b3a   # cassonade : grain sombre (reprend la lettre de la Marmotte, sans lien)
   ```
+- **Icône sans fiche modèle** (DST de math, Terrine de Yoann, 27/09/2026) :
+  un objet étroit (feuille de papier) doit quand même occuper le cadre
+  comme ses voisins, sinon il paraît plus petit dans la liste du Sac ; les
+  étincelles peuvent mordre sur un bord (contour complet par-dessus) plutôt
+  que de rétrécir l'objet. Un mot écrit en lettres 3×5 (« ChatChoux »,
+  « TERRINE ») se lit à 68 pixels réels et identifie l'objet. Les objets
+  légendaires partagent un signe commun : trois étincelles dorées.
+  Comparaison : `assets-src/objets/compare_sac.lua`.
 - Glaçage zébré (beignet) : relever les bandes roses comme des traits
   (`T:stroke`, liseré sombre puis cœur décalé vers la lumière), le blanc
   comme une zone pleine, puis ombrer le blanc automatiquement sur son bord

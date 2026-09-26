@@ -436,16 +436,21 @@ et validée avant la suivante :
      Stationnaire, « ! » au-dessus de la tête. Placeholder actuel : corps
      `#2a2a2a` (silhouette du chapeau), yeux `#e8c49a`. Même convention de
      rayon que Geoffrey.
-   - [ ] **DST de math de ChatChoux** (`item_dst_math`) — icône du Sac,
+   - [x] **DST de math de ChatChoux** (`item_dst_math`) — icône du Sac,
      objet légendaire, une copie de contrôle avec le nom « ChatChoux »
      souligné deux fois en haut. Palette actuelle : `#f2d675` (jaune papier).
      Comme les autres icônes du Sac : natif **68×68**, affiché sur 26 px CSS
      inchangés (1 pixel natif = 1 pixel réel à densité 2,625, même calcul
      que le coquillage/beignet/cassonade).
-   - [ ] **Terrine de Yoann** (`item_terrine`) — icône du Sac, objet
+   - [x] **Terrine de Yoann** (`item_terrine`) — icône du Sac, objet
      légendaire, un petit pot de terrine (charcuterie) offert par Yoann.
      Palette actuelle : `#a85a3a` (brun-roux). Même convention que le DST
      de math : natif 68×68, affiché 26 px CSS.
+     → Les deux icônes sont dessinées (`assets-src/objets/dst_math/`,
+     `assets-src/objets/terrine/`, créations originales, trois étincelles
+     dorées comme signe commun des légendaires), intégrées et vues dans le
+     Sac (`scripts/smoke_objets_legendaires.mjs`). En attente de l'avis de
+     l'utilisateur.
 7. **Interface** : cœurs, cadres des panneaux, écran titre.
 
 **Agents** : **pixel-artist** (dessin Aseprite, intégration des assets),
