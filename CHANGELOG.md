@@ -23,9 +23,11 @@ adapté à un projet solo : date, branche/PR, résumé.
   toujours là, seul leur dialogue varie). Sa réplique (5 lignes) explique
   que ChatChoux et Choupisson viennent tout juste de finir leurs études à
   l'ESIGELEC et ne sont donc plus là — encore un « raté de peu ». Ça fait
-  passer `capNormandie.step` à 4 (nouvelle valeur du format de sauvegarde,
-  additive, pas de bump de `SAVE_VERSION`) et clôt ce tronçon de la quête ;
-  en reparlant à Geoffrey ensuite, il n'a plus qu'une réplique de regret.
+  passer `capNormandie.step` à 4 et clôt ce tronçon de la quête ; en
+  reparlant à Geoffrey ensuite, il n'a plus qu'une réplique de regret.
+  `SAVE_VERSION` passe à **8** (migration `7 -> 8`, no-op : une sauvegarde
+  v7 avec `capNormandie.step` jusqu'à 3 restait déjà valide, mais la
+  convention du projet demande un bump à chaque changement de format).
 - Onglet Quêtes (`InventoryPanel.ts`) : 4e ligne de la checklist « Cap sur la
   Normandie » ajoutée (« Trouver quelqu'un qui les a connus à l'ESIGELEC »),
   l'indice contextuel ne s'affiche plus qu'à l'étape 3 exactement (avant la

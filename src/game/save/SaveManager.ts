@@ -78,7 +78,7 @@ export const SAVE_STORAGE_KEY = "poulpette_save";
 const STORAGE_KEY = SAVE_STORAGE_KEY;
 
 /** Version courante du format de sauvegarde. */
-export const SAVE_VERSION = 7;
+export const SAVE_VERSION = 8;
 
 /**
  * Migrations : à chaque changement de format, ajouter une entrée
@@ -226,7 +226,13 @@ const MIGRATIONS: Record<number, Migration> = {
       ...((old.quests ?? {}) as Record<string, unknown>),
       capNormandie: { stage: "none", step: 0 }
     }
-  })
+  }),
+  // v7 -> v8 : « Cap sur la Normandie » gagne une étape 4 (rencontre de
+  // Geoffrey à l'ESIGELEC). Migration no-op : sanitizeCapNormandie() accepte
+  // déjà step jusqu'à 4, une sauvegarde v7 reste donc valide telle quelle ;
+  // ce bump documente le changement de format conformément à la convention
+  // du projet.
+  7: (old) => ({ ...old, version: 8 })
 };
 
 /**
