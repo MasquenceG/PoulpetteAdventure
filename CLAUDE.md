@@ -180,8 +180,12 @@ Beta 1**.
   sur le fond « La vague ». **Plus aucun asset livré n'est issu de l'IA.**
   Les designs IA choisis par l'utilisateur restent des fiches modèles
   (liste dans l'agent `pixel-artist`). Les assets pas encore dessinés
-  du tout (Chat sauvage, Mouette, carte de Normandie et ses PNJ) restent
+  du tout (Chat sauvage, Mouette, intérieurs de Normandie et ses PNJ) restent
   hors périmètre tant que l'utilisateur ne les demande pas.
+- **Carte extérieure de Normandie** (branche `claude/normandie-assets`, en
+  attente de l'avis de l'utilisateur) : `map_normandie.png` 1920×1408,
+  `assets-src/cartes/normandie/normandie.lua`, création originale, grille
+  contrôlée contre le jeu. Test de fumée : `scripts/smoke_normandie.mjs`.
 - **Tailles** : `S(fichier, frames, largeurImage, hauteurImage,
   largeurDessinée, hauteurDessinée)` dans `Sprites.ts`. Un asset Aseprite est
   dessiné à sa taille en jeu (image = taille dessinée). Le moteur ignore un

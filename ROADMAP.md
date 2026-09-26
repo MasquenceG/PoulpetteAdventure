@@ -131,7 +131,7 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `node_huitre`, `node_cassonade` | 120 et 84 → 30 | natif 90×90 → 30 unités (1 px natif = 1 px réel au zoom entier 3) | huître et cassonade **intégrées** (étape 3) : `assets-src/objets/huitre/`, `assets-src/objets/node_cassonade/` ; fiches variante 1 |
 | icône PWA (`public/icons/`) | illustration « La vague » | 64×64, agrandie ×8 (512) et ×3 (192) | **intégrée** (étape 5) : `assets-src/icones/pwa/icone.lua` |
 | `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |
-| carte Normandie (60×44) | rendu par tuiles | 1920×1408 | quand la carte sera stabilisée |
+| `map_normandie` (60×44) | rendu par tuiles | 1920×1408 | **intégrée** (étape 6) : `assets-src/cartes/normandie/normandie.lua` |
 | `ui_heart` | cœurs dessinés par le code | 16×16 × 2 | nouveau |
 
 Les planches `tile_*` et `prop_*` déclarées dans `Sprites.ts` ne servent plus
@@ -322,9 +322,11 @@ et validée avant la suivante :
      avec Aseprite** : plus aucun PNG issu de l'IA n'est livré. Restent
      seulement des assets qui n'ont encore jamais été dessinés (Chat sauvage,
      Mouette, carte Normandie : étape 6 ; interface : étape 7).
-6. **Normandie** — rien de dessiné pour l'instant, tout à faire (Chat
-   sauvage, Mouette, la carte extérieure, ses cinq intérieurs, deux PNJ
-   humains, deux objets du Sac). Descriptions et identités dans
+6. **Normandie** — la carte, ses intérieurs, PNJ et quêtes sont déjà
+   **entièrement implémentés et jouables en code** (rendu par tuiles). Côté
+   assets, seule la carte extérieure est dessinée ; il reste le Chat sauvage,
+   la Mouette, les cinq intérieurs, les deux PNJ humains et les deux objets
+   du Sac. Descriptions et identités dans
    `GAME_DESIGN.md` (sections 2, 3, 4) ; dimensions et grilles ci-dessous,
    directement dérivées du code (`src/game/world/*.ts`,
    `src/game/entities/Monster.ts`), à recalculer comme les cartes déjà
@@ -346,7 +348,12 @@ et validée avant la suivante :
      piqué rapide. Placeholder actuel : triangle blanc-gris (`#c9d6de`).
      4 frames, même méthode que les autres monstres ; même remarque que le
      Chat sauvage, l'entrée `SPRITES` est encore un stub à mettre à jour.
-   - [ ] **Carte Normandie** (`map_normandie`, carte `normandie`) — 60×44
+   - [x] **Carte Normandie** (26/09/2026, en attente de l'avis de
+     l'utilisateur) : `assets-src/cartes/normandie/normandie.lua`, création
+     originale. Grille comparée à `grille_normandie.json` et contrôle au
+     pixel. Test de fumée `scripts/smoke_normandie.mjs` : collisions (mur,
+     haies, eau profonde) OK, aucune erreur. Fiche d'origine :
+     `map_normandie`, carte `normandie`, 60×44
      cases = **1920×1408**, 1 pixel = 1 unité monde. Mer au nord (8 rangées
      de haut-fond), bocage sur les trois autres bords (haies), ponton en
      (30, 5)–(30, 7) et Le Bato en (30, 4). Quatre bâtiments posés en dur (`Tile.House`

@@ -205,6 +205,23 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   (Guilis, 25/09) : à 1,5 case ils se perdent.
 - **Calques** `sol` et `decor` dans le `.aseprite` : l'utilisateur peut
   retoucher l'un sans l'autre.
+- **Grande carte sans fiche modèle** (Normandie, 1920×1408, 26/09/2026).
+  Peu d'obstacles dans la grille, donc la prairie paraissait vide. On la
+  remplit avec du décor plat, qui ne peut pas passer pour un obstacle :
+  prairies fleuries (taches de fleurs 3×3 d'une espèce dominante, plus
+  denses au centre), talus fleuri au pied des haies, parvis pavés devant les
+  portes, chemins entre les lieux, ronds de champignons, pommes tombées.
+  Des arbres peuvent pousser sur des cases solides qui existent déjà (chênes
+  plantés dans les haies du bord).
+- **Bâtiment de plusieurs cases** (`Tile.House`) : murs sur les ~70 px du bas,
+  toit en croupe au-dessus. Le trapèze du toit ne doit pas laisser vides les
+  coins hauts des cases : faîtage à 24 px au-dessus des cases, retrait de
+  16 à 18 px, sinon le contrôle « case solide sans objet » échoue. Un
+  nom de lieu s'écrit sur une enseigne en lettres de pixels 3×5
+  (`normandie.lua`, `GLYPH`), lisible au zoom 3.
+- **Haies** : une case = 5 boules serrées plus 0 à 2 bosses sur le dessus,
+  posées en un seul `px.blobs` par groupe et triées par leur base. Des
+  boules identiques d'une case à l'autre donnent un « chapelet ».
 - Du décor hors grille ne doit pas avoir l'air solide (un sentier, des
   coquillages : oui ; un buisson : non). Les entités que le jeu dessine
   lui-même (ressources, PNJ) ne vont pas sur la carte.

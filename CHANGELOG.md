@@ -9,6 +9,36 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-26 — branche `claude/normandie-assets`
+
+- **Carte peinte de Normandie** (`map_normandie.png`, 1920×1408 = 60×44
+  cases, 1 pixel = 1 unité monde), dessinée avec Aseprite
+  (`assets-src/cartes/normandie/normandie.lua`). C'est une création originale,
+  sans fiche modèle. On y trouve la Mer des Bulles (mêmes teintes que les
+  îles), une plage normande (galets, laisse de mer), le bocage (haies
+  épaisses, chênes plantés dans les haies du pourtour), une prairie fleurie
+  (coquelicots, boutons d'or, pâquerettes) et des chemins de terre du ponton
+  jusqu'aux bâtiments. Le verger de pommiers et la pâture à Vaches avec ses
+  poteaux d'entrée sont peints aussi. Chaque bâtiment a son style normand :
+  colombages et ardoise pour le Premier appartement, brique et fronton à
+  horloge pour ESIGELEC, chaumière à faîtage d'iris pour le Rotomagus,
+  devanture à store rayé pour la Boucherie de Yoann. Les enseignes sont en
+  lettres de pixels et les parvis sont pavés.
+- La grille est recalculée comme `Normandie.ts` et comparée à l'export du jeu
+  (`dump_map.ts normandie` → `grille_normandie.json`). Le build échoue au
+  moindre écart, si l'eau profonde déborde de ses cases, si une case solide
+  n'a pas son objet ou si un bâtiment dépasse ses cases.
+- Moteur : `map_normandie` est déclarée dans `Sprites.ts` et
+  `MAP_BACKGROUNDS`. En mode peint, la flèche d'appel s'affiche aussi sur les
+  portes de l'appartement, d'ESIGELEC et de DST, comme dans le rendu par
+  tuiles. Les étiquettes de noms au-dessus des bâtiments disparaissent en
+  mode peint, comme « Maison de Poulpette » sur les Guilis : les enseignes
+  peintes les remplacent.
+- Test de fumée `scripts/smoke_normandie.mjs` : la carte se charge, les
+  collisions (mur de la Boucherie, haie du bord, eau profonde, haie de la
+  pâture) sont correctes et la console ne montre aucune erreur. Captures en
+  émulation téléphone.
+
 ### 2026-09-26 — branche `claude/rotomagus`
 
 - **Le Rotomagus devient un intérieur jouable** (nouvelle carte
