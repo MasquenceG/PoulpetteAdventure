@@ -4,25 +4,38 @@ import { GameMap } from "./GameMap";
 /** Largeur de la bande de mer (eau profonde) au nord, avant la plage. */
 const SEA_ROWS = 8;
 
+/** Ce que la porte d'un bâtiment fait quand Poulpette marche dessus. */
+export type DoorKind = "apartment" | "esigelec" | "closed";
+
+const DOOR_TILE: Record<DoorKind, Tile> = {
+  apartment: Tile.DoorApartment,
+  esigelec: Tile.DoorEsigelec,
+  closed: Tile.DoorClosed
+};
+
 /**
  * Bâtiments posés en dur (bornes de tuiles incluses). Nom affiché au-dessus
  * du bâtiment en jeu (voir `Game.ts::drawMap`) — utile au joueur comme au
- * pixel-artist pour savoir quel bloc deviendra quel bâtiment.
+ * pixel-artist pour savoir quel bloc deviendra quel bâtiment. Seuls le
+ * Premier appartement et ESIGELEC ont un intérieur ; Rotomagus et la
+ * Boucherie de Yoann restent fermés (`Game.ts` : ni PNJ ni fonction de jeu
+ * précisée pour eux, voir GAME_DESIGN.md section 4).
  */
-const BUILDINGS: ReadonlyArray<{ name: string; x0: number; y0: number; x1: number; y1: number }> = [
-  { name: "Premier appartement", x0: 27, y0: 23, x1: 31, y1: 26 },
-  { name: "ESIGELEC", x0: 25, y0: 13, x1: 31, y1: 16 },
-  { name: "Rotomagus", x0: 46, y0: 12, x1: 51, y1: 15 },
-  { name: "Boucherie de Yoann", x0: 6, y0: 33, x1: 10, y1: 36 }
+const BUILDINGS: ReadonlyArray<{ name: string; x0: number; y0: number; x1: number; y1: number; door: DoorKind }> = [
+  { name: "Premier appartement", x0: 27, y0: 23, x1: 31, y1: 26, door: "apartment" },
+  { name: "ESIGELEC", x0: 25, y0: 13, x1: 31, y1: 16, door: "esigelec" },
+  { name: "Rotomagus", x0: 46, y0: 12, x1: 51, y1: 15, door: "closed" },
+  { name: "Boucherie de Yoann", x0: 6, y0: 33, x1: 10, y1: 36, door: "closed" }
 ];
 
 /**
  * Normandie — troisième carte, très grande. Mer des Bulles au nord (même mer
  * que l'île des Guilis et l'île du Dodo), bocage normand sur les trois autres
- * bords. Les bâtiments (Premier appartement, ESIGELEC, Rotomagus, Boucherie
- * de Yoann) sont posés en dur, sans intérieur pour l'instant (voir
- * GAME_DESIGN.md, section 4) ; seules les Vaches (`Game.ts::populateNormandie`)
- * peuplent la carte de PNJ pour le moment.
+ * bords. Le Premier appartement et ESIGELEC ont un vrai intérieur
+ * (`ApartmentInterior`, `DevoirSurveilleInterior`) ; Rotomagus et la
+ * Boucherie de Yoann restent posés en dur, sans intérieur pour l'instant
+ * (voir GAME_DESIGN.md, section 4) ; seules les Vaches
+ * (`Game.ts::populateNormandie`) peuplent la carte de PNJ pour le moment.
  */
 export class Normandie extends GameMap {
   readonly id = "normandie";
@@ -36,28 +49,33 @@ export class Normandie extends GameMap {
   readonly boatSpot = { x: 30.5 * TILE, y: SEA_ROWS * TILE };
 
   /**
-   * Note sur la table de l'appartement vide de ChatChoux et Choupisson
-   * (« Diplôme ESIGELEC »), juste au sud du bâtiment — il n'y a pas de
-   * vraie pièce intérieure modélisée pour l'instant.
+   * Nom, étiquette (au-dessus du toit), porte (mur sud) et type de porte de
+   * chaque bâtiment — dérivés des mêmes bornes que `generate()` pour ne
+   * jamais dériver l'un de l'autre. `outsideSpawn` est le point où Poulpette
+   * réapparaît en ressortant de l'intérieur (juste sous la porte).
    */
-  readonly appartementNote = { x: 29 * TILE, y: 27 * TILE };
-
-  /**
-   * Nom, étiquette (au-dessus du toit) et porte (mur sud) de chaque
-   * bâtiment — dérivés des mêmes bornes que `generate()` pour ne jamais
-   * dériver l'un de l'autre.
-   */
-  readonly buildings: ReadonlyArray<{ name: string; labelX: number; labelY: number; doorX: number; doorY: number }> =
-    BUILDINGS.map((b) => {
-      const doorCol = Math.floor((b.x0 + b.x1) / 2);
-      return {
-        name: b.name,
-        labelX: ((b.x0 + b.x1) / 2) * TILE,
-        labelY: b.y0 * TILE,
-        doorX: (doorCol + 0.5) * TILE,
-        doorY: (b.y1 + 0.5) * TILE
-      };
-    });
+  readonly buildings: ReadonlyArray<{
+    name: string;
+    labelX: number;
+    labelY: number;
+    doorX: number;
+    doorY: number;
+    door: DoorKind;
+    outsideSpawn: { x: number; y: number };
+  }> = BUILDINGS.map((b) => {
+    const doorCol = Math.floor((b.x0 + b.x1) / 2);
+    const doorX = (doorCol + 0.5) * TILE;
+    const doorY = (b.y1 + 0.5) * TILE;
+    return {
+      name: b.name,
+      labelX: ((b.x0 + b.x1) / 2) * TILE,
+      labelY: b.y0 * TILE,
+      doorX,
+      doorY,
+      door: b.door,
+      outsideSpawn: { x: doorX, y: doorY + TILE }
+    };
+  });
 
   /**
    * Pâture des Vaches : 3 points de départ, et la zone où elles errent sans
@@ -105,12 +123,13 @@ export class Normandie extends GameMap {
     }
     for (let x = 0; x < this.width; x++) this.set(x, this.height - 1, Tile.Hedge);
 
-    // Bâtiments : posés en dur (aucune fonction de gameplay pour l'instant),
-    // chacun avec une porte décorative au centre du mur sud (Tile.DoorClosed :
-    // solide, pas de portail — pas d'intérieur modélisé pour ces bâtiments).
+    // Bâtiments : posés en dur, chacun avec une porte au centre du mur sud.
+    // Premier appartement et ESIGELEC ont un vrai portail vers un intérieur
+    // (DoorApartment/DoorEsigelec) ; Rotomagus et la Boucherie de Yoann
+    // restent fermés (DoorClosed : solide, pas de portail).
     for (const b of BUILDINGS) {
       this.fillRect(b.x0, b.y0, b.x1, b.y1, Tile.House);
-      this.addDoor(b.x0, b.x1, b.y1);
+      this.addDoor(b.x0, b.x1, b.y1, b.door);
     }
 
     // Champ à Vaches, sud-est : enclos de haies avec une entrée, assez grand
@@ -150,9 +169,9 @@ export class Normandie extends GameMap {
     this.addShallowShoreline();
   }
 
-  /** Porte décorative au centre du mur sud d'un bâtiment (bornes x incluses). */
-  private addDoor(x0: number, x1: number, southY: number): void {
-    this.set(Math.floor((x0 + x1) / 2), southY, Tile.DoorClosed);
+  /** Porte au centre du mur sud d'un bâtiment (bornes x incluses). */
+  private addDoor(x0: number, x1: number, southY: number, door: DoorKind): void {
+    this.set(Math.floor((x0 + x1) / 2), southY, DOOR_TILE[door]);
   }
 
   /** Remplit un rectangle de tuiles (bornes incluses). */

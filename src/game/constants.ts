@@ -34,11 +34,29 @@ export enum Tile {
   Hedge = 19,
   /**
    * Porte décorative, solide (pas de portail) : marque l'entrée d'un
-   * bâtiment sans intérieur modélisé pour l'instant (bâtiments de
-   * Normandie). À ne pas confondre avec `Tile.Door`, qui est LE portail
-   * vers l'intérieur de la maison de Poulpette.
+   * bâtiment sans intérieur modélisé pour l'instant (Rotomagus, Boucherie
+   * de Yoann). À ne pas confondre avec `Tile.Door`, qui est LE portail vers
+   * l'intérieur de la maison de Poulpette.
    */
-  DoorClosed = 20
+  DoorClosed = 20,
+  /** Portail (non solide) vers l'intérieur du Premier appartement, en Normandie. */
+  DoorApartment = 21,
+  /** Portail (non solide) vers l'intérieur d'ESIGELEC (« Devoir surveillé »), en Normandie. */
+  DoorEsigelec = 22,
+  // Intérieur du Premier appartement
+  /** Mur blanc : distingue l'appartement des murs bruns de la maison de Poulpette. */
+  WallWhite = 23,
+  /** Canapé anthracite. */
+  Sofa = 24,
+  /** Meuble télé gris (avec petite télé noire, dessinée par-dessus). */
+  TvStand = 25,
+  /** Table blanche : la note ESIGELEC y est posée (voir `Game.ts::talkToTable`). */
+  TableWhite = 26,
+  // Intérieur d'ESIGELEC (« Devoir surveillé »)
+  /** Pupitre d'élève, en rangées. */
+  Desk = 27,
+  /** Bureau du professeur, à l'avant de la salle. */
+  TeacherDesk = 28
 }
 
 export const TILE_COLORS: Record<Tile, string> = {
@@ -62,7 +80,15 @@ export const TILE_COLORS: Record<Tile, string> = {
   [Tile.Moss]: "#3f7a5a",
   [Tile.Tree]: "#2f6b34",
   [Tile.Hedge]: "#4a7a3a",
-  [Tile.DoorClosed]: "#5a3a20"
+  [Tile.DoorClosed]: "#5a3a20",
+  [Tile.DoorApartment]: "#5a3a20",
+  [Tile.DoorEsigelec]: "#5a3a20",
+  [Tile.WallWhite]: "#e8e4da",
+  [Tile.Sofa]: "#3a3d42",
+  [Tile.TvStand]: "#7a7f87",
+  [Tile.TableWhite]: "#f5f0dc",
+  [Tile.Desk]: "#8a6a3a",
+  [Tile.TeacherDesk]: "#6b4a2e"
 };
 
 export const SOLID_TILES: ReadonlySet<Tile> = new Set([
@@ -73,11 +99,23 @@ export const SOLID_TILES: ReadonlySet<Tile> = new Set([
   Tile.Reef,
   Tile.Tree,
   Tile.Hedge,
-  Tile.DoorClosed
+  Tile.DoorClosed,
+  Tile.WallWhite,
+  Tile.Sofa,
+  Tile.TvStand,
+  Tile.TableWhite,
+  Tile.Desk,
+  Tile.TeacherDesk
 ]);
 
 /** Tuiles qui déclenchent une transition quand Poulpette marche dessus. */
-export const PORTAL_TILES: ReadonlySet<Tile> = new Set([Tile.Door, Tile.Exit, Tile.Boat]);
+export const PORTAL_TILES: ReadonlySet<Tile> = new Set([
+  Tile.Door,
+  Tile.DoorApartment,
+  Tile.DoorEsigelec,
+  Tile.Exit,
+  Tile.Boat
+]);
 
 /** Multiplicateur de vitesse du joueur selon la tuile (haut-fonds ralentissants). */
 export const TILE_SPEED: Partial<Record<Tile, number>> = {

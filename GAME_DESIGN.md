@@ -287,13 +287,15 @@ Marmotte à la fin de l'île du Dodo. Une carte volontairement **très grande**
 côtière ».
 
 ✅ **Implémenté** : la géographie (mer/plage/bocage), les bâtiments (en dur,
-tuile `Tile.House` réutilisée, aucune fonction) et les monstres extérieurs
-(voir section 2) — `src/game/world/Normandie.ts`, testé sous Chromium sans
-erreur console. ⚠️ **Pas encore implémenté** : les PNJ (Geoffrey, Yoann,
-Vaches), l'intérieur « Devoir surveillé », le DST de math, et le trajet en
-bateau depuis l'île du Dodo (la carte n'est donc pas encore accessible dans
-le déroulé normal du jeu — seulement en pointant `currentMap: "normandie"`
-dans une sauvegarde).
+tuile `Tile.House` réutilisée), le trajet en Bato depuis l'île des Guilis
+(carte accessible dans le déroulé normal du jeu, via la quête « Cap sur la
+Normandie »), les monstres extérieurs (voir section 2), les Vaches, et les
+intérieurs du Premier appartement et de « Devoir surveillé » — voir
+`src/game/world/Normandie.ts`, `ApartmentInterior.ts`,
+`DevoirSurveilleInterior.ts`, testés sous Chromium sans erreur console.
+⚠️ **Pas encore implémenté** : les PNJ humains Geoffrey et Yoann, le DST de
+math (posé sur le bureau du prof dans « Devoir surveillé », voir section 3),
+et toute fonction de gameplay pour Rotomagus/la Boucherie de Yoann.
 
 **Géographie** :
 - **Nord** : la mer — **la Mer des Bulles elle-même** : Normandie a une façade
@@ -312,34 +314,34 @@ dans une sauvegarde).
 façade nord (bord de mer) — un monstre par région géographique, pour que la
 carte, volontairement très grande, se sente divisée en zones distinctes.
 
-**Bâtiments** (positions données par l'utilisateur — **aucune fonction de
-gameplay définie pour l'instant**, voir note ci-dessous) :
+**Bâtiments** (positions données par l'utilisateur) :
 
 | Nom | Position | Description |
 | --- | --- | --- |
-| **Premier appartement** | Centre de la carte | **L'ancien appartement de ChatChoux et Choupisson** (pas celui de Poulpette), désormais vide — c'est là qu'elle pense d'abord les trouver en arrivant. Déco pour le pixel-artist : murs blancs, canapé anthracite, meuble télé gris avec une petite télé noire, table blanche. Sur la table, une note tapable (« Diplôme ESIGELEC — à récupérer ! ») qui pousse Poulpette vers l'ESIGELEC — même principe que la photo de la maison (un point d'interaction, pas une nouvelle pièce ni une nouvelle tuile). |
-| **ESIGELEC** | Nord, entre la mer et l'appartement | École d'ingénieurs. Contient une sous-pièce/intérieur : **Devoir surveillé**. Poulpette y croise **Geoffrey** (voir section 2). |
-| **Devoir surveillé** | Intérieur d'ESIGELEC | Salle de classe où se déroulent les contrôles. Sur le bureau du prof : un **DST de math** à ramasser (voir section 3). |
+| **Premier appartement** | Centre de la carte | **L'ancien appartement de ChatChoux et Choupisson** (pas celui de Poulpette), désormais vide — c'est là qu'elle pense d'abord les trouver en arrivant. **Intérieur jouable** (`ApartmentInterior.ts`, carte `appartement`) : murs blancs, canapé anthracite, meuble télé gris avec une petite télé noire, table blanche. Sur la table, une note tapable (« Diplôme ESIGELEC — à récupérer ! ») qui pousse Poulpette vers l'ESIGELEC. |
+| **ESIGELEC** | Nord, entre la mer et l'appartement | École d'ingénieurs. Son intérieur est directement la salle **Devoir surveillé** (pas de hall/couloir séparé). Poulpette y croisera **Geoffrey** un jour (voir section 2, pas encore posé). |
+| **Devoir surveillé** | Intérieur d'ESIGELEC | **Intérieur jouable** (`DevoirSurveilleInterior.ts`, carte `devoirSurveille`) : salle de classe où se déroulent les contrôles, pupitres en rangées, bureau du prof à l'avant. Encore vide pour l'instant : ni Geoffrey ni le **DST de math** (voir section 3) n'y sont posés — l'utilisateur précisera dans une prochaine session, comme prévu ci-dessous. |
 | **Rotomagus** | Nord-est | Un restaurant. |
 | **Boucherie de Yoann** | Sud-ouest | Une boucherie, tenue par **Yoann** (voir section 2). |
 
-⚠️ **Fonction à définir** : sur consigne explicite de l'utilisateur, aucun de
-ces bâtiments n'a de mécanique de jeu pour l'instant — pas de boutique, pas de
-PNJ marchand, pas de quête associée. Ce sont des lieux nommés et situés, avec
-une ambiance à esquisser au moment de les modéliser, rien de plus.
-**Exception : « Devoir surveillé »**, qui a désormais une fonction précisée
-par l'utilisateur — un objet à ramasser sur le bureau du prof, le **DST de
-math** (voir section 3), pensé comme un des 3 objets de la première
-amélioration de la maison. Pour tout le reste (Premier appartement, ESIGELEC
-en tant que tel, Rotomagus, Boucherie de Yoann), l'utilisateur expliquera
-leur fonction dans une prochaine session : ne pas combler ce vide d'ici là.
+⚠️ **Fonction à définir** : sur consigne explicite de l'utilisateur, Rotomagus
+et la Boucherie de Yoann restent sans mécanique de jeu pour l'instant — pas
+de boutique, pas de PNJ marchand, pas de quête associée, et leur porte reste
+fermée (voir plus bas). Le Premier appartement et ESIGELEC, eux, ont
+maintenant un intérieur jouable (demande explicite de l'utilisateur : « il
+faut que Poulpette puisse rentrer dans les bâtiments, comme pour sa maison »)
+— mais Geoffrey et le DST de math restent volontairement absents de « Devoir
+surveillé » : l'utilisateur expliquera leur fonction dans une prochaine
+session, ne pas combler ce vide d'ici là.
 
-Chacun des quatre bâtiments a tout de même une **porte décorative** au
-centre de son mur sud (`Tile.DoorClosed`, `Normandie.ts::addDoor`) : solide,
-sans portail, juste pour que le bâtiment ne ressemble pas à un simple bloc
-plein — aucun intérieur n'est modélisé derrière (à part « Devoir surveillé »
-pour ESIGELEC, qui reste un point de futur PNJ/objet, pas une vraie porte
-fonctionnelle). Taper dessus affiche « C'est fermé pour l'instant. Reviens
+Chaque bâtiment a une porte au centre de son mur sud (`Normandie.ts::addDoor`,
+un `DoorKind` par bâtiment). Pour le Premier appartement et ESIGELEC, c'est
+un vrai portail (`Tile.DoorApartment`/`Tile.DoorEsigelec`) : marcher dessus
+fait entrer dans l'intérieur correspondant, comme la porte de la maison de
+Poulpette sur l'île des Guilis — en ressortant (tuile `Exit` au mur sud de la
+pièce), Poulpette réapparaît juste devant la porte, côté Normandie. Rotomagus
+et la Boucherie de Yoann gardent une porte fermée (`Tile.DoorClosed` : solide,
+pas de portail) ; taper dessus affiche « C'est fermé pour l'instant. Reviens
 plus tard ! » (même principe que l'établi désactivé de la maison). Chaque
 bâtiment affiche aussi son nom au-dessus du toit en jeu (`buildings`,
 `Game.ts::drawMap`) — pour le joueur comme pour le pixel-artist, tant que
@@ -367,19 +369,20 @@ flowchart LR
     Guilis(["🏝️ Île des Guilis<br/>départ, hub"])
     Dodo(["🏝️ Île du Dodo"])
     Normandie(["🌍 Normandie"])
+    Appartement(["🛋️ Premier appartement<br/>intérieur"])
     Devoir(["🏫 Devoir surveillé<br/>intérieur d'ESIGELEC"])
 
     Maison <-->|porte| Guilis
     Guilis <-->|Le Bato| Dodo
     Guilis <-->|Le Bato| Normandie
-    Normandie -.->|ESIGELEC| Devoir
-
-    classDef design stroke-dasharray: 4 3
-    class Devoir design
+    Normandie <-->|porte| Appartement
+    Normandie <-->|porte| Devoir
 ```
 
-*(trait pointillé restant = pas encore implémenté dans le code, voir section 4 —
-Devoir surveillé/ESIGELEC n'existe pas encore comme carte)*
+Le Premier appartement et « Devoir surveillé » (intérieur d'ESIGELEC) sont
+des cartes à part entière (`ApartmentInterior.ts`, `DevoirSurveilleInterior.ts`),
+au même principe que la maison de Poulpette : une porte fait entrer, une
+sortie (mur sud) fait ressortir juste devant la porte, côté Normandie.
 
 Ordre de découverte du joueur :
 
@@ -494,11 +497,11 @@ concrétisation du mécanisme « raté de peu » façon Mario.
      ils sont. La Marmotte répond qu'elle les a vus pour la dernière fois en
      Normandie, dans leur appartement, et débloque Le Bato vers cette
      destination (+5 XP).
-  4. Poulpette prend Le Bato, débarque en Normandie (voir section 5) et se
-     rend au **Premier appartement** — l'ancien appartement de ChatChoux et
-     Choupisson (voir section 4) : ils ont déménagé. Une note sur la table
-     (« Diplôme ESIGELEC — à récupérer ! ») pousse Poulpette vers
-     l'ESIGELEC.
+  4. Poulpette prend Le Bato, débarque en Normandie (voir section 5) et
+     entre dans le **Premier appartement** — l'ancien appartement de
+     ChatChoux et Choupisson (voir section 4) : ils ont déménagé. Une note
+     sur la table blanche (« Diplôme ESIGELEC — à récupérer ! ») pousse
+     Poulpette vers l'ESIGELEC.
 - **Fin de ce tronçon** : la quête reste **active** une fois Poulpette en
   route pour l'ESIGELEC — aucune récompense finale, aucune clôture pour
   l'instant. **Reste à écrire par l'utilisateur** : ce qui se passe à
@@ -533,18 +536,21 @@ et à enrichir dès qu'un nom se fige.
   la quête « Cap sur l'île du Dodo ».
 - **Normandie** — troisième carte, style Normandie côtière (Mer des Bulles au
   nord, bocage sur les autres bords). Atteignable au Bato depuis l'île des
-  Guilis (carte du monde, voir section 5). Bâtiments sans fonction de
-  gameplay définie pour l'instant (voir section 4), chacun avec une porte
-  décorative (solide, pas d'intérieur modélisé) au centre de son mur sud.
+  Guilis (carte du monde, voir section 5). Chaque bâtiment a une porte au
+  centre de son mur sud (voir section 4) — fermée (Rotomagus, Boucherie de
+  Yoann) ou vrai portail vers un intérieur jouable (Premier appartement,
+  ESIGELEC).
 - **Premier appartement** — bâtiment au centre de Normandie, l'ancien
-  appartement de ChatChoux et Choupisson (désormais vide) ; contient la note
-  « Diplôme ESIGELEC » qui lance la suite de la quête « Cap sur la
-  Normandie » (voir section 6).
+  appartement de ChatChoux et Choupisson (désormais vide). **Intérieur
+  jouable** (carte `appartement`) : contient la note « Diplôme ESIGELEC »
+  sur la table, qui lance la suite de la quête « Cap sur la Normandie »
+  (voir section 6).
 - **ESIGELEC** — école d'ingénieurs, au nord de Normandie, entre la mer et
-  le Premier appartement. Contient l'intérieur **Devoir surveillé** ;
-  fonction à définir.
-- **Devoir surveillé** — salle de classe (contrôles), intérieur d'ESIGELEC ;
-  fonction à définir.
+  le Premier appartement. Son intérieur est directement la salle **Devoir
+  surveillé** ; fonction du bâtiment lui-même à définir.
+- **Devoir surveillé** — salle de classe (contrôles), **intérieur jouable**
+  d'ESIGELEC (carte `devoirSurveille`) ; encore vide (ni Geoffrey ni le DST
+  de math), fonction à définir par l'utilisateur.
 - **Rotomagus** — restaurant, au nord-est de Normandie ; fonction à définir.
 - **Boucherie de Yoann** — boucherie, au sud-ouest de Normandie, tenue par
   Yoann ; fonction à définir.

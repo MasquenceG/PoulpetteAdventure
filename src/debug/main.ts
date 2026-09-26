@@ -44,6 +44,8 @@ import { GuilisIsland } from "../game/world/GuilisIsland";
 import { DodoIsland } from "../game/world/DodoIsland";
 import { HomeInterior } from "../game/world/HomeInterior";
 import { Normandie } from "../game/world/Normandie";
+import { ApartmentInterior } from "../game/world/ApartmentInterior";
+import { DevoirSurveilleInterior } from "../game/world/DevoirSurveilleInterior";
 
 // ------------------------------------------------------------------ données
 
@@ -66,7 +68,9 @@ const MAP_NAMES: Record<MapId, string> = {
   guilis: "Île des Guilis",
   dodo: "Île du Dodo",
   maison: "Maison de Poulpette",
-  normandie: "Normandie"
+  normandie: "Normandie",
+  appartement: "Premier appartement",
+  devoirSurveille: "Devoir surveillé"
 };
 
 const STAGE_NAMES: Record<QuestStage, string> = {
@@ -139,6 +143,8 @@ interface Teleport {
 const guilis = new GuilisIsland();
 const dodo = new DodoIsland();
 const normandie = new Normandie();
+const apartment = new ApartmentInterior();
+const devoirSurveille = new DevoirSurveilleInterior();
 
 const TELEPORTS: Teleport[] = [
   { label: "Guilis — départ", map: "guilis", point: () => guilis.spawn },
@@ -147,7 +153,9 @@ const TELEPORTS: Teleport[] = [
   { label: "Maison — entrée", map: "maison", point: () => new HomeInterior(data.house.level).spawn },
   { label: "Dodo — ponton", map: "dodo", point: () => dodo.spawn },
   { label: "Dodo — jardin de cassonade", map: "dodo", point: () => ({ x: 29 * TILE, y: 6.5 * TILE }) },
-  { label: "Normandie — arrivée", map: "normandie", point: () => normandie.spawn }
+  { label: "Normandie — arrivée", map: "normandie", point: () => normandie.spawn },
+  { label: "Premier appartement — table", map: "appartement", point: () => apartment.table },
+  { label: "Devoir surveillé — entrée", map: "devoirSurveille", point: () => devoirSurveille.spawn }
 ];
 
 // ------------------------------------------------------------------- état
@@ -551,7 +559,60 @@ const SCENARIOS: Scenario[] = [
         "marmotte:photo_hint",
         "normandie:arrival"
       );
-      placeAt(d, "normandie", { x: normandie.appartementNote.x, y: normandie.appartementNote.y + TILE / 2 });
+      const apartmentDoor = normandie.buildings.find((b) => b.door === "apartment")!;
+      placeAt(d, "normandie", apartmentDoor.outsideSpawn);
+      return d;
+    }
+  },
+  {
+    label: "🛋️ Dans l'appartement",
+    hint: "Poulpette déjà dans le Premier appartement, juste devant la table (note pas encore lue).",
+    build: () => {
+      const d = fresh();
+      tutorialDone(d);
+      d.quests.voyage = { stage: "done", step: 4, gloutonets: 0, cassonade: 3 };
+      d.quests.capNormandie = { stage: "active", step: 2 };
+      d.player.level = 5;
+      d.player.xp = xpForLevel(5);
+      d.player.hp = maxHpOf(d);
+      d.flags.boatUnlocked = true;
+      addUnique(d.flags.talkedTo, "chouette", "chouette_intro");
+      addUnique(
+        d.flags.seen,
+        "boat:depart",
+        "map:dodo",
+        "map:maison",
+        "home:first",
+        "marmotte:photo_hint",
+        "normandie:arrival"
+      );
+      placeAt(d, "appartement", apartment.table);
+      return d;
+    }
+  },
+  {
+    label: "🏫 Devoir surveillé",
+    hint: "Poulpette dans la salle de classe d'ESIGELEC (note déjà lue, en route pour l'ESIGELEC).",
+    build: () => {
+      const d = fresh();
+      tutorialDone(d);
+      d.quests.voyage = { stage: "done", step: 4, gloutonets: 0, cassonade: 3 };
+      d.quests.capNormandie = { stage: "active", step: 3 };
+      d.player.level = 5;
+      d.player.xp = xpForLevel(5);
+      d.player.hp = maxHpOf(d);
+      d.flags.boatUnlocked = true;
+      addUnique(d.flags.talkedTo, "chouette", "chouette_intro");
+      addUnique(
+        d.flags.seen,
+        "boat:depart",
+        "map:dodo",
+        "map:maison",
+        "home:first",
+        "marmotte:photo_hint",
+        "normandie:arrival"
+      );
+      placeAt(d, "devoirSurveille", devoirSurveille.spawn);
       return d;
     }
   },

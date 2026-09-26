@@ -36,7 +36,7 @@ export interface NormandyQuest {
   step: 0 | 1 | 2 | 3;
 }
 
-export type MapId = "guilis" | "dodo" | "maison" | "normandie";
+export type MapId = "guilis" | "dodo" | "maison" | "normandie" | "appartement" | "devoirSurveille";
 
 export interface SaveData {
   version: number;
@@ -325,7 +325,11 @@ function sanitize(data: Record<string, unknown>): SaveData {
   return {
     version: SAVE_VERSION,
     currentMap:
-      currentMap === "dodo" || currentMap === "maison" || currentMap === "normandie"
+      currentMap === "dodo" ||
+      currentMap === "maison" ||
+      currentMap === "normandie" ||
+      currentMap === "appartement" ||
+      currentMap === "devoirSurveille"
         ? currentMap
         : "guilis",
     player: {
