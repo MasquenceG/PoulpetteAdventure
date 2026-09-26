@@ -9,6 +9,28 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-26 — branche `claude/normandie-quest-menu`
+
+- **Bug corrigé : « Cap sur la Normandie » n'apparaissait jamais dans
+  l'onglet Quêtes du sac** (retour utilisateur — l'appartement lui-même
+  n'a jamais eu de vraie porte, voir branche précédente, mais l'absence
+  totale de la quête dans le menu était bien un bug, pas juste une
+  confusion). Deux causes cumulées dans `InventoryPanel.ts` :
+  1. `drawQuests()` ne recevait même pas `capNormandie` en paramètre —
+     aucun code ne l'affichait, quel que soit son état.
+  2. Même corrigé, un `return` en fin de bloc « Cap sur l'île du Dodo »
+     (une fois cette quête terminée) aurait empêché tout code placé après
+     de s'exécuter — il fallait le lever pour laisser passer la suite.
+  Ajout d'une checklist pour « Cap sur la Normandie » (même style que les
+  deux quêtes existantes, spoiler-safe) : photo revue → Marmotte
+  interrogée → appartement trouvé, avec un indice « → Direction :
+  ESIGELEC ! » une fois la dernière étape atteinte.
+- Vérifié sous Chromium (captures d'écran, aucune erreur console) aux 4
+  états de la quête (`none`, `step 1/2/3`) : absente tant que non
+  commencée, checklist correcte à chaque étape, et non-régression de
+  l'affichage de « Cap sur l'île du Dodo » (toujours « ✓ Quête
+  terminée » une fois le `return` levé).
+
 ### 2026-09-26 — branche `claude/normandie-portes-vaches`
 
 - **Correction : les portes des bâtiments de Normandie ne donnaient aucun

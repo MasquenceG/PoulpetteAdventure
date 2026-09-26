@@ -1395,6 +1395,7 @@ export class Game {
       this.player,
       this.welcome,
       this.voyage,
+      this.capNormandie,
       this.sprites
     );
     this.housePanel.draw(ctx, this.width, this.height, this.houseLevel, this.inventory);
