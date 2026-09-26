@@ -11,6 +11,28 @@ adapté à un projet solo : date, branche/PR, résumé.
 
 ### 2026-09-27 — branche `claude/normandie-assets`
 
+- **PNJ de Normandie** dessinés avec Aseprite, créations originales (aucune
+  fiche modèle), natif ×3 comme la troupe, bas du personnage = centre du
+  cadre + rayon du Npc (12). **Geoffrey** (`assets-src/personnages/geoffrey/`,
+  natif 192×288, affiché 64×96) : premier humain du jeu, tête de chibi,
+  cheveux foncés à mèche, pull moutarde sur col de chemise, jean, tasse rouge
+  fumante ; attente = respiration, mèche qui rebondit, vapeur qui monte.
+  **Yoann** (`assets-src/personnages/yoann/`, natif 192×240, affiché 64×80) :
+  chapeau melon, visage rond aux joues roses, moustache et sourire, nœud
+  papillon rouge, tablier de boucher rayé bleu et blanc sur un ventre rond,
+  mains jointes ; attente = respiration du ventre, tête qui dodeline.
+  **Vache** (`assets-src/personnages/vache/`, natif 192×192, affichée 64×64,
+  un sprite pour les trois) : profil blanc à taches noires, museau rose,
+  cornes, clochette ; 4 frames de marche lente.
+- `Npc.ts` : `NPC_SPRITES` et `NPC_MARKER` complétés ; un PNJ errant est
+  dessiné en miroir quand il va à gauche et garde sa première frame à
+  l'arrêt (ou bloqué contre le bord de sa zone). `Sprites.ts` et
+  `assets.json` : trois nouvelles planches.
+- Contrôle `assets-src/personnages/controle_pnj.lua` (frames posées sur la
+  vraie carte, au zoom 3 et au zoom 1, à côté de Poulpette). Test de fumée
+  `scripts/smoke_pnj_normandie.mjs` : planches chargées, PNJ visibles et
+  animés, tap sur Geoffrey (étape 4 de la quête) et sur Yoann (terrine dans
+  le Sac), aucune erreur.
 - **Objets légendaires du Sac** dessinés avec Aseprite, créations originales
   (aucune fiche modèle), natif 68×68 affiché sur 26 px CSS comme les autres
   icônes du Sac. Le **DST de math de ChatChoux**

@@ -151,6 +151,24 @@ en petite encoche au bord du visage se lit mieux qu'un trait sous l'œil.
 gauche ; de profil 3×4. Clignement : une ligne horizontale. Bouche : 4 à 6 px
 en U. Pas de joues roses si le modèle n'en a pas.
 
+**Humains et PNJ sans fiche modèle** (Geoffrey, Yoann, Vache, 27/09/2026) :
+`px.tracer` avec `k = 3` et les points relevés directement en **unités monde
+du cadre affiché** (pas de fiche) : on raisonne à la taille du jeu, le détail
+vient du ×3. Chaque pièce est posée avec un contour intérieur dans la teinte
+la plus sombre de sa rampe (`line`), puis `T:silhouette("O", 2)` pose le
+contour prune sur tout le bord extérieur. Proportions de chibi cohérentes
+avec la troupe : tête ≈ 40 % de la hauteur ; « assez grand » = tête un peu
+réduite (échelle 0,9 autour du cou), torse étroit, jambes longues ; « un peu
+enrobé » = épaules étroites et ventre qui déborde (forme de poire), rayures
+du tablier bombées par le ventre. Un accessoire animé donne vie à l'attente
+sans agiter le personnage (vapeur d'une tasse, sans contour, par-dessus le
+fond). Premier jet trop trapu (pull large, jambes courtes) : juger dans le
+décor, à côté de Poulpette (`assets-src/personnages/controle_pnj.lua`).
+Animal d'ambiance de profil : trop petit au premier jet (à peine la taille
+de Poulpette), agrandi par une échelle globale autour de la ligne des sabots ;
+pattes du côté caché sur presque la même hanche que celles de devant, sinon
+elles se cachent derrière aux temps de contact.
+
 **Tentacules / membres souples** (`px.tube`) :
 
 - Tige **courte** qui part en éventail, puis spirale. Rayon de spirale
@@ -343,6 +361,8 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
 | Tête petite par rapport aux tentacules et à la fiche modèle | « trop ronde/compacte » | comparer `rx`/`ryTop` du dôme à la fiche modèle, pas seulement à l'ancienne version |
 | Personnage dessiné au 1:1 (résolution native = taille affichée) | « tu dessines sur une trop petite zone [...] pas assez de détail » | dessiner à 2×/3× la taille d'affichage (`drawWidth`/`drawHeight` inchangés dans `Sprites.ts`), downscale plus-proche-voisin du moteur |
 | Reflet d'œil ou détail fin d'1 seul caractère natif à haute résolution | invisible une fois réduit à l'affichage | tout détail voulu visible doit occuper au moins `SCALE` pixels natifs (ex. `WW` au lieu de `W`) |
+| Sauvegarde de test injectée avec une ancienne `version` | PNJ absent de la pièce (la migration remet la quête à zéro) | toujours la `SAVE_VERSION` courante (`SaveManager.ts`) dans les tests de fumée |
+| Paramètre `ase.ps1 lua` avec `\|` ou `,` non entre guillemets | chemin non traduit / tableau PowerShell | un paramètre = un chemin seul ; options entre guillemets (`"o1=192,288,..."`) |
 | Personnage construit avec des formes génériques « d'après » la fiche | « toujours pas ressemblant aux images IA » (3 essais) | décalquer la fiche : carte de pixels, teintes exactes, zones relevées en coordonnées de la fiche, `px.tracer` |
 
 ## 6. Liste de contrôle avant de montrer

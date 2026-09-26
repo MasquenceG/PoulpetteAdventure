@@ -372,8 +372,8 @@ et validée avant la suivante :
      - Boucherie de Yoann : cases (6,33)–(10,36).
      Pâture à Vaches (enclos de haies, sud-est, cases 40–55 × 32–41) et petit
      verger de pommiers (cases 16–18 × 32–34) à peindre aussi. Trois Vaches
-     (PNJ animal, pas encore décrites en détail — blanc et noir, placeholder
-     actuel `#f5f0e6`/`#2c2c2c`) y errent.
+     (PNJ animal, blanc et noir, dessinées : voir « Vaches » plus bas) y
+     errent.
    - ✅ **Les cinq intérieurs ci-dessous sont peints** (26/09/2026, en
      attente de l'avis de l'utilisateur) : un script par carte dans
      `assets-src/cartes/<carte>/`, briques communes dans
@@ -424,18 +424,27 @@ et validée avant la suivante :
      sud (10,12). ⚠️ **Pas de serveur à peindre pour l'instant** : son
      dialogue et son identité restent WIP, l'utilisateur les précisera dans
      une prochaine session — ne pas lui inventer une apparence par avance.
-   - [ ] **Geoffrey** (PNJ, `npc_geoffrey`) — humain, cheveux foncés, assez
+   - [x] **Geoffrey** (PNJ, `npc_geoffrey`) — humain, cheveux foncés, assez
      grand (`GAME_DESIGN.md`, section 2). Stationnaire (pas d'errance),
-     affiche un « ! » comme Marmotte/Chouette. Placeholder actuel : corps
-     `#3a2e28`, yeux `#e0b48c`. Rayon de collision `Npc.radius` = 12 (même
-     convention que Marmotte/Chouette : bas du personnage = centre du cadre
-     + rayon) ; cadre et proportions à choisir avec l'utilisateur (première
-     fois qu'un humain est dessiné pour ce jeu, pas un animal).
-   - [ ] **Yoann** (PNJ, `npc_yoann`) — humain, chapeau melon noir, un peu
+     affiche un « ! » comme Marmotte/Chouette. Rayon de collision
+     `Npc.radius` = 12 (bas du personnage = centre du cadre + rayon).
+     → Dessiné (27/09/2026, en attente de l'avis de l'utilisateur) :
+     `assets-src/personnages/geoffrey/geoffrey.lua`, natif 192×288 affiché
+     64×96, bas ligne 60 ; pull moutarde, jean, tasse rouge fumante.
+   - [x] **Yoann** (PNJ, `npc_yoann`) — humain, chapeau melon noir, un peu
      enrobé, « un homme vraiment adorable » (`GAME_DESIGN.md`, section 2).
-     Stationnaire, « ! » au-dessus de la tête. Placeholder actuel : corps
-     `#2a2a2a` (silhouette du chapeau), yeux `#e8c49a`. Même convention de
-     rayon que Geoffrey.
+     Stationnaire, « ! » au-dessus de la tête. Même convention de rayon que
+     Geoffrey. → Dessiné (27/09/2026, en attente de l'avis de
+     l'utilisateur) : `assets-src/personnages/yoann/yoann.lua`, natif
+     192×240 affiché 64×80, bas ligne 52 ; moustache, nœud papillon rouge,
+     tablier rayé bleu et blanc.
+   - [x] **Vaches** (PNJ, `npc_vache`, un sprite pour `vache0`…`vache2`) —
+     blanc et noir, pur décor, errent dans la pâture. → Dessinées
+     (27/09/2026, en attente de l'avis de l'utilisateur) :
+     `assets-src/personnages/vache/vache.lua`, natif 192×192 affiché 64×64,
+     sabots ligne 44, 4 frames de marche de profil (miroir et arrêt gérés
+     par `Npc.draw`). Test de fumée des trois PNJ :
+     `scripts/smoke_pnj_normandie.mjs`.
    - [x] **DST de math de ChatChoux** (`item_dst_math`) — icône du Sac,
      objet légendaire, une copie de contrôle avec le nom « ChatChoux »
      souligné deux fois en haut. Palette actuelle : `#f2d675` (jaune papier).

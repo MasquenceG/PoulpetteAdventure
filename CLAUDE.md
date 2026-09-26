@@ -180,7 +180,7 @@ Beta 1**.
   sur le fond « La vague ». **Plus aucun asset livré n'est issu de l'IA.**
   Les designs IA choisis par l'utilisateur restent des fiches modèles
   (liste dans l'agent `pixel-artist`). Les assets pas encore dessinés
-  du tout (PNJ et objets de Normandie) restent hors périmètre tant que
+  du tout (serveur du Rotomagus) restent hors périmètre tant que
   l'utilisateur ne les demande pas.
 - **Chat sauvage et Mouette** (branche `claude/normandie-assets`, en attente
   de l'avis de l'utilisateur) : `assets-src/monstres/chat_sauvage/` et
@@ -201,6 +201,13 @@ Beta 1**.
   créations originales (`assets-src/objets/dst_math/`,
   `assets-src/objets/terrine/`). Test de fumée :
   `scripts/smoke_objets_legendaires.mjs`.
+- **PNJ de Normandie** (même branche, en attente de l'avis de
+  l'utilisateur) : `npc_geoffrey` (natif 192×288, affiché 64×96),
+  `npc_yoann` (192×240 → 64×80), `npc_vache` (192×192 → 64×64, un sprite
+  pour les trois vaches, miroir et arrêt gérés par `Npc.draw`), créations
+  originales dans `assets-src/personnages/`. Contrôle dans le décor :
+  `assets-src/personnages/controle_pnj.lua`. Test de fumée :
+  `scripts/smoke_pnj_normandie.mjs`.
 - **Tailles** : `S(fichier, frames, largeurImage, hauteurImage,
   largeurDessinée, hauteurDessinée)` dans `Sprites.ts`. Un asset Aseprite est
   dessiné à sa taille en jeu (image = taille dessinée). Le moteur ignore un
