@@ -133,7 +133,7 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 | **Petite chouette qui chante** | Île du Dodo | PNJ de destination ; jardinière | Placeholder rose. Chante pour endormir l'île (« hou-hou »). Accueille Poulpette à son arrivée, indique le jardin de cassonade au nord-est, puis réceptionne la cassonade récoltée et donne des beignets pour la route. |
 | **Geoffrey** | Normandie (ESIGELEC) | PNJ de l'arc d'arrivée en Normandie ; ami de ChatChoux et Choupisson | Un humain, cheveux foncés, assez grand. **Ami de ChatChoux et Choupisson** — ce qui explique qu'il soit en mesure de confirmer à Poulpette qu'ils sont passés par l'ESIGELEC et repartis (encore un « raté de peu », voir section 1). Placeholder à définir (couleur). Aucune autre fonction pour l'instant : ne pas lui inventer de quête ou de commerce sans que l'utilisateur ne le précise. |
 | **Yoann** | Normandie (Boucherie de Yoann, sud-ouest) | Tenancier de la Boucherie de Yoann | Un humain, chapeau melon noir, un peu enrobé. Un homme vraiment adorable. Placeholder à définir (couleur). Aucune fonction de gameplay pour l'instant (voir section 4) : ne pas lui inventer de commerce ou de quête sans que l'utilisateur ne le précise. |
-| **Vaches** | Normandie (champ au sud-est) | PNJ animaux d'ambiance, collectifs | Ne font que meuh — aucun dialogue, aucune quête, pur décor vivant. Symbole d'ambiance normande explicitement voulu par l'utilisateur. |
+| **Vaches** | Normandie (champ au sud-est) | PNJ animaux d'ambiance, collectifs | **Implémentées** (3, `Game.ts::populateNormandie`) : errent dans leur enclos sans jamais en sortir, ne font que meuh — aucune quête, pur décor vivant. Symbole d'ambiance normande explicitement voulu par l'utilisateur. |
 
 Geoffrey et Yoann sont les deux premiers PNJ **humains** du jeu — jusqu'ici les
 PNJ étaient des espèces animales (Guilis, chouette) sans lien affiché avec le
@@ -339,11 +339,18 @@ centre de son mur sud (`Tile.DoorClosed`, `Normandie.ts::addDoor`) : solide,
 sans portail, juste pour que le bâtiment ne ressemble pas à un simple bloc
 plein — aucun intérieur n'est modélisé derrière (à part « Devoir surveillé »
 pour ESIGELEC, qui reste un point de futur PNJ/objet, pas une vraie porte
-fonctionnelle).
+fonctionnelle). Taper dessus affiche « C'est fermé pour l'instant. Reviens
+plus tard ! » (même principe que l'établi désactivé de la maison). Chaque
+bâtiment affiche aussi son nom au-dessus du toit en jeu (`buildings`,
+`Game.ts::drawMap`) — pour le joueur comme pour le pixel-artist, tant que
+la carte n'est pas peinte.
 
-**Champ à Vaches** : au sud-est de la carte, un champ où paissent les
-**Vaches** (voir section 2) — PNJ animaux d'ambiance très identifiés à la
-Normandie, qui ne font que meuh.
+**Champ à Vaches** : au sud-est de la carte, un enclos de haies agrandi
+(15×9 tuiles intérieures) où paissent les **3 Vaches** (voir section 2) —
+implémentées : elles errent au hasard dans l'enclos sans jamais en sortir
+(`Npc.wander`, borné à `Normandie.ts::cowPasture`), à vitesse lente. On peut
+leur parler (elles répondent juste « Meuuuh. », pas de quête, pas de « ! »
+au-dessus de la tête) mais elles n'ont aucune autre fonction.
 
 ---
 

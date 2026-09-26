@@ -9,6 +9,46 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-26 — branche `claude/normandie-portes-vaches`
+
+- **Correction : les portes des bâtiments de Normandie ne donnaient aucun
+  retour au joueur** (retour utilisateur, suite directe de la branche
+  précédente) — `Tile.DoorClosed` reste solide (aucun intérieur modélisé),
+  mais taper dessus affiche désormais « C'est fermé pour l'instant. Reviens
+  plus tard ! » (même principe que l'établi désactivé de la maison), pour
+  que ce soit clairement une porte fermée plutôt qu'un mur muet.
+- **Nom des 4 bâtiments affiché au-dessus du toit** en jeu (Premier
+  appartement, ESIGELEC, Rotomagus, Boucherie de Yoann), pour que le
+  joueur — et le pixel-artist, le jour où il peindra cette carte — sache
+  quel bloc est quel bâtiment. `Normandie.ts` refactorisé : les 4
+  bâtiments sont désormais définis dans un seul tableau `BUILDINGS`
+  (nom + bornes), dont `fillRect`/porte/étiquette sont tous dérivés, pour
+  ne plus dupliquer les coordonnées à 3 endroits.
+- **Champ à Vaches agrandi et peuplé de 3 Vaches** : l'enclos passe de
+  10×6 à 15×9 tuiles intérieures. Nouveau système d'errance borné
+  (`Npc.wander`/`Npc.update`, générique — utilisable par un futur PNJ) :
+  les Vaches se déplacent au hasard, lentement, sans jamais sortir de
+  l'enclos. On peut leur parler (« Meuuuh. », toujours la même réponse,
+  aucune quête) ; nouveau champ `Npc.showMarker` pour ne pas afficher le
+  « ! » au-dessus de leur tête (jamais rien à y annoncer).
+- `GAME_DESIGN.md` mis à jour en conséquence (section 4 : portes,
+  étiquettes, Champ à Vaches ; section 2 : Vaches marquées
+  « implémentées »).
+- Vérifié sous Chromium (captures d'écran, aucune erreur console) :
+  message de porte fermée + étiquette « ESIGELEC » visible, dialogue
+  « Vache »/« Meuuuh. » au tap, absence du « ! » au-dessus des Vaches,
+  et déplacement effectif des 3 Vaches entre deux captures espacées de
+  4 secondes (toujours à l'intérieur de l'enclos).
+- **Revue `tech-lead`** : 🔶 un vrai chevauchement trouvé — `Npc.update()`
+  borne le *centre* du PNJ, pas son contour (`radius = 12`) ; les bornes
+  initiales de `cowPasture.wander` correspondaient pile aux tuiles
+  intérieures de l'enclos, donc une Vache poussée contre un bord se
+  dessinait 12 px par-dessus la haie tant qu'elle n'avait pas changé de
+  direction (jusqu'à 4 s). Corrigé en retranchant le rayon + une marge
+  aux 4 bornes. Revérifié sous Chromium en forçant `Math.random()` à
+  toujours pousser les 3 Vaches vers le même coin (pire cas) : elles
+  restent bien à l'intérieur de la clôture.
+
 ### 2026-09-26 — branche `claude/normandie-guilis-portes`
 
 - **Correction : la route de la carte du monde partait de l'île du Dodo au

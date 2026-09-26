@@ -204,6 +204,10 @@ const NOTE_ESIGELEC = [
 const NOTE_ESIGELEC_REPEAT = [
   "« Diplôme ESIGELEC — à récupérer ! » Poulpette la connaît par cœur, maintenant."
 ];
+/** Vaches du champ : pur décor, aucune quête ni marchandise derrière. */
+const VACHE_LINES = ["Meuuuh."];
+/** Portes décoratives des bâtiments de Normandie : aucune n'a d'intérieur pour l'instant. */
+const BUILDING_DOOR_LOCKED = "C'est fermé pour l'instant. Reviens plus tard !";
 
 const CHOUETTE_INTRO = [
   "Hou-hou… ? Oh, une petite bulle toute blanche. Bienvenue, bienvenue.",
@@ -580,9 +584,16 @@ export class Game {
   /**
    * Monstres extérieurs de Normandie (voir GAME_DESIGN.md, section 2) : des
    * Chats sauvages dans le bocage (est/sud/ouest), des Mouettes sur la façade
-   * nord. Pas encore de PNJ ni de ressources sur cette carte.
+   * nord. Pas encore de ressources sur cette carte ; les seuls PNJ sont les
+   * Vaches du champ, pur décor (pas de quête, pas de « ! »).
    */
   private populateNormandie(): void {
+    const m = this.maps.normandie;
+    m.cowPasture.spots.forEach((s, i) => {
+      this.npcs.push(
+        new Npc(`vache${i}`, s.x, s.y, "Vache", VACHE_LINES, "#f5f0e6", "#2c2c2c", false, m.cowPasture.wander)
+      );
+    });
     const points: Array<[MonsterKindId, number, number]> = [
       ["chat_sauvage", 10 * TILE, 22 * TILE],
       ["chat_sauvage", 18 * TILE, 37 * TILE],
@@ -856,6 +867,12 @@ export class Game {
         }
         return;
       }
+      for (const b of norm.buildings) {
+        if (this.nearTap(wx, wy, { x: b.doorX, y: b.doorY })) {
+          this.showHint(BUILDING_DOOR_LOCKED, 2.5);
+          return;
+        }
+      }
     }
 
     for (const npc of this.npcs) {
@@ -863,7 +880,8 @@ export class Game {
         const dist = Math.hypot(npc.x - this.player.x, npc.y - this.player.y);
         if (dist < TILE * 2.5) {
           if (npc.id === "marmotte") this.talkToMarmotte(npc);
-          else this.talkToChouette(npc);
+          else if (npc.id === "chouette") this.talkToChouette(npc);
+          else this.talkToVache(npc);
         } else {
           this.showHint(`Approche-toi de ${npc.name} pour lui parler`, 2.5);
         }
@@ -1024,6 +1042,12 @@ export class Game {
     this.dialogue.show(npc.name, CHOUETTE_PROGRESS);
   }
 
+  /** Vaches du champ de Normandie : pur décor, toujours la même réponse. */
+  private talkToVache(npc: Npc): void {
+    this.audio.play("dialogue");
+    this.dialogue.show(npc.name, VACHE_LINES);
+  }
+
   private upgradeHouse(): boolean {
     if (this.houseLevel >= HOUSE_MAX_LEVEL) return false;
     const next = HOUSE_UPGRADES.find((u) => u.level === this.houseLevel + 1);
@@ -1162,6 +1186,7 @@ export class Game {
     if (this.portalLock > 0) this.portalLock -= dt;
 
     this.player.update(dt, this.controls.direction, this.map);
+    for (const npc of this.npcs) npc.update(dt);
     for (const spawn of this.spawns) {
       if (spawn.monster) {
         if (!DEBUG.freezeMonsters) spawn.monster.update(dt, this.player, this.map);
@@ -1487,6 +1512,13 @@ export class Game {
       ctx.fillText("Maison de Poulpette", 18.5 * TILE, 6 * TILE - 16);
     } else if (this.currentMapId === "maison") {
       this.drawHomeDecor(ctx);
+    } else if (this.currentMapId === "normandie") {
+      // Étiquette au-dessus de chaque bâtiment : utile au joueur comme au
+      // pixel-artist tant que la carte n'est pas peinte (voir `buildings`).
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "10px monospace";
+      ctx.textAlign = "center";
+      for (const b of this.maps.normandie.buildings) ctx.fillText(b.name, b.labelX, b.labelY - 8);
     }
   }
 

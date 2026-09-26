@@ -15,9 +15,22 @@ const NPC_MARKER: Record<string, number> = {
   chouette: 28
 };
 
+/** Zone (unités monde) dans laquelle un PNJ erre sans jamais en sortir. */
+export interface WanderBounds {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  /** Vitesse de déplacement, unités monde / seconde. */
+  speed: number;
+}
+
 /** PNJ — placeholder : cercle vert. Cliquer dessus ouvre un dialogue. */
 export class Npc {
   readonly radius = 12;
+
+  private wanderDir = { x: 0, y: 0 };
+  private wanderTimer = 0;
 
   constructor(
     readonly id: string,
@@ -28,12 +41,31 @@ export class Npc {
     /** Couleur du placeholder, en attendant le sprite. */
     readonly color = "#7ed957",
     /** Couleur des yeux, choisie pour rester lisible sur le corps. */
-    readonly eyeColor = "#2c4a1e"
+    readonly eyeColor = "#2c4a1e",
+    /** Faux : pas de « ! » au-dessus de la tête (ex. animal d'ambiance, sans quête). */
+    readonly showMarker = true,
+    /** Errance libre dans une zone bornée (ex. pâture). Absent = PNJ immobile. */
+    readonly wander?: WanderBounds
   ) {}
 
   /** La position (monde) est-elle sur le PNJ (zone de tap élargie) ? */
   hitTest(wx: number, wy: number): boolean {
     return Math.hypot(wx - this.x, wy - this.y) < this.radius + 14;
+  }
+
+  /** Petite errance aléatoire, bornée à `wander` — jamais appelé si absent. */
+  update(dt: number): void {
+    if (!this.wander) return;
+    this.wanderTimer -= dt;
+    if (this.wanderTimer <= 0) {
+      this.wanderTimer = 1.5 + Math.random() * 2.5;
+      // Une chance sur trois de rester immobile un moment : ça ne trottine pas sans arrêt.
+      const angle = Math.random() * Math.PI * 2;
+      this.wanderDir = Math.random() < 0.33 ? { x: 0, y: 0 } : { x: Math.cos(angle), y: Math.sin(angle) };
+    }
+    const { x0, y0, x1, y1, speed } = this.wander;
+    this.x = Math.min(x1, Math.max(x0, this.x + this.wanderDir.x * speed * dt));
+    this.y = Math.min(y1, Math.max(y0, this.y + this.wanderDir.y * speed * dt));
   }
 
   draw(ctx: CanvasRenderingContext2D, time: number, sprites?: SpriteBank): void {
@@ -61,6 +93,7 @@ export class Npc {
 
   /** Le « ! » qui signale qu'on peut parler : commun aux deux rendus. */
   private drawMarker(ctx: CanvasRenderingContext2D, r: number): void {
+    if (!this.showMarker) return;
     ctx.fillStyle = "#ffffff";
     ctx.font = "bold 12px monospace";
     ctx.textAlign = "center";
