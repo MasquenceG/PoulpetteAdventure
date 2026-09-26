@@ -39,6 +39,15 @@ adapté à un projet solo : date, branche/PR, résumé.
   « Vache »/« Meuuuh. » au tap, absence du « ! » au-dessus des Vaches,
   et déplacement effectif des 3 Vaches entre deux captures espacées de
   4 secondes (toujours à l'intérieur de l'enclos).
+- **Revue `tech-lead`** : 🔶 un vrai chevauchement trouvé — `Npc.update()`
+  borne le *centre* du PNJ, pas son contour (`radius = 12`) ; les bornes
+  initiales de `cowPasture.wander` correspondaient pile aux tuiles
+  intérieures de l'enclos, donc une Vache poussée contre un bord se
+  dessinait 12 px par-dessus la haie tant qu'elle n'avait pas changé de
+  direction (jusqu'à 4 s). Corrigé en retranchant le rayon + une marge
+  aux 4 bornes. Revérifié sous Chromium en forçant `Math.random()` à
+  toujours pousser les 3 Vaches vers le même coin (pire cas) : elles
+  restent bien à l'intérieur de la clôture.
 
 ### 2026-09-26 — branche `claude/normandie-guilis-portes`
 

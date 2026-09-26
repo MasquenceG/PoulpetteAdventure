@@ -61,11 +61,13 @@ export class Normandie extends GameMap {
 
   /**
    * Pâture des Vaches : 3 points de départ, et la zone où elles errent sans
-   * jamais en sortir — un cran à l'intérieur des haies (41-54, 33-40) pour
-   * qu'elles ne se dessinent jamais par-dessus la clôture.
+   * jamais en sortir. `Npc.update()` borne le *centre* du PNJ, pas son
+   * contour : les bornes retranchent donc `Npc.radius` (12) et une petite
+   * marge à la tuile intérieure la plus proche des haies (41-54, 33-40),
+   * pour qu'aucune Vache ne se dessine jamais par-dessus la clôture.
    */
   readonly cowPasture = {
-    wander: { x0: 41 * TILE, y0: 33 * TILE, x1: 55 * TILE, y1: 41 * TILE, speed: 14 },
+    wander: { x0: 41 * TILE + 16, y0: 33 * TILE + 16, x1: 55 * TILE - 16, y1: 41 * TILE - 16, speed: 14 },
     spots: [
       { x: 44 * TILE, y: 35 * TILE },
       { x: 50 * TILE, y: 37 * TILE },
