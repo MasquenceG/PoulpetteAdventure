@@ -116,9 +116,11 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   d'ESIGELEC, Poulpette rencontre **Geoffrey**, qui lui apprend que ChatChoux
   et Choupisson viennent tout juste de finir leurs études et ne sont donc
   plus là — encore un « raté de peu ». Ce tronçon de la quête se termine sur
-  cette révélation. Reste ouvert : la suite de l'arc après Geoffrey, à écrire
-  par l'utilisateur ; la fonction de gameplay des autres bâtiments de
-  Normandie (Rotomagus, Boucherie de Yoann) reste elle aussi non précisée.
+  cette révélation. **Implémenté** aussi : la Boucherie de Yoann, débloquée
+  par ce même DST de math, avec une scène similaire chez **Yoann** (voir
+  section 6). Reste ouvert : la suite de l'arc après ces deux révélations, à
+  écrire par l'utilisateur ; la fonction de gameplay de Rotomagus reste
+  encore non précisée.
 - L'origine de ChatChoux et Choupisson (qui ils sont pour Poulpette, comment
   elle les a perdus de vue) et le dénouement de fin de jeu (comment et où on
   les retrouve enfin) — non traités, à inventer le moment venu.
@@ -134,7 +136,7 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 | **Grosse Marmotte** | Île des Guilis (devant/près de la maison de Poulpette) | Donneuse de quêtes du hub ; boulangère de l'île | Placeholder marron. Voix de boulangère enjouée. Lance la quête tutoriel (chatouiller les Chats, ramasser des coquillages) puis la quête du voyage vers l'île du Dodo (chercher de la cassonade pour la Fête des Bulles). Reste la donneuse/receveuse de quête même une fois toutes ses quêtes terminées (dialogue de remerciement en boucle). |
 | **Petite chouette qui chante** | Île du Dodo | PNJ de destination ; jardinière | Placeholder rose. Chante pour endormir l'île (« hou-hou »). Accueille Poulpette à son arrivée, indique le jardin de cassonade au nord-est, puis réceptionne la cassonade récoltée et donne des beignets pour la route. |
 | **Geoffrey** | Normandie (Hall d'entrée d'ESIGELEC, `esigelecHall`) | PNJ de l'arc d'arrivée en Normandie ; ami de ChatChoux et Choupisson | Un humain, cheveux foncés, assez grand. **Ami de ChatChoux et Choupisson** — ce qui explique qu'il soit en mesure de confirmer à Poulpette qu'ils sont passés par l'ESIGELEC et repartis (encore un « raté de peu », voir section 1). **Implémenté** (`Game.ts::populateEsigelecHall`/`talkToGeoffrey`) : posé dans le coin salon du Hall d'entrée, mais seulement une fois que Poulpette a lu la note sur la table du Premier appartement (`capNormandie.step >= 3`) — avant ça, personne dans la pièce. Son dialogue (5 répliques) révèle que ChatChoux et Choupisson viennent tout juste de finir leurs études à l'ESIGELEC et ne sont donc plus là ; ça passe `capNormandie.step` à 4 et clôt ce tronçon de la quête. Répété ensuite, il n'a plus qu'une réplique de regret. Placeholder marron foncé, yeux beige clair. Aucune autre fonction : ne pas lui inventer de quête ou de commerce sans que l'utilisateur ne le précise. |
-| **Yoann** | Normandie (Boucherie de Yoann, sud-ouest) | Tenancier de la Boucherie de Yoann | Un humain, chapeau melon noir, un peu enrobé. Un homme vraiment adorable. Placeholder à définir (couleur). Aucune fonction de gameplay pour l'instant (voir section 4) : ne pas lui inventer de commerce ou de quête sans que l'utilisateur ne le précise. |
+| **Yoann** | Normandie (Boucherie de Yoann, sud-ouest, intérieur `boucherie`) | Tenancier de la Boucherie de Yoann ; ami de ChatChoux et Choupisson | Un humain, chapeau melon noir, un peu enrobé. Un homme vraiment adorable. **Implémenté** (`Game.ts::populateBoucherie`/`talkToYoann`) : posé derrière l'étale, dans l'arrière-boutique (jamais accessible, Poulpette lui parle par-dessus le comptoir). La Boucherie n'est accessible qu'une fois le DST de math de ChatChoux récupéré (voir section 4 et 6). Même discours que Geoffrey : Poulpette lui décrit ChatChoux et Choupisson, il répond que ça fait longtemps qu'il ne les a pas vus, puis offre à Poulpette une **terrine** — objet légendaire (voir section 3). Reparlé ensuite, il s'excuse d'avoir des clients. Placeholder noir (chapeau), yeux beige clair. Aucune autre fonction : ne pas lui inventer de commerce ou de quête sans que l'utilisateur ne le précise. |
 | **Vaches** | Normandie (champ au sud-est) | PNJ animaux d'ambiance, collectifs | **Implémentées** (3, `Game.ts::populateNormandie`) : errent dans leur enclos sans jamais en sortir, ne font que meuh — aucune quête, pur décor vivant. Symbole d'ambiance normande explicitement voulu par l'utilisateur. |
 
 Geoffrey et Yoann sont les deux premiers PNJ **humains** du jeu — jusqu'ici les
@@ -220,15 +222,16 @@ attendant sa réécriture.
 
 | Nom (id) | Où le trouver | Rôle |
 | --- | --- | --- |
-| **DST de math de ChatChoux** (`dst_math`) | Sur le bureau du prof, dans **Devoir surveillé** (ESIGELEC, Normandie — voir section 4) | 1 des 3 objets uniques légendaires de la première amélioration de la maison. **Implémenté** : tap sur le bureau pour le récupérer (une seule fois). |
-| *(2 emplacements libres)* | — | Les deux autres objets uniques légendaires de ce trio ne sont pas encore nommés ni situés — à inventer dans une prochaine session. |
+| **DST de math de ChatChoux** (`dst_math`) | Sur le bureau du prof, dans **Devoir surveillé** (ESIGELEC, Normandie — voir section 4) | 1 des 3 objets uniques légendaires de la première amélioration de la maison. **Implémenté** : tap sur le bureau pour le récupérer (une seule fois). Débloque aussi la porte de la Boucherie de Yoann (voir section 4). |
+| **Terrine de Yoann** (`terrine`) | Offerte par **Yoann**, dans la **Boucherie de Yoann** (Normandie — voir section 4) | 1 des 3 objets uniques légendaires de la première amélioration de la maison. **Implémenté** : Yoann l'offre la première fois qu'on lui parle (une seule fois). |
+| *(1 emplacement libre)* | — | Le troisième objet unique légendaire de ce trio n'est pas encore nommé ni situé — à inventer dans une prochaine session. |
 
-✅ **Le DST de math est ramassable** (`dst_math` dans `items.ts`, tap sur
-`DevoirSurveilleInterior.ts::deskPickup`) et s'affiche dans une section
-dédiée **« Objets légendaires »** en bas de l'onglet Sac (`ItemDef.legendary`,
+✅ **Le DST de math et la Terrine de Yoann sont ramassables** (`dst_math`,
+`terrine` dans `items.ts`) et s'affichent dans une section dédiée
+**« Objets légendaires »** en bas de l'onglet Sac (`ItemDef.legendary`,
 `InventoryPanel.ts`), séparée des objets courants. ⚠️ Toujours pas
 implémenté : le nouveau modèle de coût de l'amélioration elle-même
-(toujours en pause, voir `CLAUDE.md`), ni les 2 autres objets légendaires.
+(toujours en pause, voir `CLAUDE.md`), ni le 3e objet légendaire.
 
 ---
 
@@ -295,11 +298,11 @@ côtière ».
 tuile `Tile.House` réutilisée), le trajet en Bato depuis l'île des Guilis
 (carte accessible dans le déroulé normal du jeu, via la quête « Cap sur la
 Normandie »), les monstres extérieurs (voir section 2), les Vaches, et les
-intérieurs du Premier appartement et de « Devoir surveillé » — voir
-`src/game/world/Normandie.ts`, `ApartmentInterior.ts`,
-`DevoirSurveilleInterior.ts`, testés sous Chromium sans erreur console.
-⚠️ **Pas encore implémenté** : le PNJ humain Yoann, et toute fonction de
-gameplay pour Rotomagus/la Boucherie de Yoann.
+intérieurs du Premier appartement, de « Devoir surveillé » et de la
+Boucherie de Yoann — voir `src/game/world/Normandie.ts`,
+`ApartmentInterior.ts`, `DevoirSurveilleInterior.ts`, `BoucherieInterior.ts`,
+testés sous Chromium sans erreur console.
+⚠️ **Pas encore implémenté** : toute fonction de gameplay pour Rotomagus.
 
 **Géographie** :
 - **Nord** : la mer — **la Mer des Bulles elle-même** : Normandie a une façade
@@ -327,16 +330,17 @@ carte, volontairement très grande, se sente divisée en zones distinctes.
 | **Hall d'entrée** | Intérieur d'ESIGELEC, entre la porte de la rue et Devoir surveillé | **Intérieur jouable** (carte `esigelecHall`, 16×10 tuiles). Le mur sud (côté porte de la rue) est **vitré** (`Tile.GlassWall`) — un hall d'école qui laisse entrer la lumière. Un coin salon de chaque côté : petite table entourée de 4 chaises (`Tile.LoungeTable`/`Tile.Chair`), « style école d'ingénieurs en 2015 ». Porte au mur nord vers Devoir surveillé, sortie au mur sud vers Normandie. **Geoffrey** s'y tient, entre les deux coins salon, une fois que Poulpette a lu la note de l'appartement (voir section 2 et 6). |
 | **Devoir surveillé** | Intérieur d'ESIGELEC, au-delà du Hall d'entrée | **Intérieur jouable** (`DevoirSurveilleInterior.ts`, carte `devoirSurveille`) : la salle de DST de math où se déroulent les contrôles, pupitres en rangées, bureau du prof à l'avant. Sur le bureau, Poulpette récupère le **DST de math de ChatChoux** (objet légendaire, voir section 3). |
 | **Rotomagus** | Nord-est | Un restaurant. |
-| **Boucherie de Yoann** | Sud-ouest | Une boucherie, tenue par **Yoann** (voir section 2). |
+| **Boucherie de Yoann** | Sud-ouest | **Intérieur jouable** (`BoucherieInterior.ts`, carte `boucherie`, même taille que la maison de Poulpette au niveau 1), tenue par **Yoann** (voir section 2). Un étale (présentoir) barre toute la largeur de la pièce en horizontal : l'arrière-boutique (où se tient Yoann) n'est jamais accessible, Poulpette lui parle par-dessus le comptoir. **N'est accessible qu'une fois le DST de math de ChatChoux récupéré** (voir section 3 et 6) — avant ça, sa porte reste fermée comme celle de Rotomagus. |
 
 ⚠️ **Fonction à définir** : sur consigne explicite de l'utilisateur, Rotomagus
-et la Boucherie de Yoann restent sans mécanique de jeu pour l'instant — pas
-de boutique, pas de PNJ marchand, pas de quête associée, et leur porte reste
-fermée (voir plus bas). Le Premier appartement et ESIGELEC, eux, ont
-maintenant un intérieur jouable (demande explicite de l'utilisateur : « il
-faut que Poulpette puisse rentrer dans les bâtiments, comme pour sa maison »)
-— avec **Geoffrey** désormais posé dans le Hall d'entrée (voir section 2),
-et le DST de math ramassable sur le bureau de « Devoir surveillé ».
+reste sans mécanique de jeu pour l'instant — pas de boutique, pas de PNJ
+marchand, pas de quête associée, et sa porte reste fermée (voir plus bas). Le
+Premier appartement, ESIGELEC et la Boucherie de Yoann, eux, ont tous les
+trois un intérieur jouable (demande explicite de l'utilisateur : « il faut
+que Poulpette puisse rentrer dans les bâtiments, comme pour sa maison »)
+— avec **Geoffrey** posé dans le Hall d'entrée (voir section 2), le DST de
+math ramassable sur le bureau de « Devoir surveillé », et **Yoann** posé
+derrière l'étale de sa Boucherie, débloquée par ce même DST de math.
 
 Chaque bâtiment a une porte au centre de son mur sud (`Normandie.ts::addDoor`,
 un `DoorKind` par bâtiment). Pour le Premier appartement et ESIGELEC, c'est
@@ -347,13 +351,20 @@ Poulpette sur l'île des Guilis. Pour le Premier appartement, la sortie (tuile
 porte mène au Hall d'entrée ; de là, une seconde porte (`Tile.DoorDst`, mur
 nord) mène à Devoir surveillé, et sa propre sortie ramène dans le Hall
 (pas directement en Normandie) — trois cartes en enfilade, comme une vraie
-école avec son hall avant les salles. Rotomagus et la Boucherie de Yoann
-gardent une porte fermée (`Tile.DoorClosed` : solide, pas de portail) ;
-taper dessus affiche « C'est fermé pour l'instant. Reviens plus tard ! »
-(même principe que l'établi désactivé de la maison). Chaque bâtiment affiche
-aussi son nom au-dessus du toit en jeu (`buildings`, `Game.ts::drawMap`) —
-pour le joueur comme pour le pixel-artist, tant que la carte n'est pas
-peinte.
+école avec son hall avant les salles. La porte de la Boucherie de Yoann
+(`Tile.DoorBoucherie`) suit le même principe qu'un portail direct
+(`Tile.DoorApartment`), mais seulement **une fois débloquée** : tant que
+Poulpette n'a pas le DST de math, elle reste posée comme
+`Tile.DoorClosed` (solide, pas de portail) — dès qu'elle l'obtient,
+`Normandie.ts::unlockBoucherie()` bascule la tuile vers le vrai portail,
+au ramassage comme au chargement d'une sauvegarde qui l'aurait déjà
+(`Game.ts`, pas de nouveau champ de sauvegarde : purement dérivé de
+l'inventaire). Rotomagus garde une porte fermée en permanence
+(`Tile.DoorClosed`) ; taper sur une porte encore fermée affiche « C'est
+fermé pour l'instant. Reviens plus tard ! » (même principe que l'établi
+désactivé de la maison). Chaque bâtiment affiche aussi son nom au-dessus du
+toit en jeu (`buildings`, `Game.ts::drawMap`) — pour le joueur comme pour le
+pixel-artist, tant que la carte n'est pas peinte.
 
 **Champ à Vaches** : au sud-est de la carte, un enclos de haies agrandi
 (15×9 tuiles intérieures) où paissent les **3 Vaches** (voir section 2) —
@@ -380,6 +391,7 @@ flowchart LR
     Appartement(["🛋️ Premier appartement<br/>intérieur"])
     Hall(["🚪 Hall d'entrée<br/>intérieur d'ESIGELEC"])
     Devoir(["🏫 Devoir surveillé<br/>intérieur d'ESIGELEC"])
+    Boucherie(["🥩 Boucherie de Yoann<br/>intérieur"])
 
     Maison <-->|porte| Guilis
     Guilis <-->|Le Bato| Dodo
@@ -387,16 +399,18 @@ flowchart LR
     Normandie <-->|porte| Appartement
     Normandie <-->|porte| Hall
     Hall <-->|porte| Devoir
+    Normandie <-->|porte, débloquée par le DST de math| Boucherie
 ```
 
-Le Premier appartement, le Hall d'entrée et « Devoir surveillé » (les deux
-derniers formant l'intérieur d'ESIGELEC) sont des cartes à part entière
-(`ApartmentInterior.ts`, `EsigelecHallInterior.ts`, `DevoirSurveilleInterior.ts`),
-au même principe que la maison de Poulpette : une porte fait entrer, une
-sortie (mur sud) fait ressortir juste avant la porte franchie. Pour
-l'appartement, ça ramène directement en Normandie ; pour ESIGELEC, ça
-remonte d'une carte à la fois (Devoir surveillé → Hall d'entrée → Normandie),
-jamais directement de la salle de classe à la rue.
+Le Premier appartement, le Hall d'entrée, « Devoir surveillé » (les deux
+derniers formant l'intérieur d'ESIGELEC) et la Boucherie de Yoann sont des
+cartes à part entière (`ApartmentInterior.ts`, `EsigelecHallInterior.ts`,
+`DevoirSurveilleInterior.ts`, `BoucherieInterior.ts`), au même principe que
+la maison de Poulpette : une porte fait entrer, une sortie (mur sud) fait
+ressortir juste avant la porte franchie. Pour l'appartement et la Boucherie,
+ça ramène directement en Normandie ; pour ESIGELEC, ça remonte d'une carte à
+la fois (Devoir surveillé → Hall d'entrée → Normandie), jamais directement de
+la salle de classe à la rue.
 
 Ordre de découverte du joueur :
 
@@ -525,6 +539,27 @@ concrétisation du mécanisme « raté de peu » façon Mario.
   clôture pour l'instant. **Reste à écrire par l'utilisateur** : la suite de
   l'arc après cette révélation.
 
+### La Boucherie de Yoann
+
+Pas une quête suivie dans le Sac (pas de nouvel état dans `capNormandie` ni
+de quête dédiée) : une scène optionnelle, débloquée par un objet plutôt que
+par une étape de quête — même mécanique de « raté de peu » que Geoffrey,
+sans allonger « Cap sur la Normandie ».
+
+- **Déclencheur** : le DST de math de ChatChoux en poche (`inventory.dst_math`,
+  récupéré dans « Devoir surveillé », voir section 3). Dès que Poulpette
+  l'a, la porte de la **Boucherie de Yoann** (voir section 4) devient un vrai
+  portail — avant ça, elle reste fermée comme celle de Rotomagus.
+- **Scène** : Poulpette entre, s'approche de l'étale ; **Yoann** (voir
+  section 2) est de l'autre côté, dans l'arrière-boutique. Poulpette lui
+  décrit ChatChoux et Choupisson ; il répond que ça fait longtemps qu'il ne
+  les a pas vus, puis lui offre une **terrine** (objet légendaire, voir
+  section 3) — cadeau pour la route, la première fois seulement.
+- **Ensuite** : reparler à Yoann, il s'excuse d'avoir des clients et lui
+  souhaite bonne chance.
+- **Reste à écrire par l'utilisateur** : tout ce qui suit cette scène,
+  comme pour Geoffrey.
+
 ### Quêtes reportées (non implémentées)
 
 Voir `ROADMAP.md` : marmite/recettes (cuisiner ses propres beignets) et une
@@ -555,9 +590,10 @@ et à enrichir dès qu'un nom se fige.
 - **Normandie** — troisième carte, style Normandie côtière (Mer des Bulles au
   nord, bocage sur les autres bords). Atteignable au Bato depuis l'île des
   Guilis (carte du monde, voir section 5). Chaque bâtiment a une porte au
-  centre de son mur sud (voir section 4) — fermée (Rotomagus, Boucherie de
-  Yoann) ou vrai portail vers un intérieur jouable (Premier appartement,
-  ESIGELEC).
+  centre de son mur sud (voir section 4) — fermée (Rotomagus, et la
+  Boucherie de Yoann tant que le DST de math n'est pas récupéré) ou vrai
+  portail vers un intérieur jouable (Premier appartement, ESIGELEC,
+  Boucherie de Yoann).
 - **Premier appartement** — bâtiment au centre de Normandie, l'ancien
   appartement de ChatChoux et Choupisson (désormais vide). **Intérieur
   jouable** (carte `appartement`, même taille que la maison de Poulpette au
@@ -576,8 +612,11 @@ et à enrichir dès qu'un nom se fige.
   Le **DST de math de ChatChoux** (`dst_math`) s'y ramasse sur le bureau du
   prof.
 - **Rotomagus** — restaurant, au nord-est de Normandie ; fonction à définir.
-- **Boucherie de Yoann** — boucherie, au sud-ouest de Normandie, tenue par
-  Yoann ; fonction à définir.
+- **Boucherie de Yoann** — bâtiment au sud-ouest de Normandie. **Intérieur
+  jouable** (carte `boucherie`, même taille que la maison de Poulpette au
+  niveau 1) : un étale barre la pièce en horizontal, **Yoann** posé derrière
+  (arrière-boutique jamais accessible). Débloquée une fois le DST de math
+  récupéré (voir section 6).
 
 **PNJ**
 - **Grosse Marmotte** — PNJ de l'île des Guilis, placeholder marron
@@ -589,8 +628,10 @@ et à enrichir dès qu'un nom se fige.
   la note de l'appartement lue ; confirme à Poulpette qu'ils viennent de
   finir leurs études et ne sont plus là, lors de l'arc d'arrivée en
   Normandie (voir section 6).
-- **Yoann** — PNJ de Normandie (Boucherie de Yoann), humain, chapeau melon
-  noir, un peu enrobé. Un homme vraiment adorable.
+- **Yoann** — PNJ de la Boucherie de Yoann (Normandie), humain, chapeau
+  melon noir, un peu enrobé. Un homme vraiment adorable. Ami de ChatChoux
+  et Choupisson ; offre la Terrine de Yoann la première fois qu'on lui parle
+  (voir section 6).
 - **Vaches** — PNJ animaux collectifs, champ au sud-est de Normandie. Ne
   font que meuh, aucune autre fonction.
 
@@ -624,7 +665,11 @@ et à enrichir dès qu'un nom se fige.
   dans Devoir surveillé (ESIGELEC, Normandie). 1 des 3 objets uniques
   légendaires de la première amélioration de la maison. **Implémenté** :
   affiché dans sa propre section « Objets légendaires » du Sac
-  (`ItemDef.legendary`). Les deux autres ne sont pas encore nommés.
+  (`ItemDef.legendary`). Débloque aussi la porte de la Boucherie de Yoann.
+- **Terrine de Yoann** (`terrine`) — offerte par Yoann, dans la Boucherie de
+  Yoann (Normandie). 1 des 3 objets uniques légendaires de la première
+  amélioration de la maison. **Implémenté**. Le troisième n'est pas encore
+  nommé.
 
 **Quêtes**
 - **Bienvenue chez les Guilis** — quête tutoriel, donnée par la Grosse

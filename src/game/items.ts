@@ -1,6 +1,6 @@
 /** Objets de l'Alpha 1 (spec game-master). Piles max 99. */
 
-export type ItemId = "coquillage" | "beignet" | "cassonade" | "dst_math";
+export type ItemId = "coquillage" | "beignet" | "cassonade" | "dst_math" | "terrine";
 
 export interface ItemDef {
   id: ItemId;
@@ -26,6 +26,13 @@ export const ITEMS: Record<ItemId, ItemDef> = {
     id: "dst_math",
     name: "DST de math de ChatChoux",
     color: "#f2d675",
+    heal: 0,
+    legendary: true
+  },
+  terrine: {
+    id: "terrine",
+    name: "Terrine de Yoann",
+    color: "#a85a3a",
     heal: 0,
     legendary: true
   }
