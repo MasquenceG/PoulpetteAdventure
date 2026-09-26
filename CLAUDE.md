@@ -84,7 +84,12 @@ dans un conteneur (`docker run --rm -v "${PWD}:/app" -w /app node:20-slim sh -c 
    - un **test de fumée sous Chromium** (recette ci-dessous) avec de vraies
      assertions, pas seulement « la page s'affiche » ;
    - une **revue par l'agent `tech-lead`** avant toute PR. Corriger ce qu'il
-     classe 🔴/🔶 avant de déployer.
+     classe 🔴/🔶 avant de déployer. **Exception** : un travail purement
+     graphique de l'agent `pixel-artist` (dessin/retouche d'assets Aseprite,
+     sans modification de code moteur) n'a pas besoin de revue `tech-lead` —
+     seul l'avis visuel de l'utilisateur compte. Si le même changement touche
+     aussi du code (Sprites.ts, collisions, etc.), la revue reste nécessaire
+     pour cette partie-là.
 3. **Ne jamais laisser du travail non poussé ou non documenté** : committer et
    pousser la branche de session au fil de l'eau. Si l'utilisateur demande
    d'ouvrir une PR (« ouvre une PR », « propose ça », etc.), le faire
