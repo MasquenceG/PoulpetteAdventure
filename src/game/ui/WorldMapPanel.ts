@@ -96,16 +96,18 @@ export class WorldMapPanel {
     ctx.font = "13px monospace";
     ctx.fillText("Où va-t-on aujourd'hui ?", 20, 56);
 
-    // Trait pointillé entre les deux îles
-    const a = this.markerPos(DESTINATIONS[0]);
-    const b = this.markerPos(DESTINATIONS[1]);
+    // Traits pointillés reliant les destinations consécutives (route du Bato)
     ctx.strokeStyle = "rgba(255,255,255,0.45)";
     ctx.lineWidth = 2;
     ctx.setLineDash([6, 6]);
-    ctx.beginPath();
-    ctx.moveTo(a.x, a.y);
-    ctx.lineTo(b.x, b.y);
-    ctx.stroke();
+    for (let i = 0; i < DESTINATIONS.length - 1; i++) {
+      const a = this.markerPos(DESTINATIONS[i]);
+      const b = this.markerPos(DESTINATIONS[i + 1]);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y);
+      ctx.lineTo(b.x, b.y);
+      ctx.stroke();
+    }
     ctx.setLineDash([]);
 
     // Marqueurs

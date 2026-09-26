@@ -850,7 +850,6 @@ export class Game {
           this.onDialogueEnd = () => {
             this.capNormandie.step = 3;
             this.showHint("Direction : ESIGELEC !", 4);
-            this.saveNow();
           };
         } else {
           this.dialogue.show("La note", NOTE_ESIGELEC_REPEAT);
@@ -971,6 +970,7 @@ export class Game {
         this.dialogue.show(npc.name, MARMOTTE_WHEREABOUTS);
         this.onDialogueEnd = () => {
           this.capNormandie.step = 2;
+          this.worldMap.unlocked.add("normandie");
           this.audio.play("quest");
           this.showHint("Nouvelle destination : Normandie ! (voir la carte du monde)", 4);
           if (this.player.addXp(5) > 0) this.onLevelUp();

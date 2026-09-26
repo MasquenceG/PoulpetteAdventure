@@ -45,6 +45,26 @@ adapté à un projet solo : date, branche/PR, résumé.
   sauvegarde v6, indice de la Marmotte, déclenchement de la quête par la
   photo, révélation du lieu, lecture de la note, rendu visuel du nouveau
   ponton.
+- **Corrections après revue `tech-lead`** :
+  - 🔴 `worldMap.unlocked` ne se mettait pas à jour au moment précis de la
+    révélation de la Marmotte (aucune vraie transition de carte à ce
+    moment-là) : Normandie restait verrouillée sur la carte du monde tant
+    que le joueur n'avait pas changé de carte au moins une fois. Corrigé
+    (`this.worldMap.unlocked.add("normandie")` dans le callback de
+    révélation) et vérifié sous Chromium avec le scénario exact signalé
+    (parler à la Marmotte puis, sans transition de carte, marcher jusqu'au
+    ponton et ouvrir la carte du monde).
+  - 🔶 Ajout d'un éditeur `capNormandie` (état/étape) et de deux scénarios
+    de test (« Photo à revoir », « Cap sur la Normandie ») dans la page
+    `/debug`, comme pour `welcome`/`voyage`.
+  - 🔶 Le trait pointillé de la carte du monde (route du Bato) ne reliait
+    que Guilis↔Dodo ; il relie maintenant les destinations consécutives
+    (Guilis→Dodo→Normandie).
+  - 🟢 Nits : `sanitizeCapNormandie()` force `step = 3` quand `stage ===
+    "done"` (cohérence avec `sanitizeVoyage`, sans effet aujourd'hui —
+    rien ne met encore `capNormandie.stage` à `"done"`), `saveNow()`
+    redondant retiré du callback de la note, style de la migration 6→7
+    aligné sur l'idiome du fichier.
 
 ### 2026-09-26 — branche `claude/nerf-xp-progression`
 

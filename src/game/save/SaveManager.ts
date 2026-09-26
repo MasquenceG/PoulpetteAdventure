@@ -214,7 +214,7 @@ const MIGRATIONS: Record<number, Migration> = {
     ...old,
     version: 7,
     quests: {
-      ...((old.quests as object) ?? {}),
+      ...((old.quests ?? {}) as Record<string, unknown>),
       capNormandie: { stage: "none", step: 0 }
     }
   })
@@ -267,6 +267,7 @@ function sanitizeCapNormandie(v: Record<string, unknown>): NormandyQuest {
   let step = clampInt(v.step, 0, 3, 0);
   if (stage === "none") step = 0;
   else if (stage === "active" && step === 0) step = 1;
+  else if (stage === "done") step = 3;
   return { stage, step: step as 0 | 1 | 2 | 3 };
 }
 
