@@ -146,6 +146,15 @@
       "frameWidth": 68,
       "frameHeight": 68
     },
+    "item_dst_math.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/dst_math/item_dst_math.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre objets\\dst_math",
+      "note": "creation originale (aucune fiche modele), generee par dst_math.lua : copie double Seyes, nom ChatChoux souligne deux fois, note entouree, gommette etoile et etincelles dorees (objet legendaire) ; natif 68x68, affiche 26x26 px CSS dans le Sac (68 pixels reels a densite 2,625) ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
     "node_huitre.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/objets/huitre/node_huitre.pxs",
