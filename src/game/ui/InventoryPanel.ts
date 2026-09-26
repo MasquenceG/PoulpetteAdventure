@@ -17,14 +17,15 @@ const TABS: Tab[] = ["sac", "poulpette", "quetes"];
 const ITEM_ORDER: ItemId[] = ["beignet", "coquillage", "cassonade"];
 
 /** Ordre d'affichage des objets légendaires, dans leur propre section du Sac. */
-const LEGENDARY_ORDER: ItemId[] = ["dst_math"];
+const LEGENDARY_ORDER: ItemId[] = ["dst_math", "terrine"];
 
 /** Icône de chaque objet ; sans planche livrée, la pastille de couleur reste. */
 const ITEM_SPRITES: Record<ItemId, SpriteId> = {
   coquillage: "item_coquillage",
   beignet: "item_beignet",
   cassonade: "item_cassonade",
-  dst_math: "item_dst_math"
+  dst_math: "item_dst_math",
+  terrine: "item_terrine"
 };
 
 /**

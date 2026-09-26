@@ -130,6 +130,7 @@ export const SPRITES = {
   item_beignet: S("item_beignet.png", 1, 68, 68, 26, 26),
   item_cassonade: S("item_cassonade.png", 1, 68, 68, 26, 26),
   item_dst_math: S("item_dst_math.png", 1, 68, 68, 26, 26),
+  item_terrine: S("item_terrine.png", 1, 68, 68, 26, 26),
   // Interface
   ui_heart: S("ui_heart.png", 2, 16, 16)
 } as const;

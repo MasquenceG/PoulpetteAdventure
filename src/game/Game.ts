@@ -16,6 +16,7 @@ import { Normandie } from "./world/Normandie";
 import { ApartmentInterior } from "./world/ApartmentInterior";
 import { EsigelecHallInterior } from "./world/EsigelecHallInterior";
 import { DevoirSurveilleInterior } from "./world/DevoirSurveilleInterior";
+import { BoucherieInterior } from "./world/BoucherieInterior";
 import { ATTACK_MIN_DOT, ATTACK_REACH, Player } from "./entities/Player";
 import { Npc } from "./entities/Npc";
 import { Monster, MONSTER_KINDS, rollLoot, type MonsterKindId } from "./entities/Monster";
@@ -225,6 +226,13 @@ const GEOFFREY_INTRO = [
   "Poulpette sent son cœur se serrer un peu. Encore raté de peu."
 ];
 const GEOFFREY_REPEAT = ["« Toujours pas de nouvelles de plus, désolé, petite pieuvre. »"];
+const YOANN_INTRO = [
+  "Un homme jovial, chapeau melon noir, un peu enrobé, essuie ses mains sur son tablier. « Tiens, une petite pieuvre ! »",
+  "Poulpette lui décrit ChatChoux et Choupisson du mieux qu'elle peut.",
+  "« Ah, ces deux-là... Ça fait un sacré bout de temps que je ne les ai pas vus, dis donc. »",
+  "« Tiens, prends ça — une terrine maison. C'est cadeau, pour la route ! »"
+];
+const YOANN_REPEAT = ["« Désolé, j'ai des clients maintenant. Bonne chance, petite pieuvre ! »"];
 
 const CHOUETTE_INTRO = [
   "Hou-hou… ? Oh, une petite bulle toute blanche. Bienvenue, bienvenue.",
@@ -275,6 +283,7 @@ export class Game {
     appartement: ApartmentInterior;
     esigelecHall: EsigelecHallInterior;
     devoirSurveille: DevoirSurveilleInterior;
+    boucherie: BoucherieInterior;
   };
   private currentMapId: MapId = "guilis";
   private map: GameMap;
@@ -356,13 +365,17 @@ export class Game {
       normandie: new Normandie(),
       appartement: new ApartmentInterior(),
       esigelecHall: new EsigelecHallInterior(),
-      devoirSurveille: new DevoirSurveilleInterior()
+      devoirSurveille: new DevoirSurveilleInterior(),
+      boucherie: new BoucherieInterior()
     };
     this.map = this.maps.guilis;
     this.player = new Player(this.maps.guilis.spawn.x, this.maps.guilis.spawn.y);
 
     const save = this.saveManager.load();
     if (save) this.applySave(save);
+    // La porte de la Boucherie est un vrai portail dès que le DST de math est
+    // en poche (y compris pour une sauvegarde d'avant cette fonctionnalité).
+    if ((this.inventory.dst_math ?? 0) > 0) this.maps.normandie.unlockBoucherie();
     this.enterMap(this.currentMapId, null, false);
 
     this.controls = new TouchControls(canvas);
@@ -547,6 +560,7 @@ export class Game {
     else if (id === "dodo") this.populateDodo();
     else if (id === "normandie") this.populateNormandie();
     else if (id === "esigelecHall") this.populateEsigelecHall();
+    else if (id === "boucherie") this.populateBoucherie();
 
     this.worldMap.unlocked = new Set<MapId>([
       "guilis",
@@ -643,6 +657,16 @@ export class Game {
     this.npcs.push(new Npc("geoffrey", spot.x, spot.y, "Geoffrey", GEOFFREY_INTRO, "#3a2e28", "#e0b48c"));
   }
 
+  /**
+   * Boucherie de Yoann : la porte elle-même n'est un vrai portail qu'une fois
+   * débloquée (voir `Normandie.ts::unlockBoucherie`), donc Yoann est toujours
+   * là dès qu'on peut entrer — pas de condition supplémentaire ici.
+   */
+  private populateBoucherie(): void {
+    const spot = this.maps.boucherie.yoannSpot;
+    this.npcs.push(new Npc("yoann", spot.x, spot.y, "Yoann", YOANN_INTRO, "#2a2a2a", "#e8c49a"));
+  }
+
   /** Crée les points d'apparition en tenant compte des morts déjà enregistrées. */
   private addSpawns(mapId: string, points: Array<[MonsterKindId, number, number]>): void {
     const now = Date.now();
@@ -687,7 +711,8 @@ export class Game {
         maison: this.maps.maison.spawn,
         appartement: this.maps.appartement.spawn,
         esigelecHall: this.maps.esigelecHall.spawn,
-        devoirSurveille: this.maps.devoirSurveille.spawn
+        devoirSurveille: this.maps.devoirSurveille.spawn,
+        boucherie: this.maps.boucherie.spawn
       };
       const target = targets[to];
       this.enterMap(to, { x: target.x, y: target.y - TILE });
@@ -894,12 +919,14 @@ export class Game {
     }
 
     if (this.currentMapId === "normandie") {
-      // Rotomagus et la Boucherie de Yoann restent fermés : ni PNJ ni
-      // fonction de jeu précisée pour eux (voir GAME_DESIGN.md, section 4).
-      // Le Premier appartement et ESIGELEC ont un vrai portail (Tile.DoorApartment
-      // / Tile.DoorEsigelec) : on y entre en marchant dessus, pas au tap.
+      // Rotomagus reste fermé : ni PNJ ni fonction de jeu précisée (voir
+      // GAME_DESIGN.md, section 4). La Boucherie de Yoann l'est aussi tant
+      // que le DST de math n'est pas récupéré. Le Premier appartement,
+      // ESIGELEC et la Boucherie débloquée ont un vrai portail : on y entre
+      // en marchant dessus, pas au tap.
       for (const b of this.maps.normandie.buildings) {
-        if (b.door === "closed" && this.nearTap(wx, wy, { x: b.doorX, y: b.doorY })) {
+        const locked = b.door === "closed" || (b.door === "boucherie" && !this.maps.normandie.boucherieUnlocked);
+        if (locked && this.nearTap(wx, wy, { x: b.doorX, y: b.doorY })) {
           this.showHint(BUILDING_DOOR_LOCKED, 2.5);
           return;
         }
@@ -931,7 +958,10 @@ export class Game {
           this.dialogue.show("Bureau du prof", DST_MATH_REPEAT);
         } else {
           this.dialogue.show("Bureau du prof", DST_MATH_FOUND);
-          this.onDialogueEnd = () => this.gainItem("dst_math", 1);
+          this.onDialogueEnd = () => {
+            this.gainItem("dst_math", 1);
+            this.maps.normandie.unlockBoucherie();
+          };
         }
         return;
       }
@@ -944,6 +974,7 @@ export class Game {
           if (npc.id === "marmotte") this.talkToMarmotte(npc);
           else if (npc.id === "chouette") this.talkToChouette(npc);
           else if (npc.id === "geoffrey") this.talkToGeoffrey(npc);
+          else if (npc.id === "yoann") this.talkToYoann(npc);
           else this.talkToVache(npc);
         } else {
           this.showHint(`Approche-toi de ${npc.name} pour lui parler`, 2.5);
@@ -1120,6 +1151,16 @@ export class Game {
       };
     } else {
       this.dialogue.show(npc.name, GEOFFREY_REPEAT);
+    }
+  }
+
+  private talkToYoann(npc: Npc): void {
+    this.audio.play("dialogue");
+    if ((this.inventory.terrine ?? 0) > 0) {
+      this.dialogue.show(npc.name, YOANN_REPEAT);
+    } else {
+      this.dialogue.show(npc.name, YOANN_INTRO);
+      this.onDialogueEnd = () => this.gainItem("terrine", 1);
     }
   }
 
@@ -1332,7 +1373,11 @@ export class Game {
     // déclencherait le portail à tort.
     const onBoat = tile === Tile.Boat || (tile === Tile.Pontoon && this.inBoatZone());
     const isDoor =
-      tile === Tile.Door || tile === Tile.DoorApartment || tile === Tile.DoorEsigelec || tile === Tile.DoorDst;
+      tile === Tile.Door ||
+      tile === Tile.DoorApartment ||
+      tile === Tile.DoorEsigelec ||
+      tile === Tile.DoorDst ||
+      tile === Tile.DoorBoucherie;
     if (!isDoor && tile !== Tile.Exit && !onBoat) {
       this.portalArmed = true; // sortie de la zone : le portail se réarme
       return;
@@ -1373,14 +1418,19 @@ export class Game {
         this.enterMap("devoirSurveille", this.maps.devoirSurveille.spawn);
         this.saveNow();
       });
+    } else if (tile === Tile.DoorBoucherie) {
+      this.audio.play("portal");
+      this.startFade(() => {
+        this.enterMap("boucherie", this.maps.boucherie.spawn);
+        this.saveNow();
+      });
     } else if (tile === Tile.Exit) {
       this.audio.play("portal");
       const from = this.currentMapId;
       this.startFade(() => {
-        if (from === "appartement" || from === "esigelecHall") {
-          const door = this.maps.normandie.buildings.find(
-            (b) => b.door === (from === "appartement" ? "apartment" : "esigelec")
-          )!;
+        if (from === "appartement" || from === "esigelecHall" || from === "boucherie") {
+          const doorKind = from === "appartement" ? "apartment" : from === "esigelecHall" ? "esigelec" : "boucherie";
+          const door = this.maps.normandie.buildings.find((b) => b.door === doorKind)!;
           this.enterMap("normandie", door.outsideSpawn);
         } else if (from === "devoirSurveille") {
           this.enterMap("esigelecHall", this.maps.esigelecHall.returnFromDst);
@@ -1635,6 +1685,8 @@ export class Game {
       this.drawApartmentDecor(ctx);
     } else if (this.currentMapId === "devoirSurveille") {
       this.drawDevoirSurveilleDecor(ctx);
+    } else if (this.currentMapId === "boucherie") {
+      this.drawBoucherieDecor(ctx);
     }
   }
 
@@ -1656,6 +1708,15 @@ export class Game {
     ctx.font = "10px monospace";
     ctx.textAlign = "center";
     ctx.fillText("bureau", desk.x, desk.y - 12);
+  }
+
+  /** Étiquette de l'étale, dans la Boucherie de Yoann. */
+  private drawBoucherieDecor(ctx: CanvasRenderingContext2D): void {
+    const front = this.maps.boucherie.counterFront;
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("étale", front.x, front.y - 20);
   }
 
   /**

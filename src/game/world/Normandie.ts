@@ -5,36 +5,43 @@ import { GameMap } from "./GameMap";
 const SEA_ROWS = 8;
 
 /** Ce que la porte d'un bâtiment fait quand Poulpette marche dessus. */
-export type DoorKind = "apartment" | "esigelec" | "closed";
+export type DoorKind = "apartment" | "esigelec" | "boucherie" | "closed";
 
+/**
+ * Tuile posée à la génération. Pour la Boucherie, `Tile.DoorClosed` : la
+ * porte ne devient un vrai portail (`Tile.DoorBoucherie`) qu'une fois
+ * débloquée (voir `unlockBoucherie`, appelée par `Game.ts` selon l'inventaire).
+ */
 const DOOR_TILE: Record<DoorKind, Tile> = {
   apartment: Tile.DoorApartment,
   esigelec: Tile.DoorEsigelec,
+  boucherie: Tile.DoorClosed,
   closed: Tile.DoorClosed
 };
 
 /**
  * Bâtiments posés en dur (bornes de tuiles incluses). Nom affiché au-dessus
  * du bâtiment en jeu (voir `Game.ts::drawMap`) — utile au joueur comme au
- * pixel-artist pour savoir quel bloc deviendra quel bâtiment. Seuls le
- * Premier appartement et ESIGELEC ont un intérieur ; Rotomagus et la
- * Boucherie de Yoann restent fermés (`Game.ts` : ni PNJ ni fonction de jeu
- * précisée pour eux, voir GAME_DESIGN.md section 4).
+ * pixel-artist pour savoir quel bloc deviendra quel bâtiment. Le Premier
+ * appartement, ESIGELEC et la Boucherie de Yoann ont un intérieur (cette
+ * dernière verrouillée tant que le DST de math n'est pas récupéré, voir
+ * `unlockBoucherie`) ; Rotomagus reste fermé (ni PNJ ni fonction de jeu
+ * précisée, voir GAME_DESIGN.md section 4).
  */
 const BUILDINGS: ReadonlyArray<{ name: string; x0: number; y0: number; x1: number; y1: number; door: DoorKind }> = [
   { name: "Premier appartement", x0: 27, y0: 23, x1: 31, y1: 26, door: "apartment" },
   { name: "ESIGELEC", x0: 25, y0: 13, x1: 31, y1: 16, door: "esigelec" },
   { name: "Rotomagus", x0: 46, y0: 12, x1: 51, y1: 15, door: "closed" },
-  { name: "Boucherie de Yoann", x0: 6, y0: 33, x1: 10, y1: 36, door: "closed" }
+  { name: "Boucherie de Yoann", x0: 6, y0: 33, x1: 10, y1: 36, door: "boucherie" }
 ];
 
 /**
  * Normandie — troisième carte, très grande. Mer des Bulles au nord (même mer
  * que l'île des Guilis et l'île du Dodo), bocage normand sur les trois autres
- * bords. Le Premier appartement et ESIGELEC ont un vrai intérieur
- * (`ApartmentInterior`, `DevoirSurveilleInterior`) ; Rotomagus et la
- * Boucherie de Yoann restent posés en dur, sans intérieur pour l'instant
- * (voir GAME_DESIGN.md, section 4) ; seules les Vaches
+ * bords. Le Premier appartement, ESIGELEC et la Boucherie de Yoann ont un
+ * vrai intérieur (`ApartmentInterior`, `DevoirSurveilleInterior`,
+ * `BoucherieInterior`) ; Rotomagus reste posé en dur, sans intérieur pour
+ * l'instant (voir GAME_DESIGN.md, section 4). Seules les Vaches
  * (`Game.ts::populateNormandie`) peuplent la carte de PNJ pour le moment.
  */
 export class Normandie extends GameMap {
@@ -93,9 +100,29 @@ export class Normandie extends GameMap {
     ]
   };
 
+  /** Vrai une fois le DST de math récupéré : la porte de la Boucherie devient un vrai portail. */
+  private boucherieOpen = false;
+
+  get boucherieUnlocked(): boolean {
+    return this.boucherieOpen;
+  }
+
   constructor() {
     super(60, 44);
     this.generate();
+  }
+
+  /**
+   * Débloque la porte de la Boucherie de Yoann (`Game.ts` l'appelle dès que
+   * `inventory.dst_math > 0`, au chargement comme au ramassage) : bascule sa
+   * tuile de `Tile.DoorClosed` (solide, message « fermé ») vers
+   * `Tile.DoorBoucherie` (vrai portail, comme pour l'appartement et ESIGELEC).
+   */
+  unlockBoucherie(): void {
+    if (this.boucherieOpen) return;
+    this.boucherieOpen = true;
+    const b = BUILDINGS.find((x) => x.door === "boucherie")!;
+    this.set(Math.floor((b.x0 + b.x1) / 2), b.y1, Tile.DoorBoucherie);
   }
 
   private generate(): void {

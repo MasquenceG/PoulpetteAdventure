@@ -342,12 +342,13 @@ de Poulpette : retrouver ChatChoux et Choupisson).
 
 - [x] Carte (60×44, mer au nord, bocage sur les autres bords), bâtiments posés
       en dur, deux nouveaux monstres extérieurs (Chat sauvage, Mouette).
-- [ ] Trajet en bateau depuis l'île du Dodo (pas encore accessible en jeu).
-- [ ] PNJ (Geoffrey, Yoann, Vaches) et dialogue de révélation de la Grosse
-      Marmotte.
-- [ ] Fonction de gameplay des bâtiments (Premier appartement, ESIGELEC dont
-      « Devoir surveillé », Rotomagus, Boucherie de Yoann) — à préciser par
-      l'utilisateur.
-- [ ] Objets uniques légendaires (DST de math + 2 autres non encore nommés) et
-      réécriture du coût de la première amélioration de la maison.
+- [x] Trajet en bateau depuis l'île des Guilis, dialogue de révélation de la
+      Grosse Marmotte, PNJ Geoffrey et Yoann, Vaches.
+- [x] Fonction de gameplay des bâtiments : Premier appartement, ESIGELEC
+      (Hall d'entrée + « Devoir surveillé ») et Boucherie de Yoann ont tous
+      les trois un intérieur jouable. Rotomagus reste fermé, sans fonction
+      précisée par l'utilisateur.
+- [ ] Objets uniques légendaires : DST de math et Terrine de Yoann
+      implémentés, 1 autre encore non nommé ; réécriture du coût de la
+      première amélioration de la maison toujours en attente.
 

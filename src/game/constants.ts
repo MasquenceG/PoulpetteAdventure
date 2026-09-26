@@ -65,7 +65,12 @@ export enum Tile {
   /** Siège du coin salon (chaises autour des petites tables). */
   Chair = 31,
   /** Petite table du coin salon, style école d'ingénieurs. */
-  LoungeTable = 32
+  LoungeTable = 32,
+  // Intérieur de la Boucherie de Yoann
+  /** Étale/présentoir de boucherie : solide, barre la pièce en horizontal (l'arrière-boutique n'est jamais accessible). */
+  ButcherCounter = 33,
+  /** Portail (non solide) vers l'intérieur de la Boucherie de Yoann, en Normandie. Débloqué une fois le DST de math récupéré (voir `Normandie.ts::unlockBoucherie`). */
+  DoorBoucherie = 34
 }
 
 export const TILE_COLORS: Record<Tile, string> = {
@@ -101,7 +106,9 @@ export const TILE_COLORS: Record<Tile, string> = {
   [Tile.DoorDst]: "#5a3a20",
   [Tile.GlassWall]: "#a8d8e8",
   [Tile.Chair]: "#4a6b7a",
-  [Tile.LoungeTable]: "#b8b0a0"
+  [Tile.LoungeTable]: "#b8b0a0",
+  [Tile.ButcherCounter]: "#c94f4f",
+  [Tile.DoorBoucherie]: "#5a3a20"
 };
 
 export const SOLID_TILES: ReadonlySet<Tile> = new Set([
@@ -121,7 +128,8 @@ export const SOLID_TILES: ReadonlySet<Tile> = new Set([
   Tile.TeacherDesk,
   Tile.GlassWall,
   Tile.Chair,
-  Tile.LoungeTable
+  Tile.LoungeTable,
+  Tile.ButcherCounter
 ]);
 
 /** Tuiles qui déclenchent une transition quand Poulpette marche dessus. */
@@ -130,6 +138,7 @@ export const PORTAL_TILES: ReadonlySet<Tile> = new Set([
   Tile.DoorApartment,
   Tile.DoorEsigelec,
   Tile.DoorDst,
+  Tile.DoorBoucherie,
   Tile.Exit,
   Tile.Boat
 ]);

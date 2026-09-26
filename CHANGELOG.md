@@ -9,6 +9,38 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-26 — branche `claude/boucherie-yoann`
+
+- **La Boucherie de Yoann devient un intérieur jouable** (nouvelle carte
+  `BoucherieInterior.ts`, même taille que la maison de Poulpette au niveau
+  1). Un étale (nouvelle tuile `Tile.ButcherCounter`, solide) barre toute la
+  largeur de la pièce en horizontal : l'arrière-boutique, où se tient
+  **Yoann**, n'est jamais accessible — Poulpette lui parle par-dessus le
+  comptoir.
+- **La porte de la Boucherie se débloque avec le DST de math** : tant que
+  Poulpette ne l'a pas récupéré (dans Devoir surveillé), elle reste une
+  porte fermée classique (message « C'est fermé pour l'instant »). Dès
+  qu'elle l'obtient — au ramassage comme au chargement d'une sauvegarde qui
+  l'aurait déjà — `Normandie.ts::unlockBoucherie()` bascule sa tuile vers un
+  vrai portail (`Tile.DoorBoucherie`). Pas de nouveau champ de sauvegarde :
+  l'état est entièrement dérivé de l'inventaire, donc pas de bump de
+  `SAVE_VERSION` (purement additif, comme `esigelecHall`/`devoirSurveille`
+  en leur temps).
+- **Yoann rejoint le jeu** (`Game.ts::populateBoucherie`/`talkToYoann`) :
+  même discours que Geoffrey (Poulpette décrit ChatChoux et Choupisson,
+  Yoann répond que ça fait longtemps qu'il ne les a pas vus), puis lui offre
+  une **terrine** — nouvel objet légendaire (`terrine` dans `items.ts`),
+  affiché dans la section « Objets légendaires » du Sac aux côtés du DST de
+  math. En reparlant à Yoann ensuite, il s'excuse d'avoir des clients.
+- Page `/debug` : trois nouveaux scénarios (porte fermée, dans la Boucherie
+  avant de parler à Yoann, terrine déjà reçue) et une nouvelle téléportation.
+- `GAME_DESIGN.md` mis à jour (sections 1, 2, 3, 4, 5, 6, 7).
+- Vérifié sous Chromium (captures d'écran, aucune erreur console) : porte
+  fermée tant que le DST de math n'est pas en poche, porte débloquée aussi
+  bien au ramassage qu'au chargement d'une sauvegarde qui l'a déjà, dialogue
+  complet avec Yoann puis terrine dans le Sac, dialogue de répétition après
+  une première rencontre.
+
 ### 2026-09-26 — branche `claude/esigelec-hall-geoffrey`
 
 - **Hall d'entrée d'ESIGELEC agrandi** (8×6 → 16×10 tuiles). Son mur sud

@@ -47,6 +47,7 @@ import { Normandie } from "../game/world/Normandie";
 import { ApartmentInterior } from "../game/world/ApartmentInterior";
 import { EsigelecHallInterior } from "../game/world/EsigelecHallInterior";
 import { DevoirSurveilleInterior } from "../game/world/DevoirSurveilleInterior";
+import { BoucherieInterior } from "../game/world/BoucherieInterior";
 
 // ------------------------------------------------------------------ données
 
@@ -72,7 +73,8 @@ const MAP_NAMES: Record<MapId, string> = {
   normandie: "Normandie",
   appartement: "Premier appartement",
   esigelecHall: "Hall d'entrée (ESIGELEC)",
-  devoirSurveille: "Devoir surveillé"
+  devoirSurveille: "Devoir surveillé",
+  boucherie: "Boucherie de Yoann"
 };
 
 const STAGE_NAMES: Record<QuestStage, string> = {
@@ -149,6 +151,7 @@ const normandie = new Normandie();
 const apartment = new ApartmentInterior();
 const esigelecHall = new EsigelecHallInterior();
 const devoirSurveille = new DevoirSurveilleInterior();
+const boucherie = new BoucherieInterior();
 
 const TELEPORTS: Teleport[] = [
   { label: "Guilis — départ", map: "guilis", point: () => guilis.spawn },
@@ -167,7 +170,8 @@ const TELEPORTS: Teleport[] = [
     map: "esigelecHall",
     point: () => ({ x: esigelecHall.geoffreySpot.x, y: esigelecHall.geoffreySpot.y + TILE })
   },
-  { label: "Devoir surveillé — bureau du prof (DST)", map: "devoirSurveille", point: () => ({ x: devoirSurveille.deskPickup.x, y: devoirSurveille.deskPickup.y + TILE }) }
+  { label: "Devoir surveillé — bureau du prof (DST)", map: "devoirSurveille", point: () => ({ x: devoirSurveille.deskPickup.x, y: devoirSurveille.deskPickup.y + TILE }) },
+  { label: "Boucherie de Yoann — devant l'étale", map: "boucherie", point: () => boucherie.counterFront }
 ];
 
 // ------------------------------------------------------------------- état
@@ -681,6 +685,88 @@ const SCENARIOS: Scenario[] = [
       // +TILE : le bureau est une tuile solide (Tile.TeacherDesk), se
       // téléporter pile dessus ferait renvoyer Poulpette au spawn (collides()).
       placeAt(d, "devoirSurveille", { x: devoirSurveille.deskPickup.x, y: devoirSurveille.deskPickup.y + TILE });
+      return d;
+    }
+  },
+  {
+    label: "🥩 Devant la Boucherie (fermée)",
+    hint: "Poulpette devant la porte de la Boucherie de Yoann, DST de math pas encore récupéré : la porte reste fermée.",
+    build: () => {
+      const d = fresh();
+      tutorialDone(d);
+      d.quests.voyage = { stage: "done", step: 4, gloutonets: 0, cassonade: 3 };
+      d.quests.capNormandie = { stage: "active", step: 4 };
+      d.player.level = 5;
+      d.player.xp = xpForLevel(5);
+      d.player.hp = maxHpOf(d);
+      d.flags.boatUnlocked = true;
+      addUnique(d.flags.talkedTo, "chouette", "chouette_intro");
+      addUnique(
+        d.flags.seen,
+        "boat:depart",
+        "map:dodo",
+        "map:maison",
+        "home:first",
+        "marmotte:photo_hint",
+        "normandie:arrival"
+      );
+      const boucherieDoor = normandie.buildings.find((b) => b.door === "boucherie")!;
+      placeAt(d, "normandie", boucherieDoor.outsideSpawn);
+      return d;
+    }
+  },
+  {
+    label: "🥩 Dans la Boucherie de Yoann",
+    hint: "DST de math en poche, porte débloquée : Poulpette devant l'étale, terrine pas encore reçue.",
+    build: () => {
+      const d = fresh();
+      tutorialDone(d);
+      d.quests.voyage = { stage: "done", step: 4, gloutonets: 0, cassonade: 3 };
+      d.quests.capNormandie = { stage: "active", step: 4 };
+      d.player.level = 5;
+      d.player.xp = xpForLevel(5);
+      d.player.hp = maxHpOf(d);
+      d.flags.boatUnlocked = true;
+      d.inventory.dst_math = 1;
+      addUnique(d.flags.talkedTo, "chouette", "chouette_intro");
+      addUnique(
+        d.flags.seen,
+        "boat:depart",
+        "map:dodo",
+        "map:maison",
+        "home:first",
+        "marmotte:photo_hint",
+        "normandie:arrival"
+      );
+      placeAt(d, "boucherie", boucherie.counterFront);
+      return d;
+    }
+  },
+  {
+    label: "🥩 Terrine déjà reçue",
+    hint: "Poulpette a déjà parlé à Yoann : la terrine est dans le Sac, il a maintenant des clients.",
+    build: () => {
+      const d = fresh();
+      tutorialDone(d);
+      d.quests.voyage = { stage: "done", step: 4, gloutonets: 0, cassonade: 3 };
+      d.quests.capNormandie = { stage: "active", step: 4 };
+      d.player.level = 5;
+      d.player.xp = xpForLevel(5);
+      d.player.hp = maxHpOf(d);
+      d.flags.boatUnlocked = true;
+      d.inventory.dst_math = 1;
+      d.inventory.terrine = 1;
+      addUnique(d.flags.talkedTo, "chouette", "chouette_intro");
+      addUnique(
+        d.flags.seen,
+        "boat:depart",
+        "map:dodo",
+        "map:maison",
+        "home:first",
+        "marmotte:photo_hint",
+        "normandie:arrival"
+      );
+      placeAt(d, "boucherie", boucherie.counterFront);
       return d;
     }
   },
