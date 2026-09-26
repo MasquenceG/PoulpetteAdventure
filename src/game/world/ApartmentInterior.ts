@@ -6,7 +6,7 @@ import { GameMap } from "./GameMap";
  * ChatChoux et Choupisson (pas celui de Poulpette), désormais vide. Murs
  * blancs, canapé anthracite, meuble télé gris avec petite télé noire, table
  * blanche — décor donné explicitement par l'utilisateur. La note ESIGELEC
- * est posée sur la table (voir `Game.ts::talkToTable`).
+ * est posée sur la table (voir `Game.ts::handleTap`).
  */
 export class ApartmentInterior extends GameMap {
   readonly id = "appartement";

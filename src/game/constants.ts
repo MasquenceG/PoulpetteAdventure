@@ -50,7 +50,7 @@ export enum Tile {
   Sofa = 24,
   /** Meuble télé gris (avec petite télé noire, dessinée par-dessus). */
   TvStand = 25,
-  /** Table blanche : la note ESIGELEC y est posée (voir `Game.ts::talkToTable`). */
+  /** Table blanche : la note ESIGELEC y est posée (voir `Game.ts::handleTap`). */
   TableWhite = 26,
   // Intérieur d'ESIGELEC (« Devoir surveillé »)
   /** Pupitre d'élève, en rangées. */
