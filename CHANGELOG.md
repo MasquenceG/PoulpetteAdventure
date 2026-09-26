@@ -38,6 +38,16 @@ adapté à un projet solo : date, branche/PR, résumé.
   d'une carte à la fois), ramassage du DST de math (dialogue + item dans
   l'inventaire), section « Objets légendaires » affichée correctement dans
   le Sac.
+- **Revue `tech-lead`** : 🔶 deux téléports/scénarios `/debug` (bureau du
+  prof, table de l'appartement) plaçaient Poulpette **pile sur** une tuile
+  solide (`Tile.TeacherDesk`/`Tile.TableWhite`) — le filet de sécurité de
+  `enterMap()` la renvoyait alors silencieusement au spawn, sans erreur
+  console, donnant l'illusion d'avoir testé le tap alors que la position
+  réelle différait. Corrigé (décalage d'une case, même principe que
+  « Guilis — ponton du Bato » déjà existant) sur les 4 occurrences (2
+  téléports + 2 scénarios). 🟢 Garde défensive ajoutée dans `consumeItem()`
+  (`if (def.legendary) return false`) pour que « jamais consommable » soit
+  porté par le code plutôt que par une coïncidence (`dst_math.heal === 0`).
 
 ### 2026-09-26 — branche `claude/normandie-interieurs`
 

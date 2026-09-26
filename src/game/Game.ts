@@ -772,7 +772,10 @@ export class Game {
 
   private consumeItem(id: ItemId): boolean {
     const def = ITEMS[id];
-    if (def.heal === 0) return false;
+    // Un objet légendaire ne se consomme jamais, même si un futur ajout lui
+    // donne un jour un `heal` non nul (ItemDef.legendary est l'intention,
+    // pas seulement une coïncidence avec dst_math.heal === 0).
+    if (def.legendary || def.heal === 0) return false;
     if (this.player.hp >= this.player.maxHp) return false;
     if (!removeItem(this.inventory, id, 1)) return false;
     this.player.hp =

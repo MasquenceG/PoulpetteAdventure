@@ -157,9 +157,11 @@ const TELEPORTS: Teleport[] = [
   { label: "Dodo — ponton", map: "dodo", point: () => dodo.spawn },
   { label: "Dodo — jardin de cassonade", map: "dodo", point: () => ({ x: 29 * TILE, y: 6.5 * TILE }) },
   { label: "Normandie — arrivée", map: "normandie", point: () => normandie.spawn },
-  { label: "Premier appartement — table", map: "appartement", point: () => apartment.table },
+  // -TILE : table/bureau sont des tuiles solides (Tile.TableWhite/TeacherDesk),
+  // se téléporter pile dessus ferait renvoyer Poulpette au spawn (collides()).
+  { label: "Premier appartement — table", map: "appartement", point: () => ({ x: apartment.table.x, y: apartment.table.y + TILE }) },
   { label: "Hall d'entrée ESIGELEC — entrée", map: "esigelecHall", point: () => esigelecHall.spawn },
-  { label: "Devoir surveillé — bureau du prof (DST)", map: "devoirSurveille", point: () => devoirSurveille.deskPickup }
+  { label: "Devoir surveillé — bureau du prof (DST)", map: "devoirSurveille", point: () => ({ x: devoirSurveille.deskPickup.x, y: devoirSurveille.deskPickup.y + TILE }) }
 ];
 
 // ------------------------------------------------------------------- état
@@ -590,7 +592,9 @@ const SCENARIOS: Scenario[] = [
         "marmotte:photo_hint",
         "normandie:arrival"
       );
-      placeAt(d, "appartement", apartment.table);
+      // +TILE : la table est une tuile solide (Tile.TableWhite), se
+      // téléporter pile dessus ferait renvoyer Poulpette au spawn (collides()).
+      placeAt(d, "appartement", { x: apartment.table.x, y: apartment.table.y + TILE });
       return d;
     }
   },
@@ -642,7 +646,9 @@ const SCENARIOS: Scenario[] = [
         "marmotte:photo_hint",
         "normandie:arrival"
       );
-      placeAt(d, "devoirSurveille", devoirSurveille.deskPickup);
+      // +TILE : le bureau est une tuile solide (Tile.TeacherDesk), se
+      // téléporter pile dessus ferait renvoyer Poulpette au spawn (collides()).
+      placeAt(d, "devoirSurveille", { x: devoirSurveille.deskPickup.x, y: devoirSurveille.deskPickup.y + TILE });
       return d;
     }
   },
