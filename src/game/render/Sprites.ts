@@ -90,6 +90,16 @@ export const SPRITES = {
   // net), AFFICHEE a 64x64 unites inchangees, bas sur la ligne 44 (cercle de
   // collision Npc : centre 32, rayon 12).
   npc_chouette: S("npc_chouette.png", 4, 192, 192, 64, 64),
+  // PNJ de Normandie : dessines avec Aseprite (assets-src/personnages/<pnj>/),
+  // natif x3 (downscale plus-proche-voisin net), bas du personnage = centre du
+  // cadre + rayon du Npc (12).
+  // Geoffrey (Hall d'ESIGELEC) : natif 192x288, AFFICHE 64x96, bas ligne 60.
+  npc_geoffrey: S("npc_geoffrey.png", 4, 192, 288, 64, 96),
+  // Yoann (Boucherie) : natif 192x240, AFFICHE 64x80, bas ligne 52.
+  npc_yoann: S("npc_yoann.png", 4, 192, 240, 64, 80),
+  // Vache (pature) : 4 frames de marche de profil vers la droite (miroir par
+  // Npc.draw), natif 192x192, AFFICHEE 64x64, sabots ligne 44.
+  npc_vache: S("npc_vache.png", 4, 192, 192, 64, 64),
   // Tuiles
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
   // tuiles et dessinée à la taille de la carte en unités monde (deux derniers
