@@ -9,6 +9,35 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-26 — branche `claude/normandie-guilis-portes`
+
+- **Correction : la route de la carte du monde partait de l'île du Dodo au
+  lieu de l'île des Guilis** (retour utilisateur après test sur téléphone,
+  suite directe de la branche précédente) — `WorldMapPanel` traçait un
+  trait pointillé consécutif Guilis→Dodo→Normandie ; il relie maintenant
+  chaque île directement à l'île des Guilis (le hub), en étoile
+  (Guilis↔Dodo et Guilis↔Normandie), plus robuste si une 4e destination
+  s'ajoute un jour. `GAME_DESIGN.md` (sections 4, 5, 7) et le schéma
+  Mermaid mis à jour en conséquence.
+- **Marqueur Normandie repositionné** sur la carte du monde (`fx/fy`), en
+  bas à gauche de l'île des Guilis (autre retour utilisateur), au lieu du
+  coin supérieur droit — repris de la position provisoire posée lors de sa
+  création.
+- **Ajout de portes sur les bâtiments de Normandie** (Premier appartement,
+  ESIGELEC, Rotomagus, Boucherie de Yoann) : ils n'avaient aucune porte,
+  juste des blocs pleins. Nouvelle tuile `Tile.DoorClosed` (solide, sans
+  portail — à ne pas confondre avec `Tile.Door`, qui est toujours LE
+  portail vers l'intérieur de la maison de Poulpette, quelle que soit la
+  carte), posée au centre du mur sud de chaque bâtiment. Purement
+  décoratif pour l'instant, cohérent avec le fait qu'aucun de ces
+  bâtiments n'a d'intérieur modélisé — la porte du Premier appartement
+  tombe pile au-dessus de la note ESIGELEC (`appartementNote`), déjà
+  placée juste au sud.
+- Vérifié sous Chromium (captures d'écran, aucune erreur console) :
+  nouveau tracé Guilis→Dodo / Guilis→Normandie sur la carte du monde,
+  portes visibles sur ESIGELEC + Premier appartement et sur la Boucherie
+  de Yoann.
+
 ### 2026-09-26 — branche `claude/normandie-carte-dodo`
 
 - **Normandie ne doit apparaître sur la carte du monde qu'une fois

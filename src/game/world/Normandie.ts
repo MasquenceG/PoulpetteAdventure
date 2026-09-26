@@ -59,11 +59,17 @@ export class Normandie extends GameMap {
     }
     for (let x = 0; x < this.width; x++) this.set(x, this.height - 1, Tile.Hedge);
 
-    // Bâtiments : posés en dur (aucune fonction de gameplay pour l'instant)
+    // Bâtiments : posés en dur (aucune fonction de gameplay pour l'instant),
+    // chacun avec une porte décorative au centre du mur sud (Tile.DoorClosed :
+    // solide, pas de portail — pas d'intérieur modélisé pour ces bâtiments).
     this.fillRect(27, 23, 31, 26, Tile.House); // Premier appartement, centre
+    this.addDoor(27, 31, 26);
     this.fillRect(25, 13, 31, 16, Tile.House); // ESIGELEC, nord
+    this.addDoor(25, 31, 16);
     this.fillRect(46, 12, 51, 15, Tile.House); // Rotomagus, nord-est
+    this.addDoor(46, 51, 15);
     this.fillRect(6, 33, 10, 36, Tile.House); // Boucherie de Yoann, sud-ouest
+    this.addDoor(6, 10, 36);
 
     // Champ à Vaches, sud-est : enclos de haies avec une entrée, encore vide
     // (les Vaches elles-mêmes arriveront avec le prochain lot PNJ).
@@ -99,6 +105,11 @@ export class Normandie extends GameMap {
 
     // Bordure de la carte : plage puis eau peu profonde avant l'eau profonde
     this.addShallowShoreline();
+  }
+
+  /** Porte décorative au centre du mur sud d'un bâtiment (bornes x incluses). */
+  private addDoor(x0: number, x1: number, southY: number): void {
+    this.set(Math.floor((x0 + x1) / 2), southY, Tile.DoorClosed);
   }
 
   /** Remplit un rectangle de tuiles (bornes incluses). */

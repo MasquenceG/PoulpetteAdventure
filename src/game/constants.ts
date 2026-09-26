@@ -31,7 +31,14 @@ export enum Tile {
   Tree = 18,
   // Normandie
   /** Haie de bocage : solide, comme un tronc d'arbre. */
-  Hedge = 19
+  Hedge = 19,
+  /**
+   * Porte décorative, solide (pas de portail) : marque l'entrée d'un
+   * bâtiment sans intérieur modélisé pour l'instant (bâtiments de
+   * Normandie). À ne pas confondre avec `Tile.Door`, qui est LE portail
+   * vers l'intérieur de la maison de Poulpette.
+   */
+  DoorClosed = 20
 }
 
 export const TILE_COLORS: Record<Tile, string> = {
@@ -54,7 +61,8 @@ export const TILE_COLORS: Record<Tile, string> = {
   [Tile.Reef]: "#6f7f86",
   [Tile.Moss]: "#3f7a5a",
   [Tile.Tree]: "#2f6b34",
-  [Tile.Hedge]: "#4a7a3a"
+  [Tile.Hedge]: "#4a7a3a",
+  [Tile.DoorClosed]: "#5a3a20"
 };
 
 export const SOLID_TILES: ReadonlySet<Tile> = new Set([
@@ -64,7 +72,8 @@ export const SOLID_TILES: ReadonlySet<Tile> = new Set([
   Tile.Wall,
   Tile.Reef,
   Tile.Tree,
-  Tile.Hedge
+  Tile.Hedge,
+  Tile.DoorClosed
 ]);
 
 /** Tuiles qui déclenchent une transition quand Poulpette marche dessus. */
