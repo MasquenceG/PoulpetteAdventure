@@ -56,7 +56,9 @@ export enum Tile {
   /** Pupitre d'élève, en rangées. */
   Desk = 27,
   /** Bureau du professeur, à l'avant de la salle. */
-  TeacherDesk = 28
+  TeacherDesk = 28,
+  /** Portail (non solide), depuis le Hall d'entrée d'ESIGELEC, vers la salle de DST de math. */
+  DoorDst = 29
 }
 
 export const TILE_COLORS: Record<Tile, string> = {
@@ -88,7 +90,8 @@ export const TILE_COLORS: Record<Tile, string> = {
   [Tile.TvStand]: "#7a7f87",
   [Tile.TableWhite]: "#f5f0dc",
   [Tile.Desk]: "#8a6a3a",
-  [Tile.TeacherDesk]: "#6b4a2e"
+  [Tile.TeacherDesk]: "#6b4a2e",
+  [Tile.DoorDst]: "#5a3a20"
 };
 
 export const SOLID_TILES: ReadonlySet<Tile> = new Set([
@@ -113,6 +116,7 @@ export const PORTAL_TILES: ReadonlySet<Tile> = new Set([
   Tile.Door,
   Tile.DoorApartment,
   Tile.DoorEsigelec,
+  Tile.DoorDst,
   Tile.Exit,
   Tile.Boat
 ]);

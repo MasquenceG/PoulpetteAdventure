@@ -45,6 +45,7 @@ import { DodoIsland } from "../game/world/DodoIsland";
 import { HomeInterior } from "../game/world/HomeInterior";
 import { Normandie } from "../game/world/Normandie";
 import { ApartmentInterior } from "../game/world/ApartmentInterior";
+import { EsigelecHallInterior } from "../game/world/EsigelecHallInterior";
 import { DevoirSurveilleInterior } from "../game/world/DevoirSurveilleInterior";
 
 // ------------------------------------------------------------------ données
@@ -70,6 +71,7 @@ const MAP_NAMES: Record<MapId, string> = {
   maison: "Maison de Poulpette",
   normandie: "Normandie",
   appartement: "Premier appartement",
+  esigelecHall: "Hall d'entrée (ESIGELEC)",
   devoirSurveille: "Devoir surveillé"
 };
 
@@ -144,6 +146,7 @@ const guilis = new GuilisIsland();
 const dodo = new DodoIsland();
 const normandie = new Normandie();
 const apartment = new ApartmentInterior();
+const esigelecHall = new EsigelecHallInterior();
 const devoirSurveille = new DevoirSurveilleInterior();
 
 const TELEPORTS: Teleport[] = [
@@ -155,7 +158,8 @@ const TELEPORTS: Teleport[] = [
   { label: "Dodo — jardin de cassonade", map: "dodo", point: () => ({ x: 29 * TILE, y: 6.5 * TILE }) },
   { label: "Normandie — arrivée", map: "normandie", point: () => normandie.spawn },
   { label: "Premier appartement — table", map: "appartement", point: () => apartment.table },
-  { label: "Devoir surveillé — entrée", map: "devoirSurveille", point: () => devoirSurveille.spawn }
+  { label: "Hall d'entrée ESIGELEC — entrée", map: "esigelecHall", point: () => esigelecHall.spawn },
+  { label: "Devoir surveillé — bureau du prof (DST)", map: "devoirSurveille", point: () => devoirSurveille.deskPickup }
 ];
 
 // ------------------------------------------------------------------- état
@@ -591,8 +595,8 @@ const SCENARIOS: Scenario[] = [
     }
   },
   {
-    label: "🏫 Devoir surveillé",
-    hint: "Poulpette dans la salle de classe d'ESIGELEC (note déjà lue, en route pour l'ESIGELEC).",
+    label: "🚪 Hall d'entrée ESIGELEC",
+    hint: "Poulpette dans le hall d'entrée d'ESIGELEC, entre la rue et la salle de DST.",
     build: () => {
       const d = fresh();
       tutorialDone(d);
@@ -612,7 +616,33 @@ const SCENARIOS: Scenario[] = [
         "marmotte:photo_hint",
         "normandie:arrival"
       );
-      placeAt(d, "devoirSurveille", devoirSurveille.spawn);
+      placeAt(d, "esigelecHall", esigelecHall.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🏫 Devoir surveillé",
+    hint: "Poulpette devant le bureau du prof, dans la salle de DST de math (DST pas encore récupéré).",
+    build: () => {
+      const d = fresh();
+      tutorialDone(d);
+      d.quests.voyage = { stage: "done", step: 4, gloutonets: 0, cassonade: 3 };
+      d.quests.capNormandie = { stage: "active", step: 3 };
+      d.player.level = 5;
+      d.player.xp = xpForLevel(5);
+      d.player.hp = maxHpOf(d);
+      d.flags.boatUnlocked = true;
+      addUnique(d.flags.talkedTo, "chouette", "chouette_intro");
+      addUnique(
+        d.flags.seen,
+        "boat:depart",
+        "map:dodo",
+        "map:maison",
+        "home:first",
+        "marmotte:photo_hint",
+        "normandie:arrival"
+      );
+      placeAt(d, "devoirSurveille", devoirSurveille.deskPickup);
       return d;
     }
   },

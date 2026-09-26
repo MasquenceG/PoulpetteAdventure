@@ -1,12 +1,14 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { ROOM_SIZE } from "./HomeInterior";
 
 /**
  * Intérieur du Premier appartement, en Normandie : l'ancien appartement de
- * ChatChoux et Choupisson (pas celui de Poulpette), désormais vide. Murs
- * blancs, canapé anthracite, meuble télé gris avec petite télé noire, table
- * blanche — décor donné explicitement par l'utilisateur. La note ESIGELEC
- * est posée sur la table (voir `Game.ts::handleTap`).
+ * ChatChoux et Choupisson (pas celui de Poulpette), désormais vide. Même
+ * taille que la maison de Poulpette au niveau 1 (demande utilisateur).
+ * Murs blancs, canapé anthracite, meuble télé gris avec petite télé noire,
+ * table blanche — décor donné explicitement par l'utilisateur. La note
+ * ESIGELEC est posée sur la table (voir `Game.ts::handleTap`).
  */
 export class ApartmentInterior extends GameMap {
   readonly id = "appartement";
@@ -16,14 +18,16 @@ export class ApartmentInterior extends GameMap {
   readonly respawn: { x: number; y: number };
 
   /** Centre de la table blanche : tap pour lire la note. */
-  readonly table = { x: 5.5 * TILE, y: 4.5 * TILE };
+  readonly table: { x: number; y: number };
 
   constructor() {
-    super(10, 7);
+    const size = ROOM_SIZE[1]; // niveau 1 — Cabane, même taille que la maison de Poulpette
+    super(size.w, size.h);
     this.generate();
     const doorX = Math.floor(this.width / 2);
     this.spawn = { x: (doorX + 0.5) * TILE, y: (this.height - 2 + 0.5) * TILE };
     this.respawn = { ...this.spawn };
+    this.table = { x: (doorX + 0.5) * TILE, y: 4.5 * TILE };
   }
 
   private generate(): void {
@@ -40,9 +44,9 @@ export class ApartmentInterior extends GameMap {
     // Canapé anthracite, contre le mur nord-ouest
     this.set(2, 2, Tile.Sofa);
     this.set(3, 2, Tile.Sofa);
-    // Meuble télé gris, face au canapé
-    this.set(7, 2, Tile.TvStand);
+    // Meuble télé gris, face au canapé, mur nord-est
+    this.set(this.width - 3, 2, Tile.TvStand);
     // Table blanche, au centre
-    this.set(5, 4, Tile.TableWhite);
+    this.set(doorX, 4, Tile.TableWhite);
   }
 }

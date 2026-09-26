@@ -14,6 +14,7 @@ import { DodoIsland } from "./world/DodoIsland";
 import { HomeInterior } from "./world/HomeInterior";
 import { Normandie } from "./world/Normandie";
 import { ApartmentInterior } from "./world/ApartmentInterior";
+import { EsigelecHallInterior } from "./world/EsigelecHallInterior";
 import { DevoirSurveilleInterior } from "./world/DevoirSurveilleInterior";
 import { ATTACK_MIN_DOT, ATTACK_REACH, Player } from "./entities/Player";
 import { Npc } from "./entities/Npc";
@@ -210,6 +211,12 @@ const NOTE_ESIGELEC_REPEAT = [
 const VACHE_LINES = ["Meuuuh."];
 /** Portes décoratives des bâtiments de Normandie : aucune n'a d'intérieur pour l'instant. */
 const BUILDING_DOOR_LOCKED = "C'est fermé pour l'instant. Reviens plus tard !";
+const DST_MATH_FOUND = [
+  "Sur le bureau du prof, une copie oubliée : le nom « ChatChoux » en haut, souligné deux fois.",
+  "Un DST de maths, presque impeccable. Poulpette reconnaît cette écriture entre mille.",
+  "Elle la glisse précieusement dans son sac. Un petit bout de ChatChoux, retrouvé."
+];
+const DST_MATH_REPEAT = ["La copie de ChatChoux est bien à l'abri dans le sac de Poulpette."];
 
 const CHOUETTE_INTRO = [
   "Hou-hou… ? Oh, une petite bulle toute blanche. Bienvenue, bienvenue.",
@@ -258,6 +265,7 @@ export class Game {
     maison: HomeInterior;
     normandie: Normandie;
     appartement: ApartmentInterior;
+    esigelecHall: EsigelecHallInterior;
     devoirSurveille: DevoirSurveilleInterior;
   };
   private currentMapId: MapId = "guilis";
@@ -339,6 +347,7 @@ export class Game {
       maison: new HomeInterior(1),
       normandie: new Normandie(),
       appartement: new ApartmentInterior(),
+      esigelecHall: new EsigelecHallInterior(),
       devoirSurveille: new DevoirSurveilleInterior()
     };
     this.map = this.maps.guilis;
@@ -658,6 +667,7 @@ export class Game {
         // Jamais atteints via le Bato (intérieurs), juste pour satisfaire le type
         maison: this.maps.maison.spawn,
         appartement: this.maps.appartement.spawn,
+        esigelecHall: this.maps.esigelecHall.spawn,
         devoirSurveille: this.maps.devoirSurveille.spawn
       };
       const target = targets[to];
@@ -886,6 +896,20 @@ export class Game {
           };
         } else {
           this.dialogue.show("La note", NOTE_ESIGELEC_REPEAT);
+        }
+        return;
+      }
+    }
+
+    if (this.currentMapId === "devoirSurveille") {
+      const desk = this.maps.devoirSurveille.deskPickup;
+      if (this.nearTap(wx, wy, desk)) {
+        this.audio.play("dialogue");
+        if ((this.inventory.dst_math ?? 0) > 0) {
+          this.dialogue.show("Bureau du prof", DST_MATH_REPEAT);
+        } else {
+          this.dialogue.show("Bureau du prof", DST_MATH_FOUND);
+          this.onDialogueEnd = () => this.gainItem("dst_math", 1);
         }
         return;
       }
@@ -1272,7 +1296,8 @@ export class Game {
     // voisine qui chevauche le rectangle (mesuré sur la carte peinte)
     // déclencherait le portail à tort.
     const onBoat = tile === Tile.Boat || (tile === Tile.Pontoon && this.inBoatZone());
-    const isDoor = tile === Tile.Door || tile === Tile.DoorApartment || tile === Tile.DoorEsigelec;
+    const isDoor =
+      tile === Tile.Door || tile === Tile.DoorApartment || tile === Tile.DoorEsigelec || tile === Tile.DoorDst;
     if (!isDoor && tile !== Tile.Exit && !onBoat) {
       this.portalArmed = true; // sortie de la zone : le portail se réarme
       return;
@@ -1304,6 +1329,12 @@ export class Game {
     } else if (tile === Tile.DoorEsigelec) {
       this.audio.play("portal");
       this.startFade(() => {
+        this.enterMap("esigelecHall", this.maps.esigelecHall.spawn);
+        this.saveNow();
+      });
+    } else if (tile === Tile.DoorDst) {
+      this.audio.play("portal");
+      this.startFade(() => {
         this.enterMap("devoirSurveille", this.maps.devoirSurveille.spawn);
         this.saveNow();
       });
@@ -1311,9 +1342,13 @@ export class Game {
       this.audio.play("portal");
       const from = this.currentMapId;
       this.startFade(() => {
-        if (from === "appartement" || from === "devoirSurveille") {
-          const door = this.maps.normandie.buildings.find((b) => b.door === (from === "appartement" ? "apartment" : "esigelec"))!;
+        if (from === "appartement" || from === "esigelecHall") {
+          const door = this.maps.normandie.buildings.find(
+            (b) => b.door === (from === "appartement" ? "apartment" : "esigelec")
+          )!;
           this.enterMap("normandie", door.outsideSpawn);
+        } else if (from === "devoirSurveille") {
+          this.enterMap("esigelecHall", this.maps.esigelecHall.returnFromDst);
         } else {
           this.enterMap("guilis", this.maps.guilis.doorSpawn);
         }
@@ -1522,7 +1557,8 @@ export class Game {
           tile === Tile.Door ||
           tile === Tile.Exit ||
           tile === Tile.DoorApartment ||
-          tile === Tile.DoorEsigelec
+          tile === Tile.DoorEsigelec ||
+          tile === Tile.DoorDst
         ) {
           if (!this.sprites.drawTile(ctx, "prop_door", x * TILE, y * TILE, TILE)) {
             ctx.fillStyle = "#e8c24a";
@@ -1573,17 +1609,18 @@ export class Game {
     ctx.fillStyle = "rgba(255,255,255,0.75)";
     ctx.font = "10px monospace";
     ctx.textAlign = "center";
-    ctx.fillText("canapé", 3 * TILE - 16, 2 * TILE - 4);
-    ctx.fillText("télé", 8 * TILE - 16, 2 * TILE - 4);
+    ctx.fillText("canapé", 3 * TILE, 2 * TILE - 4); // canapé sur 2 tuiles (2,3), centre = 3*TILE
+    ctx.fillText("télé", (home.width - 3 + 0.5) * TILE, 2 * TILE - 4);
     ctx.fillText("table", home.table.x, home.table.y - 12);
   }
 
-  /** Étiquette du bureau du prof dans « Devoir surveillé » (intérieur d'ESIGELEC). */
+  /** Étiquette du bureau du prof (DST de math) dans « Devoir surveillé » (intérieur d'ESIGELEC). */
   private drawDevoirSurveilleDecor(ctx: CanvasRenderingContext2D): void {
+    const desk = this.maps.devoirSurveille.deskPickup;
     ctx.fillStyle = "rgba(255,255,255,0.75)";
     ctx.font = "10px monospace";
     ctx.textAlign = "center";
-    ctx.fillText("bureau", 6 * TILE + 16, 2 * TILE - 4);
+    ctx.fillText("bureau", desk.x, desk.y - 12);
   }
 
   /**
