@@ -1,7 +1,7 @@
 import { ITEMS, type Inventory, type ItemId } from "../items";
 import { LEVEL_CAP, statsForLevel, xpForLevel } from "../stats";
 import type { Player } from "../entities/Player";
-import type { VoyageQuest, WelcomeQuest } from "../save/SaveManager";
+import type { NormandyQuest, VoyageQuest, WelcomeQuest } from "../save/SaveManager";
 import type { SpriteBank, SpriteId } from "../render/Sprites";
 
 type Tab = "sac" | "poulpette" | "quetes";
@@ -93,6 +93,7 @@ export class InventoryPanel {
     player: Player,
     welcome: WelcomeQuest,
     voyage: VoyageQuest,
+    capNormandie: NormandyQuest,
     sprites?: SpriteBank
   ): void {
     if (!this.open) return;
@@ -135,7 +136,7 @@ export class InventoryPanel {
 
     if (this.tab === "sac") this.drawBag(ctx, inventory, sprites);
     else if (this.tab === "poulpette") this.drawStats(ctx, player);
-    else this.drawQuests(ctx, welcome, voyage);
+    else this.drawQuests(ctx, welcome, voyage, capNormandie);
 
     ctx.fillStyle = "rgba(255,255,255,0.5)";
     ctx.font = "11px monospace";
@@ -250,7 +251,8 @@ export class InventoryPanel {
   private drawQuests(
     ctx: CanvasRenderingContext2D,
     welcome: WelcomeQuest,
-    voyage: VoyageQuest
+    voyage: VoyageQuest,
+    capNormandie: NormandyQuest
   ): void {
     const { px: x, py: y } = this;
     let ly = y + 36 + 28;
@@ -301,25 +303,53 @@ export class InventoryPanel {
     if (voyage.stage === "done") {
       ctx.fillStyle = "rgba(140,230,150,0.8)";
       ctx.fillText("✓ Quête terminée, la Fête est sauvée !", x + 24, ly);
+      ly += 24;
+    } else {
+      const steps: Array<[boolean, string]> = [
+        [voyage.step > 1, "Aider Guili à préparer Le Bato"],
+        [voyage.step > 2, "Saluer la Petite chouette qui chante"],
+        [voyage.cassonade >= 3, `Récolter de la cassonade (${voyage.cassonade}/3)`],
+        [false, "Rapporter la cassonade à Guili"]
+      ];
+      // N'affiche que les étapes atteintes, pour ne pas spoiler
+      const visible = Math.min(steps.length, voyage.step + 1);
+      for (let i = 0; i < visible; i++) {
+        const [done, label] = steps[i];
+        ctx.fillStyle = done ? "rgba(140,230,150,0.95)" : "#ffffff";
+        ctx.fillText(`${done ? "✓" : "•"} ${label}`, x + 24, ly);
+        ly += 20;
+      }
+      if (voyage.step >= 4) {
+        ctx.fillStyle = "#ffd76a";
+        ctx.fillText("→ Rentre voir Guili !", x + 24, ly);
+        ly += 20;
+      }
       return;
     }
-    const steps: Array<[boolean, string]> = [
-      [voyage.step > 1, "Aider Guili à préparer Le Bato"],
-      [voyage.step > 2, "Saluer la Petite chouette qui chante"],
-      [voyage.cassonade >= 3, `Récolter de la cassonade (${voyage.cassonade}/3)`],
-      [false, "Rapporter la cassonade à Guili"]
+
+    // Quête « Cap sur la Normandie »
+    if (capNormandie.stage === "none") return;
+    ctx.fillStyle = "#ffd76a";
+    ctx.font = "bold 15px monospace";
+    ctx.fillText("Cap sur la Normandie", x + 24, ly);
+    ly += 22;
+    ctx.font = "13px monospace";
+    const cnSteps: Array<[boolean, string]> = [
+      [capNormandie.step >= 1, "Repenser à ChatChoux et Choupisson (revoir la photo)"],
+      [capNormandie.step >= 2, "Demander à la Grosse Marmotte si elle sait où ils sont"],
+      [capNormandie.step >= 3, "Trouver leur appartement en Normandie"]
     ];
     // N'affiche que les étapes atteintes, pour ne pas spoiler
-    const visible = Math.min(steps.length, voyage.step + 1);
-    for (let i = 0; i < visible; i++) {
-      const [done, label] = steps[i];
+    const cnVisible = Math.min(cnSteps.length, capNormandie.step + 1);
+    for (let i = 0; i < cnVisible; i++) {
+      const [done, label] = cnSteps[i];
       ctx.fillStyle = done ? "rgba(140,230,150,0.95)" : "#ffffff";
       ctx.fillText(`${done ? "✓" : "•"} ${label}`, x + 24, ly);
       ly += 20;
     }
-    if (voyage.step >= 4) {
+    if (capNormandie.step >= 3) {
       ctx.fillStyle = "#ffd76a";
-      ctx.fillText("→ Rentre voir Guili !", x + 24, ly);
+      ctx.fillText("→ Direction : ESIGELEC !", x + 24, ly);
     }
   }
 }
