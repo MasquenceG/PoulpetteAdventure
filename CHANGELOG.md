@@ -9,6 +9,51 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-26 — branche `claude/normandie-interieurs`
+
+- **Le Premier appartement et ESIGELEC sont maintenant de vrais intérieurs
+  jouables** — retour utilisateur : « il faut que Poulpette puisse rentrer
+  dans les bâtiments, comme pour sa maison ». Un aller-retour précédent
+  avait ajouté un simple placeholder visuel (papier posé dehors, sur
+  l'herbe) plutôt qu'une vraie pièce ; cette approche est abandonnée, le
+  commit qui l'introduisait retiré de l'historique de cette branche.
+  - Nouvelles cartes `ApartmentInterior.ts` (carte `appartement`) et
+    `DevoirSurveilleInterior.ts` (carte `devoirSurveille`), même principe
+    que `HomeInterior.ts` (pièce avec murs, sortie au mur sud).
+  - **Premier appartement** : murs blancs, canapé anthracite, meuble télé
+    gris avec petite télé noire, table blanche — décor donné explicitement
+    par l'utilisateur. La note ESIGELEC est désormais posée sur la table,
+    tapable (`Game.ts::handleTap`, remplace l'ancien tap en extérieur).
+  - **Devoir surveillé** (intérieur d'ESIGELEC) : salle de classe, pupitres
+    en rangées, bureau du prof à l'avant — encore vide (Geoffrey et le DST
+    de math restent volontairement absents, l'utilisateur précisera dans
+    une prochaine session).
+  - Nouvelles tuiles `Tile.DoorApartment`/`Tile.DoorEsigelec` (portails non
+    solides, distincts de `Tile.Door` qui reste câblé en dur vers la
+    maison de Poulpette) et `Tile.WallWhite`/`Sofa`/`TvStand`/`TableWhite`/
+    `Desk`/`TeacherDesk` (mobilier, solide). `checkPortals()` généralisé :
+    la sortie (`Tile.Exit`) ramène maintenant en Normandie, juste devant la
+    bonne porte, quand on vient d'un des deux nouveaux intérieurs (au lieu
+    d'être câblée en dur vers l'île des Guilis).
+  - Rotomagus et la Boucherie de Yoann gardent une porte fermée
+    (`Tile.DoorClosed`, message au tap) : aucune fonction de gameplay
+    précisée pour eux.
+  - `MapId` (`SaveManager.ts`) accueille `"appartement"` et
+    `"devoirSurveille"` — purement additif, aucune migration nécessaire
+    (les tuiles de carte ne sont jamais sérialisées).
+  - Deux nouveaux scénarios `/debug` (« Dans l'appartement », « Devoir
+    surveillé ») et deux téléports, sur le même principe que les scénarios
+    Normandie existants.
+  - `GAME_DESIGN.md` mis à jour (sections 4, 5, 7) : les deux bâtiments ne
+    sont plus décrits comme « sans intérieur », schéma Mermaid des liaisons
+    entre cartes étendu.
+- Vérifié sous Chromium (captures d'écran, aucune erreur console) : entrée
+  dans les deux intérieurs (mobilier et étiquettes visibles), tap sur la
+  table déclenchant la note, sortie des deux intérieurs ramenant bien
+  devant la bonne porte en Normandie, non-régression sur les portes
+  fermées de Rotomagus (toujours « C'est fermé... » au tap), et les deux
+  nouveaux scénarios `/debug` se chargent sans erreur.
+
 ### 2026-09-26 — branche `claude/normandie-quest-menu`
 
 - **Bug corrigé : « Cap sur la Normandie » n'apparaissait jamais dans

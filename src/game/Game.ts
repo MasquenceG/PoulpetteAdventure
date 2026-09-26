@@ -13,6 +13,8 @@ import { GuilisIsland } from "./world/GuilisIsland";
 import { DodoIsland } from "./world/DodoIsland";
 import { HomeInterior } from "./world/HomeInterior";
 import { Normandie } from "./world/Normandie";
+import { ApartmentInterior } from "./world/ApartmentInterior";
+import { DevoirSurveilleInterior } from "./world/DevoirSurveilleInterior";
 import { ATTACK_MIN_DOT, ATTACK_REACH, Player } from "./entities/Player";
 import { Npc } from "./entities/Npc";
 import { Monster, MONSTER_KINDS, rollLoot, type MonsterKindId } from "./entities/Monster";
@@ -255,6 +257,8 @@ export class Game {
     dodo: DodoIsland;
     maison: HomeInterior;
     normandie: Normandie;
+    appartement: ApartmentInterior;
+    devoirSurveille: DevoirSurveilleInterior;
   };
   private currentMapId: MapId = "guilis";
   private map: GameMap;
@@ -333,7 +337,9 @@ export class Game {
       guilis: new GuilisIsland(),
       dodo: new DodoIsland(),
       maison: new HomeInterior(1),
-      normandie: new Normandie()
+      normandie: new Normandie(),
+      appartement: new ApartmentInterior(),
+      devoirSurveille: new DevoirSurveilleInterior()
     };
     this.map = this.maps.guilis;
     this.player = new Player(this.maps.guilis.spawn.x, this.maps.guilis.spawn.y);
@@ -649,7 +655,10 @@ export class Game {
         guilis: this.maps.guilis.boatSpot,
         dodo: this.maps.dodo.spawn,
         normandie: this.maps.normandie.boatSpot,
-        maison: this.maps.maison.spawn // jamais atteint via le Bato, juste pour satisfaire le type
+        // Jamais atteints via le Bato (intérieurs), juste pour satisfaire le type
+        maison: this.maps.maison.spawn,
+        appartement: this.maps.appartement.spawn,
+        devoirSurveille: this.maps.devoirSurveille.spawn
       };
       const target = targets[to];
       this.enterMap(to, { x: target.x, y: target.y - TILE });
@@ -853,8 +862,21 @@ export class Game {
     }
 
     if (this.currentMapId === "normandie") {
-      const norm = this.maps.normandie;
-      if (this.nearTap(wx, wy, norm.appartementNote)) {
+      // Rotomagus et la Boucherie de Yoann restent fermés : ni PNJ ni
+      // fonction de jeu précisée pour eux (voir GAME_DESIGN.md, section 4).
+      // Le Premier appartement et ESIGELEC ont un vrai portail (Tile.DoorApartment
+      // / Tile.DoorEsigelec) : on y entre en marchant dessus, pas au tap.
+      for (const b of this.maps.normandie.buildings) {
+        if (b.door === "closed" && this.nearTap(wx, wy, { x: b.doorX, y: b.doorY })) {
+          this.showHint(BUILDING_DOOR_LOCKED, 2.5);
+          return;
+        }
+      }
+    }
+
+    if (this.currentMapId === "appartement") {
+      const table = this.maps.appartement.table;
+      if (this.nearTap(wx, wy, table)) {
         this.audio.play("dialogue");
         if (this.capNormandie.step < 3) {
           this.dialogue.show("La note", NOTE_ESIGELEC);
@@ -866,12 +888,6 @@ export class Game {
           this.dialogue.show("La note", NOTE_ESIGELEC_REPEAT);
         }
         return;
-      }
-      for (const b of norm.buildings) {
-        if (this.nearTap(wx, wy, { x: b.doorX, y: b.doorY })) {
-          this.showHint(BUILDING_DOOR_LOCKED, 2.5);
-          return;
-        }
       }
     }
 
@@ -1247,7 +1263,7 @@ export class Game {
       worldH < viewH ? (worldH - viewH) / 2 : Math.max(0, Math.min(this.player.y - viewH / 2, worldH - viewH));
   }
 
-  /** Portails : porte de la maison, sortie, bateau. */
+  /** Portails : portes (maison, Premier appartement, ESIGELEC), sorties, bateau. */
   private checkPortals(): void {
     if (this.portalLock > 0) return;
     const tile = this.map.get(Math.floor(this.player.x / TILE), Math.floor(this.player.y / TILE));
@@ -1256,7 +1272,8 @@ export class Game {
     // voisine qui chevauche le rectangle (mesuré sur la carte peinte)
     // déclencherait le portail à tort.
     const onBoat = tile === Tile.Boat || (tile === Tile.Pontoon && this.inBoatZone());
-    if (tile !== Tile.Door && tile !== Tile.Exit && !onBoat) {
+    const isDoor = tile === Tile.Door || tile === Tile.DoorApartment || tile === Tile.DoorEsigelec;
+    if (!isDoor && tile !== Tile.Exit && !onBoat) {
       this.portalArmed = true; // sortie de la zone : le portail se réarme
       return;
     }
@@ -1278,10 +1295,28 @@ export class Game {
         }
         this.saveNow();
       });
-    } else if (tile === Tile.Exit) {
+    } else if (tile === Tile.DoorApartment) {
       this.audio.play("portal");
       this.startFade(() => {
-        this.enterMap("guilis", this.maps.guilis.doorSpawn);
+        this.enterMap("appartement", this.maps.appartement.spawn);
+        this.saveNow();
+      });
+    } else if (tile === Tile.DoorEsigelec) {
+      this.audio.play("portal");
+      this.startFade(() => {
+        this.enterMap("devoirSurveille", this.maps.devoirSurveille.spawn);
+        this.saveNow();
+      });
+    } else if (tile === Tile.Exit) {
+      this.audio.play("portal");
+      const from = this.currentMapId;
+      this.startFade(() => {
+        if (from === "appartement" || from === "devoirSurveille") {
+          const door = this.maps.normandie.buildings.find((b) => b.door === (from === "appartement" ? "apartment" : "esigelec"))!;
+          this.enterMap("normandie", door.outsideSpawn);
+        } else {
+          this.enterMap("guilis", this.maps.guilis.doorSpawn);
+        }
         this.saveNow();
       });
     } else if (onBoat) {
@@ -1483,7 +1518,12 @@ export class Game {
         } else if (tile === Tile.Moss) {
           ctx.fillStyle = "rgba(255,255,255,0.09)";
           ctx.fillRect(x * TILE + 8, y * TILE + 8, 5, 5);
-        } else if (tile === Tile.Door || tile === Tile.Exit) {
+        } else if (
+          tile === Tile.Door ||
+          tile === Tile.Exit ||
+          tile === Tile.DoorApartment ||
+          tile === Tile.DoorEsigelec
+        ) {
           if (!this.sprites.drawTile(ctx, "prop_door", x * TILE, y * TILE, TILE)) {
             ctx.fillStyle = "#e8c24a";
             ctx.fillRect(x * TILE + 22, y * TILE + 14, 4, 4);
@@ -1520,7 +1560,30 @@ export class Game {
       ctx.font = "10px monospace";
       ctx.textAlign = "center";
       for (const b of this.maps.normandie.buildings) ctx.fillText(b.name, b.labelX, b.labelY - 8);
+    } else if (this.currentMapId === "appartement") {
+      this.drawApartmentDecor(ctx);
+    } else if (this.currentMapId === "devoirSurveille") {
+      this.drawDevoirSurveilleDecor(ctx);
     }
+  }
+
+  /** Étiquettes du canapé, du meuble télé et de la table du Premier appartement. */
+  private drawApartmentDecor(ctx: CanvasRenderingContext2D): void {
+    const home = this.maps.appartement;
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("canapé", 3 * TILE - 16, 2 * TILE - 4);
+    ctx.fillText("télé", 8 * TILE - 16, 2 * TILE - 4);
+    ctx.fillText("table", home.table.x, home.table.y - 12);
+  }
+
+  /** Étiquette du bureau du prof dans « Devoir surveillé » (intérieur d'ESIGELEC). */
+  private drawDevoirSurveilleDecor(ctx: CanvasRenderingContext2D): void {
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("bureau", 6 * TILE + 16, 2 * TILE - 4);
   }
 
   /**
