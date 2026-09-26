@@ -21,6 +21,14 @@ export class GuilisIsland extends GameMap {
   /** Bout du ponton : embarquement sur Le Bato. */
   readonly boatSpot = { x: 20.5 * TILE, y: 22 * TILE };
 
+  /**
+   * Zone d'embarquement (unités monde), mesurée sur la carte peinte
+   * (`map_guilis.png`, Aseprite) : la coque du Bato déborde d'une quinzaine
+   * d'unités de chaque côté de sa tuile `Tile.Boat` (20, 23). Voir
+   * `GameMap.boatZone`.
+   */
+  readonly boatZone = { x0: 622, y0: 734, x1: 690, y1: 768 };
+
   /** Bancs d'huîtres : coquillages, à usage unique (ne repoussent pas). */
   readonly oysterSpots: ReadonlyArray<{ x: number; y: number }> = [
     { x: 7.5 * TILE, y: 15.5 * TILE },

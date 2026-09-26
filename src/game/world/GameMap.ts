@@ -6,6 +6,14 @@ export interface Point {
   y: number;
 }
 
+/** Rectangle en unités monde (bornes incluses). */
+export interface Rect {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
 /**
  * Carte en tuiles : socle commun à toutes les cartes du jeu.
  * Les sous-classes remplissent `tiles` dans `generate()` et déclarent
@@ -23,6 +31,16 @@ export abstract class GameMap {
   abstract readonly spawn: Point;
   /** Point de réveil après une défaite sur cette carte. */
   abstract readonly respawn: Point;
+  /**
+   * Zone d'embarquement du Bato, en unités monde — plus grande que la seule
+   * tuile `Tile.Boat` (qui reste la vérité pour le rendu et le point de
+   * portail) car la coque peinte déborde de sa tuile de chaque côté. Quand
+   * elle est définie, `Game.checkPortals()` déclenche le portail dès que
+   * Poulpette entre dans ce rectangle **et** se trouve sur une tuile
+   * Ponton/Bato (jamais depuis une simple tuile de plage voisine qui
+   * chevauche le rectangle).
+   */
+  readonly boatZone?: Rect;
 
   constructor(
     readonly width: number,

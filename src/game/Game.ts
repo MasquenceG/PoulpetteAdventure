@@ -1096,8 +1096,13 @@ export class Game {
   private checkPortals(): void {
     if (this.portalLock > 0) return;
     const tile = this.map.get(Math.floor(this.player.x / TILE), Math.floor(this.player.y / TILE));
-    if (tile !== Tile.Door && tile !== Tile.Exit && tile !== Tile.Boat) {
-      this.portalArmed = true; // sortie de la tuile : le portail se réarme
+    // La zone élargie ne compte que depuis le ponton ou le Bato lui-même :
+    // sans cette condition, une simple tuile de plage/eau peu profonde
+    // voisine qui chevauche le rectangle (mesuré sur la carte peinte)
+    // déclencherait le portail à tort.
+    const onBoat = tile === Tile.Boat || (tile === Tile.Pontoon && this.inBoatZone());
+    if (tile !== Tile.Door && tile !== Tile.Exit && !onBoat) {
+      this.portalArmed = true; // sortie de la zone : le portail se réarme
       return;
     }
     if (!this.portalArmed) return;
@@ -1124,7 +1129,7 @@ export class Game {
         this.enterMap("guilis", this.maps.guilis.doorSpawn);
         this.saveNow();
       });
-    } else if (tile === Tile.Boat) {
+    } else if (onBoat) {
       this.portalLock = PORTAL_LOCK * 3;
       this.pushBackFromBoat();
       if (!this.boatUnlocked) {
@@ -1142,7 +1147,24 @@ export class Game {
     }
   }
 
-  /** Écarte Poulpette de la tuile du bateau, sans la pousser dans un mur. */
+  /**
+   * Le Bato peint déborde de sa tuile `Tile.Boat` : le portail se déclenche
+   * dès que Poulpette entre dans la zone mesurée sur la carte (voir
+   * `GameMap.boatZone`), pas seulement en marchant pile sur la tuile.
+   */
+  private inBoatZone(): boolean {
+    const z = this.map.boatZone;
+    if (!z) return false;
+    return this.player.x >= z.x0 && this.player.x <= z.x1 && this.player.y >= z.y0 && this.player.y <= z.y1;
+  }
+
+  /**
+   * Écarte Poulpette de la tuile du bateau, sans la pousser dans un mur.
+   * Avec `boatZone` (plus grande qu'une seule tuile), ce recul ne sort pas
+   * toujours complètement de la zone : sans conséquence, `portalArmed` reste
+   * simplement à `false` tant qu'elle y est, le portail ne se redéclenche
+   * pas tout seul — il faut juste s'écarter pour le réarmer.
+   */
   private pushBackFromBoat(): void {
     const back = this.player.y - TILE * 0.8;
     if (!this.map.collides(this.player.x, back, this.player.radius)) this.player.y = back;
@@ -1476,8 +1498,10 @@ export class Game {
   }
 
   /**
-   * Triche /debug : tuiles solides (rouge), portails (jaune), corps de
-   * Poulpette et portée d'attaque (blanc), monstres (orange), ressources (vert).
+   * Triche /debug : tuiles solides (rouge), portails (jaune), zone
+   * d'embarquement élargie du Bato si la carte en a une (contour jaune),
+   * corps de Poulpette et portée d'attaque (blanc), monstres (orange),
+   * ressources (vert).
    */
   private drawHitboxes(ctx: CanvasRenderingContext2D): void {
     const startX = Math.max(0, Math.floor(this.camera.x / TILE));
@@ -1497,6 +1521,13 @@ export class Game {
         }
         ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
       }
+    }
+    if (this.map.boatZone) {
+      const z = this.map.boatZone;
+      ctx.strokeStyle = "rgba(255,220,40,0.9)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(z.x0, z.y0, z.x1 - z.x0, z.y1 - z.y0);
+      ctx.lineWidth = 1;
     }
     ctx.strokeStyle = "#ffffff";
     ctx.beginPath();

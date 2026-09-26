@@ -17,6 +17,14 @@ export class DodoIsland extends GameMap {
   /** Le Bato, pour rentrer chez les Guilis. */
   readonly boatSpot = { x: 4.5 * TILE, y: 23.5 * TILE };
 
+  /**
+   * Zone d'embarquement (unités monde), mesurée sur la carte peinte
+   * (`map_dodo.png`, Aseprite) : même coque de Bato que sur les Guilis, même
+   * débordement d'une quinzaine d'unités de chaque côté de sa tuile
+   * `Tile.Boat` (4, 23). Voir `GameMap.boatZone`.
+   */
+  readonly boatZone = { x0: 110, y0: 734, x1: 178, y1: 768 };
+
   /** Plants de cassonade du jardin, à usage unique (ne repoussent pas). */
   readonly sugarSpots: ReadonlyArray<{ x: number; y: number }> = [
     { x: 27.5 * TILE, y: 5.5 * TILE },
