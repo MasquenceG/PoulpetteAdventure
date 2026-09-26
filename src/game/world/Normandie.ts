@@ -5,11 +5,24 @@ import { GameMap } from "./GameMap";
 const SEA_ROWS = 8;
 
 /**
+ * Bâtiments posés en dur (bornes de tuiles incluses). Nom affiché au-dessus
+ * du bâtiment en jeu (voir `Game.ts::drawMap`) — utile au joueur comme au
+ * pixel-artist pour savoir quel bloc deviendra quel bâtiment.
+ */
+const BUILDINGS: ReadonlyArray<{ name: string; x0: number; y0: number; x1: number; y1: number }> = [
+  { name: "Premier appartement", x0: 27, y0: 23, x1: 31, y1: 26 },
+  { name: "ESIGELEC", x0: 25, y0: 13, x1: 31, y1: 16 },
+  { name: "Rotomagus", x0: 46, y0: 12, x1: 51, y1: 15 },
+  { name: "Boucherie de Yoann", x0: 6, y0: 33, x1: 10, y1: 36 }
+];
+
+/**
  * Normandie — troisième carte, très grande. Mer des Bulles au nord (même mer
  * que l'île des Guilis et l'île du Dodo), bocage normand sur les trois autres
  * bords. Les bâtiments (Premier appartement, ESIGELEC, Rotomagus, Boucherie
- * de Yoann) sont posés en dur, sans PNJ ni intérieur pour l'instant — voir
- * GAME_DESIGN.md, section 4.
+ * de Yoann) sont posés en dur, sans intérieur pour l'instant (voir
+ * GAME_DESIGN.md, section 4) ; seules les Vaches (`Game.ts::populateNormandie`)
+ * peuplent la carte de PNJ pour le moment.
  */
 export class Normandie extends GameMap {
   readonly id = "normandie";
@@ -28,6 +41,37 @@ export class Normandie extends GameMap {
    * vraie pièce intérieure modélisée pour l'instant.
    */
   readonly appartementNote = { x: 29 * TILE, y: 27 * TILE };
+
+  /**
+   * Nom, étiquette (au-dessus du toit) et porte (mur sud) de chaque
+   * bâtiment — dérivés des mêmes bornes que `generate()` pour ne jamais
+   * dériver l'un de l'autre.
+   */
+  readonly buildings: ReadonlyArray<{ name: string; labelX: number; labelY: number; doorX: number; doorY: number }> =
+    BUILDINGS.map((b) => {
+      const doorCol = Math.floor((b.x0 + b.x1) / 2);
+      return {
+        name: b.name,
+        labelX: ((b.x0 + b.x1) / 2) * TILE,
+        labelY: b.y0 * TILE,
+        doorX: (doorCol + 0.5) * TILE,
+        doorY: (b.y1 + 0.5) * TILE
+      };
+    });
+
+  /**
+   * Pâture des Vaches : 3 points de départ, et la zone où elles errent sans
+   * jamais en sortir — un cran à l'intérieur des haies (41-54, 33-40) pour
+   * qu'elles ne se dessinent jamais par-dessus la clôture.
+   */
+  readonly cowPasture = {
+    wander: { x0: 41 * TILE, y0: 33 * TILE, x1: 55 * TILE, y1: 41 * TILE, speed: 14 },
+    spots: [
+      { x: 44 * TILE, y: 35 * TILE },
+      { x: 50 * TILE, y: 37 * TILE },
+      { x: 47 * TILE, y: 39 * TILE }
+    ]
+  };
 
   constructor() {
     super(60, 44);
@@ -62,24 +106,21 @@ export class Normandie extends GameMap {
     // Bâtiments : posés en dur (aucune fonction de gameplay pour l'instant),
     // chacun avec une porte décorative au centre du mur sud (Tile.DoorClosed :
     // solide, pas de portail — pas d'intérieur modélisé pour ces bâtiments).
-    this.fillRect(27, 23, 31, 26, Tile.House); // Premier appartement, centre
-    this.addDoor(27, 31, 26);
-    this.fillRect(25, 13, 31, 16, Tile.House); // ESIGELEC, nord
-    this.addDoor(25, 31, 16);
-    this.fillRect(46, 12, 51, 15, Tile.House); // Rotomagus, nord-est
-    this.addDoor(46, 51, 15);
-    this.fillRect(6, 33, 10, 36, Tile.House); // Boucherie de Yoann, sud-ouest
-    this.addDoor(6, 10, 36);
-
-    // Champ à Vaches, sud-est : enclos de haies avec une entrée, encore vide
-    // (les Vaches elles-mêmes arriveront avec le prochain lot PNJ).
-    for (let x = 42; x <= 53; x++) {
-      if (x < 46 || x > 48) this.set(x, 33, Tile.Hedge); // haut, avec une entrée
-      this.set(x, 40, Tile.Hedge); // bas
+    for (const b of BUILDINGS) {
+      this.fillRect(b.x0, b.y0, b.x1, b.y1, Tile.House);
+      this.addDoor(b.x0, b.x1, b.y1);
     }
-    for (let y = 33; y <= 40; y++) {
-      this.set(42, y, Tile.Hedge); // gauche
-      this.set(53, y, Tile.Hedge); // droite
+
+    // Champ à Vaches, sud-est : enclos de haies avec une entrée, assez grand
+    // pour que les 3 Vaches (voir Game.ts::populateNormandie) puissent s'y
+    // balader sans se marcher dessus, sans jamais en sortir.
+    for (let x = 40; x <= 55; x++) {
+      if (x < 46 || x > 48) this.set(x, 32, Tile.Hedge); // haut, avec une entrée
+      this.set(x, 41, Tile.Hedge); // bas
+    }
+    for (let y = 32; y <= 41; y++) {
+      this.set(40, y, Tile.Hedge); // gauche
+      this.set(55, y, Tile.Hedge); // droite
     }
 
     // Petit verger de pommiers, à l'écart des bâtiments et des enclos
