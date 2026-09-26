@@ -145,7 +145,7 @@ const MARMOTTE_MISSING_SUGAR = [
 const MARMOTTE_VOYAGE_TURN_IN = [
   "Oooh, de la cassonade toute fraîche ! Elle sent encore les embruns.",
   "Je lance la pâte tout de suite. La Fête des Bulles est sauvée !",
-  "Tiens, prends ce coussin et ces planches : ta maison sera plus douillette."
+  "Tiens, voilà de quoi te remercier, Poulpette !"
 ];
 const MARMOTTE_DONE = [
   "Ça sent le beignet chaud dans toute l'île. Merci Poulpette !",

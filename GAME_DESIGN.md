@@ -413,9 +413,9 @@ Ordre de découverte du joueur :
      Cassonades en poche, et parler à la Grosse Marmotte pour rendre la
      quête.
 - **Récompense finale** : 3 Cassonades consommées, 8 Coquillages + 10 XP
-  offerts. La Grosse Marmotte évoque aussi « un coussin et des planches »
-  pour rendre la maison plus douillette — un clin d'œil à l'amélioration de
-  la maison, actuellement en pause (voir `CLAUDE.md`).
+  offerts. La Grosse Marmotte ne fait plus référence à la maison dans ce
+  dialogue (l'amélioration de la maison est actuellement en pause, voir
+  `CLAUDE.md` — inutile de la teaser tant qu'elle n'est pas réactivée).
 - **Point d'attention** : si la Grosse Marmotte réclame la cassonade avant
   que le joueur ne l'ait en poche, elle le renvoie au jardin (dialogue
   dédié) plutôt que de refuser silencieusement.

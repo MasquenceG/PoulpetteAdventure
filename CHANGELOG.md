@@ -33,6 +33,11 @@ adapté à un projet solo : date, branche/PR, résumé.
     Chat sauvage/Chat) pour rester la source canonique.
 - Aucun changement de `SaveData` / `SAVE_VERSION` (les champs XP/niveau
   existants restent au même format, seules les valeurs gagnées changent).
+- **Retire la mention de la maison dans le dialogue de fin de « Cap sur
+  l'île du Dodo »** : la Grosse Marmotte ne promet plus « un coussin et des
+  planches » pour la maison — l'amélioration de la maison est désactivée
+  (voir `CLAUDE.md`, « Contenu retiré »), ce clin d'œil n'avait donc plus
+  lieu d'être.
 
 ### 2026-09-26 — branche `claude/align-collisions-aseprite-assets`
 
