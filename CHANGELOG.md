@@ -9,6 +9,43 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-26 — branche `claude/cap-sur-la-normandie`
+
+- **Nouvelle quête « Cap sur la Normandie »** (premier tronçon, jusqu'à
+  « Poulpette part pour l'ESIGELEC » — la suite sera écrite par
+  l'utilisateur dans une prochaine session) :
+  - Nouveau déclencheur : une **photo** dans la maison de Poulpette
+    (Poulpette avec ChatChoux et Choupisson, réutilise le cadre doré déjà
+    peint dans `map_maison.png`). La Grosse Marmotte, une fois « Cap sur
+    l'île du Dodo » terminée, pousse Poulpette vers cette photo sans rien
+    révéler elle-même ; c'est en la retapant que Poulpette se souvient de
+    ses deux ami·es et lance la quête.
+  - La Grosse Marmotte révèle ensuite que ChatChoux et Choupisson ont été
+    vus pour la dernière fois en Normandie, dans leur appartement, et
+    débloque Le Bato vers cette destination (+5 XP).
+  - **Ajout du ponton et du Bato en Normandie** (`Normandie.ts`) :
+    n'existaient pas du tout jusqu'ici, rendant le voyage physiquement
+    impossible. Nouveau point `appartementNote`, sur l'herbe au sud du
+    Premier appartement.
+  - En Normandie, Poulpette trouve l'appartement de ChatChoux et Choupisson
+    vide (déménagé) : une note sur la table (« Diplôme ESIGELEC — à
+    récupérer ! ») la pousse vers l'ESIGELEC.
+  - `travelTo()` et `enterMap()` généralisés pour gérer une 3e destination
+    (auparavant câblés en dur pour Guilis/Dodo seulement).
+  - Carte du monde : nouvelle destination « Normandie » (★★☆).
+- **`SAVE_VERSION` 6 → 7** : nouveau champ `quests.capNormandie`
+  (`{ stage, step }`, même format que les quêtes existantes), migration
+  `6 → 7` qui l'ajoute par défaut (`{ stage: "none", step: 0 }`) aux
+  sauvegardes existantes.
+- `GAME_DESIGN.md` mis à jour (sections 1, 4, 6, 7) avec le nouveau
+  déclencheur et la description de l'appartement de ChatChoux et
+  Choupisson (murs blancs, canapé anthracite, meuble télé gris, petite télé
+  noire — pour le pixel-artist).
+- Testé sous Chromium (6 scénarios, sans erreur console) : migration d'une
+  sauvegarde v6, indice de la Marmotte, déclenchement de la quête par la
+  photo, révélation du lieu, lecture de la note, rendu visuel du nouveau
+  ponton.
+
 ### 2026-09-26 — branche `claude/nerf-xp-progression`
 
 - **On montait de niveau beaucoup trop vite avant la Normandie** : les

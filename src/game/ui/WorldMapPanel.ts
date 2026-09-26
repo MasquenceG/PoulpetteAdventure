@@ -12,7 +12,8 @@ interface Destination {
 
 const DESTINATIONS: Destination[] = [
   { id: "guilis", name: "Île des Guilis", fx: 0.28, fy: 0.58, stars: 1, info: "Ta maison, Guili et la plage." },
-  { id: "dodo", name: "Île du Dodo", fx: 0.72, fy: 0.32, stars: 1, info: "Le jardin de cassonade de la Petite chouette." }
+  { id: "dodo", name: "Île du Dodo", fx: 0.72, fy: 0.32, stars: 1, info: "Le jardin de cassonade de la Petite chouette." },
+  { id: "normandie", name: "Normandie", fx: 0.85, fy: 0.18, stars: 2, info: "Un bocage inconnu, et la piste de ChatChoux et Choupisson." }
 ];
 
 const MARKER_R = 34;
@@ -111,7 +112,13 @@ export class WorldMapPanel {
     for (const d of DESTINATIONS) {
       const p = this.markerPos(d);
       const locked = !this.unlocked.has(d.id);
-      ctx.fillStyle = locked ? "#5a6470" : d.id === "dodo" ? "#d9a3b8" : "#5aa84e";
+      ctx.fillStyle = locked
+        ? "#5a6470"
+        : d.id === "dodo"
+          ? "#d9a3b8"
+          : d.id === "normandie"
+            ? "#8a9e5a"
+            : "#5aa84e";
       ctx.beginPath();
       ctx.arc(p.x, p.y, MARKER_R, 0, Math.PI * 2);
       ctx.fill();
