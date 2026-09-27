@@ -131,7 +131,7 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `node_huitre`, `node_cassonade` | 120 et 84 → 30 | natif 90×90 → 30 unités (1 px natif = 1 px réel au zoom entier 3) | huître et cassonade **intégrées** (étape 3) : `assets-src/objets/huitre/`, `assets-src/objets/node_cassonade/` ; fiches variante 1 |
 | icône PWA (`public/icons/`) | illustration « La vague » | 64×64, agrandie ×8 (512) et ×3 (192) | **intégrée** (étape 5) : `assets-src/icones/pwa/icone.lua` |
 | `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |
-| carte Normandie (60×44) | rendu par tuiles | 1920×1408 | quand la carte sera stabilisée |
+| `map_normandie` (60×44) | rendu par tuiles | 1920×1408 | **intégrée** (étape 6) : `assets-src/cartes/normandie/normandie.lua` |
 | `ui_heart` | cœurs dessinés par le code | 16×16 × 2 | nouveau |
 
 Les planches `tile_*` et `prop_*` déclarées dans `Sprites.ts` ne servent plus
@@ -322,9 +322,11 @@ et validée avant la suivante :
      avec Aseprite** : plus aucun PNG issu de l'IA n'est livré. Restent
      seulement des assets qui n'ont encore jamais été dessinés (Chat sauvage,
      Mouette, carte Normandie : étape 6 ; interface : étape 7).
-6. **Normandie** — rien de dessiné pour l'instant, tout à faire (Chat
-   sauvage, Mouette, la carte extérieure, ses cinq intérieurs, deux PNJ
-   humains, deux objets du Sac). Descriptions et identités dans
+6. **Normandie** — la carte, ses intérieurs, PNJ et quêtes sont déjà
+   **entièrement implémentés et jouables en code** (rendu par tuiles). Côté
+   assets, la carte extérieure, les cinq intérieurs, le Chat sauvage et la
+   Mouette sont dessinés ; il reste les deux PNJ humains et les deux objets
+   du Sac. Descriptions et identités dans
    `GAME_DESIGN.md` (sections 2, 3, 4) ; dimensions et grilles ci-dessous,
    directement dérivées du code (`src/game/world/*.ts`,
    `src/game/entities/Monster.ts`), à recalculer comme les cartes déjà
@@ -332,7 +334,10 @@ et validée avant la suivante :
    les copier sans vérifier contre le code au moment de dessiner, il peut
    avoir bougé depuis cette liste.
 
-   - [ ] **Chat sauvage** (`monster_chat_sauvage`) — même famille visuelle
+   - [x] **Chat sauvage** (26/09/2026, en attente de l'avis de
+     l'utilisateur) : `assets-src/monstres/chat_sauvage/chat_sauvage.lua`,
+     chat forestier fauve sur la construction du Chat. Fiche d'origine :
+     (`monster_chat_sauvage`) — même famille visuelle
      que le Chat (`monster_chat`, déjà livré), un ton plus corsé. Cadre
      48×48 affiché (`width`/`height` 22×22 dans `MONSTER_KINDS.chat_sauvage`),
      4 frames de trot, même méthode que le Chat/Crabe (résolution native ×3
@@ -340,13 +345,21 @@ et validée avant la suivante :
      `Sprites.ts` n'est encore qu'un stub (`S("monster_chat_sauvage.png")`,
      32×32 par défaut) : à mettre à jour vers `S(file, 4, 144, 144, 48, 48)`
      au moment de l'intégration, comme `monster_chat`.
-   - [ ] **Mouette** (`monster_mouette`) — nouveau monstre, aérien, jamais
+   - [x] **Mouette** (26/09/2026, en attente de l'avis de l'utilisateur) :
+     `assets-src/monstres/mouette/mouette.lua`, création originale, 4 frames
+     de vol. Test de fumée des deux monstres : `scripts/smoke_monstres.mjs`.
+     Fiche d'origine : (`monster_mouette`) — nouveau monstre, aérien, jamais
      posé. Cadre 48×48 affiché (`width`/`height` 20×20), vole en cercle en
      « idle » (pas d'immobilité comme le Crabe), se fige puis pique en
      piqué rapide. Placeholder actuel : triangle blanc-gris (`#c9d6de`).
      4 frames, même méthode que les autres monstres ; même remarque que le
      Chat sauvage, l'entrée `SPRITES` est encore un stub à mettre à jour.
-   - [ ] **Carte Normandie** (`map_normandie`, carte `normandie`) — 60×44
+   - [x] **Carte Normandie** (26/09/2026, en attente de l'avis de
+     l'utilisateur) : `assets-src/cartes/normandie/normandie.lua`, création
+     originale. Grille comparée à `grille_normandie.json` et contrôle au
+     pixel. Test de fumée `scripts/smoke_normandie.mjs` : collisions (mur,
+     haies, eau profonde) OK, aucune erreur. Fiche d'origine :
+     `map_normandie`, carte `normandie`, 60×44
      cases = **1920×1408**, 1 pixel = 1 unité monde. Mer au nord (8 rangées
      de haut-fond), bocage sur les trois autres bords (haies), ponton en
      (30, 5)–(30, 7) et Le Bato en (30, 4). Quatre bâtiments posés en dur (`Tile.House`
@@ -359,15 +372,22 @@ et validée avant la suivante :
      - Boucherie de Yoann : cases (6,33)–(10,36).
      Pâture à Vaches (enclos de haies, sud-est, cases 40–55 × 32–41) et petit
      verger de pommiers (cases 16–18 × 32–34) à peindre aussi. Trois Vaches
-     (PNJ animal, pas encore décrites en détail — blanc et noir, placeholder
-     actuel `#f5f0e6`/`#2c2c2c`) y errent.
-   - [ ] **Premier appartement** (`map_appartement`, carte `appartement`) —
+     (PNJ animal, blanc et noir, dessinées : voir « Vaches » plus bas) y
+     errent.
+   - ✅ **Les cinq intérieurs ci-dessous sont peints** (26/09/2026, en
+     attente de l'avis de l'utilisateur) : un script par carte dans
+     `assets-src/cartes/<carte>/`, briques communes dans
+     `assets-src/cartes/interieur.lua`, grille comparée à
+     `grille_<carte>.json` (export `dump_map.ts`) et contrôle au pixel.
+     Test de fumée `scripts/smoke_interieurs.mjs` : collisions et portes
+     correctes, aucune erreur.
+   - [x] **Premier appartement** (`map_appartement`, carte `appartement`) —
      14×9 cases = **448×288** (même grille que `map_maison`, `ROOM_SIZE[1]`).
      Murs blancs (nouvelle teinte, `Tile.WallWhite` = `#e8e4da`, à distinguer
      des murs bruns des autres pièces), canapé anthracite en (2,2)–(3,2),
      meuble télé gris + petite télé noire en (11,2), table blanche en (7,4)
      — porte une note tapable. Sortie au centre du mur sud (case 7,8).
-   - [ ] **Hall d'entrée d'ESIGELEC** (`map_esigelec_hall`, carte
+   - [x] **Hall d'entrée d'ESIGELEC** (`map_esigelec_hall`, carte
      `esigelecHall`) — 16×10 cases = **512×320**. Mur sud (côté porte de la
      rue, vers Normandie) entièrement **vitré** (`Tile.GlassWall` =
      `#a8d8e8`) sauf la case de la porte (8,9) ; porte vers Devoir surveillé
@@ -376,14 +396,14 @@ et validée avant la suivante :
      (`Tile.Chair` = `#4a6b7a`) — centrés en (4,5) et (12,5). **Geoffrey**
      se tient au centre de la case (6,7) (`geoffreySpot`, voir PNJ
      ci-dessous), entre les deux coins salon.
-   - [ ] **Devoir surveillé** (`map_devoir_surveille`, carte
+   - [x] **Devoir surveillé** (`map_devoir_surveille`, carte
      `devoirSurveille`) — 12×9 cases = **384×288**. Bureau du prof
      (`Tile.TeacherDesk` = même brun que les murs, `#6b4a2e`) à l'avant de
      la salle, case (6,2) — porte le DST de math à ramasser. Pupitres
      d'élèves (`Tile.Desk` = `#8a6a3a`) en deux rangées de 4, cases x∈{3,5,7,9},
      y∈{4,6}, allée centrale (x=6) libre. Sortie au centre du mur sud
      (6,8), vers le Hall d'entrée (pas directement Normandie).
-   - [ ] **Boucherie de Yoann** (`map_boucherie`, carte `boucherie`) —
+   - [x] **Boucherie de Yoann** (`map_boucherie`, carte `boucherie`) —
      14×9 cases = **448×288** (même grille que le Premier appartement).
      Étale (`Tile.ButcherCounter` = `#c94f4f`) en ligne horizontale
      complète sur la rangée y=4 (x=1 à 12) : sépare l'entrée (bas,
@@ -391,7 +411,7 @@ et validée avant la suivante :
      (haut, jamais accessible — peut donc être peinte librement, le joueur
      ne s'en approchera jamais). **Yoann** se tient juste derrière l'étale
      (`yoannSpot`, voir PNJ ci-dessous). Sortie au centre du mur sud (7,8).
-   - [ ] **Rotomagus** (`map_rotomagus`, carte `rotomagus`) — 20×13 cases =
+   - [x] **Rotomagus** (`map_rotomagus`, carte `rotomagus`) — 20×13 cases =
      **640×416** (plus grand que la maison de Poulpette, sur demande
      explicite de l'utilisateur). Ambiance « restaurant chaleureux, bois
      moderne » (murs actuellement `Tile.Wall`, la même teinte brune que les
@@ -404,28 +424,42 @@ et validée avant la suivante :
      sud (10,12). ⚠️ **Pas de serveur à peindre pour l'instant** : son
      dialogue et son identité restent WIP, l'utilisateur les précisera dans
      une prochaine session — ne pas lui inventer une apparence par avance.
-   - [ ] **Geoffrey** (PNJ, `npc_geoffrey`) — humain, cheveux foncés, assez
+   - [x] **Geoffrey** (PNJ, `npc_geoffrey`) — humain, cheveux foncés, assez
      grand (`GAME_DESIGN.md`, section 2). Stationnaire (pas d'errance),
-     affiche un « ! » comme Marmotte/Chouette. Placeholder actuel : corps
-     `#3a2e28`, yeux `#e0b48c`. Rayon de collision `Npc.radius` = 12 (même
-     convention que Marmotte/Chouette : bas du personnage = centre du cadre
-     + rayon) ; cadre et proportions à choisir avec l'utilisateur (première
-     fois qu'un humain est dessiné pour ce jeu, pas un animal).
-   - [ ] **Yoann** (PNJ, `npc_yoann`) — humain, chapeau melon noir, un peu
+     affiche un « ! » comme Marmotte/Chouette. Rayon de collision
+     `Npc.radius` = 12 (bas du personnage = centre du cadre + rayon).
+     → Dessiné (27/09/2026, en attente de l'avis de l'utilisateur) :
+     `assets-src/personnages/geoffrey/geoffrey.lua`, natif 192×288 affiché
+     64×96, bas ligne 60 ; pull moutarde, jean, tasse rouge fumante.
+   - [x] **Yoann** (PNJ, `npc_yoann`) — humain, chapeau melon noir, un peu
      enrobé, « un homme vraiment adorable » (`GAME_DESIGN.md`, section 2).
-     Stationnaire, « ! » au-dessus de la tête. Placeholder actuel : corps
-     `#2a2a2a` (silhouette du chapeau), yeux `#e8c49a`. Même convention de
-     rayon que Geoffrey.
-   - [ ] **DST de math de ChatChoux** (`item_dst_math`) — icône du Sac,
+     Stationnaire, « ! » au-dessus de la tête. Même convention de rayon que
+     Geoffrey. → Dessiné (27/09/2026, en attente de l'avis de
+     l'utilisateur) : `assets-src/personnages/yoann/yoann.lua`, natif
+     192×240 affiché 64×80, bas ligne 52 ; moustache, nœud papillon rouge,
+     tablier rayé bleu et blanc.
+   - [x] **Vaches** (PNJ, `npc_vache`, un sprite pour `vache0`…`vache2`) —
+     blanc et noir, pur décor, errent dans la pâture. → Dessinées
+     (27/09/2026, en attente de l'avis de l'utilisateur) :
+     `assets-src/personnages/vache/vache.lua`, natif 192×192 affiché 64×64,
+     sabots ligne 44, 4 frames de marche de profil (miroir et arrêt gérés
+     par `Npc.draw`). Test de fumée des trois PNJ :
+     `scripts/smoke_pnj_normandie.mjs`.
+   - [x] **DST de math de ChatChoux** (`item_dst_math`) — icône du Sac,
      objet légendaire, une copie de contrôle avec le nom « ChatChoux »
      souligné deux fois en haut. Palette actuelle : `#f2d675` (jaune papier).
      Comme les autres icônes du Sac : natif **68×68**, affiché sur 26 px CSS
      inchangés (1 pixel natif = 1 pixel réel à densité 2,625, même calcul
      que le coquillage/beignet/cassonade).
-   - [ ] **Terrine de Yoann** (`item_terrine`) — icône du Sac, objet
+   - [x] **Terrine de Yoann** (`item_terrine`) — icône du Sac, objet
      légendaire, un petit pot de terrine (charcuterie) offert par Yoann.
      Palette actuelle : `#a85a3a` (brun-roux). Même convention que le DST
      de math : natif 68×68, affiché 26 px CSS.
+     → Les deux icônes sont dessinées (`assets-src/objets/dst_math/`,
+     `assets-src/objets/terrine/`, créations originales, trois étincelles
+     dorées comme signe commun des légendaires), intégrées et vues dans le
+     Sac (`scripts/smoke_objets_legendaires.mjs`). En attente de l'avis de
+     l'utilisateur.
 7. **Interface** : cœurs, cadres des panneaux, écran titre.
 
 **Agents** : **pixel-artist** (dessin Aseprite, intégration des assets),

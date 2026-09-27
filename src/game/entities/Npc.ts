@@ -3,16 +3,25 @@ import { SPRITES, frameAt, type SpriteBank, type SpriteId } from "../render/Spri
 /** Planche de sprites par PNJ. */
 const NPC_SPRITES: Record<string, SpriteId> = {
   marmotte: "npc_marmotte",
-  chouette: "npc_chouette"
+  chouette: "npc_chouette",
+  geoffrey: "npc_geoffrey",
+  yoann: "npc_yoann",
+  // Les trois Vaches de la pâture (Game.ts::populateNormandie) partagent un sprite
+  vache0: "npc_vache",
+  vache1: "npc_vache",
+  vache2: "npc_vache"
 };
 
 /**
  * Hauteur du « ! » au-dessus du centre (unités monde) quand le sprite est
- * livré : juste au-dessus de la tête dessinée (toque de la Marmotte comprise).
+ * livré : juste au-dessus de la tête dessinée (toque de la Marmotte, mèche de
+ * Geoffrey et chapeau melon de Yoann compris).
  */
 const NPC_MARKER: Record<string, number> = {
   marmotte: 40,
-  chouette: 28
+  chouette: 28,
+  geoffrey: 47,
+  yoann: 38
 };
 
 /** Zone (unités monde) dans laquelle un PNJ erre sans jamais en sortir. */
@@ -31,6 +40,10 @@ export class Npc {
 
   private wanderDir = { x: 0, y: 0 };
   private wanderTimer = 0;
+  /** Sprite de profil dessiné vers la droite : miroir quand le PNJ errant va à gauche. */
+  private facingLeft = false;
+  /** Vrai si le PNJ errant s'est déplacé à la dernière mise à jour. */
+  private moving = false;
 
   constructor(
     readonly id: string,
@@ -62,17 +75,24 @@ export class Npc {
       // Une chance sur trois de rester immobile un moment : ça ne trottine pas sans arrêt.
       const angle = Math.random() * Math.PI * 2;
       this.wanderDir = Math.random() < 0.33 ? { x: 0, y: 0 } : { x: Math.cos(angle), y: Math.sin(angle) };
+      if (this.wanderDir.x !== 0) this.facingLeft = this.wanderDir.x < 0;
     }
     const { x0, y0, x1, y1, speed } = this.wander;
+    const px = this.x;
+    const py = this.y;
     this.x = Math.min(x1, Math.max(x0, this.x + this.wanderDir.x * speed * dt));
     this.y = Math.min(y1, Math.max(y0, this.y + this.wanderDir.y * speed * dt));
+    // Arrêtée, ou bloquée contre le bord de sa zone : elle ne marche pas sur place
+    this.moving = this.x !== px || this.y !== py;
   }
 
   draw(ctx: CanvasRenderingContext2D, time: number, sprites?: SpriteBank): void {
     const id = NPC_SPRITES[this.id];
     if (sprites && id && sprites.has(id)) {
       const def = SPRITES[id];
-      sprites.draw(ctx, id, frameAt(time, def.frames, 4), this.x, this.y);
+      // Un PNJ errant (planche de marche) garde sa première frame à l'arrêt
+      const still = this.wander !== undefined && !this.moving;
+      sprites.draw(ctx, id, still ? 0 : frameAt(time, def.frames, 4), this.x, this.y, this.facingLeft);
       // Le « ! » au-dessus de la tête : le sprite dépasse le cercle du PNJ
       this.drawMarker(ctx, NPC_MARKER[this.id] ?? def.drawHeight / 4 + 12);
       return;

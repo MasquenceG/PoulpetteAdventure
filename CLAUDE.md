@@ -180,8 +180,34 @@ Beta 1**.
   sur le fond « La vague ». **Plus aucun asset livré n'est issu de l'IA.**
   Les designs IA choisis par l'utilisateur restent des fiches modèles
   (liste dans l'agent `pixel-artist`). Les assets pas encore dessinés
-  du tout (Chat sauvage, Mouette, carte de Normandie et ses PNJ) restent
-  hors périmètre tant que l'utilisateur ne les demande pas.
+  du tout (serveur du Rotomagus) restent hors périmètre tant que
+  l'utilisateur ne les demande pas.
+- **Chat sauvage et Mouette** (branche `claude/normandie-assets`, en attente
+  de l'avis de l'utilisateur) : `assets-src/monstres/chat_sauvage/` et
+  `assets-src/monstres/mouette/`, natif 144×144 affiché 48×48. Test de
+  fumée : `scripts/smoke_monstres.mjs`.
+- **Carte extérieure de Normandie** (branche `claude/normandie-assets`, en
+  attente de l'avis de l'utilisateur) : `map_normandie.png` 1920×1408,
+  `assets-src/cartes/normandie/normandie.lua`, création originale, grille
+  contrôlée contre le jeu. Test de fumée : `scripts/smoke_normandie.mjs`.
+- **Les cinq intérieurs de Normandie** (même branche, en attente de l'avis
+  de l'utilisateur) : `map_appartement` 448×288, `map_esigelec_hall`
+  512×320, `map_devoir_surveille` 384×288, `map_boucherie` 448×288,
+  `map_rotomagus` 640×416 ; un script par carte dans `assets-src/cartes/`,
+  briques communes dans `assets-src/cartes/interieur.lua`, grilles
+  contrôlées contre le jeu. Test de fumée : `scripts/smoke_interieurs.mjs`.
+- **Objets légendaires du Sac** (même branche, en attente de l'avis de
+  l'utilisateur) : `item_dst_math` et `item_terrine`, natif 68×68,
+  créations originales (`assets-src/objets/dst_math/`,
+  `assets-src/objets/terrine/`). Test de fumée :
+  `scripts/smoke_objets_legendaires.mjs`.
+- **PNJ de Normandie** (même branche, en attente de l'avis de
+  l'utilisateur) : `npc_geoffrey` (natif 192×288, affiché 64×96),
+  `npc_yoann` (192×240 → 64×80), `npc_vache` (192×192 → 64×64, un sprite
+  pour les trois vaches, miroir et arrêt gérés par `Npc.draw`), créations
+  originales dans `assets-src/personnages/`. Contrôle dans le décor :
+  `assets-src/personnages/controle_pnj.lua`. Test de fumée :
+  `scripts/smoke_pnj_normandie.mjs`.
 - **Tailles** : `S(fichier, frames, largeurImage, hauteurImage,
   largeurDessinée, hauteurDessinée)` dans `Sprites.ts`. Un asset Aseprite est
   dessiné à sa taille en jeu (image = taille dessinée). Le moteur ignore un

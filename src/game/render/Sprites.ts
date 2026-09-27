@@ -69,9 +69,15 @@ export const SPRITES = {
   // 48x48 unites inchangees, pattes sur la ligne 34 (MONSTER_KINDS.crabe :
   // centre 24, rayon 10).
   monster_crabe: S("monster_crabe.png", 4, 144, 144, 48, 48),
-  // Pas encore livrés : planches non déclarées dans assets.json, repli placeholder
-  monster_chat_sauvage: S("monster_chat_sauvage.png"),
-  monster_mouette: S("monster_mouette.png"),
+  // Chat sauvage (Normandie) : dessine avec Aseprite (assets-src/monstres/
+  // chat_sauvage/), meme construction que le Chat, natif 144x144, AFFICHE a
+  // 48x48 unites, pattes sur la ligne 35 (MONSTER_KINDS.chat_sauvage : rayon 11).
+  monster_chat_sauvage: S("monster_chat_sauvage.png", 4, 144, 144, 48, 48),
+  // Mouette (Normandie) : dessinee avec Aseprite (assets-src/monstres/
+  // mouette/), 4 frames de vol, natif 144x144, AFFICHEE a 48x48 unites, corps
+  // centre sur le cercle de collision (MONSTER_KINDS.mouette : rayon 10).
+  monster_mouette: S("monster_mouette.png", 4, 144, 144, 48, 48),
+  // Pas encore livré : planche non déclarée dans assets.json, repli placeholder
   fx_bubble: S("fx_bubble.png"),
   // PNJ : 4 frames d'attente (la Grosse Marmotte respire, la chouette chante)
   // Grosse Marmotte : dessinee avec Aseprite (assets-src/personnages/marmotte/),
@@ -84,15 +90,31 @@ export const SPRITES = {
   // net), AFFICHEE a 64x64 unites inchangees, bas sur la ligne 44 (cercle de
   // collision Npc : centre 32, rayon 12).
   npc_chouette: S("npc_chouette.png", 4, 192, 192, 64, 64),
+  // PNJ de Normandie : dessines avec Aseprite (assets-src/personnages/<pnj>/),
+  // natif x3 (downscale plus-proche-voisin net), bas du personnage = centre du
+  // cadre + rayon du Npc (12).
+  // Geoffrey (Hall d'ESIGELEC) : natif 192x288, AFFICHE 64x96, bas ligne 60.
+  npc_geoffrey: S("npc_geoffrey.png", 4, 192, 288, 64, 96),
+  // Yoann (Boucherie) : natif 192x240, AFFICHE 64x80, bas ligne 52.
+  npc_yoann: S("npc_yoann.png", 4, 192, 240, 64, 80),
+  // Vache (pature) : 4 frames de marche de profil vers la droite (miroir par
+  // Npc.draw), natif 192x192, AFFICHEE 64x64, sabots ligne 44.
+  npc_vache: S("npc_vache.png", 4, 192, 192, 64, 64),
   // Tuiles
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
   // tuiles et dessinée à la taille de la carte en unités monde (deux derniers
   // nombres). La grille garde les collisions.
-  // Îles des Guilis et du Dodo, maison : dessinées avec Aseprite
-  // (assets-src/cartes/guilis/, dodo/, maison/), 1 pixel = 1 unité monde.
+  // Îles des Guilis et du Dodo, maison, Normandie et ses intérieurs :
+  // dessinées avec Aseprite (assets-src/cartes/<carte>/), 1 pixel = 1 unité monde.
   map_guilis: S("map_guilis.png", 1, 1280, 768, 1280, 768),
   map_dodo: S("map_dodo.png", 1, 1152, 832, 1152, 832),
   map_maison: S("map_maison.png", 1, 448, 288, 448, 288), // pièce du niveau 1 (14×9)
+  map_normandie: S("map_normandie.png", 1, 1920, 1408, 1920, 1408), // 60×44
+  map_appartement: S("map_appartement.png", 1, 448, 288, 448, 288), // 14×9
+  map_esigelec_hall: S("map_esigelec_hall.png", 1, 512, 320, 512, 320), // 16×10
+  map_devoir_surveille: S("map_devoir_surveille.png", 1, 384, 288, 384, 288), // 12×9
+  map_boucherie: S("map_boucherie.png", 1, 448, 288, 448, 288), // 14×9
+  map_rotomagus: S("map_rotomagus.png", 1, 640, 416, 640, 416), // 20×13
 
   tile_grass: S("tile_grass.png"),
   tile_flower: S("tile_flower.png"),

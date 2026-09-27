@@ -67,6 +67,14 @@ créerait un moiré).
   l'inspecter. Un script de contrôle réutilisable pour ça peut vivre à côté
   du personnage ou dans le scratchpad ; s'il sert à plusieurs personnages,
   le passer dans `pixel.lua`.
+- **Sur le téléphone visé, le natif ×3 s'affiche pixel pour pixel** (zoom
+  entier 3 de `Game.resize`, même quand la densité redescend à 2) : c'est
+  ce rendu-là qu'on juge d'abord (`assets-src/monstres/controle.lua`, posé
+  sur la vraie carte). La réduction ×1 reste le pire cas d'un autre écran.
+  Pour qu'un œil y survive (Mouette, 26/09/2026), on le cale sur la grille
+  des pixels d'affichage : ellipse qui couvre exactement un bloc de 2×3
+  unités, reflet rond centré dans le bloc du haut à gauche. Un œil posé à
+  une position quelconque se réduisait en « >< », l'air de plisser les yeux.
 - Déclare `frameWidth`/`frameHeight` à la résolution native dans `Sprites.ts`
   et `assets.json`, **`drawWidth`/`drawHeight` inchangés** (taille en jeu,
   cercle de collision et ligne de sol restent calculés dessus).
@@ -143,6 +151,24 @@ en petite encoche au bord du visage se lit mieux qu'un trait sous l'œil.
 gauche ; de profil 3×4. Clignement : une ligne horizontale. Bouche : 4 à 6 px
 en U. Pas de joues roses si le modèle n'en a pas.
 
+**Humains et PNJ sans fiche modèle** (Geoffrey, Yoann, Vache, 27/09/2026) :
+`px.tracer` avec `k = 3` et les points relevés directement en **unités monde
+du cadre affiché** (pas de fiche) : on raisonne à la taille du jeu, le détail
+vient du ×3. Chaque pièce est posée avec un contour intérieur dans la teinte
+la plus sombre de sa rampe (`line`), puis `T:silhouette("O", 2)` pose le
+contour prune sur tout le bord extérieur. Proportions de chibi cohérentes
+avec la troupe : tête ≈ 40 % de la hauteur ; « assez grand » = tête un peu
+réduite (échelle 0,9 autour du cou), torse étroit, jambes longues ; « un peu
+enrobé » = épaules étroites et ventre qui déborde (forme de poire), rayures
+du tablier bombées par le ventre. Un accessoire animé donne vie à l'attente
+sans agiter le personnage (vapeur d'une tasse, sans contour, par-dessus le
+fond). Premier jet trop trapu (pull large, jambes courtes) : juger dans le
+décor, à côté de Poulpette (`assets-src/personnages/controle_pnj.lua`).
+Animal d'ambiance de profil : trop petit au premier jet (à peine la taille
+de Poulpette), agrandi par une échelle globale autour de la ligne des sabots ;
+pattes du côté caché sur presque la même hanche que celles de devant, sinon
+elles se cachent derrière aux temps de contact.
+
 **Tentacules / membres souples** (`px.tube`) :
 
 - Tige **courte** qui part en éventail, puis spirale. Rayon de spirale
@@ -205,6 +231,38 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   (Guilis, 25/09) : à 1,5 case ils se perdent.
 - **Calques** `sol` et `decor` dans le `.aseprite` : l'utilisateur peut
   retoucher l'un sans l'autre.
+- **Grande carte sans fiche modèle** (Normandie, 1920×1408, 26/09/2026).
+  Peu d'obstacles dans la grille, donc la prairie paraissait vide. On la
+  remplit avec du décor plat, qui ne peut pas passer pour un obstacle :
+  prairies fleuries (taches de fleurs 3×3 d'une espèce dominante, plus
+  denses au centre), talus fleuri au pied des haies, parvis pavés devant les
+  portes, chemins entre les lieux, ronds de champignons, pommes tombées.
+  Des arbres peuvent pousser sur des cases solides qui existent déjà (chênes
+  plantés dans les haies du bord).
+- **Bâtiment de plusieurs cases** (`Tile.House`) : murs sur les ~70 px du bas,
+  toit en croupe au-dessus. Le trapèze du toit ne doit pas laisser vides les
+  coins hauts des cases : faîtage à 24 px au-dessus des cases, retrait de
+  16 à 18 px, sinon le contrôle « case solide sans objet » échoue. Un
+  nom de lieu s'écrit sur une enseigne en lettres de pixels 3×5
+  (`normandie.lua`, `GLYPH`), lisible au zoom 3.
+- **Haies** : une case = 5 boules serrées plus 0 à 2 bosses sur le dessus,
+  posées en un seul `px.blobs` par groupe et triées par leur base. Des
+  boules identiques d'une case à l'autre donnent un « chapelet ».
+- **Intérieurs** (Normandie, 26/09/2026) : `assets-src/cartes/interieur.lua`
+  met en commun la méthode de `maison.lua` (boîte de murs à onglets vue de
+  dessus, porte du mur du bas, ombres par tables de teintes calculées,
+  contrôle de la grille et contrôle au pixel). Chaque meuble est peint sous
+  un nom (`R.cur`) : le build échoue s'il manque au centre d'une de ses
+  cases, s'il déborde de plus de ~14 px sur une case praticable, s'il
+  mord sur un mur, ou si un point d'arrivée est encombré. Un objet haut
+  contre le mur du fond (frigos du Rotomagus) monte sur la face du mur
+  (`overWall`). Ce qui est à plat (tapis, estrade, papiers au sol) est
+  déclaré `flat` et peut être n'importe où. Pour un objet vu de côté contre
+  un mur latéral (portes vitrées des frigos), on triche comme Stardew : on
+  montre la façade, sinon on ne lit plus ce que c'est. Sols déjà essayés :
+  bâtons rompus (`I.herringbone`, lames de 8×16 : à 6×12 le motif fait
+  « briques »), dalles de 32, lino de 16, octogones à cabochons (un damier
+  terre cuite/crème de 16 était trop criard).
 - Du décor hors grille ne doit pas avoir l'air solide (un sentier, des
   coquillages : oui ; un buisson : non). Les entités que le jeu dessine
   lui-même (ressources, PNJ) ne vont pas sur la carte.
@@ -258,6 +316,14 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   palette
   2 #9c6b3a   # cassonade : grain sombre (reprend la lettre de la Marmotte, sans lien)
   ```
+- **Icône sans fiche modèle** (DST de math, Terrine de Yoann, 27/09/2026) :
+  un objet étroit (feuille de papier) doit quand même occuper le cadre
+  comme ses voisins, sinon il paraît plus petit dans la liste du Sac ; les
+  étincelles peuvent mordre sur un bord (contour complet par-dessus) plutôt
+  que de rétrécir l'objet. Un mot écrit en lettres 3×5 (« ChatChoux »,
+  « TERRINE ») se lit à 68 pixels réels et identifie l'objet. Les objets
+  légendaires partagent un signe commun : trois étincelles dorées.
+  Comparaison : `assets-src/objets/compare_sac.lua`.
 - Glaçage zébré (beignet) : relever les bandes roses comme des traits
   (`T:stroke`, liseré sombre puis cœur décalé vers la lumière), le blanc
   comme une zone pleine, puis ombrer le blanc automatiquement sur son bord
@@ -295,6 +361,8 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
 | Tête petite par rapport aux tentacules et à la fiche modèle | « trop ronde/compacte » | comparer `rx`/`ryTop` du dôme à la fiche modèle, pas seulement à l'ancienne version |
 | Personnage dessiné au 1:1 (résolution native = taille affichée) | « tu dessines sur une trop petite zone [...] pas assez de détail » | dessiner à 2×/3× la taille d'affichage (`drawWidth`/`drawHeight` inchangés dans `Sprites.ts`), downscale plus-proche-voisin du moteur |
 | Reflet d'œil ou détail fin d'1 seul caractère natif à haute résolution | invisible une fois réduit à l'affichage | tout détail voulu visible doit occuper au moins `SCALE` pixels natifs (ex. `WW` au lieu de `W`) |
+| Sauvegarde de test injectée avec une ancienne `version` | PNJ absent de la pièce (la migration remet la quête à zéro) | toujours la `SAVE_VERSION` courante (`SaveManager.ts`) dans les tests de fumée |
+| Paramètre `ase.ps1 lua` avec `\|` ou `,` non entre guillemets | chemin non traduit / tableau PowerShell | un paramètre = un chemin seul ; options entre guillemets (`"o1=192,288,..."`) |
 | Personnage construit avec des formes génériques « d'après » la fiche | « toujours pas ressemblant aux images IA » (3 essais) | décalquer la fiche : carte de pixels, teintes exactes, zones relevées en coordonnées de la fiche, `px.tracer` |
 
 ## 6. Liste de contrôle avant de montrer

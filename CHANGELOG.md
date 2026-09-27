@@ -9,6 +9,126 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-27 — branche `claude/normandie-assets`
+
+- **PNJ de Normandie** dessinés avec Aseprite, créations originales (aucune
+  fiche modèle), natif ×3 comme la troupe, bas du personnage = centre du
+  cadre + rayon du Npc (12). **Geoffrey** (`assets-src/personnages/geoffrey/`,
+  natif 192×288, affiché 64×96) : premier humain du jeu, tête de chibi,
+  cheveux foncés à mèche, pull moutarde sur col de chemise, jean, tasse rouge
+  fumante ; attente = respiration, mèche qui rebondit, vapeur qui monte.
+  **Yoann** (`assets-src/personnages/yoann/`, natif 192×240, affiché 64×80) :
+  chapeau melon, visage rond aux joues roses, moustache et sourire, nœud
+  papillon rouge, tablier de boucher rayé bleu et blanc sur un ventre rond,
+  mains jointes ; attente = respiration du ventre, tête qui dodeline.
+  **Vache** (`assets-src/personnages/vache/`, natif 192×192, affichée 64×64,
+  un sprite pour les trois) : profil blanc à taches noires, museau rose,
+  cornes, clochette ; 4 frames de marche lente.
+- `Npc.ts` : `NPC_SPRITES` et `NPC_MARKER` complétés ; un PNJ errant est
+  dessiné en miroir quand il va à gauche et garde sa première frame à
+  l'arrêt (ou bloqué contre le bord de sa zone). `Sprites.ts` et
+  `assets.json` : trois nouvelles planches.
+- Contrôle `assets-src/personnages/controle_pnj.lua` (frames posées sur la
+  vraie carte, au zoom 3 et au zoom 1, à côté de Poulpette). Test de fumée
+  `scripts/smoke_pnj_normandie.mjs` : planches chargées, PNJ visibles et
+  animés, tap sur Geoffrey (étape 4 de la quête) et sur Yoann (terrine dans
+  le Sac), aucune erreur.
+- **Objets légendaires du Sac** dessinés avec Aseprite, créations originales
+  (aucune fiche modèle), natif 68×68 affiché sur 26 px CSS comme les autres
+  icônes du Sac. Le **DST de math de ChatChoux**
+  (`assets-src/objets/dst_math/dst_math.lua`) : copie double à carreaux
+  Seyès, marge rouge, « ChatChoux » à l'encre bleue souligné deux fois en
+  rouge, note entourée, lignes manuscrites, coin corné, gommette étoile dorée.
+  La **Terrine de Yoann** (`assets-src/objets/terrine/terrine.lua`) : pot en
+  grès vernissé brun-roux coiffé d'un tissu vichy rouge noué d'une ficelle,
+  étiquette kraft « TERRINE ». Les deux portent trois étincelles dorées
+  (signe commun des objets légendaires) et une palette locale dans leur
+  `.pxs`. Entrées `assets.json` ajoutées (les stubs `Sprites.ts` existaient).
+- Planche `assets-src/objets/compare_sac.lua` (icônes du Sac côte à côte à
+  68 et 52 pixels réels, sur le fond du Sac). Test de fumée
+  `scripts/smoke_objets_legendaires.mjs` : PNG chargés, icônes lues dans le
+  canvas du Sac ouvert en émulation téléphone, aucune erreur.
+
+### 2026-09-26 — branche `claude/normandie-assets`
+
+- **Chat sauvage et Mouette** dessinés avec Aseprite, natif 144×144 (3×),
+  affichés 48×48 comme le Chat et le Crabe. Le **Chat sauvage**
+  (`assets-src/monstres/chat_sauvage/chat_sauvage.lua`) reprend la
+  construction et le trot du Chat en chat forestier : pelage fauve à
+  rayures brun-noir épaisses, raie sur le dos, yeux ambre, queue touffue à
+  anneaux et bout noir, oreille entaillée. La **Mouette**
+  (`assets-src/monstres/mouette/mouette.lua`) est une création originale :
+  goéland dodu, tête ronde, bec jaune à tache rouge, ailes gris perle à bouts
+  noirs, pattes roses repliées. Elle a 4 frames de vol (plané, ailes hautes,
+  mi-course, ailes basses) ; la première, le plané, sert aussi à l'arrêt et
+  pendant le télégraphe. Les deux utilisent une palette locale dans leur
+  `.pxs`. Entrées `Sprites.ts` et `assets.json` mises à jour.
+- Contrôle `assets-src/monstres/controle.lua` : rendu du téléphone visé posé
+  sur la carte de Normandie à côté d'un monstre déjà validé, réduction ×1 du
+  pire cas et marges du cadre. Test de fumée `scripts/smoke_monstres.mjs` :
+  planches chargées, sprites visibles et animés en jeu, aucune erreur.
+- **Carte peinte de Normandie** (`map_normandie.png`, 1920×1408 = 60×44
+  cases, 1 pixel = 1 unité monde), dessinée avec Aseprite
+  (`assets-src/cartes/normandie/normandie.lua`). C'est une création originale,
+  sans fiche modèle. On y trouve la Mer des Bulles (mêmes teintes que les
+  îles), une plage normande (galets, laisse de mer), le bocage (haies
+  épaisses, chênes plantés dans les haies du pourtour), une prairie fleurie
+  (coquelicots, boutons d'or, pâquerettes) et des chemins de terre du ponton
+  jusqu'aux bâtiments. Le verger de pommiers et la pâture à Vaches avec ses
+  poteaux d'entrée sont peints aussi. Chaque bâtiment a son style normand :
+  colombages et ardoise pour le Premier appartement, brique et fronton à
+  horloge pour ESIGELEC, chaumière à faîtage d'iris pour le Rotomagus,
+  devanture à store rayé pour la Boucherie de Yoann. Les enseignes sont en
+  lettres de pixels et les parvis sont pavés.
+- La grille est recalculée comme `Normandie.ts` et comparée à l'export du jeu
+  (`dump_map.ts normandie` → `grille_normandie.json`). Le build échoue au
+  moindre écart, si l'eau profonde déborde de ses cases, si une case solide
+  n'a pas son objet ou si un bâtiment dépasse ses cases.
+- Moteur : `map_normandie` est déclarée dans `Sprites.ts` et
+  `MAP_BACKGROUNDS`. En mode peint, la flèche d'appel s'affiche aussi sur les
+  portes de l'appartement, d'ESIGELEC et de DST, comme dans le rendu par
+  tuiles. Les étiquettes de noms au-dessus des bâtiments disparaissent en
+  mode peint, comme « Maison de Poulpette » sur les Guilis : les enseignes
+  peintes les remplacent.
+- Test de fumée `scripts/smoke_normandie.mjs` : la carte se charge, les
+  collisions (mur de la Boucherie, haie du bord, eau profonde, haie de la
+  pâture) sont correctes et la console ne montre aucune erreur. Captures en
+  émulation téléphone.
+- **Les cinq intérieurs de Normandie peints avec Aseprite** (1 pixel = 1
+  unité monde, créations originales) :
+  - `map_appartement.png` (448×288) : murs blancs, parquet à bâtons rompus,
+    fenêtres sans rideaux et taches de soleil, traces des cadres décrochés,
+    canapé anthracite, meuble télé gris et petite télé noire, table blanche
+    avec la note ESIGELEC, carton plié. Vide, un peu triste, pas abandonné.
+  - `map_esigelec_hall.png` (512×320) : brique et pierre comme la façade,
+    mur sud vitré qui laisse voir le parvis, porte bleue « SALLE DST »,
+    horloge, panneau d'affichage, enseigne, dallage clair et médaillon « E »,
+    deux coins salon (table basse ronde, quatre fauteuils bleu-gris).
+  - `map_devoir_surveille.png` (384×288) : tableau vert (sujet du DST à la
+    craie), estrade et bureau du prof (pile de copies, pomme), huit pupitres
+    et leur chaise, sol en lino. Le DST de ChatChoux n'est pas peint à part.
+  - `map_boucherie.png` (448×288) : faïence blanche et frise rouge, sol à
+    cabochons, étale réfrigérée sur toute la largeur (barquettes de viande,
+    balance, caisse) ; arrière-boutique avec jambons et saucissons, chambre
+    froide, billot, trancheuse. La place de Yoann reste libre.
+  - `map_rotomagus.png` (640×416) : mur vert sapin et tasseaux de chêne,
+    enseigne en laiton, appliques et flaques de lumière chaude, frigos de
+    maturation vitrés, quatre tables de noyer dressées, chaises à coussin
+    vert, tapis terre cuite.
+- Briques communes dans `assets-src/cartes/interieur.lua` (boîte de murs à
+  onglets, porte, contrôles). Chaque grille est recalculée comme sa classe
+  `*Interior.ts` et comparée à l'export `dump_map.ts` (qui connaît
+  maintenant les cinq intérieurs). Le build échoue aussi si un mur, une
+  porte, un meuble ou un point de tap ne tombe pas sur sa case, ou si un
+  point d'arrivée est encombré.
+- Moteur : cinq entrées `SPRITES` et `MAP_BACKGROUNDS`. En mode peint, les
+  étiquettes « canapé », « télé », « table », « bureau » et « étale »
+  disparaissent, comme « lit » et « établi » dans la maison.
+- Test de fumée `scripts/smoke_interieurs.mjs` : les cinq cartes se
+  chargent, 11 collisions (murs, mur vitré, canapé, table, fauteuil,
+  pupitre, étale, frigos, chaise) et 5 portes (sorties, porte du hall vers
+  la salle de DST) correctes, aucune erreur console. Captures téléphone.
+
 ### 2026-09-26 — branche `claude/rotomagus`
 
 - **Le Rotomagus devient un intérieur jouable** (nouvelle carte
