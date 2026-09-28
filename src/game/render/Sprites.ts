@@ -125,8 +125,9 @@ export const SPRITES = {
   map_boucherie: S("map_boucherie.png", 1, 448, 288, 448, 288), // 14×9
   map_rotomagus: S("map_rotomagus.png", 1, 640, 416, 640, 416), // 20×13
   // Luxembourg-Ville et ses intérieurs (voir ROADMAP.md, Beta 1, fiche
-  // « Luxembourg-Ville » pour les specs détaillées) : pas encore dessinés,
-  // le rendu par tuiles reste actif tant qu'ils ne sont pas livrés.
+  // « Luxembourg-Ville » pour les specs détaillées). La carte extérieure est
+  // dessinée avec Aseprite (assets-src/cartes/luxembourg/) ; tant qu'un
+  // intérieur n'est pas livré, son rendu par tuiles reste actif.
   map_luxembourg: S("map_luxembourg.png", 1, 1920, 1408, 1920, 1408), // 60×44
   map_clausen_bar: S("map_clausen_bar.png", 1, 512, 352, 512, 352), // 16×11
   map_appartement_miteux: S("map_appartement_miteux.png", 1, 448, 288, 448, 288), // 14×9
@@ -148,7 +149,11 @@ export const SPRITES = {
   prop_bed: S("prop_bed.png"),
   prop_workbench: S("prop_workbench.png"),
   prop_boat: S("prop_boat.png"),
-  prop_bus: S("prop_bus.png"),
+  // Arrêt de bus (poteau + petit abri, sur une seule case) : dessiné avec
+  // Aseprite (assets-src/objets/arret_bus/), 1 pixel = 1 unité. Le bas du
+  // cadre tombe sur le bas de la case Tile.Bus (Game.ts::busDrawY), le haut
+  // dépasse de 24 unités sur la case du dessus (vue 3/4).
+  prop_bus: S("prop_bus.png", 1, 32, 56, 32, 56),
   prop_house: S("prop_house.png"),
   prop_door: S("prop_door.png"),
   // Ressources posées sur les cartes : résolution native, dessinées sur ~30 unités

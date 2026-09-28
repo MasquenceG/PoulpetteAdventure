@@ -90,6 +90,15 @@ function tileVariant(x: number, y: number): number {
   return (h >>> 3) & 3;
 }
 
+/**
+ * Centre vertical où dessiner l'arrêt de bus (`prop_bus`, plus haut qu'une
+ * case) : le bas de son cadre tombe sur le bas de la case `Tile.Bus`, le haut
+ * dépasse sur la case du dessus (vue 3/4, comme les toits des cartes peintes).
+ */
+function busDrawY(ty: number): number {
+  return (ty + 1) * TILE - SPRITES.prop_bus.drawHeight / 2;
+}
+
 /** Carte peinte par île : remplace les tuiles au rendu, jamais les collisions. */
 const MAP_BACKGROUNDS: Partial<Record<MapId, SpriteId>> = {
   guilis: "map_guilis",
@@ -2146,10 +2155,10 @@ export class Game {
           ctx.font = "10px monospace";
           ctx.fillText("🔒", (x + 0.5) * TILE, y * TILE - 2);
         } else if (tile === Tile.Bus) {
-          // Le bus n'existe pas dans les cartes déjà peintes (map_normandie.png
-          // livrée avant cette fonctionnalité) : un simple repère suffit tant
-          // qu'aucun sprite `prop_bus` n'est déclaré.
-          if (!this.sprites.draw(ctx, "prop_bus", 0, (x + 0.5) * TILE, (y + 0.5) * TILE)) {
+          // L'arrêt de bus n'est pas peint dans les cartes (en Normandie il
+          // n'apparaît qu'une fois débloqué) : le moteur pose `prop_bus` sur
+          // la case, ou un simple repère tant que le sprite n'est pas livré.
+          if (!this.sprites.draw(ctx, "prop_bus", 0, (x + 0.5) * TILE, busDrawY(y))) {
             ctx.font = "16px monospace";
             ctx.fillText("🚌", (x + 0.5) * TILE, (y + 0.5) * TILE + 6);
           }
@@ -2199,7 +2208,7 @@ export class Game {
   private drawBus(ctx: CanvasRenderingContext2D, tx: number, ty: number): void {
     const cx = (tx + 0.5) * TILE;
     const cy = (ty + 0.5) * TILE;
-    if (this.sprites.draw(ctx, "prop_bus", 0, cx, cy)) return;
+    if (this.sprites.draw(ctx, "prop_bus", 0, cx, busDrawY(ty))) return;
     ctx.fillStyle = "#4a5a78";
     ctx.beginPath();
     ctx.roundRect(cx - 14, cy - 9, 28, 16, 3);
