@@ -119,6 +119,15 @@
       "frameWidth": 192,
       "frameHeight": 360
     },
+    "npc_charel.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/charel/npc_charel.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre charel",
+      "note": "creation originale (aucune fiche modele), dessine natif 192x288 (3x) via charel.lua, affiche 64x96 en jeu (downscale plus-proche-voisin) : jeune barman, cheveux noirs peignes, tablier bordeaux, essuie un verre",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 288
+    },
     "monster_chat.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/monstres/chat/monster_chat.pxs",

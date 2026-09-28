@@ -7,6 +7,7 @@ const NPC_SPRITES: Record<string, SpriteId> = {
   geoffrey: "npc_geoffrey",
   yoann: "npc_yoann",
   dede: "npc_dede",
+  charel: "npc_charel",
   // Les trois Vaches de la pâture (Game.ts::populateNormandie) partagent un sprite
   vache0: "npc_vache",
   vache1: "npc_vache",
@@ -23,7 +24,8 @@ const NPC_MARKER: Record<string, number> = {
   chouette: 28,
   geoffrey: 47,
   yoann: 38,
-  dede: 57
+  dede: 57,
+  charel: 44
 };
 
 /** Zone (unités monde) dans laquelle un PNJ erre sans jamais en sortir. */

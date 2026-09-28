@@ -103,6 +103,9 @@ export const SPRITES = {
   // Dédé (Rotomagus) : serveur grand et dégingandé, natif 192x360, AFFICHE
   // 64x120, bas ligne 72.
   npc_dede: S("npc_dede.png", 4, 192, 360, 64, 120),
+  // Charel (Clausen, derrière le comptoir) : jeune barman, natif 192x288,
+  // AFFICHE 64x96, bas ligne 60.
+  npc_charel: S("npc_charel.png", 4, 192, 288, 64, 96),
   // Tuiles
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
   // tuiles et dessinée à la taille de la carte en unités monde (deux derniers
