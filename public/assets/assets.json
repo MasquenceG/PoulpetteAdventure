@@ -297,6 +297,15 @@
       "frames": 1,
       "frameWidth": 640,
       "frameHeight": 416
+    },
+    "map_appartement_miteux_chambre.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/appartement_miteux_chambre/appartement_miteux_chambre.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre miteux",
+      "note": "1 pixel = 1 unite monde (10x7 cases). Creation originale, briques communes dans assets-src/cartes/interieur.lua et assets-src/cartes/appartement_miteux/miteux.lua (murs et parquet partages avec l'entree). Grille recalculee comme AppartementMiteuxChambreInterior.ts et comparee a grille_appartement_miteux_chambre.json (export dump_map.ts), controle au pixel des murs, de la porte, du lit, du bureau et du point de tap de la note.",
+      "frames": 1,
+      "frameWidth": 320,
+      "frameHeight": 224
     }
   },
   "icones": {
