@@ -168,6 +168,18 @@ Animal d'ambiance de profil : trop petit au premier jet (à peine la taille
 de Poulpette), agrandi par une échelle globale autour de la ligne des sabots ;
 pattes du côté caché sur presque la même hanche que celles de devant, sinon
 elles se cachent derrière aux temps de contact.
+Luxembourg (Dédé, Charel, Petit-Choupisson, 28/09/2026) : un long tablier
+évasé sur un petit personnage se lit comme une **jupe** (et une houppe
+ronde sur le crâne comme un **chignon**) : tablier droit à bavette,
+arrêté à mi-cuisse, pantalon bien visible ; coiffure plaquée sans bosse.
+« Grand et dégingandé » : cadre plus haut (64×120), jambes de 22 unités,
+tête 0,86 × 0,9 sur un cou apparent, tout le dessin descendu par
+`px.tracer(..., { oy = 4 * K })` plutôt que de toucher le haut du cadre.
+Un objet clair tenu devant une chemise blanche disparaît : le descendre
+devant le tablier sombre. Hérisson vu de face : une seule couronne de
+piquants autour d'un grand visage fait « potiron à mèches » ; deux rangs
+de piquants décalés d'un demi-pas (rang arrière plus sombre), manteau
+plus large que le visage et mèches qui retombent sur le front.
 
 **Tentacules / membres souples** (`px.tube`) :
 

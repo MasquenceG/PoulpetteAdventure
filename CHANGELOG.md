@@ -9,6 +9,21 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-28 — branche `claude/luxembourg-assets`
+
+- **PNJ de la piste du Luxembourg dessinés avec Aseprite** (créations
+  originales, natif ×3, downscale plus-proche-voisin) : **Dédé**
+  (`npc_dede`, 192×360 → 64×120, serveur dégingandé, gilet anthracite,
+  plateau levé), **Charel** (`npc_charel`, 192×288 → 64×96, jeune barman
+  qui essuie un verre) et **Petit-Choupisson** (`npc_petit_choupisson`,
+  192×192 → 64×64, jeune hérisson ébouriffé). Entrées ajoutées dans
+  `NPC_SPRITES`/`NPC_MARKER` (`Npc.ts`) et `SPRITES` (`Sprites.ts`).
+- **Clé de l'appartement miteux** (`item_cle_appartement`, 68×68) : vieille
+  clé en laiton et porte-clé en carton rose, icône du Sac.
+- Test de fumée : `scripts/smoke_pnj_luxembourg.mjs` (sprites chargés,
+  visibles et animés, tap sur chaque PNJ avec effet vérifié, icône lue dans
+  le Sac).
+
 ### 2026-09-28 — branche `claude/normandie-fin-luxembourg`
 
 - **Fin de la scène du Rotomagus** : **Dédé**, le serveur (`Game.ts::populateRotomagus`/`talkToDede`,

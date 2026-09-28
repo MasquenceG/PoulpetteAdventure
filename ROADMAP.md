@@ -549,29 +549,40 @@ et validée avant la suivante :
      terminé ! » y est posée. Sortie au centre du mur sud (5,6), vers
      l'entrée de l'appartement (pas directement Luxembourg-Ville, même
      principe que Devoir surveillé → Hall d'entrée).
-   - **Charel** (PNJ, `npc_charel`) — un jeune barman luxembourgeois, pur
-     décor (parle en luxembourgeois, aucune quête ni objet donné en
-     dialogue — voir `GAME_DESIGN.md` section 6). Aucune description
-     physique n'est encore fixée par l'utilisateur au-delà de « jeune
-     barman » : ne pas lui inventer d'apparence détaillée sans confirmation.
-     Même convention de rayon de collision que les autres PNJ humains
-     (`Npc.radius` = 12, bas du personnage = centre du cadre + rayon).
-   - **Dédé** (PNJ, `npc_dede`) — le serveur du Rotomagus (Normandie, pas
-     Luxembourg-Ville), posé dans l'intérieur déjà peint du Rotomagus
-     (`map_rotomagus`). Aucune description physique fixée par l'utilisateur :
-     ne pas inventer sans confirmation, comme Charel.
-   - **Petit-Choupisson** (PNJ, `npc_petit_choupisson`) — un petit hérisson
-     (« ils se connaissent avec Poulpette », `brouillon-histoire.md`), posé
-     à Belval. Stationnaire, « ! » au-dessus de la tête comme les autres PNJ
-     de quête. Aucune palette ni taille fixée par l'utilisateur au-delà de
-     « petit hérisson » : cohérent en gabarit avec les autres PNJ animaux
-     (Marmotte 80×80, chouette 64×64) plutôt qu'humain (Geoffrey/Yoann/Dédé/
-     Charel, ~64×80 à 64×96) — mais à confirmer par l'utilisateur avant de
-     dessiner, pas une évidence tranchée d'office ici.
-   - **Clé de l'appartement miteux** (`item_cle_appartement`) — icône du Sac,
-     objet de quête unique (pas légendaire, section normale du Sac). Palette
-     placeholder actuelle : `#c9c04a` (jaune-doré). Même convention que les
-     autres icônes du Sac : natif 68×68, affiché 26 px CSS.
+   - [x] **Charel** (PNJ, `npc_charel`, 28/09/2026, en attente de l'avis
+     de l'utilisateur) — jeune barman aux cheveux noirs peignés sur le côté
+     (description figée dans `GAME_DESIGN.md`), chemise blanche manches
+     retroussées, tablier à bavette bordeaux ; il essuie un verre avec un
+     torchon bleu ciel (animation d'attente). Natif 192×288, affiché 64×96,
+     bas ligne 60, « ! » à 44. Création originale,
+     `assets-src/personnages/charel/charel.lua`. Il se tient juste derrière
+     le comptoir de Clausen : ses pieds touchent le bord arrière du plateau
+     (le moteur n'a pas encore de calque de premier plan pour cacher ses
+     jambes derrière le comptoir, même cas que Yoann).
+   - [x] **Dédé** (PNJ, `npc_dede`, 28/09/2026, en attente de l'avis de
+     l'utilisateur) — serveur grand et dégingandé (petite tête sur un long
+     cou, oreilles un peu décollées, cheveux châtains en bataille), gilet
+     anthracite à boutons sur chemise blanche et nœud papillon, long
+     pantalon noir, plateau levé avec un verre de vin, torchon sur le bras.
+     Natif 192×360, affiché 64×120 (plus grand que Geoffrey), bas ligne 72,
+     « ! » à 57. Création originale, `assets-src/personnages/dede/dede.lua`,
+     posé sur le tapis central du Rotomagus (`dedeSpot`).
+   - [x] **Petit-Choupisson** (PNJ, `npc_petit_choupisson`, 28/09/2026, en
+     attente de l'avis de l'utilisateur) — jeune hérisson trapu vu de face,
+     gabarit des PNJ animaux (comme la chouette) : boule de piquants brun
+     clair à pointes pâles en deux rangs, mèches ébouriffées sur le front et
+     trois épis sur le crâne, grand visage-ventre crème, museau pointu et
+     truffe noire, petites pattes roses. Attente : petit rebond, épis qui
+     ondulent. Natif 192×192, affiché 64×64, bas ligne 44, « ! » à 26.
+     Création originale, `assets-src/personnages/petit_choupisson/`.
+   - [x] **Clé de l'appartement miteux** (`item_cle_appartement`,
+     28/09/2026, en attente de l'avis de l'utilisateur) — vieille clé en
+     laiton posée en diagonale (anneau, bague, panneton à deux dents), avec
+     un porte-clé en carton rose (le rose de la façade de l'Appartement
+     miteux) qui pend à l'anneau. Pas d'étincelles (objet de quête, pas
+     légendaire). Natif 68×68, affiché 26 px CSS,
+     `assets-src/objets/cle_appartement/cle_appartement.lua`.
+   - Contrôle en jeu des trois PNJ et de la clé : `scripts/smoke_pnj_luxembourg.mjs`.
    - **Carte du monde** (`WorldMapPanel.ts`) — refonte du visuel demandée par
      l'utilisateur (« quelque chose du genre "carte du monde pixel" »). Fiche
      **relue et corrigée par `pixel-artist` le 28/09/2026** (voir la note en
