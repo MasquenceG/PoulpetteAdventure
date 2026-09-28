@@ -111,7 +111,7 @@ servent de fiches modèles.
 - [x] Outillage Aseprite opérationnel, agent `pixel-artist` (Aseprite).
 - [ ] Effet 2.5D : passer derrière un toit ou un feuillage (calque de premier plan, tri en Y).
 - [ ] Écran titre + écran « installe-moi » PWA.
-- [ ] Passer `GAME_VERSION` à `0.4.0-beta1`.
+- [x] Passer `GAME_VERSION` à `0.4.0-beta1`.
 
 ### Plan de remplacement des assets (Aseprite)
 
@@ -133,6 +133,10 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |
 | `map_normandie` (60×44) | rendu par tuiles | 1920×1408 | **intégrée** (étape 6) : `assets-src/cartes/normandie/normandie.lua` |
 | `ui_heart` | cœurs dessinés par le code | 16×16 × 2 | nouveau |
+| `prop_bus`, `map_luxembourg`, `map_clausen_bar`, `map_appartement_miteux`, `map_appartement_miteux_chambre` | rendu par tuiles | voir fiche étape 8 | description de `GAME_DESIGN.md`/`ROADMAP.md` (étape 8, pas encore dessiné) |
+| `npc_charel`, `npc_dede`, `npc_petit_choupisson` | placeholders (déclarés, non livrés) | voir fiche étape 8 | description de `GAME_DESIGN.md`/`ROADMAP.md` (étape 8, pas encore dessiné) |
+| `item_cle_appartement` | pastille de couleur | natif 68×68 → 26 px CSS | fiche étape 8 |
+| `world_map_bg`, `map_marker_island`, `map_marker_city`, `map_poulpette` (proposé) | placeholders géométriques (`WorldMapPanel.ts`) | 960×432 ; 32×32 × 3 ; 24×24 × 4 (unités monde, zoom entier) — **prérequis moteur** avant livraison, voir fiche étape 8 | fiche étape 8 |
 
 Les planches `tile_*` et `prop_*` déclarées dans `Sprites.ts` ne servent plus
 depuis les cartes peintes : à retirer à la fin, pas à dessiner.
@@ -461,6 +465,301 @@ et validée avant la suivante :
      Sac (`scripts/smoke_objets_legendaires.mjs`). En attente de l'avis de
      l'utilisateur.
 7. **Interface** : cœurs, cadres des panneaux, écran titre.
+8. **Le bus, Luxembourg-Ville et la carte du monde** — code posé (session du
+   28/09/2026), **rien encore dessiné** : consultation de design avec l'agent
+   `pixel-artist` (specs uniquement, aucun PNG livré — l'utilisateur a été
+   explicite là-dessus) pour que le dessin puisse se faire sereinement dans
+   une prochaine session. Comme pour Normandie, dimensions et coordonnées
+   sont dérivées du code (`src/game/world/LuxembourgVille.ts`,
+   `ClausenBarInterior.ts`, `AppartementMiteuxInterior.ts`,
+   `AppartementMiteuxChambreInterior.ts`, `src/game/ui/WorldMapPanel.ts`) —
+   à revérifier au moment de dessiner, comme pour Normandie.
+
+   - **Le bus** (`prop_bus`, `Sprites.ts`) : un seul sprite, 1 frame (pas
+     d'animation prévue, comme `prop_boat`). Dessiné aux dimensions de son
+     placeholder actuel — cadre carré autour de ~30×24 unités, posé sur la
+     tuile (32×32) comme Le Bato. Palette placeholder actuelle : carrosserie
+     `#4a5a78` (bleu-gris, à distinguer de la coque marron du Bato `#7a4f2a`
+     et du bleu de l'eau), vitres `#a8d8e8` (même bleu clair que
+     `Tile.GlassWall`, cohérent avec les vitres déjà peintes du Hall
+     d'ESIGELEC), roues : contour brun-prune de la palette, jamais noir pur.
+     Se pose à deux endroits : Normandie (entre le Rotomagus et l'enclos des
+     Vaches, case (48, 24), simple herbe avant déblocage) et Luxembourg-Ville
+     (Gare centrale, case (11, 38), présent en permanence dès l'ouverture de
+     la carte).
+     ⚠️ *Relecture `pixel-artist` (28/09/2026)* : un bus de ~30×24 unités
+     serait **plus petit que Poulpette** (cadre 48, ~40 de large) et que
+     Geoffrey (64×96) — incohérent à l'échelle du jeu. Il ne peut pas non plus
+     être peint dans `map_normandie` (il n'existe qu'après Dédé). Deux
+     options, à trancher avec l'utilisateur et le `senior-developer` avant de
+     dessiner : (a) un vrai bus à l'échelle, ~96×64 unités (3×2 cases), les
+     cases voisines de la case portail rendues solides pour qu'on ne marche
+     pas « dans » la carrosserie, la case portail devant sa porte ; (b) un
+     **arrêt de bus** sur une seule case (poteau à pictogramme + petit abri,
+     ~32×56, bas sur le bas de la case) — le bus lui-même n'apparaît alors
+     que sur la carte du monde. (b) ne demande aucun changement de grille.
+   - **Carte Luxembourg-Ville** (`map_luxembourg`, carte `luxembourg`) —
+     60×44 cases = **1920×1408** (même taille que `map_normandie`), 1 pixel =
+     1 unité monde. Sol pavé (`Tile.Pavement` = `#9a9488`, à peindre en pavés
+     façon centre-ville plutôt qu'en herbe) ; façade continue de bâtiments en
+     bordure de carte (`Tile.House`) sur les quatre bords, pas de bocage.
+     Quelques carrés d'herbe urbaine avec un arbre (`Tile.Grass`/`Tile.Tree`),
+     coins (16,24), (30,30), (40,34), (54,12) — 3×3 cases chacun — et des
+     pots de fleurs isolés (`Tile.Flower`) dispersés. Style « un peu
+     haussmannien à la luxembourgeoise » (demande utilisateur) : beaucoup de
+     bâtiments fermés, sans porte ni enseigne peinte dessus (`DECOR_BUILDINGS`
+     dans le code, dix blocs, purement décoratifs) — seuls Clausen et
+     l'Appartement miteux ont une vraie porte :
+     - Clausen : cases (24,6)–(29,9), porte en (26,9)
+       (`Tile.DoorClausen`, ouverte dès le début).
+     - Appartement miteux : cases (44,23)–(49,26), porte en (46,26)
+       (`Tile.DoorAppartementMiteux`, fermée tant que la clé n'est pas
+       trouvée — façade actuellement rose, `Tile.HouseMiteux` = `#d98fb0`,
+       demande explicite de l'utilisateur, « bâtiment rose de l'extérieur »).
+     Gare centrale (zone libre, pas de bâtiment), sud-ouest, autour de la
+     case (11, 38) — le bus y est posé en permanence. Belval (zone libre,
+     « ancienne zone industrielle rénovée »), sud-est, autour de la case
+     (51, 37) — quelques blocs de béton (`Tile.Rock` réutilisée) et un arbre
+     isolé ; c'est là que Petit-Choupisson apparaît.
+   - **Clausen** (`map_clausen_bar`, carte `clausenBar`) — 16×11 cases =
+     **512×352**. Bar moderne : comptoir (`Tile.BarCounter` = `#7a4a2a`) en
+     ligne horizontale complète sur la rangée y=5 (x=1 à 14), séparant
+     l'arrière-comptoir (haut, jamais accessible — **Charel** s'y tient en
+     (8,4), `charelSpot`) de la salle (bas, accessible). Alambic en cuivre au
+     centre de la salle (`Tile.CopperStill` = `#b8763f`), case (8,8). Table
+     du fond, coin bas-gauche (`Tile.BackTable` = `#8a6a4a`), case (3,9) — la
+     veste de Choupisson et la clé y sont posées (tap pour les récupérer).
+     Deux tabourets devant le comptoir (`Tile.Chair`), cases (6,6) et (10,6).
+     Sortie au centre du mur sud (8,10).
+   - **Appartement miteux, entrée/cuisine** (`map_appartement_miteux`, carte
+     `appartementMiteux`) — 14×9 cases = **448×288** (même grille que le
+     Premier appartement de Normandie, `ROOM_SIZE[1]`). « Blanc avec parquet
+     à l'intérieur » (demande utilisateur, murs `Tile.Wall` classiques pour
+     l'instant) : entrée simple, sans salon. Coin cuisine minuscule et sale
+     (`Tile.DirtyKitchen` = `#6a7a5a`, à peindre en évier plein/plaque
+     poussiéreuse plutôt qu'en herbe), cases (2,2)–(3,2). Porte vers la
+     chambre au centre du mur nord (7,0) (`Tile.DoorChambre`). Sortie au
+     centre du mur sud (7,8), vers Luxembourg-Ville.
+   - **Appartement miteux, chambre** (`map_appartement_miteux_chambre`, carte
+     `appartementMiteuxChambre`) — 10×7 cases = **320×224** (volontairement
+     plus petite que le reste de l'appartement, « minuscule » au sens du
+     texte). Lit sans drap contre le mur gauche (`Tile.BareBed` = `#7a7368`,
+     à peindre sans literie, matelas nu), cases (1,2)–(2,2). Bureau contre le
+     mur droit (`Tile.StudyDesk` = `#5a4a38`), case (7,2) — la note « Stage
+     terminé ! » y est posée. Sortie au centre du mur sud (5,6), vers
+     l'entrée de l'appartement (pas directement Luxembourg-Ville, même
+     principe que Devoir surveillé → Hall d'entrée).
+   - **Charel** (PNJ, `npc_charel`) — un jeune barman luxembourgeois, pur
+     décor (parle en luxembourgeois, aucune quête ni objet donné en
+     dialogue — voir `GAME_DESIGN.md` section 6). Aucune description
+     physique n'est encore fixée par l'utilisateur au-delà de « jeune
+     barman » : ne pas lui inventer d'apparence détaillée sans confirmation.
+     Même convention de rayon de collision que les autres PNJ humains
+     (`Npc.radius` = 12, bas du personnage = centre du cadre + rayon).
+   - **Dédé** (PNJ, `npc_dede`) — le serveur du Rotomagus (Normandie, pas
+     Luxembourg-Ville), posé dans l'intérieur déjà peint du Rotomagus
+     (`map_rotomagus`). Aucune description physique fixée par l'utilisateur :
+     ne pas inventer sans confirmation, comme Charel.
+   - **Petit-Choupisson** (PNJ, `npc_petit_choupisson`) — un petit hérisson
+     (« ils se connaissent avec Poulpette », `brouillon-histoire.md`), posé
+     à Belval. Stationnaire, « ! » au-dessus de la tête comme les autres PNJ
+     de quête. Aucune palette ni taille fixée par l'utilisateur au-delà de
+     « petit hérisson » : cohérent en gabarit avec les autres PNJ animaux
+     (Marmotte 80×80, chouette 64×64) plutôt qu'humain (Geoffrey/Yoann/Dédé/
+     Charel, ~64×80 à 64×96) — mais à confirmer par l'utilisateur avant de
+     dessiner, pas une évidence tranchée d'office ici.
+   - **Clé de l'appartement miteux** (`item_cle_appartement`) — icône du Sac,
+     objet de quête unique (pas légendaire, section normale du Sac). Palette
+     placeholder actuelle : `#c9c04a` (jaune-doré). Même convention que les
+     autres icônes du Sac : natif 68×68, affiché 26 px CSS.
+   - **Carte du monde** (`WorldMapPanel.ts`) — refonte du visuel demandée par
+     l'utilisateur (« quelque chose du genre "carte du monde pixel" »). Fiche
+     **relue et corrigée par `pixel-artist` le 28/09/2026** (voir la note en
+     fin d'étape) : le code posé cette session ne peut **pas** recevoir les
+     assets tels quels, il faut d'abord les prérequis moteur ci-dessous.
+
+     **Pourquoi la première version ne tenait pas.** Le panneau dessine en
+     pixels CSS (`setTransform(dpr)`, pas le zoom entier du monde) :
+     - fond 1152×648 étiré plein écran (`drawFullscreen`) : sur le téléphone
+       visé (915×412 CSS = 2402×1082 pixels réels), 2,085 pixels réels par
+       pixel en largeur et 1,67 en hauteur — rangées et colonnes irrégulières,
+       et **déformé de 25 %** (image 16:9 sur un écran 20:9 : une île ronde
+       devient ovale). Contraire à la règle « aucune mise à l'échelle non
+       entière » ;
+     - marqueurs 68×68 affichés sur 68 px CSS : 2,625 pixels réels par pixel
+       (irrégulier), et un sixième de la hauteur de l'écran chacun ;
+     - Poulpette `poulpette_idle` réduite à 0,58 : 1,52 pixel réel par pixel
+       source — la moitié des pixels sautent (reflets des yeux, sourire).
+       Réduire un dessin validé est interdit dans ce projet.
+
+     **Principe retenu : la carte du monde est dessinée dans l'espace du
+     monde**, au zoom entier du jeu (`Game.scale`, 3 pixels réels par pixel
+     sur le téléphone visé, entier sur tout écran, y compris au repli
+     densité 2). 1 pixel dessiné = 1 unité : exactement la taille de pixel
+     des cartes et de Poulpette en jeu, donc une carte du monde qui
+     appartient au même jeu. Rien n'est étiré ni réduit. Seuls les textes
+     (titre, noms, fiche, boutons) restent en pixels CSS.
+
+     **Prérequis moteur (`senior-developer`, avant toute livraison)** :
+     1. `WorldMapPanel.draw` reçoit le zoom entier (`Game.scale`) et dessine
+        fond, routes, marqueurs et Poulpette sous `ctx.scale(scale)`, le fond
+        à 1:1, **centré**, décalage arrondi à l'unité entière (donc à un
+        nombre entier de pixels réels). Hors de l'image : remplissage avec la
+        couleur du bord de mer `#172f6e` (au lieu de `#123a63`). Le damier
+        placeholder reste le repli sans sprite.
+     2. Positions des destinations en **coordonnées de l'image** (ancres
+        ci-dessous) au lieu de `fx`/`fy` en fraction de l'écran — sinon les
+        marqueurs glissent hors de leurs îles d'un écran à l'autre. Taps
+        convertis dans le même repère (`TAP_R` peut rester en CSS).
+     3. `Sprites.ts` : `world_map_bg: S(…, 1, 960, 432, 960, 432)`,
+        `map_marker_island`/`map_marker_city: S(…, 3, 32, 32, 32, 32)`,
+        nouveau `map_poulpette: S("map_poulpette.png", 4, 24, 24, 24, 24)`.
+        `drawFullscreen` n'a alors plus d'usage.
+     4. Marqueur : frame 0 normal, 1 sélectionné, 2 verrouillé ; quand le
+        sprite est là, plus d'anneau doré vectoriel ni d'émoji 🔒 (repli
+        placeholder inchangé).
+     5. Poulpette : `map_poulpette` animé (4 frames, rythme de
+        `poulpette_idle`), sans anneau blanc ; tant qu'il n'est pas livré,
+        repli sur `poulpette_idle` **à 1:1** (jamais `POULPETTE_SCALE`
+        0,58), puis sur la pastille 🐙. Dans les deux cas, bas du personnage
+        8 unités au-dessus du centre du marqueur.
+     6. Routes pixelisées (détail ci-dessous) : segments tracés pixel par
+        pixel en unités (Bresenham, `fillRect` 1×1), opaques — pas de
+        `stroke` anti-aliasé ni d'alpha sur du pixel art.
+     7. Noms des destinations : contour sombre 1–2 px CSS (`#2a1c24`)
+        autour du texte blanc, illisible sinon sur le sable ou l'herbe.
+
+     ✅ **Prérequis moteur faits (session du 28/09/2026)** : les points 1 à 7
+     ci-dessus sont implémentés dans `WorldMapPanel.ts` et `Sprites.ts`
+     (`world_map_bg`/`map_marker_island`/`map_marker_city` retaillés,
+     `map_poulpette` déclaré non livré), `Game.render` passe désormais
+     `this.scale` au panneau, `SpriteBank.drawFullscreen` est retiré (plus
+     d'usage). `npm run build` et `scripts/smoke_luxembourg.mjs` passent (le
+     marqueur de Luxembourg-Ville, repéré par sa couleur placeholder plutôt
+     que par une position `fx`/`fy` fixe, s'ouvre et se sélectionne
+     normalement). Aucun PNG livré : toujours du placeholder géométrique en
+     unités monde (damier, pastilles, anneau doré, 🔒, Poulpette en
+     `poulpette_idle` 1:1). Reste à dessiner : `world_map_bg`,
+     `map_marker_island`/`map_marker_city`, `map_poulpette` — voir plus bas
+     pour les specs visuelles complètes.
+
+     - `world_map_bg` : **960×432**, 1 frame. Pas une carte de jeu (aucune
+       grille de collision), mais même taille de pixel. Surfaces visibles
+       relevées pour choisir la taille : 800×360 unités sur le téléphone
+       visé, 640×360 sur un 16:9 1080p, 610×274 au repli densité 2 du
+       téléphone visé, jamais plus de 400 de haut ni ~950 de large sur un
+       téléphone (zoom ≥ 2). L'image centrée couvre donc tous les cas.
+       - **Zone sûre** (toujours visible) : x 176–784, y 80–352 (608×272).
+         Terres utiles, marqueurs, Poulpette, noms et routes y tiennent
+         entièrement. Au-delà : marge perdue, rognée selon l'écran — mer
+         (haut, côtés) ou continent (bas) sans aucun détail important.
+         Aucune île coupée par le bord de l'image.
+       - Bandes recouvertes par l'interface (téléphone visé, image centrée) :
+         titre « La Mer des Bulles » en haut à gauche (y < 88, x < 280),
+         bouton ✕ en haut à droite, fiche de destination en bas (y > 320 ;
+         y > 296 au repli densité 2). Aucun marqueur ni nom dessous.
+       - **Géographie** (cohérente avec `GAME_DESIGN.md` §5) : la Mer des
+         Bulles occupe le nord et le centre ; un **continent** borde le sud
+         et sort de l'image par le bas. Normandie est sur sa côte nord (on y
+         va au Bato) ; Luxembourg-Ville est **dans les terres**, à l'est,
+         au moins ~48 px de bois et de collines entre elle et la mer (pas de
+         façade maritime, le Bato n'y va pas). La côte monte d'environ y 245
+         à l'ouest à y 215 à l'est. Une route de terre relie l'ouest à l'est
+         du continent.
+       - **Ancres proposées** (centre du marqueur, en pixels de l'image, à
+         ajuster au dessin puis recopier dans le code) : Île des Guilis
+         (360, 184), Île du Dodo (608, 128), Normandie (256, 262),
+         Luxembourg-Ville (688, 276). Même disposition relative que
+         l'actuelle, resserrée dans la zone sûre.
+       - **Îles** : silhouettes recalculées depuis la grille du jeu
+         (`assets-src/cartes/dump_map.ts`) à 3 px par case — Guilis 40×24 →
+         ~120×72, Dodo 36×26 → ~108×78 — puis peintes à la main (pas une
+         réduction de `map_guilis`/`map_dodo`). On doit les reconnaître :
+         Guilis herbe, sable, 3–4 couronnes d'arbres rondes, la maison (toit
+         rouge, ~5×4 px) et le ponton ; Dodo son lagon, ses haut-fonds, ses
+         récifs et des taches roses de cassonade.
+       - **Pas de divulgâchage** : Normandie et Luxembourg-Ville sont
+         `revealOnly` (ni marqueur ni route avant leur quête), mais le fond
+         est le même du début à la fin. Le continent reste donc générique à
+         leurs emplacements (patchwork de champs, haies, bois, la route) :
+         aucune ville, vache, bâtiment ni falaise reconnaissable ; leur
+         identité arrive avec le marqueur et le nom. Idée à valider avec
+         l'utilisateur plus tard, pas dans cette fiche : des nuages qui se
+         dissipent au déblocage (calque en plus, code en plus).
+       - **Style et palette** : vue de dessus avec la tranche 3/4 des terres
+         (sable ou falaise de 2–3 px au sud, ombre portée d'1 px sur l'eau
+         côté sud-est : lumière unique en haut à gauche). Mêmes rampes que
+         `guilis.lua`/`dodo.lua` pour que les îles lointaines ressemblent aux
+         vraies : mer profonde `#172f6e`/`#1d3a86`/`#2b52a6`, haut-fonds
+         `#3a98c8`/`#4cb3dd`/`#82d3ee`, écume `#c4ecf8`/`#f2fbff` (1 px sur
+         les rives), sable `#e0c085`/`#f0d59c`/`#f9e8bf`, herbe
+         `#58a03c`/`#6cb64a`/`#88cb5d`, chemin `#b8905a`/`#d3ad73`. Signature
+         « Mer des Bulles » : petites grappes de bulles (cercles de 3 à 5 px,
+         reflet 1 px) et vaguelettes (arcs de 3 px) semées à la main,
+         espacées, jamais sous un marqueur ni sur une route. Palette fermée,
+         aucune transparence partielle, **aucun texte dans l'image** (les
+         noms sont dessinés par le code). Rose des vents facultative, dans
+         la marge perdue seulement.
+     - `map_marker_island` et `map_marker_city` : **32×32 unités, planche de
+       3 frames** (96×32) : normal / sélectionné / verrouillé. 32 unités =
+       96 pixels réels ≈ 37 px CSS sur le téléphone visé : lisible, du même
+       ordre que les icônes du Sac, sans cacher l'île ; la zone de tap reste
+       `TAP_R` = 46 px CSS. Recommandation : **un marqueur par mode de
+       transport** (comme le code) — il dit au joueur comment il ira, et
+       resservira pour les destinations suivantes ; l'identité de chaque
+       lieu vient du fond (îles) et du nom. Des vignettes par destination
+       restent possibles, à trancher avec l'utilisateur.
+       - Île / Le Bato : médaillon **rond** (~26 px), fond crème de Poulpette
+         (`#f7eecb`, lumière `#fdf9e6`), contour brun-prune `#2a1c24` 1 px,
+         ancre bleu mer `#2b52a6` au centre.
+       - Ville / bus : médaillon **carré arrondi** (~24 px), même fond et
+         contour, avant de bus de face dans les teintes de `prop_bus`
+         (carrosserie `#4a5a78`, vitres `#a8d8e8`). Rond/carré = même
+         langage que le repli placeholder.
+       - Ombre portée 1 px en bas à droite intégrée ; bas du médaillon ligne
+         29, rien au bord du cadre.
+       - Frame 1 (sélectionné) : liseré doré `#efc321` de 1 px autour du
+         contour, médaillon remonté d'1 px. Frame 2 (verrouillé, seule l'île
+         du Dodo l'utilise aujourd'hui) : médaillon dans les gris du Chat
+         (`#58595a`→`#9a9894`) et petit cadenas pixel ~7×7 à la place du
+         pictogramme.
+     - `map_poulpette` (**nouvel asset proposé**, remplace la réduction à
+       0,58) : **24×24 unités, 4 frames** (96×24). Mini-Poulpette redessinée
+       à la main, pas réduite : dôme crème, deux yeux 2×2 avec reflet blanc
+       (un détail d'1 px ne tient pas, voir `METIER.md`), sourire de 2 px,
+       quatre petits tentacules en éventail enroulés, dessous mauve ; ~18–20
+       px de large, bas ligne 21. Les 4 frames : respiration/rebond d'1 px,
+       comme `poulpette_idle`. Posée comme un pion de jeu de société sur le
+       haut du médaillon (bas à 8 unités au-dessus du centre du marqueur,
+       soit centre du pion = ancre − 17 en y). Dessiner `poulpette_idle` à
+       1:1 à la place (48×48, ~40 de large) serait net mais masquerait
+       l'île et les noms voisins.
+     - **Traits de route** : garder **deux styles**, un par mode de transport
+       (Bato depuis Guilis, bus depuis Normandie, `GAME_DESIGN.md` §5), mais
+       pixelisés : 1 unité d'épaisseur (3 pixels réels — impossible de faire
+       « plus fin » sans mélanger deux tailles de pixel), opaques ; on les
+       distingue par la couleur et le rythme, pas l'épaisseur.
+       - Le Bato : tirets 3 unités pleins / 3 vides, écume `#f2fbff`, en
+         ligne droite sur la mer (les ancres ci-dessus laissent les trajets
+         Guilis→Dodo et Guilis→Normandie au-dessus de l'eau).
+       - Le bus : points d'1 unité toutes les 3 unités, ambre `#efc321`, qui
+         **suivent la route de terre peinte** (polyligne de points de
+         passage relevés dans l'image, livrés avec le fond, par exemple
+         (256, 262) → (330, 288) → (450, 296) → (570, 300) → (688, 276)) au
+         lieu d'une ligne droite à travers champs. Route peinte en tons de
+         chemin sombres (`#a07c4b`/`#b8905a`) pour que l'ambre ressorte.
+
+   ✅ **Relecture `pixel-artist` faite (28/09/2026)**, sans dessin ni
+   livraison (demande de l'utilisateur). La fiche initiale avait été rédigée
+   par la session `senior-developer` sans consultation (l'agent n'était pas
+   disponible dans son environnement). Corrigé : la carte du monde (espace de
+   dessin, tailles, positions, routes, Poulpette dédiée) et la taille du bus
+   (point ouvert). Relu sans changement : Luxembourg-Ville, ses intérieurs,
+   la clé et les PNJ — dimensions tirées du code, à revérifier au moment de
+   dessiner comme d'habitude. **Restent à trancher avec l'utilisateur avant
+   de dessiner** : marqueurs par transport ou par destination, bus à
+   l'échelle ou arrêt de bus, et l'apparence de Charel, Dédé et
+   Petit-Choupisson.
 
 **Agents** : **pixel-artist** (dessin Aseprite, intégration des assets),
 game-master (lisibilité), senior-developer (zoom entier), tech-lead (revue).
@@ -483,9 +782,32 @@ de Poulpette : retrouver ChatChoux et Choupisson).
 - [x] Fonction de gameplay des bâtiments : Premier appartement, ESIGELEC
       (Hall d'entrée + « Devoir surveillé »), Boucherie de Yoann et Rotomagus
       ont tous les quatre un intérieur jouable.
-- [ ] Serveur du Rotomagus : donnera la suite de la quête (piste de ChatChoux
-      et Choupisson) — pas encore posé, à écrire par l'utilisateur.
+- [x] Serveur du Rotomagus (**Dédé**) : révèle la piste du Luxembourg et fait
+      apparaître le bus entre le Rotomagus et l'enclos des Vaches
+      (`Normandie.ts::unlockBus`, `Game.ts::talkToDede`).
 - [ ] Objets uniques légendaires : DST de math et Terrine de Yoann
       implémentés, 1 autre encore non nommé ; réécriture du coût de la
       première amélioration de la maison toujours en attente.
+
+### Luxembourg-Ville — quatrième carte (implémentée)
+
+Suite directe de la scène du Rotomagus (voir ci-dessus et
+`GAME_DESIGN.md` section 6). Atteinte en bus depuis Normandie, et depuis
+n'importe où une fois débloquée (carte du monde, voir « Interface » ci-dessous).
+
+- [x] Carte (60×44, comme Normandie), pavée, bâtiments décoratifs sans porte
+      (densité urbaine) et deux bâtiments accessibles (Clausen, l'Appartement
+      miteux), Gare centrale (bus) et Belval (zone libre).
+- [x] Intérieurs : Clausen (`clausenBar`, PNJ **Charel**, la clé de
+      l'appartement sur une table), l'Appartement miteux entrée/cuisine
+      (`appartementMiteux`) et sa chambre (`appartementMiteuxChambre`, la note
+      « Stage terminé ! »).
+- [x] PNJ **Petit-Choupisson**, à Belval, une fois la note lue : évoque DLR,
+      point de choix ouvert de retour à la Gare centrale.
+- [x] Quête suivie « Cap sur le Luxembourg » (`SaveData.quests.capLuxembourg`,
+      `SAVE_VERSION` 9), nouvel objet de quête unique `cle_appartement`.
+- [ ] DLR lui-même : non implémenté (juste le hint/point de choix à la Gare
+      centrale) — à écrire dans une prochaine session, voir
+      `brouillon-histoire.md` pour la suite (DLR, Audun-le-Tiche, Port de
+      Sóller) : contenu narratif pas encore repris par le narrative-designer.
 

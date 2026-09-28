@@ -18,6 +18,10 @@ import { EsigelecHallInterior } from "./world/EsigelecHallInterior";
 import { DevoirSurveilleInterior } from "./world/DevoirSurveilleInterior";
 import { BoucherieInterior } from "./world/BoucherieInterior";
 import { RotomagusInterior } from "./world/RotomagusInterior";
+import { LuxembourgVille } from "./world/LuxembourgVille";
+import { ClausenBarInterior } from "./world/ClausenBarInterior";
+import { AppartementMiteuxInterior } from "./world/AppartementMiteuxInterior";
+import { AppartementMiteuxChambreInterior } from "./world/AppartementMiteuxChambreInterior";
 import { ATTACK_MIN_DOT, ATTACK_REACH, Player } from "./entities/Player";
 import { Npc } from "./entities/Npc";
 import { Monster, MONSTER_KINDS, rollLoot, type MonsterKindId } from "./entities/Monster";
@@ -34,6 +38,7 @@ import { CUTOUT_RIGS } from "./render/rigs/poulpette";
 import { DEBUG, DEBUG_SIGNAL_KEY, DEBUG_STORAGE_KEY, cheatsActive } from "./debug";
 import {
   SaveManager,
+  type LuxembourgQuest,
   type MapId,
   type NormandyQuest,
   type SaveData,
@@ -95,7 +100,11 @@ const MAP_BACKGROUNDS: Partial<Record<MapId, SpriteId>> = {
   esigelecHall: "map_esigelec_hall",
   devoirSurveille: "map_devoir_surveille",
   boucherie: "map_boucherie",
-  rotomagus: "map_rotomagus"
+  rotomagus: "map_rotomagus",
+  luxembourg: "map_luxembourg",
+  clausenBar: "map_clausen_bar",
+  appartementMiteux: "map_appartement_miteux",
+  appartementMiteuxChambre: "map_appartement_miteux_chambre"
 };
 
 /** Planche de sprites par type de ressource ramassable. */
@@ -241,6 +250,67 @@ const YOANN_INTRO = [
 ];
 const YOANN_REPEAT = ["« Désolé, j'ai des clients maintenant. Bonne chance, petite pieuvre ! »"];
 
+const DEDE_INTRO = [
+  "Un serveur slalome entre les tables, plateau en équilibre. « Une pieuvre, ici ? On sert de la viande, pas du poisson… »",
+  "Poulpette bafouille qu'elle ne vient pas manger. Elle décrit ChatChoux et Choupisson du mieux qu'elle peut.",
+  "« Ah, ceux-là ! » Le visage de Dédé s'éclaire. Il pose son plateau sur la table la plus proche.",
+  "« Je les ai entendus, un soir. Leur dernier repas ici, en tant qu'étudiants, qu'ils disaient. »",
+  "« Après ça, direction l'étranger. Fini les études, place à autre chose. »",
+  "Le cœur de Poulpette se serre un peu. Encore raté de peu. Elle demande si Dédé se souvient d'autre chose.",
+  "« Attends… oui ! Choupisson parlait du Luxembourg. Un tout petit pays, pas bien loin d'ici. »",
+  "« ChatChoux, aucune idée où elle file. Mais avec un pays aussi petit, tu retrouveras vite Choupisson ! »",
+  "Le Luxembourg… Poulpette n'y est jamais allée. Mais elle sait maintenant où chercher. Direction le bus !"
+];
+const DEDE_REPEAT = ["« Le Luxembourg, pour Choupisson… Bon courage, petite pieuvre ! »"];
+const BUS_DEPART = [
+  "Poulpette grimpe dans le bus. Ça n'a pas l'odeur du sel, ni le roulis du Bato…",
+  "De longues heures de route s'annoncent. Poulpette s'installe et ferme les yeux."
+];
+
+const CHAREL_LINES = [
+  "Un jeune barman aux cheveux noirs bien coiffés essuie un verre derrière le comptoir. « Moien ! Wéi geet et ? »",
+  "Poulpette ne comprend pas un mot. Elle sourit poliment et le laisse à son service.",
+  "Charel hausse les épaules, sourire aux lèvres, et retourne tranquillement à ses verres."
+];
+const KEY_TABLE_FOUND = [
+  "Sur une table au fond, une veste oubliée… Poulpette la reconnaît aussitôt : celle de Choupisson !",
+  "Une clé dépasse d'une poche. Quelle tête en l'air, ce Choupisson !",
+  "Poulpette empoche la clé, le cœur battant. Elle sait maintenant où chercher : leur appartement."
+];
+const KEY_TABLE_REPEAT = ["La veste de Choupisson… Poulpette l'a déjà fouillée. La clé est bien dans son sac."];
+
+const KITCHEN_FLAVOR = [
+  "La cuisine est minuscule, et pas très nette : un évier plein, une plaque poussiéreuse.",
+  "Pas franchement le genre d'endroit où l'on a envie de s'attarder…"
+];
+
+const STUDY_NOTE_FOUND = [
+  "Dans la chambre, un bureau et un lit sans drap. Personne n'habite plus vraiment ici.",
+  "Sur le bureau, un mot griffonné à la va-vite : « Stage terminé ! »",
+  "Poulpette reconnaît l'écriture pressée de Choupisson. Encore raté de peu…",
+  "Il doit bien rester une trace de lui, quelque part en ville. Poulpette continue de chercher."
+];
+const STUDY_NOTE_REPEAT = ["« Stage terminé ! » Poulpette connaît ce mot par cœur, maintenant."];
+
+const PETIT_CHOUPISSON_INTRO = [
+  "Un petit hérisson trapu trottine sur la place de Belval. Poulpette le reconnaît tout de suite : Petit-Choupisson !",
+  "« Poulpette ?! Ça alors ! Je reviens tout juste de DLR — c'est là-bas que ChatChoux était, tu sais… »",
+  "Poulpette ne le laisse pas finir : « L'Allemagne ! J'y vais tout de suite, merci Petit-Choupisson ! »",
+  "Petit-Choupisson cligne des yeux, sa phrase encore à moitié dite. Il abandonne et lui sourit.",
+  "« Bon courage, alors ! » lance-t-il derrière elle, tandis que Poulpette repart déjà vers la Gare centrale."
+];
+const PETIT_CHOUPISSON_REPEAT = ["« Ça alors, toujours en route pour l'Allemagne ? Bon vent, Poulpette ! »"];
+
+const LUXEMBOURG_ARRIVAL = [
+  "Après un très long trajet, le bus s'arrête enfin. Gare centrale, Luxembourg-Ville.",
+  "Des rues pavées à perte de vue, et bien plus de monde que sur n'importe quelle île…",
+  "Poulpette n'a aucune piste précise. Juste l'idée qu'un petit pays ne cache pas grand-chose bien longtemps."
+];
+const DLR_HINT = [
+  "Sur le grand panneau des départs de la Gare centrale, une nouvelle ligne vient de s'allumer : « DLR ».",
+  "Poulpette se souvient : c'est là-bas que ChatChoux était. Une prochaine destination, pour bientôt."
+];
+
 const CHOUETTE_INTRO = [
   "Hou-hou… ? Oh, une petite bulle toute blanche. Bienvenue, bienvenue.",
   "Je chante pour endormir l'île. C'est pour ça qu'on l'appelle le Dodo.",
@@ -292,6 +362,10 @@ export class Game {
     devoirSurveille: DevoirSurveilleInterior;
     boucherie: BoucherieInterior;
     rotomagus: RotomagusInterior;
+    luxembourg: LuxembourgVille;
+    clausenBar: ClausenBarInterior;
+    appartementMiteux: AppartementMiteuxInterior;
+    appartementMiteuxChambre: AppartementMiteuxChambreInterior;
   };
   private currentMapId: MapId = "guilis";
   private map: GameMap;
@@ -315,6 +389,7 @@ export class Game {
   private welcome: WelcomeQuest = { stage: "none", kills: 0, shells: 0 };
   private voyage: VoyageQuest = { stage: "none", step: 0, gloutonets: 0, cassonade: 0 };
   private capNormandie: NormandyQuest = { stage: "none", step: 0 };
+  private capLuxembourg: LuxembourgQuest = { stage: "none", step: 0 };
   private houseLevel = 1;
   private talkedTo = new Set<string>();
   private seenSkillToast = false;
@@ -375,7 +450,11 @@ export class Game {
       esigelecHall: new EsigelecHallInterior(),
       devoirSurveille: new DevoirSurveilleInterior(),
       boucherie: new BoucherieInterior(),
-      rotomagus: new RotomagusInterior()
+      rotomagus: new RotomagusInterior(),
+      luxembourg: new LuxembourgVille(),
+      clausenBar: new ClausenBarInterior(),
+      appartementMiteux: new AppartementMiteuxInterior(),
+      appartementMiteuxChambre: new AppartementMiteuxChambreInterior()
     };
     this.map = this.maps.guilis;
     this.player = new Player(this.maps.guilis.spawn.x, this.maps.guilis.spawn.y);
@@ -387,6 +466,13 @@ export class Game {
     // d'avant cette fonctionnalité).
     if ((this.inventory.dst_math ?? 0) > 0) this.maps.normandie.unlockBoucherie();
     if ((this.inventory.terrine ?? 0) > 0) this.maps.normandie.unlockRotomagus();
+    // Le bus n'a pas d'objet associé : sa présence est dérivée du fait que
+    // Poulpette a déjà rencontré Dédé (voir `talkToDede`), mémorisé dans
+    // `talkedTo` comme n'importe quel autre PNJ, pas dans un nouveau champ.
+    if (this.talkedTo.has("dede:bus_unlocked")) this.maps.normandie.unlockBus();
+    // Même principe que la Boucherie/le Rotomagus pour la porte de
+    // l'Appartement miteux, à Luxembourg-Ville.
+    if ((this.inventory.cle_appartement ?? 0) > 0) this.maps.luxembourg.unlockAppartementMiteux();
     this.enterMap(this.currentMapId, null, false);
 
     this.controls = new TouchControls(canvas);
@@ -397,7 +483,7 @@ export class Game {
     this.inventoryPanel.onConsume = (id) => this.consumeItem(id);
     this.inventoryPanel.onToggleSetting = (key) => this.toggleSetting(key);
     this.worldMap.onTravel = (to) => this.travelTo(to);
-    this.worldMap.onClose = () => this.pushBackFromBoat();
+    this.worldMap.onClose = () => this.pushBackFromTravelSpot();
     this.housePanel.onUpgrade = () => this.upgradeHouse();
 
     // L'audio ne peut démarrer qu'après un geste utilisateur
@@ -481,6 +567,7 @@ export class Game {
     this.welcome = save.quests.welcome;
     this.voyage = save.quests.voyage;
     this.capNormandie = save.quests.capNormandie;
+    this.capLuxembourg = save.quests.capLuxembourg;
     this.talkedTo = new Set(save.flags.talkedTo);
     this.seenSkillToast = save.flags.seenSkillToast;
     this.boatUnlocked = save.flags.boatUnlocked;
@@ -518,7 +605,12 @@ export class Game {
       },
       inventory: this.inventory,
       house: { level: this.houseLevel },
-      quests: { welcome: this.welcome, voyage: this.voyage, capNormandie: this.capNormandie },
+      quests: {
+        welcome: this.welcome,
+        voyage: this.voyage,
+        capNormandie: this.capNormandie,
+        capLuxembourg: this.capLuxembourg
+      },
       nodesTaken: this.nodesTaken,
       spawnsKilled: this.spawnsKilled,
       flags: {
@@ -572,11 +664,15 @@ export class Game {
     else if (id === "normandie") this.populateNormandie();
     else if (id === "esigelecHall") this.populateEsigelecHall();
     else if (id === "boucherie") this.populateBoucherie();
+    else if (id === "rotomagus") this.populateRotomagus();
+    else if (id === "luxembourg") this.populateLuxembourg();
+    else if (id === "clausenBar") this.populateClausenBar();
 
     this.worldMap.unlocked = new Set<MapId>([
       "guilis",
       ...(this.boatUnlocked ? (["dodo"] as MapId[]) : []),
-      ...(this.capNormandie.step >= 2 ? (["normandie"] as MapId[]) : [])
+      ...(this.capNormandie.step >= 2 ? (["normandie"] as MapId[]) : []),
+      ...(this.talkedTo.has("dede:bus_unlocked") ? (["luxembourg"] as MapId[]) : [])
     ]);
 
     // Le nom du lieu ne s'affiche qu'à la première visite
@@ -678,6 +774,41 @@ export class Game {
     this.npcs.push(new Npc("yoann", spot.x, spot.y, "Yoann", YOANN_INTRO, "#2a2a2a", "#e8c49a"));
   }
 
+  /**
+   * Rotomagus : la porte elle-même n'est un vrai portail qu'une fois
+   * débloquée (voir `Normandie.ts::unlockRotomagus`), donc Dédé est toujours
+   * là dès qu'on peut entrer — même principe que Yoann dans la Boucherie.
+   */
+  private populateRotomagus(): void {
+    const spot = this.maps.rotomagus.dedeSpot;
+    this.npcs.push(new Npc("dede", spot.x, spot.y, "Dédé", DEDE_INTRO, "#3a3a3a", "#e8c49a"));
+  }
+
+  /**
+   * Luxembourg-Ville : Petit-Choupisson n'apparaît à Belval qu'une fois la
+   * note « Stage terminé ! » lue dans la chambre de l'Appartement miteux
+   * (`capLuxembourg.step >= 3`), même principe que Geoffrey à l'ESIGELEC.
+   */
+  private populateLuxembourg(): void {
+    this.populateBelval();
+  }
+
+  private populateBelval(): void {
+    if (this.capLuxembourg.step < 3) return;
+    const spot = this.maps.luxembourg.belvalSpot;
+    this.npcs.push(
+      new Npc("petit_choupisson", spot.x, spot.y, "Petit-Choupisson", PETIT_CHOUPISSON_INTRO, "#c9915a", "#3a2617")
+    );
+  }
+
+  /**
+   * Clausen : ouvert dès le début (pas de verrou), Charel est donc toujours là.
+   */
+  private populateClausenBar(): void {
+    const spot = this.maps.clausenBar.charelSpot;
+    this.npcs.push(new Npc("charel", spot.x, spot.y, "Charel", CHAREL_LINES, "#2a2a2a", "#e8c49a"));
+  }
+
   /** Crée les points d'apparition en tenant compte des morts déjà enregistrées. */
   private addSpawns(mapId: string, points: Array<[MonsterKindId, number, number]>): void {
     const now = Date.now();
@@ -718,13 +849,17 @@ export class Game {
         guilis: this.maps.guilis.boatSpot,
         dodo: this.maps.dodo.spawn,
         normandie: this.maps.normandie.boatSpot,
-        // Jamais atteints via le Bato (intérieurs), juste pour satisfaire le type
+        luxembourg: this.maps.luxembourg.busSpot,
+        // Jamais atteints via le Bato/bus (intérieurs), juste pour satisfaire le type
         maison: this.maps.maison.spawn,
         appartement: this.maps.appartement.spawn,
         esigelecHall: this.maps.esigelecHall.spawn,
         devoirSurveille: this.maps.devoirSurveille.spawn,
         boucherie: this.maps.boucherie.spawn,
-        rotomagus: this.maps.rotomagus.spawn
+        rotomagus: this.maps.rotomagus.spawn,
+        clausenBar: this.maps.clausenBar.spawn,
+        appartementMiteux: this.maps.appartementMiteux.spawn,
+        appartementMiteuxChambre: this.maps.appartementMiteuxChambre.spawn
       };
       const target = targets[to];
       this.enterMap(to, { x: target.x, y: target.y - TILE });
@@ -737,6 +872,11 @@ export class Game {
         this.dialogue.show("Normandie", NORMANDIE_ARRIVAL);
         this.onDialogueEnd = () =>
           this.showHint("Direction : l'appartement de ChatChoux et Choupisson, au centre !", 4);
+      }
+      if (to === "luxembourg" && this.firstTime("luxembourg:arrival")) {
+        this.capLuxembourg = { stage: "active", step: 1 };
+        this.dialogue.show("Luxembourg-Ville", LUXEMBOURG_ARRIVAL);
+        this.onDialogueEnd = () => this.showHint("Direction : Clausen, là où traînent les jeunes !", 4);
       }
       this.saveNow();
     });
@@ -947,6 +1087,67 @@ export class Game {
       }
     }
 
+    if (this.currentMapId === "luxembourg") {
+      // L'Appartement miteux reste fermé tant que la clé n'est pas trouvée à
+      // Clausen ; Clausen lui-même est toujours ouvert (vrai portail direct).
+      for (const b of this.maps.luxembourg.buildings) {
+        const locked = b.door === "appartementMiteux" && !this.maps.luxembourg.appartementMiteuxUnlocked;
+        if (locked && this.nearTap(wx, wy, { x: b.doorX, y: b.doorY })) {
+          this.showHint(BUILDING_DOOR_LOCKED, 2.5);
+          return;
+        }
+      }
+    }
+
+    if (this.currentMapId === "clausenBar") {
+      const table = this.maps.clausenBar.keyTable;
+      if (this.nearTap(wx, wy, table)) {
+        this.audio.play("dialogue");
+        if ((this.inventory.cle_appartement ?? 0) > 0) {
+          this.dialogue.show("Table du fond", KEY_TABLE_REPEAT);
+        } else {
+          this.dialogue.show("Table du fond", KEY_TABLE_FOUND);
+          this.onDialogueEnd = () => {
+            this.gainItem("cle_appartement", 1);
+            this.maps.luxembourg.unlockAppartementMiteux();
+            if (this.capLuxembourg.stage === "active" && this.capLuxembourg.step < 2) {
+              this.capLuxembourg.step = 2;
+            }
+            this.showHint("La clé de l'appartement miteux est dans le sac !", 4);
+          };
+        }
+        return;
+      }
+    }
+
+    if (this.currentMapId === "appartementMiteux") {
+      const kitchen = this.maps.appartementMiteux.kitchen;
+      if (this.nearTap(wx, wy, kitchen)) {
+        this.audio.play("dialogue");
+        this.dialogue.show("La cuisine", KITCHEN_FLAVOR);
+        return;
+      }
+    }
+
+    if (this.currentMapId === "appartementMiteuxChambre") {
+      const desk = this.maps.appartementMiteuxChambre.deskPickup;
+      if (this.nearTap(wx, wy, desk)) {
+        this.audio.play("dialogue");
+        if (this.capLuxembourg.step >= 3) {
+          this.dialogue.show("La note", STUDY_NOTE_REPEAT);
+        } else {
+          this.dialogue.show("La note", STUDY_NOTE_FOUND);
+          this.onDialogueEnd = () => {
+            if (this.capLuxembourg.stage === "active" && this.capLuxembourg.step < 3) {
+              this.capLuxembourg.step = 3;
+            }
+            this.showHint("Petit-Choupisson est peut-être quelque part en ville...", 4);
+          };
+        }
+        return;
+      }
+    }
+
     if (this.currentMapId === "appartement") {
       const table = this.maps.appartement.table;
       if (this.nearTap(wx, wy, table)) {
@@ -989,6 +1190,9 @@ export class Game {
           else if (npc.id === "chouette") this.talkToChouette(npc);
           else if (npc.id === "geoffrey") this.talkToGeoffrey(npc);
           else if (npc.id === "yoann") this.talkToYoann(npc);
+          else if (npc.id === "dede") this.talkToDede(npc);
+          else if (npc.id === "charel") this.talkToCharel(npc);
+          else if (npc.id === "petit_choupisson") this.talkToPetitChoupisson(npc);
           else this.talkToVache(npc);
         } else {
           this.showHint(`Approche-toi de ${npc.name} pour lui parler`, 2.5);
@@ -1178,6 +1382,47 @@ export class Game {
         this.gainItem("terrine", 1);
         this.maps.normandie.unlockRotomagus();
       };
+    }
+  }
+
+  /**
+   * Dédé, au Rotomagus : révèle la piste du Luxembourg et fait apparaître le
+   * bus (voir `Normandie.ts::unlockBus`). Pas de nouvel état de quête suivi
+   * (comme Yoann/la terrine) : dérivé de `talkedTo` (voir le constructeur).
+   */
+  private talkToDede(npc: Npc): void {
+    this.audio.play("dialogue");
+    if (this.talkedTo.has("dede:bus_unlocked")) {
+      this.dialogue.show(npc.name, DEDE_REPEAT);
+    } else {
+      this.dialogue.show(npc.name, DEDE_INTRO);
+      this.onDialogueEnd = () => {
+        this.talkedTo.add("dede:bus_unlocked");
+        this.maps.normandie.unlockBus();
+        this.worldMap.unlocked.add("luxembourg");
+        this.showHint("Un bus est apparu près du Rotomagus !", 4);
+      };
+    }
+  }
+
+  /** Charel, à Clausen : pur décor en luxembourgeois, aucune quête ni objet — la clé est sur la table du fond. */
+  private talkToCharel(npc: Npc): void {
+    this.audio.play("dialogue");
+    this.dialogue.show(npc.name, CHAREL_LINES);
+  }
+
+  private talkToPetitChoupisson(npc: Npc): void {
+    this.audio.play("dialogue");
+    if (this.capLuxembourg.step < 4) {
+      this.dialogue.show(npc.name, PETIT_CHOUPISSON_INTRO);
+      this.onDialogueEnd = () => {
+        if (this.capLuxembourg.stage === "active" && this.capLuxembourg.step < 4) {
+          this.capLuxembourg.step = 4;
+        }
+        this.showHint("Retourne à la Gare centrale !", 4);
+      };
+    } else {
+      this.dialogue.show(npc.name, PETIT_CHOUPISSON_REPEAT);
     }
   }
 
@@ -1389,14 +1634,21 @@ export class Game {
     // voisine qui chevauche le rectangle (mesuré sur la carte peinte)
     // déclencherait le portail à tort.
     const onBoat = tile === Tile.Boat || (tile === Tile.Pontoon && this.inBoatZone());
+    // Le bus n'a pas de zone élargie (pas de carte peinte à déborder pour
+    // l'instant, voir `Normandie.ts::unlockBus`/`LuxembourgVille.ts`) : une
+    // seule tuile suffit, comme pour les portes.
+    const onBus = tile === Tile.Bus;
     const isDoor =
       tile === Tile.Door ||
       tile === Tile.DoorApartment ||
       tile === Tile.DoorEsigelec ||
       tile === Tile.DoorDst ||
       tile === Tile.DoorBoucherie ||
-      tile === Tile.DoorRotomagus;
-    if (!isDoor && tile !== Tile.Exit && !onBoat) {
+      tile === Tile.DoorRotomagus ||
+      tile === Tile.DoorClausen ||
+      tile === Tile.DoorAppartementMiteux ||
+      tile === Tile.DoorChambre;
+    if (!isDoor && tile !== Tile.Exit && !onBoat && !onBus) {
       this.portalArmed = true; // sortie de la zone : le portail se réarme
       return;
     }
@@ -1448,6 +1700,24 @@ export class Game {
         this.enterMap("rotomagus", this.maps.rotomagus.spawn);
         this.saveNow();
       });
+    } else if (tile === Tile.DoorClausen) {
+      this.audio.play("portal");
+      this.startFade(() => {
+        this.enterMap("clausenBar", this.maps.clausenBar.spawn);
+        this.saveNow();
+      });
+    } else if (tile === Tile.DoorAppartementMiteux) {
+      this.audio.play("portal");
+      this.startFade(() => {
+        this.enterMap("appartementMiteux", this.maps.appartementMiteux.spawn);
+        this.saveNow();
+      });
+    } else if (tile === Tile.DoorChambre) {
+      this.audio.play("portal");
+      this.startFade(() => {
+        this.enterMap("appartementMiteuxChambre", this.maps.appartementMiteuxChambre.spawn);
+        this.saveNow();
+      });
     } else if (tile === Tile.Exit) {
       this.audio.play("portal");
       const from = this.currentMapId;
@@ -1465,6 +1735,12 @@ export class Game {
           this.enterMap("normandie", door.outsideSpawn);
         } else if (from === "devoirSurveille") {
           this.enterMap("esigelecHall", this.maps.esigelecHall.returnFromDst);
+        } else if (from === "clausenBar" || from === "appartementMiteux") {
+          const doorKind = from === "clausenBar" ? "clausen" : "appartementMiteux";
+          const door = this.maps.luxembourg.buildings.find((b) => b.door === doorKind)!;
+          this.enterMap("luxembourg", door.outsideSpawn);
+        } else if (from === "appartementMiteuxChambre") {
+          this.enterMap("appartementMiteux", this.maps.appartementMiteux.returnFromChambre);
         } else {
           this.enterMap("guilis", this.maps.guilis.doorSpawn);
         }
@@ -1472,7 +1748,7 @@ export class Game {
       });
     } else if (onBoat) {
       this.portalLock = PORTAL_LOCK * 3;
-      this.pushBackFromBoat();
+      this.pushBackFromTravelSpot();
       if (!this.boatUnlocked) {
         this.dialogue.show("Le Bato", BOAT_LOCKED);
         return;
@@ -1483,6 +1759,31 @@ export class Game {
         this.onDialogueEnd = () => this.worldMap.show(this.currentMapId);
       } else {
         // Ensuite, on va droit à la carte du monde
+        this.worldMap.show(this.currentMapId);
+      }
+    } else if (onBus) {
+      this.portalLock = PORTAL_LOCK * 3;
+      this.pushBackFromTravelSpot();
+      this.audio.play("portal");
+      if (this.firstTime("bus:depart")) {
+        this.dialogue.show("Le Bus", BUS_DEPART);
+        this.onDialogueEnd = () => this.worldMap.show(this.currentMapId);
+      } else if (
+        this.currentMapId === "luxembourg" &&
+        this.capLuxembourg.step === 4 &&
+        this.firstTime("luxembourg:dlr_hint")
+      ) {
+        // Panneau des départs de la Gare centrale : indice DLR (voir
+        // GAME_DESIGN.md section 6). DLR lui-même n'est pas implémenté —
+        // juste le hint que la destination est désormais envisageable.
+        this.dialogue.show("Panneau des départs", DLR_HINT);
+        this.onDialogueEnd = () => {
+          if (this.capLuxembourg.stage === "active" && this.capLuxembourg.step < 5) {
+            this.capLuxembourg.step = 5;
+          }
+          this.worldMap.show(this.currentMapId);
+        };
+      } else {
         this.worldMap.show(this.currentMapId);
       }
     }
@@ -1500,13 +1801,13 @@ export class Game {
   }
 
   /**
-   * Écarte Poulpette de la tuile du bateau, sans la pousser dans un mur.
-   * Avec `boatZone` (plus grande qu'une seule tuile), ce recul ne sort pas
-   * toujours complètement de la zone : sans conséquence, `portalArmed` reste
-   * simplement à `false` tant qu'elle y est, le portail ne se redéclenche
-   * pas tout seul — il faut juste s'écarter pour le réarmer.
+   * Écarte Poulpette de la tuile du bateau ou du bus, sans la pousser dans un
+   * mur. Avec `boatZone` (plus grande qu'une seule tuile), ce recul ne sort
+   * pas toujours complètement de la zone : sans conséquence, `portalArmed`
+   * reste simplement à `false` tant qu'elle y est, le portail ne se
+   * redéclenche pas tout seul — il faut juste s'écarter pour le réarmer.
    */
-  private pushBackFromBoat(): void {
+  private pushBackFromTravelSpot(): void {
     const back = this.player.y - TILE * 0.8;
     if (!this.map.collides(this.player.x, back, this.player.radius)) this.player.y = back;
   }
@@ -1582,10 +1883,11 @@ export class Game {
       this.welcome,
       this.voyage,
       this.capNormandie,
+      this.capLuxembourg,
       this.sprites
     );
     this.housePanel.draw(ctx, this.width, this.height, this.houseLevel, this.inventory);
-    this.worldMap.draw(ctx, this.width, this.height);
+    this.worldMap.draw(ctx, this.width, this.height, this.scale, this.sprites);
     this.dialogue.draw(ctx, this.width, this.height);
 
     // Fondu de transition : transparent -> noir (la carte bascule au plus
@@ -1690,6 +1992,8 @@ export class Game {
           }
         } else if (tile === Tile.Boat) {
           this.drawBoat(ctx, x, y);
+        } else if (tile === Tile.Bus) {
+          this.drawBus(ctx, x, y);
         }
       }
     }
@@ -1712,12 +2016,25 @@ export class Game {
       ctx.font = "10px monospace";
       ctx.textAlign = "center";
       for (const b of this.maps.normandie.buildings) ctx.fillText(b.name, b.labelX, b.labelY - 8);
+    } else if (this.currentMapId === "luxembourg") {
+      // Même principe que Normandie : étiquette au-dessus des deux bâtiments
+      // accessibles (les autres sont purement décoratifs, sans étiquette).
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "10px monospace";
+      ctx.textAlign = "center";
+      for (const b of this.maps.luxembourg.buildings) ctx.fillText(b.name, b.labelX, b.labelY - 8);
     } else if (this.currentMapId === "appartement") {
       this.drawApartmentDecor(ctx);
     } else if (this.currentMapId === "devoirSurveille") {
       this.drawDevoirSurveilleDecor(ctx);
     } else if (this.currentMapId === "boucherie") {
       this.drawBoucherieDecor(ctx);
+    } else if (this.currentMapId === "clausenBar") {
+      this.drawClausenBarDecor(ctx);
+    } else if (this.currentMapId === "appartementMiteux") {
+      this.drawAppartementMiteuxDecor(ctx);
+    } else if (this.currentMapId === "appartementMiteuxChambre") {
+      this.drawAppartementMiteuxChambreDecor(ctx);
     }
   }
 
@@ -1748,6 +2065,34 @@ export class Game {
     ctx.font = "10px monospace";
     ctx.textAlign = "center";
     ctx.fillText("étale", front.x, front.y - 20);
+  }
+
+  /** Étiquettes du comptoir, de l'alambic et de la table du fond, à Clausen. */
+  private drawClausenBarDecor(ctx: CanvasRenderingContext2D): void {
+    const bar = this.maps.clausenBar;
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("comptoir", bar.counterFront.x, bar.counterFront.y - 20);
+    ctx.fillText("table", bar.keyTable.x, bar.keyTable.y - 12);
+  }
+
+  /** Étiquette du coin cuisine, dans l'entrée de l'Appartement miteux. */
+  private drawAppartementMiteuxDecor(ctx: CanvasRenderingContext2D): void {
+    const kitchen = this.maps.appartementMiteux.kitchen;
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("cuisine", kitchen.x, kitchen.y - 12);
+  }
+
+  /** Étiquette du bureau, dans la chambre de l'Appartement miteux. */
+  private drawAppartementMiteuxChambreDecor(ctx: CanvasRenderingContext2D): void {
+    const desk = this.maps.appartementMiteuxChambre.deskPickup;
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("bureau", desk.x, desk.y - 12);
   }
 
   /**
@@ -1800,6 +2145,14 @@ export class Game {
         } else if (tile === Tile.Boat && !this.boatUnlocked) {
           ctx.font = "10px monospace";
           ctx.fillText("🔒", (x + 0.5) * TILE, y * TILE - 2);
+        } else if (tile === Tile.Bus) {
+          // Le bus n'existe pas dans les cartes déjà peintes (map_normandie.png
+          // livrée avant cette fonctionnalité) : un simple repère suffit tant
+          // qu'aucun sprite `prop_bus` n'est déclaré.
+          if (!this.sprites.draw(ctx, "prop_bus", 0, (x + 0.5) * TILE, (y + 0.5) * TILE)) {
+            ctx.font = "16px monospace";
+            ctx.fillText("🚌", (x + 0.5) * TILE, (y + 0.5) * TILE + 6);
+          }
         }
       }
     }
@@ -1840,6 +2193,25 @@ export class Game {
       ctx.textAlign = "center";
       ctx.fillText("🔒", cx, cy - 16);
     }
+  }
+
+  /** Le bus (Normandie et Gare centrale de Luxembourg-Ville) : sprite ou repli rectangle + roues. */
+  private drawBus(ctx: CanvasRenderingContext2D, tx: number, ty: number): void {
+    const cx = (tx + 0.5) * TILE;
+    const cy = (ty + 0.5) * TILE;
+    if (this.sprites.draw(ctx, "prop_bus", 0, cx, cy)) return;
+    ctx.fillStyle = "#4a5a78";
+    ctx.beginPath();
+    ctx.roundRect(cx - 14, cy - 9, 28, 16, 3);
+    ctx.fill();
+    ctx.fillStyle = "#a8d8e8";
+    ctx.fillRect(cx - 10, cy - 6, 8, 6);
+    ctx.fillRect(cx + 2, cy - 6, 8, 6);
+    ctx.fillStyle = "#2a2a2a";
+    ctx.beginPath();
+    ctx.arc(cx - 8, cy + 8, 3, 0, Math.PI * 2);
+    ctx.arc(cx + 8, cy + 8, 3, 0, Math.PI * 2);
+    ctx.fill();
   }
 
   private drawHomeDecor(ctx: CanvasRenderingContext2D): void {

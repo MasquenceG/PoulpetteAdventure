@@ -9,6 +9,52 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-28 — branche `claude/normandie-fin-luxembourg`
+
+- **Fin de la scène du Rotomagus** : **Dédé**, le serveur (`Game.ts::populateRotomagus`/`talkToDede`,
+  9 répliques), révèle la piste du Luxembourg. Une fois son dialogue
+  terminé, un bus apparaît entre le Rotomagus et l'enclos des Vaches
+  (`Normandie.ts::unlockBus`, nouvelle tuile `Tile.Bus`). Marcher dessus
+  ouvre la carte du monde comme `Tile.Boat` (logique de portail
+  factorisée : `checkPortals`/`pushBackFromTravelSpot`, renommée depuis
+  `pushBackFromBoat`).
+- **Luxembourg-Ville**, quatrième carte du jeu (`LuxembourgVille.ts`,
+  60×44 tuiles, ville pavée et dense) : Clausen (`ClausenBarInterior.ts`,
+  PNJ **Charel**, la clé de l'appartement trouvée sur une table),
+  l'Appartement miteux en deux pièces (`AppartementMiteuxInterior.ts`,
+  `AppartementMiteuxChambreInterior.ts`, la note « Stage terminé ! »),
+  Gare centrale (zone, point d'arrivée/de départ du bus) et Belval (zone,
+  PNJ **Petit-Choupisson**). Douze nouvelles tuiles placeholder (`constants.ts`,
+  pur ajout, aucune renumérotation) ; nouvel objet de quête unique `cle_appartement`
+  (`items.ts`, `ItemDef.unique`, plafonné à 1 au lieu de `STACK_MAX`).
+- Nouvelle quête suivie « Cap sur le Luxembourg » (`SaveData.quests.capLuxembourg`,
+  `step` 0 à 5) — **`SAVE_VERSION` passe à 9** (migration 8→9 dans
+  `SaveManager.ts`, ajout pur, aucune sauvegarde existante cassée). `MapId`
+  gagne `luxembourg`, `clausenBar`, `appartementMiteux`,
+  `appartementMiteuxChambre` (ajout pur, sans bump, même précédent que
+  Boucherie/Rotomagus).
+- **Carte du monde repensée** (`WorldMapPanel.ts`) : fond et marqueurs de
+  destination en sprite-ou-placeholder (`world_map_bg`, `map_marker_island`,
+  `map_marker_city`, `SpriteBank.drawFullscreen`), Poulpette elle-même
+  (`poulpette_idle`, réduite) posée au-dessus de la destination courante à
+  la place de l'ancien anneau blanc + « ici ». Deux styles de trait de
+  route, un par mode de transport (Bato depuis l'île des Guilis, bus depuis
+  Normandie). Luxembourg-Ville listée (`revealOnly`, débloquée par la
+  rencontre avec Dédé).
+- Nouveaux tests de fumée sous Chromium (`scripts/smoke_luxembourg.mjs`) :
+  scène de Dédé, bus + carte du monde + voyage vers Luxembourg-Ville, tout
+  le parcours de la quête jusqu'au hint DLR, migration v8→v9. Page `/debug`
+  mise à jour (nouvelles cartes, étapes de quête, scénarios de test).
+- GAME_DESIGN.md, ROADMAP.md mis à jour ; fiche pixel-artist détaillée pour
+  le bus, Luxembourg-Ville et la carte du monde (ROADMAP.md, Beta 1, étape
+  8) — écrite en interne cette session, l'outil d'invocation de l'agent
+  `pixel-artist` n'étant pas disponible dans cet environnement ; à faire
+  relire par lui avant de dessiner quoi que ce soit. Contenu narratif
+  (Dédé, Charel, Petit-Choupisson) implémenté à partir d'un brouillon
+  utilisateur (`brouillon-histoire.md`), puis relu et poli par le
+  `narrative-designer` (dialogues et descriptions physiques figés dans
+  `GAME_DESIGN.md`, même titre que Geoffrey/Yoann).
+
 ### 2026-09-27 — branche `claude/normandie-assets`
 
 - **PNJ de Normandie** dessinés avec Aseprite, créations originales (aucune

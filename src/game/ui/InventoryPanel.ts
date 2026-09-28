@@ -1,7 +1,7 @@
 import { ITEMS, type Inventory, type ItemId } from "../items";
 import { LEVEL_CAP, statsForLevel, xpForLevel } from "../stats";
 import type { Player } from "../entities/Player";
-import type { NormandyQuest, VoyageQuest, WelcomeQuest } from "../save/SaveManager";
+import type { LuxembourgQuest, NormandyQuest, VoyageQuest, WelcomeQuest } from "../save/SaveManager";
 import type { SpriteBank, SpriteId } from "../render/Sprites";
 
 type Tab = "sac" | "poulpette" | "quetes";
@@ -14,7 +14,7 @@ const TAB_LABELS: Record<Tab, string> = {
 const TABS: Tab[] = ["sac", "poulpette", "quetes"];
 
 /** Ordre d'affichage des objets courants dans le Sac. */
-const ITEM_ORDER: ItemId[] = ["beignet", "coquillage", "cassonade"];
+const ITEM_ORDER: ItemId[] = ["beignet", "coquillage", "cassonade", "cle_appartement"];
 
 /** Ordre d'affichage des objets légendaires, dans leur propre section du Sac. */
 const LEGENDARY_ORDER: ItemId[] = ["dst_math", "terrine"];
@@ -25,7 +25,8 @@ const ITEM_SPRITES: Record<ItemId, SpriteId> = {
   beignet: "item_beignet",
   cassonade: "item_cassonade",
   dst_math: "item_dst_math",
-  terrine: "item_terrine"
+  terrine: "item_terrine",
+  cle_appartement: "item_cle_appartement"
 };
 
 /**
@@ -101,6 +102,7 @@ export class InventoryPanel {
     welcome: WelcomeQuest,
     voyage: VoyageQuest,
     capNormandie: NormandyQuest,
+    capLuxembourg: LuxembourgQuest,
     sprites?: SpriteBank
   ): void {
     if (!this.open) return;
@@ -143,7 +145,7 @@ export class InventoryPanel {
 
     if (this.tab === "sac") this.drawBag(ctx, inventory, sprites);
     else if (this.tab === "poulpette") this.drawStats(ctx, player);
-    else this.drawQuests(ctx, welcome, voyage, capNormandie);
+    else this.drawQuests(ctx, welcome, voyage, capNormandie, capLuxembourg);
 
     ctx.fillStyle = "rgba(255,255,255,0.5)";
     ctx.font = "11px monospace";
@@ -289,7 +291,8 @@ export class InventoryPanel {
     ctx: CanvasRenderingContext2D,
     welcome: WelcomeQuest,
     voyage: VoyageQuest,
-    capNormandie: NormandyQuest
+    capNormandie: NormandyQuest,
+    capLuxembourg: LuxembourgQuest
   ): void {
     const { px: x, py: y } = this;
     let ly = y + 36 + 28;
@@ -388,6 +391,33 @@ export class InventoryPanel {
     if (capNormandie.step === 3) {
       ctx.fillStyle = "#ffd76a";
       ctx.fillText("→ Direction : ESIGELEC !", x + 24, ly);
+    }
+    ly += 24;
+
+    // Quête « Cap sur le Luxembourg »
+    if (capLuxembourg.stage === "none") return;
+    ctx.fillStyle = "#ffd76a";
+    ctx.font = "bold 15px monospace";
+    ctx.fillText("Cap sur le Luxembourg", x + 24, ly);
+    ly += 22;
+    ctx.font = "13px monospace";
+    const clSteps: Array<[boolean, string]> = [
+      [capLuxembourg.step >= 1, "Prendre le bus à Normandie"],
+      [capLuxembourg.step >= 2, "Trouver la clé de l'appartement, à Clausen"],
+      [capLuxembourg.step >= 3, "Trouver l'Appartement miteux et la note de Choupisson"],
+      [capLuxembourg.step >= 4, "Retrouver Petit-Choupisson à Belval"],
+      [capLuxembourg.step >= 5, "Retourner à la Gare centrale"]
+    ];
+    const clVisible = Math.min(clSteps.length, capLuxembourg.step + 1);
+    for (let i = 0; i < clVisible; i++) {
+      const [done, label] = clSteps[i];
+      ctx.fillStyle = done ? "rgba(140,230,150,0.95)" : "#ffffff";
+      ctx.fillText(`${done ? "✓" : "•"} ${label}`, x + 24, ly);
+      ly += 20;
+    }
+    if (capLuxembourg.step === 5) {
+      ctx.fillStyle = "#ffd76a";
+      ctx.fillText("→ Direction : DLR ?", x + 24, ly);
     }
   }
 }

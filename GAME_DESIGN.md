@@ -14,8 +14,8 @@ l'historique consigné dans `CLAUDE.md`/`ROADMAP.md` : il ne fabule pas
 au-delà de ce que ces sources établissent déjà. Les zones encore ouvertes
 sont signalées explicitement comme telles plutôt que comblées d'office.
 
-État de référence : Alpha terminée et en production (`GAME_VERSION`
-0.3.0-alpha2), itération en cours **Beta 1 — les vrais assets**. Voir
+État de référence : Alpha terminée et en production, itération en cours
+**Beta 1 — les vrais assets** (`GAME_VERSION` `0.4.0-beta1`). Voir
 `ROADMAP.md` pour le détail des itérations.
 
 ---
@@ -119,13 +119,28 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   cette révélation. **Implémenté** aussi : la Boucherie de Yoann, débloquée
   par ce même DST de math, avec une scène similaire chez **Yoann** (voir
   section 6). La suite se passe au **Rotomagus** : c'est là que Poulpette
-  doit retrouver la piste de ChatChoux et Choupisson, une fois la terrine de
-  Yoann en poche. **Implémenté** : l'intérieur du restaurant (voir section
-  4) ; **reste à écrire par l'utilisateur** : le serveur qui donnera la
-  suite de la quête, pas encore posé (voir section 6).
+  retrouve la piste de ChatChoux et Choupisson, une fois la terrine de Yoann
+  en poche. **Implémenté** : **Dédé**, le serveur, apprend à Poulpette que
+  **Choupisson** est parti pour le Luxembourg — Dédé, lui, n'a aucune idée
+  d'où est partie ChatChoux, qui reste un mystère total tant que
+  Petit-Choupisson ne le révèle pas à Belval (voir ci-dessous) — un bus
+  apparaît alors entre le Rotomagus et l'enclos des Vaches (voir section 6).
+  **Implémenté** aussi : toute la quatrième carte, **Luxembourg-Ville** (voir
+  section 4), où Poulpette retrouve la trace de Choupisson (une clé, une
+  note) puis rencontre **Petit-Choupisson** à Belval, qui évoque DLR —
+  encore une piste, pas encore une carte (voir section 6). Ce contenu (Dédé,
+  Luxembourg-Ville, Charel, Petit-Choupisson) part d'un brouillon de
+  l'utilisateur (`brouillon-histoire.md`, à la racine du dépôt) ; les
+  dialogues ont depuis été relus et polis par le `narrative-designer` et sont
+  désormais figés, au même titre que ceux de Geoffrey/Yoann.
 - L'origine de ChatChoux et Choupisson (qui ils sont pour Poulpette, comment
   elle les a perdus de vue) et le dénouement de fin de jeu (comment et où on
   les retrouve enfin) — non traités, à inventer le moment venu.
+- La suite après Luxembourg-Ville : **DLR** (indice donné par Petit-Choupisson,
+  point de choix ouvert à la Gare centrale mais carte non implémentée),
+  **Audun-le-Tiche** et **Port de Sóller** sont esquissés dans
+  `brouillon-histoire.md` mais n'ont ni détail de gameplay ni dialogue —
+  à écrire par l'utilisateur/`narrative-designer` avant tout code.
 
 ---
 
@@ -140,11 +155,15 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 | **Geoffrey** | Normandie (Hall d'entrée d'ESIGELEC, `esigelecHall`) | PNJ de l'arc d'arrivée en Normandie ; ami de ChatChoux et Choupisson | Un humain, cheveux foncés, assez grand. **Ami de ChatChoux et Choupisson** — ce qui explique qu'il soit en mesure de confirmer à Poulpette qu'ils sont passés par l'ESIGELEC et repartis (encore un « raté de peu », voir section 1). **Implémenté** (`Game.ts::populateEsigelecHall`/`talkToGeoffrey`) : posé dans le coin salon du Hall d'entrée, mais seulement une fois que Poulpette a lu la note sur la table du Premier appartement (`capNormandie.step >= 3`) — avant ça, personne dans la pièce. Son dialogue (5 répliques) révèle que ChatChoux et Choupisson viennent tout juste de finir leurs études à l'ESIGELEC et ne sont donc plus là ; ça passe `capNormandie.step` à 4 et clôt ce tronçon de la quête. Répété ensuite, il n'a plus qu'une réplique de regret. Placeholder marron foncé, yeux beige clair. Aucune autre fonction : ne pas lui inventer de quête ou de commerce sans que l'utilisateur ne le précise. |
 | **Yoann** | Normandie (Boucherie de Yoann, sud-ouest, intérieur `boucherie`) | Tenancier de la Boucherie de Yoann ; ami de ChatChoux et Choupisson | Un humain, chapeau melon noir, un peu enrobé. Un homme vraiment adorable. **Implémenté** (`Game.ts::populateBoucherie`/`talkToYoann`) : posé derrière l'étale, dans l'arrière-boutique (jamais accessible, Poulpette lui parle par-dessus le comptoir). La Boucherie n'est accessible qu'une fois le DST de math de ChatChoux récupéré (voir section 4 et 6). Même discours que Geoffrey : Poulpette lui décrit ChatChoux et Choupisson, il répond que ça fait longtemps qu'il ne les a pas vus, puis offre à Poulpette une **terrine** — objet légendaire (voir section 3). Reparlé ensuite, il s'excuse d'avoir des clients. Placeholder noir (chapeau), yeux beige clair. Aucune autre fonction : ne pas lui inventer de commerce ou de quête sans que l'utilisateur ne le précise. |
 | **Vaches** | Normandie (champ au sud-est) | PNJ animaux d'ambiance, collectifs | **Implémentées** (3, `Game.ts::populateNormandie`) : errent dans leur enclos sans jamais en sortir, ne font que meuh — aucune quête, pur décor vivant. Symbole d'ambiance normande explicitement voulu par l'utilisateur. |
+| **Dédé** | Normandie (Rotomagus, intérieur `rotomagus`) | Serveur du Rotomagus ; révèle la piste du Luxembourg | Un humain, serveur grand et dégingandé, gilet gris anthracite. **Implémenté** (`Game.ts::populateRotomagus`/`talkToDede`) : posé dans la salle, toujours présent une fois la porte débloquée (comme Yoann). Poulpette lui décrit ChatChoux et Choupisson ; il se souvient les avoir entendus dire que c'était leur dernier repas ici en tant qu'étudiants, avant de partir à l'étranger — et qu'il a entendu **Choupisson** (et lui seul) parler du Luxembourg ; de ChatChoux, aucune nouvelle, elle reste un mystère total jusqu'à Petit-Choupisson (voir plus bas). Une fois son dialogue terminé (9 répliques), un bus apparaît entre le Rotomagus et l'enclos des Vaches (`Normandie.ts::unlockBus`). Reparlé ensuite, une seule réplique de regret. Placeholder gris foncé (le gilet), yeux beige clair (mêmes teintes que Yoann). |
+| **Charel** | Luxembourg-Ville (Clausen, intérieur `clausenBar`) | Barman de Clausen | Un humain, jeune barman, cheveux noirs bien coiffés. **Implémenté** (`Game.ts::populateClausenBar`/`talkToCharel`) : posé derrière le comptoir (arrière-comptoir jamais accessible, même principe que Yoann/Dédé), toujours là (Clausen est ouvert dès le début). Parle en luxembourgeois ; Poulpette ne comprend rien et le laisse tranquille — pur décor, aucune quête ni objet donné en dialogue. C'est sur une table au fond de la salle, pas par Charel, que Poulpette trouve la veste de Choupisson et la clé de l'appartement miteux (voir section 3 et 6). Placeholder noir (les cheveux), yeux beige clair. |
+| **Petit-Choupisson** | Luxembourg-Ville (Belval) | Ami de Poulpette et Choupisson, croisé en chemin | Un jeune hérisson trapu, plus petit que Choupisson, piquants brun clair ébouriffés, toujours un peu pressé. **Implémenté** (`Game.ts::populateBelval`/`talkToPetitChoupisson`) : n'apparaît qu'une fois la note « Stage terminé ! » lue dans la chambre de l'Appartement miteux (`capLuxembourg.step >= 3`). Il revient de DLR (là où était ChatChoux — première fois que sa destination est révélée dans le jeu) et commence à en dire plus, mais Poulpette l'interrompt, déjà décidée à partir pour l'Allemagne, et repart sans le laisser finir. Reparlé ensuite, une seule réplique amusée. Placeholder brun clair (les piquants), yeux marron foncé. |
 
-Geoffrey et Yoann sont les deux premiers PNJ **humains** du jeu — jusqu'ici les
-PNJ étaient des espèces animales (Guilis, chouette) sans lien affiché avec le
-monde réel. Normandie introduit délibérément des humains, cohérent avec son
-cadre « ailleurs » plus terre-à-terre que la Mer des Bulles (voir section 4).
+Geoffrey, Yoann, Dédé et Charel sont les PNJ **humains** du jeu — jusqu'ici les
+PNJ étaient des espèces animales (Guilis, chouette, hérisson) sans lien
+affiché avec le monde réel. Normandie et Luxembourg-Ville introduisent
+délibérément des humains, cohérent avec leur cadre « ailleurs » plus
+terre-à-terre que la Mer des Bulles (voir section 4).
 
 ### ChatChoux et Choupisson
 
@@ -209,6 +228,17 @@ similaire.
 sont libres pour de futurs objets.
 
 Piles d'inventaire limitées à 99 (`STACK_MAX`).
+
+### Objets de quête uniques (non légendaires)
+
+Une clé, pas un trésor : un seul exemplaire possible (`ItemDef.unique`,
+`items.ts` — plafonné à 1 plutôt qu'à `STACK_MAX`), mais dans la section
+normale du Sac, pas dans « Objets légendaires » (distinct des objets uniques
+légendaires ci-dessous).
+
+| Nom (id) | Où le trouver | Rôle |
+| --- | --- | --- |
+| **Clé de l'appartement miteux** (`cle_appartement`) | Sur une table, dans **Clausen** (Luxembourg-Ville — voir section 4) | **Implémenté** : tap sur la table pour la récupérer (une seule fois, avec la veste de Choupisson). Débloque la porte de l'Appartement miteux (voir section 4 et 6). |
 
 ### Objets uniques légendaires
 
@@ -299,12 +329,14 @@ côtière ».
 ✅ **Implémenté** : la géographie (mer/plage/bocage), les bâtiments (en dur,
 tuile `Tile.House` réutilisée), le trajet en Bato depuis l'île des Guilis
 (carte accessible dans le déroulé normal du jeu, via la quête « Cap sur la
-Normandie »), les monstres extérieurs (voir section 2), les Vaches, et les
+Normandie »), les monstres extérieurs (voir section 2), les Vaches, les
 quatre intérieurs (Premier appartement, « Devoir surveillé », Boucherie de
-Yoann, Rotomagus) — voir `src/game/world/Normandie.ts`,
+Yoann, Rotomagus), **Dédé** au Rotomagus et le bus qui apparaît une fois son
+dialogue terminé — voir `src/game/world/Normandie.ts`,
 `ApartmentInterior.ts`, `DevoirSurveilleInterior.ts`, `BoucherieInterior.ts`,
-`RotomagusInterior.ts`, testés sous Chromium sans erreur console.
-⚠️ **Pas encore implémenté** : le serveur du Rotomagus (voir section 6).
+`RotomagusInterior.ts`, testés sous Chromium sans erreur console (voir
+section 6 pour le détail de la scène). Le bus mène à **Luxembourg-Ville**,
+la quatrième carte (voir sous-section dédiée plus bas).
 
 **Géographie** :
 - **Nord** : la mer — **la Mer des Bulles elle-même** : Normandie a une façade
@@ -331,7 +363,7 @@ carte, volontairement très grande, se sente divisée en zones distinctes.
 | **ESIGELEC** | Nord, entre la mer et l'appartement | École d'ingénieurs. On y entre par un **Hall d'entrée** (`EsigelecHallInterior.ts`, carte `esigelecHall`) avant d'atteindre la salle de DST de math **Devoir surveillé**. Poulpette y croise **Geoffrey** (voir section 2), une fois la note de l'appartement lue. |
 | **Hall d'entrée** | Intérieur d'ESIGELEC, entre la porte de la rue et Devoir surveillé | **Intérieur jouable** (carte `esigelecHall`, 16×10 tuiles). Le mur sud (côté porte de la rue) est **vitré** (`Tile.GlassWall`) — un hall d'école qui laisse entrer la lumière. Un coin salon de chaque côté : petite table entourée de 4 chaises (`Tile.LoungeTable`/`Tile.Chair`), « style école d'ingénieurs en 2015 ». Porte au mur nord vers Devoir surveillé, sortie au mur sud vers Normandie. **Geoffrey** s'y tient, entre les deux coins salon, une fois que Poulpette a lu la note de l'appartement (voir section 2 et 6). |
 | **Devoir surveillé** | Intérieur d'ESIGELEC, au-delà du Hall d'entrée | **Intérieur jouable** (`DevoirSurveilleInterior.ts`, carte `devoirSurveille`) : la salle de DST de math où se déroulent les contrôles, pupitres en rangées, bureau du prof à l'avant. Sur le bureau, Poulpette récupère le **DST de math de ChatChoux** (objet légendaire, voir section 3). |
-| **Rotomagus** | Nord-est | **Intérieur jouable** (`RotomagusInterior.ts`, carte `rotomagus`, 20×13 tuiles — plus grand que la maison de Poulpette). Un restaurant chaleureux : de grands frigos à viande contre le mur gauche (`Tile.MeatFridge`), plusieurs tables doubles pour les clients au centre (`Tile.DinerTable`/`Tile.Chair`). **N'est accessible qu'une fois la terrine de Yoann récupérée** (voir section 3 et 6) — avant ça, sa porte reste fermée comme le reste. C'est là que Poulpette doit retrouver la piste de ChatChoux et Choupisson (voir section 1 et 6) — le serveur qui donnera la suite n'est pas encore posé. |
+| **Rotomagus** | Nord-est | **Intérieur jouable** (`RotomagusInterior.ts`, carte `rotomagus`, 20×13 tuiles — plus grand que la maison de Poulpette). Un restaurant chaleureux : de grands frigos à viande contre le mur gauche (`Tile.MeatFridge`), plusieurs tables doubles pour les clients au centre (`Tile.DinerTable`/`Tile.Chair`). **N'est accessible qu'une fois la terrine de Yoann récupérée** (voir section 3 et 6) — avant ça, sa porte reste fermée comme le reste. C'est là que Poulpette retrouve la piste de ChatChoux et Choupisson (voir section 1 et 6) : **Dédé**, le serveur, révèle la piste du Luxembourg, et un bus apparaît ensuite entre le Rotomagus et l'enclos des Vaches (`Normandie.ts::unlockBus`). |
 | **Boucherie de Yoann** | Sud-ouest | **Intérieur jouable** (`BoucherieInterior.ts`, carte `boucherie`, même taille que la maison de Poulpette au niveau 1), tenue par **Yoann** (voir section 2). Un étale (présentoir) barre toute la largeur de la pièce en horizontal : l'arrière-boutique (où se tient Yoann) n'est jamais accessible, Poulpette lui parle par-dessus le comptoir. **N'est accessible qu'une fois le DST de math de ChatChoux récupéré** (voir section 3 et 6). |
 
 Le Premier appartement, ESIGELEC, la Boucherie de Yoann et le Rotomagus ont
@@ -374,14 +406,64 @@ implémentées : elles errent au hasard dans l'enclos sans jamais en sortir
 leur parler (elles répondent juste « Meuuuh. », pas de quête, pas de « ! »
 au-dessus de la tête) mais elles n'ont aucune autre fonction.
 
+### Luxembourg-Ville
+
+Quatrième carte du jeu, suite directe de la scène du Rotomagus (voir section
+1 et 6) : Poulpette y arrive en bus depuis Normandie, sur la piste de
+Choupisson (parti « à l'étranger », au Luxembourg selon Dédé). Aussi grande
+que Normandie (60×44 tuiles), mais un style radicalement différent : **une
+vraie ville**, pavée et dense, plutôt qu'une île ou un bourg — « un peu
+haussmannien à la luxembourgeoise » (demande utilisateur).
+
+✅ **Implémenté** : la géographie (pavé, façade continue de bâtiments en
+bordure, quelques espaces verts urbains), Clausen et l'Appartement miteux
+(portes et intérieurs jouables), la Gare centrale et Belval (zones simples,
+sans porte), **Charel** et **Petit-Choupisson**, et toute la quête « Cap sur
+le Luxembourg » (voir section 6) — voir `src/game/world/LuxembourgVille.ts`,
+`ClausenBarInterior.ts`, `AppartementMiteuxInterior.ts`,
+`AppartementMiteuxChambreInterior.ts`, testés sous Chromium sans erreur
+console. ⚠️ **Pas encore implémenté** : DLR lui-même (juste un indice/point
+de choix à la Gare centrale, voir section 6) — ni la suite du voyage
+(Audun-le-Tiche, Port de Sóller, voir section 1).
+
+**Géographie** : sol pavé partout (`Tile.Pavement`), façade continue de
+bâtiments purement décoratifs en bordure de carte (pas de porte, pas
+d'enseigne — « beaucoup de bâtiments où Poulpette ne peut pas aller »,
+demande utilisateur) plutôt que le bocage de Normandie. Quelques carrés
+d'herbe urbaine avec un arbre, et des pots de fleurs isolés, en contraste
+avec le pavé. Aucun monstre extérieur (une ville, pas une nature sauvage) :
+Luxembourg-Ville est la première carte extérieure du jeu sans combat.
+
+**Lieux** (positions données par l'utilisateur) :
+
+| Nom | Position | Description |
+| --- | --- | --- |
+| **Clausen** | Nord | **Intérieur jouable** (`ClausenBarInterior.ts`, carte `clausenBar`, 16×11 tuiles). Un bar moderne, ouvert dès le début (pas de verrou) : un alambic en cuivre au milieu de la salle, un comptoir qui la barre en horizontal (arrière-comptoir jamais accessible, **Charel** s'y tient). Sur une table au fond, Poulpette trouve la veste de Choupisson et la clé de l'Appartement miteux. |
+| **Appartement miteux** | Sud-est | **Intérieur jouable en deux pièces** : l'entrée/cuisine (`AppartementMiteuxInterior.ts`, carte `appartementMiteux`, même taille que le Premier appartement de Normandie) et la chambre (`AppartementMiteuxChambreInterior.ts`, carte `appartementMiteuxChambre`, plus petite — « minuscule »). Façade rose vue de l'extérieur (demande explicite de l'utilisateur), blanc avec parquet à l'intérieur. Cuisine minuscule et sale dans l'entrée (pur décor). Dans la chambre, un lit sans drap et un bureau : la note « Stage terminé ! », écrite par Choupisson, s'y trouve. **N'est accessible qu'une fois la clé récupérée à Clausen** (même mécanique conditionnelle que la Boucherie/le Rotomagus en Normandie). |
+| **Gare centrale** | Sud-ouest | **Pas un bâtiment** : une zone ouverte, comme le ponton de Normandie. C'est là que Poulpette arrive en bus, et là que le bus repart (`LuxembourgVille.ts::busSpot`, `Tile.Bus` posé en permanence). Une fois Petit-Choupisson rencontré, un indice sur un panneau des départs y évoque DLR (voir section 6). |
+| **Belval** | Sud-est | **Pas un bâtiment** : une place ouverte, « ancienne zone industrielle rénovée en zone d'activité », quelques blocs de béton (tuile Rocher réutilisée). C'est là que **Petit-Choupisson** apparaît, une fois la note de la chambre lue. |
+
+Comme en Normandie, chaque bâtiment accessible a une porte au centre de son
+mur sud (`LuxembourgVille.ts::addDoor`), un vrai portail vers un intérieur
+jouable. La porte de Clausen (`Tile.DoorClausen`) est un portail direct dès
+le début ; celle de l'Appartement miteux (`Tile.DoorAppartementMiteux`)
+suit le même principe que la Boucherie/le Rotomagus (`Tile.DoorClosed` tant
+que la clé n'est pas en poche, `LuxembourgVille.ts::unlockAppartementMiteux`,
+purement dérivé de l'inventaire — pas de nouveau champ de sauvegarde). Comme
+pour ESIGELEC, l'Appartement miteux a deux cartes en enfilade : l'entrée
+mène à la chambre par une porte au mur nord (`Tile.DoorChambre`), la sortie
+de la chambre remonte à l'entrée (pas directement à Luxembourg-Ville).
+
 ---
 
 ## 5. Liaisons entre les cartes
 
-Voyage par **Le Bato**, embarqué au ponton de chaque île, et par **la carte
-du monde** (« La Mer des Bulles »), une vue d'ensemble à marqueurs d'îles
-tapables avec fiche de destination — le voyage est gratuit dans les deux
-sens et ne consomme aucune ressource.
+Voyage par **Le Bato** (îles/Normandie) ou par **le bus** (Normandie ↔
+Luxembourg-Ville), embarqués depuis un point fixe de chaque carte, et par
+**la carte du monde** (« La Mer des Bulles »), un seul et même écran pour
+tous les trajets entre cartes, quel que soit le mode de transport — une vue
+d'ensemble à marqueurs de destination tapables avec fiche de destination.
+Le voyage est gratuit dans les deux sens et ne consomme aucune ressource.
 
 ```mermaid
 flowchart LR
@@ -394,6 +476,10 @@ flowchart LR
     Devoir(["🏫 Devoir surveillé<br/>intérieur d'ESIGELEC"])
     Boucherie(["🥩 Boucherie de Yoann<br/>intérieur"])
     Rotomagus(["🍽️ Rotomagus<br/>intérieur"])
+    Luxembourg(["🏙️ Luxembourg-Ville"])
+    Clausen(["🍸 Clausen<br/>intérieur"])
+    AppartMiteux(["🏚️ Appartement miteux<br/>intérieur"])
+    Chambre(["🛏️ Chambre<br/>intérieur"])
 
     Maison <-->|porte| Guilis
     Guilis <-->|Le Bato| Dodo
@@ -403,18 +489,26 @@ flowchart LR
     Hall <-->|porte| Devoir
     Normandie <-->|porte, débloquée par le DST de math| Boucherie
     Normandie <-->|porte, débloquée par la terrine| Rotomagus
+    Normandie <-->|bus, débloqué par Dédé| Luxembourg
+    Luxembourg <-->|porte| Clausen
+    Luxembourg <-->|porte, débloquée par la clé| AppartMiteux
+    AppartMiteux <-->|porte| Chambre
 ```
 
 Le Premier appartement, le Hall d'entrée, « Devoir surveillé » (les deux
-derniers formant l'intérieur d'ESIGELEC), la Boucherie de Yoann et le
-Rotomagus sont des cartes à part entière (`ApartmentInterior.ts`,
-`EsigelecHallInterior.ts`, `DevoirSurveilleInterior.ts`,
-`BoucherieInterior.ts`, `RotomagusInterior.ts`), au même principe que la
-maison de Poulpette : une porte fait entrer, une sortie (mur sud) fait
-ressortir juste avant la porte franchie. Pour l'appartement, la Boucherie et
-le Rotomagus, ça ramène directement en Normandie ; pour ESIGELEC, ça remonte
-d'une carte à la fois (Devoir surveillé → Hall d'entrée → Normandie), jamais
-directement de la salle de classe à la rue.
+derniers formant l'intérieur d'ESIGELEC), la Boucherie de Yoann, le
+Rotomagus, Clausen et l'Appartement miteux (entrée et chambre) sont des
+cartes à part entière (`ApartmentInterior.ts`, `EsigelecHallInterior.ts`,
+`DevoirSurveilleInterior.ts`, `BoucherieInterior.ts`, `RotomagusInterior.ts`,
+`ClausenBarInterior.ts`, `AppartementMiteuxInterior.ts`,
+`AppartementMiteuxChambreInterior.ts`), au même principe que la maison de
+Poulpette : une porte fait entrer, une sortie (mur sud) fait ressortir juste
+avant la porte franchie. Pour l'appartement, la Boucherie, le Rotomagus et
+Clausen, ça ramène directement à leur carte extérieure (Normandie ou
+Luxembourg-Ville) ; pour ESIGELEC et l'Appartement miteux, ça remonte d'une
+carte à la fois (Devoir surveillé → Hall d'entrée → Normandie ; Chambre →
+entrée → Luxembourg-Ville), jamais directement de la pièce la plus profonde
+à la rue.
 
 Ordre de découverte du joueur :
 
@@ -444,11 +538,26 @@ Ordre de découverte du joueur :
    n'a pas atteint son étape 2 (révélation de la Grosse Marmotte) : ni
    marqueur, ni trait de route vers elle. Une fois débloquée, elle apparaît
    directement disponible (jamais verrouillée-visible) (`WorldMapPanel.ts::revealOnly`).
-7. Sur la carte du monde, les traits pointillés partent tous de **l'île des
-   Guilis**, le hub (Guilis↔Dodo, Guilis↔Normandie) : on repart toujours de
-   là, jamais d'une île secondaire vers une autre, même si narrativement
-   Poulpette découvre Normandie en ayant déjà visité l'île du Dodo
-   (`WorldMapPanel.ts::visibleDestinations`, tracé centré sur `guilis`).
+7. Sur la carte du monde, les traits pointillés sont groupés par mode de
+   transport : ceux du Bato partent tous de **l'île des Guilis**, le hub
+   (Guilis↔Dodo, Guilis↔Normandie) — on repart toujours de là, jamais d'une
+   île secondaire vers une autre. Ceux du bus partent de **Normandie**
+   (Normandie↔Luxembourg-Ville), un hub distinct puisqu'on ne rejoint pas
+   Luxembourg-Ville par bateau (`WorldMapPanel.ts::drawRoutes`).
+8. **Luxembourg-Ville**, la quatrième carte, s'ouvre une fois **Dédé**
+   rencontré au Rotomagus (voir section 1 et 6) : le bus apparaît en
+   Normandie, et Luxembourg-Ville apparaît directement disponible sur la
+   carte du monde (jamais verrouillée-visible, même principe que Normandie —
+   `WorldMapPanel.ts::revealOnly`). Elle se rejoint **au bus**, marcher sur sa
+   tuile ouvre la carte du monde exactement comme Le Bato
+   (`Tile.Bus` ∈ `PORTAL_TILES`). Une fois débarquée à la Gare centrale,
+   Poulpette peut reprendre le bus à tout moment pour rentrer en Normandie,
+   même logique que les îles et Le Bato.
+9. Contrairement au ponton/Bato (point 2 ci-dessus), le bus **n'apparaît pas
+   du tout** sur aucune des deux cartes tant que Dédé n'a pas été rencontré :
+   ni tuile, ni marqueur — une simple case d'herbe/de pavé avant ça
+   (`Normandie.ts::unlockBus`). La Gare centrale de Luxembourg-Ville, elle,
+   a son bus en permanence dès l'arrivée : rien à débloquer côté retour.
 
 ---
 
@@ -566,8 +675,8 @@ sans allonger « Cap sur la Normandie ».
 
 ### Le Rotomagus
 
-C'est là que Poulpette doit retrouver la piste de ChatChoux et Choupisson
-(voir section 1) — la suite directe de la scène chez Yoann. Comme pour la
+C'est là que Poulpette retrouve la piste de ChatChoux et Choupisson (voir
+section 1) — la suite directe de la scène chez Yoann. Comme pour la
 Boucherie, pas une quête suivie dans le Sac : débloqué par un objet, pas par
 une étape de `capNormandie`.
 
@@ -575,12 +684,63 @@ une étape de `capNormandie`.
   ci-dessus). Dès que Poulpette l'a, la porte du **Rotomagus** (voir
   section 4) devient un vrai portail — avant ça, elle reste fermée.
 - **Implémenté** : l'intérieur du restaurant (grands frigos à viande,
-  plusieurs tables doubles pour les clients, voir section 4).
-- ⚠️ **Reste à écrire par l'utilisateur** : le serveur qui accueille
-  Poulpette et lui donne la suite de la quête — son dialogue, ce qu'il
-  révèle sur ChatChoux et Choupisson, n'est pas encore posé. Ne pas
-  l'inventer avant que l'utilisateur ne le précise (même consigne que pour
-  Geoffrey et Yoann en leur temps).
+  plusieurs tables doubles pour les clients, voir section 4), et **Dédé**,
+  le serveur, toujours présent une fois la porte débloquée (même principe
+  que Yoann derrière l'étale).
+- **Scène** (`Game.ts::talkToDede`, 9 répliques) : Dédé s'étonne qu'une
+  pieuvre vienne dans un restaurant de viande ; Poulpette décrit ChatChoux et
+  Choupisson. Dédé les reconnaît aussitôt et se souvient les avoir entendus
+  dire que c'était leur dernier repas ici en tant qu'étudiants, avant de
+  partir à l'étranger. Poulpette, triste, demande s'il se souvient d'autre
+  chose : il a entendu **Choupisson** — et lui seul — parler du
+  **Luxembourg**, un petit pays pas bien loin, pas difficile d'y retrouver
+  quelqu'un vu comme c'est petit. De ChatChoux, Dédé n'a en revanche aucune
+  idée où elle est partie : sa destination reste un mystère total jusqu'à ce
+  que Petit-Choupisson la révèle à Belval (voir « Cap sur le Luxembourg »
+  ci-dessous).
+- **Ensuite** : reparler à Dédé, une seule réplique de regret.
+- **Suite** : une fois ce dialogue terminé, **un bus apparaît** entre le
+  Rotomagus et l'enclos des Vaches (`Normandie.ts::unlockBus`, `Tile.Bus`) —
+  Le Bato ne va pas jusqu'au Luxembourg, il faut un autre moyen de transport.
+  Luxembourg-Ville apparaît alors sur la carte du monde (voir section 5).
+
+### Cap sur le Luxembourg
+
+Suite directe de la scène du Rotomagus : Poulpette prend le bus pour
+Luxembourg-Ville, sur la piste de Choupisson. Contrairement à la Boucherie et
+au Rotomagus, c'est une **quête suivie dans le Sac**
+(`SaveData.quests.capLuxembourg`, `SAVE_VERSION` 9).
+
+- **Donnée par** : personne — se déclenche toute seule à l'arrivée à
+  Luxembourg-Ville (`Game.ts::travelTo`, comme l'arrivée en Normandie).
+- **Carte(s)** : Normandie (le bus), puis Luxembourg-Ville et ses intérieurs.
+- **Étapes** (`capLuxembourg.step`, 0 à 5) :
+  1. Poulpette monte dans le bus à Normandie et débarque à la Gare centrale
+     de Luxembourg-Ville (+ dialogue d'arrivée, une seule fois).
+  2. Poulpette trouve **Clausen** ; sur une table au fond de la salle, la
+     veste de Choupisson et la **clé de l'appartement miteux** (voir
+     section 3) — « quelle tête en l'air, Choupisson ! ». **Charel**, le
+     barman, ne donne rien lui-même : il parle en luxembourgeois, Poulpette
+     ne comprend rien et le laisse tranquille (pur décor).
+  3. La clé ouvre l'**Appartement miteux** : une entrée/cuisine minuscule et
+     sale, sans salon, puis une chambre elle aussi minuscule (un lit sans
+     drap, un bureau). Sur le bureau, une note griffonnée : « Stage
+     terminé ! », de l'écriture pressée de Choupisson. Encore raté de peu.
+  4. Une fois la note lue, **Petit-Choupisson** (un ami commun) apparaît à
+     **Belval**. Il revient de DLR — là où était ChatChoux — et commence à
+     en dire plus, mais Poulpette ne le laisse pas finir : décidée, elle
+     part pour l'Allemagne. Il abandonne, amusé, et lui souhaite bonne
+     chance.
+  5. De retour à la Gare centrale, sur le bus (celui qui ramène en
+     Normandie) : un panneau des départs affiche désormais **DLR** — le
+     choix est ouvert, pour une prochaine session (DLR n'est pas
+     implémenté, voir section 4). Poulpette peut aussi bien retourner en
+     Normandie sans rien faire de plus.
+- **Fin de ce tronçon** : la quête reste **active** une fois l'étape 5
+  atteinte — aucune récompense finale, aucune clôture, même principe que
+  « Cap sur la Normandie » à son époque. **Reste à écrire** : DLR
+  lui-même (voir section 1 et `brouillon-histoire.md` pour la suite du
+  voyage : Audun-le-Tiche, Port de Sóller).
 
 ### Quêtes reportées (non implémentées)
 
@@ -615,7 +775,34 @@ et à enrichir dès qu'un nom se fige.
   centre de son mur sud (voir section 4), un vrai portail vers un intérieur
   jouable (Premier appartement, ESIGELEC, Boucherie de Yoann, Rotomagus) —
   ces deux derniers fermés tant que leur objet légendaire n'est pas
-  récupéré (DST de math / terrine).
+  récupéré (DST de math / terrine). Le **bus** vers Luxembourg-Ville apparaît
+  entre le Rotomagus et l'enclos des Vaches, une fois Dédé rencontré.
+- **Le bus** — moyen de transport vers Luxembourg-Ville, apparaît en Normandie
+  une fois Dédé rencontré au Rotomagus (voir section 6) ; présent en
+  permanence à la Gare centrale de Luxembourg-Ville pour le retour. Le Bato
+  ne va pas jusque-là : Normandie a une façade sur la Mer des Bulles,
+  Luxembourg-Ville non.
+- **Luxembourg-Ville** — quatrième carte, ville pavée et dense, « un peu
+  haussmannien à la luxembourgeoise ». Atteignable en bus depuis Normandie
+  (carte du monde, voir section 5), une fois Dédé rencontré. Deux bâtiments
+  accessibles (Clausen, l'Appartement miteux), deux zones simples sans
+  bâtiment (Gare centrale, Belval), beaucoup de bâtiments purement
+  décoratifs (voir section 4).
+- **Clausen** — bar au nord de Luxembourg-Ville, ouvert dès le début.
+  **Intérieur jouable** (carte `clausenBar`, 16×11 tuiles) : un alambic en
+  cuivre au milieu, un comptoir avec **Charel** derrière, une table au fond
+  où Poulpette trouve la clé de l'appartement miteux (voir section 6).
+- **Appartement miteux** — bâtiment au sud-est de Luxembourg-Ville, façade
+  rose. **Intérieur jouable en deux pièces** (entrée/cuisine `appartementMiteux`,
+  chambre `appartementMiteuxChambre`, cette dernière plus petite) : la note
+  « Stage terminé ! » de Choupisson s'y trouve, sur le bureau de la chambre.
+  Débloqué une fois la clé récupérée à Clausen (voir section 6).
+- **Gare centrale** — zone (pas un bâtiment) au sud-ouest de Luxembourg-Ville :
+  point d'arrivée et de départ du bus. Un panneau des départs y évoque DLR
+  une fois Petit-Choupisson rencontré (voir section 6).
+- **Belval** — place (pas un bâtiment) au sud-est de Luxembourg-Ville,
+  « ancienne zone industrielle rénovée en zone d'activité ». C'est là que
+  **Petit-Choupisson** apparaît (voir section 6).
 - **Premier appartement** — bâtiment au centre de Normandie, l'ancien
   appartement de ChatChoux et Choupisson (désormais vide). **Intérieur
   jouable** (carte `appartement`, même taille que la maison de Poulpette au
@@ -637,8 +824,7 @@ et à enrichir dès qu'un nom se fige.
   (carte `rotomagus`, 20×13 tuiles, plus grand que la maison de Poulpette) :
   grands frigos à viande contre le mur gauche, plusieurs tables doubles pour
   les clients. Débloqué une fois la terrine de Yoann récupérée (voir
-  section 6). Le serveur qui donne la suite de la quête n'est pas encore
-  posé.
+  section 6). **Dédé**, le serveur, y révèle la piste du Luxembourg.
 - **Boucherie de Yoann** — bâtiment au sud-ouest de Normandie. **Intérieur
   jouable** (carte `boucherie`, même taille que la maison de Poulpette au
   niveau 1) : un étale barre la pièce en horizontal, **Yoann** posé derrière
@@ -661,6 +847,19 @@ et à enrichir dès qu'un nom se fige.
   (voir section 6).
 - **Vaches** — PNJ animaux collectifs, champ au sud-est de Normandie. Ne
   font que meuh, aucune autre fonction.
+- **Dédé** — PNJ du Rotomagus (Normandie), humain, serveur grand et
+  dégingandé, gilet gris anthracite. Révèle que **Choupisson** (et lui seul)
+  est parti pour le Luxembourg — de ChatChoux, il n'a aucune nouvelle — et
+  déclenche l'apparition du bus (voir section 6).
+- **Charel** — PNJ de Clausen (Luxembourg-Ville), humain, jeune barman aux
+  cheveux noirs bien coiffés. Parle luxembourgeois, pur décor : la clé de
+  l'appartement miteux est trouvée sur une table, pas donnée par lui (voir
+  section 6).
+- **Petit-Choupisson** — PNJ de Belval (Luxembourg-Ville), un jeune hérisson
+  trapu, plus petit que Choupisson, piquants brun clair ébouriffés, qui
+  connaît déjà Poulpette. Revient de DLR (là où était ChatChoux — première
+  révélation de sa destination dans le jeu), interrompu par Poulpette avant
+  d'en dire plus (voir section 6).
 
 **Personnages du fil rouge (non joués, vus seulement en fin de jeu)**
 - **ChatChoux** — une chouette. Avec Choupisson, le but ultime que Poulpette
@@ -698,6 +897,11 @@ et à enrichir dès qu'un nom se fige.
   amélioration de la maison. **Implémenté**. Le troisième n'est pas encore
   nommé.
 
+**Objets de quête uniques** (non légendaires, voir section 3)
+- **Clé de l'appartement miteux** (`cle_appartement`) — trouvée sur une
+  table, à Clausen (Luxembourg-Ville). **Implémenté**. Débloque la porte de
+  l'Appartement miteux.
+
 **Quêtes**
 - **Bienvenue chez les Guilis** — quête tutoriel, donnée par la Grosse
   Marmotte.
@@ -705,3 +909,5 @@ et à enrichir dès qu'un nom se fige.
   Marmotte.
 - **Cap sur la Normandie** — quête déclenchée par la photo de la maison de
   Poulpette, donnée par la Grosse Marmotte.
+- **Cap sur le Luxembourg** — quête déclenchée automatiquement à l'arrivée à
+  Luxembourg-Ville, suite directe de la scène du Rotomagus.

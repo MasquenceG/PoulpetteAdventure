@@ -115,6 +115,13 @@ export const SPRITES = {
   map_devoir_surveille: S("map_devoir_surveille.png", 1, 384, 288, 384, 288), // 12×9
   map_boucherie: S("map_boucherie.png", 1, 448, 288, 448, 288), // 14×9
   map_rotomagus: S("map_rotomagus.png", 1, 640, 416, 640, 416), // 20×13
+  // Luxembourg-Ville et ses intérieurs (voir ROADMAP.md, Beta 1, fiche
+  // « Luxembourg-Ville » pour les specs détaillées) : pas encore dessinés,
+  // le rendu par tuiles reste actif tant qu'ils ne sont pas livrés.
+  map_luxembourg: S("map_luxembourg.png", 1, 1920, 1408, 1920, 1408), // 60×44
+  map_clausen_bar: S("map_clausen_bar.png", 1, 512, 352, 512, 352), // 16×11
+  map_appartement_miteux: S("map_appartement_miteux.png", 1, 448, 288, 448, 288), // 14×9
+  map_appartement_miteux_chambre: S("map_appartement_miteux_chambre.png", 1, 320, 224, 320, 224), // 10×7
 
   tile_grass: S("tile_grass.png"),
   tile_flower: S("tile_flower.png"),
@@ -132,6 +139,7 @@ export const SPRITES = {
   prop_bed: S("prop_bed.png"),
   prop_workbench: S("prop_workbench.png"),
   prop_boat: S("prop_boat.png"),
+  prop_bus: S("prop_bus.png"),
   prop_house: S("prop_house.png"),
   prop_door: S("prop_door.png"),
   // Ressources posées sur les cartes : résolution native, dessinées sur ~30 unités
@@ -153,8 +161,22 @@ export const SPRITES = {
   item_cassonade: S("item_cassonade.png", 1, 68, 68, 26, 26),
   item_dst_math: S("item_dst_math.png", 1, 68, 68, 26, 26),
   item_terrine: S("item_terrine.png", 1, 68, 68, 26, 26),
+  item_cle_appartement: S("item_cle_appartement.png", 1, 68, 68, 26, 26),
   // Interface
-  ui_heart: S("ui_heart.png", 2, 16, 16)
+  ui_heart: S("ui_heart.png", 2, 16, 16),
+  // Carte du monde (voir ROADMAP.md, Beta 1, fiche « Carte du monde »,
+  // section revue par pixel-artist le 28/09/2026) : dessinée dans l'espace du
+  // monde, au zoom entier du jeu (`Game.scale`), pas étirée en plein écran —
+  // 1 pixel = 1 unité, comme les cartes et Poulpette en jeu normal.
+  // Fond : 960×432, 1 frame, dessiné à 1:1 centré (`WorldMapPanel.drawBackground`).
+  world_map_bg: S("world_map_bg.png", 1, 960, 432, 960, 432),
+  // Marqueurs : 32×32 unités, planche de 3 frames (normal/sélectionné/verrouillé).
+  map_marker_island: S("map_marker_island.png", 3, 32, 32, 32, 32),
+  map_marker_city: S("map_marker_city.png", 3, 32, 32, 32, 32),
+  // Mini-Poulpette dédiée à la carte du monde, pas encore dessinée : tant
+  // qu'elle n'est pas livrée, `WorldMapPanel` retombe sur `poulpette_idle` à
+  // 1:1 (jamais réduite), voir ROADMAP.md étape 8, point 6.
+  map_poulpette: S("map_poulpette.png", 4, 24, 24, 24, 24)
 } as const;
 
 export type SpriteId = keyof typeof SPRITES;

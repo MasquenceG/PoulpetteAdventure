@@ -1,41 +1,117 @@
 import type { MapId } from "../save/SaveManager";
+import type { SpriteBank } from "../render/Sprites";
+
+/** Comment on rejoint cette destination : détermine le style du marqueur et du trait de route. */
+type Transport = "boat" | "bus";
 
 interface Destination {
   id: MapId;
   name: string;
-  /** Position sur la carte, en fraction de la zone. */
-  fx: number;
-  fy: number;
+  /** Ancre du marqueur, en pixels de `world_map_bg` (voir ROADMAP.md étape 8). */
+  ax: number;
+  ay: number;
   stars: number;
   info: string;
   /** N'apparaît sur la carte qu'une fois débloquée (pas de pastille verrouillée). */
   revealOnly?: boolean;
+  /** Mode de transport pour la rejoindre (Le Bato depuis l'île des Guilis, ou le bus depuis Normandie). */
+  transport: Transport;
+  /** Couleur de la pastille placeholder (repli si le sprite marqueur n'est pas livré). */
+  color: string;
+  /**
+   * Points de passage du trait de route jusqu'à cette destination (pixels de
+   * `world_map_bg`) : le bus suit la route de terre peinte plutôt qu'une
+   * ligne droite à travers champs. Sans ce champ, la route est une ligne
+   * droite hub -> destination (les trajets en Bato, toujours au-dessus de
+   * l'eau).
+   */
+  routeVia?: [number, number][];
 }
 
+/** Taille de référence du fond peint, en unités monde (voir ROADMAP.md étape 8). */
+const BG_W = 960;
+const BG_H = 432;
+
 const DESTINATIONS: Destination[] = [
-  { id: "guilis", name: "Île des Guilis", fx: 0.28, fy: 0.58, stars: 1, info: "Ta maison, Guili et la plage." },
-  { id: "dodo", name: "Île du Dodo", fx: 0.72, fy: 0.32, stars: 1, info: "Le jardin de cassonade de la Petite chouette." },
+  {
+    id: "guilis",
+    name: "Île des Guilis",
+    ax: 360,
+    ay: 184,
+    stars: 1,
+    info: "Ta maison, Guili et la plage.",
+    transport: "boat",
+    color: "#5aa84e"
+  },
+  {
+    id: "dodo",
+    name: "Île du Dodo",
+    ax: 608,
+    ay: 128,
+    stars: 1,
+    info: "Le jardin de cassonade de la Petite chouette.",
+    transport: "boat",
+    color: "#d9a3b8"
+  },
   {
     id: "normandie",
     name: "Normandie",
-    fx: 0.12,
-    fy: 0.82,
+    ax: 256,
+    ay: 262,
     stars: 2,
     info: "Un bocage inconnu, et la piste de ChatChoux et Choupisson.",
-    revealOnly: true
+    revealOnly: true,
+    transport: "boat",
+    color: "#8a9e5a"
+  },
+  {
+    id: "luxembourg",
+    name: "Luxembourg-Ville",
+    ax: 688,
+    ay: 276,
+    stars: 3,
+    info: "Un long trajet en bus depuis Normandie, sur la piste de Choupisson.",
+    revealOnly: true,
+    transport: "bus",
+    color: "#c9a35a",
+    routeVia: [
+      [256, 262],
+      [330, 288],
+      [450, 296],
+      [570, 300],
+      [688, 276]
+    ]
   }
 ];
 
-const MARKER_R = 34;
+/** Rayon du marqueur placeholder, en unités monde — même gabarit que le sprite livré (32×32). */
+const MARKER_R = 16;
+/** Rayon de la zone de tap d'un marqueur, en pixels CSS (indépendant du zoom entier). */
 const TAP_R = 46;
+/** Bas du personnage posé sur un marqueur, en unités monde au-dessus de son centre (pion de jeu de société). */
+const HERE_LIFT = 8;
+/** Décalage centre-cadre -> pieds sur `poulpette_idle` (48×48, pieds ligne 36 : 36 - 24, voir `Sprites.ts`). */
+const POULPETTE_IDLE_FEET_OFFSET = 12;
+/** Même décalage sur `map_poulpette` (24×24, pieds ligne 21 : 21 - 12), pas encore livré — voir ROADMAP.md étape 8. */
+const MAP_POULPETTE_FEET_OFFSET = 9;
 
-/** Carte du monde : « La Mer des Bulles ». Met le jeu en pause. */
+/**
+ * Carte du monde : « La Mer des Bulles ». Met le jeu en pause.
+ *
+ * Fond peint, routes et marqueurs (repli placeholder géométrique) se
+ * dessinent dans l'espace du monde, au **zoom entier du jeu** (`Game.scale`,
+ * voir CLAUDE.md « Zoom entier ») : 1 pixel dessiné = 1 unité, exactement la
+ * taille de pixel des cartes et de Poulpette en jeu normal — rien n'est
+ * étiré ni réduit. Seuls les textes (titre, noms, fiche, bouton fermer)
+ * restent en pixels CSS, comme le HUD ailleurs dans le jeu (voir
+ * ROADMAP.md étape 8 pour le détail complet de cette refonte).
+ */
 export class WorldMapPanel {
   open = false;
   /** Destination choisie par le joueur (null = aucune). */
   private selected: MapId | null = null;
   private currentMap: MapId = "guilis";
-  /** Cartes accessibles (l'île des Ronrons se débloque avec la quête). */
+  /** Cartes accessibles (chacune se débloque avec sa propre quête). */
   unlocked: Set<MapId> = new Set(["guilis"]);
 
   onTravel: ((to: MapId) => void) | null = null;
@@ -43,6 +119,11 @@ export class WorldMapPanel {
 
   private width = 0;
   private height = 0;
+  /** Zoom entier du jeu (`Game.scale`, unités monde -> pixels CSS), mémorisé pour convertir les taps. */
+  private scale = 1;
+  /** Décalage entier (unités monde) du fond peint, recalculé à chaque `draw`. */
+  private bgOffsetX = 0;
+  private bgOffsetY = 0;
 
   show(currentMap: MapId): void {
     this.open = true;
@@ -50,8 +131,15 @@ export class WorldMapPanel {
     this.selected = null;
   }
 
-  private markerPos(d: Destination): { x: number; y: number } {
-    return { x: 16 + d.fx * (this.width - 32), y: 16 + d.fy * (this.height - 120) };
+  /** Ancre d'une destination en unités monde (repère du fond peint + décalage courant). */
+  private anchorWorld(d: Destination): { x: number; y: number } {
+    return { x: this.bgOffsetX + d.ax, y: this.bgOffsetY + d.ay };
+  }
+
+  /** Même ancre, convertie en pixels CSS (zoom entier) — pour les taps et les textes hors-monde. */
+  private anchorScreen(d: Destination): { x: number; y: number } {
+    const a = this.anchorWorld(d);
+    return { x: a.x * this.scale, y: a.y * this.scale };
   }
 
   /** Destinations à afficher : celles "reveal only" restent cachées tant qu'elles ne sont pas débloquées. */
@@ -80,9 +168,9 @@ export class WorldMapPanel {
         return;
       }
     }
-    // Marqueurs
+    // Marqueurs (position convertie en pixels CSS, `TAP_R` reste en CSS)
     for (const d of this.visibleDestinations()) {
-      const p = this.markerPos(d);
+      const p = this.anchorScreen(d);
       if (Math.hypot(x - p.x, y - p.y) <= TAP_R) {
         this.selected = d.id;
         return;
@@ -90,19 +178,39 @@ export class WorldMapPanel {
     }
   }
 
-  draw(ctx: CanvasRenderingContext2D, width: number, height: number): void {
+  /**
+   * @param scale Zoom entier du jeu (`Game.scale`) : fond, routes et
+   * marqueurs se dessinent dans ce repère, textes en pixels CSS.
+   */
+  draw(
+    ctx: CanvasRenderingContext2D,
+    width: number,
+    height: number,
+    scale: number,
+    sprites?: SpriteBank
+  ): void {
     if (!this.open) return;
     this.width = width;
     this.height = height;
+    this.scale = scale;
 
-    // Mer et damier léger
-    ctx.fillStyle = "#123a63";
-    ctx.fillRect(0, 0, width, height);
-    ctx.fillStyle = "#14406e";
-    for (let y = 0; y < height; y += 48) {
-      for (let x = 0; x < width; x += 48) ctx.fillRect(x, y, 24, 24);
-    }
+    const viewW = width / scale;
+    const viewH = height / scale;
+    // Centré, décalage arrondi à l'unité entière — jamais de sous-pixel.
+    this.bgOffsetX = Math.round((viewW - BG_W) / 2);
+    this.bgOffsetY = Math.round((viewH - BG_H) / 2);
 
+    const visible = this.visibleDestinations();
+
+    // Espace du monde, au zoom entier du jeu.
+    ctx.save();
+    ctx.scale(scale, scale);
+    this.drawBackground(ctx, viewW, viewH, sprites);
+    this.drawRoutes(ctx, visible);
+    for (const d of visible) this.drawMarkerWorld(ctx, d, sprites);
+    ctx.restore();
+
+    // Interface : pixels CSS, comme le HUD ailleurs dans le jeu.
     ctx.fillStyle = "#ffd76a";
     ctx.font = "bold 20px monospace";
     ctx.textAlign = "left";
@@ -111,61 +219,7 @@ export class WorldMapPanel {
     ctx.font = "13px monospace";
     ctx.fillText("Où va-t-on aujourd'hui ?", 20, 56);
 
-    const visible = this.visibleDestinations();
-
-    // Traits pointillés reliant chaque île à l'île des Guilis (le hub : on
-    // part toujours de là, jamais d'une île à l'autre) — route du Bato.
-    ctx.strokeStyle = "rgba(255,255,255,0.45)";
-    ctx.lineWidth = 2;
-    ctx.setLineDash([6, 6]);
-    const hub = visible.find((d) => d.id === "guilis");
-    if (hub) {
-      const hubPos = this.markerPos(hub);
-      for (const d of visible) {
-        if (d.id === hub.id) continue;
-        const p = this.markerPos(d);
-        ctx.beginPath();
-        ctx.moveTo(hubPos.x, hubPos.y);
-        ctx.lineTo(p.x, p.y);
-        ctx.stroke();
-      }
-    }
-    ctx.setLineDash([]);
-
-    // Marqueurs
-    for (const d of visible) {
-      const p = this.markerPos(d);
-      const locked = !this.unlocked.has(d.id);
-      ctx.fillStyle = locked
-        ? "#5a6470"
-        : d.id === "dodo"
-          ? "#d9a3b8"
-          : d.id === "normandie"
-            ? "#8a9e5a"
-            : "#5aa84e";
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, MARKER_R, 0, Math.PI * 2);
-      ctx.fill();
-      if (d.id === this.currentMap) {
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-      }
-      if (this.selected === d.id) {
-        ctx.strokeStyle = "#ffd76a";
-        ctx.lineWidth = 3;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, MARKER_R + 7, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 12px monospace";
-      ctx.textAlign = "center";
-      if (locked) ctx.fillText("🔒", p.x, p.y + 5);
-      else if (d.id === this.currentMap) ctx.fillText("ici", p.x, p.y + 5);
-      ctx.font = "12px monospace";
-      ctx.fillText(d.name, p.x, p.y + MARKER_R + 18);
-    }
+    for (const d of visible) this.drawMarkerLabel(ctx, d);
 
     // Fiche de la destination sélectionnée
     if (this.selected) {
@@ -191,7 +245,7 @@ export class WorldMapPanel {
       ctx.fillText(locked ? "Trop loin pour aujourd'hui…" : d.info, 90, y + 48);
       ctx.fillStyle = "rgba(255,255,255,0.6)";
       ctx.font = "11px monospace";
-      ctx.fillText("Voyage gratuit", 32, y + 66);
+      ctx.fillText(d.transport === "bus" ? "Voyage gratuit — en bus" : "Voyage gratuit — Le Bato", 32, y + 66);
 
       // Bouton d'appareillage
       if (!locked && d.id !== this.currentMap) {
@@ -209,7 +263,7 @@ export class WorldMapPanel {
         ctx.fillStyle = "#ffffff";
         ctx.font = "bold 15px monospace";
         ctx.textAlign = "center";
-        ctx.fillText("Larguer les amarres", bx + bw / 2, by + 29);
+        ctx.fillText(d.transport === "bus" ? "Monter dans le bus" : "Larguer les amarres", bx + bw / 2, by + 29);
       }
     }
 
@@ -225,5 +279,172 @@ export class WorldMapPanel {
     ctx.font = "bold 18px monospace";
     ctx.textAlign = "center";
     ctx.fillText("✕", width - 36, 39);
+  }
+
+  /**
+   * Fond de carte peint (`world_map_bg`), à 1:1, centré, décalage entier —
+   * hors de l'image : couleur du bord de mer `#172f6e` (jamais le damier).
+   * Repli sans sprite : damier léger, seulement dans le cadre du fond.
+   */
+  private drawBackground(
+    ctx: CanvasRenderingContext2D,
+    viewW: number,
+    viewH: number,
+    sprites?: SpriteBank
+  ): void {
+    ctx.fillStyle = "#172f6e";
+    ctx.fillRect(0, 0, viewW, viewH);
+
+    const cx = this.bgOffsetX + BG_W / 2;
+    const cy = this.bgOffsetY + BG_H / 2;
+    if (sprites?.draw(ctx, "world_map_bg", 0, cx, cy)) return;
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(this.bgOffsetX, this.bgOffsetY, BG_W, BG_H);
+    ctx.clip();
+    ctx.fillStyle = "#14406e";
+    for (let y = 0; y < BG_H; y += 48) {
+      for (let x = 0; x < BG_W; x += 48) ctx.fillRect(this.bgOffsetX + x, this.bgOffsetY + y, 24, 24);
+    }
+    ctx.restore();
+  }
+
+  /**
+   * Traits de route, pixelisés (`fillRect` 1×1 en unités, jamais de `stroke`
+   * anti-aliasé sur du pixel art) : Le Bato (tirets blancs, 3 unités pleines
+   * / 3 vides) part de l'île des Guilis vers chaque destination "boat", en
+   * ligne droite sur la mer ; le bus (points ambrés d'1 unité tous les 3)
+   * part de Normandie et suit la route de terre peinte (`routeVia`) plutôt
+   * qu'une ligne droite à travers champs. Les deux modes se distinguent par
+   * la couleur et le rythme, pas l'épaisseur (une unité pour les deux).
+   */
+  private drawRoutes(ctx: CanvasRenderingContext2D, visible: Destination[]): void {
+    const hub = visible.find((d) => d.id === "guilis");
+    if (hub) {
+      const hubPos = this.anchorWorld(hub);
+      for (const d of visible) {
+        if (d.transport !== "boat" || d.id === hub.id) continue;
+        this.drawPixelDashes(ctx, [hubPos, this.anchorWorld(d)], "#f2fbff", 3, 6);
+      }
+    }
+
+    const busHub = visible.find((d) => d.id === "normandie");
+    if (busHub) {
+      for (const d of visible) {
+        if (d.transport !== "bus") continue;
+        const points = d.routeVia
+          ? d.routeVia.map(([x, y]) => ({ x: this.bgOffsetX + x, y: this.bgOffsetY + y }))
+          : [this.anchorWorld(busHub), this.anchorWorld(d)];
+        this.drawPixelDashes(ctx, points, "#efc321", 1, 3);
+      }
+    }
+  }
+
+  /** Polyligne `points`, tracée unité par unité, pointillés opaques (`dashOn` unités pleines sur `dashPeriod`). */
+  private drawPixelDashes(
+    ctx: CanvasRenderingContext2D,
+    points: { x: number; y: number }[],
+    color: string,
+    dashOn: number,
+    dashPeriod: number
+  ): void {
+    ctx.fillStyle = color;
+    let cursor = 0;
+    for (let i = 0; i < points.length - 1; i++) {
+      const a = points[i];
+      const b = points[i + 1];
+      const steps = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y)));
+      for (let s = 0; s <= steps; s++) {
+        if (cursor % dashPeriod < dashOn) {
+          const t = s / steps;
+          ctx.fillRect(Math.round(a.x + (b.x - a.x) * t), Math.round(a.y + (b.y - a.y) * t), 1, 1);
+        }
+        cursor++;
+      }
+    }
+  }
+
+  /**
+   * Marqueur (sprite 3 frames — normal/sélectionné/verrouillé — ou pastille
+   * placeholder géométrique) et Poulpette au-dessus de la destination
+   * courante, en unités monde.
+   */
+  private drawMarkerWorld(ctx: CanvasRenderingContext2D, d: Destination, sprites?: SpriteBank): void {
+    const p = this.anchorWorld(d);
+    const locked = !this.unlocked.has(d.id);
+    const selected = this.selected === d.id;
+
+    const markerSprite = d.transport === "bus" ? "map_marker_city" : "map_marker_island";
+    const frame = locked ? 2 : selected ? 1 : 0;
+    if (!sprites?.draw(ctx, markerSprite, frame, p.x, p.y)) {
+      // Repli placeholder : île = pastille ronde (terre vue de haut), ville =
+      // pastille arrondie carrée (pâté de maisons) — anneau doré + 🔒
+      // uniquement en l'absence de sprite (voir ROADMAP.md étape 8, point 4).
+      ctx.fillStyle = locked ? "#5a6470" : d.color;
+      ctx.beginPath();
+      if (d.transport === "bus") {
+        ctx.roundRect(p.x - MARKER_R, p.y - MARKER_R, MARKER_R * 2, MARKER_R * 2, 5);
+      } else {
+        ctx.arc(p.x, p.y, MARKER_R, 0, Math.PI * 2);
+      }
+      ctx.fill();
+      if (selected) {
+        ctx.strokeStyle = "#ffd76a";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, MARKER_R + 3, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      if (locked) {
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 11px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText("🔒", p.x, p.y + 4);
+      }
+    }
+
+    if (d.id === this.currentMap) this.drawHereMarker(ctx, p, sprites);
+  }
+
+  /**
+   * Poulpette elle-même, posée au-dessus de la destination où elle se
+   * trouve actuellement — pieds à `HERE_LIFT` unités au-dessus du centre du
+   * marqueur, comme un pion de jeu de société. `map_poulpette` (24×24,
+   * dédié) une fois livré, sinon `poulpette_idle` **à 1:1** (jamais réduit :
+   * réduire un dessin validé en fait sauter des pixels, voir ROADMAP.md
+   * étape 8), sinon une pastille blanche + 🐙.
+   */
+  private drawHereMarker(
+    ctx: CanvasRenderingContext2D,
+    p: { x: number; y: number },
+    sprites?: SpriteBank
+  ): void {
+    if (sprites?.draw(ctx, "map_poulpette", 0, p.x, p.y - HERE_LIFT - MAP_POULPETTE_FEET_OFFSET)) return;
+    if (sprites?.draw(ctx, "poulpette_idle", 0, p.x, p.y - HERE_LIFT - POULPETTE_IDLE_FEET_OFFSET)) return;
+
+    const r = 9;
+    const cy = p.y - HERE_LIFT - r;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(p.x, cy, r, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = `${Math.round(r * 1.6)}px monospace`;
+    ctx.textAlign = "center";
+    ctx.fillText("🐙", p.x, cy + r * 0.6);
+  }
+
+  /** Nom de la destination, en pixels CSS : contour sombre pour rester lisible sur le fond peint. */
+  private drawMarkerLabel(ctx: CanvasRenderingContext2D, d: Destination): void {
+    const p = this.anchorScreen(d);
+    const y = p.y + MARKER_R * this.scale + 16;
+    ctx.font = "12px monospace";
+    ctx.textAlign = "center";
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#2a1c24";
+    ctx.strokeText(d.name, p.x, y);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(d.name, p.x, y);
   }
 }

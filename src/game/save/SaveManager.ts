@@ -38,6 +38,20 @@ export interface NormandyQuest {
   step: 0 | 1 | 2 | 3 | 4;
 }
 
+/** Quête « Cap sur le Luxembourg ». */
+export interface LuxembourgQuest {
+  stage: QuestStage; // "done" n'est pas encore utilisé dans ce tronçon
+  /**
+   * 0 = pas commencée
+   * 1 = bus pris, arrivée Gare centrale (quête active)
+   * 2 = clé de l'appartement trouvée à Clausen
+   * 3 = note « Stage terminé ! » lue dans la chambre de l'appartement miteux
+   * 4 = Petit-Choupisson rencontré à Belval, direction DLR évoquée
+   * 5 = de retour à la Gare centrale : le choix DLR est ouvert (fin de ce tronçon)
+   */
+  step: 0 | 1 | 2 | 3 | 4 | 5;
+}
+
 export type MapId =
   | "guilis"
   | "dodo"
@@ -47,7 +61,11 @@ export type MapId =
   | "esigelecHall"
   | "devoirSurveille"
   | "boucherie"
-  | "rotomagus";
+  | "rotomagus"
+  | "luxembourg"
+  | "clausenBar"
+  | "appartementMiteux"
+  | "appartementMiteuxChambre";
 
 export interface SaveData {
   version: number;
@@ -55,7 +73,7 @@ export interface SaveData {
   player: { x: number; y: number; hp: number; level: number; xp: number };
   inventory: Inventory;
   house: { level: number };
-  quests: { welcome: WelcomeQuest; voyage: VoyageQuest; capNormandie: NormandyQuest };
+  quests: { welcome: WelcomeQuest; voyage: VoyageQuest; capNormandie: NormandyQuest; capLuxembourg: LuxembourgQuest };
   /** Clé « carte:index » -> date de cueillette (epoch ms) : une ressource prise ne repousse plus. */
   nodesTaken: Record<string, number>;
   /**
@@ -80,7 +98,7 @@ export const SAVE_STORAGE_KEY = "poulpette_save";
 const STORAGE_KEY = SAVE_STORAGE_KEY;
 
 /** Version courante du format de sauvegarde. */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 9;
 
 /**
  * Migrations : à chaque changement de format, ajouter une entrée
@@ -234,7 +252,21 @@ const MIGRATIONS: Record<number, Migration> = {
   // déjà step jusqu'à 4, une sauvegarde v7 reste donc valide telle quelle ;
   // ce bump documente le changement de format conformément à la convention
   // du projet.
-  7: (old) => ({ ...old, version: 8 })
+  7: (old) => ({ ...old, version: 8 }),
+  // v8 -> v9 : nouvelle quête « Cap sur le Luxembourg » (suite de la scène du
+  // Rotomagus, voir GAME_DESIGN.md section 6). Les nouvelles cartes
+  // (luxembourg, clausenBar, appartementMiteux, appartementMiteuxChambre) et
+  // le nouvel objet de quête (cle_appartement) n'ont pas besoin de migration :
+  // une valeur de `MapId`/`ItemId` de plus est un ajout pur, et `sanitize()`
+  // les accepte déjà (même précédent que la Boucherie et le Rotomagus).
+  8: (old) => ({
+    ...old,
+    version: 9,
+    quests: {
+      ...((old.quests ?? {}) as Record<string, unknown>),
+      capLuxembourg: { stage: "none", step: 0 }
+    }
+  })
 };
 
 /**
@@ -288,6 +320,16 @@ function sanitizeCapNormandie(v: Record<string, unknown>): NormandyQuest {
   return { stage, step: step as 0 | 1 | 2 | 3 | 4 };
 }
 
+/** Quête « Cap sur le Luxembourg » : l'étape doit rester cohérente avec l'état. */
+function sanitizeCapLuxembourg(v: Record<string, unknown>): LuxembourgQuest {
+  const stage = sanitizeStage(v.stage);
+  let step = clampInt(v.step, 0, 5, 0);
+  if (stage === "none") step = 0;
+  else if (stage === "active" && step === 0) step = 1;
+  else if (stage === "done") step = 5;
+  return { stage, step: step as 0 | 1 | 2 | 3 | 4 | 5 };
+}
+
 /**
  * Ne garde que les entrées « clé -> date » valides. Une date future (horloge
  * de l'appareil reculée) est ramenée à maintenant plutôt que supprimée : ces
@@ -327,6 +369,7 @@ function sanitize(data: Record<string, unknown>): SaveData {
   const w = (quests.welcome ?? {}) as Record<string, unknown>;
   const v = (quests.voyage ?? {}) as Record<string, unknown>;
   const cn = (quests.capNormandie ?? {}) as Record<string, unknown>;
+  const cl = (quests.capLuxembourg ?? {}) as Record<string, unknown>;
 
   const f = (data.flags ?? {}) as Record<string, unknown>;
   const talkedTo = Array.isArray(f.talkedTo)
@@ -349,7 +392,11 @@ function sanitize(data: Record<string, unknown>): SaveData {
       currentMap === "esigelecHall" ||
       currentMap === "devoirSurveille" ||
       currentMap === "boucherie" ||
-      currentMap === "rotomagus"
+      currentMap === "rotomagus" ||
+      currentMap === "luxembourg" ||
+      currentMap === "clausenBar" ||
+      currentMap === "appartementMiteux" ||
+      currentMap === "appartementMiteuxChambre"
         ? currentMap
         : "guilis",
     player: {
@@ -369,7 +416,8 @@ function sanitize(data: Record<string, unknown>): SaveData {
         shells: clampInt(w.shells, 0, 3, 0)
       },
       voyage: sanitizeVoyage(v),
-      capNormandie: sanitizeCapNormandie(cn)
+      capNormandie: sanitizeCapNormandie(cn),
+      capLuxembourg: sanitizeCapLuxembourg(cl)
     },
     nodesTaken: sanitizeTimestamps(data.nodesTaken),
     spawnsKilled: sanitizeTimestamps(data.spawnsKilled),
