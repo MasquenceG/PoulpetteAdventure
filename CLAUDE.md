@@ -19,7 +19,7 @@ améliorable, quêtes, combat, sauvegarde migrée, PWA installable.
 
 | Repère | Valeur |
 | --- | --- |
-| `GAME_VERSION` (`src/game/constants.ts`) | `0.3.0-alpha2` |
+| `GAME_VERSION` (`src/game/constants.ts`) | `0.4.0-beta1` |
 | `SAVE_VERSION` (`src/game/save/SaveManager.ts`) | `6` |
 | Dernier commit en production | `af3f8be` |
 | Prochaine itération | **Beta 1 — les vrais assets** (voir ROADMAP.md) |

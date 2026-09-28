@@ -14,8 +14,8 @@ l'historique consigné dans `CLAUDE.md`/`ROADMAP.md` : il ne fabule pas
 au-delà de ce que ces sources établissent déjà. Les zones encore ouvertes
 sont signalées explicitement comme telles plutôt que comblées d'office.
 
-État de référence : Alpha terminée et en production (`GAME_VERSION`
-0.3.0-alpha2), itération en cours **Beta 1 — les vrais assets**. Voir
+État de référence : Alpha terminée et en production, itération en cours
+**Beta 1 — les vrais assets** (`GAME_VERSION` `0.4.0-beta1`). Voir
 `ROADMAP.md` pour le détail des itérations.
 
 ---

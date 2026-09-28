@@ -111,7 +111,7 @@ servent de fiches modèles.
 - [x] Outillage Aseprite opérationnel, agent `pixel-artist` (Aseprite).
 - [ ] Effet 2.5D : passer derrière un toit ou un feuillage (calque de premier plan, tri en Y).
 - [ ] Écran titre + écran « installe-moi » PWA.
-- [ ] Passer `GAME_VERSION` à `0.4.0-beta1`.
+- [x] Passer `GAME_VERSION` à `0.4.0-beta1`.
 
 ### Plan de remplacement des assets (Aseprite)
 

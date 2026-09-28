@@ -1,7 +1,7 @@
 export const TILE = 32; // taille d'une tuile en unités monde
 export const VISIBLE_TILES_Y = 10; // hauteur visible cible (en tuiles), arrondie au zoom entier le plus proche
 
-export const GAME_VERSION = "0.3.0-alpha2";
+export const GAME_VERSION = "0.4.0-beta1";
 
 // Types de tuiles
 export enum Tile {
