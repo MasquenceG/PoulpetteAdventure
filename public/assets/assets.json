@@ -110,6 +110,15 @@
       "frameWidth": 192,
       "frameHeight": 192
     },
+    "npc_dede.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/dede/npc_dede.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre dede",
+      "note": "creation originale (aucune fiche modele), dessine natif 192x360 (3x) via dede.lua, affiche 64x120 en jeu (downscale plus-proche-voisin) : serveur grand et degingande, gilet anthracite, plateau leve",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 360
+    },
     "monster_chat.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/monstres/chat/monster_chat.pxs",

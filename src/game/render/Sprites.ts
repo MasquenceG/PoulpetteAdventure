@@ -100,6 +100,9 @@ export const SPRITES = {
   // Vache (pature) : 4 frames de marche de profil vers la droite (miroir par
   // Npc.draw), natif 192x192, AFFICHEE 64x64, sabots ligne 44.
   npc_vache: S("npc_vache.png", 4, 192, 192, 64, 64),
+  // Dédé (Rotomagus) : serveur grand et dégingandé, natif 192x360, AFFICHE
+  // 64x120, bas ligne 72.
+  npc_dede: S("npc_dede.png", 4, 192, 360, 64, 120),
   // Tuiles
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
   // tuiles et dessinée à la taille de la carte en unités monde (deux derniers
