@@ -974,7 +974,7 @@ const SCENARIOS: Scenario[] = [
       d.player.level = LEVEL_CAP;
       d.player.xp = xpForLevel(LEVEL_CAP);
       d.quests.voyage = { stage: "done", step: 4, gloutonets: 0, cassonade: 3 };
-      for (const id of Object.keys(ITEMS) as ItemId[]) d.inventory[id] = STACK_MAX;
+      for (const id of Object.keys(ITEMS) as ItemId[]) d.inventory[id] = stackCapOf(id);
       d.flags.boatUnlocked = true;
       d.flags.seenSkillToast = true;
       addUnique(d.flags.talkedTo, "chouette", "chouette_intro");
@@ -1076,21 +1076,27 @@ function poulpetteCard(): HTMLElement {
   );
 }
 
+/** Plafond d'un objet dans le Sac : 1 pour un objet unique (`ItemDef.unique`), STACK_MAX sinon (voir `items.ts::addItem`). */
+function stackCapOf(id: ItemId): number {
+  return ITEMS[id].unique ? 1 : STACK_MAX;
+}
+
 function bagCard(): HTMLElement {
   const ids = Object.keys(ITEMS) as ItemId[];
   return card(
     "sac",
     "🎒 Sac",
-    ...ids.map((id) =>
-      numberRow(ITEMS[id].name, data.inventory[id] ?? 0, 0, STACK_MAX, (v) => {
+    ...ids.map((id) => {
+      const cap = stackCapOf(id);
+      return numberRow(ITEMS[id].name, data.inventory[id] ?? 0, 0, cap, (v) => {
         if (v > 0) data.inventory[id] = v;
         else delete data.inventory[id];
         markDirty();
-      }, { quick: [["0", 0], ["10", 10], ["99", STACK_MAX]] })
-    ),
+      }, { quick: cap === 1 ? [["0", 0], ["1", 1]] : [["0", 0], ["10", 10], ["99", cap]] });
+    }),
     buttons(
       btn("Tout à 99", () => {
-        for (const id of ids) data.inventory[id] = STACK_MAX;
+        for (const id of ids) data.inventory[id] = stackCapOf(id);
         markDirty();
       }),
       btn("Vider le sac", () => {

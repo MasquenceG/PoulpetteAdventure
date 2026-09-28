@@ -8,7 +8,8 @@ import { GameMap } from "./GameMap";
  * Accessible seulement une fois la terrine de Yoann récupérée (voir
  * `Normandie.ts::unlockRotomagus`, `Game.ts::checkPortals`). C'est là que
  * Poulpette retrouve la piste de ChatChoux et Choupisson : **Dédé**, le
- * serveur, lui apprend que l'homme est parti au Luxembourg
+ * serveur, lui apprend que Choupisson est parti au Luxembourg (de ChatChoux,
+ * en revanche, aucune nouvelle)
  * (`Game.ts::populateRotomagus`/`talkToDede`, voir GAME_DESIGN.md section 6).
  */
 export class RotomagusInterior extends GameMap {

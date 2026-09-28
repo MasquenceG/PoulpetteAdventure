@@ -24,7 +24,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   l'Appartement miteux en deux pièces (`AppartementMiteuxInterior.ts`,
   `AppartementMiteuxChambreInterior.ts`, la note « Stage terminé ! »),
   Gare centrale (zone, point d'arrivée/de départ du bus) et Belval (zone,
-  PNJ **Petit-Choupisson**). Onze nouvelles tuiles placeholder (`constants.ts`,
+  PNJ **Petit-Choupisson**). Douze nouvelles tuiles placeholder (`constants.ts`,
   pur ajout, aucune renumérotation) ; nouvel objet de quête unique `cle_appartement`
   (`items.ts`, `ItemDef.unique`, plafonné à 1 au lieu de `STACK_MAX`).
 - Nouvelle quête suivie « Cap sur le Luxembourg » (`SaveData.quests.capLuxembourg`,
@@ -51,8 +51,9 @@ adapté à un projet solo : date, branche/PR, résumé.
   `pixel-artist` n'étant pas disponible dans cet environnement ; à faire
   relire par lui avant de dessiner quoi que ce soit. Contenu narratif
   (Dédé, Charel, Petit-Choupisson) implémenté à partir d'un brouillon
-  utilisateur (`brouillon-histoire.md`) non encore repris par le
-  narrative-designer — signalé comme tel dans `GAME_DESIGN.md`.
+  utilisateur (`brouillon-histoire.md`), puis relu et poli par le
+  `narrative-designer` (dialogues et descriptions physiques figés dans
+  `GAME_DESIGN.md`, même titre que Geoffrey/Yoann).
 
 ### 2026-09-27 — branche `claude/normandie-assets`
 
