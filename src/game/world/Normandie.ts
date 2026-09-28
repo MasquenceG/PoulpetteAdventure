@@ -44,9 +44,11 @@ const BUILDINGS: ReadonlyArray<{ name: string; x0: number; y0: number; x1: numbe
  * bords. Le Premier appartement, ESIGELEC, la Boucherie de Yoann et le
  * Rotomagus ont tous un vrai intérieur (`ApartmentInterior`,
  * `DevoirSurveilleInterior`, `BoucherieInterior`, `RotomagusInterior`).
- * Seules les Vaches (`Game.ts::populateNormandie`) peuplent la carte de PNJ
- * pour le moment — le serveur du Rotomagus reste à poser, voir
- * GAME_DESIGN.md section 6.
+ * Les Vaches et **Dédé** (le serveur du Rotomagus, `Game.ts::populateRotomagus`)
+ * peuplent la carte de PNJ. Une fois Dédé rencontré, le bus apparaît entre le
+ * Rotomagus et l'enclos des Vaches (`unlockBus`) : Poulpette peut alors
+ * gagner Luxembourg-Ville depuis la carte du monde (voir GAME_DESIGN.md
+ * section 6).
  */
 export class Normandie extends GameMap {
   readonly id = "normandie";
@@ -104,10 +106,19 @@ export class Normandie extends GameMap {
     ]
   };
 
+  /**
+   * Emplacement du bus, entre le Rotomagus (nord-est) et l'enclos des Vaches
+   * (sud-est) : simple herbe tant que `unlockBus()` n'a pas posé
+   * `Tile.Bus` (voir GAME_DESIGN.md, section 6, « Le Rotomagus »).
+   */
+  private static readonly BUS_TILE = { x: 48, y: 24 };
+
   /** Vrai une fois le DST de math récupéré : la porte de la Boucherie devient un vrai portail. */
   private boucherieOpen = false;
   /** Vrai une fois la terrine de Yoann récupérée : la porte du Rotomagus devient un vrai portail. */
   private rotomagusOpen = false;
+  /** Vrai une fois Dédé rencontré au Rotomagus : le bus apparaît. */
+  private busOpen = false;
 
   get boucherieUnlocked(): boolean {
     return this.boucherieOpen;
@@ -115,6 +126,10 @@ export class Normandie extends GameMap {
 
   get rotomagusUnlocked(): boolean {
     return this.rotomagusOpen;
+  }
+
+  get busUnlocked(): boolean {
+    return this.busOpen;
   }
 
   constructor() {
@@ -145,6 +160,19 @@ export class Normandie extends GameMap {
     this.rotomagusOpen = true;
     const b = BUILDINGS.find((x) => x.door === "rotomagus")!;
     this.set(Math.floor((b.x0 + b.x1) / 2), b.y1, Tile.DoorRotomagus);
+  }
+
+  /**
+   * Fait apparaître le bus (`Game.ts` l'appelle au constructeur, pour une
+   * sauvegarde qui a déjà rencontré Dédé, et dans `onDialogueEnd` de son
+   * dialogue) : pose `Tile.Bus` sur une case d'herbe ordinaire, entre le
+   * Rotomagus et l'enclos des Vaches. Marcher dessus ouvre la carte du monde
+   * (comme `Tile.Boat`), d'où Poulpette embarque pour le Luxembourg.
+   */
+  unlockBus(): void {
+    if (this.busOpen) return;
+    this.busOpen = true;
+    this.set(Normandie.BUS_TILE.x, Normandie.BUS_TILE.y, Tile.Bus);
   }
 
   private generate(): void {

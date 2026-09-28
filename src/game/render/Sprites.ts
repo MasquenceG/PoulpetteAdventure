@@ -115,6 +115,13 @@ export const SPRITES = {
   map_devoir_surveille: S("map_devoir_surveille.png", 1, 384, 288, 384, 288), // 12×9
   map_boucherie: S("map_boucherie.png", 1, 448, 288, 448, 288), // 14×9
   map_rotomagus: S("map_rotomagus.png", 1, 640, 416, 640, 416), // 20×13
+  // Luxembourg-Ville et ses intérieurs (voir ROADMAP.md, Beta 1, fiche
+  // « Luxembourg-Ville » pour les specs détaillées) : pas encore dessinés,
+  // le rendu par tuiles reste actif tant qu'ils ne sont pas livrés.
+  map_luxembourg: S("map_luxembourg.png", 1, 1920, 1408, 1920, 1408), // 60×44
+  map_clausen_bar: S("map_clausen_bar.png", 1, 512, 352, 512, 352), // 16×11
+  map_appartement_miteux: S("map_appartement_miteux.png", 1, 448, 288, 448, 288), // 14×9
+  map_appartement_miteux_chambre: S("map_appartement_miteux_chambre.png", 1, 320, 224, 320, 224), // 10×7
 
   tile_grass: S("tile_grass.png"),
   tile_flower: S("tile_flower.png"),
@@ -132,6 +139,7 @@ export const SPRITES = {
   prop_bed: S("prop_bed.png"),
   prop_workbench: S("prop_workbench.png"),
   prop_boat: S("prop_boat.png"),
+  prop_bus: S("prop_bus.png"),
   prop_house: S("prop_house.png"),
   prop_door: S("prop_door.png"),
   // Ressources posées sur les cartes : résolution native, dessinées sur ~30 unités
@@ -153,8 +161,17 @@ export const SPRITES = {
   item_cassonade: S("item_cassonade.png", 1, 68, 68, 26, 26),
   item_dst_math: S("item_dst_math.png", 1, 68, 68, 26, 26),
   item_terrine: S("item_terrine.png", 1, 68, 68, 26, 26),
+  item_cle_appartement: S("item_cle_appartement.png", 1, 68, 68, 26, 26),
   // Interface
-  ui_heart: S("ui_heart.png", 2, 16, 16)
+  ui_heart: S("ui_heart.png", 2, 16, 16),
+  // Carte du monde (voir ROADMAP.md, Beta 1, fiche « Carte du monde ») :
+  // fond dessiné à une résolution de référence 1152×648 (paysage 16:9),
+  // étiré plein écran par `SpriteBank.drawFullscreen` (pas une carte du jeu :
+  // pas de grille à respecter). Marqueurs dessinés à leur taille d'affichage
+  // (68×68, voir `WorldMapPanel.MARKER_R`).
+  world_map_bg: S("world_map_bg.png", 1, 1152, 648, 1152, 648),
+  map_marker_island: S("map_marker_island.png", 1, 68, 68, 68, 68),
+  map_marker_city: S("map_marker_city.png", 1, 68, 68, 68, 68)
 } as const;
 
 export type SpriteId = keyof typeof SPRITES;
@@ -271,6 +288,20 @@ export class SpriteBank {
     } else {
       ctx.drawImage(sheet.image, sx, 0, w, h, dx, dy, dw, dh);
     }
+    return true;
+  }
+
+  /**
+   * Dessine une image étirée pour couvrir exactement `dw`×`dh`, à l'origine
+   * du contexte courant — pour un fond d'interface plein écran (carte du
+   * monde), pas une carte du jeu (voir `drawBackground`, qui garde le ratio
+   * pixel-monde et ne dessine que la zone vue par la caméra).
+   */
+  drawFullscreen(ctx: CanvasRenderingContext2D, id: SpriteId, dw: number, dh: number): boolean {
+    const sheet = this.sheets.get(id);
+    if (!sheet?.ready) return false;
+    const { frameWidth: w, frameHeight: h } = sheet.def;
+    ctx.drawImage(sheet.image, 0, 0, w, h, 0, 0, dw, dh);
     return true;
   }
 

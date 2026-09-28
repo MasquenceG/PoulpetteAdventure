@@ -49,6 +49,10 @@ import { EsigelecHallInterior } from "../game/world/EsigelecHallInterior";
 import { DevoirSurveilleInterior } from "../game/world/DevoirSurveilleInterior";
 import { BoucherieInterior } from "../game/world/BoucherieInterior";
 import { RotomagusInterior } from "../game/world/RotomagusInterior";
+import { LuxembourgVille } from "../game/world/LuxembourgVille";
+import { ClausenBarInterior } from "../game/world/ClausenBarInterior";
+import { AppartementMiteuxInterior } from "../game/world/AppartementMiteuxInterior";
+import { AppartementMiteuxChambreInterior } from "../game/world/AppartementMiteuxChambreInterior";
 
 // ------------------------------------------------------------------ données
 
@@ -76,7 +80,11 @@ const MAP_NAMES: Record<MapId, string> = {
   esigelecHall: "Hall d'entrée (ESIGELEC)",
   devoirSurveille: "Devoir surveillé",
   boucherie: "Boucherie de Yoann",
-  rotomagus: "Rotomagus"
+  rotomagus: "Rotomagus",
+  luxembourg: "Luxembourg-Ville",
+  clausenBar: "Clausen",
+  appartementMiteux: "Appartement miteux",
+  appartementMiteuxChambre: "Chambre (Appartement miteux)"
 };
 
 const STAGE_NAMES: Record<QuestStage, string> = {
@@ -103,11 +111,22 @@ const CAP_NORMANDIE_STEPS: Array<[number, string]> = [
   [4, "4 — Geoffrey rencontré, ChatChoux et Choupisson viennent de partir"]
 ];
 
+/** Étapes de « Cap sur le Luxembourg » (LuxembourgQuest.step), telles que Game.ts les lit. */
+const CAP_LUXEMBOURG_STEPS: Array<[number, string]> = [
+  [0, "0 — pas commencée"],
+  [1, "1 — bus pris, arrivée Gare centrale"],
+  [2, "2 — clé de l'appartement trouvée à Clausen"],
+  [3, "3 — note « Stage terminé ! » lue dans la chambre"],
+  [4, "4 — Petit-Choupisson rencontré à Belval"],
+  [5, "5 — de retour à la Gare centrale, choix DLR ouvert"]
+];
+
 /** PNJ (et étapes de dialogue) mémorisés dans flags.talkedTo. */
 const TALKED_TO: Array<[string, string]> = [
   ["marmotte", "Grosse Marmotte"],
   ["chouette", "Petite chouette qui chante"],
-  ["chouette_intro", "Intro de la chouette (jardin indiqué)"]
+  ["chouette_intro", "Intro de la chouette (jardin indiqué)"],
+  ["dede:bus_unlocked", "Dédé rencontré (bus apparu en Normandie)"]
 ];
 
 /** Messages à usage unique connus (flags.seen). */
@@ -116,9 +135,14 @@ const SEEN_KEYS: Array<[string, string]> = [
   ["map:dodo", "Titre « Île du Dodo »"],
   ["map:maison", "Titre « Maison de Poulpette »"],
   ["map:normandie", "Titre « Normandie »"],
+  ["map:luxembourg", "Titre « Luxembourg-Ville »"],
   ["home:first", "Ambiance de la maison"],
   ["home:upgraded", "Ambiance maison améliorée"],
-  ["boat:depart", "Premier embarquement sur Le Bato"]
+  ["boat:depart", "Premier embarquement sur Le Bato"],
+  ["bus:depart", "Premier embarquement sur le bus"],
+  ["normandie:arrival", "Arrivée en Normandie"],
+  ["luxembourg:arrival", "Arrivée à Luxembourg-Ville"],
+  ["luxembourg:dlr_hint", "Panneau des départs (indice DLR)"]
 ];
 
 const SOUNDS: SoundId[] = [
@@ -155,6 +179,10 @@ const esigelecHall = new EsigelecHallInterior();
 const devoirSurveille = new DevoirSurveilleInterior();
 const boucherie = new BoucherieInterior();
 const rotomagus = new RotomagusInterior();
+const luxembourg = new LuxembourgVille();
+const clausenBar = new ClausenBarInterior();
+const appartementMiteux = new AppartementMiteuxInterior();
+const appartementMiteuxChambre = new AppartementMiteuxChambreInterior();
 
 const TELEPORTS: Teleport[] = [
   { label: "Guilis — départ", map: "guilis", point: () => guilis.spawn },
@@ -175,7 +203,15 @@ const TELEPORTS: Teleport[] = [
   },
   { label: "Devoir surveillé — bureau du prof (DST)", map: "devoirSurveille", point: () => ({ x: devoirSurveille.deskPickup.x, y: devoirSurveille.deskPickup.y + TILE }) },
   { label: "Boucherie de Yoann — devant l'étale", map: "boucherie", point: () => boucherie.counterFront },
-  { label: "Rotomagus — entrée", map: "rotomagus", point: () => rotomagus.spawn }
+  { label: "Rotomagus — entrée", map: "rotomagus", point: () => rotomagus.spawn },
+  { label: "Rotomagus — près de Dédé", map: "rotomagus", point: () => ({ x: rotomagus.dedeSpot.x, y: rotomagus.dedeSpot.y + TILE }) },
+  { label: "Normandie — devant le bus", map: "normandie", point: () => ({ x: 48 * TILE + 16, y: 25 * TILE }) },
+  { label: "Luxembourg-Ville — Gare centrale", map: "luxembourg", point: () => luxembourg.spawn },
+  { label: "Luxembourg-Ville — Belval (Petit-Choupisson)", map: "luxembourg", point: () => ({ x: luxembourg.belvalSpot.x, y: luxembourg.belvalSpot.y + TILE }) },
+  { label: "Clausen — devant le comptoir", map: "clausenBar", point: () => clausenBar.counterFront },
+  { label: "Clausen — table du fond (clé)", map: "clausenBar", point: () => ({ x: clausenBar.keyTable.x, y: clausenBar.keyTable.y + TILE }) },
+  { label: "Appartement miteux — entrée", map: "appartementMiteux", point: () => appartementMiteux.spawn },
+  { label: "Chambre — bureau (note)", map: "appartementMiteuxChambre", point: () => ({ x: appartementMiteuxChambre.deskPickup.x, y: appartementMiteuxChambre.deskPickup.y + TILE }) }
 ];
 
 // ------------------------------------------------------------------- état
@@ -430,6 +466,18 @@ function syncCapNormandie(): void {
   else if (cn.step === 0) cn.step = 1;
 }
 
+/**
+ * Cohérence état/étape de « Cap sur le Luxembourg », comme Game.ts la lit.
+ * Le Luxembourg apparaît sur la carte du monde une fois Dédé rencontré
+ * (flags.talkedTo, pas une étape de cette quête — rien à répliquer ici).
+ */
+function syncCapLuxembourg(): void {
+  const cl = data.quests.capLuxembourg;
+  if (cl.stage === "none") cl.step = 0;
+  else if (cl.stage === "done") cl.step = 5;
+  else if (cl.step === 0) cl.step = 1;
+}
+
 function addUnique(list: string[], ...keys: string[]): void {
   for (const k of keys) if (!list.includes(k)) list.push(k);
 }
@@ -471,6 +519,33 @@ function placeAt(d: SaveData, map: MapId, p: { x: number; y: number }): void {
   d.currentMap = map;
   d.player.x = p.x;
   d.player.y = p.y;
+}
+
+/**
+ * Base commune aux scénarios « Cap sur le Luxembourg » : tout l'arc de
+ * Normandie déjà bouclé (DST de math, terrine, Geoffrey, Dédé — donc le bus
+ * débloqué), niveau 6. Chaque scénario ajoute ensuite sa propre étape.
+ */
+function luxembourgReady(d: SaveData): void {
+  tutorialDone(d);
+  d.quests.voyage = { stage: "done", step: 4, gloutonets: 0, cassonade: 3 };
+  d.quests.capNormandie = { stage: "active", step: 4 };
+  d.player.level = 6;
+  d.player.xp = xpForLevel(6);
+  d.flags.boatUnlocked = true;
+  d.inventory.dst_math = 1;
+  d.inventory.terrine = 1;
+  addUnique(d.flags.talkedTo, "chouette", "chouette_intro", "dede:bus_unlocked");
+  addUnique(
+    d.flags.seen,
+    "boat:depart",
+    "map:dodo",
+    "map:maison",
+    "home:first",
+    "marmotte:photo_hint",
+    "normandie:arrival"
+  );
+  d.player.hp = maxHpOf(d);
 }
 
 const SCENARIOS: Scenario[] = [
@@ -831,6 +906,66 @@ const SCENARIOS: Scenario[] = [
     }
   },
   {
+    label: "🚌 Bus débloqué (Normandie)",
+    hint: "Dédé rencontré, bus apparu près du Rotomagus : Luxembourg-Ville débloqué sur la carte du monde.",
+    build: () => {
+      const d = fresh();
+      luxembourgReady(d);
+      placeAt(d, "normandie", { x: 48 * TILE + 16, y: 25 * TILE });
+      return d;
+    }
+  },
+  {
+    label: "🏙️ Arrivée à Luxembourg-Ville",
+    hint: "Bus pris, étape 1 : Poulpette à la Gare centrale, dialogue d'arrivée pas encore vu.",
+    build: () => {
+      const d = fresh();
+      luxembourgReady(d);
+      d.quests.capLuxembourg = { stage: "active", step: 1 };
+      placeAt(d, "luxembourg", luxembourg.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🔑 Clé trouvée (Clausen)",
+    hint: "Étape 2 : la clé de l'appartement miteux est dans le sac, la porte est débloquée.",
+    build: () => {
+      const d = fresh();
+      luxembourgReady(d);
+      d.quests.capLuxembourg = { stage: "active", step: 2 };
+      d.inventory.cle_appartement = 1;
+      addUnique(d.flags.seen, "luxembourg:arrival");
+      placeAt(d, "clausenBar", clausenBar.counterFront);
+      return d;
+    }
+  },
+  {
+    label: "📝 Note lue (Appartement miteux)",
+    hint: "Étape 3 : la note « Stage terminé ! » est lue, Petit-Choupisson devrait apparaître à Belval.",
+    build: () => {
+      const d = fresh();
+      luxembourgReady(d);
+      d.quests.capLuxembourg = { stage: "active", step: 3 };
+      d.inventory.cle_appartement = 1;
+      addUnique(d.flags.seen, "luxembourg:arrival");
+      placeAt(d, "luxembourg", { x: luxembourg.belvalSpot.x, y: luxembourg.belvalSpot.y + TILE });
+      return d;
+    }
+  },
+  {
+    label: "🦔 Choix DLR ouvert",
+    hint: "Étape 5 : Petit-Choupisson rencontré, panneau des départs déjà vu — Luxembourg entièrement bouclé.",
+    build: () => {
+      const d = fresh();
+      luxembourgReady(d);
+      d.quests.capLuxembourg = { stage: "active", step: 5 };
+      d.inventory.cle_appartement = 1;
+      addUnique(d.flags.seen, "luxembourg:arrival", "bus:depart", "luxembourg:dlr_hint");
+      placeAt(d, "luxembourg", luxembourg.spawn);
+      return d;
+    }
+  },
+  {
     label: "🏁 Fin de l'Alpha",
     hint: "Les deux quêtes terminées, niveau max, sac plein.",
     build: () => {
@@ -970,6 +1105,7 @@ function questsCard(): HTMLElement {
   const w = data.quests.welcome;
   const v = data.quests.voyage;
   const cn = data.quests.capNormandie;
+  const cl = data.quests.capLuxembourg;
   const stages = Object.entries(STAGE_NAMES) as Array<[QuestStage, string]>;
   return card(
     "quetes",
@@ -1026,6 +1162,18 @@ function questsCard(): HTMLElement {
       cn.step = n as 0 | 1 | 2 | 3 | 4;
       if (n > 0 && cn.stage === "none") cn.stage = "active";
       syncCapNormandie();
+      markDirty();
+    }),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Cap sur le Luxembourg")),
+    selectRow("État", stages, cl.stage, (s) => {
+      cl.stage = s;
+      syncCapLuxembourg();
+      markDirty();
+    }, "Nécessite d'avoir rencontré Dédé (bus débloqué) pour apparaître en jeu"),
+    selectRow("Étape", CAP_LUXEMBOURG_STEPS, cl.step, (n) => {
+      cl.step = n as 0 | 1 | 2 | 3 | 4 | 5;
+      if (n > 0 && cl.stage === "none") cl.stage = "active";
+      syncCapLuxembourg();
       markDirty();
     }),
     h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Déjà rencontrés")),

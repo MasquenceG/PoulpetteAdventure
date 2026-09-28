@@ -77,7 +77,41 @@ export enum Tile {
   /** Table double pour les clients, style restaurant. */
   DinerTable = 36,
   /** Portail (non solide) vers l'intérieur du Rotomagus, en Normandie. Débloqué une fois la terrine de Yoann récupérée (voir `Normandie.ts::unlockRotomagus`). */
-  DoorRotomagus = 37
+  DoorRotomagus = 37,
+  // Bus (fin de Normandie / Luxembourg-Ville)
+  /**
+   * Portail (non solide) vers la carte du monde, comme `Tile.Boat` mais pour
+   * le trajet en bus. Posé en Normandie une fois Dédé rencontré au Rotomagus
+   * (`Normandie.ts::unlockBus`) et à demeure à la Gare centrale de
+   * Luxembourg-Ville (`LuxembourgVille.ts`), pour le retour.
+   */
+  Bus = 38,
+  // Luxembourg-Ville
+  /** Sol pavé de Luxembourg-Ville : équivalent de `Tile.Grass` pour cette carte. */
+  Pavement = 39,
+  /** Portail (non solide) vers l'intérieur de Clausen, en Luxembourg-Ville. Ouvert dès le début (pas de verrou). */
+  DoorClausen = 40,
+  /** Portail (non solide) vers l'intérieur de l'Appartement miteux, en Luxembourg-Ville. Débloqué une fois la clé de l'appartement récupérée (voir `LuxembourgVille.ts::unlockAppartementMiteux`). */
+  DoorAppartementMiteux = 41,
+  // Intérieur de Clausen
+  /** Comptoir du bar : solide, barre la pièce (l'arrière-comptoir n'est jamais accessible, comme `Tile.ButcherCounter`). */
+  BarCounter = 42,
+  /** Alambic en cuivre, au milieu du bar : solide, décoratif. */
+  CopperStill = 43,
+  /** Table au fond du bar : solide, tapable (la clé de l'appartement y est trouvée). */
+  BackTable = 44,
+  // Intérieur de l'Appartement miteux (entrée/cuisine)
+  /** Coin cuisine minuscule et sale : solide, tapable (texte d'ambiance seulement). */
+  DirtyKitchen = 45,
+  /** Portail (non solide) vers la chambre de l'Appartement miteux. */
+  DoorChambre = 46,
+  // Intérieur de l'Appartement miteux (chambre)
+  /** Lit sans drap : solide, décoratif. */
+  BareBed = 47,
+  /** Bureau de la chambre : solide, tapable (la note « Stage terminé ! » y est trouvée). */
+  StudyDesk = 48,
+  /** Façade de l'Appartement miteux, rose vu de l'extérieur (demande explicite) : variante colorée de `Tile.House`. */
+  HouseMiteux = 49
 }
 
 export const TILE_COLORS: Record<Tile, string> = {
@@ -118,7 +152,19 @@ export const TILE_COLORS: Record<Tile, string> = {
   [Tile.DoorBoucherie]: "#5a3a20",
   [Tile.MeatFridge]: "#9fb4c2",
   [Tile.DinerTable]: "#c9a06a",
-  [Tile.DoorRotomagus]: "#5a3a20"
+  [Tile.DoorRotomagus]: "#5a3a20",
+  [Tile.Bus]: "#4a5a78",
+  [Tile.Pavement]: "#9a9488",
+  [Tile.DoorClausen]: "#5a3a20",
+  [Tile.DoorAppartementMiteux]: "#5a3a20",
+  [Tile.BarCounter]: "#7a4a2a",
+  [Tile.CopperStill]: "#b8763f",
+  [Tile.BackTable]: "#8a6a4a",
+  [Tile.DirtyKitchen]: "#6a7a5a",
+  [Tile.DoorChambre]: "#5a3a20",
+  [Tile.BareBed]: "#7a7368",
+  [Tile.StudyDesk]: "#5a4a38",
+  [Tile.HouseMiteux]: "#d98fb0"
 };
 
 export const SOLID_TILES: ReadonlySet<Tile> = new Set([
@@ -141,7 +187,14 @@ export const SOLID_TILES: ReadonlySet<Tile> = new Set([
   Tile.LoungeTable,
   Tile.ButcherCounter,
   Tile.MeatFridge,
-  Tile.DinerTable
+  Tile.DinerTable,
+  Tile.BarCounter,
+  Tile.CopperStill,
+  Tile.BackTable,
+  Tile.DirtyKitchen,
+  Tile.BareBed,
+  Tile.StudyDesk,
+  Tile.HouseMiteux
 ]);
 
 /** Tuiles qui déclenchent une transition quand Poulpette marche dessus. */
@@ -153,7 +206,11 @@ export const PORTAL_TILES: ReadonlySet<Tile> = new Set([
   Tile.DoorBoucherie,
   Tile.DoorRotomagus,
   Tile.Exit,
-  Tile.Boat
+  Tile.Boat,
+  Tile.Bus,
+  Tile.DoorClausen,
+  Tile.DoorAppartementMiteux,
+  Tile.DoorChambre
 ]);
 
 /** Multiplicateur de vitesse du joueur selon la tuile (haut-fonds ralentissants). */

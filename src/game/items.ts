@@ -1,6 +1,6 @@
 /** Objets de l'Alpha 1 (spec game-master). Piles max 99. */
 
-export type ItemId = "coquillage" | "beignet" | "cassonade" | "dst_math" | "terrine";
+export type ItemId = "coquillage" | "beignet" | "cassonade" | "dst_math" | "terrine" | "cle_appartement";
 
 export interface ItemDef {
   id: ItemId;
@@ -14,6 +14,13 @@ export interface ItemDef {
    * section du Sac, jamais consommable.
    */
   legendary?: boolean;
+  /**
+   * Objet de quête unique (un seul exemplaire possible, `addItem` le
+   * plafonne à 1 plutôt qu'à `STACK_MAX`). Distinct de `legendary` : la clé
+   * de l'appartement miteux n'a pas sa place dans la section « Objets
+   * légendaires » du Sac (voir GAME_DESIGN.md section 3).
+   */
+  unique?: boolean;
 }
 
 export const STACK_MAX = 99;
@@ -35,13 +42,21 @@ export const ITEMS: Record<ItemId, ItemDef> = {
     color: "#a85a3a",
     heal: 0,
     legendary: true
+  },
+  cle_appartement: {
+    id: "cle_appartement",
+    name: "Clé de l'appartement miteux",
+    color: "#c9c04a",
+    heal: 0,
+    unique: true
   }
 };
 
 export type Inventory = Partial<Record<ItemId, number>>;
 
 export function addItem(inv: Inventory, id: ItemId, n = 1): void {
-  inv[id] = Math.min((inv[id] ?? 0) + n, STACK_MAX);
+  const cap = ITEMS[id].unique ? 1 : STACK_MAX;
+  inv[id] = Math.min((inv[id] ?? 0) + n, cap);
 }
 
 export function removeItem(inv: Inventory, id: ItemId, n = 1): boolean {

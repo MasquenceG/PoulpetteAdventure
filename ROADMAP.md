@@ -133,6 +133,10 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |
 | `map_normandie` (60×44) | rendu par tuiles | 1920×1408 | **intégrée** (étape 6) : `assets-src/cartes/normandie/normandie.lua` |
 | `ui_heart` | cœurs dessinés par le code | 16×16 × 2 | nouveau |
+| `prop_bus`, `map_luxembourg`, `map_clausen_bar`, `map_appartement_miteux`, `map_appartement_miteux_chambre` | rendu par tuiles | voir fiche étape 8 | description de `GAME_DESIGN.md`/`ROADMAP.md` (étape 8, pas encore dessiné) |
+| `npc_charel`, `npc_dede`, `npc_petit_choupisson` | placeholders (déclarés, non livrés) | voir fiche étape 8 | description de `GAME_DESIGN.md`/`ROADMAP.md` (étape 8, pas encore dessiné) |
+| `item_cle_appartement` | pastille de couleur | natif 68×68 → 26 px CSS | fiche étape 8 |
+| `world_map_bg`, `map_marker_island`, `map_marker_city` | placeholders géométriques (`WorldMapPanel.ts`) | voir fiche étape 8 | fiche étape 8 |
 
 Les planches `tile_*` et `prop_*` déclarées dans `Sprites.ts` ne servent plus
 depuis les cartes peintes : à retirer à la fin, pas à dessiner.
@@ -461,6 +465,137 @@ et validée avant la suivante :
      Sac (`scripts/smoke_objets_legendaires.mjs`). En attente de l'avis de
      l'utilisateur.
 7. **Interface** : cœurs, cadres des panneaux, écran titre.
+8. **Le bus, Luxembourg-Ville et la carte du monde** — code posé (session du
+   28/09/2026), **rien encore dessiné** : consultation de design avec l'agent
+   `pixel-artist` (specs uniquement, aucun PNG livré — l'utilisateur a été
+   explicite là-dessus) pour que le dessin puisse se faire sereinement dans
+   une prochaine session. Comme pour Normandie, dimensions et coordonnées
+   sont dérivées du code (`src/game/world/LuxembourgVille.ts`,
+   `ClausenBarInterior.ts`, `AppartementMiteuxInterior.ts`,
+   `AppartementMiteuxChambreInterior.ts`, `src/game/ui/WorldMapPanel.ts`) —
+   à revérifier au moment de dessiner, comme pour Normandie.
+
+   - **Le bus** (`prop_bus`, `Sprites.ts`) : un seul sprite, 1 frame (pas
+     d'animation prévue, comme `prop_boat`). Dessiné aux dimensions de son
+     placeholder actuel — cadre carré autour de ~30×24 unités, posé sur la
+     tuile (32×32) comme Le Bato. Palette placeholder actuelle : carrosserie
+     `#4a5a78` (bleu-gris, à distinguer du bleu du Bato `#7a4f2a` marron/du
+     bleu de l'eau), vitres `#a8d8e8` (même bleu clair que `Tile.GlassWall`,
+     cohérent avec les vitres déjà peintes du Hall d'ESIGELEC), roues noires.
+     Se pose à deux endroits : Normandie (entre le Rotomagus et l'enclos des
+     Vaches, case (48, 24), simple herbe avant déblocage) et Luxembourg-Ville
+     (Gare centrale, case (11, 38), présent en permanence dès l'ouverture de
+     la carte).
+   - **Carte Luxembourg-Ville** (`map_luxembourg`, carte `luxembourg`) —
+     60×44 cases = **1920×1408** (même taille que `map_normandie`), 1 pixel =
+     1 unité monde. Sol pavé (`Tile.Pavement` = `#9a9488`, à peindre en pavés
+     façon centre-ville plutôt qu'en herbe) ; façade continue de bâtiments en
+     bordure de carte (`Tile.House`) sur les quatre bords, pas de bocage.
+     Quelques carrés d'herbe urbaine avec un arbre (`Tile.Grass`/`Tile.Tree`),
+     coins (16,24), (30,30), (40,34), (54,12) — 3×3 cases chacun — et des
+     pots de fleurs isolés (`Tile.Flower`) dispersés. Style « un peu
+     haussmannien à la luxembourgeoise » (demande utilisateur) : beaucoup de
+     bâtiments fermés, sans porte ni enseigne peinte dessus (`DECOR_BUILDINGS`
+     dans le code, dix blocs, purement décoratifs) — seuls Clausen et
+     l'Appartement miteux ont une vraie porte :
+     - Clausen : cases (24,6)–(29,9), porte en (26,9)
+       (`Tile.DoorClausen`, ouverte dès le début).
+     - Appartement miteux : cases (44,23)–(49,26), porte en (46,26)
+       (`Tile.DoorAppartementMiteux`, fermée tant que la clé n'est pas
+       trouvée — façade actuellement rose, `Tile.HouseMiteux` = `#d98fb0`,
+       demande explicite de l'utilisateur, « bâtiment rose de l'extérieur »).
+     Gare centrale (zone libre, pas de bâtiment), sud-ouest, autour de la
+     case (11, 38) — le bus y est posé en permanence. Belval (zone libre,
+     « ancienne zone industrielle rénovée »), sud-est, autour de la case
+     (51, 37) — quelques blocs de béton (`Tile.Rock` réutilisée) et un arbre
+     isolé ; c'est là que Petit-Choupisson apparaît.
+   - **Clausen** (`map_clausen_bar`, carte `clausenBar`) — 16×11 cases =
+     **512×352**. Bar moderne : comptoir (`Tile.BarCounter` = `#7a4a2a`) en
+     ligne horizontale complète sur la rangée y=5 (x=1 à 14), séparant
+     l'arrière-comptoir (haut, jamais accessible — **Charel** s'y tient en
+     (8,4), `charelSpot`) de la salle (bas, accessible). Alambic en cuivre au
+     centre de la salle (`Tile.CopperStill` = `#b8763f`), case (8,8). Table
+     du fond, coin bas-gauche (`Tile.BackTable` = `#8a6a4a`), case (3,9) — la
+     veste de Choupisson et la clé y sont posées (tap pour les récupérer).
+     Deux tabourets devant le comptoir (`Tile.Chair`), cases (6,6) et (10,6).
+     Sortie au centre du mur sud (8,10).
+   - **Appartement miteux, entrée/cuisine** (`map_appartement_miteux`, carte
+     `appartementMiteux`) — 14×9 cases = **448×288** (même grille que le
+     Premier appartement de Normandie, `ROOM_SIZE[1]`). « Blanc avec parquet
+     à l'intérieur » (demande utilisateur, murs `Tile.Wall` classiques pour
+     l'instant) : entrée simple, sans salon. Coin cuisine minuscule et sale
+     (`Tile.DirtyKitchen` = `#6a7a5a`, à peindre en évier plein/plaque
+     poussiéreuse plutôt qu'en herbe), cases (2,2)–(3,2). Porte vers la
+     chambre au centre du mur nord (7,0) (`Tile.DoorChambre`). Sortie au
+     centre du mur sud (7,8), vers Luxembourg-Ville.
+   - **Appartement miteux, chambre** (`map_appartement_miteux_chambre`, carte
+     `appartementMiteuxChambre`) — 10×7 cases = **320×224** (volontairement
+     plus petite que le reste de l'appartement, « minuscule » au sens du
+     texte). Lit sans drap contre le mur gauche (`Tile.BareBed` = `#7a7368`,
+     à peindre sans literie, matelas nu), cases (1,2)–(2,2). Bureau contre le
+     mur droit (`Tile.StudyDesk` = `#5a4a38`), case (7,2) — la note « Stage
+     terminé ! » y est posée. Sortie au centre du mur sud (5,6), vers
+     l'entrée de l'appartement (pas directement Luxembourg-Ville, même
+     principe que Devoir surveillé → Hall d'entrée).
+   - **Charel** (PNJ, `npc_charel`) — un jeune barman luxembourgeois, pur
+     décor (parle en luxembourgeois, aucune quête ni objet donné en
+     dialogue — voir `GAME_DESIGN.md` section 6). Aucune description
+     physique n'est encore fixée par l'utilisateur au-delà de « jeune
+     barman » : ne pas lui inventer d'apparence détaillée sans confirmation.
+     Même convention de rayon de collision que les autres PNJ humains
+     (`Npc.radius` = 12, bas du personnage = centre du cadre + rayon).
+   - **Dédé** (PNJ, `npc_dede`) — le serveur du Rotomagus (Normandie, pas
+     Luxembourg-Ville), posé dans l'intérieur déjà peint du Rotomagus
+     (`map_rotomagus`). Aucune description physique fixée par l'utilisateur :
+     ne pas inventer sans confirmation, comme Charel.
+   - **Petit-Choupisson** (PNJ, `npc_petit_choupisson`) — un petit hérisson
+     (« ils se connaissent avec Poulpette », `brouillon-histoire.md`), posé
+     à Belval. Stationnaire, « ! » au-dessus de la tête comme les autres PNJ
+     de quête. Aucune palette ni taille fixée par l'utilisateur au-delà de
+     « petit hérisson » : cohérent en gabarit avec les autres PNJ animaux
+     (Marmotte 80×80, chouette 64×64) plutôt qu'humain (Geoffrey/Yoann/Dédé/
+     Charel, ~64×80 à 64×96) — mais à confirmer par l'utilisateur avant de
+     dessiner, pas une évidence tranchée d'office ici.
+   - **Clé de l'appartement miteux** (`item_cle_appartement`) — icône du Sac,
+     objet de quête unique (pas légendaire, section normale du Sac). Palette
+     placeholder actuelle : `#c9c04a` (jaune-doré). Même convention que les
+     autres icônes du Sac : natif 68×68, affiché 26 px CSS.
+   - **Carte du monde** (`WorldMapPanel.ts`) — refonte du visuel demandée par
+     l'utilisateur (« quelque chose du genre "carte du monde pixel" »),
+     code déjà réécrit pour recevoir les assets sans retouche :
+     - `world_map_bg` : fond plein écran (pas une carte de jeu, pas de
+       grille à respecter), dessiné à une résolution de référence
+       **1152×648** (16:9, paysage), étiré pour couvrir l'écran
+       (`SpriteBank.drawFullscreen`). Style « carte du monde pixel »
+       cohérente avec le reste (mer stylisée entre les îles, un semblant de
+       route terrestre côté Luxembourg) — au pixel-artist de proposer une
+       direction, rien de plus précisé par l'utilisateur pour l'instant.
+     - `map_marker_island` et `map_marker_city` : marqueurs de destination,
+       natif **68×68** (= `MARKER_R` × 2), affichés à leur taille native
+       (pas de mise à l'échelle). Repli placeholder actuel : pastille ronde
+       (île) ou carrée arrondie (ville). Un marqueur par mode de transport
+       (`Destination.transport` dans le code), pas un par destination — les
+       teintes actuelles (`Destination.color`, une par destination) restent
+       utilisables comme base de variation si le pixel-artist préfère des
+       marqueurs différenciés par destination plutôt que par seul mode de
+       transport ; à trancher avec l'utilisateur.
+     - Repère « ici » : Poulpette elle-même (`poulpette_idle`, déjà livré),
+       réduite à l'échelle **0,58×** (`WorldMapPanel.POULPETTE_SCALE`),
+       posée au-dessus du marqueur de la destination courante — remplace
+       l'ancien anneau blanc + texte « ici ». Aucun nouvel asset à dessiner
+       ici, le sprite existant est réutilisé tel quel.
+     - Traits de route : deux styles déjà codés, un par mode de transport —
+       pointillés blancs serrés `rgba(255,255,255,0.45)` pour Le Bato (depuis
+       l'île des Guilis), pointillés ambrés plus fins `rgba(255,196,90,0.55)`
+       pour le bus (depuis Normandie). Purement vectoriel (pas d'asset), à
+       laisser tel quel sauf avis contraire de l'utilisateur.
+
+   ⚠️ **Consultation de design faite en interne cette session** (l'outil
+   d'invocation de l'agent `pixel-artist` n'était pas disponible dans cet
+   environnement) : cette fiche a été rédigée directement par la session
+   `senior-developer`, pas par une vraie consultation de l'agent
+   `pixel-artist`. À faire relire par `pixel-artist` avant de dessiner quoi
+   que ce soit, comme il est d'usage pour toute fiche de cette liste.
 
 **Agents** : **pixel-artist** (dessin Aseprite, intégration des assets),
 game-master (lisibilité), senior-developer (zoom entier), tech-lead (revue).
@@ -483,9 +618,32 @@ de Poulpette : retrouver ChatChoux et Choupisson).
 - [x] Fonction de gameplay des bâtiments : Premier appartement, ESIGELEC
       (Hall d'entrée + « Devoir surveillé »), Boucherie de Yoann et Rotomagus
       ont tous les quatre un intérieur jouable.
-- [ ] Serveur du Rotomagus : donnera la suite de la quête (piste de ChatChoux
-      et Choupisson) — pas encore posé, à écrire par l'utilisateur.
+- [x] Serveur du Rotomagus (**Dédé**) : révèle la piste du Luxembourg et fait
+      apparaître le bus entre le Rotomagus et l'enclos des Vaches
+      (`Normandie.ts::unlockBus`, `Game.ts::talkToDede`).
 - [ ] Objets uniques légendaires : DST de math et Terrine de Yoann
       implémentés, 1 autre encore non nommé ; réécriture du coût de la
       première amélioration de la maison toujours en attente.
+
+### Luxembourg-Ville — quatrième carte (implémentée)
+
+Suite directe de la scène du Rotomagus (voir ci-dessus et
+`GAME_DESIGN.md` section 6). Atteinte en bus depuis Normandie, et depuis
+n'importe où une fois débloquée (carte du monde, voir « Interface » ci-dessous).
+
+- [x] Carte (60×44, comme Normandie), pavée, bâtiments décoratifs sans porte
+      (densité urbaine) et deux bâtiments accessibles (Clausen, l'Appartement
+      miteux), Gare centrale (bus) et Belval (zone libre).
+- [x] Intérieurs : Clausen (`clausenBar`, PNJ **Charel**, la clé de
+      l'appartement sur une table), l'Appartement miteux entrée/cuisine
+      (`appartementMiteux`) et sa chambre (`appartementMiteuxChambre`, la note
+      « Stage terminé ! »).
+- [x] PNJ **Petit-Choupisson**, à Belval, une fois la note lue : évoque DLR,
+      point de choix ouvert de retour à la Gare centrale.
+- [x] Quête suivie « Cap sur le Luxembourg » (`SaveData.quests.capLuxembourg`,
+      `SAVE_VERSION` 9), nouvel objet de quête unique `cle_appartement`.
+- [ ] DLR lui-même : non implémenté (juste le hint/point de choix à la Gare
+      centrale) — à écrire dans une prochaine session, voir
+      `brouillon-histoire.md` pour la suite (DLR, Audun-le-Tiche, Port de
+      Sóller) : contenu narratif pas encore repris par le narrative-designer.
 
