@@ -325,6 +325,24 @@
       "frameWidth": 640,
       "frameHeight": 416
     },
+    "map_luxembourg.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/luxembourg/luxembourg.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre luxembourg",
+      "note": "1 pixel = 1 unite monde (60x44 cases). Creation originale, sans fiche modele : ville pavee (paves de rue, trottoirs en dalles a bordure de granit, places en eventail), immeubles haussmanniens a la luxembourgeoise (pierre ou enduit pastel, balcons filants, toits a la Mansart), Clausen (bar, enseigne) et l'Appartement miteux (facade rose defraichie), Gare centrale (verriere, voie de bus), Belval (dalles de beton, acier Corten, haut fourneau dans la bordure est). Grille recalculee comme LuxembourgVille.ts et comparee a grille_luxembourg.json (export dump_map.ts) : le build echoue au moindre ecart, si une case solide n'a pas son objet, si un batiment deborde de ses cases, si une porte n'est pas sur sa case ou si la case du bus (11,38) est encombree (le moteur y pose prop_bus).",
+      "frames": 1,
+      "frameWidth": 1920,
+      "frameHeight": 1408
+    },
+    "prop_bus.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/arret_bus/prop_bus.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre arret_bus",
+      "note": "Arret de bus (poteau + petit abri) sur une seule case, decision de l'utilisateur (pas un vrai bus). Creation originale generee par arret_bus.lua puis retouchable dans le .pxs ; 32x56, 1 pixel = 1 unite monde, bas du cadre sur le bas de la case Tile.Bus (Game.ts::busDrawY). Sert en Normandie (48,24) et a la Gare centrale de Luxembourg-Ville (11,38). Controle sur les deux cartes : assets-src/objets/arret_bus/controle.lua.",
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 56
+    },
     "map_clausen_bar.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/cartes/clausen_bar/clausen_bar.lua",
