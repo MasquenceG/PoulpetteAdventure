@@ -229,8 +229,9 @@ function verifie(nom, ok, detail) {
   const keyTable = { x: 3.5 * T, y: 9.5 * T }; // ClausenBarInterior.keyTable
   const save = baseSave({
     currentMap: "clausenBar",
-    // -T : la table est à la rangée 9, juste devant la rangée 10 (mur, solide).
-    player: { x: keyTable.x, y: keyTable.y - T, hp: 20, level: 6, xp: 999999 },
+    // +2T à droite, même rangée : Poulpette ne cache pas la table peinte
+    // (le repère de couleur ci-dessous) et reste à portée (< 2,5 T).
+    player: { x: keyTable.x + 2 * T, y: keyTable.y, hp: 20, level: 6, xp: 999999 },
     inventory: { dst_math: 1, terrine: 1 },
     quests: {
       welcome: { stage: "done", kills: 3, shells: 3 },
@@ -246,7 +247,7 @@ function verifie(nom, ok, detail) {
     }
   });
   const { ctx, p } = await newPage(save);
-  const ok = await tapColorThenAdvance(p, "8a6a4a", "clef", 4);
+  const ok = await tapColorThenAdvance(p, "dcd8d0", "clef", 4) // marbre de la table peinte (map_clausen_bar);
   const sv = await readSave(p);
   verifie(
     "La clé de l'appartement est trouvée (étape 2)",
@@ -279,7 +280,7 @@ function verifie(nom, ok, detail) {
     }
   });
   const { ctx, p } = await newPage(save);
-  const ok = await tapColorThenAdvance(p, "5a4a38", "note", 5);
+  const ok = await tapColorThenAdvance(p, "b39868", "note", 5) // plateau du bureau peint (map_appartement_miteux_chambre);
   const sv = await readSave(p);
   verifie(
     "La note « Stage terminé ! » est lue (étape 3)",

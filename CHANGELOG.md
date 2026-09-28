@@ -20,6 +20,18 @@ adapté à un projet solo : date, branche/PR, résumé.
   `NPC_SPRITES`/`NPC_MARKER` (`Npc.ts`) et `SPRITES` (`Sprites.ts`).
 - **Clé de l'appartement miteux** (`item_cle_appartement`, 68×68) : vieille
   clé en laiton et porte-clé en carton rose, icône du Sac.
+- **Les trois intérieurs de Luxembourg-Ville peints avec Aseprite**
+  (créations originales, 1 pixel = 1 unité, grilles contrôlées contre le
+  jeu par `dump_map.ts`) : **Clausen** (`map_clausen_bar`, 512×352, bar
+  moderne : néon CLAUSEN, étagères rétroéclairées, carreaux hexagonaux,
+  comptoir de chêne à LED, alambic de cuivre, tabourets, table bistrot),
+  **l'Appartement miteux** (`map_appartement_miteux`, 448×288 : plâtre
+  jauni, parquet usé, cuisine sale, porte de la chambre écaillée) et **sa
+  chambre** (`map_appartement_miteux_chambre`, 320×224 : lit au matelas nu,
+  bureau). Murs et parquet partagés dans `assets-src/cartes/appartement_miteux/miteux.lua` ;
+  `interieur.lua` connaît les nouvelles tuiles. Test de fumée :
+  `scripts/smoke_interieurs_luxembourg.mjs` (collisions, portes, taps sur
+  la table, la cuisine et le bureau peints).
 - Test de fumée : `scripts/smoke_pnj_luxembourg.mjs` (sprites chargés,
   visibles et animés, tap sur chaque PNJ avec effet vérifié, icône lue dans
   le Sac).

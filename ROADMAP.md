@@ -133,7 +133,8 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |
 | `map_normandie` (60×44) | rendu par tuiles | 1920×1408 | **intégrée** (étape 6) : `assets-src/cartes/normandie/normandie.lua` |
 | `ui_heart` | cœurs dessinés par le code | 16×16 × 2 | nouveau |
-| `prop_bus`, `map_luxembourg`, `map_clausen_bar`, `map_appartement_miteux`, `map_appartement_miteux_chambre` | rendu par tuiles | voir fiche étape 8 | description de `GAME_DESIGN.md`/`ROADMAP.md` (étape 8, pas encore dessiné) |
+| `prop_bus`, `map_luxembourg` | rendu par tuiles | voir fiche étape 8 | description de `GAME_DESIGN.md`/`ROADMAP.md` (étape 8, pas encore dessiné) |
+| `map_clausen_bar`, `map_appartement_miteux`, `map_appartement_miteux_chambre` | rendu par tuiles | 512×352, 448×288, 320×224 | **intégrées** (étape 8) : `assets-src/cartes/clausen_bar/`, `appartement_miteux/`, `appartement_miteux_chambre/` |
 | `npc_charel`, `npc_dede`, `npc_petit_choupisson` | placeholders (déclarés, non livrés) | voir fiche étape 8 | description de `GAME_DESIGN.md`/`ROADMAP.md` (étape 8, pas encore dessiné) |
 | `item_cle_appartement` | pastille de couleur | natif 68×68 → 26 px CSS | fiche étape 8 |
 | `world_map_bg`, `map_marker_island`, `map_marker_city`, `map_poulpette` (proposé) | placeholders géométriques (`WorldMapPanel.ts`) | 960×432 ; 32×32 × 3 ; 24×24 × 4 (unités monde, zoom entier) — **prérequis moteur** avant livraison, voir fiche étape 8 | fiche étape 8 |
@@ -521,7 +522,15 @@ et validée avant la suivante :
      « ancienne zone industrielle rénovée »), sud-est, autour de la case
      (51, 37) — quelques blocs de béton (`Tile.Rock` réutilisée) et un arbre
      isolé ; c'est là que Petit-Choupisson apparaît.
-   - **Clausen** (`map_clausen_bar`, carte `clausenBar`) — 16×11 cases =
+   - [x] **Clausen** (`map_clausen_bar`, carte `clausenBar`, dessiné le
+     28/09/2026, en attente de l'avis de l'utilisateur :
+     `assets-src/cartes/clausen_bar/clausen_bar.lua` — murs d'ardoise,
+     enseigne CLAUSEN en néon rose, étagères de bouteilles rétroéclairées,
+     carreaux de ciment hexagonaux, comptoir de chêne à bandeau LED ambre et
+     façade de tasseaux, tireuse, alambic de cuivre et son serpentin,
+     tabourets de cuir, table bistrot en marbre ; derrière : frigos vitrés,
+     fûts, casiers, caillebotis où se tient Charel. Veste et clé non
+     peintes) — 16×11 cases =
      **512×352**. Bar moderne : comptoir (`Tile.BarCounter` = `#7a4a2a`) en
      ligne horizontale complète sur la rangée y=5 (x=1 à 14), séparant
      l'arrière-comptoir (haut, jamais accessible — **Charel** s'y tient en
@@ -531,8 +540,13 @@ et validée avant la suivante :
      veste de Choupisson et la clé y sont posées (tap pour les récupérer).
      Deux tabourets devant le comptoir (`Tile.Chair`), cases (6,6) et (10,6).
      Sortie au centre du mur sud (8,10).
-   - **Appartement miteux, entrée/cuisine** (`map_appartement_miteux`, carte
-     `appartementMiteux`) — 14×9 cases = **448×288** (même grille que le
+   - [x] **Appartement miteux, entrée/cuisine** (`map_appartement_miteux`, carte
+     `appartementMiteux`, dessiné le 28/09/2026, en attente de l'avis de
+     l'utilisateur : `assets-src/cartes/appartement_miteux/`, murs et parquet
+     communs aux deux pièces dans `miteux.lua` — plâtre jauni, humidité,
+     fissures, parquet à l'anglaise usé, chemin de couloir élimé, porte de
+     la chambre écaillée, cuisine : évier plein, plaque poussiéreuse,
+     placard qui pend) — 14×9 cases = **448×288** (même grille que le
      Premier appartement de Normandie, `ROOM_SIZE[1]`). « Blanc avec parquet
      à l'intérieur » (demande utilisateur, murs `Tile.Wall` classiques pour
      l'instant) : entrée simple, sans salon. Coin cuisine minuscule et sale
@@ -540,8 +554,11 @@ et validée avant la suivante :
      poussiéreuse plutôt qu'en herbe), cases (2,2)–(3,2). Porte vers la
      chambre au centre du mur nord (7,0) (`Tile.DoorChambre`). Sortie au
      centre du mur sud (7,8), vers Luxembourg-Ville.
-   - **Appartement miteux, chambre** (`map_appartement_miteux_chambre`, carte
-     `appartementMiteuxChambre`) — 10×7 cases = **320×224** (volontairement
+   - [x] **Appartement miteux, chambre** (`map_appartement_miteux_chambre`, carte
+     `appartementMiteuxChambre`, dessinée le 28/09/2026, en attente de l'avis
+     de l'utilisateur : `assets-src/cartes/appartement_miteux_chambre/` —
+     lit de métal au matelas nu taché, bureau de mélaminé, lampe, tasse,
+     fenêtre au store cassé, radiateur ; la note n'est pas peinte) — 10×7 cases = **320×224** (volontairement
      plus petite que le reste de l'appartement, « minuscule » au sens du
      texte). Lit sans drap contre le mur gauche (`Tile.BareBed` = `#7a7368`,
      à peindre sans literie, matelas nu), cases (1,2)–(2,2). Bureau contre le
@@ -583,6 +600,9 @@ et validée avant la suivante :
      légendaire). Natif 68×68, affiché 26 px CSS,
      `assets-src/objets/cle_appartement/cle_appartement.lua`.
    - Contrôle en jeu des trois PNJ et de la clé : `scripts/smoke_pnj_luxembourg.mjs`.
+   - Contrôle en jeu des trois intérieurs (collisions, portes, taps sur la
+     table, la cuisine et le bureau peints) :
+     `scripts/smoke_interieurs_luxembourg.mjs`.
    - **Carte du monde** (`WorldMapPanel.ts`) — refonte du visuel demandée par
      l'utilisateur (« quelque chose du genre "carte du monde pixel" »). Fiche
      **relue et corrigée par `pixel-artist` le 28/09/2026** (voir la note en
