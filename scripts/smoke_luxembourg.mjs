@@ -96,17 +96,6 @@ function centre(buf, hex) {
   return n > 20 ? { x: sx / n / DPR, y: sy / n / DPR, n } : null;
 }
 
-/** Fraction de l'écran occupée par une couleur exacte (0..1) — pour détecter un fond plein écran. */
-function fraction(buf, hex) {
-  const { width, height, pixels } = decodePng(buf);
-  const cible = parseInt(hex, 16);
-  let n = 0;
-  for (let p = 0; p < pixels.length; p += 4) {
-    if (((pixels[p] << 16) | (pixels[p + 1] << 8) | pixels[p + 2]) === cible) n++;
-  }
-  return n / (width * height);
-}
-
 /** Tape sur une cible repérée par sa couleur placeholder, puis avance le dialogue N fois. */
 async function tapColorThenAdvance(p, hex, nomShot, avances = 1) {
   const buf = await p.screenshot({ path: `${OUT}/${nomShot}-avant.png` });
@@ -172,12 +161,15 @@ function verifie(nom, ok, detail) {
   const { ctx, p } = await newPage(save);
   await p.waitForTimeout(800); // portalLock (0.4s) + déclenchement du portail
   const buf1 = await p.screenshot({ path: `${OUT}/bus-mondemap.png` });
-  const mondeOuvert = fraction(buf1, "123a63") > 0.3; // fond placeholder de WorldMapPanel
-  verifie("Le bus ouvre la carte du monde", mondeOuvert, `fond ${(fraction(buf1, "123a63") * 100).toFixed(0)}%`);
-
-  // Marqueur de Luxembourg (fx=0.88, fy=0.86) puis bouton « Monter dans le bus »
-  const marker = { x: 16 + 0.88 * (VP.width - 32), y: 16 + 0.86 * (VP.height - 120) };
-  await p.mouse.click(marker.x, marker.y);
+  // Depuis la refonte « zoom entier » (ROADMAP.md étape 8), la carte du monde
+  // se dessine dans l'espace du monde : ni fraction d'écran ni fx/fy fixes ne
+  // tiennent plus (ça dépend du zoom entier de l'écran). On repère le
+  // marqueur de Luxembourg-Ville par sa couleur placeholder (repli sans
+  // sprite, voir WorldMapPanel.ts) : sa présence prouve à la fois que le
+  // monde est ouvert et donne les coordonnées du tap.
+  const marker = centre(buf1, "c9a35a");
+  verifie("Le bus ouvre la carte du monde (marqueur Luxembourg visible)", !!marker, JSON.stringify(marker));
+  if (marker) await p.mouse.click(marker.x, marker.y);
   await p.waitForTimeout(300);
   const bw = 200,
     bh = 46;

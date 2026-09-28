@@ -629,6 +629,20 @@ et validée avant la suivante :
      7. Noms des destinations : contour sombre 1–2 px CSS (`#2a1c24`)
         autour du texte blanc, illisible sinon sur le sable ou l'herbe.
 
+     ✅ **Prérequis moteur faits (session du 28/09/2026)** : les points 1 à 7
+     ci-dessus sont implémentés dans `WorldMapPanel.ts` et `Sprites.ts`
+     (`world_map_bg`/`map_marker_island`/`map_marker_city` retaillés,
+     `map_poulpette` déclaré non livré), `Game.render` passe désormais
+     `this.scale` au panneau, `SpriteBank.drawFullscreen` est retiré (plus
+     d'usage). `npm run build` et `scripts/smoke_luxembourg.mjs` passent (le
+     marqueur de Luxembourg-Ville, repéré par sa couleur placeholder plutôt
+     que par une position `fx`/`fy` fixe, s'ouvre et se sélectionne
+     normalement). Aucun PNG livré : toujours du placeholder géométrique en
+     unités monde (damier, pastilles, anneau doré, 🔒, Poulpette en
+     `poulpette_idle` 1:1). Reste à dessiner : `world_map_bg`,
+     `map_marker_island`/`map_marker_city`, `map_poulpette` — voir plus bas
+     pour les specs visuelles complètes.
+
      - `world_map_bg` : **960×432**, 1 frame. Pas une carte de jeu (aucune
        grille de collision), mais même taille de pixel. Surfaces visibles
        relevées pour choisir la taille : 800×360 unités sur le téléphone

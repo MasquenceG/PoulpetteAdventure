@@ -164,14 +164,19 @@ export const SPRITES = {
   item_cle_appartement: S("item_cle_appartement.png", 1, 68, 68, 26, 26),
   // Interface
   ui_heart: S("ui_heart.png", 2, 16, 16),
-  // Carte du monde (voir ROADMAP.md, Beta 1, fiche « Carte du monde ») :
-  // fond dessiné à une résolution de référence 1152×648 (paysage 16:9),
-  // étiré plein écran par `SpriteBank.drawFullscreen` (pas une carte du jeu :
-  // pas de grille à respecter). Marqueurs dessinés à leur taille d'affichage
-  // (68×68, voir `WorldMapPanel.MARKER_R`).
-  world_map_bg: S("world_map_bg.png", 1, 1152, 648, 1152, 648),
-  map_marker_island: S("map_marker_island.png", 1, 68, 68, 68, 68),
-  map_marker_city: S("map_marker_city.png", 1, 68, 68, 68, 68)
+  // Carte du monde (voir ROADMAP.md, Beta 1, fiche « Carte du monde »,
+  // section revue par pixel-artist le 28/09/2026) : dessinée dans l'espace du
+  // monde, au zoom entier du jeu (`Game.scale`), pas étirée en plein écran —
+  // 1 pixel = 1 unité, comme les cartes et Poulpette en jeu normal.
+  // Fond : 960×432, 1 frame, dessiné à 1:1 centré (`WorldMapPanel.drawBackground`).
+  world_map_bg: S("world_map_bg.png", 1, 960, 432, 960, 432),
+  // Marqueurs : 32×32 unités, planche de 3 frames (normal/sélectionné/verrouillé).
+  map_marker_island: S("map_marker_island.png", 3, 32, 32, 32, 32),
+  map_marker_city: S("map_marker_city.png", 3, 32, 32, 32, 32),
+  // Mini-Poulpette dédiée à la carte du monde, pas encore dessinée : tant
+  // qu'elle n'est pas livrée, `WorldMapPanel` retombe sur `poulpette_idle` à
+  // 1:1 (jamais réduite), voir ROADMAP.md étape 8, point 6.
+  map_poulpette: S("map_poulpette.png", 4, 24, 24, 24, 24)
 } as const;
 
 export type SpriteId = keyof typeof SPRITES;
@@ -288,20 +293,6 @@ export class SpriteBank {
     } else {
       ctx.drawImage(sheet.image, sx, 0, w, h, dx, dy, dw, dh);
     }
-    return true;
-  }
-
-  /**
-   * Dessine une image étirée pour couvrir exactement `dw`×`dh`, à l'origine
-   * du contexte courant — pour un fond d'interface plein écran (carte du
-   * monde), pas une carte du jeu (voir `drawBackground`, qui garde le ratio
-   * pixel-monde et ne dessine que la zone vue par la caméra).
-   */
-  drawFullscreen(ctx: CanvasRenderingContext2D, id: SpriteId, dw: number, dh: number): boolean {
-    const sheet = this.sheets.get(id);
-    if (!sheet?.ready) return false;
-    const { frameWidth: w, frameHeight: h } = sheet.def;
-    ctx.drawImage(sheet.image, 0, 0, w, h, 0, 0, dw, dh);
     return true;
   }
 

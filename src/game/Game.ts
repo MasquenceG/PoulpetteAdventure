@@ -1887,7 +1887,7 @@ export class Game {
       this.sprites
     );
     this.housePanel.draw(ctx, this.width, this.height, this.houseLevel, this.inventory);
-    this.worldMap.draw(ctx, this.width, this.height, this.sprites);
+    this.worldMap.draw(ctx, this.width, this.height, this.scale, this.sprites);
     this.dialogue.draw(ctx, this.width, this.height);
 
     // Fondu de transition : transparent -> noir (la carte bascule au plus
