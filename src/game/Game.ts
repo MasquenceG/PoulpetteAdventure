@@ -251,26 +251,26 @@ const YOANN_INTRO = [
 const YOANN_REPEAT = ["« Désolé, j'ai des clients maintenant. Bonne chance, petite pieuvre ! »"];
 
 const DEDE_INTRO = [
-  "Un serveur passe entre les tables, plateau en équilibre. « Une pieuvre, ici ? On sert de la viande, tu sais, pas du poisson… »",
-  "Poulpette bafouille qu'elle ne vient pas manger : elle cherche un couple, une chouette et un hérisson.",
-  "« Ah, ceux-là ! » Le visage de Dédé s'éclaire, il pose son plateau sur la table la plus proche.",
-  "« Je les ai entendus, un soir. Ils disaient que c'était leur dernier repas ici, en tant qu'étudiants. »",
-  "« Après ça, ils partaient à l'étranger. Fini les études, direction autre chose. »",
+  "Un serveur slalome entre les tables, plateau en équilibre. « Une pieuvre, ici ? On sert de la viande, pas du poisson… »",
+  "Poulpette bafouille qu'elle ne vient pas manger. Elle décrit ChatChoux et Choupisson du mieux qu'elle peut.",
+  "« Ah, ceux-là ! » Le visage de Dédé s'éclaire. Il pose son plateau sur la table la plus proche.",
+  "« Je les ai entendus, un soir. Leur dernier repas ici, en tant qu'étudiants, qu'ils disaient. »",
+  "« Après ça, direction l'étranger. Fini les études, place à autre chose. »",
   "Le cœur de Poulpette se serre un peu. Encore raté de peu. Elle demande si Dédé se souvient d'autre chose.",
-  "« Attends… oui ! J'ai entendu l'un des deux parler du Luxembourg. Un tout petit pays, pas bien loin. »",
-  "« Ça ne devrait pas être bien difficile de le retrouver là-bas, vu comme c'est petit ! »",
-  "Le Luxembourg… Poulpette ne connaît pas, mais elle sait maintenant où chercher. Direction le bus !"
+  "« Attends… oui ! Choupisson parlait du Luxembourg. Un tout petit pays, pas bien loin d'ici. »",
+  "« ChatChoux, aucune idée où elle file. Mais avec un pays aussi petit, tu retrouveras vite Choupisson ! »",
+  "Le Luxembourg… Poulpette n'y est jamais allée. Mais elle sait maintenant où chercher. Direction le bus !"
 ];
-const DEDE_REPEAT = ["« Le Luxembourg, hein ? Bon courage, petite pieuvre. J'espère que tu le retrouveras. »"];
+const DEDE_REPEAT = ["« Le Luxembourg, pour Choupisson… Bon courage, petite pieuvre ! »"];
 const BUS_DEPART = [
   "Poulpette grimpe dans le bus. Ça n'a pas l'odeur du sel, ni le roulis du Bato…",
   "De longues heures de route s'annoncent. Poulpette s'installe et ferme les yeux."
 ];
 
 const CHAREL_LINES = [
-  "Un jeune barman essuie un verre derrière le comptoir. « Moien ! Wéi geet et? »",
+  "Un jeune barman aux cheveux noirs bien coiffés essuie un verre derrière le comptoir. « Moien ! Wéi geet et ? »",
   "Poulpette ne comprend pas un mot. Elle sourit poliment et le laisse à son service.",
-  "Le barman hausse les épaules avec un sourire et retourne à ses verres."
+  "Charel hausse les épaules, sourire aux lèvres, et retourne tranquillement à ses verres."
 ];
 const KEY_TABLE_FOUND = [
   "Sur une table au fond, une veste oubliée… Poulpette la reconnaît aussitôt : celle de Choupisson !",
@@ -280,8 +280,8 @@ const KEY_TABLE_FOUND = [
 const KEY_TABLE_REPEAT = ["La veste de Choupisson… Poulpette l'a déjà fouillée. La clé est bien dans son sac."];
 
 const KITCHEN_FLAVOR = [
-  "La cuisine est minuscule, et pas très nette. Un évier plein, une plaque poussiéreuse.",
-  "Pas franchement le genre de cuisine dans laquelle on a envie de traîner…"
+  "La cuisine est minuscule, et pas très nette : un évier plein, une plaque poussiéreuse.",
+  "Pas franchement le genre d'endroit où l'on a envie de s'attarder…"
 ];
 
 const STUDY_NOTE_FOUND = [
@@ -293,13 +293,13 @@ const STUDY_NOTE_FOUND = [
 const STUDY_NOTE_REPEAT = ["« Stage terminé ! » Poulpette connaît ce mot par cœur, maintenant."];
 
 const PETIT_CHOUPISSON_INTRO = [
-  "Un petit hérisson trottine sur la place de Belval. Poulpette le reconnaît tout de suite : Petit-Choupisson !",
+  "Un petit hérisson trapu trottine sur la place de Belval. Poulpette le reconnaît tout de suite : Petit-Choupisson !",
   "« Poulpette ?! Ça alors ! Je reviens tout juste de DLR — c'est là-bas que ChatChoux était, tu sais… »",
   "Poulpette ne le laisse pas finir : « L'Allemagne ! J'y vais tout de suite, merci Petit-Choupisson ! »",
   "Petit-Choupisson cligne des yeux, sa phrase encore à moitié dite. Il abandonne et lui sourit.",
   "« Bon courage, alors ! » lance-t-il derrière elle, tandis que Poulpette repart déjà vers la Gare centrale."
 ];
-const PETIT_CHOUPISSON_REPEAT = ["« Toujours en route pour l'Allemagne ? Bon vent, Poulpette ! »"];
+const PETIT_CHOUPISSON_REPEAT = ["« Ça alors, toujours en route pour l'Allemagne ? Bon vent, Poulpette ! »"];
 
 const LUXEMBOURG_ARRIVAL = [
   "Après un très long trajet, le bus s'arrête enfin. Gare centrale, Luxembourg-Ville.",

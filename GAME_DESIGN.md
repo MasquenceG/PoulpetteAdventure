@@ -121,18 +121,18 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   section 6). La suite se passe au **Rotomagus** : c'est là que Poulpette
   retrouve la piste de ChatChoux et Choupisson, une fois la terrine de Yoann
   en poche. **Implémenté** : **Dédé**, le serveur, apprend à Poulpette que
-  Choupisson est parti pour le Luxembourg — un bus apparaît alors entre le
-  Rotomagus et l'enclos des Vaches (voir section 6). **Implémenté** aussi :
-  toute la quatrième carte, **Luxembourg-Ville** (voir section 4), où
-  Poulpette retrouve la trace de Choupisson (une clé, une note) puis
-  rencontre **Petit-Choupisson** à Belval, qui évoque DLR — encore une piste,
-  pas encore une carte (voir section 6). ⚠️ Ce contenu (Dédé, Luxembourg-Ville,
-  Charel, Petit-Choupisson) part d'un brouillon de l'utilisateur
-  (`brouillon-histoire.md`, à la racine du dépôt) que le **narrative-designer**
-  n'a pas encore repris/poli — les dialogues ci-dessous sont une première
-  passe d'implémentation, pas un texte définitif validé par
-  `narrative-designer`. À faire relire avant de considérer ces répliques
-  figées au même titre que celles de Geoffrey/Yoann.
+  **Choupisson** est parti pour le Luxembourg — Dédé, lui, n'a aucune idée
+  d'où est partie ChatChoux, qui reste un mystère total tant que
+  Petit-Choupisson ne le révèle pas à Belval (voir ci-dessous) — un bus
+  apparaît alors entre le Rotomagus et l'enclos des Vaches (voir section 6).
+  **Implémenté** aussi : toute la quatrième carte, **Luxembourg-Ville** (voir
+  section 4), où Poulpette retrouve la trace de Choupisson (une clé, une
+  note) puis rencontre **Petit-Choupisson** à Belval, qui évoque DLR —
+  encore une piste, pas encore une carte (voir section 6). Ce contenu (Dédé,
+  Luxembourg-Ville, Charel, Petit-Choupisson) part d'un brouillon de
+  l'utilisateur (`brouillon-histoire.md`, à la racine du dépôt) ; les
+  dialogues ont depuis été relus et polis par le `narrative-designer` et sont
+  désormais figés, au même titre que ceux de Geoffrey/Yoann.
 - L'origine de ChatChoux et Choupisson (qui ils sont pour Poulpette, comment
   elle les a perdus de vue) et le dénouement de fin de jeu (comment et où on
   les retrouve enfin) — non traités, à inventer le moment venu.
@@ -155,9 +155,9 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 | **Geoffrey** | Normandie (Hall d'entrée d'ESIGELEC, `esigelecHall`) | PNJ de l'arc d'arrivée en Normandie ; ami de ChatChoux et Choupisson | Un humain, cheveux foncés, assez grand. **Ami de ChatChoux et Choupisson** — ce qui explique qu'il soit en mesure de confirmer à Poulpette qu'ils sont passés par l'ESIGELEC et repartis (encore un « raté de peu », voir section 1). **Implémenté** (`Game.ts::populateEsigelecHall`/`talkToGeoffrey`) : posé dans le coin salon du Hall d'entrée, mais seulement une fois que Poulpette a lu la note sur la table du Premier appartement (`capNormandie.step >= 3`) — avant ça, personne dans la pièce. Son dialogue (5 répliques) révèle que ChatChoux et Choupisson viennent tout juste de finir leurs études à l'ESIGELEC et ne sont donc plus là ; ça passe `capNormandie.step` à 4 et clôt ce tronçon de la quête. Répété ensuite, il n'a plus qu'une réplique de regret. Placeholder marron foncé, yeux beige clair. Aucune autre fonction : ne pas lui inventer de quête ou de commerce sans que l'utilisateur ne le précise. |
 | **Yoann** | Normandie (Boucherie de Yoann, sud-ouest, intérieur `boucherie`) | Tenancier de la Boucherie de Yoann ; ami de ChatChoux et Choupisson | Un humain, chapeau melon noir, un peu enrobé. Un homme vraiment adorable. **Implémenté** (`Game.ts::populateBoucherie`/`talkToYoann`) : posé derrière l'étale, dans l'arrière-boutique (jamais accessible, Poulpette lui parle par-dessus le comptoir). La Boucherie n'est accessible qu'une fois le DST de math de ChatChoux récupéré (voir section 4 et 6). Même discours que Geoffrey : Poulpette lui décrit ChatChoux et Choupisson, il répond que ça fait longtemps qu'il ne les a pas vus, puis offre à Poulpette une **terrine** — objet légendaire (voir section 3). Reparlé ensuite, il s'excuse d'avoir des clients. Placeholder noir (chapeau), yeux beige clair. Aucune autre fonction : ne pas lui inventer de commerce ou de quête sans que l'utilisateur ne le précise. |
 | **Vaches** | Normandie (champ au sud-est) | PNJ animaux d'ambiance, collectifs | **Implémentées** (3, `Game.ts::populateNormandie`) : errent dans leur enclos sans jamais en sortir, ne font que meuh — aucune quête, pur décor vivant. Symbole d'ambiance normande explicitement voulu par l'utilisateur. |
-| **Dédé** | Normandie (Rotomagus, intérieur `rotomagus`) | Serveur du Rotomagus ; révèle la piste du Luxembourg | Un serveur, aucune description physique fixée par l'utilisateur au-delà de « serveur » (ne pas lui en inventer une). **Implémenté** (`Game.ts::populateRotomagus`/`talkToDede`) : posé dans la salle, toujours présent une fois la porte débloquée (comme Yoann). Poulpette lui décrit ChatChoux et Choupisson ; il se souvient les avoir entendus dire que c'était leur dernier repas ici en tant qu'étudiants, avant de partir à l'étranger — et qu'il a entendu l'un des deux parler du Luxembourg. Une fois son dialogue terminé (9 répliques), un bus apparaît entre le Rotomagus et l'enclos des Vaches (`Normandie.ts::unlockBus`). Reparlé ensuite, une seule réplique de regret. Placeholder gris foncé, yeux beige clair (mêmes teintes que Yoann). |
-| **Charel** | Luxembourg-Ville (Clausen, intérieur `clausenBar`) | Barman de Clausen | Un jeune barman, aucune description physique fixée au-delà de « jeune barman » (ne pas lui en inventer une). **Implémenté** (`Game.ts::populateClausenBar`/`talkToCharel`) : posé derrière le comptoir (arrière-comptoir jamais accessible, même principe que Yoann/Dédé), toujours là (Clausen est ouvert dès le début). Parle en luxembourgeois ; Poulpette ne comprend rien et le laisse tranquille — pur décor, aucune quête ni objet donné en dialogue. C'est sur une table au fond de la salle, pas par Charel, que Poulpette trouve la veste de Choupisson et la clé de l'appartement miteux (voir section 3 et 6). |
-| **Petit-Choupisson** | Luxembourg-Ville (Belval) | Ami de Poulpette et Choupisson, croisé en chemin | Un petit hérisson (gabarit et palette non fixés par l'utilisateur — à confirmer avant de dessiner, voir `ROADMAP.md`). **Implémenté** (`Game.ts::populateBelval`/`talkToPetitChoupisson`) : n'apparaît qu'une fois la note « Stage terminé ! » lue dans la chambre de l'Appartement miteux (`capLuxembourg.step >= 3`). Il revient de DLR (là où était ChatChoux) et commence à en dire plus, mais Poulpette l'interrompt, déjà décidée à partir pour l'Allemagne, et repart sans le laisser finir. Reparlé ensuite, une seule réplique amusée. Placeholder brun clair, yeux marron foncé. |
+| **Dédé** | Normandie (Rotomagus, intérieur `rotomagus`) | Serveur du Rotomagus ; révèle la piste du Luxembourg | Un humain, serveur grand et dégingandé, gilet gris anthracite. **Implémenté** (`Game.ts::populateRotomagus`/`talkToDede`) : posé dans la salle, toujours présent une fois la porte débloquée (comme Yoann). Poulpette lui décrit ChatChoux et Choupisson ; il se souvient les avoir entendus dire que c'était leur dernier repas ici en tant qu'étudiants, avant de partir à l'étranger — et qu'il a entendu **Choupisson** (et lui seul) parler du Luxembourg ; de ChatChoux, aucune nouvelle, elle reste un mystère total jusqu'à Petit-Choupisson (voir plus bas). Une fois son dialogue terminé (9 répliques), un bus apparaît entre le Rotomagus et l'enclos des Vaches (`Normandie.ts::unlockBus`). Reparlé ensuite, une seule réplique de regret. Placeholder gris foncé (le gilet), yeux beige clair (mêmes teintes que Yoann). |
+| **Charel** | Luxembourg-Ville (Clausen, intérieur `clausenBar`) | Barman de Clausen | Un humain, jeune barman, cheveux noirs bien coiffés. **Implémenté** (`Game.ts::populateClausenBar`/`talkToCharel`) : posé derrière le comptoir (arrière-comptoir jamais accessible, même principe que Yoann/Dédé), toujours là (Clausen est ouvert dès le début). Parle en luxembourgeois ; Poulpette ne comprend rien et le laisse tranquille — pur décor, aucune quête ni objet donné en dialogue. C'est sur une table au fond de la salle, pas par Charel, que Poulpette trouve la veste de Choupisson et la clé de l'appartement miteux (voir section 3 et 6). Placeholder noir (les cheveux), yeux beige clair. |
+| **Petit-Choupisson** | Luxembourg-Ville (Belval) | Ami de Poulpette et Choupisson, croisé en chemin | Un jeune hérisson trapu, plus petit que Choupisson, piquants brun clair ébouriffés, toujours un peu pressé. **Implémenté** (`Game.ts::populateBelval`/`talkToPetitChoupisson`) : n'apparaît qu'une fois la note « Stage terminé ! » lue dans la chambre de l'Appartement miteux (`capLuxembourg.step >= 3`). Il revient de DLR (là où était ChatChoux — première fois que sa destination est révélée dans le jeu) et commence à en dire plus, mais Poulpette l'interrompt, déjà décidée à partir pour l'Allemagne, et repart sans le laisser finir. Reparlé ensuite, une seule réplique amusée. Placeholder brun clair (les piquants), yeux marron foncé. |
 
 Geoffrey, Yoann, Dédé et Charel sont les PNJ **humains** du jeu — jusqu'ici les
 PNJ étaient des espèces animales (Guilis, chouette, hérisson) sans lien
@@ -678,10 +678,7 @@ sans allonger « Cap sur la Normandie ».
 C'est là que Poulpette retrouve la piste de ChatChoux et Choupisson (voir
 section 1) — la suite directe de la scène chez Yoann. Comme pour la
 Boucherie, pas une quête suivie dans le Sac : débloqué par un objet, pas par
-une étape de `capNormandie`. ⚠️ Contenu implémenté à partir d'un brouillon
-utilisateur (`brouillon-histoire.md`) non encore repris par le
-narrative-designer (voir section 1) — dialogue à considérer comme une
-première passe, pas un texte figé.
+une étape de `capNormandie`.
 
 - **Déclencheur** : la terrine de Yoann en poche (`inventory.terrine`, voir
   ci-dessus). Dès que Poulpette l'a, la porte du **Rotomagus** (voir
@@ -691,13 +688,16 @@ première passe, pas un texte figé.
   le serveur, toujours présent une fois la porte débloquée (même principe
   que Yoann derrière l'étale).
 - **Scène** (`Game.ts::talkToDede`, 9 répliques) : Dédé s'étonne qu'une
-  pieuvre vienne dans un restaurant de viande ; Poulpette explique qu'elle
-  cherche un couple, une chouette et un hérisson. Dédé les reconnaît aussitôt
-  et se souvient les avoir entendus dire que c'était leur dernier repas ici
-  en tant qu'étudiants, avant de partir à l'étranger. Poulpette, triste,
-  demande s'il se souvient d'autre chose : il a entendu l'un des deux parler
-  du **Luxembourg**, un petit pays pas bien loin — pas difficile d'y
-  retrouver quelqu'un, vu comme c'est petit.
+  pieuvre vienne dans un restaurant de viande ; Poulpette décrit ChatChoux et
+  Choupisson. Dédé les reconnaît aussitôt et se souvient les avoir entendus
+  dire que c'était leur dernier repas ici en tant qu'étudiants, avant de
+  partir à l'étranger. Poulpette, triste, demande s'il se souvient d'autre
+  chose : il a entendu **Choupisson** — et lui seul — parler du
+  **Luxembourg**, un petit pays pas bien loin, pas difficile d'y retrouver
+  quelqu'un vu comme c'est petit. De ChatChoux, Dédé n'a en revanche aucune
+  idée où elle est partie : sa destination reste un mystère total jusqu'à ce
+  que Petit-Choupisson la révèle à Belval (voir « Cap sur le Luxembourg »
+  ci-dessous).
 - **Ensuite** : reparler à Dédé, une seule réplique de regret.
 - **Suite** : une fois ce dialogue terminé, **un bus apparaît** entre le
   Rotomagus et l'enclos des Vaches (`Normandie.ts::unlockBus`, `Tile.Bus`) —
@@ -709,9 +709,7 @@ première passe, pas un texte figé.
 Suite directe de la scène du Rotomagus : Poulpette prend le bus pour
 Luxembourg-Ville, sur la piste de Choupisson. Contrairement à la Boucherie et
 au Rotomagus, c'est une **quête suivie dans le Sac**
-(`SaveData.quests.capLuxembourg`, `SAVE_VERSION` 9). ⚠️ Même remarque que
-« Le Rotomagus » ci-dessus : contenu implémenté à partir du brouillon
-utilisateur, pas encore repris par le narrative-designer.
+(`SaveData.quests.capLuxembourg`, `SAVE_VERSION` 9).
 
 - **Donnée par** : personne — se déclenche toute seule à l'arrivée à
   Luxembourg-Ville (`Game.ts::travelTo`, comme l'arrivée en Normandie).
@@ -849,16 +847,18 @@ et à enrichir dès qu'un nom se fige.
   (voir section 6).
 - **Vaches** — PNJ animaux collectifs, champ au sud-est de Normandie. Ne
   font que meuh, aucune autre fonction.
-- **Dédé** — PNJ du Rotomagus (Normandie), serveur. Description physique non
-  fixée par l'utilisateur au-delà de « serveur ». Révèle la piste du
-  Luxembourg et déclenche l'apparition du bus (voir section 6).
-- **Charel** — PNJ de Clausen (Luxembourg-Ville), jeune barman. Description
-  physique non fixée par l'utilisateur au-delà de « jeune barman ». Parle
-  luxembourgeois, pur décor : la clé de l'appartement miteux est trouvée sur
-  une table, pas donnée par lui (voir section 6).
-- **Petit-Choupisson** — PNJ de Belval (Luxembourg-Ville), un petit hérisson
-  qui connaît déjà Poulpette. Gabarit/palette non fixés par l'utilisateur.
-  Revient de DLR (là où était ChatChoux), interrompu par Poulpette avant
+- **Dédé** — PNJ du Rotomagus (Normandie), humain, serveur grand et
+  dégingandé, gilet gris anthracite. Révèle que **Choupisson** (et lui seul)
+  est parti pour le Luxembourg — de ChatChoux, il n'a aucune nouvelle — et
+  déclenche l'apparition du bus (voir section 6).
+- **Charel** — PNJ de Clausen (Luxembourg-Ville), humain, jeune barman aux
+  cheveux noirs bien coiffés. Parle luxembourgeois, pur décor : la clé de
+  l'appartement miteux est trouvée sur une table, pas donnée par lui (voir
+  section 6).
+- **Petit-Choupisson** — PNJ de Belval (Luxembourg-Ville), un jeune hérisson
+  trapu, plus petit que Choupisson, piquants brun clair ébouriffés, qui
+  connaît déjà Poulpette. Revient de DLR (là où était ChatChoux — première
+  révélation de sa destination dans le jeu), interrompu par Poulpette avant
   d'en dire plus (voir section 6).
 
 **Personnages du fil rouge (non joués, vus seulement en fin de jeu)**
