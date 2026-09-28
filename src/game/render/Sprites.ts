@@ -106,6 +106,9 @@ export const SPRITES = {
   // Charel (Clausen, derrière le comptoir) : jeune barman, natif 192x288,
   // AFFICHE 64x96, bas ligne 60.
   npc_charel: S("npc_charel.png", 4, 192, 288, 64, 96),
+  // Petit-Choupisson (Belval) : jeune hérisson trapu, gabarit des PNJ
+  // animaux (comme la chouette), natif 192x192, AFFICHE 64x64, bas ligne 44.
+  npc_petit_choupisson: S("npc_petit_choupisson.png", 4, 192, 192, 64, 64),
   // Tuiles
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
   // tuiles et dessinée à la taille de la carte en unités monde (deux derniers

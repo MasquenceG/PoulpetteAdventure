@@ -128,6 +128,15 @@
       "frameWidth": 192,
       "frameHeight": 288
     },
+    "npc_petit_choupisson.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/petit_choupisson/npc_petit_choupisson.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre petit_choupisson",
+      "note": "creation originale (aucune fiche modele), dessine natif 192x192 (3x) via petit_choupisson.lua, affiche 64x64 en jeu (downscale plus-proche-voisin) : jeune herisson trapu vu de face, piquants brun clair ebouriffes",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 192
+    },
     "monster_chat.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/monstres/chat/monster_chat.pxs",
