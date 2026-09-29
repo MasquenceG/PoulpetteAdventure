@@ -237,6 +237,11 @@ const NOTE_ESIGELEC_REPEAT = [
 const VACHE_LINES = ["Meuuuh."];
 /** Portes décoratives des bâtiments de Normandie : aucune n'a d'intérieur pour l'instant. */
 const BUILDING_DOOR_LOCKED = "C'est fermé pour l'instant. Reviens plus tard !";
+/** Porte de l'Appartement miteux sans la clé : dialogue à l'approche (voir `checkLockedDoor`). */
+const APPARTEMENT_LOCKED = [
+  "La porte est fermée à clé. Poulpette tire, pousse, tourne la poignée dans tous les sens… rien à faire.",
+  "Pas de clé dans le sac. Elle doit bien traîner quelque part, du côté de Clausen, là où les jeunes se retrouvent !"
+];
 const DST_MATH_FOUND = [
   "Sur le bureau du prof, une copie oubliée : le nom « ChatChoux » en haut, souligné deux fois.",
   "Un DST de maths, presque impeccable. Poulpette reconnaît cette écriture entre mille.",
@@ -419,6 +424,8 @@ export class Game {
    * boucle « carte du monde qui se rouvre » quand on reste posé sur le bateau.
    */
   private portalArmed = true;
+  /** Poulpette est déjà près de la porte verrouillée de l'Appartement miteux (dialogue déjà montré). */
+  private lockedDoorNear = false;
   /** Une sauvegarde est en attente (écrite par l'autosave, pas dans la frame). */
   private saveDirty = false;
   /** Transition en cours : fondu au noir (s restantes). */
@@ -1585,6 +1592,7 @@ export class Game {
     if (this.bubbles.update(dt, this.player, this.map)) this.audio.play("hurt");
     this.updateNodes();
     this.checkPortals();
+    this.checkLockedDoor();
 
     for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
       const ft = this.floatingTexts[i];
@@ -1632,6 +1640,35 @@ export class Game {
       worldW < viewW ? (worldW - viewW) / 2 : Math.max(0, Math.min(this.player.x - viewW / 2, worldW - viewW));
     this.camera.y =
       worldH < viewH ? (worldH - viewH) / 2 : Math.max(0, Math.min(this.player.y - viewH / 2, worldH - viewH));
+  }
+
+  /**
+   * Approche de la porte verrouillée de l'Appartement miteux sans la clé :
+   * un dialogue prévient Poulpette, une seule fois à l'entrée de la zone. Le
+   * détecteur se réarme quand elle s'éloigne. Aucune allocation.
+   */
+  private checkLockedDoor(): void {
+    if (this.currentMapId !== "luxembourg" || this.maps.luxembourg.appartementMiteuxUnlocked) {
+      this.lockedDoorNear = false;
+      return;
+    }
+    let near = false;
+    let far = true;
+    for (const b of this.maps.luxembourg.buildings) {
+      if (b.door !== "appartementMiteux") continue;
+      const dx = Math.abs(this.player.x - b.doorX);
+      const dy = Math.abs(this.player.y - b.doorY);
+      near = dx < TILE * 1.6 && dy < TILE * 2;
+      far = dx > TILE * 3 || dy > TILE * 3.5;
+    }
+    if (far) this.lockedDoorNear = false;
+    if (!near || this.lockedDoorNear) return;
+    // Un dialogue ou un panneau déjà ouvert, ou un fondu : on attend, sans armer.
+    if (this.dialogue.open || this.worldMap.open || this.housePanel.open || this.inventoryPanel.open) return;
+    if (this.fade > 0 || this.sleep > 0) return;
+    this.lockedDoorNear = true;
+    this.audio.play("dialogue");
+    this.dialogue.show("Porte fermée", APPARTEMENT_LOCKED);
   }
 
   /** Portails : portes (maison, Premier appartement, ESIGELEC), sorties, bateau. */
