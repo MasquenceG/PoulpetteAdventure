@@ -14,11 +14,14 @@
 //   à Luxembourg, aucun ailleurs (témoin négatif), un monstre mort dans
 //   `spawnsKilled` (clé `luxembourg:0`) n'est pas recréé, un pigeon télégraphie
 //   (il gonfle) puis charge vers Poulpette, un renard poursuit, aucune erreur.
+//   Les teintes de base des sprites Aseprite reprennent exactement celles des
+//   placeholders (#7d8fa6, #d9762b) : ces mesures valent pour les deux rendus.
+// Partie 3 (sprites Aseprite) : planches chargées, monstres dessinés avec leurs
+//   teintes propres (plus de placeholder) et animés. Captures dans SHOTS_DIR :
+//   lux_sprite_pigeon.png, lux_sprite_renert.png, lux_pigeon_telegraphe.png.
 //
-// Cette session n'a pas Docker : `npm run build`, puis
-//   npm run preview -- --port 4173 --host 127.0.0.1 &   (garder le PID)
-//   PW_CHROMIUM_PATH=/opt/pw-browsers/chromium node scripts/smoke_monstres_luxembourg.mjs
-// (recette Docker officielle : voir l'en-tête de scripts/smoke_luxembourg.mjs).
+// Depuis la racine :
+//   docker run --rm -v "${PWD}:/app" -v "${PWD}\scripts\shots:/out" -e SHOTS_DIR=/out -w /app mcr.microsoft.com/playwright:v1.48.0-jammy sh -c "npm install --silent --no-save playwright-core@1.48.0 >/dev/null 2>&1; npm run build >/tmp/b.log 2>&1 || cat /tmp/b.log; npx vite preview --port 4173 --host 127.0.0.1 >/tmp/v.log 2>&1 & sleep 6; node scripts/smoke_monstres_luxembourg.mjs"
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
 import { mkdtempSync, writeFileSync, mkdirSync } from "node:fs";
@@ -277,7 +280,11 @@ verifie(vus === 7, `7 monstres présents à Luxembourg (${vus}/7)`);
 {
   const { ctx, p } = await ouvre(save("luxembourg", 50.5 * T, 38.5 * T), FIGE);
   const a = await mesure(p, "pigeon"), c = await mesure(p, "renert");
-  verifie(a.n === 0 && c.n === 0, `Belval : aucun monstre visible (pigeon ${a.n}, renard ${c.n} px)`);
+  await p.screenshot({ path: join(OUT, "lux_belval_temoin.png") });
+  // Avec le sprite (48 unités de large, deux fois le placeholder), le museau
+  // ou la queue du renard de (34,33) peut dépasser de quelques pixels dans le
+  // coin de l'écran ; un monstre réellement présent en montre des milliers.
+  verifie(a.n < 100 && c.n < 100, `Belval : aucun monstre visible (pigeon ${a.n}, renard ${c.n} px)`);
   await ctx.close();
 }
 // 2c. Témoin négatif : aucun pigeon sur l'île des Guilis
@@ -309,6 +316,18 @@ verifie(vus === 7, `7 monstres présents à Luxembourg (${vus}/7)`);
   const avance = Math.max(...xs) - Math.min(...xs);
   verifie(avance > 15, `pigeon : charge vers Poulpette (déplacement écran ${avance.toFixed(0)} px)`);
   await p.screenshot({ path: join(OUT, "lux_pigeon_actif.png") });
+  // Capture du télégraphe (jabot gonflé) : le pigeon récupère 1 s puis
+  // recommence ; on garde l'image où sa surface est la plus grande.
+  let best = { n: 0, buf: null };
+  for (let i = 0; i < 30; i++) {
+    const buf = await p.screenshot();
+    const { width, pixels } = decodePng(buf);
+    let n = 0;
+    for (let q = 0; q < pixels.length; q += 4) if (pixels[q] === 0x7d && pixels[q + 1] === 0x8f && pixels[q + 2] === 0xa6) n++;
+    if (n > best.n) best = { n, buf };
+    await p.waitForTimeout(50);
+  }
+  if (best.buf) writeFileSync(join(OUT, "lux_pigeon_telegraphe.png"), best.buf);
   await ctx.close();
 }
 
@@ -325,6 +344,53 @@ verifie(vus === 7, `7 monstres présents à Luxembourg (${vus}/7)`);
   const dx = vis.length ? vis[vis.length - 1].x - vis[0].x : 0;
   verifie(dx > 15, `renard : poursuit vers l'est (déplacement écran ${dx.toFixed(0)} px)`);
   await ctx.close();
+}
+
+// --------------------------------------------- partie 3 : sprites Aseprite
+// Les planches monster_pigeon / monster_renert sont chargées, les monstres sont
+// DESSINÉS avec elles (teintes propres au sprite, absentes des placeholders et
+// de la carte) et ANIMÉS (les pixels de ces teintes bougent d'une capture à
+// l'autre). Poulpette hors de portée de détection : ils patrouillent.
+{
+  const SUJETS = [
+    { kind: "pigeon", png: "monster_pigeon.png", spawn: spawnsPx[3], d: 130,
+      teintes: ["45a07c", "9b74c9", "a9b6c6", "ee93ad"], placeholder: ["6a5acd", "e88aa8"] },
+    { kind: "renert", png: "monster_renert.png", spawn: spawnsPx[5], d: 190,
+      teintes: ["3a2620", "f29d4f", "fdf6e6", "5b3b2c"], placeholder: [] }
+  ];
+  const compte = (buf, hexes) => {
+    const { width, pixels } = decodePng(buf);
+    const cibles = new Set(hexes.map((h) => parseInt(h, 16)));
+    let n = 0, h = 0;
+    for (let i = 0, q = 0; q < pixels.length; i++, q += 4) {
+      const c = (pixels[q] << 16) | (pixels[q + 1] << 8) | pixels[q + 2];
+      if (cibles.has(c)) { n++; h = (h * 31 + i + (i % width)) >>> 0; }
+    }
+    return { n, h };
+  };
+  for (const s of SUJETS) {
+    let pos = null;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      const x = s.spawn.x + dx * s.d, y = s.spawn.y + dy * s.d;
+      if (!map.collides(x, y, 12)) { pos = { x, y }; break; }
+    }
+    verifie(pos !== null, `${s.kind} : position libre hors de portée pour Poulpette`);
+    if (!pos) continue;
+    const { ctx, p } = await ouvre(save("luxembourg", pos.x, pos.y), { god: true });
+    const charges = await p.evaluate(() => performance.getEntriesByType("resource").map((r) => r.name.split("/").pop()));
+    verifie(charges.includes(s.png), `${s.kind} : planche ${s.png} chargée`);
+    const vues = [];
+    for (let k = 0; k < 5; k++) {
+      const buf = await p.screenshot();
+      if (k === 0) writeFileSync(join(OUT, `lux_sprite_${s.kind}.png`), buf);
+      vues.push({ ...compte(buf, s.teintes), ph: s.placeholder.length ? compte(buf, s.placeholder).n : 0 });
+      await p.waitForTimeout(140);
+    }
+    verifie(vues.every((v) => v.n > 150), `${s.kind} : sprite dessiné (pixels de ses teintes : ${vues.map((v) => v.n).join("/")})`);
+    verifie(vues.every((v) => v.ph === 0), `${s.kind} : plus de placeholder (${vues.map((v) => v.ph).join("/")} px de ses couleurs)`);
+    verifie(new Set(vues.map((v) => v.h)).size > 1, `${s.kind} : sprite animé`);
+    await ctx.close();
+  }
 }
 
 await b.close();

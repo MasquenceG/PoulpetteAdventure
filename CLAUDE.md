@@ -215,10 +215,12 @@ Beta 1**.
   (`assets-src/objets/arret_bus/`, arrêt sur une case, bas du cadre sur le
   bas de la case via `Game.ts::busDrawY`). Test de fumée :
   `scripts/smoke_carte_luxembourg.mjs`.
-- **Pigeon grand-ducal et Renert** (Luxembourg-Ville, monstres en
-  placeholder) : sprites `monster_pigeon` / `monster_renert` déclarés dans
-  `Sprites.ts` (natif 144×144 → 48×48) mais absents d'`assets.json`, à
-  dessiner (fiche dans ROADMAP.md). Test de fumée :
+- **Pigeon grand-ducal et Renert** (Luxembourg-Ville, branche
+  `claude/monstres-luxembourg-assets`, en attente de l'avis de
+  l'utilisateur) : `monster_pigeon` / `monster_renert` dessinés avec
+  Aseprite (`assets-src/monstres/pigeon/`, `assets-src/monstres/renert/`,
+  natif 144×144 → 48×48, teintes de base = celles des placeholders).
+  Test de fumée :
   `scripts/smoke_monstres_luxembourg.mjs`. Ne jamais réordonner ni insérer au
   milieu de `LUXEMBOURG_MONSTER_SPAWNS` (les morts sont sauvées sous
   `luxembourg:<indice>`) : ajouter seulement à la fin.
