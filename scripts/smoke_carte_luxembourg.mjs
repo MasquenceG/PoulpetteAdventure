@@ -14,7 +14,7 @@ const T = 32;
 const R = 12; // Player.radius
 const W = 915, H = 412, DPR = 2.625;
 const erreurs = [];
-const b = await chromium.launch();
+const b = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
 
 // Toujours la SAVE_VERSION courante (SaveManager.ts).
 function sauvegarde(map, x, y, busDebloque = true) {

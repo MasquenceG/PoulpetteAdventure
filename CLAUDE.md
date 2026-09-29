@@ -219,7 +219,12 @@ Beta 1**.
   placeholder) : sprites `monster_pigeon` / `monster_renert` déclarés dans
   `Sprites.ts` (natif 144×144 → 48×48) mais absents d'`assets.json`, à
   dessiner (fiche dans ROADMAP.md). Test de fumée :
-  `scripts/smoke_monstres_luxembourg.mjs`.
+  `scripts/smoke_monstres_luxembourg.mjs`. Ne jamais réordonner ni insérer au
+  milieu de `LUXEMBOURG_MONSTER_SPAWNS` (les morts sont sauvées sous
+  `luxembourg:<indice>`) : ajouter seulement à la fin.
+- **Porte verrouillée de l'Appartement miteux** : `Game.ts::checkLockedDoor`
+  affiche le dialogue « Porte fermée » à l'approche sans la clé. Test de
+  fumée à la marche : `scripts/smoke_luxembourg_porte.mjs`.
 - **Carte du monde** (branche `claude/luxembourg-assets`, en attente de
   l'avis de l'utilisateur) : `world_map_bg` 960×432, un marqueur par
   destination (`map_marker_<lieu>`, 32×32 × 3) et `map_poulpette` 24×24 × 4,
