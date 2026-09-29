@@ -187,8 +187,21 @@ proches ? des compagnons de voyage perdus ?) n'est pas précisé pour l'instant
 | **Chat sauvage** (`chat_sauvage`) | Normandie (bocage à l'est/sud/ouest) | Variant plus corsé du Chat pour Normandie — même poursuite simple et lisible, stats relevées pour rester intéressant à ce stade de la partie : PV 5 (contre 3), vitesse de poursuite 65 (contre 55), détection 130 (contre 120), dégâts de contact **inchangés** (1 — le ton « pas de danger réel » ne bouge pas), xp 10 (contre 1 pour le Chat, une île tutoriel où l'XP des quêtes suffit à progresser). Réapparaît normalement (Normandie n'est pas une carte tutoriel), respawn 55 s. Même placeholder carré que le Chat (même famille visuelle). |
 | **Mouette** (`mouette`) | Normandie (façade nord, bord de mer) | Monstre aérien. Vole en cercle en patrouille (ne se pose jamais, contrairement au Crabe planqué) ; à portée de détection (100), se fige et « gonfle » (télégraphe 0,5 s, même grammaire que le Crabe), puis pique en ligne droite vers Poulpette à grande vitesse (180, plus rapide que la charge du Crabe), dégâts doublés pendant le piqué, puis remonte et reprend son vol (récupération courte, 0,6 s). PV 2 (fragile, embêtante pas dangereuse), dégâts 1 hors piqué / 2 en piqué, xp 10, respawn 60 s. Placeholder triangle, blanc-gris. Pas de projectile (pool `Bubble` non réutilisée, gardée pour un futur ennemi à distance). |
 
+| **Pigeon grand-ducal** (`pigeon`) | Luxembourg-Ville (pavé, 4 points) | Chargeur télégraphié, même grammaire que la Mouette : il picore en petit cercle au sol (patrouille 40, vitesse 40), et à portée de détection (90) gonfle son jabot 0,5 s puis donne un coup de bec en ligne droite (vitesse 170, portée max 60 px, dégâts 2 en charge / 1 au contact), puis récupère 1,0 s. PV 4, xp 12, respawn 50 s. Placeholder : cercle gris-bleu (`#7d8fa6`), collier vert-violet, pattes roses. |
+| **Renert** (`renert`) | Luxembourg-Ville (3 points) | Le renard du poème luxembourgeois *De Renert*. Poursuite simple comme le Chat sauvage : il rôde en cercle de 40 px près de son point d'origine (vitesse 35), poursuit dès 150 de portée (vitesse 80, plus lent que Poulpette lancée mais tenace), contact 1 dégât. PV 7, xp 20, respawn 75 s. Placeholder : rectangle allongé roux-orangé (`#d9762b`), ventre et bout de queue crème. |
+
 Tous les monstres laissent tomber un Coquillage à leur mort (butin uniforme,
 spec game-master).
+
+✅ **Pigeon grand-ducal et Renert (Luxembourg-Ville) sont implémentés** :
+`LUXEMBOURG_MONSTER_SPAWNS` dans `src/game/world/LuxembourgVille.ts` (4
+pigeons en (17,32), (19,37), (29,27), (32,37) ; 3 renards en (19,27), (34,33),
+(54,16), en tuiles). Chaque point est vérifié par
+`scripts/smoke_monstres_luxembourg.mjs` : centre et cercle de patrouille sans
+tuile solide, et au moins 8 tuiles de la Gare/bus, de Belval et des portes de
+Clausen et de l'Appartement miteux (les zones de quête restent sans monstre).
+Ils gardent leur respawn. Sprites `monster_pigeon` / `monster_renert` déclarés
+dans `Sprites.ts` mais pas encore dessinés (placeholders, voir ROADMAP.md).
 
 ✅ **Chat sauvage et Mouette sont implémentés** (conçus avec le game-master,
 approuvés par l'utilisateur) : `MONSTER_KINDS` dans
@@ -431,8 +444,11 @@ bâtiments purement décoratifs en bordure de carte (pas de porte, pas
 d'enseigne — « beaucoup de bâtiments où Poulpette ne peut pas aller »,
 demande utilisateur) plutôt que le bocage de Normandie. Quelques carrés
 d'herbe urbaine avec un arbre, et des pots de fleurs isolés, en contraste
-avec le pavé. Aucun monstre extérieur (une ville, pas une nature sauvage) :
-Luxembourg-Ville est la première carte extérieure du jeu sans combat.
+avec le pavé. Aucun monstre « pour l'instant » (une ville, pas une nature
+sauvage) — décision de l'utilisateur, désormais nuancée par deux petits
+animaux de ville, le **Pigeon grand-ducal** et le **Renert** (section 2),
+posés loin des zones de quête (Gare, Belval, portes de Clausen et de
+l'Appartement miteux) ; les zones de quête restent sans combat.
 
 **Lieux** (positions données par l'utilisateur) :
 
@@ -876,6 +892,10 @@ et à enrichir dès qu'un nom se fige.
   bocage de Normandie.
 - **Mouette** (`mouette`) — monstre aérien à piqué télégraphié, sur la
   façade nord de Normandie.
+- **Pigeon grand-ducal** (`pigeon`) — oiseau de ville à coup de bec
+  télégraphié, à Luxembourg-Ville.
+- **Renert** (`renert`) — renard de Luxembourg-Ville, clin d'œil au poème
+  *De Renert*.
 - *Libres pour de futurs monstres* : Pincefort, Gloutonet (retirés du jeu,
   voir section 2).
 

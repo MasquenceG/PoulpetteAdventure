@@ -3,7 +3,7 @@ import { Player } from "./Player";
 import type { ItemId } from "../items";
 import { SPRITES, frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
 
-export type MonsterKindId = "chat" | "crabe" | "chat_sauvage" | "mouette";
+export type MonsterKindId = "chat" | "crabe" | "chat_sauvage" | "mouette" | "pigeon" | "renert";
 
 export interface MonsterKindDef {
   id: MonsterKindId;
@@ -26,7 +26,9 @@ const MONSTER_SPRITES: Record<MonsterKindId, SpriteId> = {
   chat: "monster_chat",
   crabe: "monster_crabe",
   chat_sauvage: "monster_chat_sauvage",
-  mouette: "monster_mouette"
+  mouette: "monster_mouette",
+  pigeon: "monster_pigeon",
+  renert: "monster_renert"
 };
 
 export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
@@ -86,6 +88,35 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
     contactDamage: 1, // 2 pendant le piqué
     xp: 10,
     respawn: 60
+  },
+  // Luxembourg-Ville (voir GAME_DESIGN.md, section 2)
+  pigeon: {
+    id: "pigeon",
+    name: "Pigeon grand-ducal",
+    color: "#7d8fa6", // gris-bleu ; collier et pattes dessinés par le placeholder
+    width: 20,
+    height: 20,
+    hp: 4,
+    patrolSpeed: 40, // picore en petit cercle
+    chaseSpeed: 170, // vitesse du coup de bec
+    detectRange: 90,
+    contactDamage: 1, // 2 pendant la charge
+    xp: 12,
+    respawn: 50
+  },
+  renert: {
+    id: "renert",
+    name: "Renert",
+    color: "#d9762b", // roux-orangé ; ventre et bout de queue crème dessinés par le placeholder
+    width: 24,
+    height: 22,
+    hp: 7,
+    patrolSpeed: 35,
+    chaseSpeed: 80,
+    detectRange: 150,
+    contactDamage: 1,
+    xp: 20,
+    respawn: 75
   }
 };
 
@@ -101,7 +132,7 @@ const CHARGE_MAX_DIST = 60;
 
 /**
  * Monstres « chargeurs » : machine à états idle -> télégraphe -> charge ->
- * repos, partagée par le Crabe et la Mouette (voir `updateCharger`).
+ * repos, partagée par le Crabe, la Mouette et le Pigeon (voir `updateCharger`).
  * `patrolDuringIdle` distingue les deux : le Crabe reste planqué et immobile
  * tant qu'il n'a pas détecté Poulpette, la Mouette vole en cercle sans jamais
  * se poser. `restTime` règle la pause après la charge/le piqué.
@@ -113,7 +144,9 @@ interface ChargerConfig {
 
 const CHARGER_CONFIG: Partial<Record<MonsterKindId, ChargerConfig>> = {
   crabe: { patrolDuringIdle: false, restTime: 1.5 },
-  mouette: { patrolDuringIdle: true, restTime: 0.6 }
+  mouette: { patrolDuringIdle: true, restTime: 0.6 },
+  // Le Pigeon picore en petit cercle, gonfle son jabot puis coup de bec droit
+  pigeon: { patrolDuringIdle: true, restTime: 1.0 }
 };
 
 /** Monstre — placeholders : carré, losange ou triangle coloré. */
@@ -126,7 +159,7 @@ export class Monster {
   private readonly originX: number;
   private readonly originY: number;
   private knockback = { x: 0, y: 0 };
-  // État des monstres « chargeurs » (Crabe, Mouette)
+  // État des monstres « chargeurs » (Crabe, Mouette, Pigeon)
   private state: MonsterState = "idle";
   private stateTimer = 0;
   private chargeDir = { x: 0, y: 1 };
@@ -352,9 +385,40 @@ export class Monster {
       ctx.lineTo(this.x - w / 2, this.y + h / 2);
       ctx.closePath();
       ctx.fill();
+    } else if (this.kind === "pigeon") {
+      this.drawPigeonPlaceholder(ctx, w, h);
+    } else if (this.kind === "renert") {
+      this.drawRenertPlaceholder(ctx, w, h);
     } else {
       ctx.fillRect(this.x - w / 2, this.y - h / 2, w, h);
     }
     this.drawHealthBar(ctx, w, h);
+  }
+
+  /** Pigeon : cercle gris-bleu, collier vert-violet, pattes roses (fillStyle déjà posé). */
+  private drawPigeonPlaceholder(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    const white = this.hurtTimer > 0;
+    // Pattes roses (sous le corps)
+    ctx.fillStyle = white ? "#ffffff" : "#e88aa8";
+    ctx.fillRect(this.x - w * 0.25, this.y + h * 0.4, 3, 4);
+    ctx.fillRect(this.x + w * 0.25 - 3, this.y + h * 0.4, 3, 4);
+    ctx.fillStyle = white ? "#ffffff" : this.def.color;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, w / 2, 0, Math.PI * 2);
+    ctx.fill();
+    // Collier vert-violet
+    ctx.fillStyle = white ? "#ffffff" : "#6a5acd";
+    ctx.fillRect(this.x - w * 0.32, this.y - h * 0.22, w * 0.64, h * 0.16);
+  }
+
+  /** Renert : rectangle allongé roux, ventre et bout de queue crème (fillStyle déjà posé). */
+  private drawRenertPlaceholder(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    const white = this.hurtTimer > 0;
+    ctx.fillRect(this.x - w / 2, this.y - h / 2, w, h);
+    ctx.fillStyle = white ? "#ffffff" : "#f3e3c3";
+    // Ventre crème, bout de queue crème du côté opposé à la marche
+    ctx.fillRect(this.x - w * 0.3, this.y + h * 0.12, w * 0.6, h * 0.3);
+    const tailX = this.faceLeft ? this.x + w / 2 - 4 : this.x - w / 2;
+    ctx.fillRect(tailX, this.y - h / 2, 4, 5);
   }
 }

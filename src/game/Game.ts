@@ -18,7 +18,7 @@ import { EsigelecHallInterior } from "./world/EsigelecHallInterior";
 import { DevoirSurveilleInterior } from "./world/DevoirSurveilleInterior";
 import { BoucherieInterior } from "./world/BoucherieInterior";
 import { RotomagusInterior } from "./world/RotomagusInterior";
-import { LuxembourgVille } from "./world/LuxembourgVille";
+import { LuxembourgVille, LUXEMBOURG_MONSTER_SPAWNS } from "./world/LuxembourgVille";
 import { ClausenBarInterior } from "./world/ClausenBarInterior";
 import { AppartementMiteuxInterior } from "./world/AppartementMiteuxInterior";
 import { AppartementMiteuxChambreInterior } from "./world/AppartementMiteuxChambreInterior";
@@ -804,8 +804,16 @@ export class Game {
    * Luxembourg-Ville : Petit-Choupisson n'apparaît à Belval qu'une fois la
    * note « Stage terminé ! » lue dans la chambre de l'Appartement miteux
    * (`capLuxembourg.step >= 3`), même principe que Geoffrey à l'ESIGELEC.
+   * Pigeons grand-ducaux et Renerts rôdent en ville, loin des zones de quête
+   * (Gare, Belval, portes) ; ils gardent leur respawn.
    */
   private populateLuxembourg(): void {
+    const points: Array<[MonsterKindId, number, number]> = LUXEMBOURG_MONSTER_SPAWNS.map((p) => [
+      p.kind,
+      (p.tx + 0.5) * TILE,
+      (p.ty + 0.5) * TILE
+    ]);
+    this.addSpawns("luxembourg", points);
     this.populateBelval();
   }
 
