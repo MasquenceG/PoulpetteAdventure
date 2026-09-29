@@ -11,6 +11,33 @@ adapté à un projet solo : date, branche/PR, résumé.
 
 ### 2026-09-28 — branche `claude/luxembourg-assets`
 
+- **Carte du monde dessinée avec Aseprite** (`assets-src/ui/carte_monde/`,
+  créations originales, en attente de l'avis de l'utilisateur) :
+  - **`world_map_bg`** (960×432, 1 pixel = 1 unité, `world_map_bg.lua`) :
+    la Mer des Bulles (bulles et vaguelettes, bord plus sombre raccord avec
+    le remplissage `#172f6e`), l'île des Guilis et l'île du Dodo
+    recalculées depuis la grille du jeu à 3 px par case (maison au toit
+    rouge, ponton, lagon, récifs, jardin de cassonade ; grille du Dodo
+    contrôlée contre `grille_dodo.json`), le continent au sud (plage,
+    bocage en patchwork, bois, collines, route de terre d'ouest en est).
+    Normandie et Luxembourg-Ville restent génériques (pas de divulgâchage).
+  - **Marqueurs par destination** (choix de l'utilisateur, remplacent
+    `map_marker_island`/`map_marker_city`) : `map_marker_guilis` (maison),
+    `map_marker_dodo` (plant de cassonade), `map_marker_normandie` (tête de
+    Vache), `map_marker_luxembourg` (toits d'ardoise, clocher, drapeau),
+    32×32 × 3 frames (normal / sélectionné avec liseré doré / verrouillé
+    gris à cadenas), générés par `marqueurs.lua`.
+  - **`map_poulpette`** (24×24 × 4 frames, bas ligne 21) : mini-Poulpette
+    redessinée (pas une réduction), respiration d'1 px.
+  - Code (`WorldMapPanel.ts`) : champ `marker` par destination au lieu du
+    choix par mode de transport ; `routeVia` du bus relevé sur la route
+    peinte (17 points lissés) ; `map_poulpette` animé (horloge murale, 4
+    images/s). `smoke_luxembourg.mjs` repère désormais le marqueur de
+    Luxembourg-Ville par son drapeau puis tape sur son ancre (plus de
+    pastille placeholder). Test de fumée : `scripts/smoke_carte_monde.mjs`
+    (téléphone visé, 1080p, repli densité 2 ; tap sur le Dodo puis voyage).
+  - Revue à la taille du téléphone : `assets-src/ui/carte_monde/revue.lua`.
+
 - **PNJ de la piste du Luxembourg dessinés avec Aseprite** (créations
   originales, natif ×3, downscale plus-proche-voisin) : **Dédé**
   (`npc_dede`, 192×360 → 64×120, serveur dégingandé, gilet anthracite,

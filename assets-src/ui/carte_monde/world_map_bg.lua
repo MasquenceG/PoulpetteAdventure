@@ -338,8 +338,10 @@ local function nearAnchor(x, y, m)
   end
   return false
 end
--- le titre « La Mer des Bulles » (haut gauche, pixels CSS) sur le telephone vise
-local function underTitle(x, y) return x < 292 and y < 92 end
+-- le titre « La Mer des Bulles » (haut gauche, pixels CSS) : sur le
+-- telephone vise, et au repli densite 2 (vue decalee de -175, -79, 1,5 px
+-- CSS par unite) ou il descend jusqu'a x 430, y 120 de l'image
+local function underTitle(x, y) return x < 440 and y < 122 end
 
 -- ------------------------------------------------------------------ sol
 -- champs du continent : un patchwork de parcelles aux bords ondules,

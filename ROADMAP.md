@@ -137,7 +137,7 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `map_clausen_bar`, `map_appartement_miteux`, `map_appartement_miteux_chambre` | rendu par tuiles | 512×352, 448×288, 320×224 | **intégrées** (étape 8) : `assets-src/cartes/clausen_bar/`, `appartement_miteux/`, `appartement_miteux_chambre/` |
 | `npc_charel`, `npc_dede`, `npc_petit_choupisson` | placeholders (déclarés, non livrés) | voir fiche étape 8 | description de `GAME_DESIGN.md`/`ROADMAP.md` (étape 8, pas encore dessiné) |
 | `item_cle_appartement` | pastille de couleur | natif 68×68 → 26 px CSS | fiche étape 8 |
-| `world_map_bg`, `map_marker_island`, `map_marker_city`, `map_poulpette` (proposé) | placeholders géométriques (`WorldMapPanel.ts`) | 960×432 ; 32×32 × 3 ; 24×24 × 4 (unités monde, zoom entier) — **prérequis moteur** avant livraison, voir fiche étape 8 | fiche étape 8 |
+| `world_map_bg`, `map_marker_guilis`/`_dodo`/`_normandie`/`_luxembourg`, `map_poulpette` | ✅ dessinés avec Aseprite (`assets-src/ui/carte_monde/`), avis de l'utilisateur attendu | 960×432 ; 32×32 × 3 par destination ; 24×24 × 4 (unités monde, zoom entier) | fiche étape 8 |
 
 Les planches `tile_*` et `prop_*` déclarées dans `Sprites.ts` ne servent plus
 depuis les cartes peintes : à retirer à la fin, pas à dessiner.
@@ -791,6 +791,17 @@ et validée avant la suivante :
          (256, 262) → (330, 288) → (450, 296) → (570, 300) → (688, 276)) au
          lieu d'une ligne droite à travers champs. Route peinte en tons de
          chemin sombres (`#a07c4b`/`#b8905a`) pour que l'ambre ressorte.
+
+   ✅ **Carte du monde dessinée (29/09/2026, en attente de l'avis de
+   l'utilisateur)** : `world_map_bg` 960×432, quatre marqueurs **par
+   destination** (tranché par l'utilisateur : `map_marker_guilis`,
+   `map_marker_dodo`, `map_marker_normandie`, `map_marker_luxembourg`,
+   32×32 × 3 frames, à la place de `map_marker_island`/`map_marker_city`)
+   et `map_poulpette` 24×24 × 4 frames, dans `assets-src/ui/carte_monde/`.
+   Ancres de la fiche gardées telles quelles ; les îles sont placées pour
+   que marqueur et pion ne cachent ni la maison des Guilis ni le lagon du
+   Dodo. `WorldMapPanel.ts` : champ `marker` par destination, `routeVia`
+   relevé sur la route peinte, pion animé. Test : `scripts/smoke_carte_monde.mjs`.
 
    ✅ **Relecture `pixel-artist` faite (28/09/2026)**, sans dessin ni
    livraison (demande de l'utilisateur). La fiche initiale avait été rédigée

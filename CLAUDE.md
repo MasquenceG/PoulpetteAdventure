@@ -215,6 +215,10 @@ Beta 1**.
   (`assets-src/objets/arret_bus/`, arrêt sur une case, bas du cadre sur le
   bas de la case via `Game.ts::busDrawY`). Test de fumée :
   `scripts/smoke_carte_luxembourg.mjs`.
+- **Carte du monde** (branche `claude/luxembourg-assets`, en attente de
+  l'avis de l'utilisateur) : `world_map_bg` 960×432, un marqueur par
+  destination (`map_marker_<lieu>`, 32×32 × 3) et `map_poulpette` 24×24 × 4,
+  `assets-src/ui/carte_monde/`. Test de fumée : `scripts/smoke_carte_monde.mjs`.
 - **Tailles** : `S(fichier, frames, largeurImage, hauteurImage,
   largeurDessinée, hauteurDessinée)` dans `Sprites.ts`. Un asset Aseprite est
   dessiné à sa taille en jeu (image = taille dessinée). Le moteur ignore un

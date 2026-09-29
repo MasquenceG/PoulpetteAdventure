@@ -163,11 +163,16 @@ function verifie(nom, ok, detail) {
   const buf1 = await p.screenshot({ path: `${OUT}/bus-mondemap.png` });
   // Depuis la refonte « zoom entier » (ROADMAP.md étape 8), la carte du monde
   // se dessine dans l'espace du monde : ni fraction d'écran ni fx/fy fixes ne
-  // tiennent plus (ça dépend du zoom entier de l'écran). On repère le
-  // marqueur de Luxembourg-Ville par sa couleur placeholder (repli sans
-  // sprite, voir WorldMapPanel.ts) : sa présence prouve à la fois que le
-  // monde est ouvert et donne les coordonnées du tap.
-  const marker = centre(buf1, "c9a35a");
+  // tiennent plus (ça dépend du zoom entier de l'écran). Depuis la livraison
+  // des marqueurs dessinés (plus de pastille placeholder), on repère celui de
+  // Luxembourg-Ville par le rouge de son drapeau (#e0413f, propre à ce
+  // marqueur) : sa présence prouve que le monde est ouvert ; on tape sur son
+  // ancre (688, 276 dans world_map_bg), convertie comme WorldMapPanel.
+  const drapeau = centre(buf1, "e0413f");
+  const sc = Math.max(1, Math.round((VP.height * DPR) / 320)) / DPR;
+  const offX = Math.round((VP.width / sc - 960) / 2);
+  const offY = Math.round((VP.height / sc - 432) / 2);
+  const marker = drapeau ? { x: (offX + 688) * sc, y: (offY + 276) * sc } : null;
   verifie("Le bus ouvre la carte du monde (marqueur Luxembourg visible)", !!marker, JSON.stringify(marker));
   if (marker) await p.mouse.click(marker.x, marker.y);
   await p.waitForTimeout(300);

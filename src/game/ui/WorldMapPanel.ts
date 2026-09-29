@@ -1,5 +1,5 @@
 import type { MapId } from "../save/SaveManager";
-import type { SpriteBank } from "../render/Sprites";
+import { frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
 
 /** Comment on rejoint cette destination : détermine le style du marqueur et du trait de route. */
 type Transport = "boat" | "bus";
@@ -16,6 +16,12 @@ interface Destination {
   revealOnly?: boolean;
   /** Mode de transport pour la rejoindre (Le Bato depuis l'île des Guilis, ou le bus depuis Normandie). */
   transport: Transport;
+  /**
+   * Marqueur dédié à cette destination (choix de l'utilisateur : une
+   * vignette par lieu plutôt qu'un marqueur par mode de transport) —
+   * planche de 3 frames : normal / sélectionné / verrouillé.
+   */
+  marker: SpriteId;
   /** Couleur de la pastille placeholder (repli si le sprite marqueur n'est pas livré). */
   color: string;
   /**
@@ -41,6 +47,7 @@ const DESTINATIONS: Destination[] = [
     stars: 1,
     info: "Ta maison, Guili et la plage.",
     transport: "boat",
+    marker: "map_marker_guilis",
     color: "#5aa84e"
   },
   {
@@ -51,6 +58,7 @@ const DESTINATIONS: Destination[] = [
     stars: 1,
     info: "Le jardin de cassonade de la Petite chouette.",
     transport: "boat",
+    marker: "map_marker_dodo",
     color: "#d9a3b8"
   },
   {
@@ -62,6 +70,7 @@ const DESTINATIONS: Destination[] = [
     info: "Un bocage inconnu, et la piste de ChatChoux et Choupisson.",
     revealOnly: true,
     transport: "boat",
+    marker: "map_marker_normandie",
     color: "#8a9e5a"
   },
   {
@@ -73,13 +82,15 @@ const DESTINATIONS: Destination[] = [
     info: "Un long trajet en bus depuis Normandie, sur la piste de Choupisson.",
     revealOnly: true,
     transport: "bus",
+    marker: "map_marker_luxembourg",
     color: "#c9a35a",
+    // Relevé sur la route de terre peinte dans `world_map_bg` (courbe lissée,
+    // imprimée par assets-src/ui/carte_monde/world_map_bg.lua au build) :
+    // les points ambrés tombent au centre de la route.
     routeVia: [
-      [256, 262],
-      [330, 288],
-      [450, 296],
-      [570, 300],
-      [688, 276]
+      [256, 262], [268, 267], [286, 275], [307, 282], [330, 288], [357, 291],
+      [387, 293], [419, 295], [450, 296], [480, 298], [510, 300], [540, 301],
+      [570, 300], [602, 295], [637, 288], [667, 281], [688, 276]
     ]
   }
 ];
@@ -92,7 +103,7 @@ const TAP_R = 46;
 const HERE_LIFT = 8;
 /** Décalage centre-cadre -> pieds sur `poulpette_idle` (48×48, pieds ligne 36 : 36 - 24, voir `Sprites.ts`). */
 const POULPETTE_IDLE_FEET_OFFSET = 12;
-/** Même décalage sur `map_poulpette` (24×24, pieds ligne 21 : 21 - 12), pas encore livré — voir ROADMAP.md étape 8. */
+/** Même décalage sur `map_poulpette` (24×24, pieds ligne 21 : 21 - 12). */
 const MAP_POULPETTE_FEET_OFFSET = 9;
 
 /**
@@ -375,9 +386,8 @@ export class WorldMapPanel {
     const locked = !this.unlocked.has(d.id);
     const selected = this.selected === d.id;
 
-    const markerSprite = d.transport === "bus" ? "map_marker_city" : "map_marker_island";
     const frame = locked ? 2 : selected ? 1 : 0;
-    if (!sprites?.draw(ctx, markerSprite, frame, p.x, p.y)) {
+    if (!sprites?.draw(ctx, d.marker, frame, p.x, p.y)) {
       // Repli placeholder : île = pastille ronde (terre vue de haut), ville =
       // pastille arrondie carrée (pâté de maisons) — anneau doré + 🔒
       // uniquement en l'absence de sprite (voir ROADMAP.md étape 8, point 4).
@@ -420,7 +430,10 @@ export class WorldMapPanel {
     p: { x: number; y: number },
     sprites?: SpriteBank
   ): void {
-    if (sprites?.draw(ctx, "map_poulpette", 0, p.x, p.y - HERE_LIFT - MAP_POULPETTE_FEET_OFFSET)) return;
+    // Respiration au rythme de `poulpette_idle` (4 images/s). Le jeu est en
+    // pause sous le panneau : horloge murale, sans allocation.
+    const breath = frameAt(performance.now() / 1000, 4, 4);
+    if (sprites?.draw(ctx, "map_poulpette", breath, p.x, p.y - HERE_LIFT - MAP_POULPETTE_FEET_OFFSET)) return;
     if (sprites?.draw(ctx, "poulpette_idle", 0, p.x, p.y - HERE_LIFT - POULPETTE_IDLE_FEET_OFFSET)) return;
 
     const r = 9;

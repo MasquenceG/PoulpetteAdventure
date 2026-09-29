@@ -184,12 +184,16 @@ export const SPRITES = {
   // 1 pixel = 1 unité, comme les cartes et Poulpette en jeu normal.
   // Fond : 960×432, 1 frame, dessiné à 1:1 centré (`WorldMapPanel.drawBackground`).
   world_map_bg: S("world_map_bg.png", 1, 960, 432, 960, 432),
-  // Marqueurs : 32×32 unités, planche de 3 frames (normal/sélectionné/verrouillé).
-  map_marker_island: S("map_marker_island.png", 3, 32, 32, 32, 32),
-  map_marker_city: S("map_marker_city.png", 3, 32, 32, 32, 32),
-  // Mini-Poulpette dédiée à la carte du monde, pas encore dessinée : tant
-  // qu'elle n'est pas livrée, `WorldMapPanel` retombe sur `poulpette_idle` à
-  // 1:1 (jamais réduite), voir ROADMAP.md étape 8, point 6.
+  // Marqueurs PAR DESTINATION (choix de l'utilisateur) : 32×32 unités,
+  // planche de 3 frames (normal/sélectionné/verrouillé), dessinés avec
+  // Aseprite (assets-src/ui/carte_monde/).
+  map_marker_guilis: S("map_marker_guilis.png", 3, 32, 32, 32, 32),
+  map_marker_dodo: S("map_marker_dodo.png", 3, 32, 32, 32, 32),
+  map_marker_normandie: S("map_marker_normandie.png", 3, 32, 32, 32, 32),
+  map_marker_luxembourg: S("map_marker_luxembourg.png", 3, 32, 32, 32, 32),
+  // Mini-Poulpette dédiée à la carte du monde (24×24, bas ligne 21, 4 frames
+  // de respiration) ; sans elle, `WorldMapPanel` retombe sur `poulpette_idle`
+  // à 1:1 (jamais réduite).
   map_poulpette: S("map_poulpette.png", 4, 24, 24, 24, 24)
 } as const;
 
