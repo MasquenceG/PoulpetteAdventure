@@ -1,0 +1,26 @@
+# ui_badge -- construit par interface.lua, puis retouchable a la main.
+# Pastille « nouveau » (orange du Crabe, point d'exclamation creme), 14x15,
+# posee sur le haut droit d'un bouton rond.
+size 14 15
+scale 16
+
+include ../palette_ui.pxs
+
+frame nouveau 250
+layer pastille
+..............
+....OOOOOO....
+...OXXXXXXO...
+..OXXXLCXXxO..
+.OXXxxLCxxxxO.
+.OXXxxLCxxxxO.
+.OXxxxLCxxxRO.
+.OXxxxLCxxxRO.
+.OxxxxxxxxRRO.
+.OxxxxLCxxRRO.
+.OrxRRCsRRRrO.
+..OrRRRRRRrO..
+...OrrrrrrO...
+....OOOOOO....
+..............
+

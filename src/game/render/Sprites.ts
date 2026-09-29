@@ -189,6 +189,22 @@ export const SPRITES = {
   item_cle_appartement: S("item_cle_appartement.png", 1, 68, 68, 26, 26),
   // Interface
   ui_heart: S("ui_heart.png", 2, 16, 16),
+  // Interface pixel art (assets-src/ui/interface/, règles : assets-src/ui/
+  // README.md) : dessinée en « pixels d'interface », affichés à un nombre
+  // ENTIER de pixels réels (`src/game/ui/UiPixels.ts`, 3 sur le téléphone
+  // visé) — jamais via `SpriteBank.draw` en unités monde. Taille dessinée =
+  // taille de l'image : ces valeurs ne servent qu'au contrôle des dimensions.
+  // Bouton du Sac : normal / appuyé / ouvert / ouvert appuyé.
+  ui_bag_button: S("ui_bag_button.png", 4, 48, 48),
+  ui_badge: S("ui_badge.png", 1, 14, 15), // pastille « nouveau »
+  ui_frame: S("ui_frame.png", 1, 40, 40), // cadre 9 tranches (coins 12, bords 16)
+  ui_tab: S("ui_tab.png", 2, 24, 26), // onglet 3 tranches : inactif / actif
+  ui_tab_icons: S("ui_tab_icons.png", 3, 12, 12), // sac / Poulpette / quêtes
+  ui_divider: S("ui_divider.png", 1, 16, 5), // séparateur 3 tranches (bouts 4)
+  ui_slot: S("ui_slot.png", 2, 20, 20), // case 9 tranches (coins 6) : normale / légendaire
+  ui_bar: S("ui_bar.png", 2, 12, 10), // barre 3 tranches (bouts 4) : cadre / remplissage
+  ui_toggle: S("ui_toggle.png", 2, 26, 14), // interrupteur : coupé / activé
+  ui_marks: S("ui_marks.png", 4, 11, 11), // puce / coche / flèche / étincelle
   // Carte du monde (voir ROADMAP.md, Beta 1, fiche « Carte du monde »,
   // section revue par pixel-artist le 28/09/2026) : dessinée dans l'espace du
   // monde, au zoom entier du jeu (`Game.scale`), pas étirée en plein écran —
@@ -288,6 +304,15 @@ export class SpriteBank {
   /** Une planche est-elle disponible ? */
   has(id: SpriteId): boolean {
     return this.sheets.get(id)?.ready === true;
+  }
+
+  /**
+   * Image d'une planche prête (null sinon) : pour les découpes au pixel près
+   * de l'interface (9 tranches, 3 tranches, voir `ui/UiPixels.ts`).
+   */
+  image(id: SpriteId): HTMLImageElement | null {
+    const sheet = this.sheets.get(id);
+    return sheet?.ready ? sheet.image : null;
   }
 
   get loaded(): boolean {

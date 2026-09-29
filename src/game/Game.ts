@@ -31,6 +31,7 @@ import { DialogueBox } from "./ui/DialogueBox";
 import { InventoryPanel } from "./ui/InventoryPanel";
 import { WorldMapPanel } from "./ui/WorldMapPanel";
 import { HousePanel } from "./ui/HousePanel";
+import { setUiDensity } from "./ui/UiPixels";
 import { Audio } from "./audio";
 import { SPRITES, SpriteBank, type SpriteId } from "./render/Sprites";
 import { CutoutBank } from "./render/CutoutBank";
@@ -1537,6 +1538,9 @@ export class Game {
     // visible varie donc un peu selon l'écran (≈ 11 cases sur un 1080p).
     const devicePerUnit = Math.max(1, Math.round((this.height * dpr) / (VISIBLE_TILES_Y * TILE)));
     this.scale = devicePerUnit / dpr;
+    // Pixels d'interface (HUD, Sac) : un nombre entier de pixels réels chacun,
+    // taille CSS stable d'un écran à l'autre (voir ui/UiPixels.ts).
+    setUiDensity(dpr);
     this.controls.layout(this.width, this.height);
   }
 
@@ -1950,7 +1954,7 @@ export class Game {
     ctx.restore();
 
     this.drawHud(ctx);
-    this.controls.draw(ctx);
+    this.controls.draw(ctx, this.sprites);
     this.inventoryPanel.draw(
       ctx,
       this.width,

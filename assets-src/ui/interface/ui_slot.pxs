@@ -1,0 +1,54 @@
+# ui_slot -- construit par interface.lua, puis retouchable a la main.
+# Case d'une rangee du Sac en 9 tranches : coins 6, milieu 8 aux lignes et
+# colonnes identiques (etire). Normale : creux bleu nuit. Legendaire : bord de laiton.
+size 20 20
+scale 12
+
+include ../palette_ui.pxs
+
+frame normale 100
+layer case
+..EEEEEEEEEEEEEEEE..
+.EKKKKKKKKKKKKKKKKE.
+EkkkkkkkkkkkkkkkkkkE
+EkkkkkkkkkkkkkkkkkkE
+EkkkkkkkkkkkkkkkkkkE
+EkkkkkkkkkkkkkkkkkkE
+EkkkkkkkkkkkkkkkkkkE
+EkkkkkkkkkkkkkkkkkkE
+EkkkkkkkkkkkkkkkkkkE
+EkkkkkkkkkkkkkkkkkkE
+EkkkkkkkkkkkkkkkkkkE
+EkkkkkkkkkkkkkkkkkkE
+EkkkkkkkkkkkkkkkkkkE
+EkkkkkkkkkkkkkkkkkkE
+EkkkkkkkkkkkkkkkkkkE
+EkkkkkkkkkkkkkkkkkkE
+EkkkkkkkkkkkkkkkkkkE
+EkkkkkkkkkkkkkkkkkkE
+.EqqqqqqqqqqqqqqqqE.
+..EEEEEEEEEEEEEEEE..
+
+frame legendaire 100
+layer case
+..YYYYYyyyyyyyyyyy..
+.YKKKKKKKKKKKKKKKKv.
+Ykkkkkkkkkkkkkkkkkkv
+Ykkkkkkkkkkkkkkkkkkv
+Ykkkkkkkkkkkkkkkkkkv
+Ykkkkkkkkkkkkkkkkkkv
+Ykkkkkkkkkkkkkkkkkkv
+ykkkkkkkkkkkkkkkkkkv
+ykkkkkkkkkkkkkkkkkkv
+ykkkkkkkkkkkkkkkkkkv
+ykkkkkkkkkkkkkkkkkkv
+ykkkkkkkkkkkkkkkkkkv
+ykkkkkkkkkkkkkkkkkkv
+ykkkkkkkkkkkkkkkkkkv
+ykkkkkkkkkkkkkkkkkkv
+ykkkkkkkkkkkkkkkkkkv
+ykkkkkkkkkkkkkkkkkkv
+ykkkkkkkkkkkkkkkkkkv
+.vqqqqqqqqqqqqqqqqv.
+..vvvvvvvvvvvvvvvv..
+

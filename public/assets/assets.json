@@ -1,6 +1,96 @@
 {
   "$comment": "Registre de provenance des sprites. Une entrée par fichier livré dans public/assets/. Voir README.md de ce dossier.",
   "assets": {
+    "ui_bag_button.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_bag_button.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "bouton du Sac (HUD) : medaillon creme et sac a dos de cuir ; frames normal / appuye / ouvert (referme le Sac, anneau de laiton) / ouvert appuye ; pixels d'interface (UiPixels.ts) ; genere par interface.lua ; creation originale",
+      "frames": 4,
+      "frameWidth": 48,
+      "frameHeight": 48
+    },
+    "ui_badge.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_badge.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "pastille « nouveau » orange sur le bouton du Sac ; genere par interface.lua",
+      "frames": 1,
+      "frameWidth": 14,
+      "frameHeight": 15
+    },
+    "ui_frame.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_frame.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "cadre de panneau en 9 tranches (cuir cousu, coins de laiton, interieur bleu nuit) : coins 12, bords de 16 repetes ; genere par interface.lua",
+      "frames": 1,
+      "frameWidth": 40,
+      "frameHeight": 40
+    },
+    "ui_tab.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_tab.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "onglet en 3 tranches (bouts 8) : inactif (cuir pique) / actif (bleu nuit borde de laiton) ; genere par interface.lua",
+      "frames": 2,
+      "frameWidth": 24,
+      "frameHeight": 26
+    },
+    "ui_tab_icons.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_tab_icons.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "pictos d'onglet : sac / tete de Poulpette / parchemin ; genere par interface.lua",
+      "frames": 3,
+      "frameWidth": 12,
+      "frameHeight": 12
+    },
+    "ui_divider.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_divider.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "separateur en 3 tranches : tige de laiton entre deux rivets ; genere par interface.lua",
+      "frames": 1,
+      "frameWidth": 16,
+      "frameHeight": 5
+    },
+    "ui_slot.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_slot.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "case d'une rangee du Sac en 9 tranches (coins 6, milieu uniforme etire) : normale / legendaire ; genere par interface.lua",
+      "frames": 2,
+      "frameWidth": 20,
+      "frameHeight": 20
+    },
+    "ui_bar.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_bar.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "barre en 3 tranches (bouts 4, milieu uniforme etire) : cadre de laiton / remplissage bleu XP ; genere par interface.lua",
+      "frames": 2,
+      "frameWidth": 12,
+      "frameHeight": 10
+    },
+    "ui_toggle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_toggle.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "interrupteur : coupe (gris) / active (vert) ; genere par interface.lua",
+      "frames": 2,
+      "frameWidth": 26,
+      "frameHeight": 14
+    },
+    "ui_marks.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_marks.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "marques de liste : puce bulle / coche / fleche / etincelle ; genere par interface.lua",
+      "frames": 4,
+      "frameWidth": 11,
+      "frameHeight": 11
+    },
     "world_map_bg.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/ui/carte_monde/world_map_bg.lua",

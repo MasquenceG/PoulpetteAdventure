@@ -7,6 +7,9 @@
  * - détection de tap (pour cliquer sur les PNJ et dans les panneaux).
  */
 
+import type { SpriteBank } from "../render/Sprites";
+import { UI_PX, uiSpriteCentered } from "../ui/UiPixels";
+
 export interface TapEvent {
   x: number; // coordonnées écran (CSS px)
   y: number;
@@ -61,6 +64,7 @@ export class TouchControls {
   private attackZone: ButtonZone = { cx: 0, cy: 0, r: 42 };
   private inventoryZone: ButtonZone = { cx: 0, cy: 0, r: 30 };
   private attackPressed = 0; // timestamp du dernier appui (pour le feedback visuel)
+  private inventoryPressed = 0; // idem pour le bouton du Sac (frame « appuyé » du sprite)
 
   constructor(private canvas: HTMLCanvasElement) {
     canvas.addEventListener("pointerdown", (e) => this.onPointerDown(e));
@@ -96,6 +100,7 @@ export class TouchControls {
       return;
     }
     if (this.inputMode !== "panel" && this.inZone(x, y, this.inventoryZone)) {
+      this.inventoryPressed = performance.now();
       this.onInventory?.();
       return;
     }
@@ -161,11 +166,11 @@ export class TouchControls {
   }
 
   /** Dessine le joystick et les boutons (coordonnées écran). */
-  draw(ctx: CanvasRenderingContext2D): void {
+  draw(ctx: CanvasRenderingContext2D, sprites?: SpriteBank): void {
     // Un panneau couvre le jeu : aucun contrôle affiché ni actif
     if (this.inputMode === "panel") return;
     if (this.inputMode === "inventory") {
-      this.drawBagButton(ctx);
+      this.drawBagButton(ctx, sprites);
       return;
     }
     // Joystick dynamique
@@ -228,12 +233,32 @@ export class TouchControls {
     ctx.textBaseline = "middle";
     ctx.fillText("⚔", this.attackZone.cx, this.attackZone.cy);
 
-    this.drawBagButton(ctx);
+    this.drawBagButton(ctx, sprites);
     ctx.textBaseline = "alphabetic";
   }
 
-  /** Bouton 🎒 : le seul qui reste actif quand le sac est ouvert. */
-  private drawBagButton(ctx: CanvasRenderingContext2D): void {
+  /**
+   * Bouton du Sac : le seul qui reste actif quand le sac est ouvert.
+   * Sprite `ui_bag_button` (pixels d'interface, voir `ui/UiPixels.ts`)
+   * centré sur la zone de tap — sac fermé, ou ouvert quand c'est lui qui
+   * referme le Sac, et enfoncé 150 ms après un appui. Repli sans sprite :
+   * cercle translucide et 🎒.
+   */
+  private drawBagButton(ctx: CanvasRenderingContext2D, sprites?: SpriteBank): void {
+    const z = this.inventoryZone;
+    const pressed = performance.now() - this.inventoryPressed < 150;
+    const frame = (this.inputMode === "inventory" ? 2 : 0) + (pressed ? 1 : 0);
+    if (uiSpriteCentered(ctx, sprites, "ui_bag_button", frame, z.cx, z.cy)) {
+      // Pastille « nouveau » sur le haut droit du médaillon (face centrée
+      // 2 px au-dessus du centre du cadre) : décalage en pixels d'interface.
+      if (this.inventoryBadge) {
+        const u = UI_PX.css;
+        if (!uiSpriteCentered(ctx, sprites, "ui_badge", 0, z.cx + 14 * u, z.cy - 16 * u)) {
+          this.drawBadgeFallback(ctx);
+        }
+      }
+      return;
+    }
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = "bold 20px monospace";
@@ -248,15 +273,21 @@ export class TouchControls {
     ctx.fillText("🎒", this.inventoryZone.cx, this.inventoryZone.cy);
 
     // Pastille « quelque chose de nouveau »
-    if (this.inventoryBadge) {
-      ctx.fillStyle = "#ff8c2e";
-      ctx.beginPath();
-      ctx.arc(this.inventoryZone.cx + 20, this.inventoryZone.cy - 20, 9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 13px monospace";
-      ctx.fillText("!", this.inventoryZone.cx + 20, this.inventoryZone.cy - 19);
-    }
+    if (this.inventoryBadge) this.drawBadgeFallback(ctx);
+    ctx.textBaseline = "alphabetic";
+  }
+
+  /** Pastille « nouveau » vectorielle (repli sans `ui_badge`). */
+  private drawBadgeFallback(ctx: CanvasRenderingContext2D): void {
+    ctx.fillStyle = "#ff8c2e";
+    ctx.beginPath();
+    ctx.arc(this.inventoryZone.cx + 20, this.inventoryZone.cy - 20, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 13px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("!", this.inventoryZone.cx + 20, this.inventoryZone.cy - 19);
     ctx.textBaseline = "alphabetic";
   }
 }
