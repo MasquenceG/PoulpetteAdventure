@@ -133,10 +133,11 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |
 | `map_normandie` (60×44) | rendu par tuiles | 1920×1408 | **intégrée** (étape 6) : `assets-src/cartes/normandie/normandie.lua` |
 | `ui_heart` | cœurs dessinés par le code | 16×16 × 2 | nouveau |
-| `prop_bus`, `map_luxembourg`, `map_clausen_bar`, `map_appartement_miteux`, `map_appartement_miteux_chambre` | rendu par tuiles | voir fiche étape 8 | description de `GAME_DESIGN.md`/`ROADMAP.md` (étape 8, pas encore dessiné) |
+| `prop_bus`, `map_luxembourg` | rendu par tuiles | 32×56 ; 1920×1408 | **intégrés** (étape 8) : `assets-src/objets/arret_bus/`, `assets-src/cartes/luxembourg/luxembourg.lua` |
+| `map_clausen_bar`, `map_appartement_miteux`, `map_appartement_miteux_chambre` | rendu par tuiles | 512×352, 448×288, 320×224 | **intégrées** (étape 8) : `assets-src/cartes/clausen_bar/`, `appartement_miteux/`, `appartement_miteux_chambre/` |
 | `npc_charel`, `npc_dede`, `npc_petit_choupisson` | placeholders (déclarés, non livrés) | voir fiche étape 8 | description de `GAME_DESIGN.md`/`ROADMAP.md` (étape 8, pas encore dessiné) |
 | `item_cle_appartement` | pastille de couleur | natif 68×68 → 26 px CSS | fiche étape 8 |
-| `world_map_bg`, `map_marker_island`, `map_marker_city`, `map_poulpette` (proposé) | placeholders géométriques (`WorldMapPanel.ts`) | 960×432 ; 32×32 × 3 ; 24×24 × 4 (unités monde, zoom entier) — **prérequis moteur** avant livraison, voir fiche étape 8 | fiche étape 8 |
+| `world_map_bg`, `map_marker_guilis`/`_dodo`/`_normandie`/`_luxembourg`, `map_poulpette` | ✅ dessinés avec Aseprite (`assets-src/ui/carte_monde/`), avis de l'utilisateur attendu | 960×432 ; 32×32 × 3 par destination ; 24×24 × 4 (unités monde, zoom entier) | fiche étape 8 |
 
 Les planches `tile_*` et `prop_*` déclarées dans `Sprites.ts` ne servent plus
 depuis les cartes peintes : à retirer à la fin, pas à dessiner.
@@ -498,7 +499,19 @@ et validée avant la suivante :
      **arrêt de bus** sur une seule case (poteau à pictogramme + petit abri,
      ~32×56, bas sur le bas de la case) — le bus lui-même n'apparaît alors
      que sur la carte du monde. (b) ne demande aucun changement de grille.
-   - **Carte Luxembourg-Ville** (`map_luxembourg`, carte `luxembourg`) —
+   - [x] **Arrêt de bus** — **tranché par l'utilisateur : option (b)**, un
+     arrêt sur une seule case, pas un vrai bus. Dessiné le 28/09/2026
+     (`assets-src/objets/arret_bus/prop_bus.pxs`, 32×56, poteau BUS et
+     abri vitré bleu-gris, dalle de béton), en attente de l'avis de
+     l'utilisateur. `Game.ts::busDrawY` pose le bas du cadre sur le bas de
+     la case ; aucune grille modifiée. Contrôle sur les deux cartes :
+     `assets-src/objets/arret_bus/controle.lua`.
+   - [x] **Carte Luxembourg-Ville** dessinée le 28/09/2026
+     (`assets-src/cartes/luxembourg/luxembourg.lua`, 1920×1408), en attente
+     de l'avis de l'utilisateur. Test : `scripts/smoke_carte_luxembourg.mjs`.
+     Écart assumé : les `Tile.Flower` sont praticables, donc peintes en
+     parterres à ras du sol (pas en pots, qui auraient l'air d'obstacles).
+   - **Carte Luxembourg-Ville** (fiche d'origine) (`map_luxembourg`, carte `luxembourg`) —
      60×44 cases = **1920×1408** (même taille que `map_normandie`), 1 pixel =
      1 unité monde. Sol pavé (`Tile.Pavement` = `#9a9488`, à peindre en pavés
      façon centre-ville plutôt qu'en herbe) ; façade continue de bâtiments en
@@ -521,7 +534,15 @@ et validée avant la suivante :
      « ancienne zone industrielle rénovée »), sud-est, autour de la case
      (51, 37) — quelques blocs de béton (`Tile.Rock` réutilisée) et un arbre
      isolé ; c'est là que Petit-Choupisson apparaît.
-   - **Clausen** (`map_clausen_bar`, carte `clausenBar`) — 16×11 cases =
+   - [x] **Clausen** (`map_clausen_bar`, carte `clausenBar`, dessiné le
+     28/09/2026, en attente de l'avis de l'utilisateur :
+     `assets-src/cartes/clausen_bar/clausen_bar.lua` — murs d'ardoise,
+     enseigne CLAUSEN en néon rose, étagères de bouteilles rétroéclairées,
+     carreaux de ciment hexagonaux, comptoir de chêne à bandeau LED ambre et
+     façade de tasseaux, tireuse, alambic de cuivre et son serpentin,
+     tabourets de cuir, table bistrot en marbre ; derrière : frigos vitrés,
+     fûts, casiers, caillebotis où se tient Charel. Veste et clé non
+     peintes) — 16×11 cases =
      **512×352**. Bar moderne : comptoir (`Tile.BarCounter` = `#7a4a2a`) en
      ligne horizontale complète sur la rangée y=5 (x=1 à 14), séparant
      l'arrière-comptoir (haut, jamais accessible — **Charel** s'y tient en
@@ -531,8 +552,13 @@ et validée avant la suivante :
      veste de Choupisson et la clé y sont posées (tap pour les récupérer).
      Deux tabourets devant le comptoir (`Tile.Chair`), cases (6,6) et (10,6).
      Sortie au centre du mur sud (8,10).
-   - **Appartement miteux, entrée/cuisine** (`map_appartement_miteux`, carte
-     `appartementMiteux`) — 14×9 cases = **448×288** (même grille que le
+   - [x] **Appartement miteux, entrée/cuisine** (`map_appartement_miteux`, carte
+     `appartementMiteux`, dessiné le 28/09/2026, en attente de l'avis de
+     l'utilisateur : `assets-src/cartes/appartement_miteux/`, murs et parquet
+     communs aux deux pièces dans `miteux.lua` — plâtre jauni, humidité,
+     fissures, parquet à l'anglaise usé, chemin de couloir élimé, porte de
+     la chambre écaillée, cuisine : évier plein, plaque poussiéreuse,
+     placard qui pend) — 14×9 cases = **448×288** (même grille que le
      Premier appartement de Normandie, `ROOM_SIZE[1]`). « Blanc avec parquet
      à l'intérieur » (demande utilisateur, murs `Tile.Wall` classiques pour
      l'instant) : entrée simple, sans salon. Coin cuisine minuscule et sale
@@ -540,8 +566,11 @@ et validée avant la suivante :
      poussiéreuse plutôt qu'en herbe), cases (2,2)–(3,2). Porte vers la
      chambre au centre du mur nord (7,0) (`Tile.DoorChambre`). Sortie au
      centre du mur sud (7,8), vers Luxembourg-Ville.
-   - **Appartement miteux, chambre** (`map_appartement_miteux_chambre`, carte
-     `appartementMiteuxChambre`) — 10×7 cases = **320×224** (volontairement
+   - [x] **Appartement miteux, chambre** (`map_appartement_miteux_chambre`, carte
+     `appartementMiteuxChambre`, dessinée le 28/09/2026, en attente de l'avis
+     de l'utilisateur : `assets-src/cartes/appartement_miteux_chambre/` —
+     lit de métal au matelas nu taché, bureau de mélaminé, lampe, tasse,
+     fenêtre au store cassé, radiateur ; la note n'est pas peinte) — 10×7 cases = **320×224** (volontairement
      plus petite que le reste de l'appartement, « minuscule » au sens du
      texte). Lit sans drap contre le mur gauche (`Tile.BareBed` = `#7a7368`,
      à peindre sans literie, matelas nu), cases (1,2)–(2,2). Bureau contre le
@@ -549,29 +578,43 @@ et validée avant la suivante :
      terminé ! » y est posée. Sortie au centre du mur sud (5,6), vers
      l'entrée de l'appartement (pas directement Luxembourg-Ville, même
      principe que Devoir surveillé → Hall d'entrée).
-   - **Charel** (PNJ, `npc_charel`) — un jeune barman luxembourgeois, pur
-     décor (parle en luxembourgeois, aucune quête ni objet donné en
-     dialogue — voir `GAME_DESIGN.md` section 6). Aucune description
-     physique n'est encore fixée par l'utilisateur au-delà de « jeune
-     barman » : ne pas lui inventer d'apparence détaillée sans confirmation.
-     Même convention de rayon de collision que les autres PNJ humains
-     (`Npc.radius` = 12, bas du personnage = centre du cadre + rayon).
-   - **Dédé** (PNJ, `npc_dede`) — le serveur du Rotomagus (Normandie, pas
-     Luxembourg-Ville), posé dans l'intérieur déjà peint du Rotomagus
-     (`map_rotomagus`). Aucune description physique fixée par l'utilisateur :
-     ne pas inventer sans confirmation, comme Charel.
-   - **Petit-Choupisson** (PNJ, `npc_petit_choupisson`) — un petit hérisson
-     (« ils se connaissent avec Poulpette », `brouillon-histoire.md`), posé
-     à Belval. Stationnaire, « ! » au-dessus de la tête comme les autres PNJ
-     de quête. Aucune palette ni taille fixée par l'utilisateur au-delà de
-     « petit hérisson » : cohérent en gabarit avec les autres PNJ animaux
-     (Marmotte 80×80, chouette 64×64) plutôt qu'humain (Geoffrey/Yoann/Dédé/
-     Charel, ~64×80 à 64×96) — mais à confirmer par l'utilisateur avant de
-     dessiner, pas une évidence tranchée d'office ici.
-   - **Clé de l'appartement miteux** (`item_cle_appartement`) — icône du Sac,
-     objet de quête unique (pas légendaire, section normale du Sac). Palette
-     placeholder actuelle : `#c9c04a` (jaune-doré). Même convention que les
-     autres icônes du Sac : natif 68×68, affiché 26 px CSS.
+   - [x] **Charel** (PNJ, `npc_charel`, 28/09/2026, en attente de l'avis
+     de l'utilisateur) — jeune barman aux cheveux noirs peignés sur le côté
+     (description figée dans `GAME_DESIGN.md`), chemise blanche manches
+     retroussées, tablier à bavette bordeaux ; il essuie un verre avec un
+     torchon bleu ciel (animation d'attente). Natif 192×288, affiché 64×96,
+     bas ligne 60, « ! » à 44. Création originale,
+     `assets-src/personnages/charel/charel.lua`. Il se tient juste derrière
+     le comptoir de Clausen : ses pieds touchent le bord arrière du plateau
+     (le moteur n'a pas encore de calque de premier plan pour cacher ses
+     jambes derrière le comptoir, même cas que Yoann).
+   - [x] **Dédé** (PNJ, `npc_dede`, 28/09/2026, en attente de l'avis de
+     l'utilisateur) — serveur grand et dégingandé (petite tête sur un long
+     cou, oreilles un peu décollées, cheveux châtains en bataille), gilet
+     anthracite à boutons sur chemise blanche et nœud papillon, long
+     pantalon noir, plateau levé avec un verre de vin, torchon sur le bras.
+     Natif 192×360, affiché 64×120 (plus grand que Geoffrey), bas ligne 72,
+     « ! » à 57. Création originale, `assets-src/personnages/dede/dede.lua`,
+     posé sur le tapis central du Rotomagus (`dedeSpot`).
+   - [x] **Petit-Choupisson** (PNJ, `npc_petit_choupisson`, 28/09/2026, en
+     attente de l'avis de l'utilisateur) — jeune hérisson trapu vu de face,
+     gabarit des PNJ animaux (comme la chouette) : boule de piquants brun
+     clair à pointes pâles en deux rangs, mèches ébouriffées sur le front et
+     trois épis sur le crâne, grand visage-ventre crème, museau pointu et
+     truffe noire, petites pattes roses. Attente : petit rebond, épis qui
+     ondulent. Natif 192×192, affiché 64×64, bas ligne 44, « ! » à 26.
+     Création originale, `assets-src/personnages/petit_choupisson/`.
+   - [x] **Clé de l'appartement miteux** (`item_cle_appartement`,
+     28/09/2026, en attente de l'avis de l'utilisateur) — vieille clé en
+     laiton posée en diagonale (anneau, bague, panneton à deux dents), avec
+     un porte-clé en carton rose (le rose de la façade de l'Appartement
+     miteux) qui pend à l'anneau. Pas d'étincelles (objet de quête, pas
+     légendaire). Natif 68×68, affiché 26 px CSS,
+     `assets-src/objets/cle_appartement/cle_appartement.lua`.
+   - Contrôle en jeu des trois PNJ et de la clé : `scripts/smoke_pnj_luxembourg.mjs`.
+   - Contrôle en jeu des trois intérieurs (collisions, portes, taps sur la
+     table, la cuisine et le bureau peints) :
+     `scripts/smoke_interieurs_luxembourg.mjs`.
    - **Carte du monde** (`WorldMapPanel.ts`) — refonte du visuel demandée par
      l'utilisateur (« quelque chose du genre "carte du monde pixel" »). Fiche
      **relue et corrigée par `pixel-artist` le 28/09/2026** (voir la note en
@@ -749,6 +792,17 @@ et validée avant la suivante :
          lieu d'une ligne droite à travers champs. Route peinte en tons de
          chemin sombres (`#a07c4b`/`#b8905a`) pour que l'ambre ressorte.
 
+   ✅ **Carte du monde dessinée (29/09/2026, en attente de l'avis de
+   l'utilisateur)** : `world_map_bg` 960×432, quatre marqueurs **par
+   destination** (tranché par l'utilisateur : `map_marker_guilis`,
+   `map_marker_dodo`, `map_marker_normandie`, `map_marker_luxembourg`,
+   32×32 × 3 frames, à la place de `map_marker_island`/`map_marker_city`)
+   et `map_poulpette` 24×24 × 4 frames, dans `assets-src/ui/carte_monde/`.
+   Ancres de la fiche gardées telles quelles ; les îles sont placées pour
+   que marqueur et pion ne cachent ni la maison des Guilis ni le lagon du
+   Dodo. `WorldMapPanel.ts` : champ `marker` par destination, `routeVia`
+   relevé sur la route peinte, pion animé. Test : `scripts/smoke_carte_monde.mjs`.
+
    ✅ **Relecture `pixel-artist` faite (28/09/2026)**, sans dessin ni
    livraison (demande de l'utilisateur). La fiche initiale avait été rédigée
    par la session `senior-developer` sans consultation (l'agent n'était pas
@@ -757,8 +811,8 @@ et validée avant la suivante :
    (point ouvert). Relu sans changement : Luxembourg-Ville, ses intérieurs,
    la clé et les PNJ — dimensions tirées du code, à revérifier au moment de
    dessiner comme d'habitude. **Restent à trancher avec l'utilisateur avant
-   de dessiner** : marqueurs par transport ou par destination, bus à
-   l'échelle ou arrêt de bus, et l'apparence de Charel, Dédé et
+   de dessiner** : marqueurs par transport ou par destination, (bus :
+   tranché, arrêt de bus sur une case), et l'apparence de Charel, Dédé et
    Petit-Choupisson.
 
 **Agents** : **pixel-artist** (dessin Aseprite, intégration des assets),

@@ -208,6 +208,17 @@ Beta 1**.
   originales dans `assets-src/personnages/`. Contrôle dans le décor :
   `assets-src/personnages/controle_pnj.lua`. Test de fumée :
   `scripts/smoke_pnj_normandie.mjs`.
+- **Luxembourg-Ville extérieure et arrêt de bus** (branche
+  `claude/luxembourg-assets`, en attente de l'avis de l'utilisateur) :
+  `map_luxembourg.png` 1920×1408 (`assets-src/cartes/luxembourg/`, grille
+  contrôlée contre le jeu) et `prop_bus.png` 32×56
+  (`assets-src/objets/arret_bus/`, arrêt sur une case, bas du cadre sur le
+  bas de la case via `Game.ts::busDrawY`). Test de fumée :
+  `scripts/smoke_carte_luxembourg.mjs`.
+- **Carte du monde** (branche `claude/luxembourg-assets`, en attente de
+  l'avis de l'utilisateur) : `world_map_bg` 960×432, un marqueur par
+  destination (`map_marker_<lieu>`, 32×32 × 3) et `map_poulpette` 24×24 × 4,
+  `assets-src/ui/carte_monde/`. Test de fumée : `scripts/smoke_carte_monde.mjs`.
 - **Tailles** : `S(fichier, frames, largeurImage, hauteurImage,
   largeurDessinée, hauteurDessinée)` dans `Sprites.ts`. Un asset Aseprite est
   dessiné à sa taille en jeu (image = taille dessinée). Le moteur ignore un

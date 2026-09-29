@@ -9,6 +9,84 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-28 — branche `claude/luxembourg-assets`
+
+- **Carte du monde dessinée avec Aseprite** (`assets-src/ui/carte_monde/`,
+  créations originales, en attente de l'avis de l'utilisateur) :
+  - **`world_map_bg`** (960×432, 1 pixel = 1 unité, `world_map_bg.lua`) :
+    la Mer des Bulles (bulles et vaguelettes, bord plus sombre raccord avec
+    le remplissage `#172f6e`), l'île des Guilis et l'île du Dodo
+    recalculées depuis la grille du jeu à 3 px par case (maison au toit
+    rouge, ponton, lagon, récifs, jardin de cassonade ; grille du Dodo
+    contrôlée contre `grille_dodo.json`), le continent au sud (plage,
+    bocage en patchwork, bois, collines, route de terre d'ouest en est).
+    Normandie et Luxembourg-Ville restent génériques (pas de divulgâchage).
+  - **Marqueurs par destination** (choix de l'utilisateur, remplacent
+    `map_marker_island`/`map_marker_city`) : `map_marker_guilis` (maison),
+    `map_marker_dodo` (plant de cassonade), `map_marker_normandie` (tête de
+    Vache), `map_marker_luxembourg` (toits d'ardoise et clocher ; drapeau retiré à la demande de l'utilisateur, il rappelait celui des Pays-Bas),
+    32×32 × 3 frames (normal / sélectionné avec liseré doré / verrouillé
+    gris à cadenas), générés par `marqueurs.lua`.
+  - **`map_poulpette`** (24×24 × 4 frames, bas ligne 21) : mini-Poulpette
+    redessinée (pas une réduction), respiration d'1 px.
+  - Code (`WorldMapPanel.ts`) : champ `marker` par destination au lieu du
+    choix par mode de transport ; `routeVia` du bus relevé sur la route
+    peinte (17 points lissés) ; `map_poulpette` animé (horloge murale, 4
+    images/s). `smoke_luxembourg.mjs` repère désormais le marqueur de
+    Luxembourg-Ville par son ancre convertie en coordonnées écran (crème du
+    médaillon, aucune couleur de vignette), et Dédé / Charel /
+    Petit-Choupisson par une teinte de leur sprite livré au lieu des
+    anciennes couleurs de placeholder : plus aucun échec. Test de fumée : `scripts/smoke_carte_monde.mjs`
+    (téléphone visé, 1080p, repli densité 2 ; tap sur le Dodo puis voyage).
+  - Revue à la taille du téléphone : `assets-src/ui/carte_monde/revue.lua`.
+
+- **PNJ de la piste du Luxembourg dessinés avec Aseprite** (créations
+  originales, natif ×3, downscale plus-proche-voisin) : **Dédé**
+  (`npc_dede`, 192×360 → 64×120, serveur dégingandé, gilet anthracite,
+  plateau levé), **Charel** (`npc_charel`, 192×288 → 64×96, jeune barman
+  qui essuie un verre) et **Petit-Choupisson** (`npc_petit_choupisson`,
+  192×192 → 64×64, jeune hérisson ébouriffé). Entrées ajoutées dans
+  `NPC_SPRITES`/`NPC_MARKER` (`Npc.ts`) et `SPRITES` (`Sprites.ts`).
+- **Clé de l'appartement miteux** (`item_cle_appartement`, 68×68) : vieille
+  clé en laiton et porte-clé en carton rose, icône du Sac.
+- **Les trois intérieurs de Luxembourg-Ville peints avec Aseprite**
+  (créations originales, 1 pixel = 1 unité, grilles contrôlées contre le
+  jeu par `dump_map.ts`) : **Clausen** (`map_clausen_bar`, 512×352, bar
+  moderne : néon CLAUSEN, étagères rétroéclairées, carreaux hexagonaux,
+  comptoir de chêne à LED, alambic de cuivre, tabourets, table bistrot),
+  **l'Appartement miteux** (`map_appartement_miteux`, 448×288 : plâtre
+  jauni, parquet usé, cuisine sale, porte de la chambre écaillée) et **sa
+  chambre** (`map_appartement_miteux_chambre`, 320×224 : lit au matelas nu,
+  bureau). Murs et parquet partagés dans `assets-src/cartes/appartement_miteux/miteux.lua` ;
+  `interieur.lua` connaît les nouvelles tuiles. Test de fumée :
+  `scripts/smoke_interieurs_luxembourg.mjs` (collisions, portes, taps sur
+  la table, la cuisine et le bureau peints).
+- **Carte extérieure de Luxembourg-Ville peinte avec Aseprite**
+  (`map_luxembourg`, 1920×1408, création originale,
+  `assets-src/cartes/luxembourg/luxembourg.lua`) : pavés de rue,
+  trottoirs dallés à bordure de granit, places pavées en éventail, rails
+  du tram sur le boulevard nord, immeubles haussmanniens à la
+  luxembourgeoise (pierre ou enduit pastel, balcons filants, toits à la
+  Mansart, drapeaux), Clausen (devanture de bar éclairée, enseigne
+  CLAUSEN), l'Appartement miteux (façade rose défraîchie, numéro 13),
+  Gare centrale (verrière, voie de bus), Belval (dalles de béton, acier
+  Corten, terrasse en bois, haut fourneau dans la bordure est). Grille
+  contrôlée contre le jeu (`dump_map.ts luxembourg`).
+- **Arrêt de bus** (`prop_bus`, 32×56, `assets-src/objets/arret_bus/`) :
+  poteau BUS et petit abri vitré sur une seule case (choix de
+  l'utilisateur : un arrêt, pas un vrai bus à l'échelle). Même sprite en
+  Normandie (48,24, une fois débloqué) et à la Gare centrale (11,38).
+  `Sprites.ts` déclare 32×56 ; `Game.ts::busDrawY` pose le bas du cadre
+  sur le bas de la case `Tile.Bus`. Test de fumée :
+  `scripts/smoke_carte_luxembourg.mjs` (carte chargée à sa taille,
+  collisions contre Clausen, une façade décorative, le pourtour, un bloc
+  de Belval et la porte fermée de l'Appartement miteux, porte de Clausen
+  vers l'intérieur, arrêt visible aux deux endroits et absent en
+  Normandie avant déblocage).
+- Test de fumée : `scripts/smoke_pnj_luxembourg.mjs` (sprites chargés,
+  visibles et animés, tap sur chaque PNJ avec effet vérifié, icône lue dans
+  le Sac).
+
 ### 2026-09-28 — branche `claude/normandie-fin-luxembourg`
 
 - **Fin de la scène du Rotomagus** : **Dédé**, le serveur (`Game.ts::populateRotomagus`/`talkToDede`,

@@ -1,5 +1,5 @@
 import type { MapId } from "../save/SaveManager";
-import type { SpriteBank } from "../render/Sprites";
+import { frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
 
 /** Comment on rejoint cette destination : détermine le style du marqueur et du trait de route. */
 type Transport = "boat" | "bus";
@@ -16,6 +16,12 @@ interface Destination {
   revealOnly?: boolean;
   /** Mode de transport pour la rejoindre (Le Bato depuis l'île des Guilis, ou le bus depuis Normandie). */
   transport: Transport;
+  /**
+   * Marqueur dédié à cette destination (choix de l'utilisateur : une
+   * vignette par lieu plutôt qu'un marqueur par mode de transport) —
+   * planche de 3 frames : normal / sélectionné / verrouillé.
+   */
+  marker: SpriteId;
   /** Couleur de la pastille placeholder (repli si le sprite marqueur n'est pas livré). */
   color: string;
   /**
@@ -41,6 +47,7 @@ const DESTINATIONS: Destination[] = [
     stars: 1,
     info: "Ta maison, Guili et la plage.",
     transport: "boat",
+    marker: "map_marker_guilis",
     color: "#5aa84e"
   },
   {
@@ -51,6 +58,7 @@ const DESTINATIONS: Destination[] = [
     stars: 1,
     info: "Le jardin de cassonade de la Petite chouette.",
     transport: "boat",
+    marker: "map_marker_dodo",
     color: "#d9a3b8"
   },
   {
@@ -62,6 +70,7 @@ const DESTINATIONS: Destination[] = [
     info: "Un bocage inconnu, et la piste de ChatChoux et Choupisson.",
     revealOnly: true,
     transport: "boat",
+    marker: "map_marker_normandie",
     color: "#8a9e5a"
   },
   {
@@ -73,13 +82,15 @@ const DESTINATIONS: Destination[] = [
     info: "Un long trajet en bus depuis Normandie, sur la piste de Choupisson.",
     revealOnly: true,
     transport: "bus",
+    marker: "map_marker_luxembourg",
     color: "#c9a35a",
+    // Relevé sur la route de terre peinte dans `world_map_bg` (courbe lissée,
+    // imprimée par assets-src/ui/carte_monde/world_map_bg.lua au build) :
+    // les points ambrés tombent au centre de la route.
     routeVia: [
-      [256, 262],
-      [330, 288],
-      [450, 296],
-      [570, 300],
-      [688, 276]
+      [256, 262], [268, 267], [286, 275], [307, 282], [330, 288], [357, 291],
+      [387, 293], [419, 295], [450, 296], [480, 298], [510, 300], [540, 301],
+      [570, 300], [602, 295], [637, 288], [667, 281], [688, 276]
     ]
   }
 ];
@@ -92,7 +103,7 @@ const TAP_R = 46;
 const HERE_LIFT = 8;
 /** Décalage centre-cadre -> pieds sur `poulpette_idle` (48×48, pieds ligne 36 : 36 - 24, voir `Sprites.ts`). */
 const POULPETTE_IDLE_FEET_OFFSET = 12;
-/** Même décalage sur `map_poulpette` (24×24, pieds ligne 21 : 21 - 12), pas encore livré — voir ROADMAP.md étape 8. */
+/** Même décalage sur `map_poulpette` (24×24, pieds ligne 21 : 21 - 12). */
 const MAP_POULPETTE_FEET_OFFSET = 9;
 
 /**
@@ -124,6 +135,11 @@ export class WorldMapPanel {
   /** Décalage entier (unités monde) du fond peint, recalculé à chaque `draw`. */
   private bgOffsetX = 0;
   private bgOffsetY = 0;
+  /** Segment de route à deux points, réutilisé à chaque image (pas d'allocation au rendu). */
+  private readonly boatSegment: [number, number][] = [
+    [0, 0],
+    [0, 0]
+  ];
 
   show(currentMap: MapId): void {
     this.open = true;
@@ -320,45 +336,72 @@ export class WorldMapPanel {
    * la couleur et le rythme, pas l'épaisseur (une unité pour les deux).
    */
   private drawRoutes(ctx: CanvasRenderingContext2D, visible: Destination[]): void {
-    const hub = visible.find((d) => d.id === "guilis");
+    const hub = this.findDestination(visible, "guilis");
     if (hub) {
-      const hubPos = this.anchorWorld(hub);
       for (const d of visible) {
         if (d.transport !== "boat" || d.id === hub.id) continue;
-        this.drawPixelDashes(ctx, [hubPos, this.anchorWorld(d)], "#f2fbff", 3, 6);
+        // Deux points réutilisés d'une image à l'autre : pas d'allocation dans la boucle de rendu
+        const seg = this.boatSegment;
+        seg[0][0] = hub.ax;
+        seg[0][1] = hub.ay;
+        seg[1][0] = d.ax;
+        seg[1][1] = d.ay;
+        this.drawPixelDashes(ctx, seg, "#f2fbff", 3, 6);
       }
     }
 
-    const busHub = visible.find((d) => d.id === "normandie");
+    const busHub = this.findDestination(visible, "normandie");
     if (busHub) {
       for (const d of visible) {
         if (d.transport !== "bus") continue;
-        const points = d.routeVia
-          ? d.routeVia.map(([x, y]) => ({ x: this.bgOffsetX + x, y: this.bgOffsetY + y }))
-          : [this.anchorWorld(busHub), this.anchorWorld(d)];
+        let points: ReadonlyArray<readonly [number, number]>;
+        if (d.routeVia) {
+          points = d.routeVia;
+        } else {
+          const seg = this.boatSegment;
+          seg[0][0] = busHub.ax;
+          seg[0][1] = busHub.ay;
+          seg[1][0] = d.ax;
+          seg[1][1] = d.ay;
+          points = seg;
+        }
         this.drawPixelDashes(ctx, points, "#efc321", 1, 3);
       }
     }
   }
 
-  /** Polyligne `points`, tracée unité par unité, pointillés opaques (`dashOn` unités pleines sur `dashPeriod`). */
+  /** Destination `id` parmi `visible`, sans fermeture ni allocation (appelé à chaque image). */
+  private findDestination(visible: Destination[], id: MapId): Destination | undefined {
+    for (let i = 0; i < visible.length; i++) if (visible[i].id === id) return visible[i];
+    return undefined;
+  }
+
+  /**
+   * Polyligne `points` (coordonnées du fond peint, décalées ici de
+   * `bgOffsetX/Y`), tracée unité par unité, pointillés opaques (`dashOn`
+   * unités pleines sur `dashPeriod`).
+   */
   private drawPixelDashes(
     ctx: CanvasRenderingContext2D,
-    points: { x: number; y: number }[],
+    points: ReadonlyArray<readonly [number, number]>,
     color: string,
     dashOn: number,
     dashPeriod: number
   ): void {
     ctx.fillStyle = color;
+    const ox = this.bgOffsetX;
+    const oy = this.bgOffsetY;
     let cursor = 0;
     for (let i = 0; i < points.length - 1; i++) {
-      const a = points[i];
-      const b = points[i + 1];
-      const steps = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y)));
+      const ax = ox + points[i][0];
+      const ay = oy + points[i][1];
+      const bx = ox + points[i + 1][0];
+      const by = oy + points[i + 1][1];
+      const steps = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay)));
       for (let s = 0; s <= steps; s++) {
         if (cursor % dashPeriod < dashOn) {
           const t = s / steps;
-          ctx.fillRect(Math.round(a.x + (b.x - a.x) * t), Math.round(a.y + (b.y - a.y) * t), 1, 1);
+          ctx.fillRect(Math.round(ax + (bx - ax) * t), Math.round(ay + (by - ay) * t), 1, 1);
         }
         cursor++;
       }
@@ -375,9 +418,8 @@ export class WorldMapPanel {
     const locked = !this.unlocked.has(d.id);
     const selected = this.selected === d.id;
 
-    const markerSprite = d.transport === "bus" ? "map_marker_city" : "map_marker_island";
     const frame = locked ? 2 : selected ? 1 : 0;
-    if (!sprites?.draw(ctx, markerSprite, frame, p.x, p.y)) {
+    if (!sprites?.draw(ctx, d.marker, frame, p.x, p.y)) {
       // Repli placeholder : île = pastille ronde (terre vue de haut), ville =
       // pastille arrondie carrée (pâté de maisons) — anneau doré + 🔒
       // uniquement en l'absence de sprite (voir ROADMAP.md étape 8, point 4).
@@ -420,7 +462,10 @@ export class WorldMapPanel {
     p: { x: number; y: number },
     sprites?: SpriteBank
   ): void {
-    if (sprites?.draw(ctx, "map_poulpette", 0, p.x, p.y - HERE_LIFT - MAP_POULPETTE_FEET_OFFSET)) return;
+    // Respiration au rythme de `poulpette_idle` (4 images/s). Le jeu est en
+    // pause sous le panneau : horloge murale, sans allocation.
+    const breath = frameAt(performance.now() / 1000, 4, 4);
+    if (sprites?.draw(ctx, "map_poulpette", breath, p.x, p.y - HERE_LIFT - MAP_POULPETTE_FEET_OFFSET)) return;
     if (sprites?.draw(ctx, "poulpette_idle", 0, p.x, p.y - HERE_LIFT - POULPETTE_IDLE_FEET_OFFSET)) return;
 
     const r = 9;

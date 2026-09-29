@@ -100,6 +100,15 @@ export const SPRITES = {
   // Vache (pature) : 4 frames de marche de profil vers la droite (miroir par
   // Npc.draw), natif 192x192, AFFICHEE 64x64, sabots ligne 44.
   npc_vache: S("npc_vache.png", 4, 192, 192, 64, 64),
+  // Dédé (Rotomagus) : serveur grand et dégingandé, natif 192x360, AFFICHE
+  // 64x120, bas ligne 72.
+  npc_dede: S("npc_dede.png", 4, 192, 360, 64, 120),
+  // Charel (Clausen, derrière le comptoir) : jeune barman, natif 192x288,
+  // AFFICHE 64x96, bas ligne 60.
+  npc_charel: S("npc_charel.png", 4, 192, 288, 64, 96),
+  // Petit-Choupisson (Belval) : jeune hérisson trapu, gabarit des PNJ
+  // animaux (comme la chouette), natif 192x192, AFFICHE 64x64, bas ligne 44.
+  npc_petit_choupisson: S("npc_petit_choupisson.png", 4, 192, 192, 64, 64),
   // Tuiles
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
   // tuiles et dessinée à la taille de la carte en unités monde (deux derniers
@@ -116,8 +125,9 @@ export const SPRITES = {
   map_boucherie: S("map_boucherie.png", 1, 448, 288, 448, 288), // 14×9
   map_rotomagus: S("map_rotomagus.png", 1, 640, 416, 640, 416), // 20×13
   // Luxembourg-Ville et ses intérieurs (voir ROADMAP.md, Beta 1, fiche
-  // « Luxembourg-Ville » pour les specs détaillées) : pas encore dessinés,
-  // le rendu par tuiles reste actif tant qu'ils ne sont pas livrés.
+  // « Luxembourg-Ville » pour les specs détaillées). La carte extérieure est
+  // dessinée avec Aseprite (assets-src/cartes/luxembourg/) ; tant qu'un
+  // intérieur n'est pas livré, son rendu par tuiles reste actif.
   map_luxembourg: S("map_luxembourg.png", 1, 1920, 1408, 1920, 1408), // 60×44
   map_clausen_bar: S("map_clausen_bar.png", 1, 512, 352, 512, 352), // 16×11
   map_appartement_miteux: S("map_appartement_miteux.png", 1, 448, 288, 448, 288), // 14×9
@@ -139,7 +149,11 @@ export const SPRITES = {
   prop_bed: S("prop_bed.png"),
   prop_workbench: S("prop_workbench.png"),
   prop_boat: S("prop_boat.png"),
-  prop_bus: S("prop_bus.png"),
+  // Arrêt de bus (poteau + petit abri, sur une seule case) : dessiné avec
+  // Aseprite (assets-src/objets/arret_bus/), 1 pixel = 1 unité. Le bas du
+  // cadre tombe sur le bas de la case Tile.Bus (Game.ts::busDrawY), le haut
+  // dépasse de 24 unités sur la case du dessus (vue 3/4).
+  prop_bus: S("prop_bus.png", 1, 32, 56, 32, 56),
   prop_house: S("prop_house.png"),
   prop_door: S("prop_door.png"),
   // Ressources posées sur les cartes : résolution native, dessinées sur ~30 unités
@@ -170,12 +184,16 @@ export const SPRITES = {
   // 1 pixel = 1 unité, comme les cartes et Poulpette en jeu normal.
   // Fond : 960×432, 1 frame, dessiné à 1:1 centré (`WorldMapPanel.drawBackground`).
   world_map_bg: S("world_map_bg.png", 1, 960, 432, 960, 432),
-  // Marqueurs : 32×32 unités, planche de 3 frames (normal/sélectionné/verrouillé).
-  map_marker_island: S("map_marker_island.png", 3, 32, 32, 32, 32),
-  map_marker_city: S("map_marker_city.png", 3, 32, 32, 32, 32),
-  // Mini-Poulpette dédiée à la carte du monde, pas encore dessinée : tant
-  // qu'elle n'est pas livrée, `WorldMapPanel` retombe sur `poulpette_idle` à
-  // 1:1 (jamais réduite), voir ROADMAP.md étape 8, point 6.
+  // Marqueurs PAR DESTINATION (choix de l'utilisateur) : 32×32 unités,
+  // planche de 3 frames (normal/sélectionné/verrouillé), dessinés avec
+  // Aseprite (assets-src/ui/carte_monde/).
+  map_marker_guilis: S("map_marker_guilis.png", 3, 32, 32, 32, 32),
+  map_marker_dodo: S("map_marker_dodo.png", 3, 32, 32, 32, 32),
+  map_marker_normandie: S("map_marker_normandie.png", 3, 32, 32, 32, 32),
+  map_marker_luxembourg: S("map_marker_luxembourg.png", 3, 32, 32, 32, 32),
+  // Mini-Poulpette dédiée à la carte du monde (24×24, bas ligne 21, 4 frames
+  // de respiration) ; sans elle, `WorldMapPanel` retombe sur `poulpette_idle`
+  // à 1:1 (jamais réduite).
   map_poulpette: S("map_poulpette.png", 4, 24, 24, 24, 24)
 } as const;
 

@@ -6,6 +6,9 @@ const NPC_SPRITES: Record<string, SpriteId> = {
   chouette: "npc_chouette",
   geoffrey: "npc_geoffrey",
   yoann: "npc_yoann",
+  dede: "npc_dede",
+  charel: "npc_charel",
+  petit_choupisson: "npc_petit_choupisson",
   // Les trois Vaches de la pâture (Game.ts::populateNormandie) partagent un sprite
   vache0: "npc_vache",
   vache1: "npc_vache",
@@ -15,13 +18,17 @@ const NPC_SPRITES: Record<string, SpriteId> = {
 /**
  * Hauteur du « ! » au-dessus du centre (unités monde) quand le sprite est
  * livré : juste au-dessus de la tête dessinée (toque de la Marmotte, mèche de
- * Geoffrey et chapeau melon de Yoann compris).
+ * Geoffrey, chapeau melon de Yoann, épi de Dédé et épis de Petit-Choupisson
+ * compris).
  */
 const NPC_MARKER: Record<string, number> = {
   marmotte: 40,
   chouette: 28,
   geoffrey: 47,
-  yoann: 38
+  yoann: 38,
+  dede: 57,
+  charel: 44,
+  petit_choupisson: 26
 };
 
 /** Zone (unités monde) dans laquelle un PNJ erre sans jamais en sortir. */

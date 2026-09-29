@@ -6,13 +6,20 @@
 //   npx tsx assets-src/cartes/dump_map.ts dodo > dodo.json
 //   npx tsx assets-src/cartes/dump_map.ts maison > maison.json
 //   npx tsx assets-src/cartes/dump_map.ts normandie > normandie.json
+//   npx tsx assets-src/cartes/dump_map.ts luxembourg > luxembourg.json
 //   npx tsx assets-src/cartes/dump_map.ts appartement > appartement.json
 //   npx tsx assets-src/cartes/dump_map.ts esigelecHall > esigelec_hall.json
 //   npx tsx assets-src/cartes/dump_map.ts devoirSurveille > devoir_surveille.json
 //   npx tsx assets-src/cartes/dump_map.ts boucherie > boucherie.json
 //   npx tsx assets-src/cartes/dump_map.ts rotomagus > rotomagus.json
+//   npx tsx assets-src/cartes/dump_map.ts clausenBar > clausen_bar.json
+//   npx tsx assets-src/cartes/dump_map.ts appartementMiteux > appartement_miteux.json
+//   npx tsx assets-src/cartes/dump_map.ts appartementMiteuxChambre > appartement_miteux_chambre.json
 import { Tile, TILE } from "../../src/game/constants";
+import { AppartementMiteuxChambreInterior } from "../../src/game/world/AppartementMiteuxChambreInterior";
+import { AppartementMiteuxInterior } from "../../src/game/world/AppartementMiteuxInterior";
 import { ApartmentInterior } from "../../src/game/world/ApartmentInterior";
+import { ClausenBarInterior } from "../../src/game/world/ClausenBarInterior";
 import { BoucherieInterior } from "../../src/game/world/BoucherieInterior";
 import { DevoirSurveilleInterior } from "../../src/game/world/DevoirSurveilleInterior";
 import { DodoIsland } from "../../src/game/world/DodoIsland";
@@ -20,6 +27,7 @@ import { EsigelecHallInterior } from "../../src/game/world/EsigelecHallInterior"
 import type { GameMap } from "../../src/game/world/GameMap";
 import { GuilisIsland } from "../../src/game/world/GuilisIsland";
 import { HomeInterior } from "../../src/game/world/HomeInterior";
+import { LuxembourgVille } from "../../src/game/world/LuxembourgVille";
 import { Normandie } from "../../src/game/world/Normandie";
 import { RotomagusInterior } from "../../src/game/world/RotomagusInterior";
 
@@ -36,6 +44,12 @@ if (id === "normandie") {
   const n = new Normandie();
   map = n;
   points = { spawn: n.spawn, boatSpot: n.boatSpot, buildings: n.buildings, cowPasture: n.cowPasture };
+} else if (id === "luxembourg") {
+  // Porte de l'Appartement miteux posée fermée (Tile.DoorClosed) : état de la
+  // carte au chargement, avant unlockAppartementMiteux()
+  const l = new LuxembourgVille();
+  map = l;
+  points = { spawn: l.spawn, busSpot: l.busSpot, belvalSpot: l.belvalSpot, buildings: l.buildings };
 } else if (id === "maison") {
   // Niveau 1 : l'amélioration de la maison est désactivée (voir CLAUDE.md)
   const home = new HomeInterior(1);
@@ -61,6 +75,18 @@ if (id === "normandie") {
   const r = new RotomagusInterior();
   map = r;
   points = { spawn: r.spawn };
+} else if (id === "clausenBar") {
+  const c = new ClausenBarInterior();
+  map = c;
+  points = { spawn: c.spawn, charelSpot: c.charelSpot, counterFront: c.counterFront, keyTable: c.keyTable };
+} else if (id === "appartementMiteux") {
+  const a = new AppartementMiteuxInterior();
+  map = a;
+  points = { spawn: a.spawn, returnFromChambre: a.returnFromChambre, kitchen: a.kitchen };
+} else if (id === "appartementMiteuxChambre") {
+  const c = new AppartementMiteuxChambreInterior();
+  map = c;
+  points = { spawn: c.spawn, deskPickup: c.deskPickup };
 } else if (id === "dodo") {
   const dodo = new DodoIsland();
   map = dodo;

@@ -35,10 +35,14 @@ M.Tile = {
   Floor = 7, Wall = 8, Exit = 13, WallWhite = 23, Sofa = 24, TvStand = 25, TableWhite = 26,
   Desk = 27, TeacherDesk = 28, DoorDst = 29, GlassWall = 30, Chair = 31, LoungeTable = 32,
   ButcherCounter = 33, MeatFridge = 35, DinerTable = 36,
+  -- Luxembourg-Ville : Clausen, Appartement miteux (entree/cuisine, chambre)
+  BarCounter = 42, CopperStill = 43, BackTable = 44, DirtyKitchen = 45, DoorChambre = 46,
+  BareBed = 47, StudyDesk = 48,
 }
 local SOLID = {
   [8] = true, [23] = true, [24] = true, [25] = true, [26] = true, [27] = true, [28] = true,
   [30] = true, [31] = true, [32] = true, [33] = true, [35] = true, [36] = true,
+  [42] = true, [43] = true, [44] = true, [45] = true, [47] = true, [48] = true,
 }
 M.SOLID = SOLID
 
