@@ -9,6 +9,27 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-29 — branche `claude/monstres-luxembourg-assets`
+
+- **Sprites des monstres de Luxembourg-Ville**, dessinés avec Aseprite
+  (créations originales, natif 144×144 × 4 frames affiché 48×48, en
+  attente de l'avis de l'utilisateur) :
+  - `monster_pigeon` (`assets-src/monstres/pigeon/pigeon.lua`) : pigeon
+    biset tout rond, gris-bleu, collier irisé vert et violet, aile claire à
+    deux barres sombres, pattes roses, bec à cère blanche, œil cerné
+    d'orange ; frames debout, pas, picorage, pas. Le jabot « gonfle » au
+    télégraphe par l'agrandissement ×1,2 que le moteur applique déjà.
+  - `monster_renert` (`assets-src/monstres/renert/renert.lua`) : renard roux
+    chibi, museau pointu, grandes oreilles à bout sombre, joues et ventre
+    crème, chaussettes sombres, queue en panache à bout crème ; 4 frames de
+    trot.
+  - Aucun changement de code moteur : `Sprites.ts` les déclarait déjà.
+    Provenance dans `assets.json`.
+- `scripts/smoke_monstres_luxembourg.mjs` : nouvelle partie « sprites »
+  (planches chargées, monstres dessinés avec leurs teintes propres, plus de
+  placeholder, animés), capture du télégraphe ; le témoin de Belval tolère
+  quelques pixels du renard voisin qui dépassent au bord de l'écran.
+
 ### 2026-09-29 — branche `claude/cle-table-clausen`
 
 - **La clé de l'Appartement miteux se voit sur la table du fond de Clausen**
