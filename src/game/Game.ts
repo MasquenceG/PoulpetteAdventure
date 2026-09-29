@@ -1124,6 +1124,11 @@ export class Game {
     }
 
     if (this.currentMapId === "clausenBar") {
+      if (this.nearTap(wx, wy, this.maps.clausenBar.still)) {
+        this.audio.play("dialogue");
+        this.dialogue.show("L'alambic", ["Très bel alambic. Je ne devrais pas y toucher."]);
+        return;
+      }
       const table = this.maps.clausenBar.keyTable;
       if (this.nearTap(wx, wy, table)) {
         this.audio.play("dialogue");

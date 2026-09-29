@@ -23,6 +23,8 @@ export class ClausenBarInterior extends GameMap {
   readonly counterFront: { x: number; y: number };
   /** Centre de la table du fond : tap pour trouver la clé de l'appartement. */
   readonly keyTable: { x: number; y: number };
+  /** Centre de l'alambic en cuivre : tap pour le texte d'ambiance. */
+  readonly still: { x: number; y: number };
 
   constructor() {
     super(16, 11);
@@ -36,6 +38,7 @@ export class ClausenBarInterior extends GameMap {
     this.charelSpot = { x: (doorX + 0.5) * TILE, y: 4.5 * TILE };
     this.counterFront = { x: (doorX + 0.5) * TILE, y: 6.5 * TILE };
     this.keyTable = { x: 3.5 * TILE, y: 9.5 * TILE };
+    this.still = { x: (doorX + 0.5) * TILE, y: 8.5 * TILE };
   }
 
   private generate(): void {
