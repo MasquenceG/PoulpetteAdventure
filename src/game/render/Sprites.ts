@@ -200,10 +200,10 @@ export const SPRITES = {
   ui_frame: S("ui_frame.png", 1, 40, 40), // cadre 9 tranches (coins 12, bords 16)
   ui_tab: S("ui_tab.png", 2, 24, 26), // onglet 3 tranches : inactif / actif
   ui_tab_icons: S("ui_tab_icons.png", 3, 12, 12), // sac / Poulpette / quêtes
-  ui_divider: S("ui_divider.png", 1, 16, 5), // séparateur 3 tranches (bouts 4)
+  ui_divider: S("ui_divider.png", 1, 16, 5), // séparateur : tige de laiton étirable
   ui_slot: S("ui_slot.png", 2, 20, 20), // case 9 tranches (coins 6) : normale / légendaire
   ui_bar: S("ui_bar.png", 2, 12, 10), // barre 3 tranches (bouts 4) : cadre / remplissage
-  ui_toggle: S("ui_toggle.png", 2, 26, 14), // interrupteur : coupé / activé
+  ui_toggle: S("ui_toggle.png", 2, 36, 18), // interrupteur : coupé / activé
   ui_marks: S("ui_marks.png", 4, 11, 11), // puce / coche / flèche / étincelle
   // Carte du monde (voir ROADMAP.md, Beta 1, fiche « Carte du monde »,
   // section revue par pixel-artist le 28/09/2026) : dessinée dans l'espace du

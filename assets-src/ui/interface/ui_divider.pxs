@@ -1,6 +1,6 @@
 # ui_divider -- construit par interface.lua, puis retouchable a la main.
-# Separateur en 3 tranches : rivets de 4 aux bouts, tige de laiton de 3 px
-# (lignes 1 a 3) au milieu, colonnes identiques (etirable ou repetable).
+# Separateur : tige de laiton de 3 px (lignes 1 a 3), posee d'un bord
+# interieur du cadre a l'autre ; colonnes identiques (etirable).
 size 16 5
 scale 16
 
@@ -8,9 +8,9 @@ include ../palette_ui.pxs
 
 frame separateur 100
 layer tige
-.OO..........OO.
-OYyOYYYYYYYYOYyO
-OyvOyyyyyyyyOyvO
-OvVOvvvvvvvvOvVO
-.OO..........OO.
+................
+YYYYYYYYYYYYYYYY
+yyyyyyyyyyyyyyyy
+vvvvvvvvvvvvvvvv
+................
 

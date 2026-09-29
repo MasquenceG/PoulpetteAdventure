@@ -5,10 +5,10 @@
 --   ui_frame       40x40 x 1  cadre de panneau en 9 tranches (coins 12, bords 16 repetables)
 --   ui_tab         24x26 x 2  onglet en 3 tranches (bouts 8, milieu 8) : inactif / actif
 --   ui_tab_icons   12x12 x 3  pictos d'onglet : sac / Poulpette / quetes
---   ui_divider     16x5  x 1  separateur en 3 tranches (bouts 4, milieu 8)
+--   ui_divider     16x5  x 1  separateur : tige de laiton, colonnes identiques
 --   ui_slot        20x20 x 2  case d'une rangee en 9 tranches (coins 6, milieu 8 uniforme) : normale / legendaire
 --   ui_bar         12x10 x 2  barre en 3 tranches (bouts 4, milieu 4 uniforme) : cadre / remplissage
---   ui_toggle      26x14 x 2  interrupteur : coupe / active
+--   ui_toggle      36x18 x 2  interrupteur : coupe / active
 --   ui_marks       11x11 x 4  puce bulle / coche / fleche / etincelle
 --
 --   .\ase.ps1 lua assets-src\ui\interface\interface.lua --out assets-src\ui\interface
@@ -271,12 +271,12 @@ local function backpackOpen(cy)
   over(c, body)
   -- ce qui depasse : un beignet rose (anneau) et un coquillage creme
   local goods = cv(BW, BW)
-  stamp(goods, 17, y0 - 3, {
-    ".OOOO.",
-    "OppppO",
-    "OpOOPO",
-    "OpPPPO",
-    ".OOOO.",
+  stamp(goods, 16, y0 - 3, {
+    ".OOOOO.",
+    "OppWppO",
+    "OpOOOPO",
+    "OPPPPPO",
+    ".OOOOO.",
   })
   stamp(goods, 26, y0 - 3, {
     ".OOO.",
@@ -537,19 +537,16 @@ write("ui_tab_icons", 12, 12, {
 })
 
 -- ================================================================ separateur
--- tige de laiton de 3 px (lignes 1-3) entre deux rivets ronds (bouts 4).
+-- tige de laiton de 3 px (lignes 1-3), d'un bord interieur du cadre a l'autre ; colonnes identiques.
 local divider = cv(16, 5)
 do
   for x = 0, 15 do divider:set(x, 1, "Y"); divider:set(x, 2, "y"); divider:set(x, 3, "v") end
-  local STUD = { ".OO.", "OYyO", "OyvO", "OvVO", ".OO." }
-  checkRows("STUD", STUD, 4)
-  stamp(divider, 0, 0, STUD)
-  stamp(divider, 12, 0, STUD)
+
 end
 write("ui_divider", 16, 5, { { name = "separateur", ms = 100, layers = { { name = "tige", cv = divider } } } }, {
   "ui_divider -- construit par interface.lua, puis retouchable a la main.",
-  "Separateur en 3 tranches : rivets de 4 aux bouts, tige de laiton de 3 px",
-  "(lignes 1 a 3) au milieu, colonnes identiques (etirable ou repetable).",
+  "Separateur : tige de laiton de 3 px (lignes 1 a 3), posee d'un bord",
+  "interieur du cadre a l'autre ; colonnes identiques (etirable).",
 })
 
 -- ================================================================ case de rangee
@@ -639,38 +636,45 @@ write("ui_bar", 12, 10, {
 })
 
 -- ================================================================ interrupteur
+-- 36x18 : piste en pilule (lignes 5-12, tranche d'1 px ligne 13) et gros
+-- bouton creme a tranche (comme les medaillons). Active : piste verte, bouton
+-- a droite, trait clair « | » ; coupe : piste grise, bouton a gauche, rond « o ».
+local TGW, TGH = 36, 18
 local function toggle(on)
-  local c = cv(26, 14)
-  -- piste (pilule) : lignes 3-10, colonnes 3-22, tranche d'1 px dessous
-  local track = cv(26, 14)
-  for y = 4, 10 do
-    for x = 3, 22 do
-      if inRRect(x, y, 3, 4, 22, 10, 3) then
+  local c = cv(TGW, TGH)
+  local track = cv(TGW, TGH)
+  for y = 5, 13 do
+    for x = 4, 31 do
+      if inRRect(x, y, 4, 5, 31, 13, 4) then
         local ch
-        if y == 10 then ch = on and "5" or "g"
-        elseif on then ch = (y == 4) and "6" or ((y == 9) and "8" or "7")
-        else ch = (y == 4) and "g" or ((y == 9) and "h" or "f") end
+        if y == 13 then ch = on and "5" or "g"
+        elseif on then ch = (y == 5) and "6" or ((y == 12) and "8" or "7")
+        else ch = (y == 5) and "g" or ((y == 12) and "h" or "f") end
         track:set(x, y, ch)
       end
     end
   end
+  if on then
+    for y = 7, 10 do track:set(11, y, "8") end
+  else
+    stamp(track, 23, 7, { ".hh.", "h..h", "h..h", ".hh." })
+  end
   outline(track, "O")
   over(c, track)
-  -- bouton rond creme, tranche d'1 px
-  local knob = cv(26, 14)
-  local kx = on and 17.5 or 8.5
-  for y = 0, 13 do
-    for x = 0, 25 do
-      if inDisc(x, y, kx, 6.5, 4.9) then
-        local dx, dy = x + 0.5 - kx, y + 0.5 - 6.5
+  local knob = cv(TGW, TGH)
+  local kx, ky, kr = on and 25.5 or 10.5, 8.5, 6.4
+  for y = 0, TGH - 1 do
+    for x = 0, TGW - 1 do
+      if inDisc(x, y, kx, ky, kr) then
+        local dx, dy = x + 0.5 - kx, y + 0.5 - ky
         local d = math.sqrt(dx * dx + dy * dy)
         local ch = "C"
-        if d > 3.3 then
+        if d > kr - 1.6 then
           local ld = -(dx * 0.55 + dy * 0.83) / math.max(d, 0.01)
           if ld > 0.25 then ch = "L" elseif ld < -0.25 then ch = "s" end
         end
         knob:set(x, y, ch)
-      elseif inDisc(x, y - 1, kx, 6.5, 4.9) then
+      elseif inDisc(x, y - 1, kx, ky, kr) then
         knob:set(x, y, "S")
       end
     end
@@ -679,12 +683,12 @@ local function toggle(on)
   over(c, knob)
   return c
 end
-write("ui_toggle", 26, 14, {
+write("ui_toggle", TGW, TGH, {
   { name = "coupe", ms = 100, layers = { { name = "interrupteur", cv = toggle(false) } } },
   { name = "active", ms = 100, layers = { { name = "interrupteur", cv = toggle(true) } } },
 }, {
   "ui_toggle -- construit par interface.lua, puis retouchable a la main.",
-  "Interrupteur 26x14 : coupe (piste grise, bouton a gauche) / active (piste",
+  "Interrupteur 36x18 : coupe (piste grise, bouton a gauche) / active (piste",
   "verte, bouton a droite). Bouton creme a tranche, comme les medaillons.",
 })
 

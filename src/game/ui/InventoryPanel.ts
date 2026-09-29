@@ -47,18 +47,21 @@ const FRAME_CORNER = 12;
 const FRAME_PERIOD = 4;
 /** Bordures intérieures du cadre (gauche/droite) : le contenu commence après. */
 const FRAME_INNER = 7;
-/** Rangée d'onglets et séparateur : bord gauche/droit (pixels d'interface). */
-const DIVIDER_INSET = 9;
-const TABS_INSET = 14;
+/** Séparateur (d'un bord intérieur à l'autre) et rangée d'onglets : retrait gauche/droit (pixels d'interface). */
+const DIVIDER_INSET = FRAME_INNER;
+const TABS_INSET = 10;
 /** `ui_tab` : 24×26, bouts 8 ; les 3 dernières lignes = tige du séparateur. */
 const TAB_W = 24;
 const TAB_H = 26;
 const TAB_CAP = 8;
-/** `ui_divider` : 16×5, bouts 4, tige lignes 1 à 3. */
+/** `ui_divider` : 16×5, tige lignes 1 à 3 (colonnes identiques, bouts de 4 répétés). */
 const DIV_W = 16;
 const DIV_H = 5;
 const DIV_CAP = 4;
 const ICON = 12;
+/** `ui_toggle` : 36×18. */
+const TOGGLE_W = 36;
+const TOGGLE_H = 18;
 /** `ui_marks` : puce, coche, flèche, étincelle (11×11). */
 const MARK_BULLET = 0;
 const MARK_CHECK = 1;
@@ -294,7 +297,7 @@ export class InventoryPanel {
       ctx.font = FONT_TAB;
       for (let i = 0; i < TABS.length; i++) this.labelW[i] = ctx.measureText(TAB_LABELS[TABS[i]]).width;
     }
-    // Onglets : trois parts égales entre les rivets du séparateur ; picto
+    // Onglets : trois parts égales de la largeur intérieure ; picto
     // et libellé centrés ensemble sur l'onglet.
     const span = W - 2 * TABS_INSET;
     for (let i = 0; i < TABS.length; i++) {
@@ -597,8 +600,8 @@ export class InventoryPanel {
       if (toggles) {
         // Interrupteur : piste verte et bouton à droite = activé
         const k = UI_PX.k;
-        const col = this.colOf(x + w - 24) - 26;
-        const row = this.rowOf(ry + 15) - 7;
+        const col = this.colOf(x + w - 24) - TOGGLE_W;
+        const row = this.rowOf(ry + 15) - TOGGLE_H / 2;
         uiBegin(ctx);
         uiBlit(ctx, sprites, "ui_toggle", on ? 1 : 0, this.gx + col * k, this.gy + row * k);
         uiEnd(ctx);
