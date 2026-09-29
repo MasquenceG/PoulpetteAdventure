@@ -77,6 +77,12 @@ export const SPRITES = {
   // mouette/), 4 frames de vol, natif 144x144, AFFICHEE a 48x48 unites, corps
   // centre sur le cercle de collision (MONSTER_KINDS.mouette : rayon 10).
   monster_mouette: S("monster_mouette.png", 4, 144, 144, 48, 48),
+  // Pigeon grand-ducal et Renert (Luxembourg-Ville) : a dessiner avec Aseprite
+  // (voir ROADMAP.md), meme format que la Mouette et le Chat sauvage, natif
+  // 144x144 affiche a 48x48 unites. Pas encore dans assets.json : le moteur
+  // garde le placeholder (MONSTER_KINDS.pigeon : rayon 10, renert : rayon 12).
+  monster_pigeon: S("monster_pigeon.png", 4, 144, 144, 48, 48),
+  monster_renert: S("monster_renert.png", 4, 144, 144, 48, 48),
   // Pas encore livré : planche non déclarée dans assets.json, repli placeholder
   fx_bubble: S("fx_bubble.png"),
   // PNJ : 4 frames d'attente (la Grosse Marmotte respire, la chouette chante)

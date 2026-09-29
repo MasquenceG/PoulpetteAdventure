@@ -215,6 +215,16 @@ Beta 1**.
   (`assets-src/objets/arret_bus/`, arrêt sur une case, bas du cadre sur le
   bas de la case via `Game.ts::busDrawY`). Test de fumée :
   `scripts/smoke_carte_luxembourg.mjs`.
+- **Pigeon grand-ducal et Renert** (Luxembourg-Ville, monstres en
+  placeholder) : sprites `monster_pigeon` / `monster_renert` déclarés dans
+  `Sprites.ts` (natif 144×144 → 48×48) mais absents d'`assets.json`, à
+  dessiner (fiche dans ROADMAP.md). Test de fumée :
+  `scripts/smoke_monstres_luxembourg.mjs`. Ne jamais réordonner ni insérer au
+  milieu de `LUXEMBOURG_MONSTER_SPAWNS` (les morts sont sauvées sous
+  `luxembourg:<indice>`) : ajouter seulement à la fin.
+- **Porte verrouillée de l'Appartement miteux** : `Game.ts::checkLockedDoor`
+  affiche le dialogue « Porte fermée » à l'approche sans la clé. Test de
+  fumée à la marche : `scripts/smoke_luxembourg_porte.mjs`.
 - **Carte du monde** (branche `claude/luxembourg-assets`, en attente de
   l'avis de l'utilisateur) : `world_map_bg` 960×432, un marqueur par
   destination (`map_marker_<lieu>`, 32×32 × 3) et `map_poulpette` 24×24 × 4,
@@ -288,10 +298,13 @@ l'écran « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1
 - `src/game/stats.ts` — table de niveaux (PV/force/vitesse), courbe d'XP, cap.
 - `src/game/items.ts` — définitions d'objets et piles d'inventaire.
 - `src/game/entities/` — Player (stats par niveau, Propulsion, vitesse selon le
-  terrain), Npc (couleur de placeholder par PNJ), Monster (4 types, 2
-  machines à états génériques : Chat/Chat sauvage en poursuite simple,
-  Crabe/Mouette en chargeur télégraphié via `updateCharger` — la Mouette vole
-  en cercle pendant son « idle » au lieu de rester immobile comme le Crabe),
+  terrain), Npc (couleur de placeholder par PNJ), Monster (6 types, 2
+  machines à états génériques : Chat/Chat sauvage/Renert en poursuite simple,
+  Crabe/Mouette/Pigeon en chargeur télégraphié via `updateCharger` — la
+  Mouette et le Pigeon patrouillent pendant leur « idle » au lieu de rester
+  immobiles comme le Crabe ; Pigeon grand-ducal et Renert rôdent à
+  Luxembourg-Ville, points dans `LUXEMBOURG_MONSTER_SPAWNS`, sprites pas
+  encore dessinés),
   Bubble (pool de projectiles pré-alloué, inutilisé depuis le retrait du
   Gloutonet — prêt pour un futur ennemi à distance).
 - `src/game/render/Sprites.ts` — banc de sprites : charge les planches déclarées

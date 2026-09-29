@@ -130,6 +130,7 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `item_coquillage`, `_beignet`, `_cassonade` | 55 à 77 → 26 px d'écran | natif 68×68 → 26 px CSS (1 px natif = 1 px réel à densité 2,625) | coquillage, beignet et cassonade **intégrés** (étape 3) : `assets-src/objets/coquillage/` ; fiches objets variante 1 |
 | `node_huitre`, `node_cassonade` | 120 et 84 → 30 | natif 90×90 → 30 unités (1 px natif = 1 px réel au zoom entier 3) | huître et cassonade **intégrées** (étape 3) : `assets-src/objets/huitre/`, `assets-src/objets/node_cassonade/` ; fiches variante 1 |
 | icône PWA (`public/icons/`) | illustration « La vague » | 64×64, agrandie ×8 (512) et ×3 (192) | **intégrée** (étape 5) : `assets-src/icones/pwa/icone.lua` |
+| `monster_pigeon`, `monster_renert` | placeholders (déclarés dans `Sprites.ts`, absents d'`assets.json`, à dessiner par le `pixel-artist`) | natif 144×144 × 4 → 48×48 | pigeon : rond, gris-bleu, collier irisé vert-violet, pattes roses, jabot qui gonfle au télégraphe ; renard : roux allongé, queue en panache au bout crème, ventre crème, course 4 frames |
 | `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |
 | `map_normandie` (60×44) | rendu par tuiles | 1920×1408 | **intégrée** (étape 6) : `assets-src/cartes/normandie/normandie.lua` |
 | `ui_heart` | cœurs dessinés par le code | 16×16 × 2 | nouveau |
@@ -861,6 +862,14 @@ n'importe où une fois débloquée (carte du monde, voir « Interface » ci-dess
       point de choix ouvert de retour à la Gare centrale.
 - [x] Quête suivie « Cap sur le Luxembourg » (`SaveData.quests.capLuxembourg`,
       `SAVE_VERSION` 9), nouvel objet de quête unique `cle_appartement`.
+- [x] Monstres de ville : **Pigeon grand-ducal** (`pigeon`, chargeur
+      télégraphié) et **Renert** (`renert`, poursuite simple), 7 points
+      (`LUXEMBOURG_MONSTER_SPAWNS`), test `scripts/smoke_monstres_luxembourg.mjs`.
+      Reste à faire : leurs sprites (`pixel-artist`, natif 144×144 affiché
+      48×48, 4 frames ; pigeon rond gris-bleu à collier irisé et pattes
+      roses dont le jabot gonfle en télégraphe ; renard roux allongé, queue
+      en panache à bout crème, course 4 frames), puis les déclarer dans
+      `public/assets/assets.json`.
 - [ ] DLR lui-même : non implémenté (juste le hint/point de choix à la Gare
       centrale) — à écrire dans une prochaine session, voir
       `brouillon-histoire.md` pour la suite (DLR, Audun-le-Tiche, Port de

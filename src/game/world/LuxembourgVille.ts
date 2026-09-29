@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import type { MonsterKindId } from "../entities/Monster";
 
 /** Ce que la porte d'un bâtiment fait quand Poulpette marche dessus. */
 export type LuxembourgDoorKind = "clausen" | "appartementMiteux" | "closed";
@@ -48,6 +49,23 @@ const DECOR_BUILDINGS: ReadonlyArray<{ x0: number; y0: number; x1: number; y1: n
   { x0: 20, y0: 18, x1: 25, y1: 22 },
   { x0: 20, y0: 30, x1: 26, y1: 34 },
   { x0: 34, y0: 24, x1: 38, y1: 28 }
+];
+
+/**
+ * Points d'apparition des monstres (coordonnées de tuiles, centre de tuile
+ * ajouté par `Game.ts`). Chaque point est vérifié par
+ * `scripts/smoke_monstres_luxembourg.mjs` : centre + cercle de patrouille de
+ * 40 px sans tuile solide, et à 8 tuiles au moins de la Gare (bus), de Belval
+ * et des portes de Clausen et de l'Appartement miteux (zones de quête).
+ */
+export const LUXEMBOURG_MONSTER_SPAWNS: ReadonlyArray<{ kind: MonsterKindId; tx: number; ty: number }> = [
+  { kind: "pigeon", tx: 17, ty: 32 },
+  { kind: "pigeon", tx: 19, ty: 37 },
+  { kind: "pigeon", tx: 29, ty: 27 },
+  { kind: "pigeon", tx: 32, ty: 37 },
+  { kind: "renert", tx: 19, ty: 27 },
+  { kind: "renert", tx: 34, ty: 33 },
+  { kind: "renert", tx: 54, ty: 16 }
 ];
 
 /**
