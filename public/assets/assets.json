@@ -227,6 +227,15 @@
       "frameWidth": 144,
       "frameHeight": 144
     },
+    "monster_pigeon.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/monstres/pigeon/monster_pigeon.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre pigeon",
+      "note": "creation originale (pigeon.lua), 4 frames marche/picorage ; natif 144x144 (3x), affiche 48x48 en jeu",
+      "frames": 4,
+      "frameWidth": 144,
+      "frameHeight": 144
+    },
     "item_coquillage.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/objets/coquillage/item_coquillage.pxs",
