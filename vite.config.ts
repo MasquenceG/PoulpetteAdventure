@@ -53,7 +53,7 @@ export default defineConfig({
       },
       workbox: {
         // Les JSON sont précachés aussi : assets.json pilote le chargement des sprites
-        globPatterns: ["**/*.{js,css,html,png,json,webmanifest}"],
+        globPatterns: ["**/*.{js,css,html,png,jpg,json,webmanifest}"],
         // /debug est servi par debug.html (précaché, trouvé grâce aux URL
         // « propres » de Workbox) : jamais par le repli vers index.html.
         navigateFallbackDenylist: [/^\/debug/]

@@ -430,6 +430,8 @@ export class Game {
   private banner: { text: string; until: number } | null = null;
   private mapTitle: { text: string; until: number } | null = null;
   private floatingTexts: FloatingText[] = [];
+  /** Photo du cadre de la maison, chargée à la demande (jamais bloquante). */
+  private photoImage: HTMLImageElement | null = null;
   private onDialogueEnd: (() => void) | null = null;
 
   /** Rechargement en cours (/debug a modifié la partie) : ne plus rien écrire. */
@@ -1010,6 +1012,14 @@ export class Game {
     if (this.inventoryPanel.open) this.controls.inventoryBadge = false;
   }
 
+  private getPhoto(): HTMLImageElement {
+    if (!this.photoImage) {
+      this.photoImage = new Image();
+      this.photoImage.src = "assets/photo_cadre.jpg";
+    }
+    return this.photoImage;
+  }
+
   private handleTap(sx: number, sy: number): void {
     if (this.fade > 0 || this.sleep > 0) return;
     if (this.dialogue.open) {
@@ -1064,16 +1074,17 @@ export class Game {
       }
       if (this.nearTap(wx, wy, home.photo)) {
         this.audio.play("dialogue");
+        const photo = this.getPhoto();
         if (!this.seen.has("marmotte:photo_hint")) {
-          this.dialogue.show("La photo", PHOTO_FLAVOR);
+          this.dialogue.show("La photo", PHOTO_FLAVOR, photo);
         } else if (this.capNormandie.stage === "none") {
-          this.dialogue.show("La photo", PHOTO_MEMORY);
+          this.dialogue.show("La photo", PHOTO_MEMORY, photo);
           this.onDialogueEnd = () => {
             this.capNormandie = { stage: "active", step: 1 };
             this.showHint("Va demander à la Grosse Marmotte si elle sait où ils sont !", 4);
           };
         } else {
-          this.dialogue.show("La photo", PHOTO_ACTIVE_LOOP);
+          this.dialogue.show("La photo", PHOTO_ACTIVE_LOOP, photo);
         }
         return;
       }
