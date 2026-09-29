@@ -32,7 +32,7 @@ la Normandie**.
 
 **Cap sur la Normandie.** Poulpette retourne voir la Grosse Marmotte, qui
 lui dit les avoir vus pour la dernière fois en Normandie, dans leur
-appartement — et débloque Le Bato vers cette destination. 
+appartement — et débloque Le Bato vers cette destination.
 
 Poulpette traverse, débarque en Normandie, entre dans le **Premier appartement** :
 ChatChoux et Choupisson ont déménagé, l'appartement est vide. Une note sur
@@ -43,7 +43,7 @@ ChatChoux et Choupisson : ils viennent tout juste de finir leurs études et ne
 sont donc plus là. Raté de peu — le premier d'une série annoncée (à la façon
 d'un Mario, chaque carte se terminera sur ce même type de révélation, jusqu'à
 la toute fin du jeu où on les retrouve enfin).
-Geoffrey n'apparait que quand Poulpette a le Diplôme ESIGELEC.
+Geoffrey n'apparaît que quand Poulpette a le Diplôme ESIGELEC.
 
 **La Boucherie de Yoann**. Dans **Devoir surveillé** (la salle de DST au-delà du Hall d'entrée), 
 Poulpette récupère le **DST de math de ChatChoux** sur le bureau du prof — un objet
@@ -52,18 +52,16 @@ sud-ouest de Normandie. **Yoann**, le boucher, lui dit que ça fait longtemps
 qu'il ne les a pas vus non plus, et lui offre une **terrine** — un deuxième
 objet légendaire, cadeau pour la route.
 
-> curseur narrative-designer
-
 **Le Rotomagus**. La terrine débloque la porte du
 Rotomagus, au nord-est de Normandie. C'est là, dans ce restaurant, que
 Poulpette doit retrouver la prochaine piste de ChatChoux et Choupisson.
-Un serveur est la, est demande pourquoi Poulpette est ici alors que c'est un 
-restaurant de viande, pas de poisson. Poulpette est confuse est explique qu'elle
-est la pour retrouver un couple. Le serveur dit qu'il sait très bien que dit Poulpette
-parle et qu'ils a entendu le couple dire que c'était leur dernier restaurant en tant
-qu'étudiant et qu'ils partaient pour l'étrangé. Poulpette est très triste et demande si le
-serveur à plus de souvenir. Il dit qu'il a entendu dire que l'homme partait au Luxemgourg !
-C'est un petit pays, donc poulpette n'aura pas de mal à trouver choupisson au Luxembourg !
+Un serveur est là, et demande pourquoi Poulpette est ici alors que c'est un 
+restaurant de viande, pas de poisson. Poulpette est confuse et explique qu'elle
+est là pour retrouver un couple. Le serveur dit qu'il sait très bien de qui Poulpette
+parle et qu'il a entendu le couple dire que c'était leur dernier restaurant en tant
+qu'étudiants et qu'ils partaient pour l'étranger. Poulpette est très triste et demande si le
+serveur a plus de souvenirs. Il dit qu'il a entendu dire que l'homme partait au Luxembourg !
+C'est un petit pays, donc Poulpette n'aura pas de mal à trouver Choupisson au Luxembourg !
 Mais c'est impossible d'y aller en Bato, Poulpette doit trouver un moyen de transport.
 En sortant du restaurant, un bus est apparu entre le Rotomagus et l'enclos
 des vaches. Poulpette part pour de longues heures de bus pour le Luxembourg (fondu au noir simple pour
@@ -72,37 +70,39 @@ montrer le voyage, pas d'animation).
 ## Luxembourg
 
 carte: aussi grande que Normandie
-sol: pavé de luxembourg-ville, espace vert urbain (pot, arbres unique, etc)
-style: beaucoup de batiments où poulpette ne peux pas aller. Les batiments inaxessible n'ont pas
+sol: pavé de Luxembourg-Ville, espace vert urbain (pots, arbres uniques, etc.)
+style: beaucoup de bâtiments où Poulpette ne peut pas aller. Les bâtiments inaccessibles n'ont pas
 de porte ni d'écriture dessus. Style un peu Haussmann à la luxembourgeoise. 
 C'est Luxembourg-Ville donc dense avec des rues.
 
-Batiments accessibles: 
-- Appartement miteux: ouvert avec la clé de l'appartement. Batiment rose de l'exterieur. Blanc avec parquet à l'interieur.
-- Clausen: ouvert dès le début, c'est un endroid avec des bars. Lieu où Poulpette trouvé la clé de l'appartement.
-- Gare centrale: Zone de transport pour Normandie <-> Luxembourg
-- Belval: ancienne zone industriel rénové en zone d'activité.
+Bâtiments accessibles : 
+- Appartement miteux : ouvert avec la clé de l'appartement. Bâtiment rose de l'extérieur. Blanc avec parquet à l'intérieur.
+- Clausen : ouvert dès le début, c'est un endroit avec des bars. Lieu où Poulpette trouve la clé de l'appartement.
+- Gare centrale : zone de transport pour Normandie <-> Luxembourg
+- Belval : ancienne zone industrielle rénovée en zone d'activité.
 
-Poulpette arrive en train à Gare centrale. Elle se balade sans indications jusqu'à trouvé Clausen.
-Clausen est l'endroit où se retrouve les jeunes, un seul bar est possible d'entré. C'est un bar moderne avec un alambic en cuivre au milieu.
-Le serveur parle luxembourgeois, Poulpette ne comprend rien et le laisse tranquille. Sur une table au fond, Poulpette reconnais la veste de choupisson et une clé.
-Quel tete en l'air choupisson !! Elle prend la clé et continue de chercher dans Luxembourg-Ville.
+Poulpette arrive en train à Gare centrale. Elle se balade sans indications jusqu'à trouver Clausen.
+Clausen est l'endroit où se retrouvent les jeunes : un seul bar où il est possible d'entrer. C'est un bar moderne avec un alambic en cuivre au milieu.
+Le serveur parle luxembourgeois, Poulpette ne comprend rien et le laisse tranquille. Sur une table au fond, Poulpette reconnaît la veste de Choupisson et une clé.
+Quelle tête en l'air, Choupisson ! Elle prend la clé et continue de chercher dans Luxembourg-Ville.
 
-La clé ouvre l'appartement. Dedans c'est une simple entré avec cuisine sans salon, poulpette peux cliquer sur la cuisine pour trouver qu'elle est minuscule et sale.
-Une autre porte améne à la chambre, elle est vide et minuscule. Un bureau et un lit sans drap. Sur le bureau, une note "Stage terminé !" écrite par choupisson.
-Poulpette comprend qu'elle a encore manqué de peu choupisson ... Elle cherche donc dans Luxembourg-Ville d'autres indices.
+La clé ouvre l'appartement. Dedans, c'est une simple entrée avec cuisine sans salon ; Poulpette peut cliquer sur la cuisine pour découvrir qu'elle est minuscule et sale.
+Une autre porte amène à la chambre, elle est vide et minuscule. Un bureau et un lit sans drap. Sur le bureau, une note « Stage terminé ! » écrite par Choupisson.
+Poulpette comprend qu'elle a encore manqué Choupisson de peu... Elle cherche donc dans Luxembourg-Ville d'autres indices.
 
-Une fois que poulpette a trouvé la note sur le bureau, Petit-Choupisson apparait à Belval. C'est un petit herisson, ils se connaissent avec Poulpette.
-Petit-Choupisson dit qu'il reviens de DLR ! La où chatChoux était ! Petit-Choupisson allait redire quelque chose mais Poulpette ne lui laisse pas le temps de parler qu'elle
-dit qu'elle va en Allemagne. Petit-Choupisson ne cherche pas a finir sa phrase et lui souhaite bon courage !
+Une fois que Poulpette a trouvé la note sur le bureau, Petit-Choupisson apparaît à Belval. C'est un petit hérisson, il connaît déjà Poulpette.
+Petit-Choupisson dit qu'il revient de DLR ! Là où ChatChoux était ! Petit-Choupisson s'apprête à ajouter quelque chose, mais Poulpette ne lui laisse pas le temps de parler :
+elle annonce qu'elle part pour l'Allemagne. Petit-Choupisson ne cherche pas à finir sa phrase et lui souhaite bon courage !
 
-Poulpette retourne a Gare-Centrale, et elle a le choix, elle peux quand meme retourner en Normandie (ne fait rien) ou maintenant a débloquer DLR !
+Poulpette retourne à la Gare centrale, et elle a le choix : elle peut soit retourner en Normandie (ne fait rien), soit désormais débloquer DLR !
+
+> curseur narrative-designer
 
 ## DLR
 
-carte: aussi grand que Normandie
-sol: beton et espace vert, style site de recherche industrielle 
-style: grand centre de recherche allemand avec du béton, route pour voiture et batiment en béton allemand
+carte: aussi grande que Normandie
+sol: béton et espace vert, style site de recherche industrielle 
+style: grand centre de recherche allemand avec du béton, route pour voitures et bâtiment en béton allemand
 
 ## Audun-Le-Tiche
 
