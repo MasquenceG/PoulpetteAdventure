@@ -218,3 +218,98 @@ export function paintNineTiled(
 export function snapFrameLen(len: number, corner: number, period: number): number {
   return 2 * corner + Math.max(0, Math.floor((len - 2 * corner) / period)) * period;
 }
+
+/** Comme `snapFrameLen`, mais arrondi au-dessus : le contenu tient toujours dedans. */
+export function snapFrameLenUp(len: number, corner: number, period: number): number {
+  return 2 * corner + Math.max(0, Math.ceil((len - 2 * corner) / period)) * period;
+}
+
+/** `ui_frame` : coins 12, bords répétés de 16, piqûre de période 4 (voir InventoryPanel). */
+export const FRAME_CORNER = 12;
+export const FRAME_PERIOD = 4;
+export const FRAME_SIZE = 40;
+
+/**
+ * Habillage à motif répété (cadre 9 tranches `ui_frame`, bandeau 3 tranches
+ * `ui_hint`) peint une fois à 1:1 dans une toile de travail, repeint
+ * seulement quand sa taille change, puis agrandi ×k en un seul `drawImage` —
+ * la méthode de `InventoryPanel.drawSkin`, pour la boîte de dialogue, les
+ * indices, la bannière de niveau et la fiche de la carte du monde. Une
+ * instance par élément (sinon deux tailles alternées repeindraient à chaque
+ * image). Aucune allocation tant que la taille ne change pas.
+ */
+export class UiSkinCache {
+  private canvas: HTMLCanvasElement | null = null;
+  private c: CanvasRenderingContext2D | null = null;
+  private w = 0;
+  private h = 0;
+  private src: HTMLImageElement | null = null;
+
+  private prepare(w: number, h: number, img: HTMLImageElement): boolean {
+    if (this.canvas && w === this.w && h === this.h && img === this.src) return false;
+    if (!this.canvas) {
+      this.canvas = document.createElement("canvas");
+      this.c = this.canvas.getContext("2d");
+    }
+    this.canvas.width = w;
+    this.canvas.height = h;
+    this.c!.imageSmoothingEnabled = false;
+    this.c!.clearRect(0, 0, w, h);
+    this.w = w;
+    this.h = h;
+    this.src = img;
+    return true;
+  }
+
+  private blit(ctx: CanvasRenderingContext2D, devX: number, devY: number): void {
+    const k = UI_PX.k;
+    uiBegin(ctx);
+    ctx.drawImage(this.canvas!, 0, 0, this.w, this.h, devX, devY, this.w * k, this.h * k);
+    uiEnd(ctx);
+  }
+
+  /**
+   * Cadre `ui_frame` de `w`×`h` pixels d'interface (longueurs déjà arrondies
+   * au motif), coin haut-gauche en pixels réels. False sans la planche.
+   */
+  frame(ctx: CanvasRenderingContext2D, sprites: SpriteBank | undefined, w: number, h: number, devX: number, devY: number): boolean {
+    const img = sprites?.image("ui_frame");
+    if (!img) return false;
+    if (this.prepare(w, h, img)) paintNineTiled(this.c!, img, FRAME_SIZE, FRAME_SIZE, FRAME_CORNER, w, h);
+    this.blit(ctx, devX, devY);
+    return true;
+  }
+
+  /**
+   * Bandeau 3 tranches répétées (frame 0 de `id`, bouts `cap`) de `w` pixels
+   * d'interface de large, coin haut-gauche en pixels réels. False sans la planche.
+   */
+  strip(ctx: CanvasRenderingContext2D, sprites: SpriteBank | undefined, id: SpriteId, cap: number, w: number, devX: number, devY: number): boolean {
+    const img = sprites?.image(id);
+    if (!img) return false;
+    const def = SPRITES[id];
+    if (this.prepare(w, def.frameHeight, img)) paintHTiled(this.c!, img, 0, def.frameWidth, def.frameHeight, cap, 0, 0, w);
+    this.blit(ctx, devX, devY);
+    return true;
+  }
+}
+
+/**
+ * Rectangle CSS -> cadre au pixel près : taille en pixels d'interface
+ * arrondie au motif du cadre (au-dessous), centré sur le rectangle, coin en
+ * pixels réels. Résultat dans `UI_BOX` (objet unique muté : pas d'allocation).
+ */
+export const UI_BOX = { x: 0, y: 0, w: 0, h: 0 };
+export function uiFitFrame(cssX: number, cssY: number, cssW: number, cssH: number): typeof UI_BOX {
+  const k = UI_PX.k;
+  UI_BOX.w = snapFrameLen(uiLen(cssW), FRAME_CORNER, FRAME_PERIOD);
+  UI_BOX.h = snapFrameLen(uiLen(cssH), FRAME_CORNER, FRAME_PERIOD);
+  UI_BOX.x = Math.round((cssX + cssW / 2) * UI_PX.dpr - (UI_BOX.w * k) / 2);
+  UI_BOX.y = Math.round((cssY + cssH / 2) * UI_PX.dpr - (UI_BOX.h * k) / 2);
+  return UI_BOX;
+}
+
+/** Pixel réel -> coordonnée CSS (pour poser du texte du code sur un habillage). */
+export function toCss(dev: number): number {
+  return dev / UI_PX.dpr;
+}

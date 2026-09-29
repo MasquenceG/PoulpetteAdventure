@@ -22,6 +22,8 @@ interface ButtonZone {
 }
 
 const HOLD_THRESHOLD_MS = 300;
+/** Perles de la jauge de Propulsion (`ui_dash_ring` : frames 0..12, 13 = prête). */
+const DASH_PIPS = 12;
 
 /**
  * Ce qui est actif selon ce qui est ouvert par-dessus le jeu.
@@ -173,20 +175,32 @@ export class TouchControls {
       this.drawBagButton(ctx, sprites);
       return;
     }
-    // Joystick dynamique
+    // Joystick dynamique : anneau de laiton là où le pouce s'est posé,
+    // pastille crème qui le suit (sprites) ; repli : disques translucides.
     if (this.joystickPointerId !== null) {
-      ctx.fillStyle = "rgba(255,255,255,0.15)";
-      ctx.beginPath();
-      ctx.arc(this.joystickOrigin.x, this.joystickOrigin.y, this.joystickRadius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,0.45)";
-      ctx.beginPath();
-      ctx.arc(this.joystickPos.x, this.joystickPos.y, 22, 0, Math.PI * 2);
-      ctx.fill();
+      const o = this.joystickOrigin;
+      const p = this.joystickPos;
+      if (
+        !uiSpriteCentered(ctx, sprites, "ui_stick_base", 0, o.x, o.y) ||
+        !uiSpriteCentered(ctx, sprites, "ui_stick_knob", 0, p.x, p.y)
+      ) {
+        ctx.fillStyle = "rgba(255,255,255,0.15)";
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, this.joystickRadius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     // Bouton d'attaque
     const now = performance.now();
+    if (this.drawAttackButton(ctx, sprites, now)) {
+      this.drawBagButton(ctx, sprites);
+      return;
+    }
     const pressed = now - this.attackPressed < 150;
     ctx.fillStyle = pressed ? "rgba(255,120,120,0.8)" : "rgba(255,255,255,0.25)";
     ctx.beginPath();
@@ -235,6 +249,34 @@ export class TouchControls {
 
     this.drawBagButton(ctx, sprites);
     ctx.textBaseline = "alphabetic";
+  }
+
+  /**
+   * Bouton d'attaque en sprite (`ui_attack_button`, pixels d'interface)
+   * centré sur sa zone de tap : enfoncé 150 ms après un appui et pendant tout
+   * le maintien ; une fois la Propulsion débloquée, le liseré se remplit de
+   * laiton pendant le maintien (1/3, 2/3, chargé = relâcher lance la
+   * Propulsion) et la jauge `ui_dash_ring` (12 perles, même centre) montre
+   * la recharge, toutes les perles d'or quand elle est prête. Renvoie false
+   * sans les planches : le rendu vectoriel reprend.
+   */
+  private drawAttackButton(ctx: CanvasRenderingContext2D, sprites: SpriteBank | undefined, now: number): boolean {
+    if (!sprites?.image("ui_attack_button") || (this.dashUnlocked && !sprites.image("ui_dash_ring"))) return false;
+    const z = this.attackZone;
+    const hold = this.attackHold;
+    let frame = hold !== null || now - this.attackPressed < 150 ? 1 : 0;
+    if (this.dashUnlocked) {
+      if (hold !== null) {
+        const holdFrac = (now - hold.start) / HOLD_THRESHOLD_MS;
+        if (holdFrac >= 1) frame = 4;
+        else if (holdFrac >= 2 / 3) frame = 3;
+        else if (holdFrac >= 1 / 3) frame = 2;
+      }
+      const ready = 1 - this.dashCooldownFrac;
+      const pips = ready >= 1 ? DASH_PIPS + 1 : Math.max(0, Math.min(DASH_PIPS, Math.floor(ready * DASH_PIPS)));
+      uiSpriteCentered(ctx, sprites, "ui_dash_ring", pips, z.cx, z.cy);
+    }
+    return uiSpriteCentered(ctx, sprites, "ui_attack_button", frame, z.cx, z.cy);
   }
 
   /**

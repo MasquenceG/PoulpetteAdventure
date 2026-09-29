@@ -581,7 +581,21 @@ export class InventoryPanel {
     ctx.fillStyle = "#ffffff";
     ctx.font = "15px monospace";
     const bonus = player.maxHp - s.maxHp;
-    ctx.fillText(`PV max  : ${player.maxHp} ♥${bonus > 0 ? ` (+${bonus} maison)` : ""}`, x + 24, ly);
+    const bonusText = bonus > 0 ? ` (+${bonus} maison)` : "";
+    if (this.skinned && sprites?.image("ui_heart")) {
+      // Petit cœur pixel art (`ui_heart`, 15×14) à la place du glyphe ♥
+      const head = `PV max  : ${player.maxHp} `;
+      const hx = x + 24 + ctx.measureText(head).width;
+      ctx.fillText(head, x + 24, ly);
+      const col = this.colOf(hx);
+      const row = this.rowOf(ly - 5) - 7;
+      uiBegin(ctx);
+      uiBlit(ctx, sprites, "ui_heart", 0, this.gx + col * UI_PX.k, this.gy + row * UI_PX.k);
+      uiEnd(ctx);
+      if (bonusText) ctx.fillText(bonusText, (this.gx + (col + 15) * UI_PX.k) / UI_PX.dpr, ly);
+    } else {
+      ctx.fillText(`PV max  : ${player.maxHp} ♥${bonusText}`, x + 24, ly);
+    }
     ctx.fillText(`Force   : ${s.force}`, x + 24, ly + 24);
     ctx.fillText(`Vitesse : ${s.speed}`, x + 24, ly + 48);
 

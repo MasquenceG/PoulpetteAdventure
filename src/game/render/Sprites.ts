@@ -187,8 +187,6 @@ export const SPRITES = {
   item_dst_math: S("item_dst_math.png", 1, 68, 68, 26, 26),
   item_terrine: S("item_terrine.png", 1, 68, 68, 26, 26),
   item_cle_appartement: S("item_cle_appartement.png", 1, 68, 68, 26, 26),
-  // Interface
-  ui_heart: S("ui_heart.png", 2, 16, 16),
   // Interface pixel art (assets-src/ui/interface/, règles : assets-src/ui/
   // README.md) : dessinée en « pixels d'interface », affichés à un nombre
   // ENTIER de pixels réels (`src/game/ui/UiPixels.ts`, 3 sur le téléphone
@@ -205,6 +203,21 @@ export const SPRITES = {
   ui_bar: S("ui_bar.png", 2, 12, 10), // barre 3 tranches (bouts 4) : cadre / remplissage
   ui_toggle: S("ui_toggle.png", 2, 36, 18), // interrupteur : coupé / activé
   ui_marks: S("ui_marks.png", 4, 11, 11), // puce / coche / flèche / étincelle
+  // HUD, deuxième passe (assets-src/ui/hud/) : mêmes règles.
+  // Bouton d'attaque : normal / appuyé / maintien 1/3 / maintien 2/3 / chargé.
+  ui_attack_button: S("ui_attack_button.png", 5, 72, 72),
+  // Jauge de Propulsion autour du bouton (même cadre, même centre) : 0 à 12 perles / prête.
+  ui_dash_ring: S("ui_dash_ring.png", 14, 72, 72),
+  ui_stick_base: S("ui_stick_base.png", 1, 90, 90), // anneau du joystick
+  ui_stick_knob: S("ui_stick_knob.png", 1, 24, 24), // pastille qui suit le pouce
+  ui_heart: S("ui_heart.png", 2, 15, 14), // cœur de vie : plein / vide
+  // Pictos : cadenas / zzz / étoile / étoile vide / flèche bas. Cadenas et zzz
+  // sont aussi posés dans le monde (1 pixel = 1 unité, via SpriteBank.draw).
+  ui_picto: S("ui_picto.png", 5, 12, 12),
+  ui_hint: S("ui_hint.png", 1, 32, 26), // bandeau d'indice 3 tranches répétées (bouts 12)
+  ui_nameplate: S("ui_nameplate.png", 1, 24, 19), // languette du nom, 3 tranches étirées (bouts 8)
+  ui_close_button: S("ui_close_button.png", 2, 36, 36), // fermeture : normal / appuyé
+  ui_button: S("ui_button.png", 2, 24, 40), // bouton vert 3 tranches étirées (bouts 10) : normal / appuyé
   // Carte du monde (voir ROADMAP.md, Beta 1, fiche « Carte du monde »,
   // section revue par pixel-artist le 28/09/2026) : dessinée dans l'espace du
   // monde, au zoom entier du jeu (`Game.scale`), pas étirée en plein écran —

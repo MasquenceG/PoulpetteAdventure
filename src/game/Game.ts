@@ -31,7 +31,20 @@ import { DialogueBox } from "./ui/DialogueBox";
 import { InventoryPanel } from "./ui/InventoryPanel";
 import { WorldMapPanel } from "./ui/WorldMapPanel";
 import { HousePanel } from "./ui/HousePanel";
-import { setUiDensity } from "./ui/UiPixels";
+import {
+  FRAME_CORNER,
+  FRAME_PERIOD,
+  UI_PX,
+  UiSkinCache,
+  setUiDensity,
+  snapFrameLen,
+  snapFrameLenUp,
+  toDevice,
+  uiBegin,
+  uiBlit,
+  uiEnd,
+  uiLen
+} from "./ui/UiPixels";
 import { Audio } from "./audio";
 import { SPRITES, SpriteBank, type SpriteId } from "./render/Sprites";
 import { CutoutBank } from "./render/CutoutBank";
@@ -62,6 +75,19 @@ const QUEST_TARGET = 3;
 const DEBUG_TAPS = 5;
 const DEBUG_TAP_WINDOW = 3; // s
 const VOYAGE_CASSONADE = 3;
+// HUD pixel art (assets-src/ui/hud/, pixels d'interface) : mesures des sprites.
+/** `ui_heart` : 15×14. */
+const HEART_W = 15;
+const HEART_H = 14;
+/** `ui_hint` : bouts 12, piqûre de période 4 ; intérieur bleu nuit centré sur la ligne 12,5. */
+const HINT_CAP = 12;
+const HINT_PERIOD = 4;
+const HINT_TEXT_ROW = 12.5;
+/** Picto du Sac (`ui_tab_icons` frame 0) au bout d'un indice : 12×12. */
+const HINT_ICON = 12;
+/** `ui_picto` : cadenas (frame 0) et zzz (frame 1), posés dans le monde. */
+const PICTO_LOCK = 0;
+const PICTO_ZZZ = 1;
 
 /** Planche de sprites correspondant à chaque tuile (celles qui en ont une). */
 const TILE_SPRITES: Partial<Record<Tile, SpriteId>> = {
@@ -441,7 +467,10 @@ export class Game {
   private fadeAction: (() => void) | null = null;
   /** Sieste en cours : fondu bleuté + 💤 au-dessus du lit (s restantes). */
   private sleep = 0;
-  private hint: { text: string; until: number } | null = null;
+  private hint: { text: string; until: number; bagIcon: boolean } | null = null;
+  /** Habillages pixel art mis en cache (bandeau d'indice, bannière de niveau). */
+  private readonly hintSkin = new UiSkinCache();
+  private readonly bannerSkin = new UiSkinCache();
   private banner: { text: string; until: number } | null = null;
   private mapTitle: { text: string; until: number } | null = null;
   private floatingTexts: FloatingText[] = [];
@@ -981,7 +1010,7 @@ export class Game {
     this.requestSave();
     if (this.player.skillUnlocked && !this.seenSkillToast) {
       this.seenSkillToast = true;
-      this.showHint("Nouvelle capacité : Propulsion ! Maintiens ⚔ puis relâche.", 5);
+      this.showHint("Nouvelle capacité : Propulsion ! Maintiens l'épée puis relâche.", 5);
     }
   }
 
@@ -996,7 +1025,8 @@ export class Game {
       this.voyage.cassonade = Math.min(VOYAGE_CASSONADE, this.voyage.cassonade + n);
       this.showHint(`Cassonade ${this.voyage.cassonade}/${VOYAGE_CASSONADE}`, 4);
     } else {
-      this.showHint(`${ITEMS[id].name} +${n} 🎒`, 2.5);
+      // Mini-sac dessiné au bout du bandeau (les émojis dépendent de la police)
+      this.showHint(`${ITEMS[id].name} +${n}`, 2.5, true);
     }
   }
 
@@ -1273,7 +1303,7 @@ export class Game {
         );
         this.welcome.shells = Math.min(this.inventory.coquillage ?? 0, QUEST_TARGET);
         this.controls.inventoryBadge = true;
-        this.showHint("Nouvelle quête : Bienvenue chez les Guilis (voir 🎒)", 4);
+        this.showHint("Nouvelle quête : Bienvenue chez les Guilis (voir le Sac)", 4);
       };
       return;
     }
@@ -1304,7 +1334,7 @@ export class Game {
         this.worldMap.unlocked = new Set<MapId>(["guilis", "dodo"]);
         this.controls.inventoryBadge = true;
         this.audio.play("quest");
-        this.showHint("Nouvelle quête : Cap sur l'île des Ronrons (voir 🎒)", 4);
+        this.showHint("Nouvelle quête : Cap sur l'île des Ronrons (voir le Sac)", 4);
         if (this.player.addXp(5) > 0) this.onLevelUp();
       };
       return;
@@ -1509,8 +1539,9 @@ export class Game {
     return true;
   }
 
-  private showHint(text: string, seconds: number): void {
-    this.hint = { text, until: this.elapsed + seconds };
+  /** `bagIcon` : mini-sac dessiné au bout du bandeau (objet parti dans le Sac). */
+  private showHint(text: string, seconds: number, bagIcon = false): void {
+    this.hint = { text, until: this.elapsed + seconds, bagIcon };
   }
 
   private addFloatingText(x: number, y: number, text: string): void {
@@ -1607,7 +1638,7 @@ export class Game {
     // Sieste en cours : Poulpette ne bouge pas, seul l'effet visuel avance
     if (this.sleep > 0) {
       this.sleep = Math.max(0, this.sleep - dt);
-      if (this.sleep === 0) this.showHint("Poulpette a fait une bonne sieste 💤", 2.5);
+      if (this.sleep === 0) this.showHint("Poulpette a fait une bonne sieste !", 2.5);
       this.updateCamera();
       return;
     }
@@ -1967,9 +1998,9 @@ export class Game {
       this.capLuxembourg,
       this.sprites
     );
-    this.housePanel.draw(ctx, this.width, this.height, this.houseLevel, this.inventory);
+    this.housePanel.draw(ctx, this.width, this.height, this.houseLevel, this.inventory, this.sprites);
     this.worldMap.draw(ctx, this.width, this.height, this.scale, this.sprites);
-    this.dialogue.draw(ctx, this.width, this.height);
+    this.dialogue.draw(ctx, this.width, this.height, this.sprites);
 
     // Fondu de transition : transparent -> noir (la carte bascule au plus
     // sombre) -> transparent. Un seul aller-retour, jamais deux.
@@ -1992,9 +2023,22 @@ export class Game {
     }
   }
 
-  /** Un 💤 qui monte et s'estompe au-dessus de Poulpette pendant la sieste. */
+  /**
+   * Des « zzz » qui montent au-dessus de Poulpette pendant la sieste : picto
+   * pixel art posé dans le monde (1 pixel = 1 unité), qui apparaît et
+   * disparaît d'un coup (pas de transparence partielle en pixel art) ; repli :
+   * l'ancien 💤 en fondu.
+   */
   private drawSleepFx(ctx: CanvasRenderingContext2D): void {
     const progress = 1 - this.sleep / SLEEP_DURATION; // 0 -> 1
+    if (this.sprites.has("ui_picto")) {
+      if (progress < 0.1 || progress > 0.9) return;
+      const bob = Math.round(Math.sin(progress * Math.PI * 3) * 2);
+      const x = Math.round(this.player.x + 16);
+      const y = Math.round(this.player.y - 28 - progress * 10) + bob;
+      this.sprites.draw(ctx, "ui_picto", PICTO_ZZZ, x, y);
+      return;
+    }
     const alpha =
       progress < 0.15 ? progress / 0.15 : progress > 0.85 ? (1 - progress) / 0.15 : 1;
     const bob = Math.sin(progress * Math.PI * 3) * 3;
@@ -2224,8 +2268,11 @@ export class Game {
             ctx.fillText("↑", (x + 0.5) * TILE, y * TILE - 4);
           }
         } else if (tile === Tile.Boat && !this.boatUnlocked) {
-          ctx.font = "10px monospace";
-          ctx.fillText("🔒", (x + 0.5) * TILE, y * TILE - 2);
+          // Cadenas pixel art (1 pixel = 1 unité), sinon l'ancien émoji
+          if (!this.sprites.draw(ctx, "ui_picto", PICTO_LOCK, (x + 0.5) * TILE, y * TILE - 8)) {
+            ctx.font = "10px monospace";
+            ctx.fillText("🔒", (x + 0.5) * TILE, y * TILE - 2);
+          }
         } else if (tile === Tile.Bus) {
           // L'arrêt de bus n'est pas peint dans les cartes (en Normandie il
           // n'apparaît qu'une fois débloqué) : le moteur pose `prop_bus` sur
@@ -2255,7 +2302,7 @@ export class Game {
     const cx = (tx + 0.5) * TILE;
     const cy = (ty + 0.5) * TILE + Math.sin(this.elapsed * 2.6) * 2;
     if (this.sprites.draw(ctx, "prop_boat", 0, cx, cy)) {
-      if (!this.boatUnlocked) {
+      if (!this.boatUnlocked && !this.sprites.draw(ctx, "ui_picto", PICTO_LOCK, cx, Math.round(cy) - 22)) {
         ctx.fillStyle = "#ffffff";
         ctx.font = "10px monospace";
         ctx.textAlign = "center";
@@ -2463,11 +2510,20 @@ export class Game {
     const spacing = Math.max(14, Math.min(24, (this.width * 0.45) / maxHp));
     ctx.font = `${Math.max(12, spacing - 4)}px monospace`;
     ctx.textAlign = "left";
-    const heartSprite = this.sprites.has("ui_heart");
-    for (let i = 0; i < maxHp; i++) {
-      if (heartSprite) {
-        this.sprites.draw(ctx, "ui_heart", i < this.player.hp ? 0 : 1, 22 + i * spacing, 24);
-      } else {
+    if (this.sprites.has("ui_heart")) {
+      // Cœurs pixel art (pixels d'interface, voir ui/UiPixels.ts) : même
+      // espacement, arrondi au pixel d'interface pour rester sur une grille.
+      const k = UI_PX.k;
+      const step = Math.max(12, Math.round(spacing / UI_PX.css)) * k;
+      const x0 = toDevice(22) - ((HEART_W * k) >> 1);
+      const y0 = toDevice(24) - ((HEART_H * k) >> 1);
+      uiBegin(ctx);
+      for (let i = 0; i < maxHp; i++) {
+        uiBlit(ctx, this.sprites, "ui_heart", i < this.player.hp ? 0 : 1, x0 + i * step, y0);
+      }
+      uiEnd(ctx);
+    } else {
+      for (let i = 0; i < maxHp; i++) {
         ctx.fillStyle = i < this.player.hp ? "#e64a4a" : "rgba(255,255,255,0.25)";
         ctx.fillText("♥", 14 + i * spacing, 32);
       }
@@ -2481,17 +2537,7 @@ export class Game {
     }
     if (DEBUG.overlay) this.drawDebugOverlay(ctx);
 
-    if (this.hint && this.elapsed < this.hint.until) {
-      ctx.fillStyle = "rgba(20,25,50,0.85)";
-      ctx.font = "14px monospace";
-      const w = Math.min(ctx.measureText(this.hint.text).width + 28, this.width - 20);
-      ctx.beginPath();
-      ctx.roundRect((this.width - w) / 2, 44, w, 30, 8);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "center";
-      ctx.fillText(this.hint.text, this.width / 2, 64);
-    }
+    if (this.hint && this.elapsed < this.hint.until) this.drawHint(ctx, this.hint.text, this.hint.bagIcon);
 
     // Nom de la carte à l'arrivée
     if (this.mapTitle && this.elapsed < this.mapTitle.until) {
@@ -2503,18 +2549,68 @@ export class Game {
     }
 
     if (this.banner && this.elapsed < this.banner.until) {
-      ctx.fillStyle = "rgba(20,25,50,0.9)";
       ctx.font = "bold 26px monospace";
       const w = ctx.measureText(this.banner.text).width + 48;
-      ctx.beginPath();
-      ctx.roundRect((this.width - w) / 2, this.height / 2 - 60, w, 48, 10);
-      ctx.fill();
-      ctx.strokeStyle = "#ffd76a";
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      // Cadre de cuir cousu (`ui_frame`, le même que le Sac), sinon l'ancien cartouche
+      const k = UI_PX.k;
+      const fw = snapFrameLenUp(uiLen(w), FRAME_CORNER, FRAME_PERIOD);
+      const fh = snapFrameLenUp(uiLen(48), FRAME_CORNER, FRAME_PERIOD);
+      const devX = Math.round((this.width / 2) * UI_PX.dpr - (fw * k) / 2);
+      const devY = Math.round((this.height / 2 - 36) * UI_PX.dpr - (fh * k) / 2);
+      if (!this.bannerSkin.frame(ctx, this.sprites, fw, fh, devX, devY)) {
+        ctx.fillStyle = "rgba(20,25,50,0.9)";
+        ctx.beginPath();
+        ctx.roundRect((this.width - w) / 2, this.height / 2 - 60, w, 48, 10);
+        ctx.fill();
+        ctx.strokeStyle = "#ffd76a";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
       ctx.fillStyle = "#ffd76a";
       ctx.textAlign = "center";
       ctx.fillText(this.banner.text, this.width / 2, this.height / 2 - 27);
     }
+  }
+
+  /**
+   * Bandeau d'indice : cuir cousu à rivets (`ui_hint`, 3 tranches répétées,
+   * pixels d'interface) autour du texte du code, mini-sac dessiné au bout
+   * quand un objet part dans le Sac. Repli : l'ancien cartouche translucide.
+   */
+  private drawHint(ctx: CanvasRenderingContext2D, text: string, bagIcon: boolean): void {
+    ctx.font = "14px monospace";
+    const textW = ctx.measureText(text).width;
+    const k = UI_PX.k;
+    const css = UI_PX.css;
+    const icon = bagIcon && this.sprites.has("ui_tab_icons");
+    const iconW = icon ? (HINT_ICON + 4) * css : 0;
+    const maxW = snapFrameLen(uiLen(this.width - 20), HINT_CAP, HINT_PERIOD);
+    const w = Math.min(maxW, snapFrameLenUp(uiLen(textW + iconW + 28), HINT_CAP, HINT_PERIOD));
+    const devX = Math.round((this.width / 2) * UI_PX.dpr - (w * k) / 2);
+    const devY = toDevice(44);
+    if (this.hintSkin.strip(ctx, this.sprites, "ui_hint", HINT_CAP, w, devX, devY)) {
+      // Texte centré sur l'intérieur bleu nuit (lignes 6 à 18 du bandeau)
+      const baseline = (devY + HINT_TEXT_ROW * k) / UI_PX.dpr + 5;
+      const left = this.width / 2 - (textW + iconW) / 2;
+      ctx.fillStyle = "#ffffff";
+      ctx.textAlign = "left";
+      ctx.fillText(text, left, baseline);
+      if (icon) {
+        const ix = toDevice(left + textW) + 4 * k;
+        const iy = Math.round(devY + HINT_TEXT_ROW * k - (HINT_ICON * k) / 2);
+        uiBegin(ctx);
+        uiBlit(ctx, this.sprites, "ui_tab_icons", 0, ix, iy);
+        uiEnd(ctx);
+      }
+      return;
+    }
+    ctx.fillStyle = "rgba(20,25,50,0.85)";
+    const fw = Math.min(textW + 28, this.width - 20);
+    ctx.beginPath();
+    ctx.roundRect((this.width - fw) / 2, 44, fw, 30, 8);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.textAlign = "center";
+    ctx.fillText(text, this.width / 2, 64);
   }
 }

@@ -60,3 +60,8 @@ m #a77a73    # mauve
 M #7e5560    # mauve : ombre
 p #e9799d    # rose glacage
 P #a24a6b    # rose : ombre
+# rouge (coeurs de vie du HUD)
+Q #6e1f33    # rouge : ombre profonde, tranche
+T #b8323f    # rouge : ombre
+e #e64a4a    # rouge : base (couleur des anciens coeurs du HUD)
+Z #ff9d86    # rouge : lumiere

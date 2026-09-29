@@ -1,5 +1,29 @@
 import type { MapId } from "../save/SaveManager";
 import { frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
+import {
+  UI_PX,
+  UiSkinCache,
+  toCss,
+  toDevice,
+  uiBegin,
+  uiBlit,
+  uiEnd,
+  uiFitFrame,
+  uiLen,
+  uiSlice,
+  uiSpriteCentered
+} from "./UiPixels";
+
+// Habillage pixel art des éléments d'interface (assets-src/ui/hud/, pixels
+// d'interface) : fond, routes et marqueurs gardent leur rendu au zoom du monde.
+/** `ui_button` : 24×40, bouts 10 ; face centrée sur la ligne 17,5 (non appuyé). */
+const BUTTON_H = 40;
+const BUTTON_CAP = 10;
+const BUTTON_TEXT_ROW = 17.5;
+/** `ui_picto` : étoile (frame 2) et étoile vide (frame 3), 12×12. */
+const PICTO_STAR = 2;
+const PICTO_STAR_EMPTY = 3;
+const PICTO = 12;
 
 /** Comment on rejoint cette destination : détermine le style du marqueur et du trait de route. */
 type Transport = "boat" | "bus";
@@ -136,6 +160,8 @@ export class WorldMapPanel {
   private bgOffsetX = 0;
   private bgOffsetY = 0;
   /** Segment de route à deux points, réutilisé à chaque image (pas d'allocation au rendu). */
+  /** Cadre de la fiche de destination, mis en cache (voir UiSkinCache). */
+  private readonly cardSkin = new UiSkinCache();
   private readonly boatSegment: [number, number][] = [
     [0, 0],
     [0, 0]
@@ -243,13 +269,18 @@ export class WorldMapPanel {
       const locked = !this.unlocked.has(d.id);
       const h = 78;
       const y = height - h - 8;
-      ctx.fillStyle = "rgba(20,25,50,0.94)";
-      ctx.beginPath();
-      ctx.roundRect(16, y, width - 32, h, 10);
-      ctx.fill();
-      ctx.strokeStyle = "rgba(255,255,255,0.5)";
-      ctx.lineWidth = 2;
-      ctx.stroke();
+      // Cadre de cuir cousu (`ui_frame`, comme le Sac), sinon l'ancien cartouche
+      const box = uiFitFrame(16, y, width - 32, h);
+      const skinned = this.cardSkin.frame(ctx, sprites, box.w, box.h, box.x, box.y);
+      if (!skinned) {
+        ctx.fillStyle = "rgba(20,25,50,0.94)";
+        ctx.beginPath();
+        ctx.roundRect(16, y, width - 32, h, 10);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255,255,255,0.5)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
 
       ctx.textAlign = "left";
       ctx.fillStyle = "#ffd76a";
@@ -257,7 +288,17 @@ export class WorldMapPanel {
       ctx.fillText(d.name, 32, y + 26);
       ctx.fillStyle = "rgba(255,255,255,0.85)";
       ctx.font = "13px monospace";
-      ctx.fillText("★".repeat(d.stars) + "☆".repeat(3 - d.stars), 32, y + 48);
+      if (skinned && sprites?.image("ui_picto")) {
+        // Étoiles de laiton (pleines) et grises (vides), 12×12, au pas de 13
+        const k = UI_PX.k;
+        const sx = toDevice(32);
+        const sy = toDevice(y + 44) - ((PICTO * k) >> 1);
+        uiBegin(ctx);
+        for (let i = 0; i < 3; i++) uiBlit(ctx, sprites, "ui_picto", i < d.stars ? PICTO_STAR : PICTO_STAR_EMPTY, sx + i * 13 * k, sy);
+        uiEnd(ctx);
+      } else {
+        ctx.fillText("★".repeat(d.stars) + "☆".repeat(3 - d.stars), 32, y + 48);
+      }
       ctx.fillText(locked ? "Trop loin pour aujourd'hui…" : d.info, 90, y + 48);
       ctx.fillStyle = "rgba(255,255,255,0.6)";
       ctx.font = "11px monospace";
@@ -269,21 +310,43 @@ export class WorldMapPanel {
         const bh = 46;
         const bx = width - bw - 20;
         const by = height - bh - 16;
-        ctx.fillStyle = "rgba(90,168,78,0.9)";
-        ctx.beginPath();
-        ctx.roundRect(bx, by, bw, bh, 10);
-        ctx.fill();
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 2;
-        ctx.stroke();
-        ctx.fillStyle = "#ffffff";
+        const label = d.transport === "bus" ? "Monter dans le bus" : "Larguer les amarres";
         ctx.font = "bold 15px monospace";
         ctx.textAlign = "center";
-        ctx.fillText(d.transport === "bus" ? "Monter dans le bus" : "Larguer les amarres", bx + bw / 2, by + 29);
+        if (sprites?.image("ui_button")) {
+          // Bouton vert à tranche (`ui_button`, 3 tranches étirées) centré sur
+          // sa zone de tap ; libellé blanc cerclé de prune, comme les noms des lieux
+          const k = UI_PX.k;
+          const bwu = uiLen(bw);
+          const devX = Math.round((bx + bw / 2) * UI_PX.dpr - (bwu * k) / 2);
+          const devY = Math.round((by + bh / 2) * UI_PX.dpr - (BUTTON_H * k) / 2);
+          uiBegin(ctx);
+          uiSlice(ctx, sprites, "ui_button", 0, devX, devY, bwu, BUTTON_H, BUTTON_CAP, 0);
+          uiEnd(ctx);
+          const baseline = toCss(devY + BUTTON_TEXT_ROW * k) + 5;
+          ctx.lineJoin = "round";
+          ctx.lineWidth = 3;
+          ctx.strokeStyle = "#2a1c24";
+          ctx.strokeText(label, bx + bw / 2, baseline);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(label, bx + bw / 2, baseline);
+        } else {
+          ctx.fillStyle = "rgba(90,168,78,0.9)";
+          ctx.beginPath();
+          ctx.roundRect(bx, by, bw, bh, 10);
+          ctx.fill();
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = "#ffffff";
+          ctx.fillText(label, bx + bw / 2, by + 29);
+        }
       }
     }
 
-    // Bouton de fermeture
+    // Bouton de fermeture : médaillon crème à croix de cuir (`ui_close_button`)
+    // centré sur l'ancien carré (zone de tap inchangée), sinon l'ancien carré
+    if (uiSpriteCentered(ctx, sprites, "ui_close_button", 0, width - 36, 32)) return;
     ctx.fillStyle = "rgba(255,255,255,0.2)";
     ctx.beginPath();
     ctx.roundRect(width - 56, 12, 40, 40, 8);

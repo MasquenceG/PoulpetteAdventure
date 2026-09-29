@@ -1,0 +1,43 @@
+# ui_heart -- construit par hud.lua, puis retouchable a la main.
+# Coeur de vie du HUD, 15x14 pixels d'interface : plein (rouge, reflet,
+# tranche d'1 px) / vide (en creux bleu nuit). Contour prune : lisible sur
+# tous les decors.
+size 15 14
+scale 16
+
+include ../palette_ui.pxs
+
+frame plein 100
+layer dessin
+...OOO...OOO...
+..OZZZO.OZZZO..
+.OZeeeZOZeeeZO.
+OZeWZeeZeeeeeZO
+OZeZeeeeeeeeeTO
+OZeeeeeeeeeeeTO
+OQTeeeeeeeeeTQO
+.OQTeeeeeeeTQO.
+..OQTeeeeeTQO..
+...OQTeeeTQO...
+....OQTeTQO....
+.....OQTQO.....
+......OQO......
+.......O.......
+
+frame vide 100
+layer dessin
+...OOO...OOO...
+..OEEEO.OEEEO..
+.OEKKKEOEKKKEO.
+OEKKKKKEKKKKKEO
+OEKKKKKKKKKKKqO
+OEKKKKKKKKKKKqO
+.OqKKKKKKKKKqO.
+..OqKKKKKKKqO..
+...OqKKKKKqO...
+....OqKKKqO....
+.....OqKqO.....
+......OqO......
+.......O.......
+...............
+
