@@ -154,6 +154,11 @@ export const SPRITES = {
   // cadre tombe sur le bas de la case Tile.Bus (Game.ts::busDrawY), le haut
   // dépasse de 24 unités sur la case du dessus (vue 3/4).
   prop_bus: S("prop_bus.png", 1, 32, 56, 32, 56),
+  // Veste de Choupisson sur la table du fond de Clausen (assets-src/objets/
+  // table_cle/), 1 pixel = 1 unité : frame 0 avec la clé de l'Appartement
+  // miteux, frame 1 sans (clé dans le Sac). Posée par le moteur sur la carte
+  // peinte (Game.ts::drawPaintedMapOverlays).
+  prop_table_cle: S("prop_table_cle.png", 2, 40, 32, 40, 32),
   prop_house: S("prop_house.png"),
   prop_door: S("prop_door.png"),
   // Ressources posées sur les cartes : résolution native, dessinées sur ~30 unités

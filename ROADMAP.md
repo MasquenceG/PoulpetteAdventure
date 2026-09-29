@@ -135,6 +135,7 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `ui_heart` | cœurs dessinés par le code | 16×16 × 2 | nouveau |
 | `prop_bus`, `map_luxembourg` | rendu par tuiles | 32×56 ; 1920×1408 | **intégrés** (étape 8) : `assets-src/objets/arret_bus/`, `assets-src/cartes/luxembourg/luxembourg.lua` |
 | `map_clausen_bar`, `map_appartement_miteux`, `map_appartement_miteux_chambre` | rendu par tuiles | 512×352, 448×288, 320×224 | **intégrées** (étape 8) : `assets-src/cartes/clausen_bar/`, `appartement_miteux/`, `appartement_miteux_chambre/` |
+| `prop_table_cle` | rien (veste et clé non peintes : la table ne disait pas qu'il y avait un objet à prendre) | 40×32 × 2 (1 pixel = 1 unité) | ✅ dessiné avec Aseprite (étape 8, `assets-src/objets/table_cle/`), posé par le moteur sur la table du fond de Clausen : frame 0 veste + clé, frame 1 veste seule une fois la clé dans le Sac ; avis de l'utilisateur attendu |
 | `npc_charel`, `npc_dede`, `npc_petit_choupisson` | placeholders (déclarés, non livrés) | voir fiche étape 8 | description de `GAME_DESIGN.md`/`ROADMAP.md` (étape 8, pas encore dessiné) |
 | `item_cle_appartement` | pastille de couleur | natif 68×68 → 26 px CSS | fiche étape 8 |
 | `world_map_bg`, `map_marker_guilis`/`_dodo`/`_normandie`/`_luxembourg`, `map_poulpette` | ✅ dessinés avec Aseprite (`assets-src/ui/carte_monde/`), avis de l'utilisateur attendu | 960×432 ; 32×32 × 3 par destination ; 24×24 × 4 (unités monde, zoom entier) | fiche étape 8 |

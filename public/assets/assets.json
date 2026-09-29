@@ -397,6 +397,15 @@
       "frameWidth": 32,
       "frameHeight": 56
     },
+    "prop_table_cle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/table_cle/prop_table_cle.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre table_cle",
+      "note": "Veste en jean de Choupisson sur la table du fond de Clausen, creation originale generee par table_cle.lua puis retouchable dans le .pxs ; frame 0 = veste + cle de l'Appartement miteux (laiton et porte-cle rose de item_cle_appartement), frame 1 = veste seule (cle dans le Sac, Game.ts choisit la frame d'apres inventory.cle_appartement). 1 pixel = 1 unite monde, cadre centre en (112, 292) sur map_clausen_bar (keyTable remonte de 12). Ombre portee calculee sur les pixels de la carte. Controle sur la carte : assets-src/objets/table_cle/controle.lua.",
+      "frames": 2,
+      "frameWidth": 40,
+      "frameHeight": 32
+    },
     "map_clausen_bar.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/cartes/clausen_bar/clausen_bar.lua",
