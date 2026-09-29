@@ -133,7 +133,7 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |
 | `map_normandie` (60×44) | rendu par tuiles | 1920×1408 | **intégrée** (étape 6) : `assets-src/cartes/normandie/normandie.lua` |
 | `ui_heart` | cœurs dessinés par le code | 16×16 × 2 | nouveau |
-| `prop_bus`, `map_luxembourg` | rendu par tuiles | voir fiche étape 8 | description de `GAME_DESIGN.md`/`ROADMAP.md` (étape 8, pas encore dessiné) |
+| `prop_bus`, `map_luxembourg` | rendu par tuiles | 32×56 ; 1920×1408 | **intégrés** (étape 8) : `assets-src/objets/arret_bus/`, `assets-src/cartes/luxembourg/luxembourg.lua` |
 | `map_clausen_bar`, `map_appartement_miteux`, `map_appartement_miteux_chambre` | rendu par tuiles | 512×352, 448×288, 320×224 | **intégrées** (étape 8) : `assets-src/cartes/clausen_bar/`, `appartement_miteux/`, `appartement_miteux_chambre/` |
 | `npc_charel`, `npc_dede`, `npc_petit_choupisson` | placeholders (déclarés, non livrés) | voir fiche étape 8 | description de `GAME_DESIGN.md`/`ROADMAP.md` (étape 8, pas encore dessiné) |
 | `item_cle_appartement` | pastille de couleur | natif 68×68 → 26 px CSS | fiche étape 8 |
@@ -499,7 +499,19 @@ et validée avant la suivante :
      **arrêt de bus** sur une seule case (poteau à pictogramme + petit abri,
      ~32×56, bas sur le bas de la case) — le bus lui-même n'apparaît alors
      que sur la carte du monde. (b) ne demande aucun changement de grille.
-   - **Carte Luxembourg-Ville** (`map_luxembourg`, carte `luxembourg`) —
+   - [x] **Arrêt de bus** — **tranché par l'utilisateur : option (b)**, un
+     arrêt sur une seule case, pas un vrai bus. Dessiné le 28/09/2026
+     (`assets-src/objets/arret_bus/prop_bus.pxs`, 32×56, poteau BUS et
+     abri vitré bleu-gris, dalle de béton), en attente de l'avis de
+     l'utilisateur. `Game.ts::busDrawY` pose le bas du cadre sur le bas de
+     la case ; aucune grille modifiée. Contrôle sur les deux cartes :
+     `assets-src/objets/arret_bus/controle.lua`.
+   - [x] **Carte Luxembourg-Ville** dessinée le 28/09/2026
+     (`assets-src/cartes/luxembourg/luxembourg.lua`, 1920×1408), en attente
+     de l'avis de l'utilisateur. Test : `scripts/smoke_carte_luxembourg.mjs`.
+     Écart assumé : les `Tile.Flower` sont praticables, donc peintes en
+     parterres à ras du sol (pas en pots, qui auraient l'air d'obstacles).
+   - **Carte Luxembourg-Ville** (fiche d'origine) (`map_luxembourg`, carte `luxembourg`) —
      60×44 cases = **1920×1408** (même taille que `map_normandie`), 1 pixel =
      1 unité monde. Sol pavé (`Tile.Pavement` = `#9a9488`, à peindre en pavés
      façon centre-ville plutôt qu'en herbe) ; façade continue de bâtiments en
@@ -788,8 +800,8 @@ et validée avant la suivante :
    (point ouvert). Relu sans changement : Luxembourg-Ville, ses intérieurs,
    la clé et les PNJ — dimensions tirées du code, à revérifier au moment de
    dessiner comme d'habitude. **Restent à trancher avec l'utilisateur avant
-   de dessiner** : marqueurs par transport ou par destination, bus à
-   l'échelle ou arrêt de bus, et l'apparence de Charel, Dédé et
+   de dessiner** : marqueurs par transport ou par destination, (bus :
+   tranché, arrêt de bus sur une case), et l'apparence de Charel, Dédé et
    Petit-Choupisson.
 
 **Agents** : **pixel-artist** (dessin Aseprite, intégration des assets),

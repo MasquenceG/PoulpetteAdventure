@@ -32,6 +32,28 @@ adapté à un projet solo : date, branche/PR, résumé.
   `interieur.lua` connaît les nouvelles tuiles. Test de fumée :
   `scripts/smoke_interieurs_luxembourg.mjs` (collisions, portes, taps sur
   la table, la cuisine et le bureau peints).
+- **Carte extérieure de Luxembourg-Ville peinte avec Aseprite**
+  (`map_luxembourg`, 1920×1408, création originale,
+  `assets-src/cartes/luxembourg/luxembourg.lua`) : pavés de rue,
+  trottoirs dallés à bordure de granit, places pavées en éventail, rails
+  du tram sur le boulevard nord, immeubles haussmanniens à la
+  luxembourgeoise (pierre ou enduit pastel, balcons filants, toits à la
+  Mansart, drapeaux), Clausen (devanture de bar éclairée, enseigne
+  CLAUSEN), l'Appartement miteux (façade rose défraîchie, numéro 13),
+  Gare centrale (verrière, voie de bus), Belval (dalles de béton, acier
+  Corten, terrasse en bois, haut fourneau dans la bordure est). Grille
+  contrôlée contre le jeu (`dump_map.ts luxembourg`).
+- **Arrêt de bus** (`prop_bus`, 32×56, `assets-src/objets/arret_bus/`) :
+  poteau BUS et petit abri vitré sur une seule case (choix de
+  l'utilisateur : un arrêt, pas un vrai bus à l'échelle). Même sprite en
+  Normandie (48,24, une fois débloqué) et à la Gare centrale (11,38).
+  `Sprites.ts` déclare 32×56 ; `Game.ts::busDrawY` pose le bas du cadre
+  sur le bas de la case `Tile.Bus`. Test de fumée :
+  `scripts/smoke_carte_luxembourg.mjs` (carte chargée à sa taille,
+  collisions contre Clausen, une façade décorative, le pourtour, un bloc
+  de Belval et la porte fermée de l'Appartement miteux, porte de Clausen
+  vers l'intérieur, arrêt visible aux deux endroits et absent en
+  Normandie avant déblocage).
 - Test de fumée : `scripts/smoke_pnj_luxembourg.mjs` (sprites chargés,
   visibles et animés, tap sur chaque PNJ avec effet vérifié, icône lue dans
   le Sac).
