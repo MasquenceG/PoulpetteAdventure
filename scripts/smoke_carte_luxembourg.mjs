@@ -110,11 +110,20 @@ const TESTS = [
   { nom: "facade decorative (case 36,18)", x: 36 * T + 16, y: 21 * T, dx: 0, dy: -80, axe: "y", attendu: 19 * T + R },
   { nom: "facade du pourtour ouest (colonne 0)", x: 3 * T, y: 32 * T + 16, dx: -80, dy: 0, axe: "x", attendu: T + R },
   { nom: "bloc de beton de Belval (case 48,35)", x: 48 * T + 16, y: 38 * T, dx: 0, dy: -80, axe: "y", attendu: 36 * T + R },
-  { nom: "Appartement miteux ferme (porte 46,26)", x: 46 * T + 16, y: 29 * T, dx: 0, dy: -80, axe: "y", attendu: 27 * T + R }
+  { nom: "Appartement miteux ferme (porte 46,26)", x: 46 * T + 16, y: 29 * T, dx: 0, dy: -80, axe: "y", attendu: 27 * T + R, dialogue: true }
 ];
 for (const t of TESTS) {
   const { ctx, p } = await ouvre(sauvegarde("luxembourg", t.x, t.y));
-  await pousse(p, t.dx, t.dy, 2500);
+  await pousse(p, t.dx, t.dy, t.dialogue ? 1500 : 2500);
+  if (t.dialogue) {
+    // Porte verrouillee : le dialogue « Porte fermee » s'ouvre a l'approche et
+    // met le jeu en pause ; on le ferme (2 repliques), puis on pousse la porte.
+    for (let i = 0; i < 4; i++) {
+      await p.mouse.click(457, 206);
+      await p.waitForTimeout(400);
+    }
+    await pousse(p, t.dx, t.dy, 2500);
+  }
   await p.waitForTimeout(6000); // sauvegarde auto toutes les 5 s
   const sv = await lireSave(p);
   const pos = sv.player;
