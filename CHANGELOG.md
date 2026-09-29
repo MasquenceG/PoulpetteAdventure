@@ -9,6 +9,25 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-29 — branche `claude/cle-table-clausen`
+
+- **La clé de l'Appartement miteux se voit sur la table du fond de Clausen**
+  (demande de l'utilisateur : rien n'indiquait qu'il fallait taper la
+  table). Nouveau sprite `prop_table_cle` (40×32 × 2 frames, 1 pixel =
+  1 unité, dessiné avec Aseprite, `assets-src/objets/table_cle/`, en
+  attente de l'avis de l'utilisateur) : la veste en jean de Choupisson
+  posée sur le plateau de marbre, une manche qui pend, et la clé en laiton
+  avec son porte-clé rose (teintes de l'icône `item_cle_appartement`) ;
+  frame 1 = la veste seule. `map_clausen_bar.png` n'est pas modifiée.
+- `Game.ts::drawPaintedMapOverlays` pose le sprite sur la table
+  (`keyTable`, remonté de 12 unités) : frame 0 tant que
+  `inventory.cle_appartement` vaut 0, frame 1 ensuite (même condition que
+  le tap, rien à sauvegarder, pas de changement de `SAVE_VERSION`). Sans
+  le sprite, rien de plus n'est dessiné.
+- Test de fumée `scripts/smoke_cle_table.mjs` (clé visible avant, disparue
+  après ramassage, veste restante, sauvegarde rechargée avec la clé,
+  message de répétition) ; `smoke_luxembourg.mjs` passe toujours.
+
 ### 2026-09-28 — branche `claude/luxembourg-assets`
 
 - **Carte du monde dessinée avec Aseprite** (`assets-src/ui/carte_monde/`,

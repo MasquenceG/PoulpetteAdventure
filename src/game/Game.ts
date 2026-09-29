@@ -99,6 +99,13 @@ function busDrawY(ty: number): number {
   return (ty + 1) * TILE - SPRITES.prop_bus.drawHeight / 2;
 }
 
+/**
+ * Décalage vertical du centre de `prop_table_cle` (40×32) par rapport à
+ * `ClausenBarInterior.keyTable` : le cadre couvre la carte de y 276 à 307,
+ * plateau de marbre compris (voir assets-src/objets/table_cle/table_cle.lua).
+ */
+const KEY_TABLE_PROP_DY = -12;
+
 /** Carte peinte par île : remplace les tuiles au rendu, jamais les collisions. */
 const MAP_BACKGROUNDS: Partial<Record<MapId, SpriteId>> = {
   guilis: "map_guilis",
@@ -2175,6 +2182,18 @@ export class Game {
           }
         }
       }
+    }
+
+    if (this.currentMapId === "clausenBar") {
+      // La veste de Choupisson et la clé ne sont pas peintes dans la carte :
+      // le moteur pose `prop_table_cle` sur le plateau de la table du fond,
+      // frame 0 (veste + clé) tant que la clé n'est pas dans le Sac, frame 1
+      // (veste seule) ensuite. Même condition que le tap (handleTap), déduite
+      // de l'inventaire : rien à sauvegarder. Sans le sprite, rien de plus
+      // n'est dessiné (rendu d'avant).
+      const table = this.maps.clausenBar.keyTable;
+      const frame = (this.inventory.cle_appartement ?? 0) > 0 ? 1 : 0;
+      this.sprites.draw(ctx, "prop_table_cle", frame, table.x, table.y + KEY_TABLE_PROP_DY);
     }
   }
 
