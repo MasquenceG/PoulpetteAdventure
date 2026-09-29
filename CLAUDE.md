@@ -231,6 +231,13 @@ Beta 1**.
   l'avis de l'utilisateur) : `world_map_bg` 960×432, un marqueur par
   destination (`map_marker_<lieu>`, 32×32 × 3) et `map_poulpette` 24×24 × 4,
   `assets-src/ui/carte_monde/`. Test de fumée : `scripts/smoke_carte_monde.mjs`.
+- **Bouton du menu et panneau du Sac** (branche `claude/interface-menu-sac`,
+  en attente de l'avis de l'utilisateur) : sprites `ui_*` de
+  `assets-src/ui/interface/`, dessinés en « pixels d'interface » (entier de
+  pixels réels, 3 sur le téléphone visé : `src/game/ui/UiPixels.ts`). Les
+  règles de style de tout le HUD (palette, cadre 9 tranches, médaillons,
+  barre) sont dans `assets-src/ui/README.md` : à reprendre pour ⚔, joystick,
+  cœurs, boîte de dialogue. Test de fumée : `scripts/smoke_sac.mjs`.
 - **Tailles** : `S(fichier, frames, largeurImage, hauteurImage,
   largeurDessinée, hauteurDessinée)` dans `Sprites.ts`. Un asset Aseprite est
   dessiné à sa taille en jeu (image = taille dessinée). Le moteur ignore un

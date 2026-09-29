@@ -9,6 +9,28 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-29 — branche `claude/interface-menu-sac`
+
+- **Bouton du menu et panneau du Sac en pixel art Aseprite** (étape 7
+  « Interface », en attente de l'avis de l'utilisateur), socle de style de
+  tout le HUD (`assets-src/ui/README.md`, palette `assets-src/ui/palette_ui.pxs`) :
+  cadre de cuir cousu à coins de laiton, intérieur bleu nuit, médaillons
+  crème. Dix sprites `ui_*` générés par `assets-src/ui/interface/interface.lua` :
+  bouton du Sac (sac fermé / ouvert, appuyé), pastille « nouveau », cadre
+  9 tranches, onglets et leurs pictos, séparateur, cases des rangées (normale /
+  légendaire), barre d'XP, interrupteurs Sons / Vibrations, puces, coches,
+  flèches et étincelle.
+- `src/game/ui/UiPixels.ts` (nouveau) : « pixels d'interface », un nombre
+  entier de pixels réels chacun (3 sur le téléphone visé), taille CSS stable ;
+  découpes 9/3 tranches. `Game.resize` appelle `setUiDensity`.
+- `InventoryPanel` : habillage pixel art (cadre et onglets peints en cache),
+  repli vectoriel sans les planches ; rangées resserrées quand le Sac est
+  plein ; une quête terminée tient sur une ligne cochée (la liste dépassait
+  du panneau avec quatre quêtes) ; « toucher 🎒 pour fermer » devient
+  « toucher [mini-sac] pour fermer ». `TouchControls` : bouton et pastille en
+  sprites, frame « appuyé » (150 ms). Zones de tap inchangées.
+- `SpriteBank.image(id)` pour les découpes. Test : `scripts/smoke_sac.mjs`.
+
 ### 2026-09-29 — branche `claude/monstres-luxembourg-assets`
 
 - **Sprites des monstres de Luxembourg-Ville**, dessinés avec Aseprite

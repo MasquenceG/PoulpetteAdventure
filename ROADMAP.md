@@ -468,6 +468,15 @@ et validée avant la suivante :
      Sac (`scripts/smoke_objets_legendaires.mjs`). En attente de l'avis de
      l'utilisateur.
 7. **Interface** : cœurs, cadres des panneaux, écran titre.
+   - [x] **Bouton du menu et panneau du Sac** (29/09/2026, en attente de
+     l'avis de l'utilisateur) : cuir cousu, laiton, toile bleu nuit ;
+     `assets-src/ui/interface/`, règles de style réutilisables dans
+     `assets-src/ui/README.md`, échelle entière du HUD dans
+     `src/game/ui/UiPixels.ts`. Test : `scripts/smoke_sac.mjs`.
+   - [ ] Deuxième passe, même style : bouton ⚔ et jauge de Propulsion
+     (médaillon, `ui_bar`), joystick, cœurs (`ui_heart`), boîte de dialogue
+     (`ui_frame`), messages d'indice et bannières, boutons ✕ et « Larguer les
+     amarres » de la carte du monde, panneau de la maison, écran titre.
 8. **Le bus, Luxembourg-Ville et la carte du monde** — code posé (session du
    28/09/2026), **rien encore dessiné** : consultation de design avec l'agent
    `pixel-artist` (specs uniquement, aucun PNG livré — l'utilisateur a été

@@ -44,7 +44,7 @@ qu'exprès.
 | `objets/` | icônes du Sac, ressources des cartes |
 | `cartes/<carte>/` | un script Lua par carte (1 pixel = 1 unité monde, grille exacte du jeu) ; `cartes/dump_map.ts` exporte la grille réelle d'une carte |
 | `icones/` | icône de l'application (PWA) |
-| `ui/` | interface : cœurs, cadres |
+| `ui/` | interface : palette `palette_ui.pxs`, règles de style du HUD (`ui/README.md`), bouton et panneau du Sac (`interface/`), carte du monde (`carte_monde/`) |
 
 ## Dans l'interface d'Aseprite
 

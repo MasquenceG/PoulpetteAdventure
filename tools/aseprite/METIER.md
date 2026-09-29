@@ -349,6 +349,16 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   maskable : tout ce qui compte dans le disque central de rayon 0,4 × côté
   (25,6 px logiques) ; contrôle visuel avec le cercle du lanceur superposé
   (`revue.lua`).
+- **Interface (HUD, panneaux, 29/09/2026)** : ni unités monde ni pixels CSS
+  bruts, mais des « pixels d'interface » de `k` pixels réels entiers
+  (`src/game/ui/UiPixels.ts`, `k` = 3 sur le téléphone visé). Le zoom du
+  monde triplerait le HUD sur un 1080p de bureau sans que ses zones de tap
+  suivent. Cadre de panneau en 9 tranches : un bord à motif (piqûre) se
+  **répète** et ne s'étire pas, peint une fois à 1:1 dans une toile en cache
+  puis agrandi ×k ; longueurs arrondies à la période du motif. Un milieu aux
+  colonnes identiques (case, barre) peut s'étirer. Au premier jet, des
+  interrupteurs de 26×14 étaient trop petits à côté du texte de 14 px : 36×18.
+  Règles complètes : `assets-src/ui/README.md`.
 - Décalque d'une icône : même méthode que la troupe. Piège vu sur le
   coquillage : deux passes `on` enchaînées (« ~ » puis « ^ sur ~ ») repeignent
   toute la première ; poser d'abord la teinte conditionnelle.
