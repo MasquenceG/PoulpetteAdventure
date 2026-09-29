@@ -135,6 +135,11 @@ export class WorldMapPanel {
   /** Décalage entier (unités monde) du fond peint, recalculé à chaque `draw`. */
   private bgOffsetX = 0;
   private bgOffsetY = 0;
+  /** Segment de route à deux points, réutilisé à chaque image (pas d'allocation au rendu). */
+  private readonly boatSegment: [number, number][] = [
+    [0, 0],
+    [0, 0]
+  ];
 
   show(currentMap: MapId): void {
     this.open = true;
@@ -331,45 +336,72 @@ export class WorldMapPanel {
    * la couleur et le rythme, pas l'épaisseur (une unité pour les deux).
    */
   private drawRoutes(ctx: CanvasRenderingContext2D, visible: Destination[]): void {
-    const hub = visible.find((d) => d.id === "guilis");
+    const hub = this.findDestination(visible, "guilis");
     if (hub) {
-      const hubPos = this.anchorWorld(hub);
       for (const d of visible) {
         if (d.transport !== "boat" || d.id === hub.id) continue;
-        this.drawPixelDashes(ctx, [hubPos, this.anchorWorld(d)], "#f2fbff", 3, 6);
+        // Deux points réutilisés d'une image à l'autre : pas d'allocation dans la boucle de rendu
+        const seg = this.boatSegment;
+        seg[0][0] = hub.ax;
+        seg[0][1] = hub.ay;
+        seg[1][0] = d.ax;
+        seg[1][1] = d.ay;
+        this.drawPixelDashes(ctx, seg, "#f2fbff", 3, 6);
       }
     }
 
-    const busHub = visible.find((d) => d.id === "normandie");
+    const busHub = this.findDestination(visible, "normandie");
     if (busHub) {
       for (const d of visible) {
         if (d.transport !== "bus") continue;
-        const points = d.routeVia
-          ? d.routeVia.map(([x, y]) => ({ x: this.bgOffsetX + x, y: this.bgOffsetY + y }))
-          : [this.anchorWorld(busHub), this.anchorWorld(d)];
+        let points: ReadonlyArray<readonly [number, number]>;
+        if (d.routeVia) {
+          points = d.routeVia;
+        } else {
+          const seg = this.boatSegment;
+          seg[0][0] = busHub.ax;
+          seg[0][1] = busHub.ay;
+          seg[1][0] = d.ax;
+          seg[1][1] = d.ay;
+          points = seg;
+        }
         this.drawPixelDashes(ctx, points, "#efc321", 1, 3);
       }
     }
   }
 
-  /** Polyligne `points`, tracée unité par unité, pointillés opaques (`dashOn` unités pleines sur `dashPeriod`). */
+  /** Destination `id` parmi `visible`, sans fermeture ni allocation (appelé à chaque image). */
+  private findDestination(visible: Destination[], id: MapId): Destination | undefined {
+    for (let i = 0; i < visible.length; i++) if (visible[i].id === id) return visible[i];
+    return undefined;
+  }
+
+  /**
+   * Polyligne `points` (coordonnées du fond peint, décalées ici de
+   * `bgOffsetX/Y`), tracée unité par unité, pointillés opaques (`dashOn`
+   * unités pleines sur `dashPeriod`).
+   */
   private drawPixelDashes(
     ctx: CanvasRenderingContext2D,
-    points: { x: number; y: number }[],
+    points: ReadonlyArray<readonly [number, number]>,
     color: string,
     dashOn: number,
     dashPeriod: number
   ): void {
     ctx.fillStyle = color;
+    const ox = this.bgOffsetX;
+    const oy = this.bgOffsetY;
     let cursor = 0;
     for (let i = 0; i < points.length - 1; i++) {
-      const a = points[i];
-      const b = points[i + 1];
-      const steps = Math.max(1, Math.round(Math.hypot(b.x - a.x, b.y - a.y)));
+      const ax = ox + points[i][0];
+      const ay = oy + points[i][1];
+      const bx = ox + points[i + 1][0];
+      const by = oy + points[i + 1][1];
+      const steps = Math.max(1, Math.round(Math.hypot(bx - ax, by - ay)));
       for (let s = 0; s <= steps; s++) {
         if (cursor % dashPeriod < dashOn) {
           const t = s / steps;
-          ctx.fillRect(Math.round(a.x + (b.x - a.x) * t), Math.round(a.y + (b.y - a.y) * t), 1, 1);
+          ctx.fillRect(Math.round(ax + (bx - ax) * t), Math.round(ay + (by - ay) * t), 1, 1);
         }
         cursor++;
       }
