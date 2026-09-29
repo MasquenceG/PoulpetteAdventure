@@ -107,7 +107,8 @@ style: grand centre de recherche allemand avec du béton, route pour voitures et
 ## Audun-Le-Tiche
 
 carte: plus petite que Normandie
-
+sol: a toi de voir, regarde des images de Audun-le-Tiche
+style: ville-village ancien post aire miniere
 
 ## Port de Sóller
 
@@ -115,4 +116,10 @@ carte: aussi grande que Normandie
 sol: Port de Sóller est une crique (recherche sur internet si besoin) donc mer à gauche/pavé
 style: Port de Sóller
 
-C'est presque la fin du jeu.
+## Est de la Moselle frontalière
+
+carte: belle, verdoyante, avec la riviere qui passe, des maison magnifique
+sol: de l'herbe
+style: jardin d'eden
+
+C'est la fin du jeu. Poulpette, chatChoux et choupisson vont tous enssemble dans leur nouvelle maison à la frontiere du Luxembourg.
