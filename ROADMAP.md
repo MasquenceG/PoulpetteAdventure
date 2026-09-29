@@ -133,7 +133,7 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `monster_pigeon`, `monster_renert` | placeholders | natif 144×144 × 4 → 48×48 | ✅ dessinés avec Aseprite (créations originales, `assets-src/monstres/pigeon/`, `assets-src/monstres/renert/`), livrés ; pigeon : marche + picorage, jabot gonflé par l'agrandissement ×1,2 du moteur au télégraphe ; renard : trot 4 frames, queue en panache à bout crème ; avis de l'utilisateur attendu |
 | `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |
 | `map_normandie` (60×44) | rendu par tuiles | 1920×1408 | **intégrée** (étape 6) : `assets-src/cartes/normandie/normandie.lua` |
-| `ui_heart` | cœurs dessinés par le code | 16×16 × 2 | nouveau |
+| `ui_heart` | cœurs dessinés par le code | 15×14 × 2 (pixels d'interface) | ✅ dessiné avec Aseprite (étape 7, `assets-src/ui/hud/`) : plein / vide en creux ; avis de l'utilisateur attendu |
 | `prop_bus`, `map_luxembourg` | rendu par tuiles | 32×56 ; 1920×1408 | **intégrés** (étape 8) : `assets-src/objets/arret_bus/`, `assets-src/cartes/luxembourg/luxembourg.lua` |
 | `map_clausen_bar`, `map_appartement_miteux`, `map_appartement_miteux_chambre` | rendu par tuiles | 512×352, 448×288, 320×224 | **intégrées** (étape 8) : `assets-src/cartes/clausen_bar/`, `appartement_miteux/`, `appartement_miteux_chambre/` |
 | `prop_table_cle` | rien (veste et clé non peintes : la table ne disait pas qu'il y avait un objet à prendre) | 40×32 × 2 (1 pixel = 1 unité) | ✅ dessiné avec Aseprite (étape 8, `assets-src/objets/table_cle/`), posé par le moteur sur la table du fond de Clausen : frame 0 veste + clé, frame 1 veste seule une fois la clé dans le Sac ; avis de l'utilisateur attendu |
@@ -473,10 +473,19 @@ et validée avant la suivante :
      `assets-src/ui/interface/`, règles de style réutilisables dans
      `assets-src/ui/README.md`, échelle entière du HUD dans
      `src/game/ui/UiPixels.ts`. Test : `scripts/smoke_sac.mjs`.
-   - [ ] Deuxième passe, même style : bouton ⚔ et jauge de Propulsion
-     (médaillon, `ui_bar`), joystick, cœurs (`ui_heart`), boîte de dialogue
-     (`ui_frame`), messages d'indice et bannières, boutons ✕ et « Larguer les
-     amarres » de la carte du monde, panneau de la maison, écran titre.
+   - [x] **Deuxième passe, même style** (29/09/2026, en attente de l'avis de
+     l'utilisateur ; `assets-src/ui/hud/hud.lua`) : bouton d'attaque
+     (médaillon crème, épée de bois, liseré de laiton qui se remplit pendant
+     le maintien), jauge de Propulsion en 12 perles (bleues en recharge, d'or
+     quand elle est prête), joystick (anneau de laiton, pastille crème),
+     cœurs `ui_heart` (plein / en creux), boîte de dialogue (`ui_frame`,
+     languette du nom, flèche « continuer »), bandeau d'indice `ui_hint` et
+     bannière de niveau, pictos (cadenas du Bato, zzz de la sieste, étoiles,
+     flèche) à la place des émojis, fiche, bouton ✕ et bouton vert de la
+     carte du monde, cadre du panneau de la maison (désactivé ; ses boutons
+     restent vectoriels). Test : `scripts/smoke_interface.mjs`.
+   - [ ] Écran titre (fonctionnalité à coder, pas seulement un asset) ;
+     boutons du panneau de la maison quand il sera réactivé.
 8. **Le bus, Luxembourg-Ville et la carte du monde** — code posé (session du
    28/09/2026), **rien encore dessiné** : consultation de design avec l'agent
    `pixel-artist` (specs uniquement, aucun PNG livré — l'utilisateur a été

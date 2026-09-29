@@ -30,6 +30,28 @@ adapté à un projet solo : date, branche/PR, résumé.
   « toucher [mini-sac] pour fermer ». `TouchControls` : bouton et pastille en
   sprites, frame « appuyé » (150 ms). Zones de tap inchangées.
 - `SpriteBank.image(id)` pour les découpes. Test : `scripts/smoke_sac.mjs`.
+- **Deuxième passe de l'interface, même style** (en attente de l'avis de
+  l'utilisateur) : dix sprites générés par `assets-src/ui/hud/hud.lua` —
+  bouton d'attaque (médaillon crème, épée de bois ; normal / appuyé /
+  maintien 1/3, 2/3 / chargé), jauge de Propulsion en 12 perles (bleues en
+  recharge, d'or quand elle est prête), anneau et pastille du joystick,
+  cœurs de vie (plein / en creux), pictos (cadenas, zzz, étoiles, flèche),
+  bandeau d'indice, languette du nom, bouton de fermeture, bouton vert.
+  Rampe rouge ajoutée à `palette_ui.pxs`.
+- Code : `UiPixels.ts` gagne `UiSkinCache` (cadre 9 tranches / bandeau
+  3 tranches peints en cache), `uiFitFrame`, `snapFrameLenUp`, `toCss`.
+  `TouchControls` : bouton d'attaque, jauge et joystick en sprites (bouton
+  enfoncé pendant tout le maintien). `Game` : cœurs, bandeau d'indice (avec
+  mini-sac au ramassage), bannière de niveau, zzz de la sieste et cadenas du
+  Bato en sprites ; plus d'émoji dans les indices (« voir le Sac »,
+  « Maintiens l'épée »). `DialogueBox`, `WorldMapPanel`, `HousePanel`
+  (cadre seulement) habillés ; « PV max » avec un petit cœur dessiné. Tout
+  élément garde son rendu vectoriel sans sa planche ; zones de tap
+  inchangées.
+- Correctif : la photo du cadre (dialogue de la Grosse Marmotte) laissait
+  le lissage d'image activé sur tout le canvas jusqu'au prochain
+  redimensionnement (pixel art flou après ce dialogue).
+- Test : `scripts/smoke_interface.mjs`.
 
 ### 2026-09-29 — branche `claude/monstres-luxembourg-assets`
 

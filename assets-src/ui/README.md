@@ -32,6 +32,7 @@ carte du monde.
 | gris | `g f h j` | coupé, désactivé |
 | orange | `r R x X` | pastille « nouveau » |
 | mauve, rose | `m M p P` | Poulpette, beignet (pictos) |
+| rouge | `Q T e Z` | cœurs de vie (`Q` tranche, `e` = ancien rouge des cœurs) |
 
 Texte du code posé sur l'habillage : or `#ffd76a` (titres, onglet actif),
 blanc (contenu), fil crème `#f4e6c3` (sur le cuir), vert
@@ -112,3 +113,31 @@ Construire : `.\ase.ps1 lua assets-src\ui\interface\interface.lua --out
 assets-src\ui\interface` (⚠️ écrase les retouches des `.pxs`), puis
 `.\assets-src\build.ps1 -Filtre ui\interface`. Test en jeu :
 `scripts/smoke_sac.mjs`.
+
+### Deuxième passe : le reste du HUD (`hud/hud.lua`)
+
+| Sprite | Taille × frames | Découpe | Frames / usage |
+| --- | --- | --- | --- |
+| `ui_attack_button` | 72×72 × 5 | entier, centré sur la zone de tap (r 42 px CSS) | normal / appuyé / maintien 1/3 / maintien 2/3 / chargé (liseré de laiton plein + anneau actif) |
+| `ui_dash_ring` | 72×72 × 14 | entier, même centre que le bouton | 0 à 12 perles bleues (recharge, sens horaire depuis midi) / 13 = prête (perles d'or) |
+| `ui_stick_base` | 90×90 × 1 | entier, centré où le pouce se pose | anneau de laiton de rayon 42 (= course du joystick) |
+| `ui_stick_knob` | 24×24 × 1 | entier, suit le pouce | petit médaillon crème à rivet |
+| `ui_heart` | 15×14 × 2 | entier, pas arrondi au pixel d'interface | plein (rouge, rampe `Q T e Z`) / vide (creux bleu nuit) |
+| `ui_picto` | 12×12 × 5 | entier | cadenas / zzz / étoile / étoile vide / flèche bas ; cadenas et zzz posés **dans le monde** (1 px = 1 unité) |
+| `ui_hint` | 32×26 × 1 | 3 tranches répétées (bouts 12, période 4) | bandeau d'indice (texte centré ligne 12,5), mini-sac `ui_tab_icons` au bout pour un ramassage |
+| `ui_nameplate` | 24×19 × 1 | 3 tranches étirées (bouts 8) | languette du nom (dialogue), à cheval sur le bord haut du cadre, texte or |
+| `ui_close_button` | 36×36 × 2 | entier | normal / appuyé (croix de cuir sombre) |
+| `ui_button` | 24×40 × 2 | 3 tranches étirées (bouts 10) | bouton vert d'action, libellé blanc cerclé de prune |
+
+- Cadres 9 tranches hors du Sac (dialogue, bannière de niveau, fiche de la
+  carte du monde, maison) : `UiSkinCache.frame` (une instance par élément),
+  rectangle CSS -> cadre par `uiFitFrame`.
+- L'arme du bouton d'attaque est une **épée de bois** (jouet : on chatouille,
+  et la Grosse Marmotte parle du « bouton épée »). Une tentacule enroulée,
+  essayée d'abord, se lisait comme un serpent à 47 px.
+- Plus d'émoji dans le canvas (ils dépendent de la police) : pictos ou texte.
+  Restent en repli seulement (sans sprite) et dans l'affichage des triches.
+
+Construire : `.\ase.ps1 lua assets-src\ui\hud\hud.lua --out assets-src\ui\hud`
+(⚠️ écrase les retouches), puis `.\assets-src\build.ps1 -Filtre ui\hud`.
+Test en jeu : `scripts/smoke_interface.mjs`.

@@ -236,8 +236,15 @@ Beta 1**.
   `assets-src/ui/interface/`, dessinés en « pixels d'interface » (entier de
   pixels réels, 3 sur le téléphone visé : `src/game/ui/UiPixels.ts`). Les
   règles de style de tout le HUD (palette, cadre 9 tranches, médaillons,
-  barre) sont dans `assets-src/ui/README.md` : à reprendre pour ⚔, joystick,
-  cœurs, boîte de dialogue. Test de fumée : `scripts/smoke_sac.mjs`.
+  barre) sont dans `assets-src/ui/README.md`. Test de fumée :
+  `scripts/smoke_sac.mjs`.
+- **Reste du HUD, même style** (même branche, en attente de l'avis de
+  l'utilisateur) : bouton d'attaque (épée de bois) et jauge de Propulsion en
+  perles, joystick, cœurs, boîte de dialogue, bandeau d'indice, bannière de
+  niveau, pictos (plus d'émoji dans le canvas hors repli et triches),
+  fiche et boutons de la carte du monde ; `assets-src/ui/hud/hud.lua`,
+  cadres mis en cache par `UiSkinCache` (`UiPixels.ts`). Reste : écran
+  titre. Test de fumée : `scripts/smoke_interface.mjs`.
 - **Tailles** : `S(fichier, frames, largeurImage, hauteurImage,
   largeurDessinée, hauteurDessinée)` dans `Sprites.ts`. Un asset Aseprite est
   dessiné à sa taille en jeu (image = taille dessinée). Le moteur ignore un
