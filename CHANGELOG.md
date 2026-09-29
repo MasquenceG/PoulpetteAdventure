@@ -24,7 +24,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   - **Marqueurs par destination** (choix de l'utilisateur, remplacent
     `map_marker_island`/`map_marker_city`) : `map_marker_guilis` (maison),
     `map_marker_dodo` (plant de cassonade), `map_marker_normandie` (tête de
-    Vache), `map_marker_luxembourg` (toits d'ardoise, clocher, drapeau),
+    Vache), `map_marker_luxembourg` (toits d'ardoise et clocher ; drapeau retiré à la demande de l'utilisateur, il rappelait celui des Pays-Bas),
     32×32 × 3 frames (normal / sélectionné avec liseré doré / verrouillé
     gris à cadenas), générés par `marqueurs.lua`.
   - **`map_poulpette`** (24×24 × 4 frames, bas ligne 21) : mini-Poulpette
@@ -33,8 +33,10 @@ adapté à un projet solo : date, branche/PR, résumé.
     choix par mode de transport ; `routeVia` du bus relevé sur la route
     peinte (17 points lissés) ; `map_poulpette` animé (horloge murale, 4
     images/s). `smoke_luxembourg.mjs` repère désormais le marqueur de
-    Luxembourg-Ville par son drapeau puis tape sur son ancre (plus de
-    pastille placeholder). Test de fumée : `scripts/smoke_carte_monde.mjs`
+    Luxembourg-Ville par son ancre convertie en coordonnées écran (crème du
+    médaillon, aucune couleur de vignette), et Dédé / Charel /
+    Petit-Choupisson par une teinte de leur sprite livré au lieu des
+    anciennes couleurs de placeholder : plus aucun échec. Test de fumée : `scripts/smoke_carte_monde.mjs`
     (téléphone visé, 1080p, repli densité 2 ; tap sur le Dodo puis voyage).
   - Revue à la taille du téléphone : `assets-src/ui/carte_monde/revue.lua`.
 

@@ -96,6 +96,19 @@ function centre(buf, hex) {
   return n > 20 ? { x: sx / n / DPR, y: sy / n / DPR, n } : null;
 }
 
+/** Pixels d'une couleur exacte dans un carré (pixels CSS) centré sur `c`. */
+function compteAutour(buf, hex, c, demi) {
+  const { width, height, pixels } = decodePng(buf);
+  const cible = parseInt(hex, 16);
+  let n = 0;
+  for (let y = Math.max(0, Math.round((c.y - demi) * DPR)); y < Math.min(height, Math.round((c.y + demi) * DPR)); y++) {
+    for (let x = Math.max(0, Math.round((c.x - demi) * DPR)); x < Math.min(width, Math.round((c.x + demi) * DPR)); x++) {
+      const p = (y * width + x) * 4;
+      if (((pixels[p] << 16) | (pixels[p + 1] << 8) | pixels[p + 2]) === cible) n++;
+    }
+  }
+  return n;
+}
 /** Tape sur une cible repérée par sa couleur placeholder, puis avance le dialogue N fois. */
 async function tapColorThenAdvance(p, hex, nomShot, avances = 1) {
   const buf = await p.screenshot({ path: `${OUT}/${nomShot}-avant.png` });
@@ -132,7 +145,7 @@ function verifie(nom, ok, detail) {
     inventory: { dst_math: 1, terrine: 1 }
   });
   const { ctx, p } = await newPage(save);
-  const ok = await tapColorThenAdvance(p, "3a3a3a", "dede", 12);
+  const ok = await tapColorThenAdvance(p, "43464e", "dede", 12) // gilet anthracite du sprite npc_dede;
   const sv = await readSave(p);
   verifie(
     "Dédé débloque le bus (talkedTo)",
@@ -163,17 +176,18 @@ function verifie(nom, ok, detail) {
   const buf1 = await p.screenshot({ path: `${OUT}/bus-mondemap.png` });
   // Depuis la refonte « zoom entier » (ROADMAP.md étape 8), la carte du monde
   // se dessine dans l'espace du monde : ni fraction d'écran ni fx/fy fixes ne
-  // tiennent plus (ça dépend du zoom entier de l'écran). Depuis la livraison
-  // des marqueurs dessinés (plus de pastille placeholder), on repère celui de
-  // Luxembourg-Ville par le rouge de son drapeau (#e0413f, propre à ce
-  // marqueur) : sa présence prouve que le monde est ouvert ; on tape sur son
-  // ancre (688, 276 dans world_map_bg), convertie comme WorldMapPanel.
-  const drapeau = centre(buf1, "e0413f");
+  // tiennent plus (ça dépend du zoom entier de l'écran). On convertit l'ancre
+  // de Luxembourg-Ville (688, 276 dans world_map_bg) exactement comme
+  // Game.resize + WorldMapPanel.draw, sans dépendre d'aucune couleur de
+  // vignette ; la preuve que la carte est ouverte et que le marqueur est
+  // dessiné : le crème du médaillon (#f7eecb, commun aux quatre marqueurs,
+  // absent des cartes) sous cette ancre.
   const sc = Math.max(1, Math.round((VP.height * DPR) / 320)) / DPR;
   const offX = Math.round((VP.width / sc - 960) / 2);
   const offY = Math.round((VP.height / sc - 432) / 2);
-  const marker = drapeau ? { x: (offX + 688) * sc, y: (offY + 276) * sc } : null;
-  verifie("Le bus ouvre la carte du monde (marqueur Luxembourg visible)", !!marker, JSON.stringify(marker));
+  const ancre = { x: (offX + 688) * sc, y: (offY + 276) * sc };
+  const creme = compteAutour(buf1, "f7eecb", ancre, 16 * sc);
+  const marker = creme > 300 ? ancre : null;  verifie("Le bus ouvre la carte du monde (marqueur Luxembourg visible)", !!marker, JSON.stringify({ ancre, creme }));
   if (marker) await p.mouse.click(marker.x, marker.y);
   await p.waitForTimeout(300);
   const bw = 200,
@@ -222,7 +236,7 @@ function verifie(nom, ok, detail) {
     }
   });
   const { ctx, p } = await newPage(save);
-  const ok = await tapColorThenAdvance(p, "2a2a2a", "charel", 4);
+  const ok = await tapColorThenAdvance(p, "74263a", "charel", 4) // teinte propre au sprite npc_charel;
   verifie("Charel répond (aucune erreur console)", ok, "");
   await ctx.close();
 }
@@ -317,7 +331,7 @@ function verifie(nom, ok, detail) {
     }
   });
   const { ctx, p } = await newPage(save);
-  const ok = await tapColorThenAdvance(p, "c9915a", "petit_choupisson", 6);
+  const ok = await tapColorThenAdvance(p, "f1d9b4", "petit_choupisson", 6) // teinte propre au sprite npc_petit_choupisson;
   const sv = await readSave(p);
   verifie(
     "Petit-Choupisson rencontré à Belval (étape 4)",

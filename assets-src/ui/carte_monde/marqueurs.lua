@@ -14,7 +14,7 @@
 -- medaillon creme commun (fond #f7eecb, contour brun-prune, tranche en vue
 -- 3/4), et une vignette propre a chaque lieu : la maison au toit rouge des
 -- Guilis, un plant de cassonade du Dodo, une tete de Vache pour la
--- Normandie, les toits d'ardoise et le drapeau de Luxembourg-Ville.
+-- Normandie, les toits d'ardoise et le clocher de Luxembourg-Ville.
 -- Frame 1 : liseré dore #efc321 et medaillon remonte d'1 px. Frame 2 :
 -- medaillon dans les gris du Chat et petit cadenas a la place de la vignette.
 -- Ancre = centre du cadre (16,16) ; bas du medaillon ligne 29.
@@ -45,8 +45,6 @@ N #d9689a    # cassonade : ombre
 F #f9c3d6    # cassonade : lumiere
 m #306e36    # mousse
 l #387a3b    # mousse : lumiere
-R #e0413f    # drapeau : rouge
-U #33a7e0    # drapeau : bleu clair
 Z #6d7fa0    # ardoise : lumiere
 x #4a5a78    # ardoise
 X #37425a    # ardoise : ombre
@@ -248,7 +246,7 @@ local function pictoNormandie()
 end
 
 -- Luxembourg-Ville : trois maisons a toits d'ardoise (une tour au clocher
--- pointu, un drapeau rouge-blanc-bleu)
+-- pointu)
 local function building(p, x0, x1, roofTop, wallTop, bottom, windows)
   -- toit mansarde : trapeze d'ardoise, cote eclaire a gauche
   for y = roofTop, wallTop - 1 do
@@ -275,7 +273,10 @@ local function pictoLuxembourg()
   for y = 13, 22 do for x = 14, 18 do p:set(x, y, (x == 18) and "o" or "I") end end
   p:set(16, 15, "Q"); p:set(16, 16, "Q"); p:set(15, 19, "Q"); p:set(17, 19, "Q")
   p:set(16, 21, "B"); p:set(16, 22, "B")
-  local spire = { { 9, 16, 16 }, { 10, 16, 16 }, { 11, 15, 17 }, { 12, 14, 18 } }
+  -- fleche du clocher, haute et pointue (pas de
+  -- drapeau : il rappelait celui des Pays-Bas, retire a la demande de
+  -- l'utilisateur le 29/09/2026)
+  local spire = { { 7, 16, 16 }, { 8, 16, 16 }, { 9, 15, 17 }, { 10, 15, 17 }, { 11, 15, 17 }, { 12, 14, 18 } }
   for _, s in ipairs(spire) do
     for x = s[2], s[3] do
       local c = "x"
@@ -284,9 +285,6 @@ local function pictoLuxembourg()
       p:set(x, s[1], c)
     end
   end
-  -- mat et drapeau
-  p:set(16, 8, "O"); p:set(16, 7, "O"); p:set(16, 6, "O"); p:set(16, 5, "O")
-  for x = 17, 19 do p:set(x, 5, "R"); p:set(x, 6, "W"); p:set(x, 7, "U") end
   outline(p, "O")
   over(cv, p)
   return cv
@@ -328,7 +326,7 @@ local MARKERS = {
   { "map_marker_guilis", pictoGuilis, "Ile des Guilis : la maison au toit rouge" },
   { "map_marker_dodo", pictoDodo, "Ile du Dodo : un plant de cassonade" },
   { "map_marker_normandie", pictoNormandie, "Normandie : une tete de Vache" },
-  { "map_marker_luxembourg", pictoLuxembourg, "Luxembourg-Ville : toits d'ardoise, clocher, drapeau" },
+  { "map_marker_luxembourg", pictoLuxembourg, "Luxembourg-Ville : toits d'ardoise et clocher" },
 }
 for _, mk in ipairs(MARKERS) do
   px.writePxs(out .. "/" .. mk[1] .. ".pxs", {
