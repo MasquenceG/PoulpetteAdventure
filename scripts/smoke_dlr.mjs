@@ -90,6 +90,10 @@ const STEP = 4;
 // coince Poulpette contre lui (pénétration de quelques fractions de pixel, glissement impossible).
 const CLEAR = R + 3;
 function bfs(m, from, to) {
+  // Chemin avec marge ; si le but est dans un passage étroit (porte dans un mur), repli sur le rayon réel
+  return bfsAvec(m, from, to, CLEAR) ?? bfsAvec(m, from, to, R);
+}
+function bfsAvec(m, from, to, clear) {
   const W = Math.ceil((m.width * T) / STEP), H = Math.ceil((m.height * T) / STEP);
   const idx = (x, y) => y * W + x;
   const s = [Math.round(from.x / STEP), Math.round(from.y / STEP)];
@@ -103,7 +107,7 @@ function bfs(m, from, to) {
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
       const nx = x + dx, ny = y + dy;
       if (nx < 0 || ny < 0 || nx >= W || ny >= H || prev[idx(nx, ny)] !== -2) continue;
-      if (m.collides(nx * STEP, ny * STEP, CLEAR)) continue;
+      if (m.collides(nx * STEP, ny * STEP, clear)) continue;
       prev[idx(nx, ny)] = idx(x, y);
       q.push([nx, ny]);
     }
@@ -115,7 +119,7 @@ function bfs(m, from, to) {
   // Simplification par ligne de vue (sans jamais couper un coin solide)
   const libre = (a, b) => {
     const n = Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / 2);
-    for (let i = 0; i <= n; i++) if (m.collides(a.x + ((b.x - a.x) * i) / n, a.y + ((b.y - a.y) * i) / n, CLEAR)) return false;
+    for (let i = 0; i <= n; i++) if (m.collides(a.x + ((b.x - a.x) * i) / n, a.y + ((b.y - a.y) * i) / n, clear)) return false;
     return true;
   };
   const out = [];
