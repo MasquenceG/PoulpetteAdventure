@@ -214,9 +214,9 @@ for (const m of MONSTRES) {
   const buf = await p.screenshot({ path: join(OUT, "dlr_sac_icones.png") });
   const ch = await charges();
   verifie("Sac : planches item_cle_airbnb et item_pc_minecraft chargées", ch.includes("item_cle_airbnb.png") && ch.includes("item_pc_minecraft.png"));
-  const cle = compte(buf, ["5f9a92", "a2afbd"]);
+  const cle = compte(buf, ["5f9a92", "c49a34"]);
   const pc = compte(buf, ["62b33d", "7fb6f2"]);
-  verifie("Sac : icône de la clé de l'AirBnb humide dessinée (acier, porte-clé vert-de-gris)", cle.n > 300, `${cle.n} px`);
+  verifie("Sac : icône de la clé de l'AirBnb humide dessinée (laiton, porte-clé vert-de-gris)", cle.n > 300, `${cle.n} px`);
   verifie("Sac : icône du PC avec Minecraft dessinée (herbe, ciel)", pc.n > 150, `${pc.n} px`);
   verifie("Sac : étincelles dorées du légendaire", compte(buf, ["fffbe8"]).n > 0);
   await ctx.close();

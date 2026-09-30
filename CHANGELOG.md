@@ -21,8 +21,9 @@ adapté à un projet solo : date, branche/PR, résumé.
   blonds en épis, lunettes rondes, blouse de labo ouverte, tablette (tête du
   Kehrbot à l'écran), il fait « hello » en attendant.
 - Icônes du Sac : **clé de l'AirBnb humide** (`item_cle_airbnb`, clé moderne
-  en acier, porte-clé vert-de-gris à goutte d'eau, comme
-  `prop_pique_nique_cle`) et **PC avec Minecraft** (`item_pc_minecraft`,
+  en laiton, porte-clé vert-de-gris à goutte d'eau, teintes de
+  `prop_pique_nique_cle` ; distincte de la vieille clé à anneau et porte-clé
+  rose de l'appartement miteux) et **PC avec Minecraft** (`item_pc_minecraft`,
   légendaire à étincelles dorées, tour à LED et écran à monde de cubes, comme
   `prop_bureau_pc`), natif 68×68.
 - **Marqueur DLR** de la carte du monde (`map_marker_dlr`) : le labo de béton

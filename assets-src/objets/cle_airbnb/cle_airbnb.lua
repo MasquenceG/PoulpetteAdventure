@@ -5,13 +5,14 @@
 --   (ECRASE item_cle_airbnb.pxs : ne plus le relancer apres retouche manuelle)
 --   puis .\ase.ps1 build assets-src\objets\cle_airbnb\item_cle_airbnb.pxs --out assets-src\objets\cle_airbnb\build
 --
--- Creation originale (aucune fiche modele). Une cle moderne en acier (tete
--- plate arrondie percee d'un trou, lame a gorge et a dents), posee en
--- diagonale comme la cle de l'Appartement miteux pour occuper le cadre de
--- la meme facon ; mais tout l'oppose en matiere : acier gris-bleu au lieu
--- du laiton, et un porte-cle « humide » : un ovale de plastique vert-de-gris (teintes du porte-cle de prop_pique_nique_cle)
--- orne d'une goutte d'eau, accroche par un anneau brise (au lieu du carton
--- rose et de la ficelle). Lumiere en haut a gauche.
+-- Creation originale (aucune fiche modele). Une cle moderne en laiton (tete
+-- plate arrondie percee d'un trou, lame a gorge et a dents), aux teintes de
+-- prop_pique_nique_cle (la cle posee sur la table de DLR : le joueur
+-- reconnait l'objet qu'il prend), en diagonale comme la cle de l'Appartement
+-- miteux. Ce qui l'en distingue : la forme moderne (contre la vieille cle a
+-- anneau rond et panneton) et le porte-cle « humide », un ovale de plastique
+-- vert-de-gris orne d'une goutte d'eau, accroche par un anneau brise d'acier
+-- (contre le carton rose et la ficelle). Lumiere en haut a gauche.
 --
 -- Cadre NATIF 68x68, AFFICHE 26x26 px CSS dans le Sac (Sprites.ts :
 -- S("item_cle_airbnb.png", 1, 68, 68, 26, 26)) : a densite 2,625,
@@ -29,11 +30,14 @@ local function on(s) local t = {} for c in s:gmatch(".") do t[c] = true end retu
 local N4 = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }
 
 local LOCAL = {
-  { "a", "#3b4553" }, -- acier : ombre profonde (traits internes)
-  { "b", "#6b7888" }, -- acier : ombre
-  { "c", "#a2afbd" }, -- acier : base
-  { "d", "#d0dae4" }, -- acier : lumiere
-  { "e", "#f5f9fc" }, -- acier : reflet
+  { "a", "#5c4214" }, -- laiton : ombre profonde (traits internes) -- teintes de prop_pique_nique_cle
+  { "b", "#8f6c22" }, -- laiton : ombre
+  { "c", "#c49a34" }, -- laiton : base
+  { "d", "#e4c565" }, -- laiton : lumiere
+  { "e", "#fff1bd" }, -- laiton : reflet
+  { "n", "#8a8f98" }, -- anneau d'acier (prop_pique_nique_cle)
+  { "p", "#c3c8cf" }, -- anneau : lumiere
+  { "q", "#5d626b" }, -- anneau : ombre
   { "f", "#2d4f4c" }, -- porte-cle vert-de-gris : ombre profonde
   { "g", "#3f6e6a" }, -- porte-cle : ombre (teintes de prop_pique_nique_cle)
   { "h", "#5f9a92" }, -- porte-cle : base
@@ -183,7 +187,7 @@ do
     local x, y = key % FW + 0.5, key // FW + 0.5
     local ang = math.atan(y - cy, x - cx)
     -- lumiere en haut a gauche du fil
-    P[key] = (ang < -math.pi / 4 and ang > -math.pi) and "d" or ((ang > math.pi / 4 and ang < math.pi) and "b" or "c")
+    P[key] = (ang < -math.pi / 4 and ang > -math.pi) and "p" or ((ang > math.pi / 4 and ang < math.pi) and "q" or "n")
   end
   for key in pairs(ringM) do
     local x, y = key % FW, key // FW
@@ -206,7 +210,7 @@ px.writePxs(app.params.out .. "/item_cle_airbnb.pxs", {
   comment = {
     "Cle de l'AirBnb humide : icone du Sac (objet de quete), genere par cle_airbnb.lua -- ne pas relancer apres retouche manuelle.",
     "Natif 68x68, affiche 26x26 px CSS (Sprites.ts drawWidth/drawHeight) = 68 pixels reels a densite 2,625.",
-    "Palette locale : a..m redefinis ici (acier, porte-cle vert-de-gris, goutte), le reste vient de palette.pxs.",
+    "Palette locale : a..q redefinis ici (laiton, anneau d'acier, porte-cle vert-de-gris, goutte), le reste vient de palette.pxs.",
   },
   palette = table.concat(pal, "\n") .. "\n",
   frames = { { name = "item_cle_airbnb", ms = 100, layers = { { name = "main", cv = T.cv } } } },
