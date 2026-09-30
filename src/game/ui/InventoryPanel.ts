@@ -2,7 +2,16 @@ import { ITEMS, type Inventory, type ItemId } from "../items";
 import { LEVEL_CAP, statsForLevel, xpForLevel } from "../stats";
 import type { Player } from "../entities/Player";
 import type { PanelPointerPhase } from "../input/TouchControls";
-import type { LuxembourgQuest, NormandyQuest, QuestStage, VoyageQuest, WelcomeQuest } from "../save/SaveManager";
+import {
+  DLR_CHARIOTS,
+  DLR_KEHRBOTS,
+  type DlrQuest,
+  type LuxembourgQuest,
+  type NormandyQuest,
+  type QuestStage,
+  type VoyageQuest,
+  type WelcomeQuest
+} from "../save/SaveManager";
 import type { SpriteBank, SpriteId } from "../render/Sprites";
 import {
   UI_PX,
@@ -53,8 +62,8 @@ interface BagSection {
  * échouer `npm run build` (voir `BAG_LISTS_EVERY_ITEM`).
  */
 const BAG_SECTIONS = [
-  { title: null, legendary: false, items: ["beignet", "coquillage", "cassonade", "cle_appartement"] },
-  { title: "Objets légendaires", legendary: true, items: ["dst_math", "terrine", "veste_choupisson"] }
+  { title: null, legendary: false, items: ["beignet", "coquillage", "cassonade", "cle_appartement", "cle_airbnb"] },
+  { title: "Objets légendaires", legendary: true, items: ["dst_math", "terrine", "veste_choupisson", "pc_minecraft"] }
 ] as const satisfies readonly BagSection[];
 
 /** Garde-fou de compilation : `never` (donc erreur) si un `ItemId` ne figure dans aucune section. */
@@ -69,7 +78,9 @@ const ITEM_SPRITES: Record<ItemId, SpriteId> = {
   dst_math: "item_dst_math",
   terrine: "item_terrine",
   veste_choupisson: "item_veste_choupisson",
-  cle_appartement: "item_cle_appartement"
+  cle_appartement: "item_cle_appartement",
+  cle_airbnb: "item_cle_airbnb",
+  pc_minecraft: "item_pc_minecraft"
 };
 
 /** États de quêtes lus par les définitions (un objet unique muté à chaque image, sans allocation). */
@@ -78,6 +89,7 @@ interface QuestSources {
   voyage: VoyageQuest;
   capNormandie: NormandyQuest;
   capLuxembourg: LuxembourgQuest;
+  capDlr: DlrQuest;
 }
 
 /** Une étape d'une quête : libellé (fixe, ou calculé avec un compteur) et état. */
@@ -188,6 +200,33 @@ const QUEST_DEFS: QuestDef[] = [
     ],
     next: (s) => (s.capLuxembourg.step === 5 ? "Direction : DLR ?" : null),
     key: (s) => stageCode(s.capLuxembourg.stage) * 100 + s.capLuxembourg.step
+  },
+  {
+    // TODO(narrative) : titre et libellés des étapes provisoires, à réécrire.
+    title: "Cap sur DLR",
+    visible: (s) => s.capDlr.stage !== "none",
+    // Le jeu n'écrit pas encore le stage "done" de cette quête (Audun-le-Tiche
+    // n'existe pas encore) : elle reste active à l'étape 5.
+    finished: (s) => s.capDlr.stage === "done",
+    shown: (s) => s.capDlr.step + 1,
+    steps: [
+      { label: "Arriver à DLR en bus", done: (s) => s.capDlr.step >= 1 },
+      { label: "Trouver Christof, au Laboratoire mécatronique", done: (s) => s.capDlr.step >= 2 },
+      {
+        label: (s) =>
+          `Nettoyer DLR : Kehrbots ${s.capDlr.kehrbots}/${DLR_KEHRBOTS}, Chariots fous ${s.capDlr.chariots}/${DLR_CHARIOTS}`,
+        done: (s) => s.capDlr.step >= 3
+      },
+      { label: "Retourner voir Christof", done: (s) => s.capDlr.step >= 4 },
+      { label: "Reprendre le bus vers Audun-le-Tiche", done: (s) => s.capDlr.step >= 5 }
+    ],
+    next: (s) =>
+      s.capDlr.step === 3
+        ? "Retourne voir Christof !"
+        : s.capDlr.step === 4
+          ? "Direction : le bus, vers Audun-le-Tiche !"
+          : null,
+    key: (s) => stageCode(s.capDlr.stage) * 10000 + s.capDlr.step * 100 + s.capDlr.kehrbots * 10 + s.capDlr.chariots
   }
 ];
 
@@ -379,7 +418,8 @@ export class InventoryPanel {
     welcome: { stage: "none", kills: 0, shells: 0 },
     voyage: { stage: "none", step: 0, gloutonets: 0, cassonade: 0 },
     capNormandie: { stage: "none", step: 0 },
-    capLuxembourg: { stage: "none", step: 0 }
+    capLuxembourg: { stage: "none", step: 0 },
+    capDlr: { stage: "none", step: 0, kehrbots: 0, chariots: 0 }
   };
   /** Retrait du texte après chaque marque (repli sans habillage : largeur du glyphe, mesurée à la construction). */
   private readonly markIndent = [0, 0, 0, 0];
@@ -615,6 +655,7 @@ export class InventoryPanel {
     voyage: VoyageQuest,
     capNormandie: NormandyQuest,
     capLuxembourg: LuxembourgQuest,
+    capDlr: DlrQuest,
     sprites?: SpriteBank
   ): void {
     if (!this.open) return;
@@ -670,7 +711,7 @@ export class InventoryPanel {
     // Fenêtre de contenu, puis contenu (mesuré/mis en cache si besoin)
     this.layoutWindow();
     if (this.tab !== "poulpette") {
-      this.ensureRows(ctx, inventory, welcome, voyage, capNormandie, capLuxembourg);
+      this.ensureRows(ctx, inventory, welcome, voyage, capNormandie, capLuxembourg, capDlr);
       this.maxScroll = Math.max(0, this.contentH - this.winH);
       if (this.scroll > this.maxScroll) this.scroll = this.maxScroll;
       if (this.scroll < 0) this.scroll = 0;
@@ -899,13 +940,15 @@ export class InventoryPanel {
     welcome: WelcomeQuest,
     voyage: VoyageQuest,
     capNormandie: NormandyQuest,
-    capLuxembourg: LuxembourgQuest
+    capLuxembourg: LuxembourgQuest,
+    capDlr: DlrQuest
   ): void {
     const q = this.qsrc;
     q.welcome = welcome;
     q.voyage = voyage;
     q.capNormandie = capNormandie;
     q.capLuxembourg = capLuxembourg;
+    q.capDlr = capDlr;
 
     // Empreinte du contenu de l'onglet courant
     const now = this.sigNow;

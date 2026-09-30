@@ -1,6 +1,15 @@
 /** Objets de l'Alpha 1 (spec game-master). Piles max 99. */
 
-export type ItemId = "coquillage" | "beignet" | "cassonade" | "dst_math" | "terrine" | "veste_choupisson" | "cle_appartement";
+export type ItemId =
+  | "coquillage"
+  | "beignet"
+  | "cassonade"
+  | "dst_math"
+  | "terrine"
+  | "veste_choupisson"
+  | "cle_appartement"
+  | "cle_airbnb"
+  | "pc_minecraft";
 
 export interface ItemDef {
   id: ItemId;
@@ -55,6 +64,22 @@ export const ITEMS: Record<ItemId, ItemDef> = {
     name: "Clé de l'appartement miteux",
     color: "#c9c04a",
     heal: 0,
+    unique: true
+  },
+  // DLR (voir GAME_DESIGN.md section 3)
+  cle_airbnb: {
+    id: "cle_airbnb",
+    name: "Clé de l'AirBnb humide",
+    color: "#7fb3a4",
+    heal: 0,
+    unique: true
+  },
+  pc_minecraft: {
+    id: "pc_minecraft",
+    name: "PC avec Minecraft",
+    color: "#5aa84e",
+    heal: 0,
+    legendary: true,
     unique: true
   }
 };

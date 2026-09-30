@@ -13,6 +13,8 @@
 
 import { GAME_VERSION, TILE } from "../game/constants";
 import {
+  DLR_CHARIOTS,
+  DLR_KEHRBOTS,
   SAVE_STORAGE_KEY,
   SAVE_VERSION,
   SaveManager,
@@ -53,6 +55,9 @@ import { LuxembourgVille } from "../game/world/LuxembourgVille";
 import { ClausenBarInterior } from "../game/world/ClausenBarInterior";
 import { AppartementMiteuxInterior } from "../game/world/AppartementMiteuxInterior";
 import { AppartementMiteuxChambreInterior } from "../game/world/AppartementMiteuxChambreInterior";
+import { Dlr } from "../game/world/Dlr";
+import { LaboMecatroniqueInterior } from "../game/world/LaboMecatroniqueInterior";
+import { AirbnbHumideInterior } from "../game/world/AirbnbHumideInterior";
 
 // ------------------------------------------------------------------ données
 
@@ -84,7 +89,10 @@ const MAP_NAMES: Record<MapId, string> = {
   luxembourg: "Luxembourg-Ville",
   clausenBar: "Clausen",
   appartementMiteux: "Appartement miteux",
-  appartementMiteuxChambre: "Chambre (Appartement miteux)"
+  appartementMiteuxChambre: "Chambre (Appartement miteux)",
+  dlr: "DLR (Allemagne)",
+  laboMecatronique: "Laboratoire mécatronique",
+  airbnbHumide: "AirBnb humide"
 };
 
 const STAGE_NAMES: Record<QuestStage, string> = {
@@ -121,12 +129,24 @@ const CAP_LUXEMBOURG_STEPS: Array<[number, string]> = [
   [5, "5 — de retour à la Gare centrale, choix DLR ouvert"]
 ];
 
+/** Étapes de « Cap sur DLR » (DlrQuest.step), telles que Game.ts les lit. */
+const CAP_DLR_STEPS: Array<[number, string]> = [
+  [0, "0 — pas commencée"],
+  [1, "1 — arrivée à DLR (bus)"],
+  [2, "2 — Christof rencontré, il veut la carte nettoyée"],
+  [3, "3 — carte nettoyée (4 Kehrbots + 2 Chariots fous), retour à Christof"],
+  [4, "4 — Christof a révélé Audun-le-Tiche"],
+  [5, "5 — de retour au bus, direction Audun-le-Tiche (carte à venir)"]
+];
+
 /** PNJ (et étapes de dialogue) mémorisés dans flags.talkedTo. */
 const TALKED_TO: Array<[string, string]> = [
   ["marmotte", "Grosse Marmotte"],
   ["chouette", "Petite chouette qui chante"],
   ["chouette_intro", "Intro de la chouette (jardin indiqué)"],
-  ["dede:bus_unlocked", "Dédé rencontré (bus apparu en Normandie)"]
+  ["dede:bus_unlocked", "Dédé rencontré (bus apparu en Normandie)"],
+  ["christof:met", "Christof rencontré (DLR)"],
+  ["christof:audun", "Christof a révélé Audun-le-Tiche (DLR)"]
 ];
 
 /** Messages à usage unique connus (flags.seen). */
@@ -142,7 +162,9 @@ const SEEN_KEYS: Array<[string, string]> = [
   ["bus:depart", "Premier embarquement sur le bus"],
   ["normandie:arrival", "Arrivée en Normandie"],
   ["luxembourg:arrival", "Arrivée à Luxembourg-Ville"],
-  ["luxembourg:dlr_hint", "Panneau des départs (indice DLR)"]
+  ["luxembourg:dlr_hint", "Panneau des départs (indice DLR)"],
+  ["map:dlr", "Titre « DLR (Allemagne) »"],
+  ["dlr:arrival", "Arrivée à DLR"]
 ];
 
 const SOUNDS: SoundId[] = [
@@ -160,7 +182,8 @@ const SOUNDS: SoundId[] = [
   "travel",
   "upgrade",
   "sleep",
-  "defeat"
+  "defeat",
+  "sad"
 ];
 
 const SPEEDS = [0.5, 1, 1.5, 2, 3];
@@ -183,6 +206,9 @@ const luxembourg = new LuxembourgVille();
 const clausenBar = new ClausenBarInterior();
 const appartementMiteux = new AppartementMiteuxInterior();
 const appartementMiteuxChambre = new AppartementMiteuxChambreInterior();
+const dlr = new Dlr();
+const laboMecatronique = new LaboMecatroniqueInterior();
+const airbnbHumide = new AirbnbHumideInterior();
 
 const TELEPORTS: Teleport[] = [
   { label: "Guilis — départ", map: "guilis", point: () => guilis.spawn },
@@ -211,7 +237,16 @@ const TELEPORTS: Teleport[] = [
   { label: "Clausen — devant le comptoir", map: "clausenBar", point: () => clausenBar.counterFront },
   { label: "Clausen — table du fond (clé)", map: "clausenBar", point: () => ({ x: clausenBar.keyTable.x, y: clausenBar.keyTable.y + TILE }) },
   { label: "Appartement miteux — entrée", map: "appartementMiteux", point: () => appartementMiteux.spawn },
-  { label: "Chambre — bureau (note)", map: "appartementMiteuxChambre", point: () => ({ x: appartementMiteuxChambre.deskPickup.x, y: appartementMiteuxChambre.deskPickup.y + TILE }) }
+  { label: "Chambre — bureau (note)", map: "appartementMiteuxChambre", point: () => ({ x: appartementMiteuxChambre.deskPickup.x, y: appartementMiteuxChambre.deskPickup.y + TILE }) },
+  { label: "DLR — arrêt de bus (arrivée)", map: "dlr", point: () => dlr.spawn },
+  { label: "DLR — devant le labo", map: "dlr", point: () => dlr.buildings.find((b) => b.door === "labo")!.outsideSpawn },
+  { label: "DLR — table de pique-nique (clé)", map: "dlr", point: () => ({ x: dlr.picnicTable.x - TILE, y: dlr.picnicTable.y + TILE }) },
+  { label: "DLR — devant l'AirBnb humide", map: "dlr", point: () => dlr.buildings.find((b) => b.door === "airbnb")!.outsideSpawn },
+  { label: "DLR — route de l'ouest", map: "dlr", point: () => ({ x: 2.5 * TILE, y: 20.5 * TILE }) },
+  { label: "Labo mécatronique — entrée", map: "laboMecatronique", point: () => laboMecatronique.spawn },
+  { label: "Labo mécatronique — près de Christof", map: "laboMecatronique", point: () => ({ x: laboMecatronique.christofSpot.x + TILE, y: laboMecatronique.christofSpot.y }) },
+  { label: "AirBnb humide — entrée", map: "airbnbHumide", point: () => airbnbHumide.spawn },
+  { label: "AirBnb humide — bureau (PC)", map: "airbnbHumide", point: () => ({ x: airbnbHumide.deskPickup.x, y: airbnbHumide.deskPickup.y + TILE }) }
 ];
 
 // ------------------------------------------------------------------- état
@@ -478,6 +513,28 @@ function syncCapLuxembourg(): void {
   else if (cl.step === 0) cl.step = 1;
 }
 
+/**
+ * Cohérence état/étape de « Cap sur DLR », comme Game.ts la lit. DLR apparaît
+ * sur la carte du monde dès que « Cap sur le Luxembourg » est à l'étape 5
+ * (calculé au chargement par Game.enterMap) ; la carte nettoyée (étape 3 et
+ * suivantes) a ses compteurs pleins, comme `sanitizeCapDlr`.
+ */
+function syncCapDlr(): void {
+  const cd = data.quests.capDlr;
+  if (cd.stage === "none") {
+    cd.step = 0;
+    cd.kehrbots = 0;
+    cd.chariots = 0;
+    return;
+  }
+  if (cd.stage === "done") cd.step = 5;
+  else if (cd.step === 0) cd.step = 1;
+  if (cd.step >= 3) {
+    cd.kehrbots = DLR_KEHRBOTS;
+    cd.chariots = DLR_CHARIOTS;
+  }
+}
+
 function addUnique(list: string[], ...keys: string[]): void {
   for (const k of keys) if (!list.includes(k)) list.push(k);
 }
@@ -546,6 +603,19 @@ function luxembourgReady(d: SaveData): void {
     "normandie:arrival"
   );
   d.player.hp = maxHpOf(d);
+}
+
+/**
+ * Base commune aux scénarios « Cap sur DLR » : tout Luxembourg-Ville bouclé
+ * (clé et veste, panneau des départs lu : « Cap sur le Luxembourg » à
+ * l'étape 5, donc DLR débloquée sur la carte du monde), niveau 6.
+ */
+function dlrReady(d: SaveData): void {
+  luxembourgReady(d);
+  d.quests.capLuxembourg = { stage: "active", step: 5 };
+  d.inventory.cle_appartement = 1;
+  d.inventory.veste_choupisson = 1;
+  addUnique(d.flags.seen, "luxembourg:arrival", "bus:depart", "luxembourg:dlr_hint", "map:luxembourg");
 }
 
 const SCENARIOS: Scenario[] = [
@@ -969,6 +1039,70 @@ const SCENARIOS: Scenario[] = [
     }
   },
   {
+    label: "🏭 Arrivée à DLR",
+    hint: "« Cap sur DLR » étape 1, Poulpette à l'arrêt de bus, dialogue d'arrivée déjà vu.",
+    build: () => {
+      const d = fresh();
+      dlrReady(d);
+      d.quests.capDlr = { stage: "active", step: 1, kehrbots: 0, chariots: 0 };
+      addUnique(d.flags.seen, "map:dlr", "dlr:arrival");
+      placeAt(d, "dlr", dlr.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🔑 Clé de l'AirBnb en poche",
+    hint: "DLR, clé de la table de pique-nique dans le sac (porte de l'AirBnb humide débloquée), devant l'AirBnb.",
+    build: () => {
+      const d = fresh();
+      dlrReady(d);
+      d.quests.capDlr = { stage: "active", step: 1, kehrbots: 0, chariots: 0 };
+      d.inventory.cle_airbnb = 1;
+      addUnique(d.flags.seen, "map:dlr", "dlr:arrival");
+      placeAt(d, "dlr", dlr.buildings.find((b) => b.door === "airbnb")!.outsideSpawn);
+      return d;
+    }
+  },
+  {
+    label: "🤖 Christof rencontré (2 Kehrbots, 1 Chariot)",
+    hint: "« Cap sur DLR » étape 2 : compteurs à 2/4 et 1/2, dans le labo près de Christof.",
+    build: () => {
+      const d = fresh();
+      dlrReady(d);
+      d.quests.capDlr = { stage: "active", step: 2, kehrbots: 2, chariots: 1 };
+      addUnique(d.flags.seen, "map:dlr", "dlr:arrival");
+      addUnique(d.flags.talkedTo, "christof:met");
+      placeAt(d, "laboMecatronique", { x: laboMecatronique.christofSpot.x + TILE, y: laboMecatronique.christofSpot.y });
+      return d;
+    }
+  },
+  {
+    label: "🧹 DLR nettoyée",
+    hint: "Étape 3 : 4 Kehrbots et 2 Chariots fous chatouillés, DLR sans monstres. Il ne reste qu'à parler à Christof.",
+    build: () => {
+      const d = fresh();
+      dlrReady(d);
+      d.quests.capDlr = { stage: "active", step: 3, kehrbots: DLR_KEHRBOTS, chariots: DLR_CHARIOTS };
+      addUnique(d.flags.seen, "map:dlr", "dlr:arrival");
+      addUnique(d.flags.talkedTo, "christof:met");
+      placeAt(d, "laboMecatronique", { x: laboMecatronique.christofSpot.x + TILE, y: laboMecatronique.christofSpot.y });
+      return d;
+    }
+  },
+  {
+    label: "🚍 Direction Audun-le-Tiche",
+    hint: "Étape 4 : Christof a révélé Audun-le-Tiche, Poulpette à l'arrêt de bus de DLR (le bus annonce que la ligne n'est pas ouverte).",
+    build: () => {
+      const d = fresh();
+      dlrReady(d);
+      d.quests.capDlr = { stage: "active", step: 4, kehrbots: DLR_KEHRBOTS, chariots: DLR_CHARIOTS };
+      addUnique(d.flags.seen, "map:dlr", "dlr:arrival", "bus:depart");
+      addUnique(d.flags.talkedTo, "christof:met", "christof:audun");
+      placeAt(d, "dlr", { x: dlr.busSpot.x, y: dlr.busSpot.y - 2 * TILE });
+      return d;
+    }
+  },
+  {
     label: "🏁 Fin de l'Alpha",
     hint: "Les deux quêtes terminées, niveau max, sac plein.",
     build: () => {
@@ -1115,6 +1249,7 @@ function questsCard(): HTMLElement {
   const v = data.quests.voyage;
   const cn = data.quests.capNormandie;
   const cl = data.quests.capLuxembourg;
+  const cd = data.quests.capDlr;
   const stages = Object.entries(STAGE_NAMES) as Array<[QuestStage, string]>;
   return card(
     "quetes",
@@ -1184,7 +1319,27 @@ function questsCard(): HTMLElement {
       if (n > 0 && cl.stage === "none") cl.stage = "active";
       syncCapLuxembourg();
       markDirty();
+    }, "L'étape 5 fait apparaître DLR sur la carte du monde (depuis Luxembourg-Ville)"),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Cap sur DLR")),
+    selectRow("État", stages, cd.stage, (s) => {
+      cd.stage = s;
+      syncCapDlr();
+      markDirty();
+    }, "Se lance toute seule à l'arrivée à DLR (bus depuis Luxembourg-Ville)"),
+    selectRow("Étape", CAP_DLR_STEPS, cd.step, (n) => {
+      cd.step = n as 0 | 1 | 2 | 3 | 4 | 5;
+      if (n > 0 && cd.stage === "none") cd.stage = "active";
+      syncCapDlr();
+      markDirty();
     }),
+    numberRow("Kehrbots chatouillés", cd.kehrbots, 0, DLR_KEHRBOTS, (n) => {
+      cd.kehrbots = n;
+      markDirty();
+    }, { hint: "Compteur de quête, de 0 à 4 (rempli d'office à l'étape 3)" }),
+    numberRow("Chariots fous chatouillés", cd.chariots, 0, DLR_CHARIOTS, (n) => {
+      cd.chariots = n;
+      markDirty();
+    }, { hint: "Compteur de quête, de 0 à 2 (rempli d'office à l'étape 3)" }),
     h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Déjà rencontrés")),
     ...TALKED_TO.map(([key, label]) =>
       toggleRow(label, data.flags.talkedTo.includes(key), (on) => {

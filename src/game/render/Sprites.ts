@@ -83,6 +83,11 @@ export const SPRITES = {
   // (renert : rayon 12).
   monster_pigeon: S("monster_pigeon.png", 4, 144, 144, 48, 48),
   monster_renert: S("monster_renert.png", 4, 144, 144, 48, 48),
+  // Kehrbot et Chariot fou (DLR) : pas encore dessinés, planches non déclarées
+  // dans assets.json (repli placeholder). Même gabarit que les autres monstres :
+  // natif 144x144 affiché 48x48 unités, 4 frames.
+  monster_kehrbot: S("monster_kehrbot.png", 4, 144, 144, 48, 48),
+  monster_chariot_fou: S("monster_chariot_fou.png", 4, 144, 144, 48, 48),
   // Pas encore livré : planche non déclarée dans assets.json, repli placeholder
   fx_bubble: S("fx_bubble.png"),
   // PNJ : 4 frames d'attente (la Grosse Marmotte respire, la chouette chante)
@@ -115,6 +120,10 @@ export const SPRITES = {
   // Petit-Choupisson (Belval) : jeune hérisson trapu, gabarit des PNJ
   // animaux (comme la chouette), natif 192x192, AFFICHE 64x64, bas ligne 44.
   npc_petit_choupisson: S("npc_petit_choupisson.png", 4, 192, 192, 64, 64),
+  // Christof (Laboratoire mécatronique, DLR) : pas encore dessiné (repli
+  // placeholder). Gabarit des PNJ humains (comme Geoffrey) : natif 192x288,
+  // AFFICHE 64x96, bas ligne 60.
+  npc_christof: S("npc_christof.png", 4, 192, 288, 64, 96),
   // Tuiles
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
   // tuiles et dessinée à la taille de la carte en unités monde (deux derniers
@@ -135,6 +144,12 @@ export const SPRITES = {
   // dessinée avec Aseprite (assets-src/cartes/luxembourg/) ; tant qu'un
   // intérieur n'est pas livré, son rendu par tuiles reste actif.
   map_luxembourg: S("map_luxembourg.png", 1, 1920, 1408, 1920, 1408), // 60×44
+  // DLR (Allemagne) et ses intérieurs : pas encore dessinés (rendu par tuiles,
+  // placeholders). Dès qu'un PNG de la bonne taille est déclaré dans
+  // assets.json, la carte peinte prend le relais (`Game.ts::MAP_BACKGROUNDS`).
+  map_dlr: S("map_dlr.png", 1, 1920, 1408, 1920, 1408), // 60×44
+  map_labo_mecatronique: S("map_labo_mecatronique.png", 1, 640, 416, 640, 416), // 20×13
+  map_airbnb_humide: S("map_airbnb_humide.png", 1, 448, 288, 448, 288), // 14×9
   map_clausen_bar: S("map_clausen_bar.png", 1, 512, 352, 512, 352), // 16×11
   map_appartement_miteux: S("map_appartement_miteux.png", 1, 448, 288, 448, 288), // 14×9
   map_appartement_miteux_chambre: S("map_appartement_miteux_chambre.png", 1, 320, 224, 320, 224), // 10×7
@@ -188,6 +203,9 @@ export const SPRITES = {
   item_terrine: S("item_terrine.png", 1, 68, 68, 26, 26),
   item_veste_choupisson: S("item_veste_choupisson.png", 1, 68, 68, 26, 26),
   item_cle_appartement: S("item_cle_appartement.png", 1, 68, 68, 26, 26),
+  // Clé de l'AirBnb humide et PC avec Minecraft (DLR) : pas encore dessinés (repli pastille de couleur)
+  item_cle_airbnb: S("item_cle_airbnb.png", 1, 68, 68, 26, 26),
+  item_pc_minecraft: S("item_pc_minecraft.png", 1, 68, 68, 26, 26),
   // Interface pixel art (assets-src/ui/interface/, règles : assets-src/ui/
   // README.md) : dessinée en « pixels d'interface », affichés à un nombre
   // ENTIER de pixels réels (`src/game/ui/UiPixels.ts`, 3 sur le téléphone
@@ -232,6 +250,7 @@ export const SPRITES = {
   map_marker_dodo: S("map_marker_dodo.png", 3, 32, 32, 32, 32),
   map_marker_normandie: S("map_marker_normandie.png", 3, 32, 32, 32, 32),
   map_marker_luxembourg: S("map_marker_luxembourg.png", 3, 32, 32, 32, 32),
+  map_marker_dlr: S("map_marker_dlr.png", 3, 32, 32, 32, 32), // pas encore dessiné : pastille placeholder
   // Mini-Poulpette dédiée à la carte du monde (24×24, bas ligne 21, 4 frames
   // de respiration) ; sans elle, `WorldMapPanel` retombe sur `poulpette_idle`
   // à 1:1 (jamais réduite).

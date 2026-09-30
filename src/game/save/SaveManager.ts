@@ -52,6 +52,29 @@ export interface LuxembourgQuest {
   step: 0 | 1 | 2 | 3 | 4 | 5;
 }
 
+/** Quête « Cap sur DLR ». */
+export interface DlrQuest {
+  stage: QuestStage; // "done" n'est pas encore utilisé dans ce tronçon
+  /**
+   * 0 = pas commencée
+   * 1 = arrivée à DLR par le bus (quête active)
+   * 2 = Christof rencontré au Laboratoire mécatronique : il veut la carte nettoyée
+   * 3 = carte nettoyée (4 Kehrbots et 2 Chariots fous chatouillés) : retour à Christof
+   * 4 = Christof a révélé qu'Anaelle (ChatChoux) est partie à Audun-le-Tiche
+   * 5 = de retour au bus de DLR, direction Audun-le-Tiche (fin de ce tronçon, la carte
+   *     n'existe pas encore : voir `AUDUN_ENABLED` dans constants.ts)
+   */
+  step: 0 | 1 | 2 | 3 | 4 | 5;
+  /** Kehrbots chatouillés, de 0 à 4 (`DLR_KEHRBOTS`). */
+  kehrbots: number;
+  /** Chariots fous chatouillés, de 0 à 2 (`DLR_CHARIOTS`). */
+  chariots: number;
+}
+
+/** Nombre de Kehrbots et de Chariots fous à chatouiller pour « nettoyer » DLR (= points d'apparition de `Dlr.ts`). */
+export const DLR_KEHRBOTS = 4;
+export const DLR_CHARIOTS = 2;
+
 export type MapId =
   | "guilis"
   | "dodo"
@@ -65,7 +88,10 @@ export type MapId =
   | "luxembourg"
   | "clausenBar"
   | "appartementMiteux"
-  | "appartementMiteuxChambre";
+  | "appartementMiteuxChambre"
+  | "dlr"
+  | "laboMecatronique"
+  | "airbnbHumide";
 
 export interface SaveData {
   version: number;
@@ -73,7 +99,13 @@ export interface SaveData {
   player: { x: number; y: number; hp: number; level: number; xp: number };
   inventory: Inventory;
   house: { level: number };
-  quests: { welcome: WelcomeQuest; voyage: VoyageQuest; capNormandie: NormandyQuest; capLuxembourg: LuxembourgQuest };
+  quests: {
+    welcome: WelcomeQuest;
+    voyage: VoyageQuest;
+    capNormandie: NormandyQuest;
+    capLuxembourg: LuxembourgQuest;
+    capDlr: DlrQuest;
+  };
   /** Clé « carte:index » -> date de cueillette (epoch ms) : une ressource prise ne repousse plus. */
   nodesTaken: Record<string, number>;
   /**
@@ -98,7 +130,7 @@ export const SAVE_STORAGE_KEY = "poulpette_save";
 const STORAGE_KEY = SAVE_STORAGE_KEY;
 
 /** Version courante du format de sauvegarde. */
-export const SAVE_VERSION = 9;
+export const SAVE_VERSION = 10;
 
 /**
  * Migrations : à chaque changement de format, ajouter une entrée
@@ -266,6 +298,22 @@ const MIGRATIONS: Record<number, Migration> = {
       ...((old.quests ?? {}) as Record<string, unknown>),
       capLuxembourg: { stage: "none", step: 0 }
     }
+  }),
+  // v9 -> v10 : nouvelle quête « Cap sur DLR » (suite de « Cap sur le
+  // Luxembourg », voir GAME_DESIGN.md section 6). Les nouvelles cartes (dlr,
+  // laboMecatronique, airbnbHumide) et les nouveaux objets (cle_airbnb,
+  // pc_minecraft) n'ont pas besoin de migration : ajouts purs de `MapId` et
+  // d'`ItemId`, `sanitize()` itère sur `ITEMS` et accepte les cartes connues.
+  // Le déblocage de DLR sur la carte du monde (`capLuxembourg.step >= 5`) et
+  // celui de la porte de l'AirBnb humide (`cle_airbnb` en inventaire) sont
+  // dérivés au chargement : aucun champ de plus.
+  9: (old) => ({
+    ...old,
+    version: 10,
+    quests: {
+      ...((old.quests ?? {}) as Record<string, unknown>),
+      capDlr: { stage: "none", step: 0, kehrbots: 0, chariots: 0 }
+    }
   })
 };
 
@@ -330,6 +378,26 @@ function sanitizeCapLuxembourg(v: Record<string, unknown>): LuxembourgQuest {
   return { stage, step: step as 0 | 1 | 2 | 3 | 4 | 5 };
 }
 
+/** Quête « Cap sur DLR » : étape et compteurs doivent rester cohérents avec l'état. */
+function sanitizeCapDlr(v: Record<string, unknown>): DlrQuest {
+  const stage = sanitizeStage(v.stage);
+  let step = clampInt(v.step, 0, 5, 0);
+  if (stage === "none") step = 0;
+  else if (stage === "active" && step === 0) step = 1;
+  else if (stage === "done") step = 5;
+  let kehrbots = clampInt(v.kehrbots, 0, DLR_KEHRBOTS, 0);
+  let chariots = clampInt(v.chariots, 0, DLR_CHARIOTS, 0);
+  // La carte nettoyée (étape 3 et suivantes) a forcément ses compteurs pleins.
+  if (stage === "none") {
+    kehrbots = 0;
+    chariots = 0;
+  } else if (step >= 3) {
+    kehrbots = DLR_KEHRBOTS;
+    chariots = DLR_CHARIOTS;
+  }
+  return { stage, step: step as 0 | 1 | 2 | 3 | 4 | 5, kehrbots, chariots };
+}
+
 /**
  * Ne garde que les entrées « clé -> date » valides. Une date future (horloge
  * de l'appareil reculée) est ramenée à maintenant plutôt que supprimée : ces
@@ -370,6 +438,7 @@ function sanitize(data: Record<string, unknown>): SaveData {
   const v = (quests.voyage ?? {}) as Record<string, unknown>;
   const cn = (quests.capNormandie ?? {}) as Record<string, unknown>;
   const cl = (quests.capLuxembourg ?? {}) as Record<string, unknown>;
+  const cd = (quests.capDlr ?? {}) as Record<string, unknown>;
 
   const f = (data.flags ?? {}) as Record<string, unknown>;
   const talkedTo = Array.isArray(f.talkedTo)
@@ -396,7 +465,10 @@ function sanitize(data: Record<string, unknown>): SaveData {
       currentMap === "luxembourg" ||
       currentMap === "clausenBar" ||
       currentMap === "appartementMiteux" ||
-      currentMap === "appartementMiteuxChambre"
+      currentMap === "appartementMiteuxChambre" ||
+      currentMap === "dlr" ||
+      currentMap === "laboMecatronique" ||
+      currentMap === "airbnbHumide"
         ? currentMap
         : "guilis",
     player: {
@@ -417,7 +489,8 @@ function sanitize(data: Record<string, unknown>): SaveData {
       },
       voyage: sanitizeVoyage(v),
       capNormandie: sanitizeCapNormandie(cn),
-      capLuxembourg: sanitizeCapLuxembourg(cl)
+      capLuxembourg: sanitizeCapLuxembourg(cl),
+      capDlr: sanitizeCapDlr(cd)
     },
     nodesTaken: sanitizeTimestamps(data.nodesTaken),
     spawnsKilled: sanitizeTimestamps(data.spawnsKilled),

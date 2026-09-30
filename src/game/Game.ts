@@ -1,4 +1,5 @@
 import {
+  AUDUN_ENABLED,
   GAME_VERSION,
   PORTAL_LOCK,
   PORTAL_TILES,
@@ -22,6 +23,9 @@ import { LuxembourgVille, LUXEMBOURG_MONSTER_SPAWNS } from "./world/LuxembourgVi
 import { ClausenBarInterior } from "./world/ClausenBarInterior";
 import { AppartementMiteuxInterior } from "./world/AppartementMiteuxInterior";
 import { AppartementMiteuxChambreInterior } from "./world/AppartementMiteuxChambreInterior";
+import { Dlr, DLR_MONSTER_SPAWNS } from "./world/Dlr";
+import { LaboMecatroniqueInterior, type LaboPropId } from "./world/LaboMecatroniqueInterior";
+import { AirbnbHumideInterior } from "./world/AirbnbHumideInterior";
 import { ATTACK_MIN_DOT, ATTACK_REACH, Player } from "./entities/Player";
 import { Npc } from "./entities/Npc";
 import { Monster, MONSTER_KINDS, rollLoot, type MonsterKindId } from "./entities/Monster";
@@ -51,7 +55,10 @@ import { CutoutBank } from "./render/CutoutBank";
 import { CUTOUT_RIGS } from "./render/rigs/poulpette";
 import { DEBUG, DEBUG_SIGNAL_KEY, DEBUG_STORAGE_KEY, cheatsActive } from "./debug";
 import {
+  DLR_CHARIOTS,
+  DLR_KEHRBOTS,
   SaveManager,
+  type DlrQuest,
   type LuxembourgQuest,
   type MapId,
   type NormandyQuest,
@@ -133,6 +140,22 @@ function busDrawY(ty: number): number {
  */
 const KEY_TABLE_PROP_DY = -12;
 
+/** Décor placeholder de l'AirBnb humide : flaques (x, y en tuiles, rayons en unités) et moisissures (x, y en tuiles). */
+const AIRBNB_PUDDLES: ReadonlyArray<readonly [number, number, number, number]> = [
+  [4.6, 5.2, 34, 16],
+  [9.2, 4.2, 22, 10],
+  [6.4, 7.0, 26, 11],
+  [11.4, 6.3, 20, 9]
+];
+const AIRBNB_MOLD: ReadonlyArray<readonly [number, number]> = [
+  [1.2, 5.4],
+  [1.4, 6.1],
+  [12.7, 3.6],
+  [12.5, 5.9],
+  [5.3, 1.3],
+  [8.8, 1.2]
+];
+
 /** Carte peinte par île : remplace les tuiles au rendu, jamais les collisions. */
 const MAP_BACKGROUNDS: Partial<Record<MapId, SpriteId>> = {
   guilis: "map_guilis",
@@ -147,7 +170,11 @@ const MAP_BACKGROUNDS: Partial<Record<MapId, SpriteId>> = {
   luxembourg: "map_luxembourg",
   clausenBar: "map_clausen_bar",
   appartementMiteux: "map_appartement_miteux",
-  appartementMiteuxChambre: "map_appartement_miteux_chambre"
+  appartementMiteuxChambre: "map_appartement_miteux_chambre",
+  // Pas encore dessinées : rendu par tuiles (placeholders) tant que le PNG n'est pas livré
+  dlr: "map_dlr",
+  laboMecatronique: "map_labo_mecatronique",
+  airbnbHumide: "map_airbnb_humide"
 };
 
 /** Planche de sprites par type de ressource ramassable. */
@@ -361,6 +388,83 @@ const DLR_HINT = [
   "Poulpette se souvient : c'est là-bas que ChatChoux était. Une prochaine destination, pour bientôt."
 ];
 
+// ---- DLR (Allemagne) --------------------------------------------------------
+// TODO(narrative) : l'utilisateur n'a écrit AUCUN dialogue pour DLR (retirés du
+// brouillon). Toutes les répliques ci-dessous, jusqu'à `AUDUN_NOT_YET`, sont
+// des textes minimaux FONCTIONNELS, à réécrire par le narrative-designer.
+// Christof parle anglais : le jeu reste en français, ses répliques portent le
+// marqueur discret « (en anglais) ». Le « Dou you no ife chatChoux ize ici ? »
+// de Poulpette est un gag voulu par l'utilisateur : à garder tel quel.
+const DLR_ARRIVAL = [
+  "Le bus s'arrête. DLR, Allemagne : du béton, des pelouses bien tondues et une grande route à l'ouest.",
+  "Poulpette s'empresse d'explorer ce site de recherche. ChatChoux doit bien être quelque part par ici !"
+];
+const CHRISTOF_INTRO = [
+  "Un homme en blouse blanche lève le nez d'un grand bras robotique. Il a l'air de bonne humeur.",
+  "Poulpette se lance, dans son anglais à elle : « Dou you no ife chatChoux ize ici ? »",
+  "Christof éclate de rire. « (en anglais) Ha ha ! Votre anglais est très créatif. Je veux bien vous aider, petite pieuvre. »",
+  "« (en anglais) Mais d'abord, un service : les Kehrbots et les Chariots fous sont partout sur le site. Réglez-moi ça ! »",
+  "Il faut chatouiller 4 Kehrbots et 2 Chariots fous. Ensuite, retour auprès de Christof."
+];
+const CHRISTOF_TURN_IN = [
+  "Christof regarde par la baie vitrée : plus un Kehrbot, plus un Chariot fou. Le site est enfin calme.",
+  "« (en anglais) Parfait, petite pieuvre ! Un marché est un marché. Vous cherchez Anaelle, n'est-ce pas ? »",
+  "« (en anglais) C'était ma stagiaire. Super compétente, et elle aimait bien travailler ici. »",
+  "« (en anglais) Son stage est fini. Elle est partie avec Choupisson... à Audun-le-Tiche. »",
+  "Anaelle, c'est ChatChoux ! Poulpette se dit que c'est sans doute ce que Petit-Choupisson voulait lui dire. Encore raté de peu !"
+];
+const CHRISTOF_REPEAT = ["« (en anglais) Bonne route vers Audun-le-Tiche, petite pieuvre ! »"];
+/** Rappel de Christof tant que la carte n'est pas nettoyée (compteurs de la quête). */
+function christofReminder(kehrbots: number, chariots: number): string[] {
+  return [
+    `« (en anglais) Pas encore terminé ! Kehrbots : ${kehrbots}/${DLR_KEHRBOTS}. Chariots fous : ${chariots}/${DLR_CHARIOTS}. »`
+  ];
+}
+const LABO_PROP_TEXT: Record<LaboPropId, { title: string; lines: string[] }> = {
+  vitrine: {
+    title: "La vitrine",
+    lines: ["Dans la vitrine, un Kehrbot démonté. Ses petites pièces sont bien rangées : il a l'air moins méchant comme ça."]
+  },
+  cafetiere: {
+    title: "La cafetière",
+    lines: ["Une énorme cafetière allemande, encore tiède. Poulpette préfère le sucre des beignets."]
+  },
+  tableau: {
+    title: "Le tableau blanc",
+    lines: ["Un tableau blanc plein de formules et de petits dessins de robots. Poulpette n'y comprend rien, mais les robots sont mignons."]
+  },
+  imprimante: {
+    title: "L'imprimante 3D",
+    lines: ["Une imprimante 3D fabrique tranquillement un petit robot, couche après couche."]
+  }
+};
+const PICNIC_FOUND = [
+  "Sur la table de pique-nique, à côté du labo, une clé traîne, avec une étiquette : « AirBnb ».",
+  "Poulpette la glisse dans son sac. Elle doit ouvrir une porte, quelque part sur le site."
+];
+const PICNIC_REPEAT = ["La table de pique-nique est vide : Poulpette a déjà pris la clé de l'AirBnb."];
+const AIRBNB_LOCKED = [
+  "La porte est fermée à clé. Poulpette a beau tirer, pousser, tourner la poignée…",
+  "Une clé traîne peut-être du côté du labo, sur la table de pique-nique."
+];
+const AIRBNB_DOOR_HINT = "La porte est fermée à clé.";
+const PC_FOUND = [
+  "Sur le bureau humide, un vieux PC. À l'écran, un monde de cubes en pause : Minecraft !",
+  "C'est l'ordinateur de ChatChoux pendant son stage. Poulpette l'emporte précieusement dans son sac."
+];
+const PC_REPEAT = ["Le bureau est vide : Poulpette a déjà pris le PC de ChatChoux."];
+const AUDUN_DEPART = ["Poulpette remonte dans le bus, direction Audun-le-Tiche."];
+/** Tant que la carte d'Audun-le-Tiche n'existe pas (voir `AUDUN_ENABLED` dans constants.ts). */
+const AUDUN_NOT_YET = [
+  "Poulpette remonte dans le bus, direction Audun-le-Tiche… mais la ligne n'est pas encore ouverte.",
+  "Il faudra revenir plus tard !"
+];
+/** Défaite des monstres de DLR : petit texte flottant (le Kehrbot « se met en veille »). */
+const DLR_DEFEAT_TEXT: Partial<Record<MonsterKindId, string>> = {
+  kehrbot: "Mise en veille…",
+  chariot_fou: "Arrêt d'urgence !"
+};
+
 const CHOUETTE_INTRO = [
   "Hou-hou… ? Oh, une petite bulle toute blanche. Bienvenue, bienvenue.",
   "Je chante pour endormir l'île. C'est pour ça qu'on l'appelle le Dodo.",
@@ -416,6 +520,9 @@ export class Game {
     clausenBar: ClausenBarInterior;
     appartementMiteux: AppartementMiteuxInterior;
     appartementMiteuxChambre: AppartementMiteuxChambreInterior;
+    dlr: Dlr;
+    laboMecatronique: LaboMecatroniqueInterior;
+    airbnbHumide: AirbnbHumideInterior;
   };
   private currentMapId: MapId = "guilis";
   private map: GameMap;
@@ -440,6 +547,7 @@ export class Game {
   private voyage: VoyageQuest = { stage: "none", step: 0, gloutonets: 0, cassonade: 0 };
   private capNormandie: NormandyQuest = { stage: "none", step: 0 };
   private capLuxembourg: LuxembourgQuest = { stage: "none", step: 0 };
+  private capDlr: DlrQuest = { stage: "none", step: 0, kehrbots: 0, chariots: 0 };
   private houseLevel = 1;
   private talkedTo = new Set<string>();
   private seenSkillToast = false;
@@ -511,7 +619,10 @@ export class Game {
       luxembourg: new LuxembourgVille(),
       clausenBar: new ClausenBarInterior(),
       appartementMiteux: new AppartementMiteuxInterior(),
-      appartementMiteuxChambre: new AppartementMiteuxChambreInterior()
+      appartementMiteuxChambre: new AppartementMiteuxChambreInterior(),
+      dlr: new Dlr(),
+      laboMecatronique: new LaboMecatroniqueInterior(),
+      airbnbHumide: new AirbnbHumideInterior()
     };
     this.map = this.maps.guilis;
     this.player = new Player(this.maps.guilis.spawn.x, this.maps.guilis.spawn.y);
@@ -533,6 +644,8 @@ export class Game {
     // La veste se ramasse avec la clé : une sauvegarde d'avant l'objet, qui a
     // déjà la clé, la reçoit sans repasser à Clausen.
     if ((this.inventory.cle_appartement ?? 0) > 0) addItem(this.inventory, "veste_choupisson", 1);
+    // Même principe pour la porte de l'AirBnb humide, à DLR (clé de la table de pique-nique).
+    if ((this.inventory.cle_airbnb ?? 0) > 0) this.maps.dlr.unlockAirbnbHumide();
     this.enterMap(this.currentMapId, null, false);
 
     this.controls = new TouchControls(canvas);
@@ -631,6 +744,7 @@ export class Game {
     this.voyage = save.quests.voyage;
     this.capNormandie = save.quests.capNormandie;
     this.capLuxembourg = save.quests.capLuxembourg;
+    this.capDlr = save.quests.capDlr;
     this.talkedTo = new Set(save.flags.talkedTo);
     this.seenSkillToast = save.flags.seenSkillToast;
     this.boatUnlocked = save.flags.boatUnlocked;
@@ -672,7 +786,8 @@ export class Game {
         welcome: this.welcome,
         voyage: this.voyage,
         capNormandie: this.capNormandie,
-        capLuxembourg: this.capLuxembourg
+        capLuxembourg: this.capLuxembourg,
+        capDlr: this.capDlr
       },
       nodesTaken: this.nodesTaken,
       spawnsKilled: this.spawnsKilled,
@@ -711,6 +826,7 @@ export class Game {
     this.bubbles.clear();
     this.floatingTexts.length = 0;
     this.portalLock = PORTAL_LOCK;
+    this.lockedDoorNear = false;
 
     if (spawnAt) {
       this.player.x = spawnAt.x;
@@ -730,12 +846,16 @@ export class Game {
     else if (id === "rotomagus") this.populateRotomagus();
     else if (id === "luxembourg") this.populateLuxembourg();
     else if (id === "clausenBar") this.populateClausenBar();
+    else if (id === "dlr") this.populateDlr();
+    else if (id === "laboMecatronique") this.populateLabo();
 
     this.worldMap.unlocked = new Set<MapId>([
       "guilis",
       ...(this.boatUnlocked ? (["dodo"] as MapId[]) : []),
       ...(this.capNormandie.step >= 2 ? (["normandie"] as MapId[]) : []),
-      ...(this.talkedTo.has("dede:bus_unlocked") ? (["luxembourg"] as MapId[]) : [])
+      ...(this.talkedTo.has("dede:bus_unlocked") ? (["luxembourg"] as MapId[]) : []),
+      // DLR : dérivé de « Cap sur le Luxembourg » (panneau des départs lu), aucun champ de plus
+      ...(this.capLuxembourg.step >= 5 ? (["dlr"] as MapId[]) : [])
     ]);
 
     // Le nom du lieu ne s'affiche qu'à la première visite
@@ -880,9 +1000,37 @@ export class Game {
     this.npcs.push(new Npc("charel", spot.x, spot.y, "Charel", CHAREL_LINES, "#2a2a2a", "#e8c49a"));
   }
 
+  /**
+   * DLR : 4 Kehrbots autour du labo, 2 Chariots fous sur la route (points
+   * dans `DLR_MONSTER_SPAWNS`). Ils gardent leur respawn tant que la carte
+   * n'est pas « nettoyée » (`capDlr.step >= 3`, voir `addSpawns`).
+   */
+  private populateDlr(): void {
+    const points: Array<[MonsterKindId, number, number]> = DLR_MONSTER_SPAWNS.map((p) => [
+      p.kind,
+      (p.tx + 0.5) * TILE,
+      (p.ty + 0.5) * TILE
+    ]);
+    this.addSpawns("dlr", points);
+  }
+
+  /** Laboratoire mécatronique : ouvert dès le début, Christof est donc toujours là. */
+  private populateLabo(): void {
+    const spot = this.maps.laboMecatronique.christofSpot;
+    this.npcs.push(new Npc("christof", spot.x, spot.y, "Christof", CHRISTOF_INTRO, "#f2f2ee", "#2a2a2a"));
+  }
+
   /** Crée les points d'apparition en tenant compte des morts déjà enregistrées. */
   private addSpawns(mapId: string, points: Array<[MonsterKindId, number, number]>): void {
     const now = Date.now();
+    // DLR nettoyée (compteurs de « Cap sur DLR » pleins, étape 3 et suivantes) :
+    // plus aucun monstre, plus aucun respawn.
+    if (mapId === "dlr" && this.capDlr.step >= 3) {
+      points.forEach(([kind, x, y], i) => {
+        this.spawns.push({ key: `${mapId}:${i}`, kind, x, y, monster: null, timer: Infinity });
+      });
+      return;
+    }
     // L'île des Guilis est le tutoriel : une fois nettoyée, elle ne réarme
     // plus ses monstres — contrairement à l'île du Dodo qui continue à respawn.
     const permanent = mapId === "guilis";
@@ -921,6 +1069,7 @@ export class Game {
         dodo: this.maps.dodo.spawn,
         normandie: this.maps.normandie.boatSpot,
         luxembourg: this.maps.luxembourg.busSpot,
+        dlr: this.maps.dlr.busSpot,
         // Jamais atteints via le Bato/bus (intérieurs), juste pour satisfaire le type
         maison: this.maps.maison.spawn,
         appartement: this.maps.appartement.spawn,
@@ -930,7 +1079,9 @@ export class Game {
         rotomagus: this.maps.rotomagus.spawn,
         clausenBar: this.maps.clausenBar.spawn,
         appartementMiteux: this.maps.appartementMiteux.spawn,
-        appartementMiteuxChambre: this.maps.appartementMiteuxChambre.spawn
+        appartementMiteuxChambre: this.maps.appartementMiteuxChambre.spawn,
+        laboMecatronique: this.maps.laboMecatronique.spawn,
+        airbnbHumide: this.maps.airbnbHumide.spawn
       };
       const target = targets[to];
       this.enterMap(to, { x: target.x, y: target.y - TILE });
@@ -948,6 +1099,13 @@ export class Game {
         this.capLuxembourg = { stage: "active", step: 1 };
         this.dialogue.show("Luxembourg-Ville", LUXEMBOURG_ARRIVAL);
         this.onDialogueEnd = () => this.showHint("Direction : Clausen, là où traînent les jeunes !", 4);
+      }
+      // Arrivée à DLR : la quête « Cap sur DLR » se lance toute seule, comme
+      // « Cap sur le Luxembourg » à Luxembourg-Ville.
+      if (to === "dlr" && this.firstTime("dlr:arrival")) {
+        if (this.capDlr.stage === "none") this.capDlr = { stage: "active", step: 1, kehrbots: 0, chariots: 0 };
+        this.dialogue.show("DLR (Allemagne)", DLR_ARRIVAL);
+        this.onDialogueEnd = () => this.showHint("Direction : le Laboratoire mécatronique, au centre-nord !", 4);
       }
       this.saveNow();
     });
@@ -979,7 +1137,8 @@ export class Game {
       const facingDot = (dx * this.player.facing.x + dy * this.player.facing.y) / (dist || 1);
       if (dist < range + half && facingDot > ATTACK_MIN_DOT) {
         m.takeHit(DEBUG.oneHit ? m.hp : this.player.force, this.player.x, this.player.y);
-        this.audio.play(m.alive ? "hit" : "kill");
+        // Le Kehrbot « se met en veille » avec un bip triste, pas le bip de victoire
+        this.audio.play(m.alive ? "hit" : m.kind === "kehrbot" ? "sad" : "kill");
         if (!m.alive) this.onMonsterKilled(spawn);
       }
     }
@@ -1003,12 +1162,52 @@ export class Game {
       this.showHint(`Chats ${this.welcome.kills}/${QUEST_TARGET}`, 4);
       this.controls.inventoryBadge = true;
     }
+    const defeatText = DLR_DEFEAT_TEXT[spawn.kind];
+    if (defeatText) this.addFloatingText(m.x, m.y - 32, defeatText);
+    this.countDlrKill(spawn.kind);
     if (gained > 0) this.onLevelUp();
     spawn.monster = null;
     // L'île des Guilis (tutoriel) ne réarme plus ses monstres une fois tués.
     spawn.timer = this.currentMapId === "guilis" ? Infinity : def.respawn;
     this.spawnsKilled[spawn.key] = Date.now();
+    // DLR nettoyée : les monstres qui auraient réapparu pendant la quête disparaissent aussi.
+    if (this.currentMapId === "dlr" && this.capDlr.step >= 3) this.clearDlrMonsters();
     this.requestSave();
+  }
+
+  /**
+   * Compte une chatouille de Kehrbot ou de Chariot fou dans « Cap sur DLR »
+   * (étapes 1 et 2 : avant et après la rencontre de Christof). Quand les deux
+   * compteurs sont pleins, la carte est « nettoyée » : étape 3, retour à
+   * Christof. Si Poulpette n'a pas encore parlé à Christof (étape 1), l'étape
+   * ne change qu'à sa rencontre (voir `talkToChristof`).
+   */
+  private countDlrKill(kind: MonsterKindId): void {
+    const q = this.capDlr;
+    if (q.stage !== "active" || q.step < 1 || q.step > 2) return;
+    if (kind === "kehrbot" && q.kehrbots < DLR_KEHRBOTS) {
+      q.kehrbots++;
+      this.showHint(`Kehrbots ${q.kehrbots}/${DLR_KEHRBOTS}`, 4);
+    } else if (kind === "chariot_fou" && q.chariots < DLR_CHARIOTS) {
+      q.chariots++;
+      this.showHint(`Chariots fous ${q.chariots}/${DLR_CHARIOTS}`, 4);
+    } else {
+      return;
+    }
+    this.controls.inventoryBadge = true;
+    if (q.step === 2 && q.kehrbots >= DLR_KEHRBOTS && q.chariots >= DLR_CHARIOTS) {
+      q.step = 3;
+      this.audio.play("quest");
+      this.showHint("DLR est nettoyée : retourne voir Christof !", 4);
+    }
+  }
+
+  /** Vide DLR de ses monstres, sans respawn (carte nettoyée). */
+  private clearDlrMonsters(): void {
+    for (const s of this.spawns) {
+      s.monster = null;
+      s.timer = Infinity;
+    }
   }
 
   private onLevelUp(): void {
@@ -1235,6 +1434,59 @@ export class Game {
       }
     }
 
+    if (this.currentMapId === "dlr") {
+      const dlr = this.maps.dlr;
+      // L'AirBnb humide reste fermé à clé tant que la clé de la table de
+      // pique-nique n'est pas en poche ; le labo est toujours ouvert (vrai portail).
+      for (const b of dlr.buildings) {
+        if (b.door === "airbnb" && !dlr.airbnbUnlocked && this.nearTap(wx, wy, { x: b.doorX, y: b.doorY })) {
+          this.showHint(AIRBNB_DOOR_HINT, 2.5);
+          return;
+        }
+      }
+      if (this.nearTap(wx, wy, dlr.picnicTable)) {
+        this.audio.play("dialogue");
+        if ((this.inventory.cle_airbnb ?? 0) > 0) {
+          this.dialogue.show("Table de pique-nique", PICNIC_REPEAT);
+        } else {
+          this.dialogue.show("Table de pique-nique", PICNIC_FOUND);
+          this.onDialogueEnd = () => {
+            this.gainItem("cle_airbnb", 1);
+            this.maps.dlr.unlockAirbnbHumide();
+            this.showHint("La clé de l'AirBnb humide est dans le sac !", 4);
+          };
+        }
+        return;
+      }
+    }
+
+    if (this.currentMapId === "laboMecatronique") {
+      for (const prop of this.maps.laboMecatronique.props) {
+        if (this.nearTap(wx, wy, prop)) {
+          this.audio.play("dialogue");
+          const text = LABO_PROP_TEXT[prop.id];
+          this.dialogue.show(text.title, text.lines);
+          return;
+        }
+      }
+    }
+
+    if (this.currentMapId === "airbnbHumide") {
+      const desk = this.maps.airbnbHumide.deskPickup;
+      if (this.nearTap(wx, wy, desk)) {
+        this.audio.play("dialogue");
+        if ((this.inventory.pc_minecraft ?? 0) > 0) {
+          this.dialogue.show("Le bureau", PC_REPEAT);
+        } else {
+          this.dialogue.show("Le bureau", PC_FOUND);
+          this.onDialogueEnd = () => {
+            this.gainItem("pc_minecraft", 1);
+          };
+        }
+        return;
+      }
+    }
+
     if (this.currentMapId === "appartement") {
       const table = this.maps.appartement.table;
       if (this.nearTap(wx, wy, table)) {
@@ -1280,6 +1532,7 @@ export class Game {
           else if (npc.id === "dede") this.talkToDede(npc);
           else if (npc.id === "charel") this.talkToCharel(npc);
           else if (npc.id === "petit_choupisson") this.talkToPetitChoupisson(npc);
+          else if (npc.id === "christof") this.talkToChristof(npc);
           else this.talkToVache(npc);
         } else {
           this.showHint(`Approche-toi de ${npc.name} pour lui parler`, 2.5);
@@ -1513,6 +1766,49 @@ export class Game {
     }
   }
 
+  /**
+   * Christof, au Laboratoire mécatronique (DLR) : pose sa condition (nettoyer
+   * la carte des Kehrbots et des Chariots fous), la rappelle avec les
+   * compteurs, puis révèle qu'Anaelle (ChatChoux) est partie avec Choupisson à
+   * Audun-le-Tiche (étapes 2 à 4 de « Cap sur DLR »). Ni commerce ni quête annexe.
+   */
+  private talkToChristof(npc: Npc): void {
+    this.audio.play("dialogue");
+    const q = this.capDlr;
+    if (q.step >= 4) {
+      this.dialogue.show(npc.name, CHRISTOF_REPEAT);
+    } else if (q.step === 3) {
+      this.dialogue.show(npc.name, CHRISTOF_TURN_IN);
+      this.onDialogueEnd = () => {
+        this.talkedTo.add("christof:audun");
+        this.capDlr.step = 4;
+        this.controls.inventoryBadge = true;
+        this.audio.play("quest");
+        this.showHint("Retourne au bus, direction Audun-le-Tiche !", 4);
+        if (this.player.addXp(15) > 0) this.onLevelUp();
+      };
+    } else if (q.step === 2) {
+      this.dialogue.show(npc.name, christofReminder(q.kehrbots, q.chariots));
+    } else {
+      this.dialogue.show(npc.name, CHRISTOF_INTRO);
+      this.onDialogueEnd = () => {
+        this.talkedTo.add("christof:met");
+        const cq = this.capDlr;
+        // Arrivée « à la main » (débogage) sans quête lancée : on la lance ici.
+        if (cq.stage === "none") this.capDlr = { stage: "active", step: 1, kehrbots: 0, chariots: 0 };
+        const dq = this.capDlr;
+        // Carte déjà nettoyée avant de le rencontrer : retour direct à l'étape 3.
+        const cleaned = dq.kehrbots >= DLR_KEHRBOTS && dq.chariots >= DLR_CHARIOTS;
+        dq.step = cleaned ? 3 : 2;
+        this.controls.inventoryBadge = true;
+        this.showHint(
+          cleaned ? "DLR est déjà nettoyée : reparle à Christof !" : "Chatouille les Kehrbots et les Chariots fous (voir le Sac)",
+          4
+        );
+      };
+    }
+  }
+
   private upgradeHouse(): boolean {
     if (this.houseLevel >= HOUSE_MAX_LEVEL) return false;
     const next = HOUSE_UPGRADES.find((u) => u.level === this.houseLevel + 1);
@@ -1725,19 +2021,36 @@ export class Game {
    * détecteur se réarme quand elle s'éloigne. Aucune allocation.
    */
   private checkLockedDoor(): void {
-    if (this.currentMapId !== "luxembourg" || this.maps.luxembourg.appartementMiteuxUnlocked) {
+    // La porte verrouillée de la carte courante : Appartement miteux (sans la
+    // clé de Clausen) à Luxembourg-Ville, AirBnb humide (sans la clé de la
+    // table de pique-nique) à DLR. Aucune allocation : on ne garde que des
+    // nombres et une référence de texte.
+    let doorX = 0;
+    let doorY = 0;
+    let lines: string[] | null = null;
+    if (this.currentMapId === "luxembourg" && !this.maps.luxembourg.appartementMiteuxUnlocked) {
+      for (const b of this.maps.luxembourg.buildings) {
+        if (b.door !== "appartementMiteux") continue;
+        doorX = b.doorX;
+        doorY = b.doorY;
+        lines = APPARTEMENT_LOCKED;
+      }
+    } else if (this.currentMapId === "dlr" && !this.maps.dlr.airbnbUnlocked) {
+      for (const b of this.maps.dlr.buildings) {
+        if (b.door !== "airbnb") continue;
+        doorX = b.doorX;
+        doorY = b.doorY;
+        lines = AIRBNB_LOCKED;
+      }
+    }
+    if (lines === null) {
       this.lockedDoorNear = false;
       return;
     }
-    let near = false;
-    let far = true;
-    for (const b of this.maps.luxembourg.buildings) {
-      if (b.door !== "appartementMiteux") continue;
-      const dx = Math.abs(this.player.x - b.doorX);
-      const dy = Math.abs(this.player.y - b.doorY);
-      near = dx < TILE * 1.6 && dy < TILE * 2;
-      far = dx > TILE * 3 || dy > TILE * 3.5;
-    }
+    const dx = Math.abs(this.player.x - doorX);
+    const dy = Math.abs(this.player.y - doorY);
+    const near = dx < TILE * 1.6 && dy < TILE * 2;
+    const far = dx > TILE * 3 || dy > TILE * 3.5;
     if (far) this.lockedDoorNear = false;
     if (!near || this.lockedDoorNear) return;
     // Un dialogue ou un panneau déjà ouvert, ou un fondu : on attend, sans armer.
@@ -1745,7 +2058,7 @@ export class Game {
     if (this.fade > 0 || this.sleep > 0) return;
     this.lockedDoorNear = true;
     this.audio.play("dialogue");
-    this.dialogue.show("Porte fermée", APPARTEMENT_LOCKED);
+    this.dialogue.show("Porte fermée", lines);
   }
 
   /** Portails : portes (maison, Premier appartement, ESIGELEC), sorties, bateau. */
@@ -1770,7 +2083,9 @@ export class Game {
       tile === Tile.DoorRotomagus ||
       tile === Tile.DoorClausen ||
       tile === Tile.DoorAppartementMiteux ||
-      tile === Tile.DoorChambre;
+      tile === Tile.DoorChambre ||
+      tile === Tile.DoorLabo ||
+      tile === Tile.DoorAirbnb;
     if (!isDoor && tile !== Tile.Exit && !onBoat && !onBus) {
       this.portalArmed = true; // sortie de la zone : le portail se réarme
       return;
@@ -1841,11 +2156,27 @@ export class Game {
         this.enterMap("appartementMiteuxChambre", this.maps.appartementMiteuxChambre.spawn);
         this.saveNow();
       });
+    } else if (tile === Tile.DoorLabo) {
+      this.audio.play("portal");
+      this.startFade(() => {
+        this.enterMap("laboMecatronique", this.maps.laboMecatronique.spawn);
+        this.saveNow();
+      });
+    } else if (tile === Tile.DoorAirbnb) {
+      this.audio.play("portal");
+      this.startFade(() => {
+        this.enterMap("airbnbHumide", this.maps.airbnbHumide.spawn);
+        this.saveNow();
+      });
     } else if (tile === Tile.Exit) {
       this.audio.play("portal");
       const from = this.currentMapId;
       this.startFade(() => {
-        if (from === "appartement" || from === "esigelecHall" || from === "boucherie" || from === "rotomagus") {
+        if (from === "laboMecatronique" || from === "airbnbHumide") {
+          const doorKind = from === "laboMecatronique" ? "labo" : "airbnb";
+          const door = this.maps.dlr.buildings.find((b) => b.door === doorKind)!;
+          this.enterMap("dlr", door.outsideSpawn);
+        } else if (from === "appartement" || from === "esigelecHall" || from === "boucherie" || from === "rotomagus") {
           const doorKind =
             from === "appartement"
               ? "apartment"
@@ -1904,6 +2235,19 @@ export class Game {
           if (this.capLuxembourg.stage === "active" && this.capLuxembourg.step < 5) {
             this.capLuxembourg.step = 5;
           }
+          // DLR apparaît sur la carte du monde (dérivé de l'étape 5, recalculé à chaque entrée de carte)
+          if (this.capLuxembourg.step >= 5) this.worldMap.unlocked.add("dlr");
+          this.worldMap.show(this.currentMapId);
+        };
+      } else if (this.currentMapId === "dlr" && this.capDlr.stage === "active" && this.capDlr.step === 4) {
+        // Bus de DLR, Christof a révélé qu'Anaelle est partie à Audun-le-Tiche :
+        // étape 5 (fin de ce tronçon). La carte d'Audun-le-Tiche n'existe pas
+        // encore (`AUDUN_ENABLED`) : le bus l'annonce et ne l'ouvre pas ; la
+        // carte du monde ne propose que le retour à Luxembourg-Ville.
+        this.dialogue.show("Le Bus", AUDUN_ENABLED ? AUDUN_DEPART : AUDUN_NOT_YET);
+        this.onDialogueEnd = () => {
+          if (this.capDlr.step < 5) this.capDlr.step = 5;
+          this.controls.inventoryBadge = true;
           this.worldMap.show(this.currentMapId);
         };
       } else {
@@ -1975,7 +2319,10 @@ export class Game {
     // Fond uni seulement si la carte peinte ne couvre pas tout l'écran : une
     // passe plein écran de moins par image (compte à 3x sur mobile).
     if (!this.paintedMapCoversView()) {
-      ctx.fillStyle = this.currentMapId === "maison" ? "#0f1424" : TILE_COLORS[Tile.Water];
+      ctx.fillStyle =
+        this.currentMapId === "maison" || this.currentMapId === "laboMecatronique" || this.currentMapId === "airbnbHumide"
+          ? "#0f1424"
+          : TILE_COLORS[Tile.Water];
       ctx.fillRect(0, 0, this.width, this.height);
     }
 
@@ -2007,6 +2354,7 @@ export class Game {
       this.voyage,
       this.capNormandie,
       this.capLuxembourg,
+      this.capDlr,
       this.sprites
     );
     this.housePanel.draw(ctx, this.width, this.height, this.houseLevel, this.inventory, this.sprites);
@@ -2130,6 +2478,26 @@ export class Game {
           this.drawBoat(ctx, x, y);
         } else if (tile === Tile.Bus) {
           this.drawBus(ctx, x, y);
+        } else if (tile === Tile.Road) {
+          // Ligne médiane pointillée de la route de DLR
+          if (y % 2 === 0 && x * TILE === this.maps.dlr.roadDividerX) {
+            ctx.fillStyle = "#e8e6d8";
+            ctx.fillRect(x * TILE - 1, y * TILE + 6, 3, 20);
+          }
+        } else if (tile === Tile.SafetyStripe) {
+          // Bande jaune de sécurité du labo : dans le sens des bandes voisines
+          ctx.fillStyle = "#e5c62b";
+          const horiz = this.map.get(x - 1, y) === Tile.SafetyStripe || this.map.get(x + 1, y) === Tile.SafetyStripe;
+          const vert = this.map.get(x, y - 1) === Tile.SafetyStripe || this.map.get(x, y + 1) === Tile.SafetyStripe;
+          if (horiz || !vert) ctx.fillRect(x * TILE, y * TILE + 13, TILE + 1, 6);
+          if (vert) ctx.fillRect(x * TILE + 13, y * TILE, 6, TILE + 1);
+        } else if (tile === Tile.PicnicTable) {
+          // Plateau et deux bancs
+          ctx.fillStyle = "#7c5528";
+          ctx.fillRect(x * TILE + 2, y * TILE + 4, TILE - 4, 3);
+          ctx.fillRect(x * TILE + 2, y * TILE + TILE - 8, TILE - 4, 3);
+          ctx.fillStyle = "#c9985a";
+          ctx.fillRect(x * TILE + 3, y * TILE + 10, TILE - 6, 12);
         }
       }
     }
@@ -2171,7 +2539,89 @@ export class Game {
       this.drawAppartementMiteuxDecor(ctx);
     } else if (this.currentMapId === "appartementMiteuxChambre") {
       this.drawAppartementMiteuxChambreDecor(ctx);
+    } else if (this.currentMapId === "dlr") {
+      this.drawDlrDecor(ctx);
+    } else if (this.currentMapId === "laboMecatronique") {
+      this.drawLaboDecor(ctx);
+    } else if (this.currentMapId === "airbnbHumide") {
+      this.drawAirbnbHumideDecor(ctx);
     }
+  }
+
+  /** Étiquette lisible sur fond clair comme sur fond sombre (contour sombre). */
+  private drawOutlinedLabel(ctx: CanvasRenderingContext2D, text: string, x: number, y: number): void {
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "rgba(20,24,30,0.85)";
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText(text, x, y);
+  }
+
+  /**
+   * DLR : l'enseigne du Laboratoire mécatronique (seul bâtiment du site à en
+   * porter une) sur sa façade ; les autres bâtiments restent muets, et
+   * l'AirBnb humide n'a ni enseigne ni étiquette. Placeholder en attendant la
+   * carte peinte.
+   */
+  private drawDlrDecor(ctx: CanvasRenderingContext2D): void {
+    ctx.font = "bold 11px monospace";
+    ctx.textAlign = "center";
+    for (const b of this.maps.dlr.buildings) {
+      if (!b.sign) continue;
+      const w = 176;
+      ctx.fillStyle = "#1f2a33";
+      ctx.fillRect(b.labelX - w / 2, b.labelY + 12, w, 22);
+      ctx.strokeStyle = "#e5c62b";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(b.labelX - w / 2 + 1, b.labelY + 13, w - 2, 20);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillText(b.name, b.labelX, b.labelY + 27);
+    }
+    ctx.font = "10px monospace";
+    this.drawOutlinedLabel(ctx, "table de pique-nique", this.maps.dlr.picnicTable.x, this.maps.dlr.picnicTable.y - 20);
+  }
+
+  /** Étiquettes du bras robotique, du tableau, de la vitrine, de l'imprimante et de la cafetière. */
+  private drawLaboDecor(ctx: CanvasRenderingContext2D): void {
+    const labo = this.maps.laboMecatronique;
+    // Bras robotique : deux articulations sur les 4 tuiles orange
+    ctx.fillStyle = "#3a3f44";
+    ctx.beginPath();
+    ctx.arc(labo.robotArm.x, labo.robotArm.y, 12, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#e8e8e0";
+    ctx.beginPath();
+    ctx.arc(labo.robotArm.x, labo.robotArm.y, 5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    this.drawOutlinedLabel(ctx, "bras robotique", labo.robotArm.x, labo.robotArm.y + 2 * TILE - 4);
+    for (const prop of labo.props) {
+      const label =
+        prop.id === "tableau" ? "tableau" : prop.id === "vitrine" ? "vitrine" : prop.id === "imprimante" ? "imprimante 3D" : "cafetière";
+      this.drawOutlinedLabel(ctx, label, prop.x, prop.y + TILE - 6);
+    }
+  }
+
+  /** L'AirBnb humide : flaques, moisissures et étiquette du bureau (le PC). */
+  private drawAirbnbHumideDecor(ctx: CanvasRenderingContext2D): void {
+    const room = this.maps.airbnbHumide;
+    // Flaques et moisissures au pied des murs (tables constantes : aucune allocation au rendu)
+    ctx.fillStyle = "rgba(96,150,182,0.55)";
+    for (let i = 0; i < AIRBNB_PUDDLES.length; i++) {
+      const p = AIRBNB_PUDDLES[i];
+      ctx.beginPath();
+      ctx.ellipse(p[0] * TILE, p[1] * TILE, p[2], p[3], 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "rgba(96,132,72,0.75)";
+    for (let i = 0; i < AIRBNB_MOLD.length; i++) {
+      ctx.fillRect(AIRBNB_MOLD[i][0] * TILE, AIRBNB_MOLD[i][1] * TILE, 6, 5);
+    }
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    this.drawOutlinedLabel(ctx, "bureau (PC)", room.deskPickup.x, room.deskPickup.y - 22);
   }
 
   /** Étiquettes du canapé, du meuble télé et de la table du Premier appartement. */

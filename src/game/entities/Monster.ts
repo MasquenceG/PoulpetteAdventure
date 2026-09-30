@@ -3,7 +3,15 @@ import { Player } from "./Player";
 import type { ItemId } from "../items";
 import { SPRITES, frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
 
-export type MonsterKindId = "chat" | "crabe" | "chat_sauvage" | "mouette" | "pigeon" | "renert";
+export type MonsterKindId =
+  | "chat"
+  | "crabe"
+  | "chat_sauvage"
+  | "mouette"
+  | "pigeon"
+  | "renert"
+  | "kehrbot"
+  | "chariot_fou";
 
 export interface MonsterKindDef {
   id: MonsterKindId;
@@ -28,7 +36,9 @@ const MONSTER_SPRITES: Record<MonsterKindId, SpriteId> = {
   chat_sauvage: "monster_chat_sauvage",
   mouette: "monster_mouette",
   pigeon: "monster_pigeon",
-  renert: "monster_renert"
+  renert: "monster_renert",
+  kehrbot: "monster_kehrbot",
+  chariot_fou: "monster_chariot_fou"
 };
 
 export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
@@ -117,6 +127,36 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
     contactDamage: 1,
     xp: 20,
     respawn: 75
+  },
+  // DLR (voir GAME_DESIGN.md, section 2). Valeurs indicatives, à équilibrer
+  // avec le game-master.
+  kehrbot: {
+    id: "kehrbot",
+    name: "Kehrbot",
+    color: "#d5dadd", // gris clair ; voyant vert dessiné par le placeholder
+    width: 22,
+    height: 22,
+    hp: 5,
+    patrolSpeed: 30,
+    chaseSpeed: 45, // lent mais tenace
+    detectRange: 170,
+    contactDamage: 1,
+    xp: 12,
+    respawn: 60
+  },
+  chariot_fou: {
+    id: "chariot_fou",
+    name: "Chariot fou",
+    color: "#e0a92b", // jaune de véhicule d'essai ; feux dessinés par le placeholder
+    width: 26,
+    height: 40, // rectangle vertical : il ne roule que le long de la route (nord-sud)
+    hp: 6,
+    patrolSpeed: 0, // garé hors charge
+    chaseSpeed: 190, // vitesse de charge
+    detectRange: 140,
+    contactDamage: 1, // 2 pendant la charge
+    xp: 15,
+    respawn: 70
   }
 };
 
@@ -140,13 +180,22 @@ const CHARGE_MAX_DIST = 60;
 interface ChargerConfig {
   patrolDuringIdle: boolean;
   restTime: number;
+  /** Durée du télégraphe (s), `TELEGRAPH_TIME` par défaut. */
+  telegraphTime?: number;
+  /** Distance de la charge avant le freinage (unités monde), `CHARGE_MAX_DIST` par défaut. */
+  chargeDist?: number;
+  /** Charge verrouillée sur l'axe nord-sud (vers le haut ou le bas selon où est Poulpette) : Chariot fou. */
+  lockAxisY?: boolean;
 }
 
 const CHARGER_CONFIG: Partial<Record<MonsterKindId, ChargerConfig>> = {
   crabe: { patrolDuringIdle: false, restTime: 1.5 },
   mouette: { patrolDuringIdle: true, restTime: 0.6 },
   // Le Pigeon picore en petit cercle, gonfle son jabot puis coup de bec droit
-  pigeon: { patrolDuringIdle: true, restTime: 1.0 }
+  pigeon: { patrolDuringIdle: true, restTime: 1.0 },
+  // Le Chariot fou reste garé, clignote 0,5 s puis fonce le long de la route
+  // (nord-sud) sur 200 px, freine, et met 1,2 s à récupérer
+  chariot_fou: { patrolDuringIdle: false, restTime: 1.2, telegraphTime: 0.5, chargeDist: 200, lockAxisY: true }
 };
 
 /** Monstre — placeholders : carré, losange ou triangle coloré. */
@@ -270,7 +319,7 @@ export class Monster {
         }
         if (distToPlayer < this.def.detectRange) {
           this.state = "telegraph";
-          this.stateTimer = TELEGRAPH_TIME;
+          this.stateTimer = config.telegraphTime ?? TELEGRAPH_TIME;
         }
         break;
       case "telegraph":
@@ -281,7 +330,14 @@ export class Monster {
             this.stateTimer = config.restTime;
             break;
           }
-          this.chargeDir = { x: (player.x - this.x) / distToPlayer, y: (player.y - this.y) / distToPlayer };
+          if (config.lockAxisY) {
+            // Verrouillé sur la route : haut ou bas, jamais en biais
+            this.chargeDir.x = 0;
+            this.chargeDir.y = player.y >= this.y ? 1 : -1;
+          } else {
+            this.chargeDir.x = (player.x - this.x) / distToPlayer;
+            this.chargeDir.y = (player.y - this.y) / distToPlayer;
+          }
           this.chargeTraveled = 0;
           this.state = "charge";
         }
@@ -289,7 +345,7 @@ export class Monster {
       case "charge":
         vx = this.chargeDir.x * this.def.chaseSpeed;
         this.pendingVy = this.chargeDir.y * this.def.chaseSpeed;
-        if (this.chargeTraveled >= CHARGE_MAX_DIST) {
+        if (this.chargeTraveled >= (config.chargeDist ?? CHARGE_MAX_DIST)) {
           this.state = "rest";
           this.stateTimer = config.restTime;
         }
@@ -320,7 +376,7 @@ export class Monster {
       this.drawHealthBar(ctx, this.def.width, SPRITES[MONSTER_SPRITES[this.kind]].drawHeight - 12);
       return;
     }
-    this.drawPlaceholder(ctx);
+    this.drawPlaceholder(ctx, time);
   }
 
   /** Le télégraphe (gonflement) est rejoué à l'identique avec les sprites. */
@@ -359,11 +415,12 @@ export class Monster {
   }
 
   /** Rendu placeholder : carré, rectangle ou losange coloré. */
-  private drawPlaceholder(ctx: CanvasRenderingContext2D): void {
+  private drawPlaceholder(ctx: CanvasRenderingContext2D, time: number): void {
     let w = this.def.width;
     let h = this.def.height;
-    // Télégraphe des chargeurs : ils gonflent de 20 %
-    if (this.state === "telegraph") {
+    // Télégraphe des chargeurs : ils gonflent de 20 % (le Chariot fou, lui,
+    // clignote des feux : voir drawChariotPlaceholder)
+    if (this.state === "telegraph" && this.kind !== "chariot_fou") {
       w *= 1.2;
       h *= 1.2;
     }
@@ -389,6 +446,10 @@ export class Monster {
       this.drawPigeonPlaceholder(ctx, w, h);
     } else if (this.kind === "renert") {
       this.drawRenertPlaceholder(ctx, w, h);
+    } else if (this.kind === "kehrbot") {
+      this.drawKehrbotPlaceholder(ctx, w, h);
+    } else if (this.kind === "chariot_fou") {
+      this.drawChariotPlaceholder(ctx, w, h, time);
     } else {
       ctx.fillRect(this.x - w / 2, this.y - h / 2, w, h);
     }
@@ -409,6 +470,52 @@ export class Monster {
     // Collier vert-violet
     ctx.fillStyle = white ? "#ffffff" : "#6a5acd";
     ctx.fillRect(this.x - w * 0.32, this.y - h * 0.22, w * 0.64, h * 0.16);
+  }
+
+  /** Kehrbot : rond gris clair, liseré sombre et voyant vert (fillStyle déjà posé). */
+  private drawKehrbotPlaceholder(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    const white = this.hurtTimer > 0;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, w / 2, 0, Math.PI * 2);
+    ctx.fill();
+    // Liseré du bas (le bord de l'aspirobot, par terre)
+    ctx.fillStyle = white ? "#ffffff" : "#8f979c";
+    ctx.fillRect(this.x - w * 0.36, this.y + h * 0.22, w * 0.72, h * 0.14);
+    // Voyant vert
+    ctx.fillStyle = white ? "#ffffff" : "#43d15e";
+    ctx.beginPath();
+    ctx.arc(this.x, this.y - h * 0.12, 3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  /**
+   * Chariot fou : rectangle vertical jaune, feux aux deux bouts (blancs devant,
+   * rouges derrière). Au télégraphe, les quatre feux clignotent en orange
+   * (fillStyle déjà posé).
+   */
+  private drawChariotPlaceholder(ctx: CanvasRenderingContext2D, w: number, h: number, time: number): void {
+    const white = this.hurtTimer > 0;
+    ctx.fillRect(this.x - w / 2, this.y - h / 2, w, h);
+    // Pare-brise, côté avant (le sens de la dernière charge, vers le bas au repos)
+    const front = this.chargeDir.y >= 0 ? 1 : -1;
+    ctx.fillStyle = white ? "#ffffff" : "#5b7a8c";
+    ctx.fillRect(this.x - w * 0.34, this.y + front * h * 0.12 - h * 0.11, w * 0.68, h * 0.22);
+    const blinkOn = this.state === "telegraph" && Math.floor(time * 10) % 2 === 0;
+    for (let end = -1; end <= 1; end += 2) {
+      const isFront = end === front;
+      ctx.fillStyle = white
+        ? "#ffffff"
+        : this.state === "telegraph"
+          ? blinkOn
+            ? "#ff9d1a"
+            : "#5a4a1a"
+          : isFront
+            ? "#fff6c2"
+            : "#c92a2a";
+      const ly = this.y + end * (h / 2 - 3);
+      ctx.fillRect(this.x - w / 2 + 2, ly - 1.5, 5, 3);
+      ctx.fillRect(this.x + w / 2 - 7, ly - 1.5, 5, 3);
+    }
   }
 
   /** Renert : rectangle allongé roux, ventre et bout de queue crème (fillStyle déjà posé). */
