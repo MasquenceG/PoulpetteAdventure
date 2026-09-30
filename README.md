@@ -111,8 +111,7 @@ dialogue avec l'utilisateur. Plan de remplacement : ROADMAP.md, Beta 1.
 **[GAME_DESIGN.md](GAME_DESIGN.md)** est la référence de l'histoire (le fil
 rouge : retrouver ChatChoux et Choupisson), des personnages, des objets, des
 cartes et des quêtes. Cartes jouables aujourd'hui : île des Guilis, île du
-Dodo, Normandie et Luxembourg-Ville. **DLR (Allemagne)** est écrit mais pas
-encore implémenté ; Audun-le-Tiche, Port de Sóller et la fin du jeu sont
+Dodo, Normandie, Luxembourg-Ville et **DLR (Allemagne)**, en placeholders ; Audun-le-Tiche, Port de Sóller et la fin du jeu sont
 seulement esquissés.
 
 ## Reprendre le projet

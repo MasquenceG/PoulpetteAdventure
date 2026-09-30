@@ -9,6 +9,27 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-30 — branche `claude/dlr` : DLR (Allemagne) implémentée
+
+- **DLR, cinquième carte, jouable en placeholders** : `Dlr.ts` (60×44, route
+  à l'ouest `Tile.Road`, labo, AirBnb humide, table de pique-nique, arrêt de
+  bus), intérieurs `LaboMecatroniqueInterior` (20×13) et
+  `AirbnbHumideInterior` (14×9), 15 nouvelles tuiles, PNJ **Christof**,
+  monstres **Kehrbot** (poursuite simple, « mise en veille » + bip `sad`) et
+  **Chariot fou** (chargeur télégraphié verrouillé nord-sud : `CHARGER_CONFIG`
+  gagne `telegraphTime`, `chargeDist`, `lockAxisY`), objets `cle_airbnb`
+  (table de pique-nique, ouvre la porte de l'AirBnb humide) et `pc_minecraft`
+  (légendaire), quête suivie **Cap sur DLR** (5 étapes, compteurs 4 + 2).
+- **Sauvegarde v10** : `quests.capDlr`, migration 9 → 10 (`sanitizeCapDlr`),
+  `MapId` étendu ; déblocage de DLR (carte du monde) et de la porte de
+  l'AirBnb (inventaire) dérivés, sans champ de plus.
+- **Carte du monde** : DLR (bus, `revealOnly`) visible seulement depuis
+  Luxembourg-Ville et DLR (`Destination.from`), trait de bus depuis
+  Luxembourg (`busFrom`). Bus de DLR vers Audun-le-Tiche : annonce « pas encore
+  ouverte » (`AUDUN_ENABLED` faux) et étape 5.
+- Dialogues **provisoires** (`TODO(narrative)`), sprites non dessinés
+  (planches déclarées, repli placeholder). `/debug` : scénarios, cartes,
+  téléports et formulaire `capDlr`. Test : `scripts/smoke_dlr.mjs`.
 ### 2026-09-30 — documentation : DLR (Allemagne), texte seulement
 
 - **DLR (Allemagne), cinquième carte, reprise dans `GAME_DESIGN.md`** d'après
