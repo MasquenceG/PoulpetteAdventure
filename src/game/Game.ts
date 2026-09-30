@@ -141,6 +141,13 @@ function busDrawY(ty: number): number {
 const KEY_TABLE_PROP_DY = -12;
 
 /**
+ * Décalage vertical du centre de `prop_pique_nique_cle` (28×22) par rapport à
+ * `Dlr.picnicTable` : le cadre couvre la carte de y 446 à 467, plateau de la
+ * table peinte compris (voir assets-src/objets/pique_nique_cle/).
+ */
+const PICNIC_KEY_PROP_DY = -7;
+
+/**
  * Décalage vertical du centre de `prop_bureau_pc` (38×32) par rapport à
  * `AirbnbHumideInterior.deskPickup` : le cadre couvre la carte de y 50 à 81,
  * écran au-dessus du plateau (voir assets-src/objets/bureau_pc/bureau_pc.lua).
@@ -180,7 +187,6 @@ const MAP_BACKGROUNDS: Partial<Record<MapId, SpriteId>> = {
   appartementMiteuxChambre: "map_appartement_miteux_chambre",
   laboMecatronique: "map_labo_mecatronique",
   airbnbHumide: "map_airbnb_humide",
-  // Pas encore dessinée : rendu par tuiles (placeholders) tant que le PNG n'est pas livré
   dlr: "map_dlr"
 };
 
@@ -2766,6 +2772,15 @@ export class Game {
       if ((this.inventory.cle_appartement ?? 0) === 0) {
         const table = this.maps.clausenBar.keyTable;
         this.sprites.draw(ctx, "prop_table_cle", 0, table.x, table.y + KEY_TABLE_PROP_DY);
+      }
+    } else if (this.currentMapId === "dlr") {
+      // La table de pique-nique est peinte vide dans map_dlr : le moteur pose
+      // la clé de l'AirBnb humide (`prop_pique_nique_cle`) sur le plateau tant
+      // qu'elle n'est pas dans le Sac. Même condition que le tap, déduite de
+      // l'inventaire : rien à sauvegarder. Sans le sprite, rien de plus.
+      if ((this.inventory.cle_airbnb ?? 0) === 0) {
+        const table = this.maps.dlr.picnicTable;
+        this.sprites.draw(ctx, "prop_pique_nique_cle", 0, table.x, table.y + PICNIC_KEY_PROP_DY);
       }
     } else if (this.currentMapId === "airbnbHumide") {
       // Le bureau est peint vide : le moteur pose le PC de ChatChoux dessus
