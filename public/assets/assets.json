@@ -362,6 +362,15 @@
       "frameWidth": 192,
       "frameHeight": 288
     },
+    "npc_christof.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/christof/npc_christof.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre christof",
+      "note": "creation originale (aucune fiche modele), dessine natif 192x288 (3x) via christof.lua, affiche 64x96 en jeu : ingenieur jovial, cheveux blonds en epis, lunettes rondes, blouse de labo ouverte sur t-shirt bleu canard, tablette a la main (tete du Kehrbot a l'ecran), fait hello de l'autre main",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 288
+    },
     "npc_petit_choupisson.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/personnages/petit_choupisson/npc_petit_choupisson.pxs",
