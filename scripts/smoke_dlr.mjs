@@ -630,7 +630,8 @@ const ANC_LUX = ancre(688, 276);
 const ANC_DLR = ancre(836, 300);
 const BTN_VOYAGE = { x: VP.width - 200 - 20 + 100, y: VP.height - 46 - 16 + 23 };
 const CREME = "f7eecb"; // médaillon crème des marqueurs livrés
-const GRIS_DLR = "9aa0a6"; // pastille placeholder de DLR
+// Le marqueur de DLR est livré (map_marker_dlr) : son médaillon est crème comme les autres ;
+// avant sa livraison, la pastille placeholder était grise (9aa0a6).
 
 // ---------------------------------------------------------------------------
 // A. Migration v9 -> v10 dans le navigateur, progression intacte
@@ -663,7 +664,7 @@ console.log("B. Carte du monde");
   const buf = await p.screenshot({ path: `${OUT}/dlr-carte-depuis-normandie.png` });
   const lux = compte(buf, CREME, ANC_LUX, 16 * SC);
   verifie("B. depuis Normandie, la carte du monde est ouverte (marqueur de Luxembourg-Ville)", lux > 300, `${lux} px crème`);
-  verifie("B. depuis Normandie, DLR n'apparaît pas (non joignable)", compte(buf, GRIS_DLR, ANC_DLR, 20 * SC) === 0, `${compte(buf, GRIS_DLR, ANC_DLR, 20 * SC)} px`);
+  verifie("B. depuis Normandie, DLR n'apparaît pas (non joignable)", compte(buf, CREME, ANC_DLR, 20 * SC) === 0, `${compte(buf, CREME, ANC_DLR, 20 * SC)} px`);
   await ferme();
 }
 {
@@ -671,8 +672,8 @@ console.log("B. Carte du monde");
   await ouvre(sauvegarde({ currentMap: "luxembourg", player: { x: 11.5 * T, y: 38 * T, hp: 20, level: 5, xp: 200 } }));
   await pause(800);
   const buf = await p.screenshot({ path: `${OUT}/dlr-carte-depuis-luxembourg.png` });
-  const n = compte(buf, GRIS_DLR, ANC_DLR, 20 * SC);
-  verifie("B. depuis Luxembourg-Ville, DLR est sur la carte du monde (repli placeholder)", n > 300, `${n} px`);
+  const n = compte(buf, CREME, ANC_DLR, 20 * SC);
+  verifie("B. depuis Luxembourg-Ville, DLR est sur la carte du monde (marqueur dessiné)", n > 300, `${n} px`);
   await p.mouse.click(ANC_DLR.x, ANC_DLR.y);
   await pause(300);
   await p.screenshot({ path: `${OUT}/dlr-carte-selectionnee.png` });
@@ -958,7 +959,7 @@ console.log("F. Christof, bus vers Audun-le-Tiche");
   // La carte du monde s'est ouverte : depuis DLR, on ne rejoint que Luxembourg-Ville
   const buf = await p.screenshot({ path: `${OUT}/dlr-carte-depuis-dlr.png` });
   verifie("F. la carte du monde s'ouvre depuis DLR (marqueur de Luxembourg-Ville)", compte(buf, CREME, ANC_LUX, 16 * SC) > 300, `${compte(buf, CREME, ANC_LUX, 16 * SC)} px`);
-  verifie("F. DLR est là aussi (Poulpette y est)", compte(buf, GRIS_DLR, ANC_DLR, 20 * SC) > 300);
+  verifie("F. DLR est là aussi (Poulpette y est)", compte(buf, CREME, ANC_DLR, 20 * SC) > 300);
   await p.mouse.click(ANC_LUX.x, ANC_LUX.y);
   await pause(300);
   await p.mouse.click(BTN_VOYAGE.x, BTN_VOYAGE.y);
