@@ -255,7 +255,7 @@ export const SPRITES = {
   map_marker_dodo: S("map_marker_dodo.png", 3, 32, 32, 32, 32),
   map_marker_normandie: S("map_marker_normandie.png", 3, 32, 32, 32, 32),
   map_marker_luxembourg: S("map_marker_luxembourg.png", 3, 32, 32, 32, 32),
-  map_marker_dlr: S("map_marker_dlr.png", 3, 32, 32, 32, 32), // pas encore dessiné : pastille placeholder
+  map_marker_dlr: S("map_marker_dlr.png", 3, 32, 32, 32, 32),
   // Mini-Poulpette dédiée à la carte du monde (24×24, bas ligne 21, 4 frames
   // de respiration) ; sans elle, `WorldMapPanel` retombe sur `poulpette_idle`
   // à 1:1 (jamais réduite).

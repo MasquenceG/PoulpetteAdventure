@@ -290,6 +290,55 @@ local function pictoLuxembourg()
   return cv
 end
 
+-- DLR (ajoute le 30/09/2026) : le Laboratoire mecatronique, un bloc de
+-- beton a toit plat et bandeau de vitres, et un gros engrenage orange qui
+-- depasse du toit. Pas de drapeau (retire de Luxembourg-Ville a la demande
+-- de l'utilisateur). Teintes propres a ce marqueur : PALETTE_DLR.
+local PALETTE_DLR = PALETTE .. [[
+2 #ffb45c    # engrenage orange : lumiere
+3 #f08a24    # engrenage orange
+4 #b85e14    # engrenage orange : ombre
+5 #e2e4e0    # beton : lumiere (toit)
+0 #b3b8b5    # beton
+Y #858b89    # beton : ombre
+]]
+local function pictoDlr()
+  local cv = cv32()
+  local p = cv32()
+  -- engrenage a 8 dents dessine a la main (a cette taille une formule donne
+  -- une croix ou une fleur), moyeu perce ; il se leve derriere le toit
+  local GEAR = {
+    "....232....",
+    ".22.232.33.",
+    ".222333333.",
+    "..2233333..",
+    "22233.33344",
+    "2223...3344",
+    "22333.33444",
+    "..3333344..",
+    ".333334444.",
+    ".33.444.44.",
+    "....444....",
+  }
+  checkRows("GEAR", GEAR)
+  stamp(p, 8, 5, GEAR)
+  -- batiment : toit plat vu de dessus (2 px), facade, cote droit a l'ombre
+  local X0, X1, ROOF, WALL, BOT = 10, 22, 15, 17, 23
+  for x = X0, X1 do if p:get(x, ROOF - 1) then p:set(x, ROOF - 1, "O") end end
+  for y = ROOF, WALL - 1 do for x = X0, X1 do p:set(x, y, (x == X1) and "0" or "5") end end
+  for y = WALL, BOT do for x = X0, X1 do p:set(x, y, (x >= X1 - 1) and "Y" or "0") end end
+  for x = X0, X1 do p:set(x, WALL, "Y") end                     -- arete du toit
+  -- deux vitres et la porte
+  for _, wx in ipairs({ 11, 18 }) do
+    p:set(wx, 19, "Q"); p:set(wx + 1, 19, "Q"); p:set(wx, 20, "Q"); p:set(wx + 1, 20, "Q")
+  end
+  for y = 20, BOT do p:set(15, y, "B"); p:set(16, y, "B") end
+  p:set(15, 20, "b")
+  outline(p, "O")
+  over(cv, p)
+  return cv
+end
+
 -- cadenas (frame verrouillee)
 local LOCK = {
   "..OOO..",
@@ -327,8 +376,13 @@ local MARKERS = {
   { "map_marker_dodo", pictoDodo, "Ile du Dodo : un plant de cassonade" },
   { "map_marker_normandie", pictoNormandie, "Normandie : une tete de Vache" },
   { "map_marker_luxembourg", pictoLuxembourg, "Luxembourg-Ville : toits d'ardoise et clocher" },
+  { "map_marker_dlr", pictoDlr, "DLR : le Laboratoire mecatronique et son engrenage", PALETTE_DLR },
 }
+-- only=<nom> : n'ecrit que ce sprite (les autres .pxs, deja livres, ne sont
+-- pas reecrits). Ex. : ... marqueurs.lua --out assets-src\ui\carte_monde only=map_marker_dlr
+local ONLY = app.params.only
 for _, mk in ipairs(MARKERS) do
+  if ONLY and ONLY ~= "" and ONLY ~= mk[1] then goto continue end
   px.writePxs(out .. "/" .. mk[1] .. ".pxs", {
     w = 32, h = 32, scale = 8,
     comment = {
@@ -337,10 +391,11 @@ for _, mk in ipairs(MARKERS) do
       "Marqueur de la carte du monde, 32x32 unites monde, 3 frames : normal /",
       "selectionne (remonte d'1 px, liseré dore) / verrouille (gris, cadenas).",
     },
-    palette = PALETTE,
+    palette = mk[4] or PALETTE,
     frames = markerFrames(mk[2]()),
   })
   print("[ok] " .. mk[1] .. ".pxs")
+  ::continue::
 end
 
 -- ------------------------------------------------------------------ mini-Poulpette
@@ -450,7 +505,7 @@ for i, f in ipairs(mframes) do
     print("[!] map_poulpette : touche le bord du cadre ou depasse la ligne 21")
   end
 end
-px.writePxs(out .. "/map_poulpette.pxs", {
+if not (ONLY and ONLY ~= "") then px.writePxs(out .. "/map_poulpette.pxs", {
   w = MW, h = MW, scale = 10,
   comment = {
     "map_poulpette -- construit par marqueurs.lua, puis retouchable a la main.",
@@ -462,5 +517,5 @@ px.writePxs(out .. "/map_poulpette.pxs", {
   frames = mframes,
   tags = { { "idle", 1, 4, "forward" } },
 })
-print("[ok] map_poulpette.pxs")
+print("[ok] map_poulpette.pxs") end
 end)

@@ -226,6 +226,15 @@
       "frameWidth": 32,
       "frameHeight": 32
     },
+    "map_marker_dlr.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/carte_monde/map_marker_dlr.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre carte_monde",
+      "note": "marqueur par destination : le Laboratoire mecatronique (beton a toit plat) et un engrenage orange qui se leve derriere, pas de drapeau ; frames normal / selectionne / verrouille ; genere par marqueurs.lua only=map_marker_dlr",
+      "frames": 3,
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
     "map_poulpette.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/ui/carte_monde/map_poulpette.pxs",
