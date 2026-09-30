@@ -940,8 +940,16 @@ assets Aseprite plus tard sur demande, le moteur bascule tout seul).
       (drapeau `AUDUN_ENABLED` dans `constants.ts`, procédure d'ouverture en
       commentaire).
 - [ ] Sprites (pixel-artist, sur demande) : Kehrbot, Chariot fou, Christof,
-      `item_cle_airbnb`, `item_pc_minecraft`, `map_marker_dlr`, carte peinte
-      `map_dlr` (1920×1408) ; enseigne du labo à peindre.
+      `item_cle_airbnb`, `item_pc_minecraft`, `map_marker_dlr`.
+- [x] Carte extérieure peinte avec Aseprite (branche `claude/dlr-assets`, en
+      attente de l'avis de l'utilisateur) : `map_dlr` (1920×1408,
+      `assets-src/cartes/dlr/dlr.lua`, grille contrôlée contre le jeu),
+      enseigne « LABO MÉCATRONIQUE » peinte sur la façade, table de
+      pique-nique peinte vide.
+- [x] Clé de l'AirBnb sur la table de pique-nique : sprite
+      `prop_pique_nique_cle` (28×22, `assets-src/objets/pique_nique_cle/`)
+      posé par `Game.ts::drawPaintedMapOverlays` tant que `cle_airbnb` n'est
+      pas dans le Sac. Test : `scripts/smoke_carte_dlr.mjs`.
 - [x] Intérieurs peints avec Aseprite (branche `claude/dlr-assets`, en
       attente de l'avis de l'utilisateur) : `map_labo_mecatronique` (640×416,
       `assets-src/cartes/labo_mecatronique/`) et `map_airbnb_humide`

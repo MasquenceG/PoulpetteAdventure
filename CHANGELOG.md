@@ -20,6 +20,25 @@ adapté à un projet solo : date, branche/PR, résumé.
   dans le Sac (`Game.ts::drawPaintedMapOverlays`, `PC_DESK_PROP_DY`), rien à
   sauvegarder. Test de fumée : `scripts/smoke_interieurs_dlr.mjs`.
 
+### 2026-09-30 — branche `claude/dlr-assets` : carte extérieure de DLR en pixel art
+
+- **`map_dlr`** (1920×1408) dessinée avec Aseprite
+  (`assets-src/cartes/dlr/dlr.lua`), création originale : route à l'ouest
+  (marquages, passages piétons, stationnement, barrières levantes), piste
+  cyclable rouge, pelouses tondues et bandes fleuries, parvis du labo,
+  bâtiments de béton brut sans porte ni écriture (toits végétalisés, sheds,
+  panneaux solaires, gaine de soufflerie), **Laboratoire mécatronique**
+  (baies vitrées, brise-soleil, auvent, enseigne « LABO MÉCATRONIQUE »),
+  **AirBnb humide** (tuiles moussues, gouttière qui déborde, remontées
+  d'humidité, volets gonflés, flaques), quai de l'arrêt de bus, haies de
+  thuyas en pourtour. Grille contrôlée contre le jeu (`dump_map.ts` gagne
+  `dlr`, `grille_dlr.json`).
+- **Clé sur la table de pique-nique** : la table est peinte vide, le moteur
+  pose `prop_pique_nique_cle` (28×22) sur le plateau tant que `cle_airbnb`
+  n'est pas dans le Sac (`Game.ts::drawPaintedMapOverlays`,
+  `PICNIC_KEY_PROP_DY`), rien à sauvegarder. Test de fumée :
+  `scripts/smoke_carte_dlr.mjs`.
+
 ### 2026-09-30 — branche `claude/dlr` : DLR (Allemagne) implémentée
 
 - **DLR, cinquième carte, jouable en placeholders** : `Dlr.ts` (60×44, route

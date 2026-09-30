@@ -244,6 +244,15 @@ Beta 1**.
   `assets-src/objets/bureau_pc/`) y est posé par
   `Game.ts::drawPaintedMapOverlays` tant que `pc_minecraft` n'est pas dans le
   Sac (`PC_DESK_PROP_DY`). Test de fumée : `scripts/smoke_interieurs_dlr.mjs`.
+- **Carte extérieure de DLR et clé sur la table de pique-nique** (branche
+  `claude/dlr-assets`, en attente de l'avis de l'utilisateur) : `map_dlr`
+  1920×1408 dessinée avec Aseprite (`assets-src/cartes/dlr/dlr.lua`, grille
+  contrôlée contre le jeu, enseigne « LABO MÉCATRONIQUE » peinte). La table
+  est peinte vide : `prop_pique_nique_cle` (28×22,
+  `assets-src/objets/pique_nique_cle/`) y est posé par
+  `Game.ts::drawPaintedMapOverlays` tant que `cle_airbnb` n'est pas dans le
+  Sac (`PICNIC_KEY_PROP_DY`). `#a8763e` n'apparaît que sur la table (tapée
+  par `smoke_dlr.mjs`). Test de fumée : `scripts/smoke_carte_dlr.mjs`.
 - **Porte verrouillée de l'Appartement miteux** : `Game.ts::checkLockedDoor`
   affiche le dialogue « Porte fermée » à l'approche sans la clé. Test de
   fumée à la marche : `scripts/smoke_luxembourg_porte.mjs`.
