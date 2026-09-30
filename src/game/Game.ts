@@ -535,6 +535,9 @@ export class Game {
     this.controls.onDash = () => this.handleDash();
     this.controls.onInventory = () => this.toggleInventory();
     this.controls.onTap = (tap) => this.handleTap(tap.x, tap.y);
+    // Glissés et molette du Sac (défilement) : le panneau décide tap ou glissé
+    this.controls.onPanelPointer = (phase, x, y, time, id) => this.inventoryPanel.pointer(phase, x, y, time, id);
+    this.controls.onPanelWheel = (dy, mode) => this.inventoryPanel.wheel(dy, mode);
     this.inventoryPanel.onConsume = (id) => this.consumeItem(id);
     this.inventoryPanel.onToggleSetting = (key) => this.toggleSetting(key);
     this.worldMap.onTravel = (to) => this.travelTo(to);
@@ -1621,6 +1624,8 @@ export class Game {
       : this.inventoryPanel.open
         ? "inventory"
         : "game";
+    // Inertie du défilement du Sac (pas de temps du jeu, aucun timer à part)
+    if (this.inventoryPanel.open) this.inventoryPanel.update(dt);
 
     // Transition en cours : la bascule se fait au milieu du fondu
     if (this.fade > 0) {

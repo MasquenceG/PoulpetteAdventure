@@ -36,6 +36,12 @@ const DASH_PIPS = 12;
  */
 export type InputMode = "game" | "inventory" | "panel";
 
+/**
+ * Étapes d'un geste transmis au panneau du Sac (mode `inventory`) : pose,
+ * déplacement, levée, annulation système.
+ */
+export type PanelPointerPhase = "down" | "move" | "up" | "cancel";
+
 export class TouchControls {
   /** Direction normalisée du joystick (0,0 si inactif). */
   direction = { x: 0, y: 0 };
@@ -45,6 +51,15 @@ export class TouchControls {
   onDash: (() => void) | null = null;
   onInventory: (() => void) | null = null;
   onTap: ((tap: TapEvent) => void) | null = null;
+  /**
+   * Mode `inventory` seulement : chaque étape du geste d'un doigt posé hors
+   * des boutons (coordonnées CSS, horloge des événements, identifiant du
+   * pointeur). À la levée (`up`), renvoie true si le geste était un glissé :
+   * le tap n'est alors PAS émis (un glissé ne consomme jamais un objet).
+   */
+  onPanelPointer: ((phase: PanelPointerPhase, x: number, y: number, time: number, id: number) => boolean) | null = null;
+  /** Mode `inventory` seulement : molette de la souris (delta, mode : 0 pixels, 1 lignes, 2 pages). */
+  onPanelWheel: ((deltaY: number, deltaMode: number) => void) | null = null;
 
   /** Renseigné par le jeu à chaque frame : voir InputMode. */
   inputMode: InputMode = "game";
@@ -73,6 +88,14 @@ export class TouchControls {
     canvas.addEventListener("pointermove", (e) => this.onPointerMove(e));
     canvas.addEventListener("pointerup", (e) => this.onPointerUp(e));
     canvas.addEventListener("pointercancel", (e) => this.onPointerCancel(e));
+    // Non passif : le panneau du Sac ouvert garde la molette pour lui (pas de zoom de page)
+    canvas.addEventListener("wheel", (e) => this.onWheel(e), { passive: false });
+  }
+
+  private onWheel(e: WheelEvent): void {
+    if (this.inputMode !== "inventory" || !this.onPanelWheel) return;
+    e.preventDefault();
+    this.onPanelWheel(e.deltaY, e.deltaMode);
   }
 
   /** À appeler quand la taille du canvas change (CSS px). */
@@ -108,6 +131,7 @@ export class TouchControls {
     }
     // Candidat tap + joystick
     this.tapStart = { id: e.pointerId, x, y, time: performance.now() };
+    if (this.inputMode === "inventory") this.onPanelPointer?.("down", x, y, e.timeStamp, e.pointerId);
     if (this.inputMode === "game" && this.joystickPointerId === null) {
       this.joystickPointerId = e.pointerId;
       this.joystickOrigin = { x, y };
@@ -116,6 +140,9 @@ export class TouchControls {
   }
 
   private onPointerMove(e: PointerEvent): void {
+    if (this.inputMode === "inventory" && this.tapStart?.id === e.pointerId) {
+      this.onPanelPointer?.("move", e.offsetX, e.offsetY, e.timeStamp, e.pointerId);
+    }
     if (e.pointerId !== this.joystickPointerId || this.inputMode !== "game") return;
     const x = e.offsetX;
     const y = e.offsetY;
@@ -142,7 +169,13 @@ export class TouchControls {
       }
       this.attackHold = null;
     }
+    // Glissé dans le panneau du Sac : le panneau tranche, et un glissé n'est jamais un tap.
+    const dragged =
+      this.inputMode === "inventory" &&
+      this.tapStart?.id === e.pointerId &&
+      (this.onPanelPointer?.("up", e.offsetX, e.offsetY, e.timeStamp, e.pointerId) ?? false);
     if (
+      !dragged &&
       this.tapStart &&
       this.tapStart.id === e.pointerId &&
       performance.now() - this.tapStart.time < 250 &&
@@ -160,7 +193,10 @@ export class TouchControls {
   private onPointerCancel(e: PointerEvent): void {
     // Pas de dash sur une annulation système
     if (this.attackHold?.id === e.pointerId) this.attackHold = null;
-    if (this.tapStart?.id === e.pointerId) this.tapStart = null;
+    if (this.tapStart?.id === e.pointerId) {
+      if (this.inputMode === "inventory") this.onPanelPointer?.("cancel", e.offsetX, e.offsetY, e.timeStamp, e.pointerId);
+      this.tapStart = null;
+    }
     if (e.pointerId === this.joystickPointerId) {
       this.joystickPointerId = null;
       this.direction = { x: 0, y: 0 };
