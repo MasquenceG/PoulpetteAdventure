@@ -111,8 +111,54 @@ export enum Tile {
   /** Bureau de la chambre : solide, tapable (la note « Stage terminé ! » y est trouvée). */
   StudyDesk = 48,
   /** Façade de l'Appartement miteux, rose vu de l'extérieur (demande explicite) : variante colorée de `Tile.House`. */
-  HouseMiteux = 49
+  HouseMiteux = 49,
+  // DLR (Allemagne)
+  /** Route pour voitures (bande nord-sud à l'ouest de DLR) : praticable, mais c'est le terrain du Chariot fou. */
+  Road = 50,
+  /** Dalles de béton : équivalent de `Tile.Grass` / `Tile.Pavement` pour DLR. */
+  Concrete = 51,
+  /** Mur de béton brut : façade des bâtiments de DLR et murs des intérieurs du labo. */
+  ConcreteWall = 52,
+  /** Portail (non solide) vers le Laboratoire mécatronique. Ouvert dès le début. */
+  DoorLabo = 53,
+  /** Portail (non solide) vers l'AirBnb humide. Débloqué une fois la clé récupérée (voir `Dlr.ts::unlockAirbnbHumide`). */
+  DoorAirbnb = 54,
+  /** Table de pique-nique : solide, tapable (la clé de l'AirBnb humide y est trouvée). */
+  PicnicTable = 55,
+  // Intérieur du Laboratoire mécatronique
+  /** Bande jaune de sécurité peinte au sol : non solide, purement visuelle. */
+  SafetyStripe = 56,
+  /** Grand bras robotique (2×2 tuiles) : solide. */
+  RobotArm = 57,
+  /** Imprimante 3D : solide, contre le mur. */
+  Printer3D = 58,
+  /** Tableau blanc plein de formules : solide, contre le mur. */
+  Whiteboard = 59,
+  /** Vitrine avec un Kehrbot démonté : solide, tapable (texte d'ambiance). */
+  DisplayCase = 60,
+  /** Cafetière allemande : solide, tapable (texte d'ambiance). */
+  CoffeeMaker = 61,
+  // Intérieur de l'AirBnb humide
+  /** Sol détrempé de l'AirBnb humide : non solide. */
+  DampFloor = 62,
+  /** Mur moisi de l'AirBnb humide : solide. */
+  DampWall = 63,
+  /** Bureau de l'AirBnb humide : solide, tapable (le PC avec Minecraft y est trouvé). */
+  PcDesk = 64
 }
+
+/**
+ * Drapeau d'ouverture de la ligne de bus DLR -> Audun-le-Tiche. La carte
+ * d'Audun-le-Tiche n'est pas écrite : tant que ce drapeau est faux, prendre
+ * le bus à l'étape 4 de « Cap sur DLR » (étape 5 atteinte) se contente
+ * d'annoncer que la ligne n'ouvre pas encore (voir `Game.ts::checkPortals`),
+ * et la destination n'existe ni dans
+ * `MapId` ni sur la carte du monde. Pour ouvrir Audun-le-Tiche : écrire la
+ * carte, l'ajouter à `MapId`/`Game.maps`, déclarer sa destination dans
+ * `WorldMapPanel.ts` (bus, `from: ["dlr"]`, `revealOnly`), la débloquer quand
+ * `capDlr.step >= 5`, puis passer ce drapeau à `true`.
+ */
+export const AUDUN_ENABLED = false;
 
 export const TILE_COLORS: Record<Tile, string> = {
   [Tile.Water]: "#2a6db5",
@@ -164,7 +210,22 @@ export const TILE_COLORS: Record<Tile, string> = {
   [Tile.DoorChambre]: "#5a3a20",
   [Tile.BareBed]: "#7a7368",
   [Tile.StudyDesk]: "#5a4a38",
-  [Tile.HouseMiteux]: "#d98fb0"
+  [Tile.HouseMiteux]: "#d98fb0",
+  [Tile.Road]: "#4a4d52",
+  [Tile.Concrete]: "#b9b7ae",
+  [Tile.ConcreteWall]: "#8c8e8f",
+  [Tile.DoorLabo]: "#3d4a55",
+  [Tile.DoorAirbnb]: "#3d4a55",
+  [Tile.PicnicTable]: "#a8763e",
+  [Tile.SafetyStripe]: "#b9b7ae", // socle béton ; la bande jaune est dessinée par-dessus (Game.drawMap)
+  [Tile.RobotArm]: "#d9622b",
+  [Tile.Printer3D]: "#5f6b75",
+  [Tile.Whiteboard]: "#f4f4ef",
+  [Tile.DisplayCase]: "#9fc6d6",
+  [Tile.CoffeeMaker]: "#6b4a3a",
+  [Tile.DampFloor]: "#7e968f",
+  [Tile.DampWall]: "#4f6a64",
+  [Tile.PcDesk]: "#6a5a48"
 };
 
 export const SOLID_TILES: ReadonlySet<Tile> = new Set([
@@ -194,7 +255,16 @@ export const SOLID_TILES: ReadonlySet<Tile> = new Set([
   Tile.DirtyKitchen,
   Tile.BareBed,
   Tile.StudyDesk,
-  Tile.HouseMiteux
+  Tile.HouseMiteux,
+  Tile.ConcreteWall,
+  Tile.PicnicTable,
+  Tile.RobotArm,
+  Tile.Printer3D,
+  Tile.Whiteboard,
+  Tile.DisplayCase,
+  Tile.CoffeeMaker,
+  Tile.DampWall,
+  Tile.PcDesk
 ]);
 
 /** Tuiles qui déclenchent une transition quand Poulpette marche dessus. */
@@ -210,7 +280,9 @@ export const PORTAL_TILES: ReadonlySet<Tile> = new Set([
   Tile.Bus,
   Tile.DoorClausen,
   Tile.DoorAppartementMiteux,
-  Tile.DoorChambre
+  Tile.DoorChambre,
+  Tile.DoorLabo,
+  Tile.DoorAirbnb
 ]);
 
 /** Multiplicateur de vitesse du joueur selon la tuile (haut-fonds ralentissants). */

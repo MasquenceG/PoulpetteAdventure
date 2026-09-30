@@ -9,6 +9,53 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-30 — branche `claude/dlr` : DLR (Allemagne) implémentée
+
+- **DLR, cinquième carte, jouable en placeholders** : `Dlr.ts` (60×44, route
+  à l'ouest `Tile.Road`, labo, AirBnb humide, table de pique-nique, arrêt de
+  bus), intérieurs `LaboMecatroniqueInterior` (20×13) et
+  `AirbnbHumideInterior` (14×9), 15 nouvelles tuiles, PNJ **Christof**,
+  monstres **Kehrbot** (poursuite simple, « mise en veille » + bip `sad`) et
+  **Chariot fou** (chargeur télégraphié verrouillé nord-sud : `CHARGER_CONFIG`
+  gagne `telegraphTime`, `chargeDist`, `lockAxisY`), objets `cle_airbnb`
+  (table de pique-nique, ouvre la porte de l'AirBnb humide) et `pc_minecraft`
+  (légendaire), quête suivie **Cap sur DLR** (5 étapes, compteurs 4 + 2).
+- **Sauvegarde v10** : `quests.capDlr`, migration 9 → 10 (`sanitizeCapDlr`),
+  `MapId` étendu ; déblocage de DLR (carte du monde) et de la porte de
+  l'AirBnb (inventaire) dérivés, sans champ de plus.
+- **Carte du monde** : DLR (bus, `revealOnly`) visible seulement depuis
+  Luxembourg-Ville et DLR (`Destination.from`), trait de bus depuis
+  Luxembourg (`busFrom`). Bus de DLR vers Audun-le-Tiche : annonce « pas encore
+  ouverte » (`AUDUN_ENABLED` faux) et étape 5.
+- Dialogues **provisoires** (`TODO(narrative)`), sprites non dessinés
+  (planches déclarées, repli placeholder). `/debug` : scénarios, cartes,
+  téléports et formulaire `capDlr`. Test : `scripts/smoke_dlr.mjs`.
+
+- **Correctif de la PR #50** : la veste de Choupisson (`veste_choupisson`) n'était
+  pas `unique` et le constructeur de `Game` en rajoutait une à chaque chargement
+  quand la clé de l'appartement était en poche : le Sac empilait une veste par
+  rechargement. Désormais `unique: true` (plafonnée à 1 par `addItem` et par la
+  lecture de la sauvegarde, qui ramène une pile existante à 1), rattrapage
+  conditionnel à l'absence de la veste. Test : `scripts/smoke_dlr.mjs`.
+- `sanitizeCapDlr` et `/debug` : « étape 2 avec compteurs pleins » est promue à
+  l'étape 3 (la quête ne reste plus bloquée).
+
+### 2026-09-30 — documentation : DLR (Allemagne), texte seulement
+
+- **DLR (Allemagne), cinquième carte, reprise dans `GAME_DESIGN.md`** d'après
+  la version de l'utilisateur (`brouillon-histoire.md`, curseur du
+  narrative-designer avancé jusqu'à Audun-le-Tiche). **Aucun code** : tout
+  est marqué « à implémenter ». Histoire (section 1), PNJ **Christof** (2),
+  monstres **Kehrbot** et **Chariot fou** (2), clé de l'AirBnb humide et
+  **PC avec Minecraft** (3), carte DLR avec Laboratoire mécatronique, arrêt
+  de bus et AirBnb humide (4), liaisons Luxembourg-Ville ↔ DLR → Audun-le-Tiche
+  (5, avec le diagramme), quête **Cap sur DLR** (6, nom proposé), noms figés (7).
+  Lecture retenue : **Anaelle** est le prénom sous lequel Christof connaît
+  ChatChoux. Les dialogues ne sont pas écrits (retirés par l'utilisateur).
+- `ROADMAP.md` : section « DLR — cinquième carte » (checklist, stats
+  indicatives des monstres, points ouverts). `README.md` : renvoi vers
+  `GAME_DESIGN.md`.
+
 ### 2026-09-30 — branche `claude/veste-choupisson-assets`
 
 - **Veste de Choupisson, assets Aseprite** : `prop_table_cle` refait (40×32,

@@ -106,6 +106,14 @@ Les assets (Beta) sont dessinés au pixel près avec **Aseprite**, dans Docker,
 par l'agent Claude Code `pixel-artist` (`.claude/agents/pixel-artist.md`) en
 dialogue avec l'utilisateur. Plan de remplacement : ROADMAP.md, Beta 1.
 
+## Histoire et game design
+
+**[GAME_DESIGN.md](GAME_DESIGN.md)** est la référence de l'histoire (le fil
+rouge : retrouver ChatChoux et Choupisson), des personnages, des objets, des
+cartes et des quêtes. Cartes jouables aujourd'hui : île des Guilis, île du
+Dodo, Normandie, Luxembourg-Ville et **DLR (Allemagne)**, en placeholders ; Audun-le-Tiche, Port de Sóller et la fin du jeu sont
+seulement esquissés.
+
 ## Reprendre le projet
 
 **[CLAUDE.md](CLAUDE.md)** est le point d'entrée : état du projet, règles,

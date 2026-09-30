@@ -895,8 +895,119 @@ n'importe où une fois débloquée (carte du monde, voir « Interface » ci-dess
       et `renert/`), livrés et déclarés dans `assets.json` ; le test de
       fumée vérifie qu'ils sont chargés, dessinés et animés. Avis de
       l'utilisateur attendu.
-- [ ] DLR lui-même : non implémenté (juste le hint/point de choix à la Gare
-      centrale) — à écrire dans une prochaine session, voir
-      `brouillon-histoire.md` pour la suite (DLR, Audun-le-Tiche, Port de
-      Sóller) : contenu narratif pas encore repris par le narrative-designer.
+- [x] DLR (Allemagne) : **implémenté** avec des placeholders (branche
+      `claude/dlr`, en attente de l'avis de l'utilisateur) — voir « DLR —
+      cinquième carte » ci-dessous. Audun-le-Tiche et Port de Sóller :
+      esquissés dans `brouillon-histoire.md`, pas encore repris par le
+      narrative-designer.
+
+### DLR (Allemagne) — cinquième carte (implémentée, placeholders)
+
+Suite du point de choix ouvert à la Gare centrale de Luxembourg-Ville. Fil
+narratif complet dans **[GAME_DESIGN.md](GAME_DESIGN.md)** (sections 1, 2, 3,
+4, 5, 6 et noms figés), d'après la version de l'utilisateur dans
+`brouillon-histoire.md`. **Dialogues** : l'utilisateur n'en a pas écrit ; le
+code porte des répliques minimales fonctionnelles marquées
+`TODO(narrative)` (`Game.ts`, `InventoryPanel.ts`) à réécrire par le
+narrative-designer. Les sprites n'existent pas (placeholders géométriques ;
+assets Aseprite plus tard sur demande, le moteur bascule tout seul).
+
+- [x] Carte `dlr` (`src/game/world/Dlr.ts`, 60×44, béton et espace vert,
+      route de 4 tuiles à l'ouest `Tile.Road`, labo au centre-nord, AirBnb
+      humide au nord-est, table de pique-nique devant le labo, arrêt de bus au
+      sud-est, bâtiments décoratifs sans porte ni écriture) ; `MapId`,
+      `MAP_BACKGROUNDS` (`map_dlr`, inerte tant que le PNG n'est pas livré),
+      destination de `WorldMapPanel` (bus, `revealOnly`, marqueur
+      `map_marker_dlr` non dessiné, débloquée à `capLuxembourg.step >= 5`,
+      dérivé au chargement).
+- [x] Intérieurs : **Laboratoire mécatronique** (`laboMecatronique`, 20×13,
+      bandes jaunes, bras robotique 2×2, imprimante 3D, tableau, vitrine,
+      cafetière) et **AirBnb humide** (`airbnbHumide`, 14×9, porte
+      `Tile.DoorClosed` puis `DoorAirbnb` une fois `cle_airbnb` en poche,
+      dérivé de l'inventaire).
+- [x] PNJ **Christof** (labo, près du bras robotique).
+- [x] Monstres **Kehrbot** (4 points, poursuite simple) et **Chariot fou** (2
+      points, chargeur télégraphié verrouillé nord-sud : `CHARGER_CONFIG`
+      étendu avec `telegraphTime`, `chargeDist`, `lockAxisY`), clés
+      `dlr:<indice>` (ne jamais réordonner `DLR_MONSTER_SPAWNS`).
+- [x] Objets : `cle_airbnb` (quête, unique) et `pc_minecraft` (légendaire,
+      unique), section du Sac, icônes non dessinées (pastille).
+- [x] Quête suivie « Cap sur DLR » : `SaveData.quests.capDlr`, `SAVE_VERSION`
+      10 + migration, entrée `QUEST_DEFS`, scénarios et formulaires de
+      `/debug`. Test : `scripts/smoke_dlr.mjs`.
+- [ ] Bus DLR → Audun-le-Tiche : carte non écrite. Le bus de DLR à l'étape 4
+      annonce que la ligne n'est pas ouverte et passe la quête à l'étape 5
+      (drapeau `AUDUN_ENABLED` dans `constants.ts`, procédure d'ouverture en
+      commentaire).
+- [ ] Sprites (pixel-artist, sur demande) : Kehrbot, Chariot fou, Christof,
+      `item_cle_airbnb`, `item_pc_minecraft`, `map_marker_dlr`, cartes peintes
+      `map_dlr` (1920×1408), `map_labo_mecatronique` (640×416),
+      `map_airbnb_humide` (448×288) ; enseigne du labo à peindre.
+
+**Choix par défaut retenus à l'implémentation** (l'utilisateur peut les
+changer) :
+- « Carte nettoyée » : compteurs `kehrbots` (0 à 4) et `chariots` (0 à 2)
+  dans `capDlr`, comptés aux étapes 1 et 2 (respawn normal) ; à 4/2 la quête
+  passe à l'étape 3 (retour à Christof) et **DLR se vide sans respawn** dès
+  cet instant (interprétation : le brief disait « une fois la quête rendue »,
+  vider dès que les compteurs sont pleins évite de recroiser des monstres en
+  rentrant voir Christof).
+- Chariot fou : chatouillé comme les autres monstres ; défaite « Arrêt
+  d'urgence ! » (Kehrbot : « Mise en veille… » + bip triste `sad`).
+- Christof : répliques en français avec le marqueur « (en anglais) ».
+- Carte du monde : trait de bus Luxembourg → DLR (`busFrom`, ligne droite,
+  pas encore de `routeVia`) ; DLR n'apparaît que depuis Luxembourg-Ville et
+  DLR (`Destination.from`), donc pas depuis Normandie.
+- « Cap sur le Luxembourg » n'est pas modifiée ; « Cap sur DLR » reste
+  `active` à l'étape 5. Récompense : 15 XP au retour à Christof.
+- L'AirBnb humide (clé puis PC) est hors quête.
+- Positions : labo au centre-nord, AirBnb humide au nord-est, table de
+  pique-nique devant le labo, arrêt de bus au sud-est.
+**Stats indicatives** (proposition du narrative-designer, à équilibrer avec
+le game-master ; même échelle que `MONSTER_KINDS`) :
+- **Kehrbot** — poursuite simple : PV 5, patrouille 30, poursuite 45 (lent),
+  détection 170 (tenace), contact 1, xp 12, respawn 60 s. « Se met en veille »
+  (bip triste) à la défaite.
+- **Chariot fou** — chargeur télégraphié (`updateCharger`), immobile (garé)
+  hors charge : PV 6, détection 140, télégraphe 0,5 s (feux clignotants),
+  vitesse de charge 190 **verrouillée sur l'axe de la route** (nord-sud),
+  portée max 200 px puis freinage, dégâts 2 en charge / 1 au contact,
+  récupération 1,2 s, xp 15, respawn 70 s.
+- Points (en tuiles, à ajuster sur la carte) : Kehrbot au nord-est,
+  nord-ouest, sud et sud-est du labo (à 8 tuiles au moins de l'arrêt de bus,
+  de la porte du labo et de la table de pique-nique, comme à Luxembourg-Ville,
+  avec un smoke test) ; Chariot fou sur la route de l'ouest, un au nord, un
+  au sud.
+
+**Points ouverts** (à trancher avec l'utilisateur ; la plupart ont reçu un
+« choix par défaut » ci-dessus, implémenté, en attendant sa décision) :
+- Christof près du bras robotique et arrêt de bus au sud-est : encore des
+  *(propositions)*, gardées mais non validées.
+- Emplacement du Laboratoire, de l'AirBnb humide et de la table de
+  pique-nique sur la carte ; taille et plan de l'intérieur de l'AirBnb humide.
+- « Carte nettoyée des monstres » alors que les monstres réapparaissent :
+  compter les chatouilles dans la quête (4 + 2) ou suspendre le respawn à DLR
+  jusqu'à la fin de la quête ? *Choix par défaut implémenté* : compteurs dans
+  `capDlr` (étapes 1 et 2), et dès qu'ils sont pleins (étape 3) DLR se vide sans
+  respawn.
+- Comment « chatouiller » un Chariot fou (le Kehrbot « se met en veille » ;
+  rien d'écrit pour le Chariot).
+- Le PC avec Minecraft n'a aucun rôle écrit (ni porte à débloquer ni prérequis
+  du départ pour Audun-le-Tiche) ; il fait 4 objets légendaires avec le DST,
+  la terrine et la veste alors que la première amélioration de la maison en
+  demande 3 (amélioration en pause).
+- L'AirBnb humide est-il une étape de la quête ou reste-t-il optionnel ?
+- Retour vers Christof : « Christof dit qu'Anaelle... » suppose que Poulpette
+  retourne lui parler une fois la carte nettoyée.
+- **Anaelle = ChatChoux** : lu ainsi (Christof est un humain qui connaît
+  ChatChoux sous ce prénom) ; à confirmer.
+- Christof parle anglais mais le jeu est entièrement en français : afficher
+  ses répliques en français avec un signe « (en anglais) », ou un peu
+  d'anglais réel ?
+- Carte du monde : le bus part de Normandie (hub) ; DLR se rejoint depuis la
+  Gare centrale et Audun-le-Tiche depuis DLR. Définir d'où partent les traits
+  de bus (`WorldMapPanel.ts::drawRoutes`) et si DLR est accessible depuis
+  Normandie.
+- Faut-il clore « Cap sur le Luxembourg » (`stage: "done"`) à l'arrivée à DLR ?
+- Récompense (XP) de « Cap sur DLR » : non précisée.
 

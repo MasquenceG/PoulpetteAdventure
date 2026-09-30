@@ -20,7 +20,7 @@ améliorable, quêtes, combat, sauvegarde migrée, PWA installable.
 | Repère | Valeur |
 | --- | --- |
 | `GAME_VERSION` (`src/game/constants.ts`) | `0.4.0-beta1` |
-| `SAVE_VERSION` (`src/game/save/SaveManager.ts`) | `6` |
+| `SAVE_VERSION` (`src/game/save/SaveManager.ts`) | `10` |
 | Dernier commit en production | `af3f8be` |
 | Prochaine itération | **Beta 1 — les vrais assets** (voir ROADMAP.md) |
 
@@ -224,6 +224,17 @@ Beta 1**.
   `scripts/smoke_monstres_luxembourg.mjs`. Ne jamais réordonner ni insérer au
   milieu de `LUXEMBOURG_MONSTER_SPAWNS` (les morts sont sauvées sous
   `luxembourg:<indice>`) : ajouter seulement à la fin.
+- **DLR (Allemagne)** (branche `claude/dlr`, en attente de l'avis de
+  l'utilisateur) : carte `Dlr.ts` + intérieurs `LaboMecatroniqueInterior` et
+  `AirbnbHumideInterior`, Christof, Kehrbot et Chariot fou, `cle_airbnb` et
+  `pc_minecraft`, quête « Cap sur DLR » (`capDlr`, `SAVE_VERSION` 10), tout
+  en **placeholders** : les planches (`monster_kehrbot`, `monster_chariot_fou`,
+  `npc_christof`, `item_cle_airbnb`, `item_pc_minecraft`, `map_marker_dlr`,
+  `map_dlr`, `map_labo_mecatronique`, `map_airbnb_humide`) sont déclarées dans
+  `Sprites.ts` mais pas livrées. Dialogues provisoires marqués
+  `TODO(narrative)`. `DLR_MONSTER_SPAWNS` : ne jamais réordonner (clés
+  `dlr:<indice>`). Bus vers Audun-le-Tiche : `AUDUN_ENABLED` (constants.ts)
+  faux tant que la carte n'existe pas. Test de fumée : `scripts/smoke_dlr.mjs`.
 - **Porte verrouillée de l'Appartement miteux** : `Game.ts::checkLockedDoor`
   affiche le dialogue « Porte fermée » à l'approche sans la clé. Test de
   fumée à la marche : `scripts/smoke_luxembourg_porte.mjs`.
@@ -311,7 +322,7 @@ l'écran « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1
 - `src/game/world/` — `GuilisIsland` (hub : maison, ponton, huîtres),
   `DodoIsland` (haut-fonds, récifs, jardin de cassonade), `HomeInterior`
   (lit, établi — amélioration désactivée pour l'instant, voir « Contenu retiré »),
-  `Normandie` (60×44, très grande : mer au nord, bocage sur les autres bords,
+  `Dlr` (DLR, 60×44 : route à l'ouest, labo, AirBnb humide, arrêt de bus ; intérieurs `LaboMecatroniqueInterior`, `AirbnbHumideInterior`), `Normandie` (60×44, très grande : mer au nord, bocage sur les autres bords,
   bâtiments posés en dur sans fonction de gameplay — pas encore accessible en
   jeu, aucun trajet en bateau ni PNJ ; voir GAME_DESIGN.md section 4).
   Les ressources ramassables (huîtres, cassonade) sont à usage unique : une
@@ -322,13 +333,15 @@ l'écran « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1
 - `src/game/stats.ts` — table de niveaux (PV/force/vitesse), courbe d'XP, cap.
 - `src/game/items.ts` — définitions d'objets et piles d'inventaire.
 - `src/game/entities/` — Player (stats par niveau, Propulsion, vitesse selon le
-  terrain), Npc (couleur de placeholder par PNJ), Monster (6 types, 2
-  machines à états génériques : Chat/Chat sauvage/Renert en poursuite simple,
-  Crabe/Mouette/Pigeon en chargeur télégraphié via `updateCharger` — la
+  terrain), Npc (couleur de placeholder par PNJ), Monster (8 types dont Kehrbot et Chariot fou de DLR, 2
+  machines à états génériques : Chat/Chat sauvage/Renert/Kehrbot en poursuite simple,
+  Crabe/Mouette/Pigeon/Chariot fou en chargeur télégraphié via `updateCharger`
+  (configurable par monstre : `telegraphTime`, `chargeDist`, `lockAxisY`) — la
   Mouette et le Pigeon patrouillent pendant leur « idle » au lieu de rester
   immobiles comme le Crabe ; Pigeon grand-ducal et Renert rôdent à
-  Luxembourg-Ville, points dans `LUXEMBOURG_MONSTER_SPAWNS`, sprites pas
-  encore dessinés),
+  Luxembourg-Ville, points dans `LUXEMBOURG_MONSTER_SPAWNS`, sprites
+  dessinés ; Kehrbot et Chariot fou rôdent à DLR, points dans
+  `DLR_MONSTER_SPAWNS`, sprites pas encore dessinés),
   Bubble (pool de projectiles pré-alloué, inutilisé depuis le retrait du
   Gloutonet — prêt pour un futur ennemi à distance).
 - `src/game/render/Sprites.ts` — banc de sprites : charge les planches déclarées

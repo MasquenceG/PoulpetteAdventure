@@ -86,6 +86,24 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   fin d'île, un PNJ annonce à Poulpette qu'elle a raté ChatChoux et
   Choupisson de peu — ils viennent de repartir vers une autre île. On ne les
   voit jamais avant la toute fin du jeu.
+- **DLR (Allemagne)**, cinquième carte — **écrite et implémentée (placeholders)** (version
+  de l'utilisateur dans `brouillon-histoire.md`). Poulpette y arrive en bus
+  depuis la Gare centrale de Luxembourg-Ville, sur la piste lâchée par
+  Petit-Choupisson. C'est un grand centre de recherche allemand (béton,
+  espaces verts, une route pour les voitures à l'ouest) dont un seul
+  bâtiment est ouvert : le **Laboratoire mécatronique**, où travaille
+  **Christof**, l'ancien chef de stage de ChatChoux. Il parle anglais (des
+  phrases courtes et claires : la barrière de langue vient de Poulpette,
+  pas de lui) et n'aide Poulpette qu'à condition qu'elle règle « le souci
+  de Kehrbot et de Chariot fou », deux petits robots de labo qui
+  s'emballent. Une fois le site nettoyé, il lui apprend que
+  **Anaelle** — le nom sous lequel il connaît ChatChoux, sa stagiaire — a
+  fini son stage et est repartie avec Choupisson à **Audun-le-Tiche**, tout
+  près du Luxembourg : c'était donc ça, la fin de phrase que Poulpette
+  avait coupée à Petit-Choupisson. Encore un « raté de peu », et le bus
+  repart, direction Audun-le-Tiche. À côté, un **AirBnb humide** (la
+  location de ChatChoux pendant son stage) garde un objet légendaire : un
+  **PC avec Minecraft**.
 
 ### Ce qui reste à inventer
 
@@ -136,11 +154,12 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 - L'origine de ChatChoux et Choupisson (qui ils sont pour Poulpette, comment
   elle les a perdus de vue) et le dénouement de fin de jeu (comment et où on
   les retrouve enfin) — non traités, à inventer le moment venu.
-- La suite après Luxembourg-Ville : **DLR** (indice donné par Petit-Choupisson,
-  point de choix ouvert à la Gare centrale mais carte non implémentée),
-  **Audun-le-Tiche** et **Port de Sóller** sont esquissés dans
-  `brouillon-histoire.md` mais n'ont ni détail de gameplay ni dialogue —
-  à écrire par l'utilisateur/`narrative-designer` avant tout code.
+- La suite après DLR : **Audun-le-Tiche**, **Port de Sóller** et l'**Est de
+  la Moselle frontalière** (la maison de ChatChoux et Choupisson, fin du jeu)
+  sont esquissés dans `brouillon-histoire.md` mais n'ont ni détail de
+  gameplay ni dialogue — à écrire par l'utilisateur/`narrative-designer`
+  avant tout code. **DLR**, lui, est désormais écrit (voir ci-dessus et
+  sections 4 et 6) mais **pas implémenté**.
 
 ---
 
@@ -158,10 +177,11 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 | **Dédé** | Normandie (Rotomagus, intérieur `rotomagus`) | Serveur du Rotomagus ; révèle la piste du Luxembourg | Un humain, serveur grand et dégingandé, gilet gris anthracite. **Implémenté** (`Game.ts::populateRotomagus`/`talkToDede`) : posé dans la salle, toujours présent une fois la porte débloquée (comme Yoann). Poulpette lui décrit ChatChoux et Choupisson ; il se souvient les avoir entendus dire que c'était leur dernier repas ici en tant qu'étudiants, avant de partir à l'étranger — et qu'il a entendu **Choupisson** (et lui seul) parler du Luxembourg ; de ChatChoux, aucune nouvelle, elle reste un mystère total jusqu'à Petit-Choupisson (voir plus bas). Une fois son dialogue terminé (9 répliques), un bus apparaît entre le Rotomagus et l'enclos des Vaches (`Normandie.ts::unlockBus`). Reparlé ensuite, une seule réplique de regret. Placeholder gris foncé (le gilet), yeux beige clair (mêmes teintes que Yoann). |
 | **Charel** | Luxembourg-Ville (Clausen, intérieur `clausenBar`) | Barman de Clausen | Un humain, jeune barman, cheveux noirs bien coiffés. **Implémenté** (`Game.ts::populateClausenBar`/`talkToCharel`) : posé derrière le comptoir (arrière-comptoir jamais accessible, même principe que Yoann/Dédé), toujours là (Clausen est ouvert dès le début). Parle en luxembourgeois ; Poulpette ne comprend rien et le laisse tranquille — pur décor, aucune quête ni objet donné en dialogue. C'est sur une table au fond de la salle, pas par Charel, que Poulpette trouve la veste de Choupisson et la clé de l'appartement miteux (voir section 3 et 6). Placeholder noir (les cheveux), yeux beige clair. |
 | **Petit-Choupisson** | Luxembourg-Ville (Belval) | Ami de Poulpette et Choupisson, croisé en chemin | Un jeune hérisson trapu, plus petit que Choupisson, piquants brun clair ébouriffés, toujours un peu pressé. **Implémenté** (`Game.ts::populateBelval`/`talkToPetitChoupisson`) : n'apparaît qu'une fois la note « Stage terminé ! » lue dans la chambre de l'Appartement miteux (`capLuxembourg.step >= 3`). Il revient de DLR (là où était ChatChoux — première fois que sa destination est révélée dans le jeu) et commence à en dire plus, mais Poulpette l'interrompt, déjà décidée à partir pour l'Allemagne, et repart sans le laisser finir. Reparlé ensuite, une seule réplique amusée. Placeholder brun clair (les piquants), yeux marron foncé. |
+| **Christof** | DLR (Laboratoire mécatronique, intérieur) — **implémenté (placeholders)** | Ancien chef de stage de ChatChoux ; n'aide Poulpette qu'en échange d'un coup de main, puis révèle la piste d'Audun-le-Tiche | Un humain allemand, rigolo. Parle anglais, en phrases courtes et claires : la barrière de langue vient du côté de Poulpette (qui « baragouine un peu l'anglais »), jamais de lui. Posé dans le labo, près du grand bras robotique (*proposition, pas validée par l'utilisateur*). **Enchaînement (version de l'utilisateur, répliques non écrites)** : Poulpette lui demande dans un anglais approximatif (« Dou you no ife chatChoux ize ici ? ») ; il rigole — elle ne parle pas très bien anglais — et veut bien l'aider à condition qu'elle règle le souci de **Kehrbot** et de **Chariot fou**. Une fois la carte nettoyée de ces monstres, il dit qu'**Anaelle** (ChatChoux, voir plus bas) était sa stagiaire, super compétente, qu'elle l'aimait bien, et qu'elle a fini son stage et est partie avec Choupisson à **Audun-le-Tiche**. Poulpette se dit que c'est sans doute ce que Petit-Choupisson voulait dire avant qu'elle le coupe. Aucune autre fonction : pas de commerce, pas de quête annexe. |
 
-Geoffrey, Yoann, Dédé et Charel sont les PNJ **humains** du jeu — jusqu'ici les
+Geoffrey, Yoann, Dédé, Charel et Christof sont les PNJ **humains** du jeu — jusqu'ici les
 PNJ étaient des espèces animales (Guilis, chouette, hérisson) sans lien
-affiché avec le monde réel. Normandie et Luxembourg-Ville introduisent
+affiché avec le monde réel. Normandie, Luxembourg-Ville et DLR introduisent
 délibérément des humains, cohérent avec leur cadre « ailleurs » plus
 terre-à-terre que la Mer des Bulles (voir section 4).
 
@@ -178,6 +198,16 @@ Poulpette les rate toujours de peu, et un PNJ de fin de carte le lui confirme
 proches ? des compagnons de voyage perdus ?) n'est pas précisé pour l'instant
 — à inventer le moment venu, sans anticiper dessus.
 
+**Ce que DLR ajoute (implémenté, voir section 4 et 6)** : ChatChoux y a
+fait son stage, sous la direction de **Christof**, qui la connaît sous le
+prénom **Anaelle** (sa stagiaire, super compétente, qui l'aimait bien).
+Elle a logé dans l'**AirBnb humide** pendant ce
+stage, puis est repartie avec Choupisson pour Audun-le-Tiche. **Anaelle**
+n'est que le prénom civil que lui donne Christof, un humain : dans le jeu
+et pour Poulpette, c'est toujours **ChatChoux** (interprétation de la
+version de l'utilisateur, à lui faire confirmer). Ils restent invisibles
+pour le joueur.
+
 ### Monstres
 
 | Nom (id) | Carte(s) | Comportement |
@@ -188,6 +218,8 @@ proches ? des compagnons de voyage perdus ?) n'est pas précisé pour l'instant
 | **Mouette** (`mouette`) | Normandie (façade nord, bord de mer) | Monstre aérien. Vole en cercle en patrouille (ne se pose jamais, contrairement au Crabe planqué) ; à portée de détection (100), se fige et « gonfle » (télégraphe 0,5 s, même grammaire que le Crabe), puis pique en ligne droite vers Poulpette à grande vitesse (180, plus rapide que la charge du Crabe), dégâts doublés pendant le piqué, puis remonte et reprend son vol (récupération courte, 0,6 s). PV 2 (fragile, embêtante pas dangereuse), dégâts 1 hors piqué / 2 en piqué, xp 10, respawn 60 s. Placeholder triangle, blanc-gris. Pas de projectile (pool `Bubble` non réutilisée, gardée pour un futur ennemi à distance). |
 | **Pigeon grand-ducal** (`pigeon`) | Luxembourg-Ville (pavé, 4 points) | Chargeur télégraphié, même grammaire que la Mouette : il picore en petit cercle au sol (patrouille 40, vitesse 40), et à portée de détection (90) gonfle son jabot 0,5 s puis donne un coup de bec en ligne droite (vitesse 170, portée max 60 px, dégâts 2 en charge / 1 au contact), puis récupère 1,0 s. PV 4, xp 12, respawn 50 s. Placeholder : cercle gris-bleu (`#7d8fa6`), collier vert-violet, pattes roses. |
 | **Renert** (`renert`) | Luxembourg-Ville (3 points) | Le renard du poème luxembourgeois *De Renert*. Poursuite simple comme le Chat sauvage : il rôde en cercle de 40 px près de son point d'origine (vitesse 35), poursuit dès 150 de portée (vitesse 80, plus lent que Poulpette lancée mais tenace), contact 1 dégât. PV 7, xp 20, respawn 75 s. Placeholder : rectangle allongé roux-orangé (`#d9762b`), ventre et bout de queue crème. |
+| **Kehrbot** (`kehrbot`) — **implémenté (placeholders)** | DLR (pelouses et dalles autour du Laboratoire mécatronique, **4 points** : nord-est, nord-ouest, sud, sud-est) | Aspirobot de labo qui s'est emballé. Poursuite simple (même famille que le Chat sauvage et le Renert), **lent mais tenace**. Chatouillé, il « se met en veille » avec un petit bip triste (pas de mort, pas de casse : ton du jeu). Un exemplaire démonté traîne dans la vitrine du labo. Stats à fixer à l'implémentation avec le game-master (indicatives dans `ROADMAP.md`). |
+| **Chariot fou** (`chariot_fou`) — **implémenté (placeholders)** | DLR (route à l'ouest, **2 points** : l'un au nord, l'autre au sud) | Véhicule autonome de test, sans conducteur. **Chargeur télégraphié** (même machine à états que le Crabe, la Mouette et le Pigeon) : ses feux clignotent 0,5 s, puis il fonce **en ligne droite le long de la route** et freine au bout. Stats à fixer à l'implémentation avec le game-master. Façon de le « chatouiller » non précisée par l'utilisateur (voir points ouverts dans `ROADMAP.md`). |
 
 Tous les monstres laissent tomber un Coquillage à leur mort (butin uniforme,
 spec game-master).
@@ -251,6 +283,7 @@ légendaires ci-dessous).
 | Nom (id) | Où le trouver | Rôle |
 | --- | --- | --- |
 | **Clé de l'appartement miteux** (`cle_appartement`) | Sur une table, dans **Clausen** (Luxembourg-Ville — voir section 4) | **Implémenté** : tap sur la table pour la récupérer (une seule fois, avec la veste de Choupisson). Débloque la porte de l'Appartement miteux (voir section 4 et 6). |
+| **Clé de l'AirBnb humide** (`cle_airbnb`, id retenu) — **implémenté (placeholders)** | Sur la **table de pique-nique**, dehors, à côté du Laboratoire mécatronique (**DLR** — voir section 4) | Tap sur la table pour la récupérer (une seule fois, mécanique déduite de la clé de l'appartement miteux). Débloque la porte de l'AirBnb humide (voir section 4 et 6). |
 
 ### Objets uniques légendaires
 
@@ -269,6 +302,7 @@ attendant sa réécriture.
 | **DST de math de ChatChoux** (`dst_math`) | Sur le bureau du prof, dans **Devoir surveillé** (ESIGELEC, Normandie — voir section 4) | 1 des 3 objets uniques légendaires de la première amélioration de la maison. **Implémenté** : tap sur le bureau pour le récupérer (une seule fois). Débloque aussi la porte de la Boucherie de Yoann (voir section 4). |
 | **Terrine de Yoann** (`terrine`) | Offerte par **Yoann**, dans la **Boucherie de Yoann** (Normandie — voir section 4) | 1 des 3 objets uniques légendaires de la première amélioration de la maison. **Implémenté** : Yoann l'offre la première fois qu'on lui parle (une seule fois). |
 | **Veste de Choupisson** (`veste_choupisson`) | Sur la table du fond de **Clausen** (Luxembourg-Ville — voir section 4), avec la clé | Objet unique légendaire, **ramassé en même temps que la clé de l'appartement miteux** (même tap, une seule fois ; une sauvegarde qui a déjà la clé la reçoit au chargement). Pas encore de sprite (pastille de couleur). |
+| **PC avec Minecraft** (`pc_minecraft`, id retenu) — **implémenté (placeholders)** | Dans l'**AirBnb humide** (DLR — voir section 4), sur le bureau (tap pour le récupérer, une seule fois — mécanique déduite des autres objets légendaires) | Objet unique légendaire de la carte DLR : l'ordinateur de ChatChoux pendant son stage. Aucun autre rôle précisé par l'utilisateur (il ne débloque pas de porte comme le DST et la terrine). |
 
 ✅ **Le DST de math et la Terrine de Yoann sont ramassables** (`dst_math`,
 `terrine` dans `items.ts`) et s'affichent dans une section dédiée
@@ -435,9 +469,10 @@ sans porte), **Charel** et **Petit-Choupisson**, et toute la quête « Cap sur
 le Luxembourg » (voir section 6) — voir `src/game/world/LuxembourgVille.ts`,
 `ClausenBarInterior.ts`, `AppartementMiteuxInterior.ts`,
 `AppartementMiteuxChambreInterior.ts`, testés sous Chromium sans erreur
-console. ⚠️ **Pas encore implémenté** : DLR lui-même (juste un indice/point
-de choix à la Gare centrale, voir section 6) — ni la suite du voyage
-(Audun-le-Tiche, Port de Sóller, voir section 1).
+console. ⚠️ **Pas encore implémenté** : DLR lui-même — écrit (voir la
+sous-section DLR ci-dessous) et implémenté ; pour l'instant seul
+l'indice/point de choix à la Gare centrale existe (voir section 6). Rien non
+plus pour la suite du voyage (Audun-le-Tiche, Port de Sóller, voir section 1).
 
 **Géographie** : sol pavé partout (`Tile.Pavement`), façade continue de
 bâtiments purement décoratifs en bordure de carte (pas de porte, pas
@@ -470,12 +505,53 @@ pour ESIGELEC, l'Appartement miteux a deux cartes en enfilade : l'entrée
 mène à la chambre par une porte au mur nord (`Tile.DoorChambre`), la sortie
 de la chambre remonte à l'entrée (pas directement à Luxembourg-Ville).
 
+### DLR (Allemagne)
+
+Cinquième carte du jeu, suite du point de choix ouvert à la Gare centrale de
+Luxembourg-Ville (voir section 6). Poulpette y arrive en bus, à la recherche
+de ChatChoux. Aussi grande que Normandie (60×44 tuiles).
+
+✅ **Implémenté avec des placeholders (aucun sprite, dialogues provisoires marqués `TODO(narrative)` dans le code).** Tout ce qui
+suit est écrit d'après la version de l'utilisateur (`brouillon-histoire.md`,
+section « DLR (Allemagne) »). Ce qui est marqué *(proposition)* est une idée
+du `narrative-designer` que l'utilisateur a gardée telle quelle : elle reste à
+valider. Les dialogues ne sont pas écrits (l'utilisateur les a retirés du
+brouillon) : seul l'enchaînement est fixé (voir section 6).
+
+**Géographie** : béton et espace vert, style « site de recherche
+industrielle » — un grand centre de recherche allemand, avec une **route pour
+les voitures à l'ouest** et des bâtiments en béton allemand. Comme à
+Luxembourg-Ville, tous les bâtiments qui ne sont pas listés ci-dessous sont
+**inaccessibles** : béton, sans porte ni écriture. Le Laboratoire
+mécatronique est le seul bâtiment du site à porter une enseigne, ce qui le
+rend repérable au premier coup d'œil.
+
+**Monstres** (voir section 2) : **Kehrbot** (4 points, sur les pelouses et
+les dalles autour du labo : nord-est, nord-ouest, sud, sud-est) et **Chariot
+fou** (2 points, sur la route à l'ouest : l'un au nord, l'autre au sud).
+Christof exige que la carte en soit nettoyée avant de parler
+d'Audun-le-Tiche.
+
+**Lieux** :
+
+| Nom | Position | Description |
+| --- | --- | --- |
+| **Laboratoire mécatronique** | Centre-nord (choix par défaut, l'utilisateur n'a pas précisé) | **Ouvert dès le début.** Façade en béton brut, grandes baies vitrées, **porte au milieu de la façade sud**, seul bâtiment du site avec une enseigne. **Intérieur jouable (laboMecatronique, 20×13)** : sol de béton lisse avec des bandes jaunes de sécurité, un grand bras robotique au milieu, une imprimante 3D, un tableau blanc plein de formules et de petits dessins de robots, une vitrine où traîne un Kehrbot démonté, une cafetière allemande. **Christof** s'y tient, près du bras robotique *(proposition)*. |
+| **Arrêt de bus** *(proposition)* | Sud-est de la carte, à l'opposé de la route | **Pas un bâtiment** : une zone ouverte, comme la Gare centrale de Luxembourg-Ville. C'est là que Poulpette arrive et repart (bus présent en permanence, comme à la Gare centrale). |
+| **AirBnb humide** | Non précisée par l'utilisateur | Bâtiment accessible : la **location de ChatChoux pendant son stage**. Sa **clé** se trouve sur la table de pique-nique, dehors, à côté du Laboratoire mécatronique — la porte reste donc fermée tant que la clé n'est pas en poche (même principe que l'Appartement miteux, déduit de cette clé ; à confirmer). Intérieur non décrit par l'utilisateur, hormis l'objet légendaire qu'on y trouve : le **PC avec Minecraft** (voir section 3). |
+| **Table de pique-nique** | Dehors, à côté du Laboratoire mécatronique | **Pas un bâtiment** : un élément de décor tapable, où Poulpette trouve la **clé de l'AirBnb humide** (voir section 3). |
+
+Chaque bâtiment accessible a sa porte au centre de son mur sud, comme
+partout ailleurs (`addDoor`) : pour le Laboratoire c'est écrit par
+l'utilisateur, pour l'AirBnb humide c'est la convention du moteur.
+
 ---
 
 ## 5. Liaisons entre les cartes
 
 Voyage par **Le Bato** (îles/Normandie) ou par **le bus** (Normandie ↔
-Luxembourg-Ville), embarqués depuis un point fixe de chaque carte, et par
+Luxembourg-Ville ↔ DLR, et DLR → Audun-le-Tiche : DLR et Audun-le-Tiche
+sont implémentés côté DLR (Audun-le-Tiche reste à écrire)), embarqués depuis un point fixe de chaque carte, et par
 **la carte du monde** (« La Mer des Bulles »), un seul et même écran pour
 tous les trajets entre cartes, quel que soit le mode de transport — une vue
 d'ensemble à marqueurs de destination tapables avec fiche de destination.
@@ -496,6 +572,10 @@ flowchart LR
     Clausen(["🍸 Clausen<br/>intérieur"])
     AppartMiteux(["🏚️ Appartement miteux<br/>intérieur"])
     Chambre(["🛏️ Chambre<br/>intérieur"])
+    DLR(["🏭 DLR"])
+    Labo(["🔬 Laboratoire mécatronique<br/>intérieur"])
+    AirBnb(["🏚️ AirBnb humide<br/>intérieur"])
+    Audun(["🏘️ Audun-le-Tiche<br/>carte à venir"])
 
     Maison <-->|porte| Guilis
     Guilis <-->|Le Bato| Dodo
@@ -509,6 +589,10 @@ flowchart LR
     Luxembourg <-->|porte| Clausen
     Luxembourg <-->|porte, débloquée par la clé| AppartMiteux
     AppartMiteux <-->|porte| Chambre
+    Luxembourg <-->|bus, débloqué après Petit-Choupisson| DLR
+    DLR <-->|porte| Labo
+    DLR <-->|porte, débloquée par la clé de la table de pique-nique| AirBnb
+    DLR -.->|bus, débloqué par Christof| Audun
 ```
 
 Le Premier appartement, le Hall d'entrée, « Devoir surveillé » (les deux
@@ -574,6 +658,24 @@ Ordre de découverte du joueur :
    ni tuile, ni marqueur — une simple case d'herbe/de pavé avant ça
    (`Normandie.ts::unlockBus`). La Gare centrale de Luxembourg-Ville, elle,
    a son bus en permanence dès l'arrivée : rien à débloquer côté retour.
+10. **DLR**, la cinquième carte, **implémentée (placeholders)**. Elle s'ouvre une fois
+    Petit-Choupisson rencontré à Belval et le panneau des départs de la Gare
+    centrale lu (`capLuxembourg.step` 5, déjà implémenté) : à cet instant
+    Poulpette « a le choix » — retourner en Normandie (ça ne fait rien) ou
+    débloquer DLR. Comme Normandie et Luxembourg-Ville, DLR **n'apparaît pas
+    du tout** sur la carte du monde avant (`revealOnly`), puis apparaît
+    directement disponible. On s'y rend **en bus**, depuis la Gare centrale
+    de Luxembourg-Ville (marcher sur la tuile du bus ouvre la carte du
+    monde, comme partout). À DLR, le bus est à l'**arrêt de bus** au
+    sud-est (*proposition*), présent en permanence : Poulpette peut le
+    reprendre à tout moment, même logique que les cartes précédentes.
+11. **Audun-le-Tiche**, à venir : c'est aussi **en bus depuis DLR** que
+    Poulpette repart (« retour dans le bus, direction Audun-le-Tiche »), une
+    fois que Christof lui a révélé la destination (voir section 6). La carte
+    n'est pas encore écrite (`brouillon-histoire.md`, section suivante).
+    ⚠️ La règle du point 7 (les traits du bus partent tous de Normandie)
+    n'est plus vraie avec ces deux liaisons : voir les points ouverts dans
+    `ROADMAP.md`.
 
 ---
 
@@ -754,9 +856,70 @@ au Rotomagus, c'est une **quête suivie dans le Sac**
      Normandie sans rien faire de plus.
 - **Fin de ce tronçon** : la quête reste **active** une fois l'étape 5
   atteinte — aucune récompense finale, aucune clôture, même principe que
-  « Cap sur la Normandie » à son époque. **Reste à écrire** : DLR
-  lui-même (voir section 1 et `brouillon-histoire.md` pour la suite du
-  voyage : Audun-le-Tiche, Port de Sóller).
+  « Cap sur la Normandie » à son époque. **Suite** : DLR, écrit et **implémenté (placeholders)** — voir « Cap sur DLR » ci-dessous.
+
+### Cap sur DLR
+
+Suite directe de « Cap sur le Luxembourg » : Poulpette part pour
+l'Allemagne, sur la piste de ChatChoux. ✅ **Implémentée avec des placeholders** (`SaveData.quests.capDlr`, dialogues provisoires marqués `TODO(narrative)` dans `Game.ts`) ; Enchaînement d'après la version de l'utilisateur
+(`brouillon-histoire.md`) ; **dialogues non écrits** (retirés par
+l'utilisateur), à demander au `narrative-designer` le moment venu. Le **nom
+de la quête** (« Cap sur DLR », dans la lignée de « Cap sur le
+Luxembourg ») et le découpage en étapes sont **proposés** par le
+`narrative-designer`, pas encore validés.
+
+- **Donnée par** : personne — se déclencherait toute seule à l'arrivée à DLR,
+  comme « Cap sur le Luxembourg » à Luxembourg-Ville *(proposition)*.
+- **Carte(s)** : Luxembourg-Ville (Gare centrale, départ), DLR, ses
+  intérieurs (Laboratoire mécatronique, AirBnb humide), puis le bus vers
+  Audun-le-Tiche.
+- **Prérequis** : « Cap sur le Luxembourg » à l'étape 5 — Petit-Choupisson
+  rencontré, panneau des départs de la Gare centrale lu (déjà implémenté).
+- **Étapes** *(proposées)* :
+  1. Poulpette arrive à DLR par le bus (arrêt de bus, sud-est) et
+     « s'empresse d'explorer ce site de recherche ».
+  2. Dans le **Laboratoire mécatronique** (ouvert dès le début), elle croise
+     **Christof** (voir section 2). Elle lui demande dans un anglais
+     approximatif si ChatChoux est ici ; il rigole et veut bien l'aider, à
+     condition qu'elle règle le souci de **Kehrbot** et de **Chariot fou**.
+  3. Poulpette **nettoie la carte** : chatouiller les 4 Kehrbots et les 2
+     Chariots fous (6 monstres au total).
+  4. Christof, une fois la carte nettoyée, dit qu'**Anaelle** (ChatChoux) était
+     sa stagiaire, super compétente, qu'elle l'aimait bien, et qu'elle a
+     fini son stage et est partie avec Choupisson à **Audun-le-Tiche**.
+     Poulpette se dit que c'est sans doute ce que Petit-Choupisson voulait
+     dire avant qu'elle ne l'interrompe. *(L'utilisateur écrit « Christof
+     dit » : on suppose que Poulpette retourne lui parler ; à confirmer.)*
+  5. « Retour dans le bus, direction Audun-le-Tiche » : Poulpette reprend le
+     bus à l'arrêt de bus de DLR (Audun-le-Tiche devient disponible).
+- **Hors quête, optionnel** : l'**AirBnb humide**. Poulpette prend la clé sur
+  la table de pique-nique, dehors à côté du labo, ouvre la porte de
+  l'AirBnb humide et y trouve le **PC avec Minecraft** (objet légendaire, voir
+  section 3). Rien dans la version de l'utilisateur n'en fait une étape de
+  la quête ni un prérequis du départ pour Audun-le-Tiche (point ouvert).
+- **Fin de ce tronçon** : encore un « raté de peu » — ChatChoux et Choupisson
+  viennent de repartir pour Audun-le-Tiche.
+- **Récompense** : non précisée par l'utilisateur (XP à fixer avec le
+  game-master ; les objets légendaires sont ramassés en jeu, pas remis en
+  fin de quête).
+
+**Choix par défaut retenus à l'implémentation** (l'utilisateur peut les
+changer ; détail dans ROADMAP.md, section DLR) :
+- Étapes du code : 1 arrivée à DLR ; 2 Christof rencontré ; 3 carte nettoyée
+  (compteurs 4 Kehrbots + 2 Chariots fous, comptés aux étapes 1 et 2, respawn
+  normal jusque-là ; à 4/2, DLR se vide sans respawn) ; 4 retour à Christof
+  (15 XP), qui révèle qu'Anaelle est partie à Audun-le-Tiche ; 5 retour au bus
+  de DLR, direction Audun-le-Tiche. La carte d'Audun-le-Tiche n'existant pas
+  (`AUDUN_ENABLED` faux), le bus annonce que la ligne n'ouvre pas encore ;
+  la quête reste `active` à l'étape 5.
+- Chariot fou chatouillé comme les autres monstres (« Arrêt d'urgence ! »),
+  Kehrbot « Mise en veille… » avec un bip triste.
+- L'AirBnb humide (clé de la table de pique-nique, puis PC) est hors quête.
+- Christof : répliques en français avec le marqueur « (en anglais) » ;
+  Poulpette dit « Dou you no ife chatChoux ize ici ? » (gag voulu). Tous les
+  textes de DLR sont provisoires (`TODO(narrative)`).
+- Carte du monde : DLR se rejoint depuis la Gare centrale (trait de bus
+  Luxembourg → DLR) et n'apparaît pas depuis Normandie.
 
 ### Quêtes reportées (non implémentées)
 
@@ -819,6 +982,24 @@ et à enrichir dès qu'un nom se fige.
 - **Belval** — place (pas un bâtiment) au sud-est de Luxembourg-Ville,
   « ancienne zone industrielle rénovée en zone d'activité ». C'est là que
   **Petit-Choupisson** apparaît (voir section 6).
+- **DLR** — cinquième carte, centre de recherche allemand (béton et espace
+  vert, route pour voitures à l'ouest), aussi grande que Normandie.
+  Atteignable en bus depuis la Gare centrale de Luxembourg-Ville, une fois
+  Petit-Choupisson rencontré (voir section 5). **Implémenté (placeholders)** (écrit,
+  pas dans le code). Un seul bâtiment ouvert dès le début (Laboratoire
+  mécatronique), un autre débloqué par une clé (AirBnb humide), tous les
+  autres inaccessibles (voir section 4). Nom de la carte tel qu'écrit par
+  l'utilisateur : « DLR (Allemagne) ».
+- **Laboratoire mécatronique** — bâtiment de DLR, ouvert dès le début, seul
+  bâtiment du site avec une enseigne ; **Christof** s'y tient. Béton brut,
+  baies vitrées, porte au milieu de la façade sud. Intérieur : béton lisse
+  et bandes jaunes de sécurité, grand bras robotique, imprimante 3D,
+  tableau blanc, vitrine avec un Kehrbot démonté, cafetière allemande. **Implémenté (placeholders).**
+- **Arrêt de bus (DLR)** — zone (pas un bâtiment) au sud-est de DLR :
+  point d'arrivée et de départ du bus (*nom retenu par défaut*). **Implémenté (placeholders).**
+- **AirBnb humide** — bâtiment de DLR, la location de ChatChoux pendant son
+  stage. Débloqué par la clé de la table de pique-nique ; on y trouve le PC
+  avec Minecraft. **Implémenté (placeholders).**
 - **Premier appartement** — bâtiment au centre de Normandie, l'ancien
   appartement de ChatChoux et Choupisson (désormais vide). **Intérieur
   jouable** (carte `appartement`, même taille que la maison de Poulpette au
@@ -876,10 +1057,19 @@ et à enrichir dès qu'un nom se fige.
   connaît déjà Poulpette. Revient de DLR (là où était ChatChoux — première
   révélation de sa destination dans le jeu), interrompu par Poulpette avant
   d'en dire plus (voir section 6).
+- **Christof** — PNJ du Laboratoire mécatronique (DLR), humain allemand
+  rigolo, ancien chef de stage de ChatChoux. Parle anglais (phrases courtes
+  et claires ; la barrière de langue vient de Poulpette). N'aide Poulpette
+  qu'en échange du nettoyage de la carte (Kehrbot, Chariot fou), puis
+  révèle qu'**Anaelle** est partie avec Choupisson à Audun-le-Tiche (voir
+  section 6). **Implémenté (placeholders).**
 
 **Personnages du fil rouge (non joués, vus seulement en fin de jeu)**
 - **ChatChoux** — une chouette. Avec Choupisson, le but ultime que Poulpette
-  poursuit tout au long du jeu (voir section 1).
+  poursuit tout au long du jeu (voir section 1). **Anaelle** est le prénom
+  sous lequel Christof (DLR) la connaît : un nom civil
+  utilisé par lui seul, ChatChoux reste son nom dans le jeu (voir
+  section 2).
 - **Choupisson** — un hérisson. Avec ChatChoux, le but ultime que Poulpette
   poursuit tout au long du jeu (voir section 1).
 
@@ -896,6 +1086,11 @@ et à enrichir dès qu'un nom se fige.
   télégraphié, à Luxembourg-Ville.
 - **Renert** (`renert`) — renard de Luxembourg-Ville, clin d'œil au poème
   *De Renert*.
+- **Kehrbot** (`kehrbot`) — aspirobot de labo emballé, poursuite simple,
+  lent mais tenace, à DLR. « Se met en veille » quand on le chatouille.
+  **Implémenté (placeholders).**
+- **Chariot fou** (`chariot_fou`) — véhicule autonome de test sans
+  conducteur, chargeur télégraphié sur la route de DLR. **Implémenté (placeholders).**
 - *Libres pour de futurs monstres* : Pincefort, Gloutonet (retirés du jeu,
   voir section 2).
 
@@ -916,11 +1111,19 @@ et à enrichir dès qu'un nom se fige.
   Yoann (Normandie). 1 des 3 objets uniques légendaires de la première
   amélioration de la maison. **Implémenté**. Le troisième n'est pas encore
   nommé.
+- **PC avec Minecraft** (`pc_minecraft`, id retenu) — trouvé dans l'AirBnb
+  humide (DLR). Objet unique légendaire de la carte DLR. **Implémenté (placeholders).**
+  ⚠️ Avec la Veste de Choupisson, cela fait 4 objets légendaires pour une
+  première amélioration de la maison qui en demande 3 : à trancher avec
+  l'utilisateur quand l'amélioration sera réactivée (voir section 3).
 
 **Objets de quête uniques** (non légendaires, voir section 3)
 - **Clé de l'appartement miteux** (`cle_appartement`) — trouvée sur une
   table, à Clausen (Luxembourg-Ville). **Implémenté**. Débloque la porte de
   l'Appartement miteux.
+- **Clé de l'AirBnb humide** (`cle_airbnb`, id retenu) — trouvée sur la
+  table de pique-nique, à côté du Laboratoire mécatronique (DLR).
+  Débloque la porte de l'AirBnb humide. **Implémenté (placeholders).**
 
 **Quêtes**
 - **Bienvenue chez les Guilis** — quête tutoriel, donnée par la Grosse
@@ -931,3 +1134,5 @@ et à enrichir dès qu'un nom se fige.
   Poulpette, donnée par la Grosse Marmotte.
 - **Cap sur le Luxembourg** — quête déclenchée automatiquement à l'arrivée à
   Luxembourg-Ville, suite directe de la scène du Rotomagus.
+- **Cap sur DLR** *(nom retenu par défaut)* — quête déclenchée à l'arrivée à DLR,
+  suite directe de « Cap sur le Luxembourg ». **Implémenté (placeholders).**

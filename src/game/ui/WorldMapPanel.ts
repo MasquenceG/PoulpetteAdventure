@@ -56,6 +56,18 @@ interface Destination {
    * l'eau).
    */
   routeVia?: [number, number][];
+  /**
+   * Destination d'où part le trait de bus (défaut : Normandie, le hub du bus).
+   * DLR se rejoint depuis Luxembourg-Ville : le trait part de Luxembourg.
+   */
+  busFrom?: MapId;
+  /**
+   * Cartes depuis lesquelles cette destination apparaît (la carte où l'on
+   * se trouve compte toujours). Absent = visible depuis toutes les cartes.
+   * DLR n'est pas joignable depuis Normandie : elle n'apparaît que depuis
+   * Luxembourg-Ville (le bus de la Gare centrale) et depuis DLR elle-même.
+   */
+  from?: readonly MapId[];
 }
 
 /** Taille de référence du fond peint, en unités monde (voir ROADMAP.md étape 8). */
@@ -116,6 +128,23 @@ const DESTINATIONS: Destination[] = [
       [387, 293], [419, 295], [450, 296], [480, 298], [510, 300], [540, 301],
       [570, 300], [602, 295], [637, 288], [667, 281], [688, 276]
     ]
+  },
+  {
+    id: "dlr",
+    name: "DLR (Allemagne)",
+    ax: 836,
+    ay: 300,
+    stars: 3,
+    info: "Un centre de recherche allemand : ChatChoux y a fait son stage.",
+    revealOnly: true,
+    transport: "bus",
+    marker: "map_marker_dlr",
+    color: "#9aa0a6",
+    // Pas encore de `routeVia` : le trait de bus est une ligne droite depuis
+    // Luxembourg-Ville, à remplacer par un relevé sur la route peinte quand
+    // `world_map_bg` en portera une jusqu'à DLR (voir Luxembourg ci-dessus).
+    busFrom: "luxembourg",
+    from: ["luxembourg", "dlr"]
   }
 ];
 
@@ -186,7 +215,9 @@ export class WorldMapPanel {
 
   /** Destinations à afficher : celles "reveal only" restent cachées tant qu'elles ne sont pas débloquées. */
   private visibleDestinations(): Destination[] {
-    return DESTINATIONS.filter((d) => !d.revealOnly || this.unlocked.has(d.id));
+    return DESTINATIONS.filter(
+      (d) => (!d.revealOnly || this.unlocked.has(d.id)) && (!d.from || d.from.includes(this.currentMap))
+    );
   }
 
   handleTap(x: number, y: number): void {
@@ -396,8 +427,8 @@ export class WorldMapPanel {
    * anti-aliasé sur du pixel art) : Le Bato (tirets blancs, 3 unités pleines
    * / 3 vides) part de l'île des Guilis vers chaque destination "boat", en
    * ligne droite sur la mer ; le bus (points ambrés d'1 unité tous les 3)
-   * part de Normandie et suit la route de terre peinte (`routeVia`) plutôt
-   * qu'une ligne droite à travers champs. Les deux modes se distinguent par
+   * part de Normandie (de Luxembourg-Ville pour DLR, `busFrom`) et suit la
+   * route de terre peinte (`routeVia`) plutôt qu'une ligne droite à travers champs. Les deux modes se distinguent par
    * la couleur et le rythme, pas l'épaisseur (une unité pour les deux).
    */
   private drawRoutes(ctx: CanvasRenderingContext2D, visible: Destination[]): void {
@@ -415,23 +446,24 @@ export class WorldMapPanel {
       }
     }
 
-    const busHub = this.findDestination(visible, "normandie");
-    if (busHub) {
-      for (const d of visible) {
-        if (d.transport !== "bus") continue;
-        let points: ReadonlyArray<readonly [number, number]>;
-        if (d.routeVia) {
-          points = d.routeVia;
-        } else {
-          const seg = this.boatSegment;
-          seg[0][0] = busHub.ax;
-          seg[0][1] = busHub.ay;
-          seg[1][0] = d.ax;
-          seg[1][1] = d.ay;
-          points = seg;
-        }
-        this.drawPixelDashes(ctx, points, "#efc321", 1, 3);
+    for (const d of visible) {
+      if (d.transport !== "bus") continue;
+      // Le trait n'est tracé que si son point de départ est lui aussi visible
+      const busHub = this.findDestination(visible, d.busFrom ?? "normandie");
+      if (!busHub) continue;
+      let points: ReadonlyArray<readonly [number, number]>;
+      if (d.routeVia) {
+        points = d.routeVia;
+      } else {
+        // Ligne droite depuis le point de départ du bus de cette destination
+        const seg = this.boatSegment;
+        seg[0][0] = busHub.ax;
+        seg[0][1] = busHub.ay;
+        seg[1][0] = d.ax;
+        seg[1][1] = d.ay;
+        points = seg;
       }
+      this.drawPixelDashes(ctx, points, "#efc321", 1, 3);
     }
   }
 

@@ -19,7 +19,8 @@ export type SoundId =
   | "travel"
   | "upgrade"
   | "sleep"
-  | "defeat";
+  | "defeat"
+  | "sad";
 
 interface Beep {
   /** Fréquences successives (Hz). */
@@ -45,7 +46,9 @@ const BEEPS: Record<SoundId, Beep> = {
   travel: { notes: [392, 523, 659], duration: 0.12, type: "sine", gain: 0.1 },
   upgrade: { notes: [392, 523, 659], duration: 0.13, type: "triangle", gain: 0.14 },
   sleep: { notes: [500, 350], duration: 0.15, type: "sine", gain: 0.06 },
-  defeat: { notes: [300, 120], duration: 0.25, type: "sawtooth", gain: 0.12 }
+  defeat: { notes: [300, 120], duration: 0.25, type: "sawtooth", gain: 0.12 },
+  // Bip triste : le Kehrbot « se met en veille » (trois notes qui retombent)
+  sad: { notes: [440, 370, 294], duration: 0.14, type: "sine", gain: 0.1 }
 };
 
 /**
