@@ -415,7 +415,8 @@ pixel-artist, tant que la carte n'est pas peinte.
 (15×9 tuiles intérieures) où paissent les **3 Vaches** (voir section 2) —
 implémentées : elles errent au hasard dans l'enclos sans jamais en sortir
 (`Npc.wander`, borné à `Normandie.ts::cowPasture`), à vitesse lente. On peut
-leur parler (elles répondent juste « Meuuuh. », pas de quête, pas de « ! »
+leur parler (deux répondent juste « Meuuuh. », la troisième, `vache1`, dit
+« Je n'aime pas le maïs... Euh, Meuuuh ! » ; pas de quête, pas de « ! »
 au-dessus de la tête) mais elles n'ont aucune autre fonction.
 
 ### Luxembourg-Ville

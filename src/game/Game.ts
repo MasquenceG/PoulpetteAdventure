@@ -239,7 +239,7 @@ const MARMOTTE_ESIGELEC_REMINDER = [
 ];
 
 const PHOTO_FLAVOR = [
-  "Une photo sur le mur : Poulpette entre ChatChoux et Choupisson, tout sourire.",
+  "Une photo sur le mur : ChatChoux et Choupisson, tout sourire.",
   "Ça, c'était le bon temps..."
 ];
 const PHOTO_MEMORY = [
@@ -269,6 +269,8 @@ const NOTE_ESIGELEC_REPEAT = [
 ];
 /** Vaches du champ : pur décor, aucune quête ni marchandise derrière. */
 const VACHE_LINES = ["Meuuuh."];
+/** Une seule des trois Vaches (`vache1`) n'aime pas le maïs. */
+const VACHE_MAIS_LINES = ["Je n'aime pas le maïs... Euh, Meuuuh !"];
 /** Portes décoratives des bâtiments de Normandie : aucune n'a d'intérieur pour l'instant. */
 const BUILDING_DOOR_LOCKED = "C'est fermé pour l'instant. Reviens plus tard !";
 /** Porte de l'Appartement miteux sans la clé : dialogue à l'approche (voir `checkLockedDoor`). */
@@ -376,7 +378,7 @@ const CHOUETTE_TURN_IN = [
 ];
 const CHOUETTE_DONE = [
   "Ah, ma petite bulle voyageuse ! Repasse me voir quand tu veux.",
-  "Un jour tu me rapporteras un beignet, hein ? …Hou-hou."
+  "Zzzzz... …Hou-houuuu ?"
 ];
 
 const BOAT_LOCKED = ["Le Bato dort au ponton. Il attend une bonne raison de partir."];
@@ -794,7 +796,7 @@ export class Game {
     const m = this.maps.normandie;
     m.cowPasture.spots.forEach((s, i) => {
       this.npcs.push(
-        new Npc(`vache${i}`, s.x, s.y, "Vache", VACHE_LINES, "#f5f0e6", "#2c2c2c", false, m.cowPasture.wander)
+        new Npc(`vache${i}`, s.x, s.y, "Vache", i === 1 ? VACHE_MAIS_LINES : VACHE_LINES, "#f5f0e6", "#2c2c2c", false, m.cowPasture.wander)
       );
     });
     const points: Array<[MonsterKindId, number, number]> = [
@@ -1435,10 +1437,10 @@ export class Game {
     this.dialogue.show(npc.name, CHOUETTE_PROGRESS);
   }
 
-  /** Vaches du champ de Normandie : pur décor, toujours la même réponse. */
+  /** Vaches du champ de Normandie : pur décor, toujours la même réponse (propre à chaque vache). */
   private talkToVache(npc: Npc): void {
     this.audio.play("dialogue");
-    this.dialogue.show(npc.name, VACHE_LINES);
+    this.dialogue.show(npc.name, npc.dialogue);
   }
 
   private talkToGeoffrey(npc: Npc): void {
