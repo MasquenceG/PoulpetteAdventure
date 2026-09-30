@@ -140,6 +140,13 @@ function busDrawY(ty: number): number {
  */
 const KEY_TABLE_PROP_DY = -12;
 
+/**
+ * Décalage vertical du centre de `prop_bureau_pc` (38×32) par rapport à
+ * `AirbnbHumideInterior.deskPickup` : le cadre couvre la carte de y 50 à 81,
+ * écran au-dessus du plateau (voir assets-src/objets/bureau_pc/bureau_pc.lua).
+ */
+const PC_DESK_PROP_DY = -14;
+
 /** Décor placeholder de l'AirBnb humide : flaques (x, y en tuiles, rayons en unités) et moisissures (x, y en tuiles). */
 const AIRBNB_PUDDLES: ReadonlyArray<readonly [number, number, number, number]> = [
   [4.6, 5.2, 34, 16],
@@ -2759,6 +2766,14 @@ export class Game {
       if ((this.inventory.cle_appartement ?? 0) === 0) {
         const table = this.maps.clausenBar.keyTable;
         this.sprites.draw(ctx, "prop_table_cle", 0, table.x, table.y + KEY_TABLE_PROP_DY);
+      }
+    } else if (this.currentMapId === "airbnbHumide") {
+      // Le bureau est peint vide : le moteur pose le PC de ChatChoux dessus
+      // tant qu'il n'est pas dans le Sac (même condition que le tap, déduite
+      // de l'inventaire : rien à sauvegarder). Sans le sprite, rien de plus.
+      if ((this.inventory.pc_minecraft ?? 0) === 0) {
+        const desk = this.maps.airbnbHumide.deskPickup;
+        this.sprites.draw(ctx, "prop_bureau_pc", 0, desk.x, desk.y + PC_DESK_PROP_DY);
       }
     }
   }

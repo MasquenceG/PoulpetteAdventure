@@ -180,6 +180,11 @@ export const SPRITES = {
   // miteux, frame 1 sans (clé dans le Sac). Posée par le moteur sur la carte
   // peinte (Game.ts::drawPaintedMapOverlays).
   prop_table_cle: S("prop_table_cle.png", 2, 40, 32, 40, 32),
+  // PC de ChatChoux (Minecraft à l'écran) sur le bureau de l'AirBnb humide
+  // (assets-src/objets/bureau_pc/), 1 pixel = 1 unité. Posé par le moteur sur
+  // la carte peinte tant que pc_minecraft n'est pas dans le Sac
+  // (Game.ts::drawPaintedMapOverlays).
+  prop_bureau_pc: S("prop_bureau_pc.png", 1, 38, 32, 38, 32),
   prop_house: S("prop_house.png"),
   prop_door: S("prop_door.png"),
   // Ressources posées sur les cartes : résolution native, dessinées sur ~30 unités
