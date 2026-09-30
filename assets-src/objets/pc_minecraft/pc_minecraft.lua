@@ -47,6 +47,8 @@ local LOCAL = {
   { "u", "#6c6f76" }, -- pierre : ombre
   { "v", "#2f6b22" }, -- feuillage
   { "w", "#e79ab8" }, -- autocollant rose
+  { "x", "#e8484a" }, -- LED rouge de la tour
+  { "y", "#4a8fe8" }, -- LED bleue de la tour
   { "l", "#c68a1c" }, -- or : ombre
   { "m", "#f1c232" }, -- or : base
   { "n", "#fde88c" }, -- or : lumiere
@@ -61,24 +63,41 @@ local function rect(x0, y0, x1, y1, v, only)
 end
 local function onset(s) local t = {} for c in s:gmatch(".") do t[c] = true end return t end
 
--- ------------------------------------------------------------ couvercle (ecran)
-local LX0, LY0, LX1, LY1 = 9, 9, 58, 43
+-- ------------------------------------------------------------ tour (derriere, a gauche)
+local TX0, TY0, TX1, TY1 = 4, 17, 17, 53
+rect(TX0, TY0, TX1, TY1, "c")
+rect(TX0, TY0, TX1, TY0 + 1, "d")               -- dessus eclaire
+rect(TX0, TY0, TX0 + 1, TY1, "d")               -- arete gauche eclairee
+rect(TX1 - 1, TY0 + 2, TX1, TY1, "b")           -- cote droit a l'ombre
+rect(TX0 + 4, TY0 + 5, TX0 + 10, TY0 + 5, "a")  -- baies
+rect(TX0 + 4, TY0 + 8, TX0 + 10, TY0 + 8, "a")
+-- bande de LED arc-en-ciel et bouton vert (comme prop_bureau_pc)
+local LED = { "x", "h", "j", "y" }
+for i, v in ipairs(LED) do rect(TX0 + 4, TY0 + 11 + (i - 1) * 3, TX0 + 5, TY0 + 12 + (i - 1) * 3, v) end
+rect(TX0 + 5, TY1 - 5, TX0 + 6, TY1 - 4, "j")
+
+-- ------------------------------------------------------------ ecran (devant la tour)
+local LX0, LY0, LX1, LY1 = 15, 7, 63, 42
 rect(LX0, LY0, LX1, LY1, "c")
 rect(LX0, LY0, LX1, LY0 + 1, "d")               -- arete haute eclairee
 rect(LX0, LY0, LX0 + 1, LY1, "d")               -- arete gauche eclairee
 rect(LX1 - 1, LY0 + 2, LX1, LY1, "b")           -- cote droit a l'ombre
 rect(LX0, LY0, LX0, LY0, "e")
+-- pied
+rect(35, LY1 + 1, 42, LY1 + 4, "b")
+rect(29, LY1 + 5, 48, LY1 + 6, "c")
+rect(29, LY1 + 5, 48, LY1 + 5, "d")
 -- dalle
-local SX0, SY0, SX1, SY1 = 13, 13, 54, 40
+local SX0, SY0, SX1, SY1 = 19, 11, 59, 38
 rect(SX0 - 1, SY0 - 1, SX1 + 1, SY1 + 1, "a")
 
 -- ------------------------------------------------------------ monde de cubes (6x6 par bloc)
 rect(SX0, SY0, SX1, SY1, "f")
 rect(SX0, SY0, SX1, SY0 + 5, "g")
 -- soleil carre et nuage en pave
-rect(SX0 + 20, SY0 + 2, SX0 + 25, SY0 + 7, "h")
-rect(SX0 + 4, SY0 + 5, SX0 + 15, SY0 + 8, "i")
-rect(SX0 + 8, SY0 + 3, SX0 + 13, SY0 + 4, "i")
+rect(SX0 + 15, SY0 + 2, SX0 + 20, SY0 + 7, "h")
+rect(SX0 + 2, SY0 + 5, SX0 + 12, SY0 + 8, "i")
+rect(SX0 + 5, SY0 + 3, SX0 + 10, SY0 + 4, "i")
 -- relief : hauteur (en blocs) de chaque colonne de 6 px, depuis le bas
 local B = 6
 local cols = { 2, 3, 4, 3, 2, 2, 3 }
@@ -106,10 +125,10 @@ for i, hgt in ipairs(cols) do
     end
   end
 end
--- arbre cubique sur la colonne 6
+-- arbre cubique sur la colonne 5
 do
-  local x0 = SX0 + 5 * B
-  local gy = base - 2 * B            -- dessus de la colonne 6
+  local x0 = SX0 + 4 * B
+  local gy = base - 2 * B            -- dessus de la colonne 5
   rect(x0 + 2, gy - 8, x0 + 3, gy - 1, "r")                -- tronc
   rect(x0 - 2, gy - 15, x0 + 7, gy - 8, "v")               -- feuillage
   rect(x0 - 2, gy - 15, x0 + 7, gy - 14, "j")
@@ -118,41 +137,31 @@ end
 -- reflet de dalle en haut a gauche
 rect(SX0, SY0, SX0 + 2, SY0, "i", onset("g"))
 rect(SX0, SY0 + 1, SX0, SY0 + 2, "i", onset("g"))
+-- voyant d'alimentation sous la dalle
+rect(38, LY1 - 1, 39, LY1 - 1, "j")
 
--- ------------------------------------------------------------ charniere et base (clavier en perspective)
-rect(LX0 + 3, LY1 + 1, LX1 - 3, LY1 + 1, "a")
-local BY0, BY1 = LY1 + 2, 57
-for y = BY0, BY1 do
-  local f = (y - BY0) / (BY1 - BY0)
-  local x0 = math.floor(LX0 - 4 * f + 0.5)
-  local x1 = math.floor(LX1 + 4 * f + 0.5)
-  for x = x0, x1 do P[y * FW + x] = "d" end
-end
--- tranche avant de la base
-for y = BY1 - 1, BY1 do
-  for x = LX0 - 4, LX1 + 4 do if P[y * FW + x] then P[y * FW + x] = "b" end end
-end
--- touches : trois rangees en perspective
-for r = 0, 2 do
-  local y = BY0 + 1 + r * 3
-  local f = (y - BY0) / (BY1 - BY0)
-  local x0 = math.floor(LX0 - 4 * f + 0.5) + 3
-  local x1 = math.floor(LX1 + 4 * f + 0.5) - 3
-  local x = x0 + (r % 2)
-  while x + 2 <= x1 do
+-- ------------------------------------------------------------ clavier et souris (devant)
+local KX0, KY0, KX1, KY1 = 12, 52, 53, 59
+rect(KX0, KY0, KX1, KY1, "d")
+rect(KX0, KY1 - 1, KX1, KY1, "b")               -- tranche avant
+for r = 0, 1 do
+  local y = KY0 + 1 + r * 3
+  local x = KX0 + 2 + r
+  while x + 2 <= KX1 - 2 do
     rect(x, y, x + 2, y + 1, "a")
     rect(x, y, x + 2, y, "b")
     x = x + 4
   end
 end
--- barre d'espace et pave tactile
-rect(24, BY0 + 10, 43, BY0 + 10, "a")
-rect(28, BY1 - 3, 39, BY1 - 2, "c")
-rect(28, BY1 - 3, 39, BY1 - 3, "e")
--- autocollant chouette rose, coin bas gauche du clavier
-rect(10, BY1 - 5, 13, BY1 - 3, "w")
-rect(10, BY1 - 6, 10, BY1 - 6, "w"); rect(13, BY1 - 6, 13, BY1 - 6, "w")
-rect(11, BY1 - 5, 11, BY1 - 5, "a"); rect(12, BY1 - 5, 12, BY1 - 5, "a")
+-- souris
+rect(56, 53, 61, 59, "d")
+rect(56, 53, 61, 53, "e")
+rect(58, 53, 58, 55, "a")
+rect(56, 58, 61, 59, "b")
+-- autocollant chouette rose sur la tour (clin d'oeil a ChatChoux)
+rect(TX0 + 8, TY1 - 9, TX0 + 11, TY1 - 7, "w")
+rect(TX0 + 8, TY1 - 10, TX0 + 8, TY1 - 10, "w"); rect(TX0 + 11, TY1 - 10, TX0 + 11, TY1 - 10, "w")
+rect(TX0 + 9, TY1 - 9, TX0 + 9, TY1 - 9, "a"); rect(TX0 + 10, TY1 - 9, TX0 + 10, TY1 - 9, "a")
 
 -- ------------------------------------------------------------ silhouette 2 px
 local all = {}
@@ -197,8 +206,8 @@ local function sparkle(cx, cy, L)
   for key, v in pairs(m) do P[key] = v end
 end
 sparkle(5, 5, 3)
-sparkle(63, 24, 3)
-sparkle(61, 62, 3)
+sparkle(63, 47, 3)
+sparkle(6, 61, 3)
 
 -- ------------------------------------------------------------ sortie
 local pal = { "include ../../palette.pxs", "palette" }

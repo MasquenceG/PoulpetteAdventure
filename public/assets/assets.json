@@ -519,7 +519,7 @@
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/objets/pc_minecraft/item_pc_minecraft.pxs",
       "construire": ".\\assets-src\\build.ps1 -Filtre pc_minecraft",
-      "note": "creation originale (aucune fiche modele), generee par pc_minecraft.lua : l'ordinateur portable de ChatChoux ouvert, un monde de cubes generique a l'ecran (ciel, soleil carre, blocs d'herbe et de terre, arbre cubique, pierre ; ni logo ni typographie du jeu), clavier en perspective, autocollant rose ; etincelles dorees (objet legendaire) ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "note": "creation originale (aucune fiche modele), generee par pc_minecraft.lua : l'ordinateur de ChatChoux, le meme que prop_bureau_pc (tour a LED arc-en-ciel, ecran, clavier, souris), un monde de cubes generique a l'ecran (ciel, soleil carre, blocs d'herbe et de terre, arbre cubique, pierre ; ni logo ni typographie du jeu), autocollant chouette rose ; etincelles dorees (objet legendaire) ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
       "frames": 1,
       "frameWidth": 68,
       "frameHeight": 68
