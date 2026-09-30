@@ -180,7 +180,11 @@ export class TouchControls {
     if (this.joystickPointerId !== null) {
       const o = this.joystickOrigin;
       const p = this.joystickPos;
+      // Les deux planches doivent être prêtes avant de peindre la base : sinon
+      // le repli la redessinerait par-dessus.
       if (
+        !sprites?.image("ui_stick_base") ||
+        !sprites.image("ui_stick_knob") ||
         !uiSpriteCentered(ctx, sprites, "ui_stick_base", 0, o.x, o.y) ||
         !uiSpriteCentered(ctx, sprites, "ui_stick_knob", 0, p.x, p.y)
       ) {

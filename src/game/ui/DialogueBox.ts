@@ -35,9 +35,10 @@ export class DialogueBox {
 
   private readonly skin = new UiSkinCache();
   /** Largeur mesurée du nom (police fixe) : remesurée seulement quand il change. */
-  private speakerMeasured = "";
+  private speakerMeasured: string | null = null;
   private speakerW = 0;
-  private continueW = 0;
+  /** Largeur du rappel « toucher pour continuer » ; -1 tant que non mesurée. */
+  private continueW = -1;
 
   show(speaker: string, lines: string[], picture: HTMLImageElement | null = null): void {
     this.speaker = speaker;
@@ -67,7 +68,13 @@ export class DialogueBox {
     }
 
     const box = uiFitFrame(x, y, w, boxH);
-    if (this.skin.frame(ctx, sprites, box.w, box.h, box.x, box.y) && sprites?.image("ui_nameplate")) {
+    // Toutes les planches doivent être là avant de peindre le cadre : sinon
+    // il serait peint puis recouvert par le repli vectoriel.
+    if (
+      sprites?.image("ui_nameplate") &&
+      sprites.image("ui_picto") &&
+      this.skin.frame(ctx, sprites, box.w, box.h, box.x, box.y)
+    ) {
       this.drawSkinned(ctx, sprites, x, y, w, boxH, box.x, box.y);
       return;
     }
@@ -110,9 +117,12 @@ export class DialogueBox {
     if (this.speakerMeasured !== this.speaker) {
       ctx.font = FONT_SPEAKER;
       this.speakerW = ctx.measureText(this.speaker).width;
+      this.speakerMeasured = this.speaker;
+    }
+    // Largeur du rappel : mesurée une seule fois, indépendamment du nom.
+    if (this.continueW < 0) {
       ctx.font = FONT_CONTINUE;
       this.continueW = ctx.measureText(CONTINUE).width;
-      this.speakerMeasured = this.speaker;
     }
 
     // Languette à cheval sur le bord haut du cadre (tranche de laiton dessous)

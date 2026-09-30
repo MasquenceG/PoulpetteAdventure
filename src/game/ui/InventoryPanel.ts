@@ -127,6 +127,8 @@ export class InventoryPanel {
   private skinH = 0;
   private skinSep = 0;
   private skinTab = -1;
+  /** Facteur d'agrandissement (`UI_PX.k`) de la dernière peinture : les colonnes des pictos en dépendent. */
+  private skinK = 0;
   /** Libellés des onglets : largeur mesurée une fois, position CSS par image. */
   private readonly labelW = [0, 0, 0];
   private readonly tabTextX = [0, 0, 0];
@@ -317,7 +319,8 @@ export class InventoryPanel {
       W !== this.skinW ||
       H !== this.skinH ||
       this.sepY !== this.skinSep ||
-      tabIdx !== this.skinTab
+      tabIdx !== this.skinTab ||
+      k !== this.skinK
     ) {
       this.paintSkin(frameImg, tabImg, divImg, sprites?.image("ui_tab_icons") ?? null, W, H, tabIdx);
     }
@@ -350,6 +353,7 @@ export class InventoryPanel {
     this.skinH = H;
     this.skinSep = this.sepY;
     this.skinTab = tabIdx;
+    this.skinK = UI_PX.k;
 
     paintNineTiled(c, frameImg, 40, 40, FRAME_CORNER, W, H);
     // Séparateur : tige de laiton (lignes 1-3 du sprite) sur `sepY`
