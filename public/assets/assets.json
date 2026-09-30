@@ -537,7 +537,7 @@
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/objets/cle_airbnb/item_cle_airbnb.pxs",
       "construire": ".\\assets-src\\build.ps1 -Filtre cle_airbnb",
-      "note": "creation originale (aucune fiche modele), generee par cle_airbnb.lua : cle moderne en acier (tete plate percee, lame a gorge et a dents) en diagonale, anneau brise et porte-cle bleu pale a goutte d'eau (humide) ; objet de quete, pas legendaire (pas d'etincelles) ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "note": "creation originale (aucune fiche modele), generee par cle_airbnb.lua : cle moderne en acier (tete plate percee, lame a gorge et a dents) en diagonale, anneau brise et porte-cle vert-de-gris a goutte d'eau (humide, teintes du porte-cle de prop_pique_nique_cle) ; objet de quete, pas legendaire (pas d'etincelles) ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
       "frames": 1,
       "frameWidth": 68,
       "frameHeight": 68

@@ -1,6 +1,6 @@
 # Cle de l'AirBnb humide : icone du Sac (objet de quete), genere par cle_airbnb.lua -- ne pas relancer apres retouche manuelle.
 # Natif 68x68, affiche 26x26 px CSS (Sprites.ts drawWidth/drawHeight) = 68 pixels reels a densite 2,625.
-# Palette locale : a..m redefinis ici (acier, porte-cle bleu pale, goutte), le reste vient de palette.pxs.
+# Palette locale : a..m redefinis ici (acier, porte-cle vert-de-gris, goutte), le reste vient de palette.pxs.
 size 68 68
 scale 6
 
@@ -11,13 +11,13 @@ b #6b7888
 c #a2afbd
 d #d0dae4
 e #f5f9fc
-f #3f6f8c
-g #78aac6
-h #a8d3e8
-i #d4eef8
-j #2f86c8
-k #6cc0ee
-m #ffffff
+f #2d4f4c
+g #3f6e6a
+h #5f9a92
+i #8cc4b8
+j #4f8fbf
+k #86bde0
+m #cde8f2
 
 frame item_cle_airbnb 100
 layer main

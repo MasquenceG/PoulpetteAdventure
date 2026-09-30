@@ -9,7 +9,7 @@
 -- plate arrondie percee d'un trou, lame a gorge et a dents), posee en
 -- diagonale comme la cle de l'Appartement miteux pour occuper le cadre de
 -- la meme facon ; mais tout l'oppose en matiere : acier gris-bleu au lieu
--- du laiton, et un porte-cle « humide » : un ovale de plastique bleu pale
+-- du laiton, et un porte-cle « humide » : un ovale de plastique vert-de-gris (teintes du porte-cle de prop_pique_nique_cle)
 -- orne d'une goutte d'eau, accroche par un anneau brise (au lieu du carton
 -- rose et de la ficelle). Lumiere en haut a gauche.
 --
@@ -34,13 +34,13 @@ local LOCAL = {
   { "c", "#a2afbd" }, -- acier : base
   { "d", "#d0dae4" }, -- acier : lumiere
   { "e", "#f5f9fc" }, -- acier : reflet
-  { "f", "#3f6f8c" }, -- porte-cle bleu pale : ombre profonde
-  { "g", "#78aac6" }, -- porte-cle : ombre
-  { "h", "#a8d3e8" }, -- porte-cle : base
-  { "i", "#d4eef8" }, -- porte-cle : lumiere
-  { "j", "#2f86c8" }, -- goutte : bleu
-  { "k", "#6cc0ee" }, -- goutte : clair
-  { "m", "#ffffff" }, -- goutte : reflet
+  { "f", "#2d4f4c" }, -- porte-cle vert-de-gris : ombre profonde
+  { "g", "#3f6e6a" }, -- porte-cle : ombre (teintes de prop_pique_nique_cle)
+  { "h", "#5f9a92" }, -- porte-cle : base
+  { "i", "#8cc4b8" }, -- porte-cle : lumiere
+  { "j", "#4f8fbf" }, -- goutte : bleu (prop_pique_nique_cle)
+  { "k", "#86bde0" }, -- goutte : clair
+  { "m", "#cde8f2" }, -- goutte : reflet
 }
 
 -- repere de la cle : origine au centre de la tete, axe s le long de la
@@ -206,7 +206,7 @@ px.writePxs(app.params.out .. "/item_cle_airbnb.pxs", {
   comment = {
     "Cle de l'AirBnb humide : icone du Sac (objet de quete), genere par cle_airbnb.lua -- ne pas relancer apres retouche manuelle.",
     "Natif 68x68, affiche 26x26 px CSS (Sprites.ts drawWidth/drawHeight) = 68 pixels reels a densite 2,625.",
-    "Palette locale : a..m redefinis ici (acier, porte-cle bleu pale, goutte), le reste vient de palette.pxs.",
+    "Palette locale : a..m redefinis ici (acier, porte-cle vert-de-gris, goutte), le reste vient de palette.pxs.",
   },
   palette = table.concat(pal, "\n") .. "\n",
   frames = { { name = "item_cle_airbnb", ms = 100, layers = { { name = "main", cv = T.cv } } } },
