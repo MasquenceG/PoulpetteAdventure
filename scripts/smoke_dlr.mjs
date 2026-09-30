@@ -51,6 +51,8 @@ const erreurs = [];
 let echecs = 0;
 let nOk = 0;
 function verifie(nom, ok, detail = "") {
+  // Garde-fou : verifie(nom, condition). Des arguments inversés rendraient l'assertion inopérante.
+  if (typeof nom !== "string") throw new Error(`verifie : le nom doit être une chaîne (arguments inversés ?) — reçu ${typeof nom}`);
   if (ok) nOk++;
   else echecs++;
   console.log(`${ok ? "OK   " : "ECHEC"} ${nom}${detail ? " — " + detail : ""}`);
@@ -240,37 +242,37 @@ console.log("--- Partie 1 : grille, monstres, sauvegarde (Node) ---");
     const half = Math.max(def.width, def.height) / 2;
     const c = centre(s.tx, s.ty);
     const nom = `kehrbot(${s.tx},${s.ty})`;
-    verifie(!dlr.collides(c.x, c.y, half), `${nom} : centre sur tuile libre`);
-    verifie(!dlr.collides(c.x, c.y, half + PATROL), `${nom} : disque de patrouille (rayon ${half + PATROL}) sans tuile solide`);
+    verifie(`${nom} : centre sur tuile libre`, !dlr.collides(c.x, c.y, half));
+    verifie(`${nom} : disque de patrouille (rayon ${half + PATROL}) sans tuile solide`, !dlr.collides(c.x, c.y, half + PATROL));
     let cercle = true;
     for (let a = 0; a < 360; a += 5) {
       if (dlr.collides(c.x + Math.cos((a * Math.PI) / 180) * PATROL, c.y + Math.sin((a * Math.PI) / 180) * PATROL, half)) cercle = false;
     }
-    verifie(cercle, `${nom} : 72 points du cercle de patrouille libres`);
+    verifie(`${nom} : 72 points du cercle de patrouille libres`, cercle);
     for (const [zn, [zx, zy]] of Object.entries(ZONES)) {
       const d = Math.hypot(s.tx - zx, s.ty - zy);
-      verifie(d >= 8, `${nom} : à ${d.toFixed(1)} tuiles de ${zn} (>= 8)`);
+      verifie(`${nom} : à ${d.toFixed(1)} tuiles de ${zn} (>= 8)`, d >= 8);
     }
   }
   // Positions cardinales autour du labo (centre du labo : tuile 29,9)
   const [nw, ne, sud, se] = kehrbots;
-  verifie(nw.tx < 29 && nw.ty < 6, "Kehrbot 0 : nord-ouest du labo");
-  verifie(ne.tx > 35 && ne.ty < 6, "Kehrbot 1 : nord-est du labo");
-  verifie(sud.ty > 12 && Math.abs(sud.tx - 29) < 6, "Kehrbot 2 : sud du labo");
-  verifie(se.tx > 35 && se.ty > 12, "Kehrbot 3 : sud-est du labo");
+  verifie("Kehrbot 0 : nord-ouest du labo", nw.tx < 29 && nw.ty < 6);
+  verifie("Kehrbot 1 : nord-est du labo", ne.tx > 35 && ne.ty < 6);
+  verifie("Kehrbot 2 : sud du labo", sud.ty > 12 && Math.abs(sud.tx - 29) < 6);
+  verifie("Kehrbot 3 : sud-est du labo", se.tx > 35 && se.ty > 12);
   const [nord, sudC] = chariots;
   for (const s of chariots) {
     const def = MONSTER_KINDS.chariot_fou;
     const half = Math.max(def.width, def.height) / 2;
     const c = centre(s.tx, s.ty);
     const nom = `chariot_fou(${s.tx},${s.ty})`;
-    verifie(dlr.get(s.tx, s.ty) === Tile.Road && !dlr.collides(c.x, c.y, half), `${nom} : garé sur la route, centre libre`);
+    verifie(`${nom} : garé sur la route, centre libre`, dlr.get(s.tx, s.ty) === Tile.Road && !dlr.collides(c.x, c.y, half));
     // Voie de charge : 200 px vers le haut et vers le bas, sans tuile solide
     let voie = true;
     for (const sens of [-1, 1]) for (let d = 0; d <= 200; d += 4) if (dlr.collides(c.x, c.y + sens * d, half)) voie = false;
-    verifie(voie, `${nom} : voie de charge nord-sud (±200 px) libre`);
+    verifie(`${nom} : voie de charge nord-sud (±200 px) libre`, voie);
   }
-  verifie(nord.ty < 22 && sudC.ty > 22, "Chariots fous : l'un au nord, l'autre au sud de la route");
+  verifie("Chariots fous : l'un au nord, l'autre au sud de la route", nord.ty < 22 && sudC.ty > 22);
 }
 
 // 1d. Simulation du vrai Monster.update
@@ -299,7 +301,7 @@ console.log("--- Partie 1 : grille, monstres, sauvegarde (Node) ---");
       if (dlr.collides(m.x, m.y, 11)) mur++;
     }
     const avance = d0 - Math.hypot(p.x - m.x, p.y - m.y);
-    verifie(avance > 38 && avance < 52 && mur === 0, `kehrbot(${s.tx},${s.ty}) : poursuite lente (${avance.toFixed(1)} px en 1 s, vitesse 45)`);
+    verifie(`kehrbot(${s.tx},${s.ty}) : poursuite lente (${avance.toFixed(1)} px en 1 s, vitesse 45)`, avance > 38 && avance < 52 && mur === 0);
     const m2 = new Monster("kehrbot", c.x, c.y);
     const loin = joueur(-9999, -9999);
     let minX = m2.x, maxX = m2.x, minY = m2.y, maxY = m2.y, mur2 = 0;
@@ -308,7 +310,7 @@ console.log("--- Partie 1 : grille, monstres, sauvegarde (Node) ---");
       if (dlr.collides(m2.x, m2.y, 11)) mur2++;
       minX = Math.min(minX, m2.x); maxX = Math.max(maxX, m2.x); minY = Math.min(minY, m2.y); maxY = Math.max(maxY, m2.y);
     }
-    verifie(mur2 === 0 && maxX - minX > 20 && maxY - minY > 20, `kehrbot(${s.tx},${s.ty}) : patrouille 20 s sans toucher un mur (étendue ${(maxX - minX).toFixed(0)}×${(maxY - minY).toFixed(0)})`);
+    verifie(`kehrbot(${s.tx},${s.ty}) : patrouille 20 s sans toucher un mur (étendue ${(maxX - minX).toFixed(0)}×${(maxY - minY).toFixed(0)})`, mur2 === 0 && maxX - minX > 20 && maxY - minY > 20);
   }
 
   // Chariot fou : sud (le joueur est au sud) puis nord
@@ -324,21 +326,21 @@ console.log("--- Partie 1 : grille, monstres, sauvegarde (Node) ---");
     }
     const i0 = trace.findIndex((r) => r.v > 100);
     const t0 = trace[i0].t;
-    verifie(t0 > 0.45 && t0 < 0.62, `chariot fou ${nomSens} : télégraphe de ${t0.toFixed(2)} s avant la charge (0,5 s)`);
-    verifie(trace.filter((r) => r.t < t0 - 0.02).every((r) => r.v < 1), `chariot fou ${nomSens} : garé et immobile pendant le télégraphe`);
+    verifie(`chariot fou ${nomSens} : télégraphe de ${t0.toFixed(2)} s avant la charge (0,5 s)`, t0 > 0.45 && t0 < 0.62);
+    verifie(`chariot fou ${nomSens} : garé et immobile pendant le télégraphe`, trace.filter((r) => r.t < t0 - 0.02).every((r) => r.v < 1));
     let i1 = i0;
     while (i1 < trace.length && trace[i1].v > 100) i1++;
     const charge = trace.slice(i0, i1);
     const vMax = Math.max(...charge.map((r) => r.v));
-    verifie(vMax > 180 && vMax < 200, `chariot fou ${nomSens} : vitesse de charge ${vMax.toFixed(0)} px/s (190)`);
+    verifie(`chariot fou ${nomSens} : vitesse de charge ${vMax.toFixed(0)} px/s (190)`, vMax > 180 && vMax < 200);
     const fin = charge[charge.length - 1];
-    verifie(Math.abs(fin.dy) > 197 && Math.abs(fin.dy) < 207 && Math.sign(fin.dy) === sens, `chariot fou ${nomSens} : portée ${Math.abs(fin.dy).toFixed(1)} px puis freinage (200)`);
-    verifie(charge.every((r) => Math.abs(r.dx) < 0.01), `chariot fou ${nomSens} : charge verrouillée sur l'axe nord-sud (aucune dérive en x)`);
+    verifie(`chariot fou ${nomSens} : portée ${Math.abs(fin.dy).toFixed(1)} px puis freinage (200)`, Math.abs(fin.dy) > 197 && Math.abs(fin.dy) < 207 && Math.sign(fin.dy) === sens);
+    verifie(`chariot fou ${nomSens} : charge verrouillée sur l'axe nord-sud (aucune dérive en x)`, charge.every((r) => Math.abs(r.dx) < 0.01));
     // Récupération de 1,2 s après la charge ; Poulpette étant encore à portée, elle est suivie du télégraphe (0,5 s) de la charge suivante
     let i2 = i1;
     while (i2 < trace.length && trace[i2].v < 1) i2++;
     const repos = trace[i2].t - trace[i1].t;
-    verifie(i2 < trace.length && repos > 1.6 && repos < 1.85, `chariot fou ${nomSens} : immobile ${repos.toFixed(2)} s après la charge (récupération 1,2 s + télégraphe 0,5 s)`);
+    verifie(`chariot fou ${nomSens} : immobile ${repos.toFixed(2)} s après la charge (récupération 1,2 s + télégraphe 0,5 s)`, i2 < trace.length && repos > 1.6 && repos < 1.85);
   }
   // Dégâts : 2 en charge, 1 au contact (garé)
   {
@@ -346,11 +348,11 @@ console.log("--- Partie 1 : grille, monstres, sauvegarde (Node) ---");
     const m = new Monster("chariot_fou", c.x, c.y);
     const p = joueur(c.x, c.y + 90);
     for (let i = 0; i < 60 * 2; i++) m.update(DT, p, dlr);
-    verifie(p.hits.includes(2), `chariot fou : 2 dégâts en charge (vus : ${[...new Set(p.hits)].join(",")})`);
+    verifie(`chariot fou : 2 dégâts en charge (vus : ${[...new Set(p.hits)].join(",")})`, p.hits.includes(2));
     const m2 = new Monster("chariot_fou", c.x, c.y);
     const p2 = joueur(c.x + 26, c.y);
     m2.update(DT, p2, dlr);
-    verifie(p2.hits.length === 1 && p2.hits[0] === 1, `chariot fou : 1 dégât au contact hors charge (${p2.hits.join(",")})`);
+    verifie(`chariot fou : 1 dégât au contact hors charge (${p2.hits.join(",")})`, p2.hits.length === 1 && p2.hits[0] === 1);
   }
   // Charge contre un mur : s'arrête net, jamais dans une tuile solide
   {
@@ -362,7 +364,7 @@ console.log("--- Partie 1 : grille, monstres, sauvegarde (Node) ---");
       m.update(DT, p, dlr);
       if (dlr.collides(m.x, m.y, 20)) mur++;
     }
-    verifie(mur === 0 && m.y < 43 * T, "chariot fou : la charge s'arrête au mur sud, jamais dans une tuile solide");
+    verifie("chariot fou : la charge s'arrête au mur sud, jamais dans une tuile solide", mur === 0 && m.y < 43 * T);
   }
 }
 
@@ -432,6 +434,10 @@ console.log("--- Partie 1 : grille, monstres, sauvegarde (Node) ---");
   verifie("Objets : clé de quête unique, PC légendaire unique", M.ITEMS.cle_airbnb.unique === true && !M.ITEMS.cle_airbnb.legendary && M.ITEMS.pc_minecraft.legendary === true);
   const spk = v10b({ stage: "active", step: 2, kehrbots: 1, chariots: 0 }, { spawnsKilled: { "dlr:0": 5000, "dlr:4": 6000 } });
   verifie("spawnsKilled « dlr:<indice> » conservé", spk?.spawnsKilled["dlr:0"] === 5000 && spk.spawnsKilled["dlr:4"] === 6000);
+  q = v10b({ stage: "active", step: 2, kehrbots: M.DLR_KEHRBOTS, chariots: M.DLR_CHARIOTS })?.quests.capDlr;
+  verifie("capDlr : étape 2 avec compteurs pleins promue à l'étape 3 (pas de quête bloquée)", q?.step === 3, JSON.stringify(q));
+  const vestes = v10b({ stage: "none", step: 0, kehrbots: 0, chariots: 0 }, { inventory: { cle_appartement: 1, veste_choupisson: 5 } });
+  verifie("Inventaire : la veste de Choupisson (objet unique) est plafonnée à 1 à la lecture", vestes?.inventory.veste_choupisson === 1 && M.ITEMS.veste_choupisson.unique === true && M.ITEMS.veste_choupisson.legendary === true, JSON.stringify(vestes?.inventory));
   verifie("AUDUN_ENABLED est faux (carte d'Audun-le-Tiche pas écrite)", M.AUDUN_ENABLED === false);
 }
 
@@ -789,6 +795,28 @@ console.log("D. Clé, porte et PC");
   await marcheVers(airbnbB.outsideSpawn, { carteBfs: dlrOuvert });
   await marcheVers({ x: airbnbB.doorX, y: airbnbB.doorY }, { carteBfs: dlrOuvert });
   verifie("D. clé déjà en poche au chargement : la porte est ouverte, sans dialogue", (await attendCarte("airbnbHumide", 4000)) && (await porteAffichages()) === 0, JSON.stringify(await etat()));
+  await ferme();
+}
+
+// Correctif de la PR #50 : la veste de Choupisson (donnée avec la clé de l'appartement) ne s'empile plus à chaque chargement
+console.log("D'. Veste de Choupisson : pas d'empilement au rechargement");
+{
+  // Sauvegarde d'avant la veste (clé sans veste) : la veste est rattrapée une fois, puis reste à 1 après chaque rechargement
+  await ouvre(sauvegarde({ currentMap: "dlr", inventory: { dst_math: 1, terrine: 1, cle_appartement: 1 } }), { god: true, freezeMonsters: true, overlay: true }, 800);
+  const veste = [];
+  for (let i = 0; i < 4; i++) {
+    await pause(5600); // autosave inconditionnelle (5 s)
+    veste.push((await lireSave()).inventory?.veste_choupisson ?? 0);
+    await p.reload({ waitUntil: "networkidle" });
+    await pause(800);
+  }
+  verifie("Veste de Choupisson : 1 seule après 4 rechargements successifs", veste.every((n) => n === 1), JSON.stringify(veste));
+  await ferme();
+  // Une veste déjà empilée par l'ancien bug est ramenée à 1
+  await ouvre(sauvegarde({ currentMap: "dlr", inventory: { dst_math: 1, terrine: 1, cle_appartement: 1, veste_choupisson: 3 } }), { god: true, freezeMonsters: true, overlay: true }, 800);
+  await pause(5600);
+  const sv = await lireSave();
+  verifie("Veste de Choupisson : une pile de 3 (ancien bug) ramenée à 1", sv.inventory?.veste_choupisson === 1, JSON.stringify(sv.inventory));
   await ferme();
 }
 

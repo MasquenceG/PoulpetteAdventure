@@ -387,6 +387,8 @@ function sanitizeCapDlr(v: Record<string, unknown>): DlrQuest {
   else if (stage === "done") step = 5;
   let kehrbots = clampInt(v.kehrbots, 0, DLR_KEHRBOTS, 0);
   let chariots = clampInt(v.chariots, 0, DLR_CHARIOTS, 0);
+  // Compteurs pleins à l'étape 2 : la carte est nettoyée (étape 3), sinon la quête resterait bloquée
+  if (stage === "active" && step === 2 && kehrbots >= DLR_KEHRBOTS && chariots >= DLR_CHARIOTS) step = 3;
   // La carte nettoyée (étape 3 et suivantes) a forcément ses compteurs pleins.
   if (stage === "none") {
     kehrbots = 0;
@@ -429,7 +431,8 @@ function sanitize(data: Record<string, unknown>): SaveData {
   const rawInv = (data.inventory ?? {}) as Record<string, unknown>;
   const inventory: Inventory = {};
   for (const id of Object.keys(ITEMS) as ItemId[]) {
-    const n = clampInt(rawInv[id], 0, STACK_MAX, 0);
+    // Un objet unique ne dépasse jamais 1 (répare aussi une veste déjà empilée par un ancien chargement)
+    const n = clampInt(rawInv[id], 0, ITEMS[id].unique ? 1 : STACK_MAX, 0);
     if (n > 0) inventory[id] = n;
   }
 

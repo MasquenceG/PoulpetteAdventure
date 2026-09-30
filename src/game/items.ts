@@ -57,7 +57,8 @@ export const ITEMS: Record<ItemId, ItemDef> = {
     name: "Veste de Choupisson",
     color: "#6b7d8f",
     heal: 0,
-    legendary: true
+    legendary: true,
+    unique: true // un seul exemplaire : plafonné à 1 par addItem et à la lecture de la sauvegarde
   },
   cle_appartement: {
     id: "cle_appartement",

@@ -987,8 +987,9 @@ le game-master ; même échelle que `MONSTER_KINDS`) :
   pique-nique sur la carte ; taille et plan de l'intérieur de l'AirBnb humide.
 - « Carte nettoyée des monstres » alors que les monstres réapparaissent :
   compter les chatouilles dans la quête (4 + 2) ou suspendre le respawn à DLR
-  jusqu'à la fin de la quête ? (recommandé : compteurs dans `capDlr`, pas de
-  respawn tant que la quête n'est pas rendue).
+  jusqu'à la fin de la quête ? *Choix par défaut implémenté* : compteurs dans
+  `capDlr` (étapes 1 et 2), et dès qu'ils sont pleins (étape 3) DLR se vide sans
+  respawn.
 - Comment « chatouiller » un Chariot fou (le Kehrbot « se met en veille » ;
   rien d'écrit pour le Chariot).
 - Le PC avec Minecraft n'a aucun rôle écrit (ni porte à débloquer ni prérequis

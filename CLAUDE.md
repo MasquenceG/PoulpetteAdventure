@@ -234,7 +234,8 @@ Beta 1**.
   `Sprites.ts` mais pas livrées. Dialogues provisoires marqués
   `TODO(narrative)`. `DLR_MONSTER_SPAWNS` : ne jamais réordonner (clés
   `dlr:<indice>`). Bus vers Audun-le-Tiche : `AUDUN_ENABLED` (constants.ts)
-  faux tant que la carte n'existe pas. Test de fumée : `scripts/smoke_dlr.mjs`.- **Porte verrouillée de l'Appartement miteux** : `Game.ts::checkLockedDoor`
+  faux tant que la carte n'existe pas. Test de fumée : `scripts/smoke_dlr.mjs`.
+- **Porte verrouillée de l'Appartement miteux** : `Game.ts::checkLockedDoor`
   affiche le dialogue « Porte fermée » à l'approche sans la clé. Test de
   fumée à la marche : `scripts/smoke_luxembourg_porte.mjs`.
 - **Carte du monde** (branche `claude/luxembourg-assets`, en attente de
@@ -333,12 +334,14 @@ l'écran « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1
 - `src/game/items.ts` — définitions d'objets et piles d'inventaire.
 - `src/game/entities/` — Player (stats par niveau, Propulsion, vitesse selon le
   terrain), Npc (couleur de placeholder par PNJ), Monster (8 types dont Kehrbot et Chariot fou de DLR, 2
-  machines à états génériques : Chat/Chat sauvage/Renert en poursuite simple,
-  Crabe/Mouette/Pigeon en chargeur télégraphié via `updateCharger` — la
+  machines à états génériques : Chat/Chat sauvage/Renert/Kehrbot en poursuite simple,
+  Crabe/Mouette/Pigeon/Chariot fou en chargeur télégraphié via `updateCharger`
+  (configurable par monstre : `telegraphTime`, `chargeDist`, `lockAxisY`) — la
   Mouette et le Pigeon patrouillent pendant leur « idle » au lieu de rester
   immobiles comme le Crabe ; Pigeon grand-ducal et Renert rôdent à
-  Luxembourg-Ville, points dans `LUXEMBOURG_MONSTER_SPAWNS`, sprites pas
-  encore dessinés),
+  Luxembourg-Ville, points dans `LUXEMBOURG_MONSTER_SPAWNS`, sprites
+  dessinés ; Kehrbot et Chariot fou rôdent à DLR, points dans
+  `DLR_MONSTER_SPAWNS`, sprites pas encore dessinés),
   Bubble (pool de projectiles pré-alloué, inutilisé depuis le retrait du
   Gloutonet — prêt pour un futur ennemi à distance).
 - `src/game/render/Sprites.ts` — banc de sprites : charge les planches déclarées

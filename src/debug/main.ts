@@ -529,6 +529,8 @@ function syncCapDlr(): void {
   }
   if (cd.stage === "done") cd.step = 5;
   else if (cd.step === 0) cd.step = 1;
+  // Étape 2 avec compteurs pleins : la carte est nettoyée (étape 3), comme `sanitizeCapDlr`
+  if (cd.step === 2 && cd.kehrbots >= DLR_KEHRBOTS && cd.chariots >= DLR_CHARIOTS) cd.step = 3;
   if (cd.step >= 3) {
     cd.kehrbots = DLR_KEHRBOTS;
     cd.chariots = DLR_CHARIOTS;

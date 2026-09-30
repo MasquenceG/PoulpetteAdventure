@@ -30,6 +30,16 @@ adapté à un projet solo : date, branche/PR, résumé.
 - Dialogues **provisoires** (`TODO(narrative)`), sprites non dessinés
   (planches déclarées, repli placeholder). `/debug` : scénarios, cartes,
   téléports et formulaire `capDlr`. Test : `scripts/smoke_dlr.mjs`.
+
+- **Correctif de la PR #50** : la veste de Choupisson (`veste_choupisson`) n'était
+  pas `unique` et le constructeur de `Game` en rajoutait une à chaque chargement
+  quand la clé de l'appartement était en poche : le Sac empilait une veste par
+  rechargement. Désormais `unique: true` (plafonnée à 1 par `addItem` et par la
+  lecture de la sauvegarde, qui ramène une pile existante à 1), rattrapage
+  conditionnel à l'absence de la veste. Test : `scripts/smoke_dlr.mjs`.
+- `sanitizeCapDlr` et `/debug` : « étape 2 avec compteurs pleins » est promue à
+  l'étape 3 (la quête ne reste plus bloquée).
+
 ### 2026-09-30 — documentation : DLR (Allemagne), texte seulement
 
 - **DLR (Allemagne), cinquième carte, reprise dans `GAME_DESIGN.md`** d'après

@@ -643,7 +643,9 @@ export class Game {
     if ((this.inventory.cle_appartement ?? 0) > 0) this.maps.luxembourg.unlockAppartementMiteux();
     // La veste se ramasse avec la clé : une sauvegarde d'avant l'objet, qui a
     // déjà la clé, la reçoit sans repasser à Clausen.
-    if ((this.inventory.cle_appartement ?? 0) > 0) addItem(this.inventory, "veste_choupisson", 1);
+    if ((this.inventory.cle_appartement ?? 0) > 0 && (this.inventory.veste_choupisson ?? 0) === 0) {
+      addItem(this.inventory, "veste_choupisson", 1);
+    }
     // Même principe pour la porte de l'AirBnb humide, à DLR (clé de la table de pique-nique).
     if ((this.inventory.cle_airbnb ?? 0) > 0) this.maps.dlr.unlockAirbnbHumide();
     this.enterMap(this.currentMapId, null, false);
