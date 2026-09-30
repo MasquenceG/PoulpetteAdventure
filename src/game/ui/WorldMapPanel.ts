@@ -159,9 +159,9 @@ export class WorldMapPanel {
   /** Décalage entier (unités monde) du fond peint, recalculé à chaque `draw`. */
   private bgOffsetX = 0;
   private bgOffsetY = 0;
-  /** Segment de route à deux points, réutilisé à chaque image (pas d'allocation au rendu). */
   /** Cadre de la fiche de destination, mis en cache (voir UiSkinCache). */
   private readonly cardSkin = new UiSkinCache();
+  /** Segment de route à deux points, réutilisé à chaque image (pas d'allocation au rendu). */
   private readonly boatSegment: [number, number][] = [
     [0, 0],
     [0, 0]
@@ -324,10 +324,12 @@ export class WorldMapPanel {
           uiSlice(ctx, sprites, "ui_button", 0, devX, devY, bwu, BUTTON_H, BUTTON_CAP, 0);
           uiEnd(ctx);
           const baseline = toCss(devY + BUTTON_TEXT_ROW * k) + 5;
+          ctx.save();
           ctx.lineJoin = "round";
           ctx.lineWidth = 3;
           ctx.strokeStyle = "#2a1c24";
           ctx.strokeText(label, bx + bw / 2, baseline);
+          ctx.restore();
           ctx.fillStyle = "#ffffff";
           ctx.fillText(label, bx + bw / 2, baseline);
         } else {
@@ -548,10 +550,12 @@ export class WorldMapPanel {
     const y = p.y + MARKER_R * this.scale + 16;
     ctx.font = "12px monospace";
     ctx.textAlign = "center";
+    ctx.save();
     ctx.lineJoin = "round";
     ctx.lineWidth = 3;
     ctx.strokeStyle = "#2a1c24";
     ctx.strokeText(d.name, p.x, y);
+    ctx.restore();
     ctx.fillStyle = "#ffffff";
     ctx.fillText(d.name, p.x, y);
   }

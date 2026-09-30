@@ -11,6 +11,13 @@ adapté à un projet solo : date, branche/PR, résumé.
 
 ### 2026-09-29 — branche `claude/interface-menu-sac`
 
+- **Réserves de la revue tech-lead corrigées** : rappel « toucher pour
+  continuer » mesuré même sans nom de locuteur, cache du Sac repeint quand
+  `UI_PX.k` change, onglet Quêtes resserré quand la liste toucherait le rappel
+  de fermeture (pire cas : 3 quêtes finies + Luxembourg étape 5), replis
+  vectoriels complets (joystick, dialogue), cœurs (pas ≥ 16, police de repli
+  déplacée), `lineJoin` de la carte du monde isolé par `save`/`restore`.
+
 - **Bouton du menu et panneau du Sac en pixel art Aseprite** (étape 7
   « Interface », en attente de l'avis de l'utilisateur), socle de style de
   tout le HUD (`assets-src/ui/README.md`, palette `assets-src/ui/palette_ui.pxs`) :

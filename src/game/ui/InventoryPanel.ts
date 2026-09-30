@@ -77,6 +77,20 @@ const FONT_HINT = "11px monospace";
 const HINT_A = "toucher";
 const HINT_B = "pour fermer";
 
+/** Espacement des lignes de l'onglet Quêtes (px CSS) : normal, ou resserré si la liste toucherait le rappel de fermeture. */
+interface QuestSpacing {
+  /** Quête terminée (une ligne). */
+  done: number;
+  /** Titre de quête -> première étape. */
+  head: number;
+  /** Étape -> étape suivante. */
+  step: number;
+  /** Blanc après une quête en cours de Normandie. */
+  gap: number;
+}
+const Q_NORMAL: QuestSpacing = { done: 24, head: 22, step: 20, gap: 4 };
+const Q_COMPACT: QuestSpacing = { done: 20, head: 20, step: 18, gap: 2 };
+
 /**
  * Panneau du sac : 3 onglets (Sac / Poulpette / Quêtes).
  * Met le jeu en pause quand ouvert. Tap sur un aliment = consommation.
@@ -110,6 +124,8 @@ export class InventoryPanel {
   private rowItemY: number[] = [];
   /** Hauteur tapable d'une rangée d'objet (30, moins si le Sac est plein). */
   private rowTapH = 30;
+  /** Espacement courant de l'onglet Quêtes (choisi à chaque image, sans allocation). */
+  private qSpacing: QuestSpacing = Q_NORMAL;
 
   // --- habillage pixel art
   /** Vrai si le cadre pixel art est dessiné à cette image. */
@@ -655,6 +671,8 @@ export class InventoryPanel {
       return;
     }
 
+    this.chooseQuestSpacing(welcome, voyage, capNormandie, capLuxembourg, ly);
+
     // Quête tutoriel
     if (welcome.stage === "done") {
       ly = this.doneLine(ctx, sprites, "Bienvenue chez les Guilis", lx, ly);
@@ -662,7 +680,7 @@ export class InventoryPanel {
       ctx.fillStyle = TEXT_GOLD;
       ctx.font = "bold 15px monospace";
       ctx.fillText("Bienvenue chez les Guilis", lx, ly);
-      ly += 22;
+      ly += this.qSpacing.head;
       ctx.font = "13px monospace";
       ly = this.stepLine(ctx, sprites, welcome.kills >= 3, `Chatouiller 3 Chats (${welcome.kills}/3)`, lx, ly);
       ly = this.stepLine(ctx, sprites, welcome.shells >= 3, `Ramasser 3 coquillages (${welcome.shells}/3)`, lx, ly);
@@ -678,7 +696,7 @@ export class InventoryPanel {
       ctx.fillStyle = TEXT_GOLD;
       ctx.font = "bold 15px monospace";
       ctx.fillText("Cap sur l'île du Dodo", lx, ly);
-      ly += 22;
+      ly += this.qSpacing.head;
       ctx.font = "13px monospace";
       const steps: Array<[boolean, string]> = [
         [voyage.step > 1, "Aider Guili à préparer Le Bato"],
@@ -701,7 +719,7 @@ export class InventoryPanel {
       ctx.fillStyle = TEXT_GOLD;
       ctx.font = "bold 15px monospace";
       ctx.fillText("Cap sur la Normandie", lx, ly);
-      ly += 22;
+      ly += this.qSpacing.head;
       ctx.font = "13px monospace";
       const cnSteps: Array<[boolean, string]> = [
         [capNormandie.step >= 1, "Repenser à ChatChoux et Choupisson (revoir la photo)"],
@@ -713,7 +731,7 @@ export class InventoryPanel {
       const cnVisible = Math.min(cnSteps.length, capNormandie.step + 1);
       for (let i = 0; i < cnVisible; i++) ly = this.stepLine(ctx, sprites, cnSteps[i][0], cnSteps[i][1], lx, ly);
       if (capNormandie.step === 3) ly = this.arrowLine(ctx, sprites, "Direction : ESIGELEC !", lx, ly);
-      ly += 4;
+      ly += this.qSpacing.gap;
     }
 
     // Quête « Cap sur le Luxembourg »
@@ -721,7 +739,7 @@ export class InventoryPanel {
     ctx.fillStyle = TEXT_GOLD;
     ctx.font = "bold 15px monospace";
     ctx.fillText("Cap sur le Luxembourg", lx, ly);
-    ly += 22;
+    ly += this.qSpacing.head;
     ctx.font = "13px monospace";
     const clSteps: Array<[boolean, string]> = [
       [capLuxembourg.step >= 1, "Prendre le bus à Normandie"],
@@ -735,25 +753,66 @@ export class InventoryPanel {
     if (capLuxembourg.step === 5) this.arrowLine(ctx, sprites, "Direction : DLR ?", lx, ly);
   }
 
+  /**
+   * Choisit l'espacement des lignes de l'onglet Quêtes : normal, ou resserré
+   * quand la dernière ligne viendrait toucher le rappel « toucher [sac] pour
+   * fermer » (pire cas : trois quêtes finies + Luxembourg à l'étape 5 avec la
+   * flèche). Même parcours que `drawQuests`, sans rien dessiner ni allouer.
+   */
+  private chooseQuestSpacing(
+    welcome: WelcomeQuest,
+    voyage: VoyageQuest,
+    capNormandie: NormandyQuest,
+    capLuxembourg: LuxembourgQuest,
+    startY: number
+  ): void {
+    let done = 0;
+    let heads = 0;
+    let lines = 0;
+    let gap = 0;
+    if (welcome.stage === "done") {
+      done++;
+      if (voyage.stage === "done") {
+        done++;
+        if (capNormandie.stage !== "none") {
+          if (capNormandie.step >= 4) done++;
+          else {
+            heads++;
+            lines += Math.min(4, capNormandie.step + 1) + (capNormandie.step === 3 ? 1 : 0);
+            gap = Q_NORMAL.gap;
+          }
+          if (capLuxembourg.stage !== "none") {
+            heads++;
+            lines += Math.min(5, capLuxembourg.step + 1) + (capLuxembourg.step === 5 ? 1 : 0);
+          }
+        }
+      }
+    }
+    // Dernière ligne de texte, espacement normal, en pixels CSS sous le haut du panneau
+    const last = startY - this.py + done * Q_NORMAL.done + heads * Q_NORMAL.head + Math.max(0, lines - 1) * Q_NORMAL.step + gap;
+    // Le rappel occupe environ les 25 derniers pixels du panneau
+    this.qSpacing = lines > 0 && last > this.ph - 30 ? Q_COMPACT : Q_NORMAL;
+  }
+
   /** Quête terminée : une ligne cochée, titre grisé. Renvoie la ligne suivante. */
   private doneLine(ctx: CanvasRenderingContext2D, sprites: SpriteBank | undefined, title: string, x: number, y: number): number {
     ctx.fillStyle = "rgba(255,255,255,0.55)";
     ctx.font = "bold 15px monospace";
     this.markLine(ctx, sprites, MARK_CHECK, "✓", title, x, y);
-    return y + 24;
+    return y + this.qSpacing.done;
   }
 
   /** Étape d'une quête : puce (bulle) ou coche verte. */
   private stepLine(ctx: CanvasRenderingContext2D, sprites: SpriteBank | undefined, done: boolean, label: string, x: number, y: number): number {
     ctx.fillStyle = done ? TEXT_SUCCESS : "#ffffff";
     this.markLine(ctx, sprites, done ? MARK_CHECK : MARK_BULLET, done ? "✓" : "•", label, x, y);
-    return y + 20;
+    return y + this.qSpacing.step;
   }
 
   /** Prochaine chose à faire : flèche de laiton, texte or. */
   private arrowLine(ctx: CanvasRenderingContext2D, sprites: SpriteBank | undefined, text: string, x: number, y: number): number {
     ctx.fillStyle = TEXT_GOLD;
     this.markLine(ctx, sprites, MARK_ARROW, "→", text, x, y);
-    return y + 20;
+    return y + this.qSpacing.step;
   }
 }

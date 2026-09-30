@@ -2508,13 +2508,13 @@ export class Game {
     // Cœurs : l'espacement se resserre quand Poulpette a beaucoup de PV
     const maxHp = this.player.maxHp;
     const spacing = Math.max(14, Math.min(24, (this.width * 0.45) / maxHp));
-    ctx.font = `${Math.max(12, spacing - 4)}px monospace`;
     ctx.textAlign = "left";
     if (this.sprites.has("ui_heart")) {
       // Cœurs pixel art (pixels d'interface, voir ui/UiPixels.ts) : même
-      // espacement, arrondi au pixel d'interface pour rester sur une grille.
+      // espacement, arrondi au pixel d'interface pour rester sur une grille ;
+      // jamais plus serré que la largeur du cœur (pas de chevauchement).
       const k = UI_PX.k;
-      const step = Math.max(12, Math.round(spacing / UI_PX.css)) * k;
+      const step = Math.max(HEART_W + 1, Math.round(spacing / UI_PX.css)) * k;
       const x0 = toDevice(22) - ((HEART_W * k) >> 1);
       const y0 = toDevice(24) - ((HEART_H * k) >> 1);
       uiBegin(ctx);
@@ -2523,6 +2523,7 @@ export class Game {
       }
       uiEnd(ctx);
     } else {
+      ctx.font = `${Math.max(12, spacing - 4)}px monospace`;
       for (let i = 0; i < maxHp; i++) {
         ctx.fillStyle = i < this.player.hp ? "#e64a4a" : "rgba(255,255,255,0.25)";
         ctx.fillText("♥", 14 + i * spacing, 32);
