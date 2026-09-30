@@ -9,6 +9,16 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-30 — branche `claude/veste-choupisson-assets`
+
+- **Veste de Choupisson, assets Aseprite** : `prop_table_cle` refait (40×32,
+  2 frames inchangées : veste étalée manches ouvertes, clé plus grande en
+  travers de la manche, porte-clé rose qui pend devant le chant sombre ;
+  frame 1 transparente, la veste et la clé se prenant ensemble) et icône
+  légendaire `item_veste_choupisson` (68×68, étincelles dorées), sources dans
+  `assets-src/objets/table_cle/` et `assets-src/objets/veste_choupisson/`.
+  Le code de l'objet est livré à part. Test : `scripts/smoke_veste_table.mjs`.
+
 ### 2026-09-29 — branche `claude/interface-menu-sac`
 
 - **Onglets Sac et Quêtes défilants** (30/09) : le contenu défile dans une
