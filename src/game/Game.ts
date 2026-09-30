@@ -325,9 +325,9 @@ const CHAREL_LINES = [
 const KEY_TABLE_FOUND = [
   "Sur une table au fond, une veste oubliée… Poulpette la reconnaît aussitôt : celle de Choupisson !",
   "Une clé dépasse d'une poche. Quelle tête en l'air, ce Choupisson !",
-  "Poulpette empoche la clé, le cœur battant. Elle sait maintenant où chercher : leur appartement."
+  "Poulpette emporte la veste et la clé, le cœur battant. Elle sait maintenant où chercher : leur appartement."
 ];
-const KEY_TABLE_REPEAT = ["La veste de Choupisson… Poulpette l'a déjà fouillée. La clé est bien dans son sac."];
+const KEY_TABLE_REPEAT = ["La table du fond est vide : Poulpette a déjà pris la veste de Choupisson et la clé."];
 
 const KITCHEN_FLAVOR = [
   "La cuisine est minuscule, et pas très nette : un évier plein, une plaque poussiéreuse.",
@@ -530,6 +530,9 @@ export class Game {
     // Même principe que la Boucherie/le Rotomagus pour la porte de
     // l'Appartement miteux, à Luxembourg-Ville.
     if ((this.inventory.cle_appartement ?? 0) > 0) this.maps.luxembourg.unlockAppartementMiteux();
+    // La veste se ramasse avec la clé : une sauvegarde d'avant l'objet, qui a
+    // déjà la clé, la reçoit sans repasser à Clausen.
+    if ((this.inventory.cle_appartement ?? 0) > 0) addItem(this.inventory, "veste_choupisson", 1);
     this.enterMap(this.currentMapId, null, false);
 
     this.controls = new TouchControls(canvas);
@@ -1191,12 +1194,13 @@ export class Game {
         } else {
           this.dialogue.show("Table du fond", KEY_TABLE_FOUND);
           this.onDialogueEnd = () => {
+            this.gainItem("veste_choupisson", 1);
             this.gainItem("cle_appartement", 1);
             this.maps.luxembourg.unlockAppartementMiteux();
             if (this.capLuxembourg.stage === "active" && this.capLuxembourg.step < 2) {
               this.capLuxembourg.step = 2;
             }
-            this.showHint("La clé de l'appartement miteux est dans le sac !", 4);
+            this.showHint("La veste de Choupisson et la clé de l'appartement miteux sont dans le sac !", 4);
           };
         }
         return;
@@ -2294,14 +2298,16 @@ export class Game {
 
     if (this.currentMapId === "clausenBar") {
       // La veste de Choupisson et la clé ne sont pas peintes dans la carte :
-      // le moteur pose `prop_table_cle` sur le plateau de la table du fond,
-      // frame 0 (veste + clé) tant que la clé n'est pas dans le Sac, frame 1
-      // (veste seule) ensuite. Même condition que le tap (handleTap), déduite
-      // de l'inventaire : rien à sauvegarder. Sans le sprite, rien de plus
-      // n'est dessiné (rendu d'avant).
-      const table = this.maps.clausenBar.keyTable;
-      const frame = (this.inventory.cle_appartement ?? 0) > 0 ? 1 : 0;
-      this.sprites.draw(ctx, "prop_table_cle", frame, table.x, table.y + KEY_TABLE_PROP_DY);
+      // le moteur pose `prop_table_cle` (frame 0, veste + clé) sur le plateau
+      // de la table du fond tant que la clé n'est pas dans le Sac. Une fois
+      // prises (ensemble, voir handleTap), la table est vide : rien n'est
+      // dessiné (la frame 1, veste seule, n'est plus utilisée). Même condition
+      // que le tap, déduite de l'inventaire : rien à sauvegarder. Sans le
+      // sprite, rien de plus n'est dessiné (rendu d'avant).
+      if ((this.inventory.cle_appartement ?? 0) === 0) {
+        const table = this.maps.clausenBar.keyTable;
+        this.sprites.draw(ctx, "prop_table_cle", 0, table.x, table.y + KEY_TABLE_PROP_DY);
+      }
     }
   }
 

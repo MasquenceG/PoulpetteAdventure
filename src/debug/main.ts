@@ -934,6 +934,7 @@ const SCENARIOS: Scenario[] = [
       luxembourgReady(d);
       d.quests.capLuxembourg = { stage: "active", step: 2 };
       d.inventory.cle_appartement = 1;
+      d.inventory.veste_choupisson = 1;
       addUnique(d.flags.seen, "luxembourg:arrival");
       placeAt(d, "clausenBar", clausenBar.counterFront);
       return d;
@@ -947,6 +948,7 @@ const SCENARIOS: Scenario[] = [
       luxembourgReady(d);
       d.quests.capLuxembourg = { stage: "active", step: 3 };
       d.inventory.cle_appartement = 1;
+      d.inventory.veste_choupisson = 1;
       addUnique(d.flags.seen, "luxembourg:arrival");
       placeAt(d, "luxembourg", { x: luxembourg.belvalSpot.x, y: luxembourg.belvalSpot.y + TILE });
       return d;
@@ -960,6 +962,7 @@ const SCENARIOS: Scenario[] = [
       luxembourgReady(d);
       d.quests.capLuxembourg = { stage: "active", step: 5 };
       d.inventory.cle_appartement = 1;
+      d.inventory.veste_choupisson = 1;
       addUnique(d.flags.seen, "luxembourg:arrival", "bus:depart", "luxembourg:dlr_hint");
       placeAt(d, "luxembourg", luxembourg.spawn);
       return d;

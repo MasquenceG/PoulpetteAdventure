@@ -54,7 +54,7 @@ interface BagSection {
  */
 const BAG_SECTIONS = [
   { title: null, legendary: false, items: ["beignet", "coquillage", "cassonade", "cle_appartement"] },
-  { title: "Objets légendaires", legendary: true, items: ["dst_math", "terrine"] }
+  { title: "Objets légendaires", legendary: true, items: ["dst_math", "terrine", "veste_choupisson"] }
 ] as const satisfies readonly BagSection[];
 
 /** Garde-fou de compilation : `never` (donc erreur) si un `ItemId` ne figure dans aucune section. */
@@ -68,6 +68,7 @@ const ITEM_SPRITES: Record<ItemId, SpriteId> = {
   cassonade: "item_cassonade",
   dst_math: "item_dst_math",
   terrine: "item_terrine",
+  veste_choupisson: "item_veste_choupisson",
   cle_appartement: "item_cle_appartement"
 };
 

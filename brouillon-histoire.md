@@ -30,6 +30,21 @@ la Normandie**.
 
 ## Normandie
 
+Bâtiments accessibles :
+- Premier appartement : ouvert dès le début, c'est l'ancien appartement de ChatChoux et Choupisson (vide). Centre de la carte. Une note sur la table pousse Poulpette vers ESIGELEC.
+- ESIGELEC : ouvert dès le début, au nord entre la mer et l'appartement. Poulpette y entre par le **Hall d'entrée** (où elle croise Geoffrey), puis par la porte du fond vers **Devoir surveillé** (la salle de DST de math).
+- Boucherie de Yoann : au sud-ouest. Ouverte avec le DST de math de ChatChoux.
+- Rotomagus : au nord-est, restaurant de viande. Ouvert avec la terrine de Yoann.
+
+Objets legendaires :
+- DST de math de ChatChoux : sur le bureau du prof, dans Devoir surveillé (ESIGELEC). Débloque la Boucherie de Yoann.
+- Terrine de Yoann : offerte par Yoann dans sa Boucherie. Débloque le Rotomagus.
+
+Monstres :
+- Chats sauvages : dans le bocage (est, sud et ouest de la carte).
+- Mouettes : sur la façade nord, au bord de la mer.
+- (Les 3 Vaches du champ au sud-est ne sont pas des monstres : simples animaux d'ambiance.)
+
 **Cap sur la Normandie.** Poulpette retourne voir la Grosse Marmotte, qui
 lui dit les avoir vus pour la dernière fois en Normandie, dans leur
 appartement — et débloque Le Bato vers cette destination.
@@ -79,7 +94,14 @@ Bâtiments accessibles :
 - Appartement miteux : ouvert avec la clé de l'appartement. Bâtiment rose de l'extérieur. Blanc avec parquet à l'intérieur.
 - Clausen : ouvert dès le début, c'est un endroit avec des bars. Lieu où Poulpette trouve la clé de l'appartement.
 - Gare centrale : zone de transport pour Normandie <-> Luxembourg
-- Belval : ancienne zone industrielle rénovée en zone d'activité.
+- Belval : ancienne zone industrielle rénovée en zone d'activité (une place ouverte, pas un bâtiment : c'est là qu'apparaît Petit-Choupisson).
+
+Objets legendaires :
+- Veste de choupisson
+
+Monstres :
+- Pigeons grand-ducaux : sur les pavés de Luxembourg-Ville (4 points).
+- Renerts : des renards qui rôdent dans les rues et espaces verts (3 points), d'après le poème luxembourgeois *De Renert*.
 
 Poulpette arrive en train à Gare centrale. Elle se balade sans indications jusqu'à trouver Clausen.
 Clausen est l'endroit où se retrouvent les jeunes : un seul bar où il est possible d'entrer. C'est un bar moderne avec un alambic en cuivre au milieu.
@@ -98,11 +120,22 @@ Poulpette retourne à la Gare centrale, et elle a le choix : elle peut soit reto
 
 > curseur narrative-designer
 
-## DLR
+## DLR (Allemagne)
 
 carte: aussi grande que Normandie
 sol: béton et espace vert, style site de recherche industrielle 
-style: grand centre de recherche allemand avec du béton, route pour voitures et bâtiment en béton allemand
+style: grand centre de recherche allemand avec du béton, une route pour voitures à l'ouest et bâtiments en béton allemand
+
+Bâtiments accessibles : 
+- Laboratoire mecatronique
+
+Objet legendaire :
+- PC avec Minecraft
+
+Poulpette arrive a DLR ! Elle s'empresse d'explorer ce site de recherche. Elle croise un allemand qui a l'air rigolo.
+Il parle anglais et dit qu'il s'appelle Christof. C'est un Allemand. Poulpette qui baragrouine un peu l'anglais demande:
+"Dou you no ife chatChoux ize ici ?"
+Christof rigole et dit qu'elle
 
 ## Audun-Le-Tiche
 
@@ -110,16 +143,31 @@ carte: plus petite que Normandie
 sol: a toi de voir, regarde des images de Audun-le-Tiche
 style: ville-village ancien post aire miniere
 
+Bâtiments accessibles : 
+- 
+
+Objet legendaire :
+- 
+
 ## Port de Sóller
 
 carte: aussi grande que Normandie
 sol: Port de Sóller est une crique (recherche sur internet si besoin) donc mer à gauche/pavé
 style: Port de Sóller
 
+Bâtiments accessibles : 
+- 
+
+Objet legendaire :
+- 
+
 ## Est de la Moselle frontalière
 
 carte: belle, verdoyante, avec la riviere qui passe, des maison magnifique
 sol: de l'herbe
 style: jardin d'eden
+
+Bâtiments accessibles : 
+- Maison de chatChoux et choupisson : c'est la très grande maison de chatChoux et choupisson
 
 C'est la fin du jeu. Poulpette, chatChoux et choupisson vont tous enssemble dans leur nouvelle maison à la frontiere du Luxembourg.

@@ -9,6 +9,15 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+- **Veste de Choupisson (objet légendaire)** : ramassée en même temps que la
+  clé de l'appartement, sur la table du fond de Clausen (`veste_choupisson`,
+  section « Objets légendaires » du Sac, pastille de couleur en attendant le
+  sprite `item_veste_choupisson`). La table est ensuite vide (plus de sprite
+  posé dessus). Une sauvegarde qui a déjà la clé reçoit la veste au
+  chargement : pas de bump de `SAVE_VERSION`.
+- **Vache qui n'aime pas le maïs** : `vache1` répond « Je n'aime pas le
+  maïs... Euh, Meuuuh ! », les deux autres gardent « Meuuuh. ».
+
 ### 2026-09-29 — branche `claude/interface-menu-sac`
 
 - **Onglets Sac et Quêtes défilants** (30/09) : le contenu défile dans une
