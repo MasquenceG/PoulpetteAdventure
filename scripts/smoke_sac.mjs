@@ -11,7 +11,7 @@
 //      interrupteur Sons : bascule (piste verte, réglage sauvegardé) ;
 //   5. le bouton referme le Sac ;
 //   6. captures sur 16:9 1080p (densité 1) et au repli densité 2 ;
-//   7. aucune erreur console, aucune requête en échec.
+//   7. aucune erreur console, aucune requête en échec (le défilement des onglets Sac\n//      et Quêtes a son propre test : smoke_sac_defilement.mjs).
 //
 // Depuis la racine, recette officielle (même conteneur Docker que le build,
 // jamais deux conteneurs séparés — voir CLAUDE.md) :
@@ -219,29 +219,9 @@ for (const [nom, vp, dpr] of [
   await ctx.close();
 }
 
-// 7. Pire cas de l'onglet Quêtes : trois quêtes finies + Luxembourg à l'étape 5
-// (avec la flèche) — la dernière ligne ne doit pas toucher le rappel « toucher
-// [sac] pour fermer » (bande de 25 px CSS en bas du panneau).
-{
-  const worst = save("guilis", 784, 232, {
-    quests: {
-      welcome: { stage: "done", kills: 3, shells: 3 },
-      voyage: { stage: "done", step: 4, gloutonets: 0, cassonade: 0 },
-      capNormandie: { stage: "active", step: 4 },
-      capLuxembourg: { stage: "active", step: 5 }
-    }
-  });
-  const { ctx, p } = await ouvrir(worst, VP, DPR, "quetes-pire-cas");
-  await tap(p, g.bx, g.by);
-  await tap(p, g.px + (g.pw * 5) / 6, g.py + 18);
-  const img = await shot(p, "sac-quetes-pire-cas");
-  // Texte or de la flèche (« Direction : DLR ? ») : doit rester au-dessus de la bande du rappel
-  const orBande = compte(img, DPR, "ffd76a", g.px + 20, g.py + g.ph - 24, g.px + g.pw - 20, g.py + g.ph - 8);
-  const orListe = compte(img, DPR, "ffd76a", g.px + 20, g.py + 200, g.px + g.pw - 20, g.py + g.ph - 26);
-  verifie("Quêtes, pire cas : ligne de la flèche présente au-dessus du rappel", orListe > 100, `${orListe} px or`);
-  verifie("Quêtes, pire cas : rien d'or dans la bande du rappel de fermeture", orBande === 0, `${orBande} px or`);
-  await ctx.close();
-}
+// 7. Pire cas de l'onglet Quêtes (trois quêtes finies + Luxembourg à l'étape 5) et longues
+// listes du Sac : le contenu défile (barre, glissé, inertie, molette, zones de tap qui
+// suivent) — voir scripts/smoke_sac_defilement.mjs.
 
 for (const r of resultats) console.log(r);
 console.log("ERREURS :", erreurs.length ? erreurs.join(" | ") : "aucune");

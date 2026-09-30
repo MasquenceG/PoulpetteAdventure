@@ -393,6 +393,7 @@ export class InventoryPanel {
   private anchorScroll = 0;
   private lastY = 0;
   private lastT = 0;
+  private velFresh = false;
 
   // --- habillage pixel art
   /** Vrai si le cadre pixel art est dessiné à cette image. */
@@ -481,6 +482,7 @@ export class InventoryPanel {
         this.dragging = true;
         this.anchorY = y;
         this.anchorScroll = this.scroll;
+        this.velFresh = true;
         this.lastY = y;
         this.lastT = time;
         return false;
@@ -492,7 +494,9 @@ export class InventoryPanel {
         const dt = time - this.lastT;
         if (dt > 0) {
           const inst = (-(y - this.lastY) / dt) * 1000;
-          this.vel += (inst - this.vel) * (dt / (dt + VEL_TAU_MS));
+          // Première mesure : telle quelle (sinon la vitesse démarre de 0 et sous-estime un coup de pouce bref)
+          this.vel = this.velFresh ? inst : this.vel + (inst - this.vel) * (dt / (dt + VEL_TAU_MS));
+          this.velFresh = false;
           this.lastY = y;
           this.lastT = time;
         }
