@@ -11,6 +11,19 @@ adapté à un projet solo : date, branche/PR, résumé.
 
 ### 2026-09-29 — branche `claude/interface-menu-sac`
 
+- **Onglets Sac et Quêtes défilants** (30/09) : le contenu défile dans une
+  fenêtre coupée sous le séparateur (onglets et rappel de fermeture fixes) ;
+  glissé au doigt avec petite inertie et bornes strictes, molette de souris,
+  un geste de plus de 8 px n'est jamais un tap (on ne consomme plus un objet
+  par erreur), zones de tap qui suivent le décalage. Barre de défilement de
+  laiton (rail, pouce crème, flèches) seulement si ça déborde. Le contenu est
+  piloté par des données (`BAG_SECTIONS`, `QUEST_DEFS` : une nouvelle quête =
+  une entrée), mesuré une fois et mis en cache ; les libellés trop longs se
+  replient. Le mode compact des quêtes disparaît. Routage : `TouchControls`
+  relaie glissés et molette au panneau (`onPanelPointer`, `onPanelWheel`),
+  `Game.update` fait avancer l'inertie. Format de sauvegarde inchangé.
+  Test : `scripts/smoke_sac_defilement.mjs`.
+
 - **Réserves de la revue tech-lead corrigées** : rappel « toucher pour
   continuer » mesuré même sans nom de locuteur, cache du Sac repeint quand
   `UI_PX.k` change, onglet Quêtes resserré quand la liste toucherait le rappel

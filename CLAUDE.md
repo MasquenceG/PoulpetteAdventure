@@ -238,6 +238,14 @@ Beta 1**.
   règles de style de tout le HUD (palette, cadre 9 tranches, médaillons,
   barre) sont dans `assets-src/ui/README.md`. Test de fumée :
   `scripts/smoke_sac.mjs`.
+- **Défilement du Sac et des Quêtes** (même branche) : `InventoryPanel` garde
+  l'en-tête et le pied fixes ; le contenu (liste de lignes construite depuis
+  `BAG_SECTIONS` et `QUEST_DEFS`, hauteur mesurée puis mise en cache) défile
+  dans une fenêtre coupée, au doigt (`TouchControls.onPanelPointer`, inertie
+  dans `update(dt)`, un geste de plus de 8 px n'est jamais un tap) et à la
+  molette (`onPanelWheel`), avec barre de laiton. Ajouter une quête ou une
+  section d'objets = une entrée de tableau (voir les commentaires en tête de
+  `InventoryPanel.ts`). Test de fumée : `scripts/smoke_sac_defilement.mjs`.
 - **Reste du HUD, même style** (même branche, en attente de l'avis de
   l'utilisateur) : bouton d'attaque (épée de bois) et jauge de Propulsion en
   perles, joystick, cœurs, boîte de dialogue, bandeau d'indice, bannière de

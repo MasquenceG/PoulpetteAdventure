@@ -114,6 +114,20 @@ assets-src\ui\interface` (⚠️ écrase les retouches des `.pxs`), puis
 `.\assets-src\build.ps1 -Filtre ui\interface`. Test en jeu :
 `scripts/smoke_sac.mjs`.
 
+### Barre de défilement (Sac et Quêtes)
+
+Sans nouveau PNG : rectangles de couleur pleine posés à des positions
+entières de pixels d'interface (`InventoryPanel.drawScrollbar`). Colonne de 5
+pixels contre le bord droit du cadre (à 12 pixels du bord), visible
+seulement si le contenu dépasse. **Rail** : contour prune `O` (#2a1c24),
+intérieur de laiton sombre `V` (#8f5a17) ; **pouce** de 3 pixels de large,
+crème `C` (#f7eecb) avec lumière `L` (#fdf9e6) en haut et à gauche, ombre `s`
+(#e3cfae) en bas et à droite, hauteur proportionnelle à la part visible
+(10 pixels au minimum) ; **flèches** de 3 lignes (1, 3, 5 colonnes) aux deux
+bouts, laiton clair `Y` (#fbe7a0) s'il reste du contenu de ce côté, `V`
+sinon. Les cases du Sac s'arrêtent 4 pixels avant la barre quand elle est
+là. Repli sans le cadre : rail et pouce translucides simples.
+
 ### Deuxième passe : le reste du HUD (`hud/hud.lua`)
 
 | Sprite | Taille × frames | Découpe | Frames / usage |

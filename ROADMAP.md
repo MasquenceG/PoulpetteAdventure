@@ -484,6 +484,13 @@ et validée avant la suivante :
      flèche) à la place des émojis, fiche, bouton ✕ et bouton vert de la
      carte du monde, cadre du panneau de la maison (désactivé ; ses boutons
      restent vectoriels). Test : `scripts/smoke_interface.mjs`.
+   - [x] **Sac et Quêtes défilants** (30/09/2026, en attente de l'avis de
+     l'utilisateur) : contenu piloté par des données (`BAG_SECTIONS`,
+     `QUEST_DEFS` dans `InventoryPanel.ts` : ajouter une quête = une entrée),
+     hauteur mesurée et mise en cache, glissé au doigt avec inertie et bornes,
+     tap distinct du glissé (> 8 px), molette, barre de défilement de laiton
+     (rail, pouce crème, flèches), libellés longs repliés. Remplace le mode
+     compact des quêtes. Test : `scripts/smoke_sac_defilement.mjs`.
    - [ ] Écran titre (fonctionnalité à coder, pas seulement un asset) ;
      boutons du panneau de la maison quand il sera réactivé.
 8. **Le bus, Luxembourg-Ville et la carte du monde** — code posé (session du
