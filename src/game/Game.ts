@@ -178,10 +178,10 @@ const MAP_BACKGROUNDS: Partial<Record<MapId, SpriteId>> = {
   clausenBar: "map_clausen_bar",
   appartementMiteux: "map_appartement_miteux",
   appartementMiteuxChambre: "map_appartement_miteux_chambre",
-  // Pas encore dessinées : rendu par tuiles (placeholders) tant que le PNG n'est pas livré
-  dlr: "map_dlr",
   laboMecatronique: "map_labo_mecatronique",
-  airbnbHumide: "map_airbnb_humide"
+  airbnbHumide: "map_airbnb_humide",
+  // Pas encore dessinée : rendu par tuiles (placeholders) tant que le PNG n'est pas livré
+  dlr: "map_dlr"
 };
 
 /** Planche de sprites par type de ressource ramassable. */
