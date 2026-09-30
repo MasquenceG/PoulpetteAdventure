@@ -268,7 +268,7 @@ attendant sa réécriture.
 | --- | --- | --- |
 | **DST de math de ChatChoux** (`dst_math`) | Sur le bureau du prof, dans **Devoir surveillé** (ESIGELEC, Normandie — voir section 4) | 1 des 3 objets uniques légendaires de la première amélioration de la maison. **Implémenté** : tap sur le bureau pour le récupérer (une seule fois). Débloque aussi la porte de la Boucherie de Yoann (voir section 4). |
 | **Terrine de Yoann** (`terrine`) | Offerte par **Yoann**, dans la **Boucherie de Yoann** (Normandie — voir section 4) | 1 des 3 objets uniques légendaires de la première amélioration de la maison. **Implémenté** : Yoann l'offre la première fois qu'on lui parle (une seule fois). |
-| *(1 emplacement libre)* | — | Le troisième objet unique légendaire de ce trio n'est pas encore nommé ni situé — à inventer dans une prochaine session. |
+| **Veste de Choupisson** (`veste_choupisson`) | Sur la table du fond de **Clausen** (Luxembourg-Ville — voir section 4), avec la clé | Objet unique légendaire, **ramassé en même temps que la clé de l'appartement miteux** (même tap, une seule fois ; une sauvegarde qui a déjà la clé la reçoit au chargement). Pas encore de sprite (pastille de couleur). |
 
 ✅ **Le DST de math et la Terrine de Yoann sont ramassables** (`dst_math`,
 `terrine` dans `items.ts`) et s'affichent dans une section dédiée
@@ -415,7 +415,8 @@ pixel-artist, tant que la carte n'est pas peinte.
 (15×9 tuiles intérieures) où paissent les **3 Vaches** (voir section 2) —
 implémentées : elles errent au hasard dans l'enclos sans jamais en sortir
 (`Npc.wander`, borné à `Normandie.ts::cowPasture`), à vitesse lente. On peut
-leur parler (elles répondent juste « Meuuuh. », pas de quête, pas de « ! »
+leur parler (deux répondent juste « Meuuuh. », la troisième, `vache1`, dit
+« Je n'aime pas le maïs... Euh, Meuuuh ! » ; pas de quête, pas de « ! »
 au-dessus de la tête) mais elles n'ont aucune autre fonction.
 
 ### Luxembourg-Ville

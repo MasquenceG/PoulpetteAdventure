@@ -186,6 +186,7 @@ export const SPRITES = {
   item_cassonade: S("item_cassonade.png", 1, 68, 68, 26, 26),
   item_dst_math: S("item_dst_math.png", 1, 68, 68, 26, 26),
   item_terrine: S("item_terrine.png", 1, 68, 68, 26, 26),
+  item_veste_choupisson: S("item_veste_choupisson.png", 1, 68, 68, 26, 26),
   item_cle_appartement: S("item_cle_appartement.png", 1, 68, 68, 26, 26),
   // Interface pixel art (assets-src/ui/interface/, règles : assets-src/ui/
   // README.md) : dessinée en « pixels d'interface », affichés à un nombre
