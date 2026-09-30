@@ -44,13 +44,22 @@ interface BagSection {
   title: string | null;
   /** Case au bord de laiton (objets légendaires). */
   legendary: boolean;
-  items: ItemId[];
+  items: readonly ItemId[];
 }
 
-const BAG_SECTIONS: BagSection[] = [
+/**
+ * NOUVEL OBJET (`ItemId` dans `items.ts`) : le placer dans une section
+ * ci-dessous, sinon il n'apparaîtrait jamais dans le Sac. Un oubli fait
+ * échouer `npm run build` (voir `BAG_LISTS_EVERY_ITEM`).
+ */
+const BAG_SECTIONS = [
   { title: null, legendary: false, items: ["beignet", "coquillage", "cassonade", "cle_appartement"] },
   { title: "Objets légendaires", legendary: true, items: ["dst_math", "terrine"] }
-];
+] as const satisfies readonly BagSection[];
+
+/** Garde-fou de compilation : `never` (donc erreur) si un `ItemId` ne figure dans aucune section. */
+type UnlistedItem = Exclude<ItemId, (typeof BAG_SECTIONS)[number]["items"][number]>;
+export const BAG_LISTS_EVERY_ITEM: [UnlistedItem] extends [never] ? true : never = true;
 
 /** Icône de chaque objet ; sans planche livrée, la pastille de couleur reste. */
 const ITEM_SPRITES: Record<ItemId, SpriteId> = {
@@ -165,6 +174,8 @@ const QUEST_DEFS: QuestDef[] = [
     title: "Cap sur le Luxembourg",
     visible: (s) =>
       s.welcome.stage === "done" && s.voyage.stage === "done" && s.capNormandie.stage !== "none" && s.capLuxembourg.stage !== "none",
+    // Le jeu n'écrit pas encore le stage "done" de cette quête. Quand ce sera le cas, l'entrée
+    // se réduira à une ligne cochée et perdra l'indice « Direction : DLR ? » (comme Normandie).
     finished: (s) => s.capLuxembourg.stage === "done",
     shown: (s) => s.capLuxembourg.step + 1,
     steps: [
@@ -369,12 +380,15 @@ export class InventoryPanel {
     capNormandie: { stage: "none", step: 0 },
     capLuxembourg: { stage: "none", step: 0 }
   };
-  private textIndent = 0;
+  /** Retrait du texte après chaque marque (repli sans habillage : largeur du glyphe, mesurée à la construction). */
+  private readonly markIndent = [0, 0, 0, 0];
 
   /** Fenêtre de contenu à l'écran (px CSS) et, habillé, ses lignes/colonnes d'interface. */
   private winTop = 0;
   private winBottom = 0;
   private winH = 0;
+  /** Bord gauche (px CSS) de la colonne de la barre de défilement : aucun tap d'objet à partir de là. */
+  private barX = 0;
   private winTopRow = 0;
   private winBotRow = 0;
   /** Défilement (px CSS, 0 = haut), bornes, vitesse d'inertie (px/s), décalage arrondi réellement dessiné. */
@@ -572,7 +586,8 @@ export class InventoryPanel {
     }
     // Objets du Sac : la zone de tap d'une rangée suit son décalage à l'écran,
     // et rien hors de la fenêtre de contenu n'est tapable.
-    if (this.tab === "sac" && this.inWindow(x, y)) {
+    // Sur la colonne de la barre de défilement (contenu qui défile), aucun tap d'objet.
+    if (this.tab === "sac" && this.inWindow(x, y) && !(this.scrollable && x >= this.barX)) {
       const rel = y - this.winTop + this.drawOff;
       const rows = this.rows;
       for (let i = 0; i < rows.length; i++) {
@@ -709,6 +724,8 @@ export class InventoryPanel {
       this.winBottom = this.py + this.ph - WIN_BOTTOM_MARGIN;
     }
     this.winH = Math.max(0, this.winBottom - this.winTop);
+    // Colonne de la barre (marge de 6 px CSS pour le pouce)
+    this.barX = (this.skinned ? (this.gx + (this.gw - BAR_RIGHT) * UI_PX.k) / UI_PX.dpr : this.px + this.pw - 14) - 6;
   }
 
   // ------------------------------------------------------------ habillage
@@ -996,8 +1013,9 @@ export class InventoryPanel {
     const s = this.qsrc;
     // Retrait du texte après la marque : sprite (pixels d'interface) ou glyphe de repli
     ctx.font = FONT_STEP;
-    this.textIndent = this.skinned ? MARK * UI_PX.css + 3 : ctx.measureText("✓ ").width;
-    const maxW = this.pw - TEXT_LEFT - TEXT_RIGHT_MARGIN - this.textIndent;
+    for (let m = 0; m < MARK_GLYPH.length; m++) {
+      this.markIndent[m] = this.skinned ? MARK * UI_PX.css + 3 : ctx.measureText(`${MARK_GLYPH[m]} `).width;
+    }
     let b = Q_FIRST_BASE;
     let last = b;
     let any = false;
@@ -1020,13 +1038,13 @@ export class InventoryPanel {
         const step = def.steps[i];
         const done = step.done(s);
         const label = typeof step.label === "string" ? step.label : step.label(s);
-        b = this.pushWrapped(ctx, label, done ? TEXT_SUCCESS : TEXT_WHITE, done ? MARK_CHECK : MARK_BULLET, b, maxW);
+        b = this.pushWrapped(ctx, label, done ? TEXT_SUCCESS : TEXT_WHITE, done ? MARK_CHECK : MARK_BULLET, b);
         last = b;
         b += Q_STEP;
       }
       const hint = def.next ? def.next(s) : null;
       if (hint) {
-        b = this.pushWrapped(ctx, hint, TEXT_GOLD, MARK_ARROW, b, maxW);
+        b = this.pushWrapped(ctx, hint, TEXT_GOLD, MARK_ARROW, b);
         last = b;
         b += Q_STEP;
       }
@@ -1044,8 +1062,10 @@ export class InventoryPanel {
    * Ligne d'étape (marque puis texte) repliée sur `maxW` ; les lignes de suite
    * s'alignent sous le texte. Renvoie la ligne de base de la dernière ligne.
    */
-  private pushWrapped(ctx: CanvasRenderingContext2D, text: string, color: string, mark: number, base: number, maxW: number): number {
+  private pushWrapped(ctx: CanvasRenderingContext2D, text: string, color: string, mark: number, base: number): number {
     ctx.font = FONT_STEP;
+    const indent = this.markIndent[mark];
+    const maxW = this.pw - TEXT_LEFT - TEXT_RIGHT_MARGIN - indent;
     const words = text.split(" ");
     let line = "";
     let b = base;
@@ -1053,7 +1073,7 @@ export class InventoryPanel {
     for (let i = 0; i < words.length; i++) {
       const cand = line === "" ? words[i] : `${line} ${words[i]}`;
       if (line !== "" && ctx.measureText(cand).width > maxW) {
-        this.pushStepLine(line, color, first ? mark : -1, b);
+        this.pushStepLine(line, color, first ? mark : -1, b, indent);
         first = false;
         b += Q_WRAP_STEP;
         line = words[i];
@@ -1061,12 +1081,12 @@ export class InventoryPanel {
         line = cand;
       }
     }
-    this.pushStepLine(line, color, first ? mark : -1, b);
+    this.pushStepLine(line, color, first ? mark : -1, b, indent);
     return b;
   }
 
-  private pushStepLine(text: string, color: string, mark: number, base: number): void {
-    this.pushText(base, text, FONT_STEP, color, mark, mark >= 0 ? TEXT_LEFT : TEXT_LEFT + this.textIndent);
+  private pushStepLine(text: string, color: string, mark: number, base: number, indent: number): void {
+    this.pushText(base, text, FONT_STEP, color, mark, mark >= 0 ? TEXT_LEFT : TEXT_LEFT + indent);
   }
 
   /** Dessine les lignes visibles de la liste (culling), décalées du défilement. */

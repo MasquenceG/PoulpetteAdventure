@@ -339,6 +339,10 @@ for (const [nom, vp, dpr] of [
     const p0 = pouce(await A.shot(), g);
     await A.molette(20); // rangée du beignet : moitié haute sortie de la fenêtre
     await A.shot("defil-sac-20");
+    // Tap franc sur la colonne de la barre de défilement, en face de la rangée du beignet : rien
+    await A.tap(g.px + g.pw - 12, g.py + 50);
+    let st0 = await A.stocks();
+    verifie("Sac : un tap franc sur la barre de défilement ne consomme pas la rangée voisine", (st0.inventory?.beignet ?? 3) === 3 && st0.player?.hp === 3, `beignet ${st0.inventory?.beignet}, PV ${st0.player?.hp}`);
     // 39 px sous le haut du panneau : sur la rangée décalée mais au-dessus de la fenêtre (séparateur)
     await A.tap(g.px + 140, g.py + 39);
     let st = await A.stocks();

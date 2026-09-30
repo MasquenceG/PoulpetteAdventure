@@ -23,6 +23,10 @@ adapté à un projet solo : date, branche/PR, résumé.
   relaie glissés et molette au panneau (`onPanelPointer`, `onPanelWheel`),
   `Game.update` fait avancer l'inertie. Format de sauvegarde inchangé.
   Test : `scripts/smoke_sac_defilement.mjs`.
+  Réserves tech-lead : un tap sur la colonne de la barre ne consomme plus la
+  rangée voisine, garde-fou de compilation si un `ItemId` manque dans
+  `BAG_SECTIONS`, retrait des lignes de suite mesuré par marque (repli), tap
+  parasite d'un doigt posé avant l'ouverture du Sac ignoré.
 
 - **Réserves de la revue tech-lead corrigées** : rappel « toucher pour
   continuer » mesuré même sans nom de locuteur, cache du Sac repeint quand

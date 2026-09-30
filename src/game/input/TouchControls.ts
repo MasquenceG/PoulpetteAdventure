@@ -75,7 +75,7 @@ export class TouchControls {
   private joystickPos = { x: 0, y: 0 };
   private readonly joystickRadius = 48;
 
-  private tapStart: { id: number; x: number; y: number; time: number } | null = null;
+  private tapStart: { id: number; x: number; y: number; time: number; mode: InputMode } | null = null;
   private attackHold: { id: number; start: number } | null = null;
 
   private attackZone: ButtonZone = { cx: 0, cy: 0, r: 42 };
@@ -130,7 +130,7 @@ export class TouchControls {
       return;
     }
     // Candidat tap + joystick
-    this.tapStart = { id: e.pointerId, x, y, time: performance.now() };
+    this.tapStart = { id: e.pointerId, x, y, time: performance.now(), mode: this.inputMode };
     if (this.inputMode === "inventory") this.onPanelPointer?.("down", x, y, e.timeStamp, e.pointerId);
     if (this.inputMode === "game" && this.joystickPointerId === null) {
       this.joystickPointerId = e.pointerId;
@@ -170,10 +170,14 @@ export class TouchControls {
       this.attackHold = null;
     }
     // Glissé dans le panneau du Sac : le panneau tranche, et un glissé n'est jamais un tap.
+    // Un doigt posé en mode `game` puis relevé Sac ouvert (ouvert par un autre doigt) n'a jamais été
+    // relayé au panneau : son tap ne doit pas tomber dans le panneau (`stale`).
+    const stale = this.inputMode === "inventory" && this.tapStart?.id === e.pointerId && this.tapStart.mode !== "inventory";
     const dragged =
-      this.inputMode === "inventory" &&
-      this.tapStart?.id === e.pointerId &&
-      (this.onPanelPointer?.("up", e.offsetX, e.offsetY, e.timeStamp, e.pointerId) ?? false);
+      stale ||
+      (this.inputMode === "inventory" &&
+        this.tapStart?.id === e.pointerId &&
+        (this.onPanelPointer?.("up", e.offsetX, e.offsetY, e.timeStamp, e.pointerId) ?? false));
     if (
       !dragged &&
       this.tapStart &&
