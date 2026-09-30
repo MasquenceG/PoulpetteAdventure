@@ -425,6 +425,15 @@
       "frameWidth": 144,
       "frameHeight": 144
     },
+    "monster_kehrbot.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/monstres/kehrbot/monster_kehrbot.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre kehrbot",
+      "note": "creation originale (kehrbot.lua) : aspirobot gris clair a anneau vert menthe, visiere a deux yeux de diodes, brosses orange ; 4 frames de glisse (brosses qui tournent) ; natif 144x144 (3x), affiche 48x48 en jeu",
+      "frames": 4,
+      "frameWidth": 144,
+      "frameHeight": 144
+    },
     "item_coquillage.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/objets/coquillage/item_coquillage.pxs",
