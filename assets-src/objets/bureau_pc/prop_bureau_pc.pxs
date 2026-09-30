@@ -1,0 +1,75 @@
+# PC de ChatChoux (Minecraft a l'ecran) pose sur le bureau de l'AirBnb humide (prop_bureau_pc).
+# 1 frame 38x32, 1 pixel = 1 unite monde. Dessine tant que pc_minecraft n'est pas dans le Sac.
+# Genere par bureau_pc.lua, puis retouchable a la main (ne plus relancer le script ensuite).
+# Pose par le moteur en (368, 66) sur map_airbnb_humide (Game.ts::drawPaintedMapOverlays).
+size 38 32
+scale 8
+
+include ../../palette.pxs
+palette
+O #1a1d20    # contour
+1 #1c1f24    # plastique noir : ombre
+2 #2c3038    # plastique noir
+3 #3e444e    # plastique noir : lumiere
+4 #59616d    # plastique noir : reflet
+a #4f86d8    # ciel haut
+b #7aaaf0    # ciel
+c #a4c8f8    # ciel bas
+y #fff4a0    # soleil
+z #f0c840    # soleil : bord
+w #f4f8fc    # nuage, reticule
+g #3f8a2a    # herbe : ombre
+h #5cb838    # herbe
+i #8ada5a    # herbe : lumiere
+d #5a3a1e    # terre : ombre
+e #7a5230    # terre
+f #9a6c40    # terre : lumiere
+t #7c7c82    # pierre
+u #5e5e64    # pierre : ombre
+n #6a4a28    # tronc
+l #2f7a24    # feuilles : ombre
+m #48a034    # feuilles
+r #dcecff    # reflet de l'ecran
+5 #f04a5a    # LED rouge
+6 #f8c040    # LED jaune
+7 #50d070    # LED verte
+8 #50a0f0    # LED bleue
+v #c8ccd2    # touches
+x #9aa0a8    # touches : ombre
+p #86765a    # ombre sur le plateau clair
+q #6a5c44    # ombre sur le plateau sombre
+frame pc 100
+layer pc
+......................................
+..........OOOOOOOOOOOOOOOOOOOOOOOOO...
+.........O4444444444444444444444444O..
+.........O32aaaraaaaaaaaaaaaaaaaa21O..
+.........O32aaraaaaaaaaaaaazzzaaa21O..
+.........O32abwwwwwbbbbbbbbzyzbbb21O..
+.........O32bbwwwwwwbbbbbbbzzzbbb21O..
+..OOOOOOOO32bbbbbbbbbbbbbbbbbbbbb21O..
+.O4444444O32cmmmmmcccccccccccccii21O..
+.O3222221O32cmlmlmccccwccciiihhhh21O..
+.O3222221O32clmmmlcccwiwhhhhhhhhh21O..
+.O3211121O32ccnniiiiihwhhgfefefef21O..
+.O3222221O32irnnhhhhhgfeffefeefde21O..
+.O3211121O32rhnnhggfeefedefedfeed21O..
+.O3222221O32geeffeefedeeddeeduttu21O..
+.O3222221O32efedeedeedtuttdeutttu21O..
+.O3252221O32ddedtutdttuttuttuutuu21Op.
+.O3262221O3222222222222222222222221Op.
+.O3272221O3222222222227222222222221O..
+.O3282221O3111111111111111111111111O..
+.O3222221OOOOOOOOOOOO322OOOOOOOOOOO...
+.O3222221OqqqqpppOOOO322OOOOpppppp....
+.O3222221Op.....O33333333333O.........
+.O3222221Op.....O22222222221Op........
+.O3222721OpOOOOOOOOOOOOOOOOOOpOOO.....
+.O3222221OO333333333333333333Ov43O....
+.O3222221OO2vxvxvxvxvxvxvxvx2O333Op...
+.O3222221OO2xvxvvvvvvvvvxvxv2O333Op...
+..OOOOOOOpO222222222222222222OOOOpp...
+...ppppppp.OOOOOOOOOOOOOOOOOOppppp....
+............qqqqqqqqqqqqqqqqqq........
+......................................
+

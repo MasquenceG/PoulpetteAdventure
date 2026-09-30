@@ -514,9 +514,9 @@ do
   Rc(385, 83, 387, 95, WD[2]); Rc(387, 83, 387, 95, WD[1])
   Rc(347, 95, 362, 96, WD[1])
   -- tasse au chat, dans le coin droit du plateau
-  Rc(382, 68, 386, 73, C("f0ece2")); Rc(382, 68, 386, 68, C("fbf8f0")); Rc(386, 69, 386, 73, C("cfc8b8"))
-  Rc(383, 69, 385, 69, C("4a3524")); Rc(387, 70, 387, 71, C("f0ece2"))
-  cv:set(383 - X0, 71 - Y0, C("3a3434")); cv:set(385 - X0, 71 - Y0, C("3a3434"))
+  Rc(383, 68, 387, 73, C("f0ece2")); Rc(383, 68, 387, 68, C("fbf8f0")); Rc(387, 69, 387, 73, C("cfc8b8"))
+  Rc(384, 69, 386, 69, C("4a3524")); Rc(388, 70, 388, 71, C("f0ece2"))
+  cv:set(384 - X0, 71 - Y0, C("3a3434")); cv:set(386 - X0, 71 - Y0, C("3a3434"))
   R:piece(cv, X0, Y0, LINE)
   R:castShadow(346, 68, 389, 96, 3)
   -- aureoles de tasse sur le plateau
