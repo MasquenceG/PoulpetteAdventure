@@ -9,6 +9,22 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-30 — documentation : DLR (Allemagne), texte seulement
+
+- **DLR (Allemagne), cinquième carte, reprise dans `GAME_DESIGN.md`** d'après
+  la version de l'utilisateur (`brouillon-histoire.md`, curseur du
+  narrative-designer avancé jusqu'à Audun-le-Tiche). **Aucun code** : tout
+  est marqué « à implémenter ». Histoire (section 1), PNJ **Christof** (2),
+  monstres **Kehrbot** et **Chariot fou** (2), clé de l'AirBnb humide et
+  **PC avec Minecraft** (3), carte DLR avec Laboratoire mécatronique, arrêt
+  de bus et AirBnb humide (4), liaisons Luxembourg-Ville ↔ DLR → Audun-le-Tiche
+  (5, avec le diagramme), quête **Cap sur DLR** (6, nom proposé), noms figés (7).
+  Lecture retenue : **Anaelle** est le prénom sous lequel Christof connaît
+  ChatChoux. Les dialogues ne sont pas écrits (retirés par l'utilisateur).
+- `ROADMAP.md` : section « DLR — cinquième carte » (checklist, stats
+  indicatives des monstres, points ouverts). `README.md` : renvoi vers
+  `GAME_DESIGN.md`.
+
 ### 2026-09-30 — branche `claude/veste-choupisson-assets`
 
 - **Veste de Choupisson, assets Aseprite** : `prop_table_cle` refait (40×32,

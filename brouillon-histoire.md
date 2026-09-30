@@ -5,7 +5,17 @@ milieu de la **Mer des Bulles**. C'est chez elle : elle a une maison, un lit,
 un établi, et une photo accrochée au mur où on la voit avec deux ami·es,
 **ChatChoux** (une chouette) et **Choupisson** (un hérisson).
 
+## Personnages principaux
+
+- **Poulpette** : une petite pieuvre blanche, l'héroïne. Vit sur l'île des Guilis.
+- **ChatChoux** : une chouette, amie de Poulpette. Toujours une étape devant elle : on ne la voit qu'à la toute fin du jeu.
+- **Choupisson** : un hérisson, ami de Poulpette (et compagnon de ChatChoux). Tête en l'air : il oublie sa veste et sa clé dans un bar. On ne le voit qu'à la fin du jeu.
+
 ## Tutoriel
+
+Personnages :
+- **Grosse Marmotte** : boulangère de l'île des Guilis, donneuse de quêtes du hub. Voix enjouée. Lance le tutoriel, puis le voyage vers le Dodo, puis débloque Le Bato vers la Normandie.
+- **Petite chouette qui chante** : jardinière de l'île du Dodo. Chante pour endormir l'île, cultive la cassonade et donne des beignets.
 
 **Bienvenue chez les Guilis.** Des Chats embêtent la plage de l'île. La
 **Grosse Marmotte**, boulangère de l'île, demande à Poulpette de les
@@ -29,6 +39,12 @@ n'a pas vu ChatChoux et Choupisson. Ce souvenir déclenche la quête **Cap sur
 la Normandie**.
 
 ## Normandie
+
+Personnages :
+- **Geoffrey** : humain aux cheveux foncés, assez grand. Ami de ChatChoux et Choupisson. Dans le Hall d'entrée d'ESIGELEC, il apprend à Poulpette qu'ils viennent de finir leurs études et sont partis.
+- **Yoann** : boucher, humain au chapeau melon noir, un peu enrobé et vraiment adorable. Ami de ChatChoux et Choupisson. Offre la terrine à Poulpette.
+- **Dédé** : serveur du Rotomagus, grand et dégingandé, gilet gris anthracite. Révèle que Choupisson partait au Luxembourg.
+- **Les 3 Vaches** : du champ au sud-est. Pur décor vivant. L'une d'elles n'aime pas le maïs.
 
 Bâtiments accessibles :
 - Premier appartement : ouvert dès le début, c'est l'ancien appartement de ChatChoux et Choupisson (vide). Centre de la carte. Une note sur la table pousse Poulpette vers ESIGELEC.
@@ -90,6 +106,10 @@ style: beaucoup de bâtiments où Poulpette ne peut pas aller. Les bâtiments in
 de porte ni d'écriture dessus. Style un peu Haussmann à la luxembourgeoise. 
 C'est Luxembourg-Ville donc dense avec des rues.
 
+Personnage :
+- **Charel** : jeune barman de Clausen, cheveux noirs bien coiffés. Parle luxembourgeois : Poulpette ne comprend rien.
+- **Petit-Choupisson** : jeune hérisson trapu, plus petit que Choupisson, toujours pressé. Croisé à Belval, il revient de DLR mais Poulpette ne le laisse pas finir sa phrase.
+
 Bâtiments accessibles : 
 - Appartement miteux : ouvert avec la clé de l'appartement. Bâtiment rose de l'extérieur. Blanc avec parquet à l'intérieur.
 - Clausen : ouvert dès le début, c'est un endroit avec des bars. Lieu où Poulpette trouve la clé de l'appartement.
@@ -118,24 +138,40 @@ elle annonce qu'elle part pour l'Allemagne. Petit-Choupisson ne cherche pas à f
 
 Poulpette retourne à la Gare centrale, et elle a le choix : elle peut soit retourner en Normandie (ne fait rien), soit désormais débloquer DLR !
 
-> curseur narrative-designer
-
 ## DLR (Allemagne)
 
 carte: aussi grande que Normandie
-sol: béton et espace vert, style site de recherche industrielle 
+sol: béton et espace vert, style site de recherche industrielle
 style: grand centre de recherche allemand avec du béton, une route pour voitures à l'ouest et bâtiments en béton allemand
 
-Bâtiments accessibles : 
-- Laboratoire mecatronique
+Personnage :
+- Christof : l'ancien chef de stage de ChatChoux. Allemand rigolo, il parle anglais (des phrases courtes et claires : la barrière de langue vient du côté de Poulpette, jamais de lui). Dans le labo, près du grand bras robotique (proposition).
 
-Objet legendaire :
-- PC avec Minecraft
+Bâtiments accessibles :
+- Laboratoire mécatronique : ouvert dès le début. Béton brut, grandes baies vitrées, porte au milieu de la façade sud, seul bâtiment du site avec une enseigne. Intérieur: sol de béton lisse avec bandes jaunes de sécurité, un grand bras robotique au milieu, une imprimante 3D, un tableau blanc plein de formules et de petits dessins de robots, une vitrine où traîne un Kehrbot démonté, une cafetière allemande.
+- Arrêt de bus (proposition) : une zone ouverte, pas un bâtiment, au sud-est (à l'opposé de la route), comme la Gare centrale. C'est là que Poulpette arrive et repart.
+- AirBnb humide : location de chatChoux pendant qu'elle est en stage, la clé se trouve sur la table de pique nique dehors a coté du labo mecatronique
+- Tous les autres bâtiments du site sont inaccessibles : béton, sans porte ni écriture, comme à Luxembourg.
 
-Poulpette arrive a DLR ! Elle s'empresse d'explorer ce site de recherche. Elle croise un allemand qui a l'air rigolo.
-Il parle anglais et dit qu'il s'appelle Christof. C'est un Allemand. Poulpette qui baragrouine un peu l'anglais demande:
+Objet légendaire :
+- PC avec Minecraft : trouvé dans le airbnb humide
+
+Monstres :
+- Kehrbot : aspirobot de labo. Poursuite simple, lent mais tenace. 4 points, sur les pelouses et les dalles autour du labo (nord-est, nord-ouest, sud, sud-est). Chatouillé, il « se met en veille » avec un petit bip triste.
+- Chariot fou : véhicule autonome de test, sans conducteur, qui charge en ligne droite le long de la route. Chargeur télégraphié (feux qui clignotent 0,5 s, puis il fonce et freine au bout). 2 points, sur la route à l'ouest, l'un au nord, l'autre au sud.
+
+Poulpette arrive à DLR ! Elle s'empresse d'explorer ce site de recherche.
+Dans le Laboratoire mécatronique, elle croise un Allemand qui a l'air rigolo.
+Il parle anglais et dit qu'il s'appelle Christof. Poulpette, qui baragouine un peu l'anglais, demande :
 "Dou you no ife chatChoux ize ici ?"
-Christof rigole et dit qu'elle
+Christof rigole et dit qu'elle ne parle pas très bien anglais. Il répond qu'il veut bien l'aider, à condition qu'elle l'aide à
+résoudre le souci de Kehrbot et de Chariot fou.
+Une fois la carte nettoyée des monstres, Christof dit qu'Anaelle était sa stagiaire. Elle est super compétente et l'aimait bien.
+Elle a fini son stage et est partie avec Choupisson à Audun-le-Tiche !
+Mince, c'était juste à côté du Luxembourg... Si ça se trouve, c'est ce que voulait dire Petit-Choupisson avant qu'elle le coupe.
+Eh bien, retour dans le bus, direction Audun-le-Tiche !
+
+> curseur narrative-designer
 
 ## Audun-Le-Tiche
 
@@ -144,10 +180,18 @@ sol: a toi de voir, regarde des images de Audun-le-Tiche
 style: ville-village ancien post aire miniere
 
 Bâtiments accessibles : 
-- 
+- Dernier appartement
+- Carrefour (le magasin)
 
 Objet legendaire :
-- 
+- Plant de tomate cerise
+
+Monstre :
+- Droguées (pixel art de femme qui fume du canabis medicinal, yeux rouge)
+- Guêpe de mirabelle
+
+Poulpette n'aime pas du tout audun le tiche ! Elle ne s'y sens pas bien mais garde son courage et cherche.
+
 
 ## Port de Sóller
 
@@ -155,11 +199,19 @@ carte: aussi grande que Normandie
 sol: Port de Sóller est une crique (recherche sur internet si besoin) donc mer à gauche/pavé
 style: Port de Sóller
 
+Personnage :
+- Bebe-Poulpette (petite poulpette orange)
+
 Bâtiments accessibles : 
-- 
+- Hotel 5 étoile
+- Restaurant de paëlla
 
 Objet legendaire :
 - 
+
+Monstre :
+- Meduse (dans l'eau)
+- Touriste
 
 ## Est de la Moselle frontalière
 
