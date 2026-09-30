@@ -9,14 +9,15 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
-- **Veste de Choupisson (objet légendaire)** : ramassée en même temps que la
-  clé de l'appartement, sur la table du fond de Clausen (`veste_choupisson`,
-  section « Objets légendaires » du Sac, pastille de couleur en attendant le
-  sprite `item_veste_choupisson`). La table est ensuite vide (plus de sprite
-  posé dessus). Une sauvegarde qui a déjà la clé reçoit la veste au
-  chargement : pas de bump de `SAVE_VERSION`.
-- **Vache qui n'aime pas le maïs** : `vache1` répond « Je n'aime pas le
-  maïs... Euh, Meuuuh ! », les deux autres gardent « Meuuuh. ».
+### 2026-09-30 — branche `claude/veste-choupisson-assets`
+
+- **Veste de Choupisson, assets Aseprite** : `prop_table_cle` refait (40×32,
+  2 frames inchangées : veste étalée manches ouvertes, clé plus grande en
+  travers de la manche, porte-clé rose qui pend devant le chant sombre ;
+  frame 1 transparente, la veste et la clé se prenant ensemble) et icône
+  légendaire `item_veste_choupisson` (68×68, étincelles dorées), sources dans
+  `assets-src/objets/table_cle/` et `assets-src/objets/veste_choupisson/`.
+  Le code de l'objet est livré à part. Test : `scripts/smoke_veste_table.mjs`.
 
 ### 2026-09-29 — branche `claude/interface-menu-sac`
 
