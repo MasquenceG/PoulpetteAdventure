@@ -606,11 +606,16 @@ function compte(buf, hex, c = null, demi = 0) {
   }
   return n;
 }
-/** Tape au centre d'une couleur repérée à l'écran ; renvoie vrai si elle a été trouvée. */
+/**
+ * Tape au centre d'une couleur repérée à l'écran ; renvoie vrai si elle a été
+ * trouvée. `hex` peut être une liste : la première couleur présente l'emporte
+ * (couleur de la carte peinte, puis celle du placeholder).
+ */
 async function tapeCouleur(hex, nomShot) {
   const buf = await p.screenshot({ path: `${OUT}/${nomShot}.png` });
-  const c = centreCouleur(buf, hex);
-  if (!c) { erreurs.push(`${nomShot}: couleur ${hex} introuvable à l'écran`); return false; }
+  let c = null;
+  for (const h of [].concat(hex)) { c = centreCouleur(buf, h); if (c) break; }
+  if (!c) { erreurs.push(`${nomShot}: couleur ${[].concat(hex).join("/")} introuvable à l'écran`); return false; }
   await p.mouse.click(c.x, c.y);
   await pause(350);
   return true;
@@ -719,7 +724,7 @@ console.log("C. Labo et Christof");
   verifie("C. Christof rappelle la condition (Kehrbots 0/4, Chariots fous 0/2), étape inchangée", taps2 === 1 && sv.quests?.capDlr?.step === 2 && (await texteVu("Kehrbots : 0/4")), `${taps2} taps`);
   // Objets d'ambiance du labo : la vitrine se laisse taper
   await marcheVers({ x: labo.props.find((q) => q.id === "vitrine").x, y: labo.props.find((q) => q.id === "vitrine").y + 1.2 * T });
-  if (await tapeCouleur("9fc6d6", "dlr-vitrine")) verifie("C. la vitrine du Kehrbot démonté répond", (await fermeDialogue()) === 1 && (await texteVu("Kehrbot")));
+  if (await tapeCouleur(["d5dadd", "9fc6d6"], "dlr-vitrine")) verifie("C. la vitrine du Kehrbot démonté répond", (await fermeDialogue()) === 1 && (await texteVu("Kehrbot")));
   // Sortie : retour devant la porte du labo
   await marcheVers({ x: labo.spawn.x, y: (labo.height - 1 + 0.5) * T });
   verifie("C. sortie du labo : retour à DLR", await attendCarte("dlr", 4000), JSON.stringify(await etat()));
@@ -766,12 +771,12 @@ console.log("D. Clé, porte et PC");
   verifie("D. aucun second « Porte fermée » une fois la clé prise", (await porteAffichages()) === 1, String(await porteAffichages()));
   // 5. Le PC avec Minecraft, une seule fois
   await marcheVers({ x: airbnb.deskPickup.x, y: airbnb.deskPickup.y + T });
-  const tapePc = await tapeCouleur("6a5a48", "dlr-bureau");
+  const tapePc = await tapeCouleur(["a09074", "6a5a48"], "dlr-bureau");
   const tapsPc = await fermeDialogue();
   await pause(500);
   sv = await lireSave();
   verifie("D. le bureau donne le PC avec Minecraft (objet légendaire unique)", tapePc && tapsPc === 2 && sv.inventory?.pc_minecraft === 1, `${tapsPc} taps ; ${JSON.stringify(sv.inventory)}`);
-  await tapeCouleur("6a5a48", "dlr-bureau-vide");
+  await tapeCouleur(["a09074", "6a5a48"], "dlr-bureau-vide");
   const tapsPc2 = await fermeDialogue();
   sv = await lireSave();
   verifie("D. le PC ne se ramasse qu'une fois (dialogue « déjà pris », pas de doublon)", tapsPc2 === 1 && sv.inventory?.pc_minecraft === 1 && (await texteVu("déjà pris le PC")), `${tapsPc2} taps`);
