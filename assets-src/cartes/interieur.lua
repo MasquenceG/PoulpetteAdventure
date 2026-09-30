@@ -38,13 +38,20 @@ M.Tile = {
   -- Luxembourg-Ville : Clausen, Appartement miteux (entree/cuisine, chambre)
   BarCounter = 42, CopperStill = 43, BackTable = 44, DirtyKitchen = 45, DoorChambre = 46,
   BareBed = 47, StudyDesk = 48,
+  -- DLR : Laboratoire mecatronique, AirBnb humide
+  Concrete = 51, ConcreteWall = 52, SafetyStripe = 56, RobotArm = 57, Printer3D = 58,
+  Whiteboard = 59, DisplayCase = 60, CoffeeMaker = 61, DampFloor = 62, DampWall = 63, PcDesk = 64,
 }
 local SOLID = {
   [8] = true, [23] = true, [24] = true, [25] = true, [26] = true, [27] = true, [28] = true,
   [30] = true, [31] = true, [32] = true, [33] = true, [35] = true, [36] = true,
   [42] = true, [43] = true, [44] = true, [45] = true, [47] = true, [48] = true,
+  [52] = true, [57] = true, [58] = true, [59] = true, [60] = true, [61] = true, [63] = true, [64] = true,
 }
 M.SOLID = SOLID
+-- tuiles de mur (bordure de la piece)
+local WALLS = { [8] = true, [23] = true, [30] = true, [52] = true, [63] = true }
+M.WALLS = WALLS
 
 -- lettres de pixels 3x5 (enseignes, tableau, ardoises) ----------------------
 M.GLYPH = {
@@ -97,11 +104,11 @@ function M.room(px, o)
   R.tiles = {}
   function R:set(x, y, t) self.tiles[y * TW + x] = t end
   function R:get(x, y) return self.tiles[y * TW + x] end
-  function R:fillBorder(borderFn)
+  function R:fillBorder(borderFn, floorTile)
     for y = 0, TH - 1 do
       for x = 0, TW - 1 do
         local border = x == 0 or y == 0 or x == TW - 1 or y == TH - 1
-        self:set(x, y, border and borderFn(x, y) or M.Tile.Floor)
+        self:set(x, y, border and borderFn(x, y) or (floorTile or M.Tile.Floor))
       end
     end
   end
@@ -344,7 +351,7 @@ function M.room(px, o)
             if self.door[i] then doorPx = doorPx + 1 end
           end
         end
-        local isWall = (t == M.Tile.Wall or t == M.Tile.WallWhite or t == M.Tile.GlassWall)
+        local isWall = WALLS[t] or false
         if isWall and (floorPx > 0 or doorPx > 0) then
           errs[#errs + 1] = string.format("(%d,%d) mur : %d px de plancher, %d px de porte", tx, ty, floorPx, doorPx)
         elseif portals[t] then

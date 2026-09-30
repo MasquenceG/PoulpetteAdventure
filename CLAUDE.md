@@ -235,6 +235,38 @@ Beta 1**.
   `TODO(narrative)`. `DLR_MONSTER_SPAWNS` : ne jamais réordonner (clés
   `dlr:<indice>`). Bus vers Audun-le-Tiche : `AUDUN_ENABLED` (constants.ts)
   faux tant que la carte n'existe pas. Test de fumée : `scripts/smoke_dlr.mjs`.
+- **Monstres, PNJ, icônes et marqueur de DLR** (branche `claude/dlr-assets`,
+  en attente de l'avis de l'utilisateur) : dessinés avec Aseprite, créations
+  originales. `monster_kehrbot` (`assets-src/monstres/kehrbot/`, aspirobot à
+  visière et yeux de diodes, brosses qui tournent) et `monster_chariot_fou`
+  (`assets-src/monstres/chariot_fou/`, navette d'essai jaune « TEST » sans
+  conducteur, gyrophare ; frame 1 garée, agrandie par le moteur au
+  télégraphe), natif 144×144 → 48×48 ; `npc_christof`
+  (`assets-src/personnages/christof/`, 192×288 → 64×96, blouse de labo,
+  lunettes rondes, tablette, fait « hello ») ; `item_cle_airbnb` et
+  `item_pc_minecraft` (`assets-src/objets/`, 68×68, mêmes teintes et même
+  objet que `prop_pique_nique_cle` / `prop_bureau_pc`) ; `map_marker_dlr`
+  (`marqueurs.lua only=map_marker_dlr`). Les teintes de base reprennent
+  celles des placeholders (#d5dadd, #e0a92b, #f2f2ee) : `smoke_dlr.mjs` les
+  compte toujours. Test de fumée : `scripts/smoke_dlr_assets.mjs`.
+- **Intérieurs de DLR et PC sur le bureau** (branche `claude/dlr-assets`, en
+  attente de l'avis de l'utilisateur) : `map_labo_mecatronique` 640×416 et
+  `map_airbnb_humide` 448×288 dessinés avec Aseprite
+  (`assets-src/cartes/labo_mecatronique/`, `assets-src/cartes/airbnb_humide/`,
+  briques de `interieur.lua`, grilles contrôlées contre le jeu). Le bureau de
+  l'AirBnb est peint vide : `prop_bureau_pc` (38×32,
+  `assets-src/objets/bureau_pc/`) y est posé par
+  `Game.ts::drawPaintedMapOverlays` tant que `pc_minecraft` n'est pas dans le
+  Sac (`PC_DESK_PROP_DY`). Test de fumée : `scripts/smoke_interieurs_dlr.mjs`.
+- **Carte extérieure de DLR et clé sur la table de pique-nique** (branche
+  `claude/dlr-assets`, en attente de l'avis de l'utilisateur) : `map_dlr`
+  1920×1408 dessinée avec Aseprite (`assets-src/cartes/dlr/dlr.lua`, grille
+  contrôlée contre le jeu, enseigne « LABO MÉCATRONIQUE » peinte). La table
+  est peinte vide : `prop_pique_nique_cle` (28×22,
+  `assets-src/objets/pique_nique_cle/`) y est posé par
+  `Game.ts::drawPaintedMapOverlays` tant que `cle_airbnb` n'est pas dans le
+  Sac (`PICNIC_KEY_PROP_DY`). `#a8763e` n'apparaît que sur la table (tapée
+  par `smoke_dlr.mjs`). Test de fumée : `scripts/smoke_carte_dlr.mjs`.
 - **Porte verrouillée de l'Appartement miteux** : `Game.ts::checkLockedDoor`
   affiche le dialogue « Porte fermée » à l'approche sans la clé. Test de
   fumée à la marche : `scripts/smoke_luxembourg_porte.mjs`.
@@ -341,7 +373,7 @@ l'écran « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1
   immobiles comme le Crabe ; Pigeon grand-ducal et Renert rôdent à
   Luxembourg-Ville, points dans `LUXEMBOURG_MONSTER_SPAWNS`, sprites
   dessinés ; Kehrbot et Chariot fou rôdent à DLR, points dans
-  `DLR_MONSTER_SPAWNS`, sprites pas encore dessinés),
+  `DLR_MONSTER_SPAWNS`, sprites dessinés),
   Bubble (pool de projectiles pré-alloué, inutilisé depuis le retrait du
   Gloutonet — prêt pour un futur ennemi à distance).
 - `src/game/render/Sprites.ts` — banc de sprites : charge les planches déclarées

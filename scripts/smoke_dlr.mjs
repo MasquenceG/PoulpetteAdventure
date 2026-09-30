@@ -606,11 +606,16 @@ function compte(buf, hex, c = null, demi = 0) {
   }
   return n;
 }
-/** Tape au centre d'une couleur repérée à l'écran ; renvoie vrai si elle a été trouvée. */
+/**
+ * Tape au centre d'une couleur repérée à l'écran ; renvoie vrai si elle a été
+ * trouvée. `hex` peut être une liste : la première couleur présente l'emporte
+ * (couleur de la carte peinte, puis celle du placeholder).
+ */
 async function tapeCouleur(hex, nomShot) {
   const buf = await p.screenshot({ path: `${OUT}/${nomShot}.png` });
-  const c = centreCouleur(buf, hex);
-  if (!c) { erreurs.push(`${nomShot}: couleur ${hex} introuvable à l'écran`); return false; }
+  let c = null;
+  for (const h of [].concat(hex)) { c = centreCouleur(buf, h); if (c) break; }
+  if (!c) { erreurs.push(`${nomShot}: couleur ${[].concat(hex).join("/")} introuvable à l'écran`); return false; }
   await p.mouse.click(c.x, c.y);
   await pause(350);
   return true;
@@ -625,7 +630,8 @@ const ANC_LUX = ancre(688, 276);
 const ANC_DLR = ancre(836, 300);
 const BTN_VOYAGE = { x: VP.width - 200 - 20 + 100, y: VP.height - 46 - 16 + 23 };
 const CREME = "f7eecb"; // médaillon crème des marqueurs livrés
-const GRIS_DLR = "9aa0a6"; // pastille placeholder de DLR
+// Le marqueur de DLR est livré (map_marker_dlr) : son médaillon est crème comme les autres ;
+// avant sa livraison, la pastille placeholder était grise (9aa0a6).
 
 // ---------------------------------------------------------------------------
 // A. Migration v9 -> v10 dans le navigateur, progression intacte
@@ -658,7 +664,7 @@ console.log("B. Carte du monde");
   const buf = await p.screenshot({ path: `${OUT}/dlr-carte-depuis-normandie.png` });
   const lux = compte(buf, CREME, ANC_LUX, 16 * SC);
   verifie("B. depuis Normandie, la carte du monde est ouverte (marqueur de Luxembourg-Ville)", lux > 300, `${lux} px crème`);
-  verifie("B. depuis Normandie, DLR n'apparaît pas (non joignable)", compte(buf, GRIS_DLR, ANC_DLR, 20 * SC) === 0, `${compte(buf, GRIS_DLR, ANC_DLR, 20 * SC)} px`);
+  verifie("B. depuis Normandie, DLR n'apparaît pas (non joignable)", compte(buf, CREME, ANC_DLR, 20 * SC) === 0, `${compte(buf, CREME, ANC_DLR, 20 * SC)} px`);
   await ferme();
 }
 {
@@ -666,8 +672,8 @@ console.log("B. Carte du monde");
   await ouvre(sauvegarde({ currentMap: "luxembourg", player: { x: 11.5 * T, y: 38 * T, hp: 20, level: 5, xp: 200 } }));
   await pause(800);
   const buf = await p.screenshot({ path: `${OUT}/dlr-carte-depuis-luxembourg.png` });
-  const n = compte(buf, GRIS_DLR, ANC_DLR, 20 * SC);
-  verifie("B. depuis Luxembourg-Ville, DLR est sur la carte du monde (repli placeholder)", n > 300, `${n} px`);
+  const n = compte(buf, CREME, ANC_DLR, 20 * SC);
+  verifie("B. depuis Luxembourg-Ville, DLR est sur la carte du monde (marqueur dessiné)", n > 300, `${n} px`);
   await p.mouse.click(ANC_DLR.x, ANC_DLR.y);
   await pause(300);
   await p.screenshot({ path: `${OUT}/dlr-carte-selectionnee.png` });
@@ -719,7 +725,7 @@ console.log("C. Labo et Christof");
   verifie("C. Christof rappelle la condition (Kehrbots 0/4, Chariots fous 0/2), étape inchangée", taps2 === 1 && sv.quests?.capDlr?.step === 2 && (await texteVu("Kehrbots : 0/4")), `${taps2} taps`);
   // Objets d'ambiance du labo : la vitrine se laisse taper
   await marcheVers({ x: labo.props.find((q) => q.id === "vitrine").x, y: labo.props.find((q) => q.id === "vitrine").y + 1.2 * T });
-  if (await tapeCouleur("9fc6d6", "dlr-vitrine")) verifie("C. la vitrine du Kehrbot démonté répond", (await fermeDialogue()) === 1 && (await texteVu("Kehrbot")));
+  if (await tapeCouleur(["d5dadd", "9fc6d6"], "dlr-vitrine")) verifie("C. la vitrine du Kehrbot démonté répond", (await fermeDialogue()) === 1 && (await texteVu("Kehrbot")));
   // Sortie : retour devant la porte du labo
   await marcheVers({ x: labo.spawn.x, y: (labo.height - 1 + 0.5) * T });
   verifie("C. sortie du labo : retour à DLR", await attendCarte("dlr", 4000), JSON.stringify(await etat()));
@@ -766,12 +772,12 @@ console.log("D. Clé, porte et PC");
   verifie("D. aucun second « Porte fermée » une fois la clé prise", (await porteAffichages()) === 1, String(await porteAffichages()));
   // 5. Le PC avec Minecraft, une seule fois
   await marcheVers({ x: airbnb.deskPickup.x, y: airbnb.deskPickup.y + T });
-  const tapePc = await tapeCouleur("6a5a48", "dlr-bureau");
+  const tapePc = await tapeCouleur(["a09074", "6a5a48"], "dlr-bureau");
   const tapsPc = await fermeDialogue();
   await pause(500);
   sv = await lireSave();
   verifie("D. le bureau donne le PC avec Minecraft (objet légendaire unique)", tapePc && tapsPc === 2 && sv.inventory?.pc_minecraft === 1, `${tapsPc} taps ; ${JSON.stringify(sv.inventory)}`);
-  await tapeCouleur("6a5a48", "dlr-bureau-vide");
+  await tapeCouleur(["a09074", "6a5a48"], "dlr-bureau-vide");
   const tapsPc2 = await fermeDialogue();
   sv = await lireSave();
   verifie("D. le PC ne se ramasse qu'une fois (dialogue « déjà pris », pas de doublon)", tapsPc2 === 1 && sv.inventory?.pc_minecraft === 1 && (await texteVu("déjà pris le PC")), `${tapsPc2} taps`);
@@ -953,7 +959,7 @@ console.log("F. Christof, bus vers Audun-le-Tiche");
   // La carte du monde s'est ouverte : depuis DLR, on ne rejoint que Luxembourg-Ville
   const buf = await p.screenshot({ path: `${OUT}/dlr-carte-depuis-dlr.png` });
   verifie("F. la carte du monde s'ouvre depuis DLR (marqueur de Luxembourg-Ville)", compte(buf, CREME, ANC_LUX, 16 * SC) > 300, `${compte(buf, CREME, ANC_LUX, 16 * SC)} px`);
-  verifie("F. DLR est là aussi (Poulpette y est)", compte(buf, GRIS_DLR, ANC_DLR, 20 * SC) > 300);
+  verifie("F. DLR est là aussi (Poulpette y est)", compte(buf, CREME, ANC_DLR, 20 * SC) > 300);
   await p.mouse.click(ANC_LUX.x, ANC_LUX.y);
   await pause(300);
   await p.mouse.click(BTN_VOYAGE.x, BTN_VOYAGE.y);

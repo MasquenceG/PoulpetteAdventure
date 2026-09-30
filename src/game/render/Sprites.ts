@@ -144,9 +144,9 @@ export const SPRITES = {
   // dessinée avec Aseprite (assets-src/cartes/luxembourg/) ; tant qu'un
   // intérieur n'est pas livré, son rendu par tuiles reste actif.
   map_luxembourg: S("map_luxembourg.png", 1, 1920, 1408, 1920, 1408), // 60×44
-  // DLR (Allemagne) et ses intérieurs : pas encore dessinés (rendu par tuiles,
-  // placeholders). Dès qu'un PNG de la bonne taille est déclaré dans
-  // assets.json, la carte peinte prend le relais (`Game.ts::MAP_BACKGROUNDS`).
+  // DLR (Allemagne) et ses intérieurs. La carte extérieure est dessinée avec
+  // Aseprite (assets-src/cartes/dlr/) ; tant qu'un intérieur n'est pas livré,
+  // son rendu par tuiles reste actif (`Game.ts::MAP_BACKGROUNDS`).
   map_dlr: S("map_dlr.png", 1, 1920, 1408, 1920, 1408), // 60×44
   map_labo_mecatronique: S("map_labo_mecatronique.png", 1, 640, 416, 640, 416), // 20×13
   map_airbnb_humide: S("map_airbnb_humide.png", 1, 448, 288, 448, 288), // 14×9
@@ -180,6 +180,16 @@ export const SPRITES = {
   // miteux, frame 1 sans (clé dans le Sac). Posée par le moteur sur la carte
   // peinte (Game.ts::drawPaintedMapOverlays).
   prop_table_cle: S("prop_table_cle.png", 2, 40, 32, 40, 32),
+  // PC de ChatChoux (Minecraft à l'écran) sur le bureau de l'AirBnb humide
+  // (assets-src/objets/bureau_pc/), 1 pixel = 1 unité. Posé par le moteur sur
+  // la carte peinte tant que pc_minecraft n'est pas dans le Sac
+  // (Game.ts::drawPaintedMapOverlays).
+  prop_bureau_pc: S("prop_bureau_pc.png", 1, 38, 32, 38, 32),
+  // Clé de l'AirBnb humide sur la table de pique-nique de DLR (assets-src/
+  // objets/pique_nique_cle/), 1 pixel = 1 unité. Posée par le moteur sur la
+  // carte peinte tant que cle_airbnb n'est pas dans le Sac
+  // (Game.ts::drawPaintedMapOverlays).
+  prop_pique_nique_cle: S("prop_pique_nique_cle.png", 1, 28, 22, 28, 22),
   prop_house: S("prop_house.png"),
   prop_door: S("prop_door.png"),
   // Ressources posées sur les cartes : résolution native, dessinées sur ~30 unités
@@ -250,7 +260,7 @@ export const SPRITES = {
   map_marker_dodo: S("map_marker_dodo.png", 3, 32, 32, 32, 32),
   map_marker_normandie: S("map_marker_normandie.png", 3, 32, 32, 32, 32),
   map_marker_luxembourg: S("map_marker_luxembourg.png", 3, 32, 32, 32, 32),
-  map_marker_dlr: S("map_marker_dlr.png", 3, 32, 32, 32, 32), // pas encore dessiné : pastille placeholder
+  map_marker_dlr: S("map_marker_dlr.png", 3, 32, 32, 32, 32),
   // Mini-Poulpette dédiée à la carte du monde (24×24, bas ligne 21, 4 frames
   // de respiration) ; sans elle, `WorldMapPanel` retombe sur `poulpette_idle`
   // à 1:1 (jamais réduite).

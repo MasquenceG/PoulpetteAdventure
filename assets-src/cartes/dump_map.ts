@@ -7,6 +7,7 @@
 //   npx tsx assets-src/cartes/dump_map.ts maison > maison.json
 //   npx tsx assets-src/cartes/dump_map.ts normandie > normandie.json
 //   npx tsx assets-src/cartes/dump_map.ts luxembourg > luxembourg.json
+//   npx tsx assets-src/cartes/dump_map.ts dlr > dlr.json
 //   npx tsx assets-src/cartes/dump_map.ts appartement > appartement.json
 //   npx tsx assets-src/cartes/dump_map.ts esigelecHall > esigelec_hall.json
 //   npx tsx assets-src/cartes/dump_map.ts devoirSurveille > devoir_surveille.json
@@ -15,13 +16,18 @@
 //   npx tsx assets-src/cartes/dump_map.ts clausenBar > clausen_bar.json
 //   npx tsx assets-src/cartes/dump_map.ts appartementMiteux > appartement_miteux.json
 //   npx tsx assets-src/cartes/dump_map.ts appartementMiteuxChambre > appartement_miteux_chambre.json
+//   npx tsx assets-src/cartes/dump_map.ts laboMecatronique > labo_mecatronique.json
+//   npx tsx assets-src/cartes/dump_map.ts airbnbHumide > airbnb_humide.json
 import { Tile, TILE } from "../../src/game/constants";
+import { AirbnbHumideInterior } from "../../src/game/world/AirbnbHumideInterior";
+import { LaboMecatroniqueInterior } from "../../src/game/world/LaboMecatroniqueInterior";
 import { AppartementMiteuxChambreInterior } from "../../src/game/world/AppartementMiteuxChambreInterior";
 import { AppartementMiteuxInterior } from "../../src/game/world/AppartementMiteuxInterior";
 import { ApartmentInterior } from "../../src/game/world/ApartmentInterior";
 import { ClausenBarInterior } from "../../src/game/world/ClausenBarInterior";
 import { BoucherieInterior } from "../../src/game/world/BoucherieInterior";
 import { DevoirSurveilleInterior } from "../../src/game/world/DevoirSurveilleInterior";
+import { Dlr } from "../../src/game/world/Dlr";
 import { DodoIsland } from "../../src/game/world/DodoIsland";
 import { EsigelecHallInterior } from "../../src/game/world/EsigelecHallInterior";
 import type { GameMap } from "../../src/game/world/GameMap";
@@ -50,6 +56,12 @@ if (id === "normandie") {
   const l = new LuxembourgVille();
   map = l;
   points = { spawn: l.spawn, busSpot: l.busSpot, belvalSpot: l.belvalSpot, buildings: l.buildings };
+} else if (id === "dlr") {
+  // Porte de l'AirBnb humide posée fermée (Tile.DoorClosed) : état de la
+  // carte au chargement, avant unlockAirbnbHumide()
+  const d = new Dlr();
+  map = d;
+  points = { spawn: d.spawn, busSpot: d.busSpot, picnicTable: d.picnicTable, buildings: d.buildings };
 } else if (id === "maison") {
   // Niveau 1 : l'amélioration de la maison est désactivée (voir CLAUDE.md)
   const home = new HomeInterior(1);
@@ -87,6 +99,16 @@ if (id === "normandie") {
   const c = new AppartementMiteuxChambreInterior();
   map = c;
   points = { spawn: c.spawn, deskPickup: c.deskPickup };
+} else if (id === "laboMecatronique") {
+  const l = new LaboMecatroniqueInterior();
+  map = l;
+  const props: Record<string, { x: number; y: number }> = {};
+  for (const p of l.props) props[p.id] = { x: p.x, y: p.y };
+  points = { spawn: l.spawn, christofSpot: l.christofSpot, robotArm: l.robotArm, ...props };
+} else if (id === "airbnbHumide") {
+  const a = new AirbnbHumideInterior();
+  map = a;
+  points = { spawn: a.spawn, deskPickup: a.deskPickup };
 } else if (id === "dodo") {
   const dodo = new DodoIsland();
   map = dodo;

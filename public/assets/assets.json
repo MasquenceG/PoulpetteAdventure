@@ -226,6 +226,15 @@
       "frameWidth": 32,
       "frameHeight": 32
     },
+    "map_marker_dlr.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/carte_monde/map_marker_dlr.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre carte_monde",
+      "note": "marqueur par destination : le Laboratoire mecatronique (beton a toit plat) et un engrenage orange qui se leve derriere, pas de drapeau ; frames normal / selectionne / verrouille ; genere par marqueurs.lua only=map_marker_dlr",
+      "frames": 3,
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
     "map_poulpette.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/ui/carte_monde/map_poulpette.pxs",
@@ -362,6 +371,15 @@
       "frameWidth": 192,
       "frameHeight": 288
     },
+    "npc_christof.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/christof/npc_christof.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre christof",
+      "note": "creation originale (aucune fiche modele), dessine natif 192x288 (3x) via christof.lua, affiche 64x96 en jeu : ingenieur jovial, cheveux blonds en epis, lunettes rondes, blouse de labo ouverte sur t-shirt bleu canard, tablette a la main (tete du Kehrbot a l'ecran), fait hello de l'autre main",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 288
+    },
     "npc_petit_choupisson.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/personnages/petit_choupisson/npc_petit_choupisson.pxs",
@@ -425,6 +443,24 @@
       "frameWidth": 144,
       "frameHeight": 144
     },
+    "monster_kehrbot.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/monstres/kehrbot/monster_kehrbot.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre kehrbot",
+      "note": "creation originale (kehrbot.lua) : aspirobot gris clair a anneau vert menthe, visiere a deux yeux de diodes, brosses orange ; 4 frames de glisse (brosses qui tournent) ; natif 144x144 (3x), affiche 48x48 en jeu",
+      "frames": 4,
+      "frameWidth": 144,
+      "frameHeight": 144
+    },
+    "monster_chariot_fou.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/monstres/chariot_fou/monster_chariot_fou.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre chariot_fou",
+      "note": "creation originale (chariot_fou.lua) : navette d'essai jaune sans conducteur vue de trois-quarts face, lidar et gyrophare sur le toit marque TEST, gros phares ronds, pare-chocs a bandes jaunes et noires ; 4 frames de roulage (stries des pneus, gyrophare qui clignote), frame 1 garee (agrandie par le moteur au telegraphe) ; natif 144x144 (3x), affiche 48x48 en jeu",
+      "frames": 4,
+      "frameWidth": 144,
+      "frameHeight": 144
+    },
     "item_coquillage.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/objets/coquillage/item_coquillage.pxs",
@@ -479,11 +515,29 @@
       "frameWidth": 68,
       "frameHeight": 68
     },
+    "item_pc_minecraft.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/pc_minecraft/item_pc_minecraft.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre pc_minecraft",
+      "note": "creation originale (aucune fiche modele), generee par pc_minecraft.lua : l'ordinateur de ChatChoux, le meme que prop_bureau_pc (tour a LED arc-en-ciel, ecran, clavier, souris), un monde de cubes generique a l'ecran (ciel, soleil carre, blocs d'herbe et de terre, arbre cubique, pierre ; ni logo ni typographie du jeu), autocollant chouette rose ; etincelles dorees (objet legendaire) ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
     "item_cle_appartement.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/objets/cle_appartement/item_cle_appartement.pxs",
       "construire": ".\\assets-src\\build.ps1 -Filtre cle_appartement",
       "note": "creation originale (aucune fiche modele), generee par cle_appartement.lua : vieille cle en laiton en diagonale, porte-cle en carton rose (facade de l'Appartement miteux) ; objet de quete, pas legendaire (pas d'etincelles) ; natif 68x68, affiche 26x26 px CSS dans le Sac (68 pixels reels a densite 2,625) ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
+    "item_cle_airbnb.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/cle_airbnb/item_cle_airbnb.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cle_airbnb",
+      "note": "creation originale (aucune fiche modele), generee par cle_airbnb.lua : cle moderne en laiton (tete plate percee, lame a gorge et a dents) en diagonale, anneau brise d'acier et porte-cle vert-de-gris a goutte d'eau (humide), teintes de prop_pique_nique_cle ; objet de quete, pas legendaire (pas d'etincelles) ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
       "frames": 1,
       "frameWidth": 68,
       "frameHeight": 68
@@ -639,6 +693,51 @@
       "frames": 1,
       "frameWidth": 320,
       "frameHeight": 224
+    },
+    "map_labo_mecatronique.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/labo_mecatronique/labo_mecatronique.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre labo_mecatronique",
+      "note": "1 pixel = 1 unite monde (20x13 cases). Creation originale, briques communes dans assets-src/cartes/interieur.lua : beton brut, baie vitree, sol de beton lisse, cadre de bandes jaunes et noires, bras robotique, tableau blanc, vitrine au Kehrbot demonte, imprimante 3D, cafetiere. Christof n'est pas peint (sprite du moteur). Grille recalculee comme LaboMecatroniqueInterior.ts et comparee a grille_labo_mecatronique.json (export dump_map.ts), controle au pixel des murs, de la porte, des meubles et des points de tap.",
+      "frames": 1,
+      "frameWidth": 640,
+      "frameHeight": 416
+    },
+    "map_airbnb_humide.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/airbnb_humide/airbnb_humide.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre airbnb_humide",
+      "note": "1 pixel = 1 unite monde (14x9 cases). Creation originale, briques communes dans assets-src/cartes/interieur.lua : papier peint qui cloque, moisissure, fenetre embuee, parquet gonfle, flaques, lit sans drap avec un seau, bureau VIDE (le PC est le sprite prop_bureau_pc). Grille recalculee comme AirbnbHumideInterior.ts et comparee a grille_airbnb_humide.json (export dump_map.ts), controle au pixel des murs, de la porte, du lit, du bureau et du point de tap du bureau.",
+      "frames": 1,
+      "frameWidth": 448,
+      "frameHeight": 288
+    },
+    "prop_bureau_pc.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/bureau_pc/prop_bureau_pc.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre bureau_pc",
+      "note": "creation originale, generee par bureau_pc.lua (ne plus le relancer apres retouche du .pxs) : ecran, tour et clavier de ChatChoux, un monde de cubes facon Minecraft a l'ecran (ni logo ni ecriture). 1 pixel = 1 unite monde. Pose par le moteur sur le bureau de map_airbnb_humide (Game.ts::drawPaintedMapOverlays) tant que pc_minecraft n'est pas dans le Sac.",
+      "frames": 1,
+      "frameWidth": 38,
+      "frameHeight": 32
+    },
+    "map_dlr.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/dlr/dlr.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre dlr",
+      "note": "creation originale (site de recherche allemand : beton brut, pelouses tondues, route, piste cyclable, parking), 1 pixel = 1 unite monde, grille controlee contre grille_dlr.json (dump_map.ts dlr). Ni l'arret de bus (prop_bus), ni la cle (prop_pique_nique_cle), ni Christof ni les monstres ne sont peints. #a8763e reserve a la table de pique-nique (tapee par scripts/smoke_dlr.mjs).",
+      "frames": 1,
+      "frameWidth": 1920,
+      "frameHeight": 1408
+    },
+    "prop_pique_nique_cle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/pique_nique_cle/prop_pique_nique_cle.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre pique_nique_cle",
+      "note": "creation originale, generee par pique_nique_cle.lua (ne plus le relancer apres retouche du .pxs) : vieille cle en laiton, porte-cle vert-de-gris frappe d'une goutte d'eau, etincelle. 1 pixel = 1 unite monde. Pose par le moteur sur la table de pique-nique de map_dlr (Game.ts::drawPaintedMapOverlays, PICNIC_KEY_PROP_DY) tant que cle_airbnb n'est pas dans le Sac. Controle : assets-src/objets/pique_nique_cle/controle.lua.",
+      "frames": 1,
+      "frameWidth": 28,
+      "frameHeight": 22
     }
   },
   "icones": {

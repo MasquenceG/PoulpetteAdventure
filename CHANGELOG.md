@@ -9,6 +9,59 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-30 — branche `claude/dlr-assets` : monstres, Christof, icônes et marqueur de DLR en pixel art
+
+- **Kehrbot** (`monster_kehrbot`) et **Chariot fou** (`monster_chariot_fou`)
+  dessinés avec Aseprite, natif 144×144 affiché 48×48, créations originales :
+  aspirobot gris clair à anneau vert menthe, visière à deux yeux de diodes et
+  brosses orange qui tournent ; navette d'essai jaune sans conducteur (toit
+  « TEST », lidar, gyrophare qui clignote en charge, gros phares ronds,
+  pare-chocs rayé), frame 1 garée que le moteur agrandit au télégraphe.
+- **Christof** (`npc_christof`, 192×288 → 64×96) : ingénieur jovial, cheveux
+  blonds en épis, lunettes rondes, blouse de labo ouverte, tablette (tête du
+  Kehrbot à l'écran), il fait « hello » en attendant.
+- Icônes du Sac : **clé de l'AirBnb humide** (`item_cle_airbnb`, clé moderne
+  en laiton, porte-clé vert-de-gris à goutte d'eau, teintes de
+  `prop_pique_nique_cle` ; distincte de la vieille clé à anneau et porte-clé
+  rose de l'appartement miteux) et **PC avec Minecraft** (`item_pc_minecraft`,
+  légendaire à étincelles dorées, tour à LED et écran à monde de cubes, comme
+  `prop_bureau_pc`), natif 68×68.
+- **Marqueur DLR** de la carte du monde (`map_marker_dlr`) : le labo de béton
+  et un engrenage orange ; `marqueurs.lua` accepte `only=<sprite>` pour ne pas
+  réécrire les marqueurs déjà livrés.
+- Test de fumée `scripts/smoke_dlr_assets.mjs` ; `smoke_dlr.mjs` repère le
+  marqueur DLR par son médaillon crème (plus la pastille grise).
+
+### 2026-09-30 — branche `claude/dlr-assets` : intérieurs de DLR en pixel art
+
+- **Laboratoire mécatronique** (`map_labo_mecatronique`, 640×416) et
+  **AirBnb humide** (`map_airbnb_humide`, 448×288) dessinés avec Aseprite,
+  grilles contrôlées contre le jeu (`dump_map.ts` gagne `laboMecatronique` et
+  `airbnbHumide`, `interieur.lua` connaît les tuiles de DLR).
+- **PC avec Minecraft sur le bureau** : sprite `prop_bureau_pc` (38×32) posé
+  par le moteur sur le bureau peint vide tant que `pc_minecraft` n'est pas
+  dans le Sac (`Game.ts::drawPaintedMapOverlays`, `PC_DESK_PROP_DY`), rien à
+  sauvegarder. Test de fumée : `scripts/smoke_interieurs_dlr.mjs`.
+
+### 2026-09-30 — branche `claude/dlr-assets` : carte extérieure de DLR en pixel art
+
+- **`map_dlr`** (1920×1408) dessinée avec Aseprite
+  (`assets-src/cartes/dlr/dlr.lua`), création originale : route à l'ouest
+  (marquages, passages piétons, stationnement, barrières levantes), piste
+  cyclable rouge, pelouses tondues et bandes fleuries, parvis du labo,
+  bâtiments de béton brut sans porte ni écriture (toits végétalisés, sheds,
+  panneaux solaires, gaine de soufflerie), **Laboratoire mécatronique**
+  (baies vitrées, brise-soleil, auvent, enseigne « LABO MÉCATRONIQUE »),
+  **AirBnb humide** (tuiles moussues, gouttière qui déborde, remontées
+  d'humidité, volets gonflés, flaques), quai de l'arrêt de bus, haies de
+  thuyas en pourtour. Grille contrôlée contre le jeu (`dump_map.ts` gagne
+  `dlr`, `grille_dlr.json`).
+- **Clé sur la table de pique-nique** : la table est peinte vide, le moteur
+  pose `prop_pique_nique_cle` (28×22) sur le plateau tant que `cle_airbnb`
+  n'est pas dans le Sac (`Game.ts::drawPaintedMapOverlays`,
+  `PICNIC_KEY_PROP_DY`), rien à sauvegarder. Test de fumée :
+  `scripts/smoke_carte_dlr.mjs`.
+
 ### 2026-09-30 — branche `claude/dlr` : DLR (Allemagne) implémentée
 
 - **DLR, cinquième carte, jouable en placeholders** : `Dlr.ts` (60×44, route
