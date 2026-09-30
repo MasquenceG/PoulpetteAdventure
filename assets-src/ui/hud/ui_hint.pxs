@@ -1,0 +1,38 @@
+# ui_hint -- construit par hud.lua, puis retouchable a la main.
+# Bandeau d'indice en 3 tranches : bouts 12, milieu 8 repete (piqure de
+# periode 4 : largeur = 24 + n x 4). Cuir cousu, rivets de laiton,
+# interieur bleu nuit (lignes 6 a 18) pour le texte blanc du code.
+size 32 26
+scale 10
+
+include ../palette_ui.pxs
+
+frame bandeau 100
+layer dessin
+..OOOOOOOOOOOOOOOOOOOOOOOOOOOO..
+.OnnnnnnnnnnnnnnnnnnnnnnnnnnnnO.
+OnNNIINNIINNIINNIINNIINNIINNIIbO
+OnNNNNNNNNNNNNNNNNNNNNNNNNNNNbbO
+OnINbbbbbbbbbbbbbbbbbbbbbbbbbibO
+OnINbOOOOOOOOOOOOOOOOOOOOOOBbibO
+OnNNbOEEEEEEEEEEEEEEEEEEEEOBbbbO
+OnNNbOEKKKKKKKKKKKKKKKKKKKOBbbbO
+OnINbOEKKKKKKKKKKKKKKKKKKKOBbibO
+OnINbOEKKKKKKKKKKKKKKKKKKKOBbibO
+OnNNbOEKKKKKKKKKKKKKKKKKKKOBbbbO
+OnYybOEKKKKKKKKKKKKKKKKKKKOBYybO
+OnvVbOEKKKKKKKKKKKKKKKKKKKOBvVbO
+OnINbOEKKKKKKKKKKKKKKKKKKKOBbibO
+OnNNbOEKKKKKKKKKKKKKKKKKKKOBbbbO
+OnNNbOEKKKKKKKKKKKKKKKKKKKOBbbbO
+OnINbOEKKKKKKKKKKKKKKKKKKKOBbibO
+OnINbOEKKKKKKKKKKKKKKKKKKKOBbibO
+OnNNbOEKKKKKKKKKKKKKKKKKKKOBbbbO
+OnNNbOOOOOOOOOOOOOOOOOOOOOOBbbbO
+OnINbbbbbbbbbbbbbbbbbbbbbbbBbibO
+OnINiibbiibbiibbiibbiibbiibbbibO
+OnNbbbbbbbbbbbbbbbbbbbbbbbbbbbbO
+OnBBBBBBBBBBBBBBBBBBBBBBBBBBBBbO
+.OBBBBBBBBBBBBBBBBBBBBBBBBBBBBO.
+..OOOOOOOOOOOOOOOOOOOOOOOOOOOO..
+

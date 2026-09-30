@@ -1,6 +1,186 @@
 {
   "$comment": "Registre de provenance des sprites. Une entrée par fichier livré dans public/assets/. Voir README.md de ce dossier.",
   "assets": {
+    "ui_bag_button.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_bag_button.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "bouton du Sac (HUD) : medaillon creme et sac a dos de cuir ; frames normal / appuye / ouvert (referme le Sac, anneau de laiton) / ouvert appuye ; pixels d'interface (UiPixels.ts) ; genere par interface.lua ; creation originale",
+      "frames": 4,
+      "frameWidth": 48,
+      "frameHeight": 48
+    },
+    "ui_badge.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_badge.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "pastille « nouveau » orange sur le bouton du Sac ; genere par interface.lua",
+      "frames": 1,
+      "frameWidth": 14,
+      "frameHeight": 15
+    },
+    "ui_frame.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_frame.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "cadre de panneau en 9 tranches (cuir cousu, coins de laiton, interieur bleu nuit) : coins 12, bords de 16 repetes ; genere par interface.lua",
+      "frames": 1,
+      "frameWidth": 40,
+      "frameHeight": 40
+    },
+    "ui_tab.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_tab.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "onglet en 3 tranches (bouts 8) : inactif (cuir pique) / actif (bleu nuit borde de laiton) ; genere par interface.lua",
+      "frames": 2,
+      "frameWidth": 24,
+      "frameHeight": 26
+    },
+    "ui_tab_icons.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_tab_icons.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "pictos d'onglet : sac / tete de Poulpette / parchemin ; genere par interface.lua",
+      "frames": 3,
+      "frameWidth": 12,
+      "frameHeight": 12
+    },
+    "ui_divider.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_divider.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "separateur : tige de laiton etirable, d'un bord interieur du cadre a l'autre ; genere par interface.lua",
+      "frames": 1,
+      "frameWidth": 16,
+      "frameHeight": 5
+    },
+    "ui_slot.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_slot.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "case d'une rangee du Sac en 9 tranches (coins 6, milieu uniforme etire) : normale / legendaire ; genere par interface.lua",
+      "frames": 2,
+      "frameWidth": 20,
+      "frameHeight": 20
+    },
+    "ui_bar.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_bar.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "barre en 3 tranches (bouts 4, milieu uniforme etire) : cadre de laiton / remplissage bleu XP ; genere par interface.lua",
+      "frames": 2,
+      "frameWidth": 12,
+      "frameHeight": 10
+    },
+    "ui_toggle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_toggle.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "interrupteur : coupe (gris) / active (vert) ; genere par interface.lua",
+      "frames": 2,
+      "frameWidth": 36,
+      "frameHeight": 18
+    },
+    "ui_marks.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_marks.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "marques de liste : puce bulle / coche / fleche / etincelle ; genere par interface.lua",
+      "frames": 4,
+      "frameWidth": 11,
+      "frameHeight": 11
+    },
+    "ui_attack_button.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_attack_button.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "bouton d'attaque (HUD) : medaillon creme, epee de bois ; normal / appuye / maintien 1/3 / maintien 2/3 / charge (liseré de laiton) ; pixels d'interface ; genere par hud.lua ; creation originale",
+      "frames": 5,
+      "frameWidth": 72,
+      "frameHeight": 72
+    },
+    "ui_dash_ring.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_dash_ring.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "jauge de Propulsion autour du bouton d'attaque : 0 a 12 perles bleues, frame 13 = prete (perles d'or) ; genere par hud.lua",
+      "frames": 14,
+      "frameWidth": 72,
+      "frameHeight": 72
+    },
+    "ui_stick_base.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_stick_base.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "anneau de laiton du joystick dynamique ; genere par hud.lua",
+      "frames": 1,
+      "frameWidth": 90,
+      "frameHeight": 90
+    },
+    "ui_stick_knob.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_stick_knob.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "pastille creme du joystick (suit le pouce) ; genere par hud.lua",
+      "frames": 1,
+      "frameWidth": 24,
+      "frameHeight": 24
+    },
+    "ui_heart.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_heart.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "coeur de vie du HUD : plein / vide (en creux) ; genere par hud.lua",
+      "frames": 2,
+      "frameWidth": 15,
+      "frameHeight": 14
+    },
+    "ui_picto.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_picto.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "pictos : cadenas / zzz / etoile / etoile vide / fleche vers le bas ; genere par hud.lua",
+      "frames": 5,
+      "frameWidth": 12,
+      "frameHeight": 12
+    },
+    "ui_hint.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_hint.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "bandeau d'indice en 3 tranches repetees (cuir cousu, rivets) ; genere par hud.lua",
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 26
+    },
+    "ui_nameplate.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_nameplate.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "languette du nom dans la boite de dialogue (bleu nuit borde de laiton), 3 tranches ; genere par hud.lua",
+      "frames": 1,
+      "frameWidth": 24,
+      "frameHeight": 19
+    },
+    "ui_close_button.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_close_button.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "bouton de fermeture (carte du monde) : normal / appuye ; genere par hud.lua",
+      "frames": 2,
+      "frameWidth": 36,
+      "frameHeight": 36
+    },
+    "ui_button.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_button.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "bouton vert d'action (Larguer les amarres), 3 tranches : normal / appuye ; genere par hud.lua",
+      "frames": 2,
+      "frameWidth": 24,
+      "frameHeight": 40
+    },
     "world_map_bg.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/ui/carte_monde/world_map_bg.lua",

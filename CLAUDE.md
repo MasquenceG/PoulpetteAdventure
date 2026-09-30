@@ -231,6 +231,28 @@ Beta 1**.
   l'avis de l'utilisateur) : `world_map_bg` 960×432, un marqueur par
   destination (`map_marker_<lieu>`, 32×32 × 3) et `map_poulpette` 24×24 × 4,
   `assets-src/ui/carte_monde/`. Test de fumée : `scripts/smoke_carte_monde.mjs`.
+- **Bouton du menu et panneau du Sac** (branche `claude/interface-menu-sac`,
+  en attente de l'avis de l'utilisateur) : sprites `ui_*` de
+  `assets-src/ui/interface/`, dessinés en « pixels d'interface » (entier de
+  pixels réels, 3 sur le téléphone visé : `src/game/ui/UiPixels.ts`). Les
+  règles de style de tout le HUD (palette, cadre 9 tranches, médaillons,
+  barre) sont dans `assets-src/ui/README.md`. Test de fumée :
+  `scripts/smoke_sac.mjs`.
+- **Défilement du Sac et des Quêtes** (même branche) : `InventoryPanel` garde
+  l'en-tête et le pied fixes ; le contenu (liste de lignes construite depuis
+  `BAG_SECTIONS` et `QUEST_DEFS`, hauteur mesurée puis mise en cache) défile
+  dans une fenêtre coupée, au doigt (`TouchControls.onPanelPointer`, inertie
+  dans `update(dt)`, un geste de plus de 8 px n'est jamais un tap) et à la
+  molette (`onPanelWheel`), avec barre de laiton. Ajouter une quête ou une
+  section d'objets = une entrée de tableau (voir les commentaires en tête de
+  `InventoryPanel.ts`). Test de fumée : `scripts/smoke_sac_defilement.mjs`.
+- **Reste du HUD, même style** (même branche, en attente de l'avis de
+  l'utilisateur) : bouton d'attaque (épée de bois) et jauge de Propulsion en
+  perles, joystick, cœurs, boîte de dialogue, bandeau d'indice, bannière de
+  niveau, pictos (plus d'émoji dans le canvas hors repli et triches),
+  fiche et boutons de la carte du monde ; `assets-src/ui/hud/hud.lua`,
+  cadres mis en cache par `UiSkinCache` (`UiPixels.ts`). Reste : écran
+  titre. Test de fumée : `scripts/smoke_interface.mjs`.
 - **Tailles** : `S(fichier, frames, largeurImage, hauteurImage,
   largeurDessinée, hauteurDessinée)` dans `Sprites.ts`. Un asset Aseprite est
   dessiné à sa taille en jeu (image = taille dessinée). Le moteur ignore un

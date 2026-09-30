@@ -9,6 +9,74 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-29 — branche `claude/interface-menu-sac`
+
+- **Onglets Sac et Quêtes défilants** (30/09) : le contenu défile dans une
+  fenêtre coupée sous le séparateur (onglets et rappel de fermeture fixes) ;
+  glissé au doigt avec petite inertie et bornes strictes, molette de souris,
+  un geste de plus de 8 px n'est jamais un tap (on ne consomme plus un objet
+  par erreur), zones de tap qui suivent le décalage. Barre de défilement de
+  laiton (rail, pouce crème, flèches) seulement si ça déborde. Le contenu est
+  piloté par des données (`BAG_SECTIONS`, `QUEST_DEFS` : une nouvelle quête =
+  une entrée), mesuré une fois et mis en cache ; les libellés trop longs se
+  replient. Le mode compact des quêtes disparaît. Routage : `TouchControls`
+  relaie glissés et molette au panneau (`onPanelPointer`, `onPanelWheel`),
+  `Game.update` fait avancer l'inertie. Format de sauvegarde inchangé.
+  Test : `scripts/smoke_sac_defilement.mjs`.
+  Réserves tech-lead : un tap sur la colonne de la barre ne consomme plus la
+  rangée voisine, garde-fou de compilation si un `ItemId` manque dans
+  `BAG_SECTIONS`, retrait des lignes de suite mesuré par marque (repli), tap
+  parasite d'un doigt posé avant l'ouverture du Sac ignoré.
+
+- **Réserves de la revue tech-lead corrigées** : rappel « toucher pour
+  continuer » mesuré même sans nom de locuteur, cache du Sac repeint quand
+  `UI_PX.k` change, onglet Quêtes resserré quand la liste toucherait le rappel
+  de fermeture (pire cas : 3 quêtes finies + Luxembourg étape 5), replis
+  vectoriels complets (joystick, dialogue), cœurs (pas ≥ 16, police de repli
+  déplacée), `lineJoin` de la carte du monde isolé par `save`/`restore`.
+
+- **Bouton du menu et panneau du Sac en pixel art Aseprite** (étape 7
+  « Interface », en attente de l'avis de l'utilisateur), socle de style de
+  tout le HUD (`assets-src/ui/README.md`, palette `assets-src/ui/palette_ui.pxs`) :
+  cadre de cuir cousu à coins de laiton, intérieur bleu nuit, médaillons
+  crème. Dix sprites `ui_*` générés par `assets-src/ui/interface/interface.lua` :
+  bouton du Sac (sac fermé / ouvert, appuyé), pastille « nouveau », cadre
+  9 tranches, onglets et leurs pictos, séparateur, cases des rangées (normale /
+  légendaire), barre d'XP, interrupteurs Sons / Vibrations, puces, coches,
+  flèches et étincelle.
+- `src/game/ui/UiPixels.ts` (nouveau) : « pixels d'interface », un nombre
+  entier de pixels réels chacun (3 sur le téléphone visé), taille CSS stable ;
+  découpes 9/3 tranches. `Game.resize` appelle `setUiDensity`.
+- `InventoryPanel` : habillage pixel art (cadre et onglets peints en cache),
+  repli vectoriel sans les planches ; rangées resserrées quand le Sac est
+  plein ; une quête terminée tient sur une ligne cochée (la liste dépassait
+  du panneau avec quatre quêtes) ; « toucher 🎒 pour fermer » devient
+  « toucher [mini-sac] pour fermer ». `TouchControls` : bouton et pastille en
+  sprites, frame « appuyé » (150 ms). Zones de tap inchangées.
+- `SpriteBank.image(id)` pour les découpes. Test : `scripts/smoke_sac.mjs`.
+- **Deuxième passe de l'interface, même style** (en attente de l'avis de
+  l'utilisateur) : dix sprites générés par `assets-src/ui/hud/hud.lua` —
+  bouton d'attaque (médaillon crème, épée de bois ; normal / appuyé /
+  maintien 1/3, 2/3 / chargé), jauge de Propulsion en 12 perles (bleues en
+  recharge, d'or quand elle est prête), anneau et pastille du joystick,
+  cœurs de vie (plein / en creux), pictos (cadenas, zzz, étoiles, flèche),
+  bandeau d'indice, languette du nom, bouton de fermeture, bouton vert.
+  Rampe rouge ajoutée à `palette_ui.pxs`.
+- Code : `UiPixels.ts` gagne `UiSkinCache` (cadre 9 tranches / bandeau
+  3 tranches peints en cache), `uiFitFrame`, `snapFrameLenUp`, `toCss`.
+  `TouchControls` : bouton d'attaque, jauge et joystick en sprites (bouton
+  enfoncé pendant tout le maintien). `Game` : cœurs, bandeau d'indice (avec
+  mini-sac au ramassage), bannière de niveau, zzz de la sieste et cadenas du
+  Bato en sprites ; plus d'émoji dans les indices (« voir le Sac »,
+  « Maintiens l'épée »). `DialogueBox`, `WorldMapPanel`, `HousePanel`
+  (cadre seulement) habillés ; « PV max » avec un petit cœur dessiné. Tout
+  élément garde son rendu vectoriel sans sa planche ; zones de tap
+  inchangées.
+- Correctif : la photo du cadre (dialogue de la Grosse Marmotte) laissait
+  le lissage d'image activé sur tout le canvas jusqu'au prochain
+  redimensionnement (pixel art flou après ce dialogue).
+- Test : `scripts/smoke_interface.mjs`.
+
 ### 2026-09-29 — branche `claude/monstres-luxembourg-assets`
 
 - **Sprites des monstres de Luxembourg-Ville**, dessinés avec Aseprite

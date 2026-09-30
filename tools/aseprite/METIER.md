@@ -349,6 +349,16 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   maskable : tout ce qui compte dans le disque central de rayon 0,4 × côté
   (25,6 px logiques) ; contrôle visuel avec le cercle du lanceur superposé
   (`revue.lua`).
+- **Interface (HUD, panneaux, 29/09/2026)** : ni unités monde ni pixels CSS
+  bruts, mais des « pixels d'interface » de `k` pixels réels entiers
+  (`src/game/ui/UiPixels.ts`, `k` = 3 sur le téléphone visé). Le zoom du
+  monde triplerait le HUD sur un 1080p de bureau sans que ses zones de tap
+  suivent. Cadre de panneau en 9 tranches : un bord à motif (piqûre) se
+  **répète** et ne s'étire pas, peint une fois à 1:1 dans une toile en cache
+  puis agrandi ×k ; longueurs arrondies à la période du motif. Un milieu aux
+  colonnes identiques (case, barre) peut s'étirer. Au premier jet, des
+  interrupteurs de 26×14 étaient trop petits à côté du texte de 14 px : 36×18.
+  Règles complètes : `assets-src/ui/README.md`.
 - Décalque d'une icône : même méthode que la troupe. Piège vu sur le
   coquillage : deux passes `on` enchaînées (« ~ » puis « ^ sur ~ ») repeignent
   toute la première ; poser d'abord la teinte conditionnelle.
@@ -375,6 +385,8 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
 | Reflet d'œil ou détail fin d'1 seul caractère natif à haute résolution | invisible une fois réduit à l'affichage | tout détail voulu visible doit occuper au moins `SCALE` pixels natifs (ex. `WW` au lieu de `W`) |
 | Sauvegarde de test injectée avec une ancienne `version` | PNJ absent de la pièce (la migration remet la quête à zéro) | toujours la `SAVE_VERSION` courante (`SaveManager.ts`) dans les tests de fumée |
 | Paramètre `ase.ps1 lua` avec `\|` ou `,` non entre guillemets | chemin non traduit / tableau PowerShell | un paramètre = un chemin seul ; options entre guillemets (`"o1=192,288,..."`) |
+| Icône d'action (bouton d'attaque) en tentacule enroulée, 47 px | un serpent avec un œil (spirale trop petite, bout noir au centre) | silhouette universelle et simple (épée de bois), vérifiée à la taille du jeu |
+| Script `.lua` réécrit avec `Set-Content -Encoding utf8` (PowerShell 5.1) | `unexpected symbol near '<\239>'` : le BOM casse le Lua, et un `Select-String erreur` masquait l'échec (anciens `.pxs` reconstruits) | réécrire en UTF-8 sans BOM (`[IO.File]::WriteAllText(..., New-Object Text.UTF8Encoding $false)`) ; lire la fin de la sortie du script, pas seulement les erreurs filtrées |
 | Personnage construit avec des formes génériques « d'après » la fiche | « toujours pas ressemblant aux images IA » (3 essais) | décalquer la fiche : carte de pixels, teintes exactes, zones relevées en coordonnées de la fiche, `px.tracer` |
 
 ## 6. Liste de contrôle avant de montrer

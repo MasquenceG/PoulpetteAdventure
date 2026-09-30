@@ -7,6 +7,9 @@
  * - détection de tap (pour cliquer sur les PNJ et dans les panneaux).
  */
 
+import type { SpriteBank } from "../render/Sprites";
+import { UI_PX, uiSpriteCentered } from "../ui/UiPixels";
+
 export interface TapEvent {
   x: number; // coordonnées écran (CSS px)
   y: number;
@@ -19,6 +22,8 @@ interface ButtonZone {
 }
 
 const HOLD_THRESHOLD_MS = 300;
+/** Perles de la jauge de Propulsion (`ui_dash_ring` : frames 0..12, 13 = prête). */
+const DASH_PIPS = 12;
 
 /**
  * Ce qui est actif selon ce qui est ouvert par-dessus le jeu.
@@ -31,6 +36,12 @@ const HOLD_THRESHOLD_MS = 300;
  */
 export type InputMode = "game" | "inventory" | "panel";
 
+/**
+ * Étapes d'un geste transmis au panneau du Sac (mode `inventory`) : pose,
+ * déplacement, levée, annulation système.
+ */
+export type PanelPointerPhase = "down" | "move" | "up" | "cancel";
+
 export class TouchControls {
   /** Direction normalisée du joystick (0,0 si inactif). */
   direction = { x: 0, y: 0 };
@@ -40,6 +51,15 @@ export class TouchControls {
   onDash: (() => void) | null = null;
   onInventory: (() => void) | null = null;
   onTap: ((tap: TapEvent) => void) | null = null;
+  /**
+   * Mode `inventory` seulement : chaque étape du geste d'un doigt posé hors
+   * des boutons (coordonnées CSS, horloge des événements, identifiant du
+   * pointeur). À la levée (`up`), renvoie true si le geste était un glissé :
+   * le tap n'est alors PAS émis (un glissé ne consomme jamais un objet).
+   */
+  onPanelPointer: ((phase: PanelPointerPhase, x: number, y: number, time: number, id: number) => boolean) | null = null;
+  /** Mode `inventory` seulement : molette de la souris (delta, mode : 0 pixels, 1 lignes, 2 pages). */
+  onPanelWheel: ((deltaY: number, deltaMode: number) => void) | null = null;
 
   /** Renseigné par le jeu à chaque frame : voir InputMode. */
   inputMode: InputMode = "game";
@@ -55,18 +75,27 @@ export class TouchControls {
   private joystickPos = { x: 0, y: 0 };
   private readonly joystickRadius = 48;
 
-  private tapStart: { id: number; x: number; y: number; time: number } | null = null;
+  private tapStart: { id: number; x: number; y: number; time: number; mode: InputMode } | null = null;
   private attackHold: { id: number; start: number } | null = null;
 
   private attackZone: ButtonZone = { cx: 0, cy: 0, r: 42 };
   private inventoryZone: ButtonZone = { cx: 0, cy: 0, r: 30 };
   private attackPressed = 0; // timestamp du dernier appui (pour le feedback visuel)
+  private inventoryPressed = 0; // idem pour le bouton du Sac (frame « appuyé » du sprite)
 
   constructor(private canvas: HTMLCanvasElement) {
     canvas.addEventListener("pointerdown", (e) => this.onPointerDown(e));
     canvas.addEventListener("pointermove", (e) => this.onPointerMove(e));
     canvas.addEventListener("pointerup", (e) => this.onPointerUp(e));
     canvas.addEventListener("pointercancel", (e) => this.onPointerCancel(e));
+    // Non passif : le panneau du Sac ouvert garde la molette pour lui (pas de zoom de page)
+    canvas.addEventListener("wheel", (e) => this.onWheel(e), { passive: false });
+  }
+
+  private onWheel(e: WheelEvent): void {
+    if (this.inputMode !== "inventory" || !this.onPanelWheel) return;
+    e.preventDefault();
+    this.onPanelWheel(e.deltaY, e.deltaMode);
   }
 
   /** À appeler quand la taille du canvas change (CSS px). */
@@ -96,11 +125,13 @@ export class TouchControls {
       return;
     }
     if (this.inputMode !== "panel" && this.inZone(x, y, this.inventoryZone)) {
+      this.inventoryPressed = performance.now();
       this.onInventory?.();
       return;
     }
     // Candidat tap + joystick
-    this.tapStart = { id: e.pointerId, x, y, time: performance.now() };
+    this.tapStart = { id: e.pointerId, x, y, time: performance.now(), mode: this.inputMode };
+    if (this.inputMode === "inventory") this.onPanelPointer?.("down", x, y, e.timeStamp, e.pointerId);
     if (this.inputMode === "game" && this.joystickPointerId === null) {
       this.joystickPointerId = e.pointerId;
       this.joystickOrigin = { x, y };
@@ -109,6 +140,9 @@ export class TouchControls {
   }
 
   private onPointerMove(e: PointerEvent): void {
+    if (this.inputMode === "inventory" && this.tapStart?.id === e.pointerId) {
+      this.onPanelPointer?.("move", e.offsetX, e.offsetY, e.timeStamp, e.pointerId);
+    }
     if (e.pointerId !== this.joystickPointerId || this.inputMode !== "game") return;
     const x = e.offsetX;
     const y = e.offsetY;
@@ -135,7 +169,17 @@ export class TouchControls {
       }
       this.attackHold = null;
     }
+    // Glissé dans le panneau du Sac : le panneau tranche, et un glissé n'est jamais un tap.
+    // Un doigt posé en mode `game` puis relevé Sac ouvert (ouvert par un autre doigt) n'a jamais été
+    // relayé au panneau : son tap ne doit pas tomber dans le panneau (`stale`).
+    const stale = this.inputMode === "inventory" && this.tapStart?.id === e.pointerId && this.tapStart.mode !== "inventory";
+    const dragged =
+      stale ||
+      (this.inputMode === "inventory" &&
+        this.tapStart?.id === e.pointerId &&
+        (this.onPanelPointer?.("up", e.offsetX, e.offsetY, e.timeStamp, e.pointerId) ?? false));
     if (
+      !dragged &&
       this.tapStart &&
       this.tapStart.id === e.pointerId &&
       performance.now() - this.tapStart.time < 250 &&
@@ -153,7 +197,10 @@ export class TouchControls {
   private onPointerCancel(e: PointerEvent): void {
     // Pas de dash sur une annulation système
     if (this.attackHold?.id === e.pointerId) this.attackHold = null;
-    if (this.tapStart?.id === e.pointerId) this.tapStart = null;
+    if (this.tapStart?.id === e.pointerId) {
+      if (this.inputMode === "inventory") this.onPanelPointer?.("cancel", e.offsetX, e.offsetY, e.timeStamp, e.pointerId);
+      this.tapStart = null;
+    }
     if (e.pointerId === this.joystickPointerId) {
       this.joystickPointerId = null;
       this.direction = { x: 0, y: 0 };
@@ -161,27 +208,43 @@ export class TouchControls {
   }
 
   /** Dessine le joystick et les boutons (coordonnées écran). */
-  draw(ctx: CanvasRenderingContext2D): void {
+  draw(ctx: CanvasRenderingContext2D, sprites?: SpriteBank): void {
     // Un panneau couvre le jeu : aucun contrôle affiché ni actif
     if (this.inputMode === "panel") return;
     if (this.inputMode === "inventory") {
-      this.drawBagButton(ctx);
+      this.drawBagButton(ctx, sprites);
       return;
     }
-    // Joystick dynamique
+    // Joystick dynamique : anneau de laiton là où le pouce s'est posé,
+    // pastille crème qui le suit (sprites) ; repli : disques translucides.
     if (this.joystickPointerId !== null) {
-      ctx.fillStyle = "rgba(255,255,255,0.15)";
-      ctx.beginPath();
-      ctx.arc(this.joystickOrigin.x, this.joystickOrigin.y, this.joystickRadius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,0.45)";
-      ctx.beginPath();
-      ctx.arc(this.joystickPos.x, this.joystickPos.y, 22, 0, Math.PI * 2);
-      ctx.fill();
+      const o = this.joystickOrigin;
+      const p = this.joystickPos;
+      // Les deux planches doivent être prêtes avant de peindre la base : sinon
+      // le repli la redessinerait par-dessus.
+      if (
+        !sprites?.image("ui_stick_base") ||
+        !sprites.image("ui_stick_knob") ||
+        !uiSpriteCentered(ctx, sprites, "ui_stick_base", 0, o.x, o.y) ||
+        !uiSpriteCentered(ctx, sprites, "ui_stick_knob", 0, p.x, p.y)
+      ) {
+        ctx.fillStyle = "rgba(255,255,255,0.15)";
+        ctx.beginPath();
+        ctx.arc(o.x, o.y, this.joystickRadius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "rgba(255,255,255,0.45)";
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
     }
 
     // Bouton d'attaque
     const now = performance.now();
+    if (this.drawAttackButton(ctx, sprites, now)) {
+      this.drawBagButton(ctx, sprites);
+      return;
+    }
     const pressed = now - this.attackPressed < 150;
     ctx.fillStyle = pressed ? "rgba(255,120,120,0.8)" : "rgba(255,255,255,0.25)";
     ctx.beginPath();
@@ -228,12 +291,60 @@ export class TouchControls {
     ctx.textBaseline = "middle";
     ctx.fillText("⚔", this.attackZone.cx, this.attackZone.cy);
 
-    this.drawBagButton(ctx);
+    this.drawBagButton(ctx, sprites);
     ctx.textBaseline = "alphabetic";
   }
 
-  /** Bouton 🎒 : le seul qui reste actif quand le sac est ouvert. */
-  private drawBagButton(ctx: CanvasRenderingContext2D): void {
+  /**
+   * Bouton d'attaque en sprite (`ui_attack_button`, pixels d'interface)
+   * centré sur sa zone de tap : enfoncé 150 ms après un appui et pendant tout
+   * le maintien ; une fois la Propulsion débloquée, le liseré se remplit de
+   * laiton pendant le maintien (1/3, 2/3, chargé = relâcher lance la
+   * Propulsion) et la jauge `ui_dash_ring` (12 perles, même centre) montre
+   * la recharge, toutes les perles d'or quand elle est prête. Renvoie false
+   * sans les planches : le rendu vectoriel reprend.
+   */
+  private drawAttackButton(ctx: CanvasRenderingContext2D, sprites: SpriteBank | undefined, now: number): boolean {
+    if (!sprites?.image("ui_attack_button") || (this.dashUnlocked && !sprites.image("ui_dash_ring"))) return false;
+    const z = this.attackZone;
+    const hold = this.attackHold;
+    let frame = hold !== null || now - this.attackPressed < 150 ? 1 : 0;
+    if (this.dashUnlocked) {
+      if (hold !== null) {
+        const holdFrac = (now - hold.start) / HOLD_THRESHOLD_MS;
+        if (holdFrac >= 1) frame = 4;
+        else if (holdFrac >= 2 / 3) frame = 3;
+        else if (holdFrac >= 1 / 3) frame = 2;
+      }
+      const ready = 1 - this.dashCooldownFrac;
+      const pips = ready >= 1 ? DASH_PIPS + 1 : Math.max(0, Math.min(DASH_PIPS, Math.floor(ready * DASH_PIPS)));
+      uiSpriteCentered(ctx, sprites, "ui_dash_ring", pips, z.cx, z.cy);
+    }
+    return uiSpriteCentered(ctx, sprites, "ui_attack_button", frame, z.cx, z.cy);
+  }
+
+  /**
+   * Bouton du Sac : le seul qui reste actif quand le sac est ouvert.
+   * Sprite `ui_bag_button` (pixels d'interface, voir `ui/UiPixels.ts`)
+   * centré sur la zone de tap — sac fermé, ou ouvert quand c'est lui qui
+   * referme le Sac, et enfoncé 150 ms après un appui. Repli sans sprite :
+   * cercle translucide et 🎒.
+   */
+  private drawBagButton(ctx: CanvasRenderingContext2D, sprites?: SpriteBank): void {
+    const z = this.inventoryZone;
+    const pressed = performance.now() - this.inventoryPressed < 150;
+    const frame = (this.inputMode === "inventory" ? 2 : 0) + (pressed ? 1 : 0);
+    if (uiSpriteCentered(ctx, sprites, "ui_bag_button", frame, z.cx, z.cy)) {
+      // Pastille « nouveau » sur le haut droit du médaillon (face centrée
+      // 2 px au-dessus du centre du cadre) : décalage en pixels d'interface.
+      if (this.inventoryBadge) {
+        const u = UI_PX.css;
+        if (!uiSpriteCentered(ctx, sprites, "ui_badge", 0, z.cx + 14 * u, z.cy - 16 * u)) {
+          this.drawBadgeFallback(ctx);
+        }
+      }
+      return;
+    }
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.font = "bold 20px monospace";
@@ -248,15 +359,21 @@ export class TouchControls {
     ctx.fillText("🎒", this.inventoryZone.cx, this.inventoryZone.cy);
 
     // Pastille « quelque chose de nouveau »
-    if (this.inventoryBadge) {
-      ctx.fillStyle = "#ff8c2e";
-      ctx.beginPath();
-      ctx.arc(this.inventoryZone.cx + 20, this.inventoryZone.cy - 20, 9, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#ffffff";
-      ctx.font = "bold 13px monospace";
-      ctx.fillText("!", this.inventoryZone.cx + 20, this.inventoryZone.cy - 19);
-    }
+    if (this.inventoryBadge) this.drawBadgeFallback(ctx);
+    ctx.textBaseline = "alphabetic";
+  }
+
+  /** Pastille « nouveau » vectorielle (repli sans `ui_badge`). */
+  private drawBadgeFallback(ctx: CanvasRenderingContext2D): void {
+    ctx.fillStyle = "#ff8c2e";
+    ctx.beginPath();
+    ctx.arc(this.inventoryZone.cx + 20, this.inventoryZone.cy - 20, 9, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 13px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("!", this.inventoryZone.cx + 20, this.inventoryZone.cy - 19);
     ctx.textBaseline = "alphabetic";
   }
 }

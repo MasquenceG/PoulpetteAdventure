@@ -1,5 +1,7 @@
 import { ITEMS, type Inventory, type ItemId } from "../items";
 import { HOUSE_MAX_LEVEL, HOUSE_UPGRADES } from "../stats";
+import type { SpriteBank } from "../render/Sprites";
+import { UiSkinCache, uiFitFrame } from "./UiPixels";
 
 const HOUSE_NAMES = ["", "Cabane", "Maison douillette", "Maison de l'exploratrice"];
 
@@ -14,6 +16,7 @@ export class HousePanel {
   private pw = 0;
   private ph = 0;
   private canUpgrade = false;
+  private readonly skin = new UiSkinCache();
 
   show(): void {
     this.open = true;
@@ -41,7 +44,8 @@ export class HousePanel {
     width: number,
     height: number,
     houseLevel: number,
-    inventory: Inventory
+    inventory: Inventory,
+    sprites?: SpriteBank
   ): void {
     if (!this.open) return;
     this.pw = Math.min(460, width - 60);
@@ -50,13 +54,18 @@ export class HousePanel {
     this.py = (height - this.ph) / 2;
     const { px: x, py: y, pw: w, ph: h } = this;
 
-    ctx.fillStyle = "rgba(20,25,50,0.94)";
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, 10);
-    ctx.fill();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    // Panneau désactivé en jeu (voir CLAUDE.md « Contenu retiré ») : seul son
+    // cadre reprend le cuir cousu du Sac ; boutons encore vectoriels.
+    const box = uiFitFrame(x, y, w, h);
+    if (!this.skin.frame(ctx, sprites, box.w, box.h, box.x, box.y)) {
+      ctx.fillStyle = "rgba(20,25,50,0.94)";
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 10);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
 
     ctx.textAlign = "left";
     ctx.fillStyle = "#ffd76a";
