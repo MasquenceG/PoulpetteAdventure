@@ -9,6 +9,28 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-30 — branche `claude/dlr-assets` : monstres, Christof, icônes et marqueur de DLR en pixel art
+
+- **Kehrbot** (`monster_kehrbot`) et **Chariot fou** (`monster_chariot_fou`)
+  dessinés avec Aseprite, natif 144×144 affiché 48×48, créations originales :
+  aspirobot gris clair à anneau vert menthe, visière à deux yeux de diodes et
+  brosses orange qui tournent ; navette d'essai jaune sans conducteur (toit
+  « TEST », lidar, gyrophare qui clignote en charge, gros phares ronds,
+  pare-chocs rayé), frame 1 garée que le moteur agrandit au télégraphe.
+- **Christof** (`npc_christof`, 192×288 → 64×96) : ingénieur jovial, cheveux
+  blonds en épis, lunettes rondes, blouse de labo ouverte, tablette (tête du
+  Kehrbot à l'écran), il fait « hello » en attendant.
+- Icônes du Sac : **clé de l'AirBnb humide** (`item_cle_airbnb`, clé moderne
+  en acier, porte-clé vert-de-gris à goutte d'eau, comme
+  `prop_pique_nique_cle`) et **PC avec Minecraft** (`item_pc_minecraft`,
+  légendaire à étincelles dorées, tour à LED et écran à monde de cubes, comme
+  `prop_bureau_pc`), natif 68×68.
+- **Marqueur DLR** de la carte du monde (`map_marker_dlr`) : le labo de béton
+  et un engrenage orange ; `marqueurs.lua` accepte `only=<sprite>` pour ne pas
+  réécrire les marqueurs déjà livrés.
+- Test de fumée `scripts/smoke_dlr_assets.mjs` ; `smoke_dlr.mjs` repère le
+  marqueur DLR par son médaillon crème (plus la pastille grise).
+
 ### 2026-09-30 — branche `claude/dlr-assets` : intérieurs de DLR en pixel art
 
 - **Laboratoire mécatronique** (`map_labo_mecatronique`, 640×416) et

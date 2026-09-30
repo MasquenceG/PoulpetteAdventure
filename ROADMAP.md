@@ -939,8 +939,12 @@ assets Aseprite plus tard sur demande, le moteur bascule tout seul).
       annonce que la ligne n'est pas ouverte et passe la quête à l'étape 5
       (drapeau `AUDUN_ENABLED` dans `constants.ts`, procédure d'ouverture en
       commentaire).
-- [ ] Sprites (pixel-artist, sur demande) : Kehrbot, Chariot fou, Christof,
-      `item_cle_airbnb`, `item_pc_minecraft`, `map_marker_dlr`.
+- [x] Sprites dessinés avec Aseprite (branche `claude/dlr-assets`, en
+      attente de l'avis de l'utilisateur) : `monster_kehrbot` et
+      `monster_chariot_fou` (natif 144×144 → 48×48), `npc_christof` (192×288
+      → 64×96), `item_cle_airbnb` et `item_pc_minecraft` (68×68, le PC
+      légendaire), `map_marker_dlr` (32×32 × 3). Test de fumée :
+      `scripts/smoke_dlr_assets.mjs`.
 - [x] Carte extérieure peinte avec Aseprite (branche `claude/dlr-assets`, en
       attente de l'avis de l'utilisateur) : `map_dlr` (1920×1408,
       `assets-src/cartes/dlr/dlr.lua`, grille contrôlée contre le jeu),

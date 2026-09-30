@@ -359,6 +359,15 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   colonnes identiques (case, barre) peut s'étirer. Au premier jet, des
   interrupteurs de 26×14 étaient trop petits à côté du texte de 14 px : 36×18.
   Règles complètes : `assets-src/ui/README.md`.
+- **Icône d'un objet déjà posé sur une carte** (DLR, 30/09/2026) : relire le
+  sprite `prop_*` avant de dessiner (même objet, mêmes teintes du détail qui
+  l'identifie). Un PC portable dessiné « d'après la description » a dû être
+  refait en tour + écran comme `prop_bureau_pc`, et le porte-clé de
+  `item_cle_airbnb` repris aux teintes de `prop_pique_nique_cle`. Sur le fond
+  sombre du Sac, une coque noire disparaît : l'éclaircir d'un cran.
+- Un générateur qui écrit plusieurs `.pxs` déjà livrés (`marqueurs.lua`)
+  prend un paramètre `only=<sprite>` pour en ajouter un sans réécrire les
+  autres (ni leur palette).
 - Décalque d'une icône : même méthode que la troupe. Piège vu sur le
   coquillage : deux passes `on` enchaînées (« ~ » puis « ^ sur ~ ») repeignent
   toute la première ; poser d'abord la teinte conditionnelle.
