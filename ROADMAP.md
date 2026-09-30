@@ -940,9 +940,16 @@ assets Aseprite plus tard sur demande, le moteur bascule tout seul).
       (drapeau `AUDUN_ENABLED` dans `constants.ts`, procédure d'ouverture en
       commentaire).
 - [ ] Sprites (pixel-artist, sur demande) : Kehrbot, Chariot fou, Christof,
-      `item_cle_airbnb`, `item_pc_minecraft`, `map_marker_dlr`, cartes peintes
-      `map_dlr` (1920×1408), `map_labo_mecatronique` (640×416),
-      `map_airbnb_humide` (448×288) ; enseigne du labo à peindre.
+      `item_cle_airbnb`, `item_pc_minecraft`, `map_marker_dlr`, carte peinte
+      `map_dlr` (1920×1408) ; enseigne du labo à peindre.
+- [x] Intérieurs peints avec Aseprite (branche `claude/dlr-assets`, en
+      attente de l'avis de l'utilisateur) : `map_labo_mecatronique` (640×416,
+      `assets-src/cartes/labo_mecatronique/`) et `map_airbnb_humide`
+      (448×288, `assets-src/cartes/airbnb_humide/`), grilles contrôlées
+      contre le jeu ; bureau peint vide, le PC avec Minecraft est le sprite
+      `prop_bureau_pc` (38×32, `assets-src/objets/bureau_pc/`) posé par
+      `Game.ts::drawPaintedMapOverlays` tant que `pc_minecraft` n'est pas
+      dans le Sac. Test : `scripts/smoke_interieurs_dlr.mjs`.
 
 **Choix par défaut retenus à l'implémentation** (l'utilisateur peut les
 changer) :

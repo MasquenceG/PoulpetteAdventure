@@ -235,6 +235,15 @@ Beta 1**.
   `TODO(narrative)`. `DLR_MONSTER_SPAWNS` : ne jamais réordonner (clés
   `dlr:<indice>`). Bus vers Audun-le-Tiche : `AUDUN_ENABLED` (constants.ts)
   faux tant que la carte n'existe pas. Test de fumée : `scripts/smoke_dlr.mjs`.
+- **Intérieurs de DLR et PC sur le bureau** (branche `claude/dlr-assets`, en
+  attente de l'avis de l'utilisateur) : `map_labo_mecatronique` 640×416 et
+  `map_airbnb_humide` 448×288 dessinés avec Aseprite
+  (`assets-src/cartes/labo_mecatronique/`, `assets-src/cartes/airbnb_humide/`,
+  briques de `interieur.lua`, grilles contrôlées contre le jeu). Le bureau de
+  l'AirBnb est peint vide : `prop_bureau_pc` (38×32,
+  `assets-src/objets/bureau_pc/`) y est posé par
+  `Game.ts::drawPaintedMapOverlays` tant que `pc_minecraft` n'est pas dans le
+  Sac (`PC_DESK_PROP_DY`). Test de fumée : `scripts/smoke_interieurs_dlr.mjs`.
 - **Porte verrouillée de l'Appartement miteux** : `Game.ts::checkLockedDoor`
   affiche le dialogue « Porte fermée » à l'approche sans la clé. Test de
   fumée à la marche : `scripts/smoke_luxembourg_porte.mjs`.

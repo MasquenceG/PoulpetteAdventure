@@ -9,6 +9,17 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-09-30 — branche `claude/dlr-assets` : intérieurs de DLR en pixel art
+
+- **Laboratoire mécatronique** (`map_labo_mecatronique`, 640×416) et
+  **AirBnb humide** (`map_airbnb_humide`, 448×288) dessinés avec Aseprite,
+  grilles contrôlées contre le jeu (`dump_map.ts` gagne `laboMecatronique` et
+  `airbnbHumide`, `interieur.lua` connaît les tuiles de DLR).
+- **PC avec Minecraft sur le bureau** : sprite `prop_bureau_pc` (38×32) posé
+  par le moteur sur le bureau peint vide tant que `pc_minecraft` n'est pas
+  dans le Sac (`Game.ts::drawPaintedMapOverlays`, `PC_DESK_PROP_DY`), rien à
+  sauvegarder. Test de fumée : `scripts/smoke_interieurs_dlr.mjs`.
+
 ### 2026-09-30 — branche `claude/dlr` : DLR (Allemagne) implémentée
 
 - **DLR, cinquième carte, jouable en placeholders** : `Dlr.ts` (60×44, route
