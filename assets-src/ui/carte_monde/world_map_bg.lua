@@ -883,7 +883,10 @@ do
   local top = cy - 40
   while clsAt(jx + 1, top) < 2 do top = top + 1 end
   add(top + 2, function() pontoon(jx, top - 11, top + 2) end)
-  add(top - 9, function() stampDecor(jx + 4, top - 17, SAILBOAT, SAIL_COL) end)
+  -- (haut du voilier sous la ligne 69 : premiere ligne visible sur un grand
+  -- ecran au zoom 4, ou le fond est rogne)
+  add(top - 6, function() stampDecor(jx + 4, top - 14, SAILBOAT, SAIL_COL) end)
+  if top - 14 < 70 then error("voilier de Majorque trop haut (ligne " .. (top - 14) .. ")", 0) end
   add(cy + 2, function() shadowEllipse(cx - 17, cy + 3, 4, 1.4); stampDecor(cx - 24, cy - 4, SOL_HOUSE, SOL_COL) end)
   for k, p in ipairs({ { 15, -9 }, { 19, 1 }, { 25, -2 }, { 14, 10 } }) do
     local x, y = cx + p[1], cy + p[2]
