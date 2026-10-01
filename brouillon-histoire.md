@@ -177,7 +177,10 @@ Eh bien, retour dans le bus, direction Audun-le-Tiche !
 
 carte: plus petite que Normandie
 sol: a toi de voir, regarde des images de Audun-le-Tiche
-style: ville-village ancien post aire miniere
+style: ville-village ancien post aire miniere. il ne fait pas beau.
+
+Personnages :
+- Le propriétaire 
 
 Bâtiments accessibles : 
 - Dernier appartement
@@ -191,7 +194,12 @@ Monstre :
 - Guêpe de mirabelle
 
 Poulpette n'aime pas du tout audun le tiche ! Elle ne s'y sens pas bien mais garde son courage et cherche.
-
+Elle peux rentrer dans le dernier appartement afin d'y trouver le propriétaire.
+Elle décrit chatChoux et choupisson et le propriétaire dit qu'ils viennent de rendre l'appartement et ne sont plus là.
+>> propose moi des choses a faire pour le propriétaire.
+Après la quête du propriétaire, il dit a Poulpette que chatChoux et choupisson sont a Majorque !
+Poulpette n'en peux plus, elle est triste de les rater mais se dit que Majorque c'est quand même cool.
+Elle retourne au bus et Majorque est directement proposé.
 
 ## Port de Sóller
 
@@ -207,11 +215,21 @@ Bâtiments accessibles :
 - Restaurant de paëlla
 
 Objet legendaire :
-- 
+- paëlla de poulet
 
 Monstre :
 - Meduse (dans l'eau)
 - Touriste
+
+Poulpette arrive à Port de Soller, il fait super beau et elle trouve la baie du port super belle.
+Dans le restaurant, elle peux trouver une paëlla de poulet sur une table. Et une serveuse qui lui dit "Ho mon prochain repas ! Viens la dans mon assiette" et poulpette prend peur et part en courant.
+Dans l'hôtel 5 étoiles, l'entré est très belle avec une réception, un canapé, un bar etc.
+une porte donne sur la chambre 44.
+dans la chambre 44 se trouve bebe-poulpette, la petite soeur de poulpette.
+elles sont super contente de se retrouver et discute avant que bébé poulpette dise que chatChoux et choupisson sont rentrés un peu avant elle dans l'est de la Moselle frontalière !
+elle propose qu'elles rentre ensemble. 
+poulpette dit oui, et les deux voyages directement (fondu) dans la dernière carte !
+note: bebe-poulpette n'apparaît plus dans la chambre 44 si poulpette y retourne.
 
 ## Est de la Moselle frontalière
 
