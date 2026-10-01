@@ -251,7 +251,7 @@ Beta 1**.
   depuis le Sac), `plant_tomate_cerise`, `paella_poulet`. Quêtes « Cap sur
   Audun-le-Tiche » (`capAudun`) et « Cap sur Majorque » (`capMajorque`),
   `SAVE_VERSION` 11. Bus en **chaîne** Normandie > Luxembourg > DLR > Audun >
-  Sóller (`WorldMapPanel` : `busFrom`, `from`). **La dernière carte « Est de la
+  Sóller (`WorldMapPanel` : `busFrom`, tracé purement visuel : un lieu débloqué est visible et joignable depuis n'importe quelle carte). **La dernière carte « Est de la
   Moselle frontalière » n'est PAS implémentée** : le fondu de Bébé-Poulpette
   ramène devant l'hôtel avec un écran de fin provisoire « À suivre… »
   (`FIN_PROVISOIRE` dans `Game.ts`). Dialogues de la doc (≤120 caractères) ;
@@ -300,6 +300,9 @@ Beta 1**.
   l'avis de l'utilisateur) : `world_map_bg` 960×432, un marqueur par
   destination (`map_marker_<lieu>`, 32×32 × 3) et `map_poulpette` 24×24 × 4,
   `assets-src/ui/carte_monde/`. Test de fumée : `scripts/smoke_carte_monde.mjs`.
+  Recalé sur les nouvelles ancres (branche `claude/carte-monde-simple`, avis
+  attendu) : ancres et route du bus lues dans `WorldMapPanel.ts`, île de
+  Majorque sous Port de Sóller, marqueurs `map_marker_audun`/`_soller` livrés.
 - **Bouton du menu et panneau du Sac** (branche `claude/interface-menu-sac`,
   en attente de l'avis de l'utilisateur) : sprites `ui_*` de
   `assets-src/ui/interface/`, dessinés en « pixels d'interface » (entier de

@@ -177,7 +177,7 @@ function verifie(nom, ok, detail) {
   // Depuis la refonte « zoom entier » (ROADMAP.md étape 8), la carte du monde
   // se dessine dans l'espace du monde : ni fraction d'écran ni fx/fy fixes ne
   // tiennent plus (ça dépend du zoom entier de l'écran). On convertit l'ancre
-  // de Luxembourg-Ville (688, 276 dans world_map_bg) exactement comme
+  // de Luxembourg-Ville (510, 300 dans world_map_bg) exactement comme
   // Game.resize + WorldMapPanel.draw, sans dépendre d'aucune couleur de
   // vignette ; la preuve que la carte est ouverte et que le marqueur est
   // dessiné : le crème du médaillon (#f7eecb, commun aux quatre marqueurs,
@@ -185,7 +185,7 @@ function verifie(nom, ok, detail) {
   const sc = Math.max(1, Math.round((VP.height * DPR) / 320)) / DPR;
   const offX = Math.round((VP.width / sc - 960) / 2);
   const offY = Math.round((VP.height / sc - 432) / 2);
-  const ancre = { x: (offX + 688) * sc, y: (offY + 276) * sc };
+  const ancre = { x: (offX + 510) * sc, y: (offY + 300) * sc };
   const creme = compteAutour(buf1, "f7eecb", ancre, 16 * sc);
   const marker = creme > 300 ? ancre : null;  verifie("Le bus ouvre la carte du monde (marqueur Luxembourg visible)", !!marker, JSON.stringify({ ancre, creme }));
   if (marker) await p.mouse.click(marker.x, marker.y);

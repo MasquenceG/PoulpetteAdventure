@@ -739,6 +739,17 @@ tous les trajets entre cartes, quel que soit le mode de transport — une vue
 d'ensemble à marqueurs de destination tapables avec fiche de destination.
 Le voyage est gratuit dans les deux sens et ne consomme aucune ressource.
 
+**Règle générale : un lieu débloqué est accessible de partout.** Depuis
+n'importe quelle carte où l'on ouvre la carte du monde (ponton, bus), tous les
+lieux débloqués sont visibles et on peut y aller directement (Normandie → DLR,
+Sóller → Guilis…), sans passer par les maillons intermédiaires. Seul le
+déblocage compte (`revealOnly` + `WorldMapPanel.unlocked`) ; le mode de transport
+(Bato ou bus) ne change que le style du marqueur et le libellé du bouton. Les
+traits pointillés (Bato depuis les Guilis, chaîne de bus) restent un décor qui
+raconte la géographie, pas une contrainte de trajet. Les marqueurs sont tous
+posés dans la zone x ∈ [190, 770] du fond peint pour rester visibles sur tous les
+écrans (le fond est centré et rogné sur les écrans larges).
+
 ```mermaid
 flowchart LR
     Maison(["🏠 Maison de Poulpette<br/>intérieur"])
@@ -843,10 +854,11 @@ Ordre de découverte du joueur :
    directement disponible (jamais verrouillée-visible) (`WorldMapPanel.ts::revealOnly`).
 7. Sur la carte du monde, les traits pointillés sont groupés par mode de
    transport : ceux du Bato partent tous de **l'île des Guilis**, le hub
-   (Guilis↔Dodo, Guilis↔Normandie) — on repart toujours de là, jamais d'une
-   île secondaire vers une autre. Ceux du bus partent de **Normandie**
+   (Guilis↔Dodo, Guilis↔Normandie) ; ceux du bus partent de **Normandie**
    (Normandie↔Luxembourg-Ville), un hub distinct puisqu'on ne rejoint pas
-   Luxembourg-Ville par bateau (`WorldMapPanel.ts::drawRoutes`).
+   Luxembourg-Ville par bateau (`WorldMapPanel.ts::drawRoutes`). C'est un
+   **décor** : le voyage direct est possible de partout entre lieux débloqués
+   (voir la règle générale au début de cette section).
 8. **Luxembourg-Ville**, la quatrième carte, s'ouvre une fois **Dédé**
    rencontré au Rotomagus (voir section 1 et 6) : le bus apparaît en
    Normandie, et Luxembourg-Ville apparaît directement disponible sur la
@@ -869,7 +881,9 @@ Ordre de découverte du joueur :
     du tout** sur la carte du monde avant (`revealOnly`), puis apparaît
     directement disponible. On s'y rend **en bus**, depuis la Gare centrale
     de Luxembourg-Ville (marcher sur la tuile du bus ouvre la carte du
-    monde, comme partout). À DLR, le bus est à l'**arrêt de bus** au
+    monde, comme partout) ; une fois débloquée, DLR est aussi visible et
+    joignable directement depuis Normandie ou n'importe quelle autre carte.
+    À DLR, le bus est à l'**arrêt de bus** au
     sud-est, présent en permanence : Poulpette peut le
     reprendre à tout moment, même logique que les cartes précédentes.
 11. **Audun-le-Tiche**, sixième carte, **implémentée (placeholders)** : c'est
@@ -893,10 +907,10 @@ Ordre de découverte du joueur :
     de carte du monde. Aller simple a priori (fin du jeu).
     ⚠️ La règle du point 7 (les traits du bus partent tous de Normandie)
     n'est plus vraie avec la chaîne de bus Normandie → Luxembourg-Ville →
-    DLR → Audun-le-Tiche → Port de Sóller : le bus est un **réseau en
-    chaîne**, plus un hub. À tenir en tête pour l'affichage des routes de
-    la carte du monde (`WorldMapPanel.ts::drawRoutes`) ; voir aussi les
-    points ouverts dans `ROADMAP.md`. Chaque nouvelle destination demande
+    DLR → Audun-le-Tiche → Port de Sóller : le trait du bus est une
+    **chaîne dessinée** (`busFrom`, `WorldMapPanel.ts::drawRoutes`), plus un
+    hub — purement visuelle, puisque tout lieu débloqué se rejoint
+    directement. Chaque nouvelle destination demande
     aussi un marqueur de carte du monde (`map_marker_audun`,
     `map_marker_soller`).
 
@@ -1140,8 +1154,9 @@ changer ; détail dans ROADMAP.md, section DLR) :
 - Christof : répliques en français avec le marqueur « (en anglais) » ;
   Poulpette dit « Dou you no ife chatChoux ize ici ? » (gag voulu). Tous les
   textes de DLR sont provisoires (`TODO(narrative)`).
-- Carte du monde : DLR se rejoint depuis la Gare centrale (trait de bus
-  Luxembourg → DLR) et n'apparaît pas depuis Normandie.
+- Carte du monde : le trait de bus Luxembourg → DLR suit la route peinte
+  (Luxembourg-Ville en (510, 300), DLR en (637, 288) dans le fond) ; DLR est
+  visible et joignable de partout dès qu'elle est débloquée (voir section 5).
 
 ### Cap sur Audun-le-Tiche
 
@@ -1349,8 +1364,9 @@ sanitisation comme les autres (`sanitizeCap…`) :
   traiter dans une session ultérieure.
 - Carte du monde : deux nouveaux marqueurs (`map_marker_audun`,
   `map_marker_soller`, 32×32 × 3 états, comme les autres) ; le trait de bus
-  n'est plus un hub depuis Normandie mais une **chaîne** (voir section 5,
-  `WorldMapPanel::drawRoutes`).
+  n'est plus un hub depuis Normandie mais une **chaîne** dessinée (voir section 5,
+  `WorldMapPanel::drawRoutes`), purement visuelle : tout lieu débloqué est
+  joignable de partout.
 
 **Monstres** (ids dans `MONSTER_KINDS`) : `droguee`, `guepe_mirabelle` (Audun) ;
 `meduse`, `touriste` (Port de Sóller). Butin uniforme : un Coquillage. Stats
