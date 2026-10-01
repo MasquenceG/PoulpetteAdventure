@@ -9,40 +9,22 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
-### 2026-10-01 — branche `claude/carte-monde-simple` : carte du monde simplifiée
+### 2026-10-01 — branche `claude/dlr-decor` : 4 décors tapables à DLR
 
-- **Un lieu débloqué est accessible de partout** : `Destination.from` supprimé
-  de `WorldMapPanel.ts` ; `visibleDestinations()` ne garde que `revealOnly` +
-  déblocage. Normandie → DLR, Sóller → Guilis, etc. se font directement. Le
-  tracé en chaîne du bus (`busFrom`) reste, purement visuel.
-- **Luxembourg-Ville et DLR repositionnées plus à gauche**, sur la route peinte :
-  Luxembourg (688, 276) → (510, 300), DLR (836, 300) → (637, 288) (hors écran
-  sur un écran large) ; `routeVia` rattaché à DLR (le trait de bus suit la
-  route). Tous les marqueurs sont dans x ∈ [190, 770].
-- **Audun-le-Tiche déplacé sur la terre** : (740, 205) → (740, 254), la pastille
-  et son nom ne chevauchent plus le trait de côte (le trait de bus DLR → Audun
-  reste une ligne droite). Port de Sóller (720, 95) reste en mer (Majorque).
-- Tests : `smoke_carte_monde.mjs` (partie 3 : 7 destinations visibles et
-  cliquables depuis chaque carte, écrans 915×412 et 2553×1177, voyage direct bateau et bus),
-  `smoke_dlr.mjs` (DLR visible depuis Normandie une fois débloquée, absente sinon),
-  `smoke_luxembourg.mjs`, `smoke_dlr_assets.mjs` (nouvelles ancres).
-- **Fond de la carte du monde recalé (pixel-artist, Aseprite)** :
-  `world_map_bg.png` (960×432) redessiné par `world_map_bg.lua`, qui lit
-  désormais ancres et `routeVia` dans `WorldMapPanel.ts` et échoue si un point
-  ambré du bus sort du centre de la route peinte. Route Normandie →
-  Luxembourg-Ville → DLR, tout droit sous le trait DLR → Audun-le-Tiche, puis
-  jusqu'au bord est (plus rien à l'ancienne ancre (688, 276)) ; clairière de
-  prairie sous les marqueurs à terre ; couloir libre sous le trait Audun →
-  Sóller ; petite île de Majorque sous Port de Sóller (jetée, voilier, maison
-  ocre, pins).
-- **Marqueurs `map_marker_audun`** (chevalement de mine rouille `#a8553a`,
-  maison grise à pignon d'ardoise) **et `map_marker_soller`** (maison ocre
-  `#e0a94a` à volets verts, palmier, plage), générés par `marqueurs.lua only=…`
-  et livrés : plus aucune pastille placeholder sur la carte du monde.
-  `revue.lua` montre les 7 destinations et les 4 traits de bus.
-- Tests : `smoke_carte_monde.mjs` (fond 960×432, planches 96×32, 7 médaillons
-  crème, teinte des anciennes pastilles limitée à la vignette, planches
-  chargées) ; `smoke_audun_soller.mjs` (marqueurs dessinés au lieu des pastilles).
+- **La soufflerie, l'antenne-relais, l'abri à vélos et la borne de recharge** :
+  un tap près du décor ouvre une boîte de dialogue d'ambiance (aucune quête,
+  aucun objet). Premier tap : texte complet ; retaps : variante courte, suivie
+  **en mémoire** pour la session (`Game.dlrDecorSeen`), rien dans la sauvegarde
+  (pas de `firstTime`, pas de changement de `SAVE_VERSION`).
+- Zones de tap dans `Dlr.ts::DLR_DECORS`, textes dans
+  `Game.ts::DLR_DECOR_TEXT`, tap géré par `Game.ts::tapDlrDecor` (tap dans la
+  zone, Poulpette à moins d'une tuile). Aucune tuile ajoutée : la grille reste
+  celle de la carte peinte. Repères placeholder dessinés seulement hors carte
+  peinte. Aucun asset touché.
+- Test de fumée : `scripts/smoke_dlr_decor.mjs` (grille identique à
+  `grille_dlr.json`, atteignabilité BFS, hors points d'apparition et voies de
+  charge, marche au joystick, titres et répliques, retap, tap hors zone ou
+  trop loin, sauvegarde inchangée, rechargement).
 
 ### 2026-10-01 — branche `ccr-1b5dbd04-6x4gf1` : Audun-le-Tiche et Port de Sóller implémentés
 

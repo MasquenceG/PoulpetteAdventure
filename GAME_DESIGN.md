@@ -630,6 +630,39 @@ Chaque bâtiment accessible a sa porte au centre de son mur sud, comme
 partout ailleurs (`addDoor`) : pour le Laboratoire c'est écrit par
 l'utilisateur, pour l'AirBnb humide c'est la convention du moteur.
 
+**Décors tapables** (zones de tap dans `Dlr.ts::DLR_DECORS`, textes dans
+`Game.ts::DLR_DECOR_TEXT`) : de simples boîtes de dialogue d'ambiance, sans
+quête ni objet, qui ne bloquent aucun passage (aucune tuile ajoutée). Premier
+tap : texte complet ; taps suivants : variante courte (suivi en mémoire pour
+la session, rien dans la sauvegarde : un rechargement redonne le texte complet).
+
+- **Table de pique-nique** (tuile 33,14, devant le labo) : la clé de l'AirBnb
+  humide, décrite ci-dessus (le seul décor qui donne un objet).
+- **La soufflerie** : le grand bloc de béton de l'est (x 40-50, y 15-20), zone
+  élargie d'une tuile, accessible par la pelouse sud. Premier tap : « Un énorme
+  tube de béton, sans une seule fenêtre. » / « Ça souffle là-dedans, paraît-il.
+  Mais pas assez pour décoiffer une pieuvre. » Retap : « Poulpette colle
+  l'oreille au béton : ça ronronne. Comme un gros chat de pierre. »
+- **L'antenne-relais** : mât et parabole sur la pelouse du nord-ouest (tuile
+  11,8). Premier tap : « Une grande parabole grise, tournée vers le ciel. » /
+  « Elle écoute l'espace. Poulpette lui dit bonjour. » / « Pas de réponse. Elle
+  est sûrement très concentrée. » Retap : « Poulpette chuchote « coucou »
+  encore une fois. L'espace ne dit toujours rien. »
+- **L'abri à vélos** : devant (au sud de) le bloc de l'ouest (tuiles 9 à 11,
+  y 20), près de la route. Premier tap : « Des vélos tous identiques, rangés au
+  millimètre. » / « Un petit lecteur clignote : il attend un badge. » /
+  « Poulpette n'a pas de badge. Pas même une poche pour le ranger. » Retap :
+  « Le lecteur clignote toujours. Poulpette lui fait un petit salut poli. »
+- **La borne de recharge** : accotement à l'est de la route (tuile 5,10), près
+  du point de départ du Chariot fou nord, hors de sa voie de charge. Premier
+  tap : « Une borne pour chariots autonomes. Un gros câble pend au bout. » /
+  « Il est tout seul. Le dernier chariot a dû filer sans le débrancher. » Retap :
+  « Le câble attend toujours son chariot. Il va falloir être patient. »
+
+Ces décors ne sont pas (ou pas tous) dessinés dans `map_dlr.png` : en
+attendant les props du pixel-artist, le rendu par tuiles garde un repère
+placeholder simple, la carte peinte n'ajoute rien.
+
 ### Audun-le-Tiche
 
 Sixième carte du jeu, suite de « Cap sur DLR » : Poulpette y arrive en bus

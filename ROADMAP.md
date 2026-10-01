@@ -954,6 +954,12 @@ assets Aseprite plus tard sur demande, le moteur bascule tout seul).
       `prop_pique_nique_cle` (28×22, `assets-src/objets/pique_nique_cle/`)
       posé par `Game.ts::drawPaintedMapOverlays` tant que `cle_airbnb` n'est
       pas dans le Sac. Test : `scripts/smoke_carte_dlr.mjs`.
+- [x] Quatre décors tapables d'ambiance (branche `claude/dlr-decor`) :
+      soufflerie, antenne-relais, abri à vélos, borne de recharge
+      (`Dlr.ts::DLR_DECORS`). Test : `scripts/smoke_dlr_decor.mjs`.
+- [ ] Props peints des décors tapables (antenne-relais, abri à vélos, borne de
+      recharge ; la soufflerie est un bloc déjà peint) : à dessiner par le
+      pixel-artist, puis les poser comme `prop_pique_nique_cle`.
 - [x] Intérieurs peints avec Aseprite (branche `claude/dlr-assets`, en
       attente de l'avis de l'utilisateur) : `map_labo_mecatronique` (640×416,
       `assets-src/cartes/labo_mecatronique/`) et `map_airbnb_humide`

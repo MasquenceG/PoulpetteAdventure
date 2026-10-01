@@ -235,6 +235,9 @@ Beta 1**.
   `TODO(narrative)`. `DLR_MONSTER_SPAWNS` : ne jamais réordonner (clés
   `dlr:<indice>`). Le bus de DLR mène désormais à Audun-le-Tiche (le drapeau
   `AUDUN_ENABLED` a été supprimé). Test de fumée : `scripts/smoke_dlr.mjs`.
+  Quatre décors tapables d'ambiance (soufflerie, antenne-relais, abri à
+  vélos, borne de recharge : `Dlr.ts::DLR_DECORS`, `Game.ts::tapDlrDecor`,
+  suivi en mémoire, rien en sauvegarde) : `scripts/smoke_dlr_decor.mjs`.
 - **Audun-le-Tiche et Port de Sóller** (branche `ccr-1b5dbd04-6x4gf1`, en
   attente de l'avis de l'utilisateur) : sixième et septième cartes, jouables en
   **placeholders** (formes géométriques, aucun asset). `Audun.ts` (48×36 :

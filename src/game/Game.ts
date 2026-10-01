@@ -22,7 +22,7 @@ import { LuxembourgVille, LUXEMBOURG_MONSTER_SPAWNS } from "./world/LuxembourgVi
 import { ClausenBarInterior } from "./world/ClausenBarInterior";
 import { AppartementMiteuxInterior } from "./world/AppartementMiteuxInterior";
 import { AppartementMiteuxChambreInterior } from "./world/AppartementMiteuxChambreInterior";
-import { Dlr, DLR_MONSTER_SPAWNS } from "./world/Dlr";
+import { Dlr, DLR_DECORS, DLR_MONSTER_SPAWNS, type DlrDecorId } from "./world/Dlr";
 import { LaboMecatroniqueInterior, type LaboPropId } from "./world/LaboMecatroniqueInterior";
 import { AirbnbHumideInterior } from "./world/AirbnbHumideInterior";
 import { Audun, AUDUN_MONSTER_SPAWNS } from "./world/Audun";
@@ -488,6 +488,47 @@ const PICNIC_FOUND = [
   "Poulpette la glisse dans son sac. Elle doit ouvrir une porte, quelque part sur le site."
 ];
 const PICNIC_REPEAT = ["La table de pique-nique est vide : Poulpette a déjà pris la clé de l'AirBnb."];
+/**
+ * Décors tapables de DLR « pour l'immersion » : aucune quête, aucun objet.
+ * Premier tap : texte complet ; taps suivants (même session de jeu) : variante
+ * courte. Zones dans `Dlr.ts::DLR_DECORS`.
+ */
+const DLR_DECOR_TEXT: Record<DlrDecorId, { title: string; first: string[]; repeat: string[] }> = {
+  soufflerie: {
+    title: "La soufflerie",
+    first: [
+      "Un énorme tube de béton, sans une seule fenêtre.",
+      "Ça souffle là-dedans, paraît-il. Mais pas assez pour décoiffer une pieuvre."
+    ],
+    repeat: ["Poulpette colle l'oreille au béton : ça ronronne. Comme un gros chat de pierre."]
+  },
+  antenne: {
+    title: "L'antenne-relais",
+    first: [
+      "Une grande parabole grise, tournée vers le ciel.",
+      "Elle écoute l'espace. Poulpette lui dit bonjour.",
+      "Pas de réponse. Elle est sûrement très concentrée."
+    ],
+    repeat: ["Poulpette chuchote « coucou » encore une fois. L'espace ne dit toujours rien."]
+  },
+  velos: {
+    title: "L'abri à vélos",
+    first: [
+      "Des vélos tous identiques, rangés au millimètre.",
+      "Un petit lecteur clignote : il attend un badge.",
+      "Poulpette n'a pas de badge. Pas même une poche pour le ranger."
+    ],
+    repeat: ["Le lecteur clignote toujours. Poulpette lui fait un petit salut poli."]
+  },
+  borne: {
+    title: "La borne de recharge",
+    first: [
+      "Une borne pour chariots autonomes. Un gros câble pend au bout.",
+      "Il est tout seul. Le dernier chariot a dû filer sans le débrancher."
+    ],
+    repeat: ["Le câble attend toujours son chariot. Il va falloir être patient."]
+  }
+};
 const AIRBNB_LOCKED = [
   "La porte est fermée à clé. Poulpette a beau tirer, pousser, tourner la poignée…",
   "Une clé traîne peut-être du côté du labo, sur la table de pique-nique."
@@ -672,6 +713,12 @@ export class Game {
   private boatUnlocked = false;
   /** Messages d'ambiance déjà vus : ils ne se rejouent jamais. */
   private seen = new Set<string>();
+  /**
+   * Décors tapables de DLR déjà lus pendant cette session de jeu. Volontairement
+   * en mémoire seulement (rien dans la sauvegarde, pas de `firstTime`) : ces
+   * textes d'ambiance se rejouent en version complète à chaque rechargement.
+   */
+  private dlrDecorSeen = new Set<DlrDecorId>();
   private nodesTaken: Record<string, number> = {};
   private spawnsKilled: Record<string, number> = {};
   private settings = { sound: true, vibration: true };
@@ -1662,6 +1709,7 @@ export class Game {
         }
         return;
       }
+      if (this.tapDlrDecor(wx, wy)) return;
     }
 
     if (this.currentMapId === "laboMecatronique") {
@@ -1799,6 +1847,29 @@ export class Game {
         return;
       }
     }
+  }
+
+  /**
+   * Tap sur un décor d'ambiance de DLR : le tap doit tomber dans la zone du
+   * décor et Poulpette se trouver à moins d'une tuile de cette zone. Premier
+   * tap : texte complet ; les suivants : variante courte. Aucun effet sur la
+   * sauvegarde ni sur les quêtes. Renvoie vrai si le tap est consommé.
+   */
+  private tapDlrDecor(wx: number, wy: number): boolean {
+    for (let i = 0; i < DLR_DECORS.length; i++) {
+      const d = DLR_DECORS[i];
+      if (wx < d.x0 || wx > d.x1 || wy < d.y0 || wy > d.y1) continue;
+      const dx = Math.max(d.x0 - this.player.x, 0, this.player.x - d.x1);
+      const dy = Math.max(d.y0 - this.player.y, 0, this.player.y - d.y1);
+      if (Math.hypot(dx, dy) > TILE) continue;
+      const text = DLR_DECOR_TEXT[d.id];
+      this.audio.play("dialogue");
+      const first = !this.dlrDecorSeen.has(d.id);
+      this.dlrDecorSeen.add(d.id);
+      this.dialogue.show(text.title, first ? text.first : text.repeat);
+      return true;
+    }
+    return false;
   }
 
   /** Le tap vise-t-il un meuble proche de Poulpette ? */
@@ -3077,6 +3148,70 @@ export class Game {
     }
     ctx.font = "10px monospace";
     this.drawOutlinedLabel(ctx, "table de pique-nique", this.maps.dlr.picnicTable.x, this.maps.dlr.picnicTable.y - 20);
+    this.drawDlrDecorMarks(ctx);
+  }
+
+  /**
+   * Repères placeholder des décors tapables de DLR (formes simples + étiquette),
+   * uniquement quand la carte n'est pas peinte : `drawPaintedMapOverlays`
+   * n'appelle pas cette fonction, pour ne pas faire doublon avec l'image.
+   * Aucune allocation : on lit `DLR_DECORS` sans le copier.
+   */
+  private drawDlrDecorMarks(ctx: CanvasRenderingContext2D): void {
+    for (let i = 0; i < DLR_DECORS.length; i++) {
+      const d = DLR_DECORS[i];
+      const cx = (d.x0 + d.x1) / 2;
+      const cy = (d.y0 + d.y1) / 2;
+      let label = "";
+      let labelY = d.y0 - 4;
+      if (d.id === "soufflerie") {
+        // Bouche du tube sur la façade sud du bloc
+        ctx.fillStyle = "#6f7378";
+        ctx.beginPath();
+        ctx.arc(cx, d.y1 - TILE - 28, 22, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#2c2f33";
+        ctx.beginPath();
+        ctx.arc(cx, d.y1 - TILE - 28, 14, 0, Math.PI * 2);
+        ctx.fill();
+        label = "soufflerie";
+        labelY = d.y1 - TILE - 60;
+      } else if (d.id === "antenne") {
+        // Mât et parabole
+        ctx.fillStyle = "#8d949a";
+        ctx.fillRect(cx - 1, cy - 14, 3, 24);
+        ctx.beginPath();
+        ctx.arc(cx, cy - 14, 9, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#d8dce0";
+        ctx.beginPath();
+        ctx.arc(cx - 2, cy - 16, 4, 0, Math.PI * 2);
+        ctx.fill();
+        label = "antenne-relais";
+        labelY = cy - 24;
+      } else if (d.id === "velos") {
+        // Auvent gris et trois roues
+        ctx.fillStyle = "#7a8086";
+        ctx.fillRect(d.x0 + 4, d.y0 + 4, d.x1 - d.x0 - 8, 8);
+        ctx.fillStyle = "#2c2f33";
+        for (let k = 0; k < 3; k++) {
+          ctx.beginPath();
+          ctx.arc(d.x0 + 20 + k * 32, d.y0 + 24, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        label = "abri à vélos";
+      } else {
+        // Borne : boîtier avec un voyant vert
+        ctx.fillStyle = "#4a5056";
+        ctx.fillRect(cx - 6, cy - 12, 12, 24);
+        ctx.fillStyle = "#4f9a5e";
+        ctx.fillRect(cx - 3, cy - 8, 6, 5);
+        label = "borne de recharge";
+      }
+      ctx.font = "10px monospace";
+      ctx.textAlign = "center";
+      this.drawOutlinedLabel(ctx, label, cx, labelY);
+    }
   }
 
   /** Audun-le-Tiche : bruine grise (traits fixes) et étiquettes des deux bâtiments accessibles. */
