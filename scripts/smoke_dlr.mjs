@@ -17,8 +17,8 @@
 //     `sanitizeCapDlr`, nouvelles cartes et nouveaux objets acceptés.
 // Partie 2 (Chromium, émulation téléphone 915×412, densité 2,625) : Poulpette
 //   pilotée UNIQUEMENT au joystick (événements Pointer) et par des taps :
-//   migration v9 -> v10 avec progression intacte ; carte du monde (DLR absente
-//   depuis Normandie, présente depuis Luxembourg-Ville) ; bus Luxembourg ->
+//   migration v9 -> v10 avec progression intacte ; carte du monde (DLR débloquée
+//   visible depuis Normandie comme depuis Luxembourg-Ville, cachée tant qu'elle n'est pas débloquée) ; bus Luxembourg ->
 //   DLR (quête lancée) ; marche jusqu'à la porte du labo ; Christof (étape 2) ;
 //   sortie ; porte de l'AirBnb humide fermée (dialogue « Porte fermée »), clé
 //   de la table de pique-nique, porte ouverte, PC avec Minecraft (une seule
@@ -625,8 +625,8 @@ const SC = Math.max(1, Math.round((VP.height * DPR) / 320)) / DPR;
 const OFF_X = Math.round((VP.width / SC - 960) / 2);
 const OFF_Y = Math.round((VP.height / SC - 432) / 2);
 const ancre = (ax, ay) => ({ x: (OFF_X + ax) * SC, y: (OFF_Y + ay) * SC });
-const ANC_LUX = ancre(688, 276);
-const ANC_DLR = ancre(836, 300);
+const ANC_LUX = ancre(510, 300);
+const ANC_DLR = ancre(637, 288);
 const BTN_VOYAGE = { x: VP.width - 200 - 20 + 100, y: VP.height - 46 - 16 + 23 };
 const CREME = "f7eecb"; // médaillon crème des marqueurs livrés
 // Le marqueur de DLR est livré (map_marker_dlr) : son médaillon est crème comme les autres ;
@@ -654,7 +654,8 @@ console.log("A. Migration v9 -> v10");
 }
 
 // ---------------------------------------------------------------------------
-// B. Carte du monde : DLR absente depuis Normandie, présente depuis Luxembourg
+// B. Carte du monde : une destination débloquée est visible de partout (DLR depuis Normandie
+//    comprise) ; tant qu'elle n'est pas débloquée, elle n'apparaît nulle part
 console.log("B. Carte du monde");
 {
   const busNormandie = { x: 48.5 * T, y: 24.5 * T }; // Normandie.BUS_TILE (48, 24)
@@ -663,7 +664,22 @@ console.log("B. Carte du monde");
   const buf = await p.screenshot({ path: `${OUT}/dlr-carte-depuis-normandie.png` });
   const lux = compte(buf, CREME, ANC_LUX, 16 * SC);
   verifie("B. depuis Normandie, la carte du monde est ouverte (marqueur de Luxembourg-Ville)", lux > 300, `${lux} px crème`);
-  verifie("B. depuis Normandie, DLR n'apparaît pas (non joignable)", compte(buf, CREME, ANC_DLR, 20 * SC) === 0, `${compte(buf, CREME, ANC_DLR, 20 * SC)} px`);
+  const dlrNorm = compte(buf, CREME, ANC_DLR, 20 * SC);
+  verifie("B. depuis Normandie, DLR (débloquée) est visible sur la carte du monde", dlrNorm > 300, `${dlrNorm} px crème`);
+  await ferme();
+}
+{
+  // Même départ, mais « Cap sur le Luxembourg » pas assez avancée : DLR reste cachée (revealOnly)
+  const busNormandie = { x: 48.5 * T, y: 24.5 * T };
+  const sv = sauvegarde({ currentMap: "normandie", player: { x: busNormandie.x, y: busNormandie.y, hp: 20, level: 5, xp: 200 } });
+  sv.quests.capLuxembourg = { stage: "active", step: 4 };
+  await ouvre(sv);
+  await pause(800);
+  const buf = await p.screenshot({ path: `${OUT}/dlr-carte-depuis-normandie-verrouillee.png` });
+  const lux = compte(buf, CREME, ANC_LUX, 16 * SC);
+  const dlrCachee = compte(buf, CREME, ANC_DLR, 20 * SC);
+  verifie("B. DLR non débloquée : la carte du monde est ouverte (Luxembourg-Ville visible)", lux > 300, `${lux} px crème`);
+  verifie("B. DLR non débloquée : DLR n'apparaît pas", dlrCachee === 0, `${dlrCachee} px`);
   await ferme();
 }
 {
@@ -955,7 +971,7 @@ console.log("F. Christof, bus vers Audun-le-Tiche");
   await pause(600);
   const sv = await lireSave();
   verifie("F. étape 5 atteinte (fin de ce tronçon), quête toujours active", taps === 1 && sv.quests?.capDlr?.step === 5 && sv.quests.capDlr.stage === "active", `${taps} taps ; ${JSON.stringify(sv.quests?.capDlr)}`);
-  // La carte du monde s'est ouverte : depuis DLR, on ne rejoint que Luxembourg-Ville
+  // La carte du monde s'est ouverte (Luxembourg-Ville visible, DLR où se trouve Poulpette)
   const buf = await p.screenshot({ path: `${OUT}/dlr-carte-depuis-dlr.png` });
   verifie("F. la carte du monde s'ouvre depuis DLR (marqueur de Luxembourg-Ville)", compte(buf, CREME, ANC_LUX, 16 * SC) > 300, `${compte(buf, CREME, ANC_LUX, 16 * SC)} px`);
   verifie("F. DLR est là aussi (Poulpette y est)", compte(buf, CREME, ANC_DLR, 20 * SC) > 300);

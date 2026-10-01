@@ -1,6 +1,8 @@
 // Test de fumée de la carte du monde dessinée (world_map_bg, marqueurs par
 // destination, map_poulpette) : ouverte depuis le Bato de l'île des Guilis,
-// les quatre destinations débloquées.
+// quatre destinations débloquées (parties 1 et 2) ; partie 3 : tout débloqué,
+// carte ouverte depuis chaque carte de départ (7 destinations visibles,
+// cliquables, voyage direct) sur deux écrans.
 //
 // Depuis la racine, recette officielle (même conteneur Docker que le build,
 // jamais deux conteneurs séparés — voir CLAUDE.md) :
@@ -20,7 +22,17 @@ function verifie(nom, ok, detail) {
 }
 
 // Ancres des destinations dans world_map_bg (= DESTINATIONS de WorldMapPanel.ts)
-const ANCRES = { guilis: [360, 184], dodo: [608, 128], normandie: [256, 262], luxembourg: [688, 276] };
+const ANCRES = {
+  guilis: [360, 184],
+  dodo: [608, 128],
+  normandie: [256, 262],
+  luxembourg: [510, 300],
+  dlr: [637, 288],
+  audun: [740, 205],
+  soller: [720, 95]
+};
+// Débloqués dans la sauvegarde des parties 1 et 2 (Luxembourg-Ville incluse, pas DLR ni la suite)
+const ANCRES_DEBLOQUEES = ["guilis", "dodo", "normandie", "luxembourg"];
 
 const save = {
   version: 9,
@@ -49,12 +61,12 @@ const save = {
 const b = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
 
 /** Ouvre la carte du monde sur un écran donné ; renvoie la page et la conversion ancre -> pixels CSS. */
-async function ouvrir(vp, dpr, nom) {
+async function ouvrir(vp, dpr, nom, sv = save) {
   const ctx = await b.newContext({ viewport: vp, deviceScaleFactor: dpr, isMobile: dpr > 1, hasTouch: dpr > 1 });
   await ctx.addInitScript((sv) => {
     localStorage.setItem("poulpette_save", JSON.stringify(sv));
     localStorage.setItem("poulpette_debug", JSON.stringify({ god: true, freezeMonsters: true }));
-  }, save);
+  }, sv);
   const p = await ctx.newPage();
   p.on("pageerror", (e) => erreurs.push(`${nom} pageerror: ${e.message}`));
   p.on("console", (m) => {
@@ -96,7 +108,8 @@ function compte(img, dpr, sc, pos, hex, x0, y0, x1, y1) {
   verifie("Zoom entier : 3 pixels réels par unité", Math.abs(sc * dpr - 3) < 1e-9, String(sc * dpr));
   const mer = compte(img, dpr, sc, css(480, 110), "1d3a86", -40, -20, 40, 20);
   verifie("Fond peint affiché (mer #1d3a86 entre les îles)", mer > 5000, `${mer} px`);
-  for (const [id, [ax, ay]] of Object.entries(ANCRES)) {
+  for (const id of ANCRES_DEBLOQUEES) {
+    const [ax, ay] = ANCRES[id];
     const creme = compte(img, dpr, sc, css(ax, ay), "f7eecb", -16, -16, 16, 16);
     verifie(`Marqueur ${id} dessiné (médaillon crème)`, creme > 300, `${creme} px`);
   }
@@ -126,7 +139,8 @@ for (const [nom, vp, dpr] of [
 ]) {
   const { ctx, p, css, sc } = await ouvrir(vp, dpr, nom);
   const img = decodePng(await p.screenshot({ path: `${OUT}/carte-monde-${nom}.png` }));
-  for (const [id, [ax, ay]] of Object.entries(ANCRES)) {
+  for (const id of ANCRES_DEBLOQUEES) {
+    const [ax, ay] = ANCRES[id];
     const pos = css(ax, ay);
     const dedans = pos.x > 20 && pos.x < vp.width - 20 && pos.y > 20 && pos.y < vp.height - 20;
     const creme = compte(img, dpr, sc, pos, "f7eecb", -16, -16, 16, 16);
@@ -135,6 +149,106 @@ for (const [nom, vp, dpr] of [
   await ctx.close();
 }
 
+
+// 3. « Débloqué = accessible de partout » : tout est débloqué, la carte du monde
+//    est ouverte depuis CHAQUE carte de départ possible ; les 7 destinations
+//    y sont visibles (dans la zone visible, médaillon crème) et cliquables
+//    (un tap les sélectionne : liseré doré), et un tap sur « Monter dans le
+//    bus » / « Larguer les amarres » emmène sur la carte choisie. Deux écrans :
+//    le téléphone visé et un grand écran (zoom 4, fond rogné : x visible
+//    ~[161, 799] en coordonnées du fond).
+const T32 = 32;
+/** Carte de départ -> case de portail (centre en pixels monde), transport pris, destination du test de voyage. */
+const DEPARTS = [
+  { carte: "guilis", x: 20.5 * T32, y: 23.5 * T32, via: "boat", vers: "dodo", cap: "boat" },
+  { carte: "normandie", x: 48.5 * T32, y: 24.5 * T32, via: "bus", vers: "dlr", cap: "bus" },
+  { carte: "luxembourg", x: 11.5 * T32, y: 38 * T32, via: "bus", vers: "soller", cap: "bus" },
+  { carte: "dlr", x: 54.5 * T32, y: 38.5 * T32, via: "bus", vers: "normandie", cap: "boat" },
+  { carte: "audun", x: 45.5 * T32, y: 24.5 * T32, via: "bus", vers: "guilis", cap: "boat" },
+  { carte: "soller", x: 55.5 * T32, y: 38.5 * T32, via: "bus", vers: "luxembourg", cap: "bus" }
+];
+const TOUTES = Object.keys(ANCRES);
+// Audun-le-Tiche et Port de Sóller n'ont pas encore leur marqueur dessiné : pastille placeholder (couleur
+// de la destination, anneau doré ffd76a quand elle est sélectionnée) au lieu du médaillon crème.
+const PASTILLE = { audun: "a8553a", soller: "e0a94a" };
+const nMarqueur = (img, dpr, sc, pos, id) =>
+  compte(img, dpr, sc, pos, "f7eecb", -16, -16, 16, 16) + (PASTILLE[id] ? compte(img, dpr, sc, pos, PASTILLE[id], -16, -16, 16, 16) : 0);
+const nDore = (img, dpr, sc, pos) => compte(img, dpr, sc, pos, "efc321", -17, -18, 17, 17) + compte(img, dpr, sc, pos, "ffd76a", -20, -20, 20, 20);
+verifie("7 destinations connues du test", TOUTES.length === 7, TOUTES.join(","));
+verifie(
+  "Marqueurs dans la zone sûre x ∈ [190, 770] (visibles sur tout écran)",
+  TOUTES.every((id) => ANCRES[id][0] >= 190 && ANCRES[id][0] <= 770),
+  TOUTES.map((id) => `${id}=${ANCRES[id][0]}`).join(" ")
+);
+
+function saveToutDebloque(depart) {
+  const vues = [
+    "boat:depart", "bus:depart", "map:guilis", "map:dodo", "map:maison", "map:normandie", "map:luxembourg", "map:dlr", "map:audun", "map:soller",
+    "marmotte:photo_hint", "normandie:arrival", "luxembourg:arrival", "luxembourg:dlr_hint", "dlr:arrival", "audun_arrivee", "soller_arrivee"
+  ];
+  return {
+    version: 11,
+    currentMap: depart.carte,
+    player: { x: depart.x, y: depart.y, hp: 20, level: 6, xp: 999999 },
+    inventory: {},
+    house: { level: 1 },
+    quests: {
+      welcome: { stage: "done", kills: 3, shells: 3 },
+      voyage: { stage: "done", step: 4, gloutonets: 0, cassonade: 0 },
+      capNormandie: { stage: "active", step: 4 },
+      capLuxembourg: { stage: "active", step: 5 },
+      capDlr: { stage: "done", step: 5, kehrbots: 4, chariots: 2 },
+      capAudun: { stage: "done", step: 4 },
+      capMajorque: { stage: "none", step: 0 }
+    },
+    nodesTaken: {},
+    spawnsKilled: {},
+    flags: { talkedTo: ["marmotte", "chouette", "chouette_intro", "dede:bus_unlocked", "christof:met", "christof:audun"], seenSkillToast: true, boatUnlocked: true, seen: vues },
+    settings: { sound: false, vibration: false },
+    savedAt: new Date().toISOString()
+  };
+}
+
+for (const [ecran, vp, dpr] of [
+  ["915x412", { width: 915, height: 412 }, 2.625],
+  ["2553x1177", { width: 2553, height: 1177 }, 1]
+]) {
+  for (const dep of DEPARTS) {
+    const nom = `${ecran} depuis ${dep.carte}`;
+    const { ctx, p, css, sc } = await ouvrir(vp, dpr, nom, saveToutDebloque(dep));
+    const base = decodePng(await p.screenshot({ path: `${OUT}/carte-monde-${ecran}-depuis-${dep.carte}.png` }));
+    // La carte du monde est bien ouverte (titre et mer) avant de juger les marqueurs
+    const mer = compte(base, dpr, sc, css(480, 110), "1d3a86", -40, -20, 40, 20);
+    verifie(`${nom} : carte du monde ouverte (fond peint)`, mer > 2000, `${mer} px`);
+    for (const id of TOUTES) {
+      const pos = css(...ANCRES[id]);
+      const dedans = pos.x - 16 * sc >= 0 && pos.x + 16 * sc <= vp.width && pos.y - 16 * sc >= 0 && pos.y + 16 * sc <= vp.height;
+      const creme = nMarqueur(base, dpr, sc, pos, id);
+      verifie(`${nom} : ${id} visible (marqueur entier à l'écran, médaillon ou pastille)`, dedans && creme > 300, `${Math.round(pos.x)},${Math.round(pos.y)} ${creme} px`);
+    }
+    // Chaque marqueur est cliquable : le tap le sélectionne (plus de liseré doré qu'avant)
+    let avant = base;
+    for (const id of TOUTES) {
+      const pos = css(...ANCRES[id]);
+      await p.mouse.click(pos.x, pos.y);
+      await p.waitForTimeout(250);
+      const apres = decodePng(await p.screenshot());
+      const dore0 = nDore(avant, dpr, sc, pos);
+      const dore1 = nDore(apres, dpr, sc, pos);
+      verifie(`${nom} : tap sur ${id} le sélectionne (liseré doré)`, dore1 - dore0 > 100, `${dore0} -> ${dore1} px`);
+      avant = apres;
+    }
+    // Voyage : tap sur la destination choisie puis sur le bouton (même zone pour bus et bateau)
+    const cible = css(...ANCRES[dep.vers]);
+    await p.mouse.click(cible.x, cible.y);
+    await p.waitForTimeout(250);
+    await p.mouse.click(vp.width - 20 - 100, vp.height - 16 - 23);
+    await p.waitForTimeout(1800); // fondu (0,9 s) + arrivée + sauvegarde
+    const sv = await p.evaluate(() => JSON.parse(localStorage.getItem("poulpette_save") || "{}"));
+    verifie(`${nom} : ${dep.carte} -> ${dep.vers} (${dep.cap}) mène sur la carte choisie`, sv.currentMap === dep.vers, `currentMap=${sv.currentMap}`);
+    await ctx.close();
+  }
+}
 for (const r of resultats) console.log(r);
 console.log("ERREURS :", erreurs.length ? erreurs.join(" | ") : "aucune");
 if (erreurs.length) process.exitCode = 1;

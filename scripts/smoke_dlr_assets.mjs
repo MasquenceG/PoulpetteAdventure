@@ -227,7 +227,7 @@ for (const m of MONSTRES) {
   const SC = Math.max(1, Math.round((VP.height * DPR) / 320)) / DPR;
   const OFF_X = Math.round((VP.width / SC - 960) / 2);
   const OFF_Y = Math.round((VP.height / SC - 432) / 2);
-  const ANC_DLR = { x: (OFF_X + 836) * SC, y: (OFF_Y + 300) * SC };
+  const ANC_DLR = { x: (OFF_X + 637) * SC, y: (OFF_Y + 288) * SC };
   // Sur le bus de la Gare centrale de Luxembourg-Ville : la carte du monde s'ouvre
   await ouvre(sauvegarde({ currentMap: "luxembourg", player: { x: 11.5 * T, y: 38 * T, hp: 20, level: 5, xp: 200 } }), { god: true, freezeMonsters: true }, 800);
   await pause(800);
