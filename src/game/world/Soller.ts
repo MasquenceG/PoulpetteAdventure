@@ -62,7 +62,7 @@ export const SOLLER_MONSTER_SPAWNS: ReadonlyArray<{ kind: MonsterKindId; tx: num
   { kind: "touriste", tx: 21, ty: 8 },
   { kind: "touriste", tx: 24, ty: 22 },
   { kind: "touriste", tx: 35, ty: 31 },
-  { kind: "touriste", tx: 14, ty: 40 }
+  { kind: "touriste", tx: 13, ty: 40 }
 ];
 
 /**

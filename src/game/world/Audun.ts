@@ -30,9 +30,9 @@ const DECOR_BUILDINGS: ReadonlyArray<{ x0: number; y0: number; x1: number; y1: n
   { x0: 31, y0: 15, x1: 36, y1: 19 },
   { x0: 40, y0: 14, x1: 45, y1: 18 },
   { x0: 20, y0: 24, x1: 27, y1: 28 },
-  { x0: 31, y0: 24, x1: 38, y1: 28 },
+  { x0: 31, y0: 25, x1: 38, y1: 28 },
   { x0: 20, y0: 31, x1: 27, y1: 34 },
-  { x0: 31, y0: 31, x1: 38, y1: 34 }
+  { x0: 33, y0: 31, x1: 38, y1: 34 }
 ];
 
 /** Mirabelliers du verger (tuiles) : seul le tronc est solide. */
@@ -64,7 +64,7 @@ export const AUDUN_MONSTER_SPAWNS: ReadonlyArray<{ kind: MonsterKindId; tx: numb
   { kind: "droguee", tx: 9, ty: 23 },
   { kind: "droguee", tx: 16, ty: 23 },
   { kind: "droguee", tx: 33, ty: 22 },
-  { kind: "droguee", tx: 29, ty: 30 }
+  { kind: "droguee", tx: 30, ty: 31 }
 ];
 
 /**

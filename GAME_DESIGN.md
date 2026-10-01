@@ -223,9 +223,9 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 | **Charel** | Luxembourg-Ville (Clausen, intérieur `clausenBar`) | Barman de Clausen | Un humain, jeune barman, cheveux noirs bien coiffés. **Implémenté** (`Game.ts::populateClausenBar`/`talkToCharel`) : posé derrière le comptoir (arrière-comptoir jamais accessible, même principe que Yoann/Dédé), toujours là (Clausen est ouvert dès le début). Parle en luxembourgeois ; Poulpette ne comprend rien et le laisse tranquille — pur décor, aucune quête ni objet donné en dialogue. C'est sur une table au fond de la salle, pas par Charel, que Poulpette trouve la veste de Choupisson et la clé de l'appartement miteux (voir section 3 et 6). Placeholder noir (les cheveux), yeux beige clair. |
 | **Petit-Choupisson** | Luxembourg-Ville (Belval) | Ami de Poulpette et Choupisson, croisé en chemin | Un jeune hérisson trapu, plus petit que Choupisson, piquants brun clair ébouriffés, toujours un peu pressé. **Implémenté** (`Game.ts::populateBelval`/`talkToPetitChoupisson`) : n'apparaît qu'une fois la note « Stage terminé ! » lue dans la chambre de l'Appartement miteux (`capLuxembourg.step >= 3`). Il revient de DLR (là où était ChatChoux — première fois que sa destination est révélée dans le jeu) et commence à en dire plus, mais Poulpette l'interrompt, déjà décidée à partir pour l'Allemagne, et repart sans le laisser finir. Reparlé ensuite, une seule réplique amusée. Placeholder brun clair (les piquants), yeux marron foncé. |
 | **Christof** | DLR (Laboratoire mécatronique, intérieur) — **implémenté (placeholders)** | Ancien chef de stage de ChatChoux ; n'aide Poulpette qu'en échange d'un coup de main, puis révèle la piste d'Audun-le-Tiche | Un humain allemand, rigolo. Parle anglais, en phrases courtes et claires : la barrière de langue vient du côté de Poulpette (qui « baragouine un peu l'anglais »), jamais de lui. Posé dans le labo, près du grand bras robotique (*proposition, pas validée par l'utilisateur*). **Enchaînement (version de l'utilisateur, répliques non écrites)** : Poulpette lui demande dans un anglais approximatif (« Dou you no ife chatChoux ize ici ? ») ; il rigole — elle ne parle pas très bien anglais — et veut bien l'aider à condition qu'elle règle le souci de **Kehrbot** et de **Chariot fou**. Une fois la carte nettoyée de ces monstres, il dit qu'**Anaelle** (ChatChoux, voir plus bas) était sa stagiaire, super compétente, qu'elle l'aimait bien, et qu'elle a fini son stage et est partie avec Choupisson à **Audun-le-Tiche**. Poulpette se dit que c'est sans doute ce que Petit-Choupisson voulait dire avant qu'elle le coupe. Aucune autre fonction : pas de commerce, pas de quête annexe. |
-| **Propriétaire** | Audun-le-Tiche (Dernier appartement, intérieur) — *écrit, pas implémenté* | Propriétaire du Dernier appartement ; donne la clé de la boîte aux lettres, d'où vient la piste de Majorque | Un humain, un homme d'un certain âge, bourru mais attachant, gilet de laine et trousseau de clés à la ceinture. **Nom figé : « Propriétaire », sans prénom** (décision de l'utilisateur). Tic de langage : « Hmm, hmm. » en début de réplique. Poulpette lui décrit ChatChoux et Choupisson ; il répond qu'ils ont rendu l'appartement, puis lui **donne la clé de la boîte aux lettres** (directement, en fin de dialogue). Il ne révèle pas lui-même Majorque : c'est la lettre de l'hôtel qui s'en charge (section 6). Après la lettre, une réplique d'encouragement en boucle. Aucune autre fonction : pas de commerce. |
-| **Bébé-Poulpette** | Port de Sóller (Hôtel 5 étoiles, chambre 44) — *écrite, pas implémentée* | Petite sœur de Poulpette ; annonce la destination finale et accompagne Poulpette | Une petite poulpette **orange** (Poulpette est blanche), la **petite sœur** de Poulpette. Elles sont super contentes de se retrouver. Elle apprend à Poulpette que ChatChoux et Choupisson sont rentrés un peu avant elle dans l'est de la Moselle frontalière, et propose de rentrer ensemble : fondu vers la dernière carte. N'apparaît plus dans la chambre 44 si Poulpette y retourne. Voix (validée) : très enjouée, appelle Poulpette « grande sœur », ponctue d'un « bloup ! ». Dit que ChatChoux et Choupisson ont **quitté l'île avant elle**. Présente dès l'arrivée (hôtel et chambre 44 sont ouverts dès le début). |
-| **Serveuse** *(nom du rôle)* | Port de Sóller (Restaurant de paëlla, intérieur) — *écrite, pas implémentée* | Gag du restaurant : fait fuir Poulpette | Une serveuse humaine. Devant la paëlla de poulet posée sur la table, elle s'exclame : « Oh, mon prochain repas ! Viens là, dans mon assiette ! » ; Poulpette prend peur et s'enfuit. Aucune autre fonction. Ton validé : blague de serveuse gourmande, pas une menace ; clin d'œil rassurant si Poulpette revient (section 6). |
+| **Propriétaire** | Audun-le-Tiche (Dernier appartement, intérieur) — **implémenté (placeholders)** | Propriétaire du Dernier appartement ; donne la clé de la boîte aux lettres, d'où vient la piste de Majorque | Un humain, un homme d'un certain âge, bourru mais attachant, gilet de laine et trousseau de clés à la ceinture. **Nom figé : « Propriétaire », sans prénom** (décision de l'utilisateur). Tic de langage : « Hmm, hmm. » en début de réplique. Poulpette lui décrit ChatChoux et Choupisson ; il répond qu'ils ont rendu l'appartement, puis lui **donne la clé de la boîte aux lettres** (directement, en fin de dialogue). Il ne révèle pas lui-même Majorque : c'est la lettre de l'hôtel qui s'en charge (section 6). Après la lettre, une réplique d'encouragement en boucle. Aucune autre fonction : pas de commerce. |
+| **Bébé-Poulpette** | Port de Sóller (Hôtel 5 étoiles, chambre 44) — **implémentée (placeholders)** | Petite sœur de Poulpette ; annonce la destination finale et accompagne Poulpette | Une petite poulpette **orange** (Poulpette est blanche), la **petite sœur** de Poulpette. Elles sont super contentes de se retrouver. Elle apprend à Poulpette que ChatChoux et Choupisson sont rentrés un peu avant elle dans l'est de la Moselle frontalière, et propose de rentrer ensemble : fondu vers la dernière carte. N'apparaît plus dans la chambre 44 si Poulpette y retourne. Voix (validée) : très enjouée, appelle Poulpette « grande sœur », ponctue d'un « bloup ! ». Dit que ChatChoux et Choupisson ont **quitté l'île avant elle**. Présente dès l'arrivée (hôtel et chambre 44 sont ouverts dès le début). |
+| **Serveuse** *(nom du rôle)* | Port de Sóller (Restaurant de paëlla, intérieur) — **implémentée (placeholders)** | Gag du restaurant : fait fuir Poulpette | Une serveuse humaine. Devant la paëlla de poulet posée sur la table, elle s'exclame : « Oh, mon prochain repas ! Viens là, dans mon assiette ! » ; Poulpette prend peur et s'enfuit. Aucune autre fonction. Ton validé : blague de serveuse gourmande, pas une menace ; clin d'œil rassurant si Poulpette revient (section 6). |
 
 Geoffrey, Yoann, Dédé, Charel, Christof, le Propriétaire et la Serveuse sont les PNJ **humains** du jeu — jusqu'ici les
 PNJ étaient des espèces animales (Guilis, chouette, hérisson) sans lien
@@ -256,7 +256,7 @@ et pour Poulpette, c'est toujours **ChatChoux** (interprétation de la
 version de l'utilisateur, à lui faire confirmer). Ils restent invisibles
 pour le joueur.
 
-**Ce qu'Audun-le-Tiche et Port de Sóller ajoutent (écrit, pas implémenté)** :
+**Ce qu'Audun-le-Tiche et Port de Sóller ajoutent (implémenté, placeholders)** :
 ils ont logé dans le **Dernier appartement** d'Audun-le-Tiche, qu'ils ont
 rendu juste avant l'arrivée de Poulpette ; ils sont ensuite partis à
 **Majorque** (Port de Sóller), puis **rentrés dans l'est de la Moselle
@@ -275,10 +275,10 @@ invisibles pour le joueur jusqu'à la dernière carte.
 | **Renert** (`renert`) | Luxembourg-Ville (3 points) | Le renard du poème luxembourgeois *De Renert*. Poursuite simple comme le Chat sauvage : il rôde en cercle de 40 px près de son point d'origine (vitesse 35), poursuit dès 150 de portée (vitesse 80, plus lent que Poulpette lancée mais tenace), contact 1 dégât. PV 7, xp 20, respawn 75 s. Placeholder : rectangle allongé roux-orangé (`#d9762b`), ventre et bout de queue crème. |
 | **Kehrbot** (`kehrbot`) — **implémenté (placeholders)** | DLR (pelouses et dalles autour du Laboratoire mécatronique, **4 points** : nord-est, nord-ouest, sud, sud-est) | Aspirobot de labo qui s'est emballé. Poursuite simple (même famille que le Chat sauvage et le Renert), **lent mais tenace**. Chatouillé, il « se met en veille » avec un petit bip triste (pas de mort, pas de casse : ton du jeu). Un exemplaire démonté traîne dans la vitrine du labo. Stats à fixer à l'implémentation avec le game-master (indicatives dans `ROADMAP.md`). |
 | **Chariot fou** (`chariot_fou`) — **implémenté (placeholders)** | DLR (route à l'ouest, **2 points** : l'un au nord, l'autre au sud) | Véhicule autonome de test, sans conducteur. **Chargeur télégraphié** (même machine à états que le Crabe, la Mouette et le Pigeon) : ses feux clignotent 0,5 s, puis il fonce **en ligne droite le long de la route** et freine au bout. Stats à fixer à l'implémentation avec le game-master. Façon de le « chatouiller » non précisée par l'utilisateur (voir points ouverts dans `ROADMAP.md`). |
-| **Droguées** (`droguee`, nom du brouillon, **figé**) — *écrit, pas implémenté* | Audun-le-Tiche (rues et placettes) | Version de l'utilisateur : « pixel art de femme qui fume du cannabis médicinal, yeux rouges ». **Nom et concept gardés tels quels** ; description finale dans l'encadré ci-dessous. |
-| **Guêpe de mirabelle** (`guepe_mirabelle`, id retenu) — *écrit, pas implémenté* | Audun-le-Tiche (autour des mirabelliers, 4 points) | Guêpe gourmande attirée par les mirabelles (clin d'œil lorrain). *(monstre aérien, même grammaire que la Mouette — vole en cercle près de son arbre, gonfle 0,5 s, pique en ligne droite, dégâts 1/2, PV 2 ; chatouillée, elle s'endort en faisant « bzzz… » et laisse tomber un Coquillage, comme tous les monstres.)* Stats à fixer avec le game-master. |
-| **Méduse** (`meduse`, id retenu) — *écrite, pas implémentée* | Port de Sóller (dans l'eau, à gauche de la carte) | Monstre **aquatique** : « dans l'eau » (brouillon). *(Dérive lentement dans son plan d'eau et n'en sort jamais, poursuite très lente ; contact 1 dégât ; chatouillée, elle rosit et s'éloigne en flottant. Poulpette reste sur la berge : la Méduse ne sort jamais de son plan d'eau.)* |
-| **Touriste** (`touriste`, id retenu) — *écrit, pas implémenté* | Port de Sóller (promenade pavée) | Un touriste en chapeau de paille, appareil photo en bandoulière. *(Chargeur télégraphié — il lève son appareil, « flash » de 0,5 s comme télégraphe, puis fonce pour le « meilleur angle » ; il adore la « petite pieuvre mignonne » et veut un selfie : contact = câlin-photo, 1 dégât, jamais méchant. Chatouillé, il éclate de rire et repart bronzer.)* Stats à fixer avec le game-master. |
+| **Droguées** (`droguee`, nom du brouillon, **figé**) — **implémentée (placeholders)** | Audun-le-Tiche (rues et placettes) | Version de l'utilisateur : « pixel art de femme qui fume du cannabis médicinal, yeux rouges ». **Nom et concept gardés tels quels** ; description finale dans l'encadré ci-dessous. |
+| **Guêpe de mirabelle** (`guepe_mirabelle`, id retenu) — **implémentée (placeholders)** | Audun-le-Tiche (autour des mirabelliers, 4 points) | Guêpe gourmande attirée par les mirabelles (clin d'œil lorrain). *(monstre aérien, même grammaire que la Mouette — vole en cercle près de son arbre, gonfle 0,5 s, pique en ligne droite, dégâts 1/2, PV 2 ; chatouillée, elle s'endort en faisant « bzzz… » et laisse tomber un Coquillage, comme tous les monstres.)* Stats à fixer avec le game-master. |
+| **Méduse** (`meduse`, id retenu) — **implémentée (placeholders)** | Port de Sóller (dans l'eau, à gauche de la carte) | Monstre **aquatique** : « dans l'eau » (brouillon). *(Dérive lentement dans son plan d'eau et n'en sort jamais, poursuite très lente ; contact 1 dégât ; chatouillée, elle rosit et s'éloigne en flottant. Poulpette reste sur la berge : la Méduse ne sort jamais de son plan d'eau.)* |
+| **Touriste** (`touriste`, id retenu) — **implémenté (placeholders)** | Port de Sóller (promenade pavée) | Un touriste en chapeau de paille, appareil photo en bandoulière. *(Chargeur télégraphié — il lève son appareil, « flash » de 0,5 s comme télégraphe, puis fonce pour le « meilleur angle » ; il adore la « petite pieuvre mignonne » et veut un selfie : contact = câlin-photo, 1 dégât, jamais méchant. Chatouillé, il éclate de rire et repart bronzer.)* Stats à fixer avec le game-master. |
 
 > **Les Droguées d'Audun-le-Tiche — description finale (nom et concept du
 > brouillon gardés, décision de l'utilisateur ; la reformulation « Rêveuses »
@@ -379,8 +379,8 @@ attendant sa réécriture.
 | **Terrine de Yoann** (`terrine`) | Offerte par **Yoann**, dans la **Boucherie de Yoann** (Normandie — voir section 4) | 1 des 3 objets uniques légendaires de la première amélioration de la maison. **Implémenté** : Yoann l'offre la première fois qu'on lui parle (une seule fois). |
 | **Veste de Choupisson** (`veste_choupisson`) | Sur la table du fond de **Clausen** (Luxembourg-Ville — voir section 4), avec la clé | Objet unique légendaire, **ramassé en même temps que la clé de l'appartement miteux** (même tap, une seule fois ; une sauvegarde qui a déjà la clé la reçoit au chargement). Pas encore de sprite (pastille de couleur). |
 | **PC avec Minecraft** (`pc_minecraft`, id retenu) — **implémenté (placeholders)** | Dans l'**AirBnb humide** (DLR — voir section 4), sur le bureau (tap pour le récupérer, une seule fois — mécanique déduite des autres objets légendaires) | Objet unique légendaire de la carte DLR : l'ordinateur de ChatChoux pendant son stage. Aucun autre rôle précisé par l'utilisateur (il ne débloque pas de porte comme le DST et la terrine). |
-| **Plant de tomate cerise** (`plant_tomate_cerise`, id retenu) — *écrit, pas implémenté* | **Carrefour** (Audun-le-Tiche — voir section 4), au rayon jardinerie (tap pour le récupérer, une seule fois) | Objet unique légendaire de la carte Audun-le-Tiche. Aucun autre rôle précisé par l'utilisateur. |
-| **Paëlla de poulet** (`paella_poulet`, id retenu) — *écrite, pas implémentée* | Sur une table du **Restaurant de paëlla** (Port de Sóller — voir section 4) | Objet unique légendaire de la carte Port de Sóller. Poulpette la prend en tapant la table, **puis** la Serveuse s'écrie « Oh, mon prochain repas ! » et Poulpette s'enfuit, paëlla en main — ainsi le gag n'empêche pas de récupérer l'objet (validé). Aucun autre rôle précisé. |
+| **Plant de tomate cerise** (`plant_tomate_cerise`, id retenu) — **implémenté (placeholders)** | **Carrefour** (Audun-le-Tiche — voir section 4), au rayon jardinerie (tap pour le récupérer, une seule fois) | Objet unique légendaire de la carte Audun-le-Tiche. Aucun autre rôle précisé par l'utilisateur. |
+| **Paëlla de poulet** (`paella_poulet`, id retenu) — **implémentée (placeholders)** | Sur une table du **Restaurant de paëlla** (Port de Sóller — voir section 4) | Objet unique légendaire de la carte Port de Sóller. Poulpette la prend en tapant la table, **puis** la Serveuse s'écrie « Oh, mon prochain repas ! » et Poulpette s'enfuit, paëlla en main — ainsi le gag n'empêche pas de récupérer l'objet (validé). Aucun autre rôle précisé. |
 
 ✅ **Le DST de math et la Terrine de Yoann sont ramassables** (`dst_math`,
 `terrine` dans `items.ts`) et s'affichent dans une section dédiée
@@ -637,8 +637,9 @@ depuis l'arrêt de bus de DLR, sur la piste donnée par Christof. Ville-village
 frontalière, à deux pas du Luxembourg. **Plus petite que Normandie** :
 **48×36 tuiles** (à confirmer avec le `senior-developer`).
 
-⏳ **Écrit d'après la version de l'utilisateur** (`brouillon-histoire.md`,
-section « Audun-le-Tiche »), **pas implémenté**. Décisions de l'utilisateur
+✅ **Implémenté avec des placeholders** (aucun sprite ; `Audun.ts`,
+`DernierAppartementInterior.ts`, `CarrefourInterior.ts`), d'après la version de
+l'utilisateur (`brouillon-histoire.md`, section « Audun-le-Tiche »). Décisions de l'utilisateur
 du 1er octobre 2026 : tout ce qui était proposé ici est validé.
 
 **Géographie et style** : « ville-village ancien, post-ère minière. Il ne
@@ -679,8 +680,10 @@ Septième carte du jeu : la destination « Majorque » révélée par la lettre 
 l'hôtel trouvée à Audun-le-Tiche. **Aussi grande que Normandie** (60×44
 tuiles).
 
-⏳ **Écrit d'après la version de l'utilisateur** (`brouillon-histoire.md`,
-section « Port de Sóller »), **pas implémenté**. Décisions de l'utilisateur
+✅ **Implémenté avec des placeholders** (aucun sprite ; `Soller.ts`,
+`HotelSollerInterior.ts`, `Chambre44Interior.ts`,
+`RestaurantPaellaInterior.ts`), d'après la version de l'utilisateur
+(`brouillon-histoire.md`, section « Port de Sóller »). Décisions de l'utilisateur
 du 1er octobre 2026 : tout ce qui était proposé ici est validé.
 
 **Géographie et style** : Port de Sóller est une **crique** : **mer à gauche,
@@ -730,7 +733,7 @@ game-master.
 
 Voyage par **Le Bato** (îles/Normandie) ou par **le bus** (Normandie ↔
 Luxembourg-Ville ↔ DLR ↔ Audun-le-Tiche ↔ Port de Sóller ; DLR est implémenté,
-Audun-le-Tiche et Port de Sóller sont écrits mais pas implémentés), embarqués depuis un point fixe de chaque carte, et par
+Audun-le-Tiche et Port de Sóller sont implémentés en placeholders), embarqués depuis un point fixe de chaque carte, et par
 **la carte du monde** (« La Mer des Bulles »), un seul et même écran pour
 tous les trajets entre cartes, quel que soit le mode de transport — une vue
 d'ensemble à marqueurs de destination tapables avec fiche de destination.
@@ -754,7 +757,7 @@ flowchart LR
     DLR(["🏭 DLR"])
     Labo(["🔬 Laboratoire mécatronique<br/>intérieur"])
     AirBnb(["🏚️ AirBnb humide<br/>intérieur"])
-    Audun(["🏘️ Audun-le-Tiche<br/>écrite, à implémenter"])
+    Audun(["🏘️ Audun-le-Tiche<br/>placeholders"])
     DernierApp(["🏚️ Dernier appartement<br/>intérieur"])
     Carrefour(["🛒 Carrefour<br/>intérieur"])
     Soller(["🏖️ Port de Sóller<br/>Majorque, écrite"])
@@ -788,7 +791,7 @@ flowchart LR
     Chambre44 -.->|fondu, avec Bébé-Poulpette, aller simple| Final
 ```
 
-Traits pointillés = liaisons écrites mais pas encore implémentées. Le retour
+Traits pointillés = liaisons de la dernière carte, pas encore implémentées (Audun-le-Tiche et Port de Sóller le sont). Le retour
 Port de Sóller → Audun-le-Tiche en bus est prévu par symétrie avec les
 cartes précédentes ; la dernière carte est atteinte par fondu depuis la
 chambre 44 (voir point 13).
@@ -867,15 +870,15 @@ Ordre de découverte du joueur :
     monde, comme partout). À DLR, le bus est à l'**arrêt de bus** au
     sud-est, présent en permanence : Poulpette peut le
     reprendre à tout moment, même logique que les cartes précédentes.
-11. **Audun-le-Tiche**, sixième carte, **écrite, pas implémentée** : c'est
+11. **Audun-le-Tiche**, sixième carte, **implémentée (placeholders)** : c'est
     **en bus depuis DLR** que Poulpette repart (« retour dans le bus,
     direction Audun-le-Tiche »), une fois que Christof lui a révélé la
     destination (voir section 6). Elle y arrive à l'arrêt de bus d'Audun
     (présent en permanence). Même logique que les cartes
     précédentes : n'apparaît pas sur la carte du monde avant son déblocage
     (`revealOnly`), puis directement disponible.
-12. **Port de Sóller** (Majorque), septième carte, **écrite, pas
-    implémentée** : s'ouvre quand Poulpette a lu la **lettre de l'hôtel** dans
+12. **Port de Sóller** (Majorque), septième carte, **implémentée
+    (placeholders)** : s'ouvre quand Poulpette a lu la **lettre de l'hôtel** dans
     la boîte aux lettres du Dernier appartement (fin de la quête du
     Propriétaire, section 6). Le bus d'Audun-le-Tiche propose alors Majorque
     (marcher sur la tuile du bus ouvre la carte du monde, comme partout).
@@ -1142,7 +1145,7 @@ changer ; détail dans ROADMAP.md, section DLR) :
 ### Cap sur Audun-le-Tiche
 
 Suite directe de « Cap sur DLR » (dont l'étape 5 est le départ en bus).
-⏳ **Écrite, pas implémentée.** Nom de la quête, étapes et quête du
+✅ **Implémentée avec des placeholders** (`SaveData.quests.capAudun`). Nom de la quête, étapes et quête du
 Propriétaire sont **figés** (décisions de l'utilisateur du 1er octobre 2026 ;
 les anciennes propositions A à D — courrier perdu, tarte à la mirabelle,
 courses, quartier tranquille — sont **rejetées** et supprimées).
@@ -1232,7 +1235,7 @@ Message d'arrivée (une fois, `firstTime`) :
 
 ### Cap sur Majorque
 
-Suite de « Cap sur Audun-le-Tiche ». ⏳ **Écrite, pas implémentée.** Nom,
+Suite de « Cap sur Audun-le-Tiche ». ✅ **Implémentée avec des placeholders** (`SaveData.quests.capMajorque`, fin provisoire « À suivre… » : la dernière carte n'existe pas). Nom,
 étapes et décisions ci-dessous **figés** (utilisateur, 1er octobre 2026).
 
 - **Donnée par** : personne — se déclenche à l'arrivée au Port de Sóller.
@@ -1351,6 +1354,23 @@ sanitisation comme les autres (`sanitizeCap…`) :
 et nombre de points à fixer avec le game-master ; points posés loin des
 portes, du bus et de la boîte aux lettres.
 
+**Écarts et choix à l'implémentation (placeholders)** :
+- **Dernière carte non implémentée** : après l'acceptation de Bébé-Poulpette,
+  le fondu ramène devant l'Hôtel 5 étoiles avec un écran de fin provisoire
+  (« À suivre… », `FIN_PROVISOIRE` dans `Game.ts`). `capMajorque` passe à
+  `done`, étape 5.
+- « Cap sur DLR » passe à `done` à la première arrivée à Audun-le-Tiche.
+- **Droguées** : 1 dégât de contact, pas de « léger ralentissement » du joueur
+  (valeur laissée à fixer). Stats des quatre monstres indicatives (ROADMAP.md).
+- **Méduse** : aquatique, ne quitte jamais l'eau. **Touriste** : 1 dégât de
+  contact, y compris pendant la ruée.
+- **Gag de la Serveuse** : paëlla prise, la Serveuse s'écrie (3 répliques),
+  fondu et retour devant le restaurant, paëlla gardée ; la Serveuse rassure
+  si Poulpette lui reparle.
+- Textes provisoires (`TODO(narrative)`) hors dialogues de la doc : accueil de
+  la Serveuse, caisse et jardinerie du Carrefour, annonce du bus vers Majorque,
+  fin provisoire. XP : 15 (lettre), 25 (Bébé-Poulpette).
+
 ### Questions ouvertes (Audun-le-Tiche, Port de Sóller)
 
 Décidées le 1er octobre 2026 : tout ce qui précède est figé. Reste ouvert :
@@ -1443,26 +1463,25 @@ et à enrichir dès qu'un nom se fige.
   tableau blanc, vitrine avec un Kehrbot démonté, cafetière allemande. **Implémenté (placeholders).**
 - **Audun-le-Tiche** — sixième carte, ville-village ancienne post-ère
   minière, plus petite que Normandie, où il ne fait pas beau. Atteignable en
-  bus depuis DLR (voir section 5). **Écrite, pas implémentée.**
+  bus depuis DLR (voir section 5). **Implémenté (placeholders).**
 - **Dernier appartement** — bâtiment accessible d'Audun-le-Tiche où se tient
   le Propriétaire ; ChatChoux et Choupisson viennent de le rendre. Sa
   **boîte aux lettres** (dans l'entrée) contient la lettre de l'hôtel de
-  Port de Sóller. **Écrit, pas implémenté.**
+  Port de Sóller. **Implémenté (placeholders).**
 - **Carrefour** — le magasin d'Audun-le-Tiche, bâtiment accessible où se
   trouve le Plant de tomate cerise. **Nom gardé tel quel** (décision de
-  l'utilisateur, malgré l'enseigne réelle). **Écrit, pas implémenté.**
+  l'utilisateur, malgré l'enseigne réelle). **Implémenté (placeholders).**
 - **Majorque** — nom de la destination révélée par la lettre de l'hôtel et
   proposée au bus d'Audun-le-Tiche ; la carte elle-même s'appelle
   **Port de Sóller**.
 - **Port de Sóller** — septième carte, crique de Majorque (mer à gauche,
-  pavé, grand soleil), aussi grande que Normandie. **Écrite, pas
-  implémentée.**
+  pavé, grand soleil), aussi grande que Normandie. **Implémenté (placeholders).**
 - **Hôtel 5 étoiles** — bâtiment accessible de Port de Sóller (réception,
-  canapé, bar) ; une porte mène à la Chambre 44. **Écrit, pas implémenté.**
+  canapé, bar) ; une porte mène à la Chambre 44. **Implémenté (placeholders).**
 - **Chambre 44** — pièce de l'Hôtel 5 étoiles où se trouve Bébé-Poulpette
-  (une seule fois). **Écrite, pas implémentée.**
+  (une seule fois). **Implémenté (placeholders).**
 - **Restaurant de paëlla** — bâtiment accessible de Port de Sóller, avec la
-  Serveuse et la Paëlla de poulet. **Écrit, pas implémenté.**
+  Serveuse et la Paëlla de poulet. **Implémenté (placeholders).**
 - **Est de la Moselle frontalière** — dernière carte, **pas encore traitée**
   (nom cité par le brouillon, à intégrer lors de la prochaine passe).
 - **Arrêt de bus (DLR)** — zone (pas un bâtiment) au sud-est de DLR :
@@ -1536,14 +1555,13 @@ et à enrichir dès qu'un nom se fige.
 - **Propriétaire** — PNJ du Dernier appartement (Audun-le-Tiche), humain.
   Donne la clé de la boîte aux lettres, d'où vient la piste de Majorque.
   **Nom figé : « Propriétaire », sans prénom** (décision de l'utilisateur).
-  **Écrit, pas implémenté.**
+  **Implémenté (placeholders).**
 - **Bébé-Poulpette** — PNJ de la Chambre 44 (Port de Sóller), petite
   poulpette orange, la petite sœur de Poulpette. N'apparaît plus une fois
-  partie avec Poulpette. **Écrite, pas implémentée.**
+  partie avec Poulpette. **Implémenté (placeholders).**
 - **Serveuse** *(nom du rôle)* — PNJ du Restaurant de paëlla (Port de
   Sóller), humaine ; son « Oh, mon prochain repas ! » fait fuir Poulpette, mais
-  son clin d'œil rassurant la rend gourmande, pas méchante. **Écrite, pas
-  implémentée.**
+  son clin d'œil rassurant la rend gourmande, pas méchante. **Implémenté (placeholders).**
 
 **Personnages du fil rouge (non joués, vus seulement en fin de jeu)**
 - **ChatChoux** — une chouette. Avec Choupisson, le but ultime que Poulpette
@@ -1573,15 +1591,14 @@ et à enrichir dès qu'un nom se fige.
 - **Chariot fou** (`chariot_fou`) — véhicule autonome de test sans
   conducteur, chargeur télégraphié sur la route de DLR. **Implémenté (placeholders).**
 - **Droguées** (`droguee`, nom du brouillon, **figé**) — habitantes d'Audun-le-Tiche
-  qui planent doucement, yeux rouges, volutes de fumée. **Écrites, pas
-  implémentées.** (La reformulation « Rêveuses » proposée a été **rejetée** :
+  qui planent doucement, yeux rouges, volutes de fumée. **Implémentées (placeholders).** (La reformulation « Rêveuses » proposée a été **rejetée** :
   ne pas l'employer.)
 - **Guêpe de mirabelle** (`guepe_mirabelle`, id retenu) — guêpe d'Audun-le-Tiche,
-  attirée par les mirabelles. **Écrite, pas implémentée.**
+  attirée par les mirabelles. **Implémenté (placeholders).**
 - **Méduse** (`meduse`, id proposé) — monstre aquatique de Port de Sóller,
-  reste dans l'eau. **Écrite, pas implémentée.**
+  reste dans l'eau. **Implémenté (placeholders).**
 - **Touriste** (`touriste`, id proposé) — monstre de la promenade de Port de
-  Sóller, appareil photo à flash. **Écrit, pas implémenté.**
+  Sóller, appareil photo à flash. **Implémenté (placeholders).**
 - *Libres pour de futurs monstres* : Pincefort, Gloutonet (retirés du jeu,
   voir section 2).
 
@@ -1605,8 +1622,7 @@ et à enrichir dès qu'un nom se fige.
 - **PC avec Minecraft** (`pc_minecraft`, id retenu) — trouvé dans l'AirBnb
   humide (DLR). Objet unique légendaire de la carte DLR. **Implémenté (placeholders).**
 - **Plant de tomate cerise** (`plant_tomate_cerise`, id retenu) — trouvé au
-  Carrefour (Audun-le-Tiche). Objet unique légendaire. **Écrit, pas
-  implémenté.**
+  Carrefour (Audun-le-Tiche). Objet unique légendaire. **Implémenté (placeholders).**
 - **Paëlla de poulet** (`paella_poulet`, id retenu) — sur une table du
   Restaurant de paëlla (Port de Sóller). Objet unique légendaire. **Écrite,
   pas implémentée.**
@@ -1620,10 +1636,10 @@ et à enrichir dès qu'un nom se fige.
   l'Appartement miteux.
 - **Clé de la boîte aux lettres** (`cle_boite_aux_lettres`, id retenu) — donnée
   par le Propriétaire (Audun-le-Tiche). Ouvre la boîte aux lettres du Dernier
-  appartement. **Écrite, pas implémentée.**
+  appartement. **Implémenté (placeholders).**
 - **Lettre de l'hôtel de Port de Sóller** (`lettre_hotel_soller`, id retenu) —
   trouvée dans la boîte aux lettres : demande de satisfaction de l'hôtel
-  5 étoiles, adressée à ChatChoux et Choupisson. **Écrite, pas implémentée.**
+  5 étoiles, adressée à ChatChoux et Choupisson. **Implémenté (placeholders).**
 - **Clé de l'AirBnb humide** (`cle_airbnb`, id retenu) — trouvée sur la
   table de pique-nique, à côté du Laboratoire mécatronique (DLR).
   Débloque la porte de l'AirBnb humide. **Implémenté (placeholders).**
@@ -1642,7 +1658,7 @@ et à enrichir dès qu'un nom se fige.
 - **Cap sur Audun-le-Tiche** — quête déclenchée à l'arrivée à Audun-le-Tiche,
   suite de « Cap sur DLR ». Sa partie centrale, la quête du Propriétaire
   (clé de la boîte aux lettres, lettre de l'hôtel de Port de Sóller), est
-  **figée** (section 6). **Écrite, pas implémentée.**
+  **figée** (section 6). **Implémenté (placeholders).**
 - **Cap sur Majorque** — quête déclenchée à l'arrivée au Port de Sóller, suite
   de « Cap sur Audun-le-Tiche », qui se termine par le fondu vers la dernière
-  carte. **Écrite, pas implémentée.**
+  carte. **Implémenté (placeholders).**

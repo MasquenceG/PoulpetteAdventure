@@ -24,7 +24,7 @@
 //   de la table de pique-nique, porte ouverte, PC avec Minecraft (une seule
 //   fois) ; nettoyage des monstres (Kehrbot et Chariot fou chatouillés,
 //   compteurs, étape 3, carte vide au rechargement) ; retour à Christof
-//   (étape 4) ; départ en bus vers Audun-le-Tiche (pas encore ouvert, étape
+//   (étape 4) ; départ en bus vers Audun-le-Tiche (ouvert, étape
 //   5), retour à Luxembourg-Ville.
 //
 // Recette (build, preview et test dans le même conteneur, voir CLAUDE.md) :
@@ -69,7 +69,7 @@ export { LaboMecatroniqueInterior } from ${src("world/LaboMecatroniqueInterior.t
 export { AirbnbHumideInterior } from ${src("world/AirbnbHumideInterior.ts")};
 export { Monster, MONSTER_KINDS } from ${src("entities/Monster.ts")};
 export { SaveManager, SAVE_VERSION, DLR_KEHRBOTS, DLR_CHARIOTS } from ${src("save/SaveManager.ts")};
-export { Tile, SOLID_TILES, PORTAL_TILES, AUDUN_ENABLED } from ${src("constants.ts")};
+export { Tile, SOLID_TILES, PORTAL_TILES } from ${src("constants.ts")};
 export { ITEMS } from ${src("items.ts")};`
 );
 await build({ entryPoints: [join(tmp, "entry.ts")], bundle: true, format: "esm", platform: "node", outfile: join(tmp, "out.mjs"), logLevel: "error", absWorkingDir: racine });
@@ -398,11 +398,11 @@ console.log("--- Partie 1 : grille, monstres, sauvegarde (Node) ---");
   const sm = new M.SaveManager();
   stock.set("poulpette_save", JSON.stringify(base()));
   const v10 = sm.load();
-  verifie("SAVE_VERSION vaut 10", M.SAVE_VERSION === 10);
+  verifie("SAVE_VERSION vaut 11 (v10 = DLR, migrée vers v11 au chargement)", M.SAVE_VERSION === 11);
   verifie("Migration v9 -> v10 : capDlr par défaut", JSON.stringify(v10?.quests.capDlr) === JSON.stringify({ stage: "none", step: 0, kehrbots: 0, chariots: 0 }), JSON.stringify(v10?.quests.capDlr));
   verifie(
     "Migration v9 -> v10 : progression intacte",
-    v10?.version === 10 && v10.player.level === 5 && v10.player.xp === 260 && v10.inventory.terrine === 1 && v10.inventory.coquillage === 7 && v10.inventory.cle_appartement === 1 &&
+    v10?.version === 11 && v10.player.level === 5 && v10.player.xp === 260 && v10.inventory.terrine === 1 && v10.inventory.coquillage === 7 && v10.inventory.cle_appartement === 1 &&
       v10.quests.capLuxembourg.step === 5 && v10.quests.capNormandie.step === 4 && v10.currentMap === "luxembourg" && v10.spawnsKilled["luxembourg:2"] === 2000 && v10.nodesTaken["guilis:huitre:0"] === 1000 &&
       v10.flags.talkedTo.includes("dede:bus_unlocked") && v10.flags.seen.includes("luxembourg:arrival")
   );
@@ -427,8 +427,8 @@ console.log("--- Partie 1 : grille, monstres, sauvegarde (Node) ---");
     const s = v10b({ stage: "none", step: 0, kehrbots: 0, chariots: 0 }, { currentMap: carte });
     verifie(`currentMap « ${carte} » accepté`, s?.currentMap === carte);
   }
-  const inconnue = v10b({ stage: "none", step: 0, kehrbots: 0, chariots: 0 }, { currentMap: "audun" });
-  verifie("currentMap inconnue (audun) ramenée à guilis", inconnue?.currentMap === "guilis");
+  const inconnue = v10b({ stage: "none", step: 0, kehrbots: 0, chariots: 0 }, { currentMap: "carte_inconnue" });
+  verifie("currentMap inconnue ramenée à guilis", inconnue?.currentMap === "guilis");
   const inv = v10b({ stage: "none", step: 0, kehrbots: 0, chariots: 0 }, { inventory: { cle_airbnb: 1, pc_minecraft: 1, objet_inconnu: 3 } });
   verifie("Inventaire : cle_airbnb et pc_minecraft acceptés, objet inconnu écarté", inv?.inventory.cle_airbnb === 1 && inv.inventory.pc_minecraft === 1 && !("objet_inconnu" in (inv?.inventory ?? {})), JSON.stringify(inv?.inventory));
   verifie("Objets : clé de quête unique, PC légendaire unique", M.ITEMS.cle_airbnb.unique === true && !M.ITEMS.cle_airbnb.legendary && M.ITEMS.pc_minecraft.legendary === true);
@@ -438,7 +438,6 @@ console.log("--- Partie 1 : grille, monstres, sauvegarde (Node) ---");
   verifie("capDlr : étape 2 avec compteurs pleins promue à l'étape 3 (pas de quête bloquée)", q?.step === 3, JSON.stringify(q));
   const vestes = v10b({ stage: "none", step: 0, kehrbots: 0, chariots: 0 }, { inventory: { cle_appartement: 1, veste_choupisson: 5 } });
   verifie("Inventaire : la veste de Choupisson (objet unique) est plafonnée à 1 à la lecture", vestes?.inventory.veste_choupisson === 1 && M.ITEMS.veste_choupisson.unique === true && M.ITEMS.veste_choupisson.legendary === true, JSON.stringify(vestes?.inventory));
-  verifie("AUDUN_ENABLED est faux (carte d'Audun-le-Tiche pas écrite)", M.AUDUN_ENABLED === false);
 }
 
 // =============================================================================
@@ -643,7 +642,7 @@ console.log("A. Migration v9 -> v10");
   await ouvre(v9, { god: true, freezeMonsters: true, overlay: true });
   await pause(6200); // autosave inconditionnelle (AUTOSAVE_INTERVAL = 5 s)
   const sv = await lireSave();
-  verifie("A. version 10 écrite", sv.version === 10, String(sv.version));
+  verifie("A. version 11 écrite", sv.version === 11, String(sv.version));
   verifie("A. capDlr par défaut", JSON.stringify(sv.quests?.capDlr) === JSON.stringify({ stage: "none", step: 0, kehrbots: 0, chariots: 0 }), JSON.stringify(sv.quests?.capDlr));
   verifie(
     "A. progression intacte (niveau, XP, sac, quêtes, monstre mort)",
@@ -951,11 +950,11 @@ console.log("F. Christof, bus vers Audun-le-Tiche");
   await marcheVers({ x: dlr.busSpot.x, y: dlr.busSpot.y }, { arretSurDialogue: true });
   await pause(900);
   verifie("F. marcher sur le bus de DLR ouvre le dialogue de départ", await dialogueOuvert());
-  verifie("F. le bus annonce que la ligne d'Audun-le-Tiche n'est pas encore ouverte", await texteVu("ouverte"));
+  verifie("F. le bus annonce la direction Audun-le-Tiche (ligne ouverte)", await texteVu("direction Audun-le-Tiche"));
   const taps = await fermeDialogue();
   await pause(600);
   const sv = await lireSave();
-  verifie("F. étape 5 atteinte (fin de ce tronçon), quête toujours active", taps === 2 && sv.quests?.capDlr?.step === 5 && sv.quests.capDlr.stage === "active", `${taps} taps ; ${JSON.stringify(sv.quests?.capDlr)}`);
+  verifie("F. étape 5 atteinte (fin de ce tronçon), quête toujours active", taps === 1 && sv.quests?.capDlr?.step === 5 && sv.quests.capDlr.stage === "active", `${taps} taps ; ${JSON.stringify(sv.quests?.capDlr)}`);
   // La carte du monde s'est ouverte : depuis DLR, on ne rejoint que Luxembourg-Ville
   const buf = await p.screenshot({ path: `${OUT}/dlr-carte-depuis-dlr.png` });
   verifie("F. la carte du monde s'ouvre depuis DLR (marqueur de Luxembourg-Ville)", compte(buf, CREME, ANC_LUX, 16 * SC) > 300, `${compte(buf, CREME, ANC_LUX, 16 * SC)} px`);
