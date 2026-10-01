@@ -26,7 +26,7 @@ export interface VoyageQuest {
 
 /** Quête « Cap sur la Normandie ». */
 export interface NormandyQuest {
-  stage: QuestStage; // "done" dès la première arrivée à Audun-le-Tiche
+  stage: QuestStage; // "done" n'est pas encore utilisé dans ce tronçon
   /**
    * 0 = pas commencée
    * 1 = souvenir déclenché par la photo, en attente de parler à la Marmotte
@@ -54,7 +54,7 @@ export interface LuxembourgQuest {
 
 /** Quête « Cap sur DLR ». */
 export interface DlrQuest {
-  stage: QuestStage; // "done" n'est pas encore utilisé dans ce tronçon
+  stage: QuestStage; // "done" dès la première arrivée à Audun-le-Tiche
   /**
    * 0 = pas commencée
    * 1 = arrivée à DLR par le bus (quête active)
@@ -416,10 +416,7 @@ function sanitizeCapNormandie(v: Record<string, unknown>): NormandyQuest {
   let step = clampInt(v.step, 0, 4, 0);
   if (stage === "none") step = 0;
   else if (stage === "active" && step === 0) step = 1;
-  else if (stage === "done" || step === 4) {
-    // L'étape 4 n'existe qu'une fois la quête terminée (bus de la lettre).
-    return { stage: "done", step: 4 };
-  }
+  else if (stage === "done") step = 4;
   return { stage, step: step as 0 | 1 | 2 | 3 | 4 };
 }
 
@@ -429,10 +426,7 @@ function sanitizeCapLuxembourg(v: Record<string, unknown>): LuxembourgQuest {
   let step = clampInt(v.step, 0, 5, 0);
   if (stage === "none") step = 0;
   else if (stage === "active" && step === 0) step = 1;
-  else if (stage === "done" || step >= 4) {
-    // 4 = retrouvailles faites, 5 = fondu fini : dans les deux cas la quête est close.
-    return { stage: "done", step: 5 };
-  }
+  else if (stage === "done") step = 5;
   return { stage, step: step as 0 | 1 | 2 | 3 | 4 | 5 };
 }
 
@@ -464,7 +458,10 @@ function sanitizeCapAudun(v: Record<string, unknown>): AudunQuest {
   let step = clampInt(v.step, 0, 4, 0);
   if (stage === "none") step = 0;
   else if (stage === "active" && step === 0) step = 1;
-  else if (stage === "done") step = 4;
+  else if (stage === "done" || step === 4) {
+    // L'étape 4 n'existe qu'une fois la quête terminée (bus de la lettre).
+    return { stage: "done", step: 4 };
+  }
   return { stage, step: step as 0 | 1 | 2 | 3 | 4 };
 }
 
@@ -474,7 +471,10 @@ function sanitizeCapMajorque(v: Record<string, unknown>): MajorqueQuest {
   let step = clampInt(v.step, 0, 5, 0);
   if (stage === "none") step = 0;
   else if (stage === "active" && step === 0) step = 1;
-  else if (stage === "done") step = 5;
+  else if (stage === "done" || step >= 4) {
+    // 4 = retrouvailles faites, 5 = fin du fondu : dans les deux cas la quête est close.
+    return { stage: "done", step: 5 };
+  }
   return { stage, step: step as 0 | 1 | 2 | 3 | 4 | 5 };
 }
 
