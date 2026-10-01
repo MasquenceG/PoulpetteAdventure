@@ -38,7 +38,7 @@ interface Destination {
   info: string;
   /** N'apparaît sur la carte qu'une fois débloquée (pas de pastille verrouillée). */
   revealOnly?: boolean;
-  /** Mode de transport pour la rejoindre (Le Bato depuis l'île des Guilis, ou le bus depuis Normandie). */
+  /** Mode de transport : style du marqueur et du trait (Le Bato depuis l'île des Guilis, ou le bus). Le voyage lui-même est possible de partout. */
   transport: Transport;
   /**
    * Marqueur dédié à cette destination (choix de l'utilisateur : une
@@ -57,19 +57,14 @@ interface Destination {
    */
   routeVia?: [number, number][];
   /**
-   * Destination d'où part le trait de bus (défaut : Normandie). Le bus est
-   * une chaîne : DLR se rejoint depuis Luxembourg-Ville, Audun-le-Tiche depuis
-   * DLR, Port de Sóller depuis Audun-le-Tiche.
+   * Destination d'où part le trait de bus (défaut : Normandie), purement
+   * visuel. Le bus est une chaîne dessinée : DLR depuis Luxembourg-Ville,
+   * Audun-le-Tiche depuis DLR, Port de Sóller depuis Audun-le-Tiche. Cela
+   * n'empêche pas de voyager directement de n'importe où vers n'importe où.
    */
   busFrom?: MapId;
-  /**
-   * Cartes depuis lesquelles cette destination apparaît (la carte où l'on
-   * se trouve compte toujours). Absent = visible depuis toutes les cartes.
-   * DLR n'est pas joignable depuis Normandie : elle n'apparaît que depuis
-   * Luxembourg-Ville (le bus de la Gare centrale) et depuis DLR elle-même.
-   */
-  from?: readonly MapId[];
 }
+
 
 /** Taille de référence du fond peint, en unités monde (voir ROADMAP.md étape 8). */
 const BG_W = 960;
@@ -113,8 +108,8 @@ const DESTINATIONS: Destination[] = [
   {
     id: "luxembourg",
     name: "Luxembourg-Ville",
-    ax: 688,
-    ay: 276,
+    ax: 510,
+    ay: 300,
     stars: 3,
     info: "Un long trajet en bus depuis Normandie, sur la piste de Choupisson.",
     revealOnly: true,
@@ -123,36 +118,33 @@ const DESTINATIONS: Destination[] = [
     color: "#c9a35a",
     // Relevé sur la route de terre peinte dans `world_map_bg` (courbe lissée,
     // imprimée par assets-src/ui/carte_monde/world_map_bg.lua au build) :
-    // les points ambrés tombent au centre de la route.
+    // les points ambrés tombent au centre de la route. Luxembourg-Ville est
+    // posée au milieu de la route ; DLR prolonge le trait jusqu'à (637, 288).
     routeVia: [
       [256, 262], [268, 267], [286, 275], [307, 282], [330, 288], [357, 291],
-      [387, 293], [419, 295], [450, 296], [480, 298], [510, 300], [540, 301],
-      [570, 300], [602, 295], [637, 288], [667, 281], [688, 276]
+      [387, 293], [419, 295], [450, 296], [480, 298], [510, 300]
     ]
   },
   {
     id: "dlr",
     name: "DLR (Allemagne)",
-    ax: 836,
-    ay: 300,
+    ax: 637,
+    ay: 288,
     stars: 3,
     info: "Un centre de recherche allemand : ChatChoux y a fait son stage.",
     revealOnly: true,
     transport: "bus",
     marker: "map_marker_dlr",
     color: "#9aa0a6",
-    // Pas encore de `routeVia` : le trait de bus est une ligne droite depuis
-    // Luxembourg-Ville, à remplacer par un relevé sur la route peinte quand
-    // `world_map_bg` en portera une jusqu'à DLR (voir Luxembourg ci-dessus).
-    busFrom: "luxembourg",
-    // Depuis Audun-le-Tiche aussi : c'est le bus du retour (chaîne de bus)
-    from: ["luxembourg", "dlr", "audun"]
+    // Suite du relevé de la route peinte depuis Luxembourg-Ville.
+    routeVia: [[510, 300], [540, 301], [570, 300], [602, 295], [637, 288]],
+    busFrom: "luxembourg"
   },
   {
     id: "audun",
     name: "Audun-le-Tiche",
     ax: 740,
-    ay: 205,
+    ay: 254,
     stars: 3,
     info: "Une ville-village grise de Lorraine : ChatChoux et Choupisson y ont logé.",
     revealOnly: true,
@@ -161,8 +153,7 @@ const DESTINATIONS: Destination[] = [
     color: "#a8553a",
     // Le bus est une chaîne Normandie > Luxembourg > DLR > Audun > Sóller :
     // le trait part de DLR (ligne droite, pas de route peinte jusqu'ici).
-    busFrom: "dlr",
-    from: ["dlr", "audun", "soller"]
+    busFrom: "dlr"
   },
   {
     id: "soller",
@@ -175,8 +166,7 @@ const DESTINATIONS: Destination[] = [
     transport: "bus",
     marker: "map_marker_soller",
     color: "#e0a94a",
-    busFrom: "audun",
-    from: ["audun", "soller"]
+    busFrom: "audun"
   }
 ];
 
@@ -245,11 +235,12 @@ export class WorldMapPanel {
     return { x: a.x * this.scale, y: a.y * this.scale };
   }
 
-  /** Destinations à afficher : celles "reveal only" restent cachées tant qu'elles ne sont pas débloquées. */
+  /**
+   * Destinations à afficher, depuis n'importe quelle carte : celles "reveal
+   * only" restent cachées tant qu'elles ne sont pas débloquées.
+   */
   private visibleDestinations(): Destination[] {
-    return DESTINATIONS.filter(
-      (d) => (!d.revealOnly || this.unlocked.has(d.id)) && (!d.from || d.from.includes(this.currentMap))
-    );
+    return DESTINATIONS.filter((d) => !d.revealOnly || this.unlocked.has(d.id));
   }
 
   handleTap(x: number, y: number): void {
@@ -459,7 +450,8 @@ export class WorldMapPanel {
    * anti-aliasé sur du pixel art) : Le Bato (tirets blancs, 3 unités pleines
    * / 3 vides) part de l'île des Guilis vers chaque destination "boat", en
    * ligne droite sur la mer ; le bus (points ambrés d'1 unité tous les 3)
-   * part de Normandie (chaîne de bus : `busFrom` donne le maillon précédent, Luxembourg-Ville pour DLR, DLR pour Audun-le-Tiche…) et suit la
+   * part de Normandie (chaîne de bus purement visuelle : `busFrom` donne le maillon
+   * précédent, Luxembourg-Ville pour DLR, DLR pour Audun-le-Tiche…) et suit la
    * route de terre peinte (`routeVia`) plutôt qu'une ligne droite à travers champs. Les deux modes se distinguent par
    * la couleur et le rythme, pas l'épaisseur (une unité pour les deux).
    */

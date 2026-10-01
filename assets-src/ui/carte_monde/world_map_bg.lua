@@ -14,14 +14,20 @@
 --   - Iles recalculees depuis la grille du jeu a 3 px par case (meme code que
 --     guilis.lua / dodo.lua, pas une reduction de leurs images) ; la grille du
 --     Dodo est controlee contre cartes/dodo/grille_dodo.json.
---   - Normandie et Luxembourg-Ville restent generiques (pas de divulgachage) :
---     bocage, bois, collines, la route.
+--   - Les lieux du continent (Normandie, Luxembourg-Ville, DLR,
+--     Audun-le-Tiche) restent generiques (pas de divulgachage : le fond est
+--     le meme avant deblocage) : bocage, bois, collines, la route, et une
+--     clairiere de prairie sous chaque marqueur.
+--   - Majorque (Port de Soller) : petite ile dessinee d'apres la vraie, en
+--     mer au nord-est (01/10/2026).
 --   - Aucun texte (les noms sont dessines par le code), palette fermee, une
 --     lumiere en haut a gauche.
 --
--- Les ancres ci-dessous doivent rester identiques a DESTINATIONS
--- (WorldMapPanel.ts) : les iles sont placees pour que le marqueur et le pion
--- de Poulpette ne cachent ni la maison des Guilis ni le lagon du Dodo.
+-- Les ancres et la route du bus sont LUES dans DESTINATIONS
+-- (WorldMapPanel.ts) : changer une ancre la-bas puis reconstruire. Les iles
+-- sont placees pour que le marqueur et le pion de Poulpette ne cachent ni la
+-- maison des Guilis ni le lagon du Dodo (si leur ancre bouge, recaler
+-- GU.ox/DO.ox plus bas).
 --
 -- Sortie : build\world_map_bg.aseprite (calques sol / decor),
 -- build\world_map_bg.png (livre dans public/assets/), agrandissements de
@@ -36,16 +42,69 @@ local C, hash, vnoise = px.hex, px.hash, px.vnoise
 local K = 3   -- pixels par case de jeu pour les iles
 
 -- ------------------------------------------------------------------ reperes
-local ANCHORS = {
-  { "guilis", 360, 184 }, { "dodo", 608, 128 }, { "normandie", 256, 262 }, { "luxembourg", 688, 276 },
+-- Ancres et trace du bus LUS dans WorldMapPanel.ts (DESTINATIONS), la
+-- source de verite : le build echoue si une destination attendue manque.
+--   ANCHORS : { id, x, y } de chaque destination.
+--   BUS : routeVia de Luxembourg-Ville puis de DLR, bout a bout ; la route
+--     de terre peinte passe EXACTEMENT par ces points (centre de la route,
+--     meme pas que drawPixelDashes), les points ambres du bus tombent dessus.
+local function readDestinations()
+  local src = debug.getinfo(1, "S").source:gsub("^@", "")
+  local path = src:match("^(.*)/[^/]*$") .. "/../../../src/game/ui/WorldMapPanel.ts"
+  local f = io.open(path, "r") or error("illisible : " .. path, 0)
+  local txt = f:read("a"); f:close()
+  local body = txt:match("const DESTINATIONS[^=]*=%s*(%b[])") or error("WorldMapPanel.ts : DESTINATIONS introuvable", 0)
+  local list, starts = {}, {}
+  for pos in body:gmatch('()id:%s*"') do starts[#starts + 1] = pos end
+  for k, s in ipairs(starts) do
+    local block = body:sub(s, (starts[k + 1] or #body + 1) - 1)
+    local id = block:match('id:%s*"([%w_]+)"')
+    local ax, ay = block:match("ax:%s*(%d+)"), block:match("ay:%s*(%d+)")
+    local d = { id = id, x = tonumber(ax), y = tonumber(ay) }
+    local via = block:match("routeVia:%s*(%b[])")
+    if via then
+      d.via = {}
+      for x, y in via:gmatch("%[%s*(%d+)%s*,%s*(%d+)%s*%]") do d.via[#d.via + 1] = { tonumber(x), tonumber(y) } end
+    end
+    list[id] = d
+  end
+  return list
+end
+local DEST = readDestinations()
+local ANCHORS = {}
+for _, id in ipairs({ "guilis", "dodo", "normandie", "luxembourg", "dlr", "audun", "soller" }) do
+  local d = DEST[id] or error("WorldMapPanel.ts : destination " .. id .. " absente", 0)
+  ANCHORS[#ANCHORS + 1] = { id, d.x, d.y }
+end
+local A = {}
+for _, a in ipairs(ANCHORS) do A[a[1]] = { a[2], a[3] } end
+-- la Mer des Bulles et le continent : quelles ancres sont a terre
+local LAND = { "normandie", "luxembourg", "dlr", "audun" }
+
+local BUS = {}
+do
+  local lux, dlr = DEST.luxembourg.via, DEST.dlr.via
+  if not lux or not dlr then error("WorldMapPanel.ts : routeVia de Luxembourg-Ville ou de DLR absent", 0) end
+  if lux[#lux][1] ~= dlr[1][1] or lux[#lux][2] ~= dlr[1][2] then error("routeVia de DLR ne part pas du bout de celui de Luxembourg-Ville", 0) end
+  for _, p in ipairs(lux) do BUS[#BUS + 1] = p end
+  for k = 2, #dlr do BUS[#BUS + 1] = dlr[k] end
+  local function on(id) local a = A[id]; for _, p in ipairs(BUS) do if p[1] == a[1] and p[2] == a[2] then return true end end end
+  if not (on("normandie") and on("luxembourg") and on("dlr")) then error("routeVia ne passe pas par Normandie, Luxembourg-Ville et DLR", 0) end
+  local s = {}
+  for _, p in ipairs(BUS) do s[#s + 1] = string.format("[%d, %d]", p[1], p[2]) end
+  print("[info] route du bus (routeVia) = [" .. table.concat(s, ", ") .. "]")
+end
+-- traits droits dessines par le code, a garder lisibles : Bato (Guilis ->
+-- Dodo, Guilis -> Normandie, sur la mer) et bus DLR -> Audun-le-Tiche ->
+-- Port de Soller (busFrom : lignes droites)
+local BOAT = {
+  { A.guilis[1], A.guilis[2], A.dodo[1], A.dodo[2] },
+  { A.guilis[1], A.guilis[2], A.normandie[1], A.normandie[2] },
+  { A.audun[1], A.audun[2], A.soller[1], A.soller[2] },
 }
--- trajets du Bato (lignes droites, dessinees par le code) : a garder libres
-local BOAT = { { 360, 184, 608, 128 }, { 360, 184, 256, 262 } }
--- route de terre : les points ambres du bus (dessines par le code) suivent
--- exactement BUS (= routeVia de Luxembourg-Ville dans WorldMapPanel.ts) ;
--- la route peinte continue au-dela, d'un bord a l'autre du continent
--- Points de passage lisses (Catmull-Rom), arrondis a l'unite : la liste
--- imprimee au build est recopiee telle quelle dans routeVia.
+local DLR_AUDUN = { { A.dlr[1], A.dlr[2] }, { A.audun[1], A.audun[2] } }
+local AUDUN_SOLLER = { { A.audun[1], A.audun[2] }, { A.soller[1], A.soller[2] } }
+-- Points de passage lisses (Catmull-Rom), arrondis a l'unite.
 local function smooth(ctrl, per)
   local out = {}
   for k = 1, #ctrl - 1 do
@@ -60,14 +119,12 @@ local function smooth(ctrl, per)
   out[#out + 1] = { ctrl[#ctrl][1], ctrl[#ctrl][2] }
   return out
 end
-local BUS = smooth({ { 256, 262 }, { 330, 288 }, { 450, 296 }, { 570, 300 }, { 688, 276 } }, 4)
-local ROAD_W = smooth({ { -8, 286 }, { 90, 280 }, { 180, 272 }, { 256, 262 } }, 4)
-local ROAD_E = smooth({ { 688, 276 }, { 780, 256 }, { 870, 258 }, { 968, 266 } }, 4)
-do
-  local s = {}
-  for _, p in ipairs(BUS) do s[#s + 1] = string.format("[%d, %d]", p[1], p[2]) end
-  print("[info] routeVia = [" .. table.concat(s, ", ") .. "]")
-end
+-- Route de terre d'un bord a l'autre du continent : ROAD_W (bord ouest ->
+-- Normandie), BUS (Normandie -> Luxembourg-Ville -> DLR), puis tout droit
+-- de DLR a Audun-le-Tiche, sous le trait droit du bus (DLR_AUDUN), et
+-- ROAD_E (Audun-le-Tiche -> bord est).
+local ROAD_W = smooth({ { -8, 286 }, { 90, 280 }, { 180, 272 }, { A.normandie[1], A.normandie[2] } }, 4)
+local ROAD_E = smooth({ { A.audun[1], A.audun[2] }, { 796, 248 }, { 870, 252 }, { 968, 262 } }, 4)
 
 -- ------------------------------------------------------------------ palette
 -- Eau, sable, herbe, chemin : celles de guilis.lua / dodo.lua (les iles
@@ -261,6 +318,58 @@ local function islandV(g, x, y)
   return bilerp(g.levelSm, fx, fy)
 end
 
+-- Majorque (Port de Soller) : pas de grille de jeu a recopier (la carte de
+-- Soller est la baie, pas l'ile) ; une petite ile dessinee d'apres la
+-- silhouette de la vraie (pointe ouest de Sant Elm, cote nord-ouest droite
+-- de la Tramuntana ou se niche le port, cap de Formentor au nord-est, baie
+-- de Palma au sud-ouest), centree sur l'ancre. Niveau = distance signee au
+-- contour lisse : herbe a plus de 4 px dans les terres, sable sur 4 px,
+-- haut-fond sur 6 px au large, comme les rivages des Guilis et du Dodo.
+local MA = { cx = A.soller[1], cy = A.soller[2] }
+do
+  local ctrl = {
+    { -27, 0 }, { -21, -6 }, { -12, -11 }, { -1, -15 }, { 10, -18 }, { 16, -20 }, { 19, -14 },
+    { 25, -11 }, { 31, -6 }, { 31, 3 }, { 25, 11 }, { 15, 17 }, { 6, 16 }, { 0, 11 },
+    { -8, 9 }, { -16, 10 }, { -23, 6 },
+  }
+  local pts, n = {}, #ctrl
+  for k = 1, n do
+    local p0, p1, p2, p3 = ctrl[(k - 2) % n + 1], ctrl[k], ctrl[k % n + 1], ctrl[(k + 1) % n + 1]
+    for s = 0, 5 do
+      local t = s / 6
+      local t2, t3 = t * t, t * t * t
+      local function cr(a, b, c, d) return 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3) end
+      pts[#pts + 1] = { MA.cx + cr(p0[1], p1[1], p2[1], p3[1]), MA.cy + cr(p0[2], p1[2], p2[2], p3[2]) }
+    end
+  end
+  MA.pts = pts
+  local x0, y0, x1, y1 = 1e9, 1e9, -1e9, -1e9
+  for _, p in ipairs(pts) do x0, y0, x1, y1 = math.min(x0, p[1]), math.min(y0, p[2]), math.max(x1, p[1]), math.max(y1, p[2]) end
+  MA.x0, MA.y0, MA.x1, MA.y1 = x0 - 9, y0 - 9, x1 + 9, y1 + 9
+end
+-- distance signee au contour (negative a l'interieur)
+local function majSd(px_, py_)
+  local pts, inside, best = MA.pts, false, 1e9
+  local j = #pts
+  for i = 1, #pts do
+    local a, b = pts[i], pts[j]
+    if (a[2] > py_) ~= (b[2] > py_) and px_ < (b[1] - a[1]) * (py_ - a[2]) / (b[2] - a[2]) + a[1] then inside = not inside end
+    local dx, dy = b[1] - a[1], b[2] - a[2]
+    local t = math.max(0, math.min(1, ((px_ - a[1]) * dx + (py_ - a[2]) * dy) / (dx * dx + dy * dy)))
+    local qx, qy = a[1] + dx * t - px_, a[2] + dy * t - py_
+    best = math.min(best, qx * qx + qy * qy)
+    j = i
+  end
+  best = math.sqrt(best)
+  return inside and -best or best
+end
+local function majV(x, y)
+  if x < MA.x0 or x > MA.x1 or y < MA.y0 or y > MA.y1 then return nil end
+  local s = majSd(x + 0.5, y + 0.5)
+  if s < 0 then return 1.5 - s / 4 end
+  return 1.5 - s / 6
+end
+
 -- ------------------------------------------------------------------ continent
 local function coastY(x)
   local base = 248 + (218 - 248) * (x - 176) / (784 - 176)
@@ -288,6 +397,11 @@ for y = 0, H - 1 do
         iv = iv + (vnoise(x, y, 9, 21) - 0.5) * 0.18
         if iv > v then v = iv; who = g end
       end
+    end
+    local mv = majV(x, y)
+    if mv then
+      mv = mv + (vnoise(x, y, 9, 22) - 0.5) * 0.18
+      if mv > v then v = mv; who = MA end
     end
     local i = y * W + x
     field[i] = v
@@ -338,6 +452,25 @@ local function nearAnchor(x, y, m)
   end
   return false
 end
+-- Ancres a terre : une clairiere de prairie (ni parcelles ni haies) sous le
+-- medaillon, et rien de haut (arbre, colline) dans le cadre du marqueur, du
+-- pion de Poulpette au-dessus (pieds 8 px au-dessus du centre) et du debut
+-- du nom en dessous.
+local function inMeadow(x, y)
+  for _, id in ipairs(LAND) do
+    local a = A[id]
+    local nx, ny = (x + 0.5 - a[1]) / 21, (y + 0.5 - a[2] - 2) / 17
+    if nx * nx + ny * ny + (vnoise(x, y, 11, 91) - 0.5) * 0.35 <= 1 then return true end
+  end
+  return false
+end
+local function clearRect(x0, y0, x1, y1)
+  for _, id in ipairs(LAND) do
+    local a = A[id]
+    if x1 >= a[1] - 20 and x0 <= a[1] + 20 and y1 >= a[2] - 24 and y0 <= a[2] + 30 then return true end
+  end
+  return false
+end
 -- le titre « La Mer des Bulles » (haut gauche, pixels CSS) : sur le
 -- telephone vise, et au repli densite 2 (vue decalee de -175, -79, 1,5 px
 -- CSS par unite) ou il descend jusqu'a x 430, y 120 de l'image
@@ -354,9 +487,14 @@ local function fieldId(x, y)
   return col, row
 end
 local HILLS = {
-  { 646, 246, 20, 9 }, { 716, 240, 17, 8 }, { 766, 256, 19, 9 }, { 608, 262, 14, 7 },
-  { 176, 318, 22, 9 }, { 505, 330, 20, 8 }, { 842, 300, 22, 10 },
+  { 646, 246, 20, 9 }, { 692, 244, 16, 7 }, { 806, 266, 18, 8 }, { 592, 262, 13, 6 },
+  { 176, 318, 22, 9 }, { 452, 326, 18, 8 }, { 842, 300, 22, 10 },
 }
+for _, h in ipairs(HILLS) do
+  if clearRect(h[1] - h[3], h[2] - h[4] - 3, h[1] + h[3], h[2] + h[4]) then
+    error(string.format("colline (%d, %d) dans le cadre d'un marqueur", h[1], h[2]), 0)
+  end
+end
 -- colline en vue 3/4 : un dessus eclaire (ellipse remontee de 3 px) et un
 -- flanc sud a l'ombre, borde d'un liseré sombre
 local function hillColor(x, y)
@@ -414,7 +552,7 @@ for y = 0, H - 1 do
         local hc = hillColor(x, y)
         if hc then
           col = hc
-        elseif d > 9 + (vnoise(x, y, 17, 33) - 0.5) * 6 then
+        elseif d > 9 + (vnoise(x, y, 17, 33) - 0.5) * 6 and not inMeadow(x, y) then
           local cx_, cy_ = fieldId(x, y)
           local r = hash(cx_, cy_, 34)
           if r < 0.34 then col = P.grass
@@ -484,7 +622,30 @@ local function roadLine(pts)
     end
   end
 end
-roadLine(ROAD_W); roadLine(BUS); roadLine(ROAD_E)
+roadLine(ROAD_W); roadLine(BUS); roadLine(DLR_AUDUN); roadLine(ROAD_E)
+-- controle : chaque point ambre du bus (memes pas que drawPixelDashes, de
+-- Normandie a DLR puis tout droit jusqu'a Audun-le-Tiche) tombe au centre
+-- de la route, c'est-a-dire sur une case de route dont les 4 voisines sont
+-- aussi de la route
+do
+  local bad = 0
+  local function check(pts)
+    for k = 1, #pts - 1 do
+      local a, b = pts[k], pts[k + 1]
+      local steps = math.max(1, math.floor(math.sqrt((b[1] - a[1]) ^ 2 + (b[2] - a[2]) ^ 2) + 0.5))
+      for s = 0, steps do
+        local t = s / steps
+        local x = math.floor(a[1] + (b[1] - a[1]) * t + 0.5)
+        local y = math.floor(a[2] + (b[2] - a[2]) * t + 0.5)
+        local i = y * W + x
+        if not (road[i] and road[i - 1] and road[i + 1] and road[i - W] and road[i + W]) then bad = bad + 1 end
+      end
+    end
+  end
+  check(BUS); check(DLR_AUDUN)
+  if bad > 0 then error("trait du bus hors du centre de la route peinte (" .. bad .. " points)", 0) end
+  print("[ok] trait du bus Normandie -> Luxembourg-Ville -> DLR -> Audun-le-Tiche au centre de la route")
+end
 for key in pairs(road) do
   if cls[key] == 3 and isl[key] == "c" then
     local edge = not (road[key - 1] and road[key + 1] and road[key - W] and road[key + W])
@@ -676,9 +837,66 @@ for _, s in ipairs({ { 880, 176 }, { 976, 240 }, { 944, 144 }, { 912, 304 }, { 1
   dput(x, y, PINK_LT); dput(x + 1, y, PINK); dput(x, y + 1, PINK); dput(x + 1, y + 1, PINK_DK)
 end
 
+-- Majorque : le port de Soller sur la cote nord-ouest (jetee de bois, un
+-- voilier amarre, une maison ocre a volets verts et toit de tuiles), des
+-- pins sur l'est et sur le cap de Formentor ; le centre de l'ile est sous le
+-- medaillon, on n'y pose rien.
+local SOL_HOUSE = {
+  "..oooo..",
+  ".oRRRro.",
+  "oRRRrrro",
+  "oddddddo",
+  "owgwwgso",
+  "owwwbwso",
+  "owwwbwso",
+  "oooooooo",
+}
+local SOL_COL = {
+  o = C("5e1a1e"), R = C("ec8a52"), r = C("d8693c"), d = C("a8492a"),
+  w = C("eebe6a"), s = C("c99442"), g = C("3d8a3b"), b = C("5e3b22"),
+}
+local SAILBOAT = {
+  "....o....",
+  "...oWo...",
+  "...oWWo..",
+  "...oWWWo.",
+  "...oWssWo",
+  "..ooooooo",
+  "oLLLLLLHo",
+  ".oHHHHHo.",
+  "..ooooo..",
+}
+local SAIL_COL = { o = C("2e1a10"), W = P.foam, s = P.foam2, L = C("c48a50"), H = C("8e5630") }
+local function stampDecor(x0, y0, rows, cols)
+  for j, row in ipairs(rows) do
+    for k = 1, #row do
+      local ch = row:sub(k, k)
+      if ch ~= "." then dput(x0 + k - 1, y0 + j - 1, cols[ch]) end
+    end
+  end
+end
+do
+  local cx, cy = MA.cx, MA.cy
+  -- jetee : du haut de la plage vers le large, au nord (11 px dans l'eau),
+  -- le voilier amarre a son bout, en pleine eau (hors du medaillon)
+  local jx = cx - 17
+  local top = cy - 40
+  while clsAt(jx + 1, top) < 2 do top = top + 1 end
+  add(top + 2, function() pontoon(jx, top - 11, top + 2) end)
+  -- (haut du voilier sous la ligne 69 : premiere ligne visible sur un grand
+  -- ecran au zoom 4, ou le fond est rogne)
+  add(top - 6, function() stampDecor(jx + 4, top - 14, SAILBOAT, SAIL_COL) end)
+  if top - 14 < 70 then error("voilier de Majorque trop haut (ligne " .. (top - 14) .. ")", 0) end
+  add(cy + 2, function() shadowEllipse(cx - 17, cy + 3, 4, 1.4); stampDecor(cx - 24, cy - 4, SOL_HOUSE, SOL_COL) end)
+  for k, p in ipairs({ { 15, -9 }, { 19, 1 }, { 25, -2 }, { 14, 10 } }) do
+    local x, y = cx + p[1], cy + p[2]
+    add(y, function() tree(x, y, 120 + k) end)
+  end
+end
+
 -- continent : bois, arbres isoles le long des haies
 local WOODS = {
-  { 690, 236, 64, 11 }, { 628, 236, 26, 8 }, { 760, 238, 30, 9 },
+  { 672, 234, 44, 10 }, { 618, 236, 22, 8 }, { 812, 236, 30, 9 },
   { 196, 290, 26, 10 }, { 404, 326, 42, 13 }, { 570, 338, 34, 12 },
   { 822, 318, 44, 14 }, { 120, 336, 34, 12 }, { 300, 360, 30, 10 }, { 700, 360, 40, 12 },
   { 470, 262, 16, 6 },
@@ -696,7 +914,11 @@ for gy = 0, H // 4 do
     local x = gx * 5 + math.floor(hash(gx, gy, 82) * 4)
     local y = gy * 4 + math.floor(hash(gx, gy, 83) * 3)
     if y > 8 and y < H - 1 and clsAt(x, y) == 3 and isl[y * W + x] == "c" and contD(x, y) > 12 then
-      local ok = polyDist(x, y, BUS) > 5 and polyDist(x, y, ROAD_W) > 5 and polyDist(x, y, ROAD_E) > 5
+      -- pied ET couronne (centre 5 px au-dessus) loin des routes et des traits
+      local ok = not clearRect(x - 4, y - 10, x + 4, y + 1) and polyDist(x, y - 4, AUDUN_SOLLER) > 6
+      for _, r in ipairs({ BUS, ROAD_W, ROAD_E, DLR_AUDUN }) do
+        if ok and (polyDist(x, y, r) <= 5 or polyDist(x, y - 5, r) <= 6) then ok = false end
+      end
       local inWood = woodAt(x, y)
       if ok and (inWood and hash(gx, gy, 84) < 0.8 or (not inWood and hash(gx, gy, 85) < 0.018)) then
         add(y, function() tree(x, y, 100 + gx + gy) end)
@@ -731,7 +953,8 @@ local prev = app.params.preview or out
 px.zoom(prev .. "/world_map_bg_guilis_x4.png", flat, 4, GU.ox - 10, GU.oy - 10, 140, 92)
 px.zoom(prev .. "/world_map_bg_dodo_x4.png", flat, 4, DO.ox - 10, DO.oy - 6, 128, 92)
 px.zoom(prev .. "/world_map_bg_ouest_x3.png", flat, 3, 150, 200, 300, 150)
-px.zoom(prev .. "/world_map_bg_est_x3.png", flat, 3, 520, 190, 300, 150)
+px.zoom(prev .. "/world_map_bg_est_x3.png", flat, 3, 470, 200, 340, 150)
+px.zoom(prev .. "/world_map_bg_majorque_x4.png", flat, 4, MA.cx - 70, MA.cy - 40, 140, 80)
 
 local counts, ncol = {}, 0
 for y = 0, H - 1 do for x = 0, W - 1 do local v = flat:getPixel(x, y); if not counts[v] then counts[v] = true; ncol = ncol + 1 end end end
