@@ -88,6 +88,13 @@ export const SPRITES = {
   // natif 144x144 affiché 48x48 unités, 4 frames.
   monster_kehrbot: S("monster_kehrbot.png", 4, 144, 144, 48, 48),
   monster_chariot_fou: S("monster_chariot_fou.png", 4, 144, 144, 48, 48),
+  // Droguée, Guêpe de mirabelle (Audun-le-Tiche), Méduse et Touriste (Port de
+  // Sóller) : pas encore dessinés, planches non déclarées dans assets.json
+  // (repli placeholder). Même gabarit : natif 144x144 affiché 48x48, 4 frames.
+  monster_droguee: S("monster_droguee.png", 4, 144, 144, 48, 48),
+  monster_guepe_mirabelle: S("monster_guepe_mirabelle.png", 4, 144, 144, 48, 48),
+  monster_meduse: S("monster_meduse.png", 4, 144, 144, 48, 48),
+  monster_touriste: S("monster_touriste.png", 4, 144, 144, 48, 48),
   // Pas encore livré : planche non déclarée dans assets.json, repli placeholder
   fx_bubble: S("fx_bubble.png"),
   // PNJ : 4 frames d'attente (la Grosse Marmotte respire, la chouette chante)
@@ -124,6 +131,13 @@ export const SPRITES = {
   // placeholder). Gabarit des PNJ humains (comme Geoffrey) : natif 192x288,
   // AFFICHE 64x96, bas ligne 60.
   npc_christof: S("npc_christof.png", 4, 192, 288, 64, 96),
+  // Propriétaire (Dernier appartement) et Serveuse (Restaurant de paëlla) :
+  // humains, gabarit de Christof ; Bébé-Poulpette (chambre 44) : petite
+  // poulpette orange, gabarit des PNJ animaux (natif 192x192, AFFICHE 64x64).
+  // Pas encore dessinés (repli placeholder).
+  npc_proprietaire: S("npc_proprietaire.png", 4, 192, 288, 64, 96),
+  npc_serveuse: S("npc_serveuse.png", 4, 192, 288, 64, 96),
+  npc_bebe_poulpette: S("npc_bebe_poulpette.png", 4, 192, 192, 64, 64),
   // Tuiles
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
   // tuiles et dessinée à la taille de la carte en unités monde (deux derniers
@@ -216,6 +230,11 @@ export const SPRITES = {
   // Clé de l'AirBnb humide et PC avec Minecraft (DLR) : pas encore dessinés (repli pastille de couleur)
   item_cle_airbnb: S("item_cle_airbnb.png", 1, 68, 68, 26, 26),
   item_pc_minecraft: S("item_pc_minecraft.png", 1, 68, 68, 26, 26),
+  // Audun-le-Tiche et Port de Sóller : pas encore dessinés (repli pastille de couleur)
+  item_cle_boite_aux_lettres: S("item_cle_boite_aux_lettres.png", 1, 68, 68, 26, 26),
+  item_lettre_hotel_soller: S("item_lettre_hotel_soller.png", 1, 68, 68, 26, 26),
+  item_plant_tomate_cerise: S("item_plant_tomate_cerise.png", 1, 68, 68, 26, 26),
+  item_paella_poulet: S("item_paella_poulet.png", 1, 68, 68, 26, 26),
   // Interface pixel art (assets-src/ui/interface/, règles : assets-src/ui/
   // README.md) : dessinée en « pixels d'interface », affichés à un nombre
   // ENTIER de pixels réels (`src/game/ui/UiPixels.ts`, 3 sur le téléphone
@@ -261,6 +280,9 @@ export const SPRITES = {
   map_marker_normandie: S("map_marker_normandie.png", 3, 32, 32, 32, 32),
   map_marker_luxembourg: S("map_marker_luxembourg.png", 3, 32, 32, 32, 32),
   map_marker_dlr: S("map_marker_dlr.png", 3, 32, 32, 32, 32),
+  // Audun-le-Tiche et Port de Sóller : pas encore dessinés (pastille placeholder)
+  map_marker_audun: S("map_marker_audun.png", 3, 32, 32, 32, 32),
+  map_marker_soller: S("map_marker_soller.png", 3, 32, 32, 32, 32),
   // Mini-Poulpette dédiée à la carte du monde (24×24, bas ligne 21, 4 frames
   // de respiration) ; sans elle, `WorldMapPanel` retombe sur `poulpette_idle`
   // à 1:1 (jamais réduite).

@@ -80,6 +80,29 @@ export abstract class GameMap {
     return false;
   }
 
+  /**
+   * Vrai si un cercle (position monde, rayon) touche autre chose que de
+   * l'eau : un monstre aquatique (Méduse) s'en sert comme « collision » et ne
+   * quitte ainsi jamais son plan d'eau. Aucune allocation.
+   */
+  leavesWater(x: number, y: number, radius: number): boolean {
+    const minX = Math.floor((x - radius) / TILE);
+    const maxX = Math.floor((x + radius) / TILE);
+    const minY = Math.floor((y - radius) / TILE);
+    const maxY = Math.floor((y + radius) / TILE);
+    for (let ty = minY; ty <= maxY; ty++) {
+      for (let tx = minX; tx <= maxX; tx++) {
+        if (this.get(tx, ty) === Tile.Water) continue;
+        const nearestX = Math.max(tx * TILE, Math.min(x, (tx + 1) * TILE));
+        const nearestY = Math.max(ty * TILE, Math.min(y, (ty + 1) * TILE));
+        const ddx = x - nearestX;
+        const ddy = y - nearestY;
+        if (ddx * ddx + ddy * ddy < radius * radius) return true;
+      }
+    }
+    return false;
+  }
+
   /** Île elliptique générique : herbe au centre, sable sur les bords. */
   protected fillIsland(grassRatio = 0.62, sandRatio = 1, radiusFactor = 0.42): void {
     const cx = this.width / 2;

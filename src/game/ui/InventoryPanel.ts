@@ -5,8 +5,10 @@ import type { PanelPointerPhase } from "../input/TouchControls";
 import {
   DLR_CHARIOTS,
   DLR_KEHRBOTS,
+  type AudunQuest,
   type DlrQuest,
   type LuxembourgQuest,
+  type MajorqueQuest,
   type NormandyQuest,
   type QuestStage,
   type VoyageQuest,
@@ -62,8 +64,24 @@ interface BagSection {
  * échouer `npm run build` (voir `BAG_LISTS_EVERY_ITEM`).
  */
 const BAG_SECTIONS = [
-  { title: null, legendary: false, items: ["beignet", "coquillage", "cassonade", "cle_appartement", "cle_airbnb"] },
-  { title: "Objets légendaires", legendary: true, items: ["dst_math", "terrine", "veste_choupisson", "pc_minecraft"] }
+  {
+    title: null,
+    legendary: false,
+    items: [
+      "beignet",
+      "coquillage",
+      "cassonade",
+      "cle_appartement",
+      "cle_airbnb",
+      "cle_boite_aux_lettres",
+      "lettre_hotel_soller"
+    ]
+  },
+  {
+    title: "Objets légendaires",
+    legendary: true,
+    items: ["dst_math", "terrine", "veste_choupisson", "pc_minecraft", "plant_tomate_cerise", "paella_poulet"]
+  }
 ] as const satisfies readonly BagSection[];
 
 /** Garde-fou de compilation : `never` (donc erreur) si un `ItemId` ne figure dans aucune section. */
@@ -80,7 +98,11 @@ const ITEM_SPRITES: Record<ItemId, SpriteId> = {
   veste_choupisson: "item_veste_choupisson",
   cle_appartement: "item_cle_appartement",
   cle_airbnb: "item_cle_airbnb",
-  pc_minecraft: "item_pc_minecraft"
+  pc_minecraft: "item_pc_minecraft",
+  cle_boite_aux_lettres: "item_cle_boite_aux_lettres",
+  lettre_hotel_soller: "item_lettre_hotel_soller",
+  plant_tomate_cerise: "item_plant_tomate_cerise",
+  paella_poulet: "item_paella_poulet"
 };
 
 /** États de quêtes lus par les définitions (un objet unique muté à chaque image, sans allocation). */
@@ -90,6 +112,8 @@ interface QuestSources {
   capNormandie: NormandyQuest;
   capLuxembourg: LuxembourgQuest;
   capDlr: DlrQuest;
+  capAudun: AudunQuest;
+  capMajorque: MajorqueQuest;
 }
 
 /** Une étape d'une quête : libellé (fixe, ou calculé avec un compteur) et état. */
@@ -205,8 +229,7 @@ const QUEST_DEFS: QuestDef[] = [
     // TODO(narrative) : titre et libellés des étapes provisoires, à réécrire.
     title: "Cap sur DLR",
     visible: (s) => s.capDlr.stage !== "none",
-    // Le jeu n'écrit pas encore le stage "done" de cette quête (Audun-le-Tiche
-    // n'existe pas encore) : elle reste active à l'étape 5.
+    // Le jeu passe le stage à "done" à la première arrivée à Audun-le-Tiche.
     finished: (s) => s.capDlr.stage === "done",
     shown: (s) => s.capDlr.step + 1,
     steps: [
@@ -227,6 +250,47 @@ const QUEST_DEFS: QuestDef[] = [
           ? "Direction : le bus, vers Audun-le-Tiche !"
           : null,
     key: (s) => stageCode(s.capDlr.stage) * 10000 + s.capDlr.step * 100 + s.capDlr.kehrbots * 10 + s.capDlr.chariots
+  },
+  {
+    // TODO(narrative) : libellés des étapes provisoires, à relire.
+    title: "Cap sur Audun-le-Tiche",
+    visible: (s) => s.capAudun.stage !== "none",
+    finished: (s) => s.capAudun.stage === "done",
+    shown: (s) => s.capAudun.step + 1,
+    steps: [
+      { label: "Arriver à Audun-le-Tiche en bus", done: (s) => s.capAudun.step >= 1 },
+      { label: "Parler au Propriétaire, au Dernier appartement", done: (s) => s.capAudun.step >= 2 },
+      { label: "Ouvrir la boîte aux lettres avec la clé", done: (s) => s.capAudun.step >= 3 },
+      { label: "Reprendre le bus, direction Majorque", done: (s) => s.capAudun.step >= 4 }
+    ],
+    next: (s) =>
+      s.capAudun.step === 2
+        ? "La boîte aux lettres est dans l'entrée du Dernier appartement !"
+        : s.capAudun.step === 3
+          ? "Direction : le bus, vers Majorque !"
+          : null,
+    key: (s) => stageCode(s.capAudun.stage) * 100 + s.capAudun.step
+  },
+  {
+    // TODO(narrative) : libellés des étapes provisoires, à relire.
+    title: "Cap sur Majorque",
+    visible: (s) => s.capMajorque.stage !== "none",
+    finished: (s) => s.capMajorque.stage === "done",
+    shown: (s) => s.capMajorque.step + 1,
+    steps: [
+      { label: "Arriver à Port de Sóller", done: (s) => s.capMajorque.step >= 1 },
+      { label: "Explorer le port (la paëlla du restaurant, facultatif)", done: (s) => s.capMajorque.step >= 2 },
+      { label: "Trouver la chambre 44, à l'Hôtel 5 étoiles", done: (s) => s.capMajorque.step >= 3 },
+      { label: "Retrouver Bébé-Poulpette", done: (s) => s.capMajorque.step >= 4 },
+      { label: "Rentrer ensemble", done: (s) => s.capMajorque.step >= 5 }
+    ],
+    next: (s) =>
+      s.capMajorque.step >= 1 && s.capMajorque.step < 3
+        ? "Direction : l'Hôtel 5 étoiles, chambre 44 !"
+        : s.capMajorque.step === 3
+          ? "Parle à la petite poulpette !"
+          : null,
+    key: (s) => stageCode(s.capMajorque.stage) * 100 + s.capMajorque.step
   }
 ];
 
@@ -419,7 +483,9 @@ export class InventoryPanel {
     voyage: { stage: "none", step: 0, gloutonets: 0, cassonade: 0 },
     capNormandie: { stage: "none", step: 0 },
     capLuxembourg: { stage: "none", step: 0 },
-    capDlr: { stage: "none", step: 0, kehrbots: 0, chariots: 0 }
+    capDlr: { stage: "none", step: 0, kehrbots: 0, chariots: 0 },
+    capAudun: { stage: "none", step: 0 },
+    capMajorque: { stage: "none", step: 0 }
   };
   /** Retrait du texte après chaque marque (repli sans habillage : largeur du glyphe, mesurée à la construction). */
   private readonly markIndent = [0, 0, 0, 0];
@@ -656,6 +722,8 @@ export class InventoryPanel {
     capNormandie: NormandyQuest,
     capLuxembourg: LuxembourgQuest,
     capDlr: DlrQuest,
+    capAudun: AudunQuest,
+    capMajorque: MajorqueQuest,
     sprites?: SpriteBank
   ): void {
     if (!this.open) return;
@@ -711,7 +779,7 @@ export class InventoryPanel {
     // Fenêtre de contenu, puis contenu (mesuré/mis en cache si besoin)
     this.layoutWindow();
     if (this.tab !== "poulpette") {
-      this.ensureRows(ctx, inventory, welcome, voyage, capNormandie, capLuxembourg, capDlr);
+      this.ensureRows(ctx, inventory, welcome, voyage, capNormandie, capLuxembourg, capDlr, capAudun, capMajorque);
       this.maxScroll = Math.max(0, this.contentH - this.winH);
       if (this.scroll > this.maxScroll) this.scroll = this.maxScroll;
       if (this.scroll < 0) this.scroll = 0;
@@ -941,7 +1009,9 @@ export class InventoryPanel {
     voyage: VoyageQuest,
     capNormandie: NormandyQuest,
     capLuxembourg: LuxembourgQuest,
-    capDlr: DlrQuest
+    capDlr: DlrQuest,
+    capAudun: AudunQuest,
+    capMajorque: MajorqueQuest
   ): void {
     const q = this.qsrc;
     q.welcome = welcome;
@@ -949,6 +1019,8 @@ export class InventoryPanel {
     q.capNormandie = capNormandie;
     q.capLuxembourg = capLuxembourg;
     q.capDlr = capDlr;
+    q.capAudun = capAudun;
+    q.capMajorque = capMajorque;
 
     // Empreinte du contenu de l'onglet courant
     const now = this.sigNow;

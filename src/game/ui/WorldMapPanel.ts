@@ -57,8 +57,9 @@ interface Destination {
    */
   routeVia?: [number, number][];
   /**
-   * Destination d'où part le trait de bus (défaut : Normandie, le hub du bus).
-   * DLR se rejoint depuis Luxembourg-Ville : le trait part de Luxembourg.
+   * Destination d'où part le trait de bus (défaut : Normandie). Le bus est
+   * une chaîne : DLR se rejoint depuis Luxembourg-Ville, Audun-le-Tiche depuis
+   * DLR, Port de Sóller depuis Audun-le-Tiche.
    */
   busFrom?: MapId;
   /**
@@ -144,7 +145,38 @@ const DESTINATIONS: Destination[] = [
     // Luxembourg-Ville, à remplacer par un relevé sur la route peinte quand
     // `world_map_bg` en portera une jusqu'à DLR (voir Luxembourg ci-dessus).
     busFrom: "luxembourg",
-    from: ["luxembourg", "dlr"]
+    // Depuis Audun-le-Tiche aussi : c'est le bus du retour (chaîne de bus)
+    from: ["luxembourg", "dlr", "audun"]
+  },
+  {
+    id: "audun",
+    name: "Audun-le-Tiche",
+    ax: 880,
+    ay: 190,
+    stars: 3,
+    info: "Une ville-village grise de Lorraine : ChatChoux et Choupisson y ont logé.",
+    revealOnly: true,
+    transport: "bus",
+    marker: "map_marker_audun",
+    color: "#a8553a",
+    // Le bus est une chaîne Normandie > Luxembourg > DLR > Audun > Sóller :
+    // le trait part de DLR (ligne droite, pas de route peinte jusqu'ici).
+    busFrom: "dlr",
+    from: ["dlr", "audun", "soller"]
+  },
+  {
+    id: "soller",
+    name: "Port de Sóller",
+    ax: 780,
+    ay: 80,
+    stars: 3,
+    info: "Majorque : une baie au grand soleil, et une chambre 44.",
+    revealOnly: true,
+    transport: "bus",
+    marker: "map_marker_soller",
+    color: "#e0a94a",
+    busFrom: "audun",
+    from: ["audun", "soller"]
   }
 ];
 
@@ -427,7 +459,7 @@ export class WorldMapPanel {
    * anti-aliasé sur du pixel art) : Le Bato (tirets blancs, 3 unités pleines
    * / 3 vides) part de l'île des Guilis vers chaque destination "boat", en
    * ligne droite sur la mer ; le bus (points ambrés d'1 unité tous les 3)
-   * part de Normandie (de Luxembourg-Ville pour DLR, `busFrom`) et suit la
+   * part de Normandie (chaîne de bus : `busFrom` donne le maillon précédent, Luxembourg-Ville pour DLR, DLR pour Audun-le-Tiche…) et suit la
    * route de terre peinte (`routeVia`) plutôt qu'une ligne droite à travers champs. Les deux modes se distinguent par
    * la couleur et le rythme, pas l'épaisseur (une unité pour les deux).
    */

@@ -1,5 +1,4 @@
 import {
-  AUDUN_ENABLED,
   GAME_VERSION,
   PORTAL_LOCK,
   PORTAL_TILES,
@@ -26,6 +25,13 @@ import { AppartementMiteuxChambreInterior } from "./world/AppartementMiteuxChamb
 import { Dlr, DLR_MONSTER_SPAWNS } from "./world/Dlr";
 import { LaboMecatroniqueInterior, type LaboPropId } from "./world/LaboMecatroniqueInterior";
 import { AirbnbHumideInterior } from "./world/AirbnbHumideInterior";
+import { Audun, AUDUN_MONSTER_SPAWNS } from "./world/Audun";
+import { DernierAppartementInterior } from "./world/DernierAppartementInterior";
+import { CarrefourInterior } from "./world/CarrefourInterior";
+import { Soller, SOLLER_MONSTER_SPAWNS } from "./world/Soller";
+import { HotelSollerInterior } from "./world/HotelSollerInterior";
+import { Chambre44Interior } from "./world/Chambre44Interior";
+import { RestaurantPaellaInterior } from "./world/RestaurantPaellaInterior";
 import { ATTACK_MIN_DOT, ATTACK_REACH, Player } from "./entities/Player";
 import { Npc } from "./entities/Npc";
 import { Monster, MONSTER_KINDS, rollLoot, type MonsterKindId } from "./entities/Monster";
@@ -58,8 +64,10 @@ import {
   DLR_CHARIOTS,
   DLR_KEHRBOTS,
   SaveManager,
+  type AudunQuest,
   type DlrQuest,
   type LuxembourgQuest,
+  type MajorqueQuest,
   type MapId,
   type NormandyQuest,
   type SaveData,
@@ -154,6 +162,14 @@ const PICNIC_KEY_PROP_DY = -7;
  */
 const PC_DESK_PROP_DY = -14;
 
+/** Barques de pêcheurs sur la baie de Port de Sóller (x, y en tuiles, sur l'eau). */
+const SOLLER_BOATS: ReadonlyArray<readonly [number, number]> = [
+  [5, 8],
+  [9, 17],
+  [6, 27],
+  [10, 36]
+];
+
 /** Décor placeholder de l'AirBnb humide : flaques (x, y en tuiles, rayons en unités) et moisissures (x, y en tuiles). */
 const AIRBNB_PUDDLES: ReadonlyArray<readonly [number, number, number, number]> = [
   [4.6, 5.2, 34, 16],
@@ -189,6 +205,20 @@ const MAP_BACKGROUNDS: Partial<Record<MapId, SpriteId>> = {
   airbnbHumide: "map_airbnb_humide",
   dlr: "map_dlr"
 };
+
+/**
+ * Intérieurs sans carte peinte : fond sombre autour de la pièce (plus petite
+ * que l'écran), comme la maison de Poulpette.
+ */
+const DARK_BACKDROP_MAPS: ReadonlySet<MapId> = new Set<MapId>([
+  "laboMecatronique",
+  "airbnbHumide",
+  "dernierAppartement",
+  "carrefour",
+  "hotelSoller",
+  "chambre44",
+  "restaurantPaella"
+]);
 
 /** Planche de sprites par type de ressource ramassable. */
 const NODE_SPRITES: Record<GatherNode["kind"], SpriteId> = {
@@ -467,16 +497,78 @@ const PC_FOUND = [
 ];
 const PC_REPEAT = ["Le bureau est vide : Poulpette a déjà pris le PC de ChatChoux."];
 const AUDUN_DEPART = ["Poulpette remonte dans le bus, direction Audun-le-Tiche."];
-/** Tant que la carte d'Audun-le-Tiche n'existe pas (voir `AUDUN_ENABLED` dans constants.ts). */
-const AUDUN_NOT_YET = [
-  "Poulpette remonte dans le bus, direction Audun-le-Tiche… mais la ligne n'est pas encore ouverte.",
-  "Il faudra revenir plus tard !"
-];
-/** Défaite des monstres de DLR : petit texte flottant (le Kehrbot « se met en veille »). */
-const DLR_DEFEAT_TEXT: Partial<Record<MonsterKindId, string>> = {
+/** Défaite des monstres (DLR, Audun-le-Tiche, Port de Sóller) : petit texte flottant. */
+const DEFEAT_TEXT: Partial<Record<MonsterKindId, string>> = {
   kehrbot: "Mise en veille…",
-  chariot_fou: "Arrêt d'urgence !"
+  chariot_fou: "Arrêt d'urgence !",
+  droguee: "Hihi, j'ai le fou rire !",
+  guepe_mirabelle: "Bzzz… zzz…",
+  meduse: "Elle rosit et s'éloigne…",
+  touriste: "Ha ha ha !"
 };
+
+// ---- Audun-le-Tiche et Port de Sóller ----------------------------------------
+// Dialogues FINAUX de GAME_DESIGN.md section 6 (≤120 caractères par réplique),
+// sauf les textes marqués TODO(narrative), provisoires.
+const AUDUN_ARRIVAL = ["Brrr… Je n'aime pas du tout cet endroit. Mais je suis courageuse !"];
+const PROPRIETAIRE_BEFORE = [
+  "Poulpette : Bonjour ! Je cherche une chouette et un hérisson.",
+  "Hmm, hmm. Une chouette et un hérisson ? Partis ce matin.",
+  "Hmm, hmm. Ils ont rendu l'appartement. Il est tout vide.",
+  "Mais leur courrier arrive toujours. Tiens, la clé de la boîte.",
+  "Elle est dans l'entrée. Regarde dedans, petite pieuvre."
+];
+const PROPRIETAIRE_DURING = [
+  "Hmm, hmm. La boîte aux lettres est dans l'entrée.",
+  "Tu as la clé. Il n'y a plus qu'à tourner !"
+];
+const PROPRIETAIRE_AFTER = [
+  "Hmm, hmm. Une lettre de Majorque ? File vite, petite pieuvre !",
+  "Le bus t'attend. Bon voyage !"
+];
+const MAILBOX_LOCKED = ["Une rangée de boîtes aux lettres. Elles sont fermées à clé."];
+const MAILBOX_EMPTY = ["La boîte aux lettres est vide, maintenant."];
+const LETTER_LINES = [
+  "Hôtel 5 étoiles, Port de Sóller (Majorque).",
+  "À l'attention de ChatChoux et Choupisson.",
+  "Objet : demande de satisfaction. Votre séjour vous a-t-il plu ?",
+  "Dites-nous si vous avez aimé la chambre et le petit-déjeuner.",
+  "Poulpette : Majorque ! C'est là qu'ils étaient ! Vite, le bus !"
+];
+const MAILBOX_OPEN = ["La clé tourne ! Il y a une grande enveloppe dans la boîte.", ...LETTER_LINES];
+// TODO(narrative) : texte provisoire (la doc ne l'écrit pas), calqué sur AUDUN_DEPART.
+const MAJORQUE_DEPART = ["Poulpette remonte dans le bus, direction Majorque."];
+const CARREFOUR_FOUND = [
+  "Au rayon jardinerie, un petit plant de tomate cerise tend ses grappes rouges. Il a l'air de bien se plaire.",
+  "Poulpette le prend délicatement. Il fera très bien dans son sac."
+];
+const CARREFOUR_REPEAT = ["Le rayon jardinerie est vide : Poulpette a déjà pris le plant de tomate cerise."];
+const CARREFOUR_CASH = ["La caisse est vide : pas un caissier à l'horizon. Poulpette repart les mains vides… ou presque."];
+const SOLLER_ARRIVAL = ["Oh ! Quelle belle baie ! Ici, je me sens bien."];
+const SERVEUSE_FIRST = [
+  "Serveuse : Oh, mon prochain repas ! Viens là, dans mon assiette !",
+  "Poulpette : Aaah ! Je m'en vais !"
+];
+const SERVEUSE_BACK = ["Serveuse : Je plaisantais, petite pieuvre ! C'était pour la paëlla !"];
+// TODO(narrative) : textes provisoires (la doc ne les écrit pas).
+const SERVEUSE_HELLO = ["Serveuse : Bienvenue ! La paëlla de poulet du jour est sur la table."];
+const PAELLA_FOUND = ["Sur la table, une énorme paëlla de poulet fume encore. Poulpette la prend, tout doucement."];
+const PAELLA_REPEAT = ["La table est vide : Poulpette a déjà pris la paëlla de poulet."];
+const BEBE_POULPETTE_LINES = [
+  "Grande sœur ! C'est vraiment toi ? Bloup !",
+  "Poulpette : Bébé-Poulpette ! Tu m'as tellement manqué !",
+  "Les deux amis sont partis juste avant moi. Bloup !",
+  "Ils sont rentrés, à l'est de la Moselle, à la frontière.",
+  "On rentre ensemble ? Dis oui, dis oui !",
+  "Poulpette : Oui ! Allons les retrouver, toutes les deux !"
+];
+// TODO(narrative) / DERNIÈRE CARTE : « Est de la Moselle frontalière » n'est pas
+// implémentée. Écran de fin provisoire : le fondu ramène devant l'hôtel et ce
+// message s'affiche. À remplacer par le fondu vers la vraie dernière carte.
+const FIN_PROVISOIRE = [
+  "Poulpette et Bébé-Poulpette rentrent ensemble, vers l'est de la Moselle frontalière.",
+  "À suivre…"
+];
 
 const CHOUETTE_INTRO = [
   "Hou-hou… ? Oh, une petite bulle toute blanche. Bienvenue, bienvenue.",
@@ -536,6 +628,13 @@ export class Game {
     dlr: Dlr;
     laboMecatronique: LaboMecatroniqueInterior;
     airbnbHumide: AirbnbHumideInterior;
+    audun: Audun;
+    dernierAppartement: DernierAppartementInterior;
+    carrefour: CarrefourInterior;
+    soller: Soller;
+    hotelSoller: HotelSollerInterior;
+    chambre44: Chambre44Interior;
+    restaurantPaella: RestaurantPaellaInterior;
   };
   private currentMapId: MapId = "guilis";
   private map: GameMap;
@@ -561,6 +660,8 @@ export class Game {
   private capNormandie: NormandyQuest = { stage: "none", step: 0 };
   private capLuxembourg: LuxembourgQuest = { stage: "none", step: 0 };
   private capDlr: DlrQuest = { stage: "none", step: 0, kehrbots: 0, chariots: 0 };
+  private capAudun: AudunQuest = { stage: "none", step: 0 };
+  private capMajorque: MajorqueQuest = { stage: "none", step: 0 };
   private houseLevel = 1;
   private talkedTo = new Set<string>();
   private seenSkillToast = false;
@@ -635,7 +736,14 @@ export class Game {
       appartementMiteuxChambre: new AppartementMiteuxChambreInterior(),
       dlr: new Dlr(),
       laboMecatronique: new LaboMecatroniqueInterior(),
-      airbnbHumide: new AirbnbHumideInterior()
+      airbnbHumide: new AirbnbHumideInterior(),
+      audun: new Audun(),
+      dernierAppartement: new DernierAppartementInterior(),
+      carrefour: new CarrefourInterior(),
+      soller: new Soller(),
+      hotelSoller: new HotelSollerInterior(),
+      chambre44: new Chambre44Interior(),
+      restaurantPaella: new RestaurantPaellaInterior()
     };
     this.map = this.maps.guilis;
     this.player = new Player(this.maps.guilis.spawn.x, this.maps.guilis.spawn.y);
@@ -661,6 +769,15 @@ export class Game {
     }
     // Même principe pour la porte de l'AirBnb humide, à DLR (clé de la table de pique-nique).
     if ((this.inventory.cle_airbnb ?? 0) > 0) this.maps.dlr.unlockAirbnbHumide();
+    // La clé de la boîte aux lettres est donnée par le Propriétaire (étape 2) et
+    // la lettre trouvée dans la boîte (étape 3) : une sauvegarde à ces étapes les
+    // possède forcément (même principe que la veste de Choupisson).
+    if (this.capAudun.step >= 2 && (this.inventory.cle_boite_aux_lettres ?? 0) === 0) {
+      addItem(this.inventory, "cle_boite_aux_lettres", 1);
+    }
+    if (this.capAudun.step >= 3 && (this.inventory.lettre_hotel_soller ?? 0) === 0) {
+      addItem(this.inventory, "lettre_hotel_soller", 1);
+    }
     this.enterMap(this.currentMapId, null, false);
 
     this.controls = new TouchControls(canvas);
@@ -760,6 +877,8 @@ export class Game {
     this.capNormandie = save.quests.capNormandie;
     this.capLuxembourg = save.quests.capLuxembourg;
     this.capDlr = save.quests.capDlr;
+    this.capAudun = save.quests.capAudun;
+    this.capMajorque = save.quests.capMajorque;
     this.talkedTo = new Set(save.flags.talkedTo);
     this.seenSkillToast = save.flags.seenSkillToast;
     this.boatUnlocked = save.flags.boatUnlocked;
@@ -802,7 +921,9 @@ export class Game {
         voyage: this.voyage,
         capNormandie: this.capNormandie,
         capLuxembourg: this.capLuxembourg,
-        capDlr: this.capDlr
+        capDlr: this.capDlr,
+        capAudun: this.capAudun,
+        capMajorque: this.capMajorque
       },
       nodesTaken: this.nodesTaken,
       spawnsKilled: this.spawnsKilled,
@@ -863,6 +984,11 @@ export class Game {
     else if (id === "clausenBar") this.populateClausenBar();
     else if (id === "dlr") this.populateDlr();
     else if (id === "laboMecatronique") this.populateLabo();
+    else if (id === "audun") this.addSpawns("audun", this.spawnPoints(AUDUN_MONSTER_SPAWNS));
+    else if (id === "dernierAppartement") this.populateDernierAppartement();
+    else if (id === "soller") this.addSpawns("soller", this.spawnPoints(SOLLER_MONSTER_SPAWNS));
+    else if (id === "chambre44") this.populateChambre44();
+    else if (id === "restaurantPaella") this.populateRestaurant();
 
     this.worldMap.unlocked = new Set<MapId>([
       "guilis",
@@ -870,7 +996,11 @@ export class Game {
       ...(this.capNormandie.step >= 2 ? (["normandie"] as MapId[]) : []),
       ...(this.talkedTo.has("dede:bus_unlocked") ? (["luxembourg"] as MapId[]) : []),
       // DLR : dérivé de « Cap sur le Luxembourg » (panneau des départs lu), aucun champ de plus
-      ...(this.capLuxembourg.step >= 5 ? (["dlr"] as MapId[]) : [])
+      ...(this.capLuxembourg.step >= 5 ? (["dlr"] as MapId[]) : []),
+      // Audun-le-Tiche : dérivé de « Cap sur DLR » (bus repris, étape 5) ; Port de
+      // Sóller : dérivé de « Cap sur Audun-le-Tiche » (lettre lue, étape 3)
+      ...(this.capDlr.step >= 5 ? (["audun"] as MapId[]) : []),
+      ...(this.capAudun.step >= 3 ? (["soller"] as MapId[]) : [])
     ]);
 
     // Le nom du lieu ne s'affiche qu'à la première visite
@@ -1029,6 +1159,32 @@ export class Game {
     this.addSpawns("dlr", points);
   }
 
+  /** Points `{ kind, tx, ty }` (tuiles) -> points d'apparition en unités monde, centre de tuile. */
+  private spawnPoints(
+    list: ReadonlyArray<{ kind: MonsterKindId; tx: number; ty: number }>
+  ): Array<[MonsterKindId, number, number]> {
+    return list.map((p) => [p.kind, (p.tx + 0.5) * TILE, (p.ty + 0.5) * TILE]);
+  }
+
+  /** Dernier appartement : ouvert dès le début, le Propriétaire est donc toujours là. */
+  private populateDernierAppartement(): void {
+    const spot = this.maps.dernierAppartement.proprietaireSpot;
+    this.npcs.push(new Npc("proprietaire", spot.x, spot.y, "Propriétaire", PROPRIETAIRE_BEFORE, "#6e5a46", "#e8c49a"));
+  }
+
+  /** Chambre 44 : Bébé-Poulpette y est tant que les retrouvailles n'ont pas eu lieu (`capMajorque.step < 4`). */
+  private populateChambre44(): void {
+    if (this.capMajorque.step >= 4) return;
+    const spot = this.maps.chambre44.bebeSpot;
+    this.npcs.push(new Npc("bebe_poulpette", spot.x, spot.y, "Bébé-Poulpette", BEBE_POULPETTE_LINES, "#f08a3c", "#4a2a14"));
+  }
+
+  /** Restaurant de paëlla : ouvert dès l'arrivée, la Serveuse est toujours là. */
+  private populateRestaurant(): void {
+    const spot = this.maps.restaurantPaella.serveuseSpot;
+    this.npcs.push(new Npc("serveuse", spot.x, spot.y, "Serveuse", SERVEUSE_HELLO, "#d9d4c8", "#3a2a1a"));
+  }
+
   /** Laboratoire mécatronique : ouvert dès le début, Christof est donc toujours là. */
   private populateLabo(): void {
     const spot = this.maps.laboMecatronique.christofSpot;
@@ -1085,6 +1241,8 @@ export class Game {
         normandie: this.maps.normandie.boatSpot,
         luxembourg: this.maps.luxembourg.busSpot,
         dlr: this.maps.dlr.busSpot,
+        audun: this.maps.audun.busSpot,
+        soller: this.maps.soller.busSpot,
         // Jamais atteints via le Bato/bus (intérieurs), juste pour satisfaire le type
         maison: this.maps.maison.spawn,
         appartement: this.maps.appartement.spawn,
@@ -1096,7 +1254,12 @@ export class Game {
         appartementMiteux: this.maps.appartementMiteux.spawn,
         appartementMiteuxChambre: this.maps.appartementMiteuxChambre.spawn,
         laboMecatronique: this.maps.laboMecatronique.spawn,
-        airbnbHumide: this.maps.airbnbHumide.spawn
+        airbnbHumide: this.maps.airbnbHumide.spawn,
+        dernierAppartement: this.maps.dernierAppartement.spawn,
+        carrefour: this.maps.carrefour.spawn,
+        hotelSoller: this.maps.hotelSoller.spawn,
+        chambre44: this.maps.chambre44.spawn,
+        restaurantPaella: this.maps.restaurantPaella.spawn
       };
       const target = targets[to];
       this.enterMap(to, { x: target.x, y: target.y - TILE });
@@ -1121,6 +1284,20 @@ export class Game {
         if (this.capDlr.stage === "none") this.capDlr = { stage: "active", step: 1, kehrbots: 0, chariots: 0 };
         this.dialogue.show("DLR (Allemagne)", DLR_ARRIVAL);
         this.onDialogueEnd = () => this.showHint("Direction : le Laboratoire mécatronique, au centre-nord !", 4);
+      }
+      // Arrivée à Audun-le-Tiche : « Cap sur Audun-le-Tiche » se lance toute seule
+      // et « Cap sur DLR » est terminée (message d'arrivée à usage unique).
+      if (to === "audun" && this.firstTime("audun_arrivee")) {
+        if (this.capAudun.stage === "none") this.capAudun = { stage: "active", step: 1 };
+        if (this.capDlr.stage === "active" && this.capDlr.step >= 5) this.capDlr.stage = "done";
+        this.dialogue.show("Audun-le-Tiche", AUDUN_ARRIVAL);
+        this.onDialogueEnd = () => this.showHint("Direction : le Dernier appartement, au centre !", 4);
+      }
+      // Arrivée à Port de Sóller : « Cap sur Majorque » se lance toute seule.
+      if (to === "soller" && this.firstTime("soller_arrivee")) {
+        if (this.capMajorque.stage === "none") this.capMajorque = { stage: "active", step: 1 };
+        this.dialogue.show("Port de Sóller", SOLLER_ARRIVAL);
+        this.onDialogueEnd = () => this.showHint("Direction : l'Hôtel 5 étoiles, face à la baie !", 4);
       }
       this.saveNow();
     });
@@ -1177,7 +1354,7 @@ export class Game {
       this.showHint(`Chats ${this.welcome.kills}/${QUEST_TARGET}`, 4);
       this.controls.inventoryBadge = true;
     }
-    const defeatText = DLR_DEFEAT_TEXT[spawn.kind];
+    const defeatText = DEFEAT_TEXT[spawn.kind];
     if (defeatText) this.addFloatingText(m.x, m.y - 32, defeatText);
     this.countDlrKill(spawn.kind);
     if (gained > 0) this.onLevelUp();
@@ -1253,6 +1430,12 @@ export class Game {
   }
 
   private consumeItem(id: ItemId): boolean {
+    // La lettre de l'hôtel se relit depuis le Sac : rejoue ses répliques
+    if (id === "lettre_hotel_soller") {
+      this.audio.play("dialogue");
+      this.dialogue.show("Lettre de l'hôtel", LETTER_LINES);
+      return true;
+    }
     const def = ITEMS[id];
     // Un objet légendaire ne se consomme jamais, même si un futur ajout lui
     // donne un jour un `heal` non nul (ItemDef.legendary est l'intention,
@@ -1502,6 +1685,53 @@ export class Game {
       }
     }
 
+    if (this.currentMapId === "dernierAppartement") {
+      if (this.nearTap(wx, wy, this.maps.dernierAppartement.mailboxes)) {
+        this.audio.play("dialogue");
+        this.openMailbox();
+        return;
+      }
+    }
+
+    if (this.currentMapId === "carrefour") {
+      const carrefour = this.maps.carrefour;
+      if (this.nearTap(wx, wy, carrefour.garden)) {
+        this.audio.play("dialogue");
+        if ((this.inventory.plant_tomate_cerise ?? 0) > 0) {
+          this.dialogue.show("Rayon jardinerie", CARREFOUR_REPEAT);
+        } else {
+          this.dialogue.show("Rayon jardinerie", CARREFOUR_FOUND);
+          this.onDialogueEnd = () => this.gainItem("plant_tomate_cerise", 1);
+        }
+        return;
+      }
+      if (this.nearTap(wx, wy, carrefour.checkout)) {
+        this.audio.play("dialogue");
+        this.dialogue.show("La caisse", CARREFOUR_CASH);
+        return;
+      }
+    }
+
+    if (this.currentMapId === "restaurantPaella") {
+      const table = this.maps.restaurantPaella.paellaTable;
+      if (this.nearTap(wx, wy, table)) {
+        this.audio.play("dialogue");
+        if ((this.inventory.paella_poulet ?? 0) > 0) {
+          this.dialogue.show("La table", PAELLA_REPEAT);
+        } else {
+          // Poulpette prend la paëlla, PUIS la Serveuse s'écrie et Poulpette s'enfuit,
+          // paëlla en main (le gag n'empêche pas de récupérer l'objet).
+          this.dialogue.show("La table", PAELLA_FOUND);
+          this.onDialogueEnd = () => {
+            this.gainItem("paella_poulet", 1);
+            this.dialogue.show("Restaurant de paëlla", SERVEUSE_FIRST);
+            this.onDialogueEnd = () => this.fleeRestaurant();
+          };
+        }
+        return;
+      }
+    }
+
     if (this.currentMapId === "appartement") {
       const table = this.maps.appartement.table;
       if (this.nearTap(wx, wy, table)) {
@@ -1548,6 +1778,9 @@ export class Game {
           else if (npc.id === "charel") this.talkToCharel(npc);
           else if (npc.id === "petit_choupisson") this.talkToPetitChoupisson(npc);
           else if (npc.id === "christof") this.talkToChristof(npc);
+          else if (npc.id === "proprietaire") this.talkToProprietaire(npc);
+          else if (npc.id === "serveuse") this.talkToServeuse(npc);
+          else if (npc.id === "bebe_poulpette") this.talkToBebePoulpette(npc);
           else this.talkToVache(npc);
         } else {
           this.showHint(`Approche-toi de ${npc.name} pour lui parler`, 2.5);
@@ -1822,6 +2055,101 @@ export class Game {
         );
       };
     }
+  }
+
+  /**
+   * Propriétaire, au Dernier appartement (Audun-le-Tiche) : avant, il apprend
+   * à Poulpette que ChatChoux et Choupisson ont rendu l'appartement et lui
+   * donne la clé de la boîte aux lettres (étape 1 -> 2) ; pendant, il rappelle
+   * où est la boîte ; après la lettre, une réplique d'encouragement en boucle.
+   * Ni commerce ni quête annexe.
+   */
+  private talkToProprietaire(npc: Npc): void {
+    this.audio.play("dialogue");
+    const q = this.capAudun;
+    if (q.step >= 3) {
+      this.dialogue.show(npc.name, PROPRIETAIRE_AFTER);
+    } else if (q.step === 2) {
+      this.dialogue.show(npc.name, PROPRIETAIRE_DURING);
+    } else {
+      this.dialogue.show(npc.name, PROPRIETAIRE_BEFORE);
+      this.onDialogueEnd = () => {
+        this.talkedTo.add("proprietaire");
+        // Arrivée « à la main » (débogage) sans quête lancée : on la lance ici.
+        if (this.capAudun.stage === "none") this.capAudun = { stage: "active", step: 1 };
+        this.capAudun.step = 2;
+        this.gainItem("cle_boite_aux_lettres", 1);
+        this.showHint("Tu as reçu : Clé de la boîte aux lettres.", 4, true);
+        this.audio.play("quest");
+      };
+    }
+  }
+
+  /**
+   * Boîtes aux lettres de l'entrée du Dernier appartement : fermées sans la
+   * clé ; avec la clé, première ouverture = la lettre de l'hôtel de Port de
+   * Sóller (étape 2 -> 3, Port de Sóller apparaît sur la carte du monde) ;
+   * ensuite la boîte est vide. La lettre se relit depuis le Sac.
+   */
+  private openMailbox(): void {
+    if (this.capAudun.step >= 3) {
+      this.dialogue.show("Boîte aux lettres", MAILBOX_EMPTY);
+    } else if ((this.inventory.cle_boite_aux_lettres ?? 0) === 0) {
+      this.dialogue.show("Boîte aux lettres", MAILBOX_LOCKED);
+    } else {
+      this.dialogue.show("Boîte aux lettres", MAILBOX_OPEN);
+      this.onDialogueEnd = () => {
+        this.gainItem("lettre_hotel_soller", 1);
+        this.showHint("Tu as reçu : Lettre de l'hôtel de Port de Sóller.", 4, true);
+        if (this.capAudun.stage === "active" && this.capAudun.step < 3) this.capAudun.step = 3;
+        this.worldMap.unlocked.add("soller");
+        this.audio.play("quest");
+        if (this.player.addXp(15) > 0) this.onLevelUp();
+      };
+    }
+  }
+
+  /** Gag de la Serveuse : Poulpette, paëlla en main, s'enfuit à la promenade (fondu, retour devant le restaurant). */
+  private fleeRestaurant(): void {
+    if (this.capMajorque.stage === "active" && this.capMajorque.step < 2) this.capMajorque.step = 2;
+    this.startFade(() => {
+      const door = this.maps.soller.buildings.find((b) => b.door === "restaurant")!;
+      this.enterMap("soller", door.outsideSpawn);
+      this.saveNow();
+    });
+  }
+
+  /** Serveuse : la blague de serveuse gourmande, puis un clin d'œil rassurant si Poulpette revient. */
+  private talkToServeuse(npc: Npc): void {
+    this.audio.play("dialogue");
+    this.dialogue.show(npc.name, (this.inventory.paella_poulet ?? 0) > 0 ? SERVEUSE_BACK : SERVEUSE_HELLO);
+  }
+
+  /**
+   * Bébé-Poulpette, chambre 44 : retrouvailles, puis elle propose de rentrer
+   * ensemble ; Poulpette dit oui et le jeu fond au noir (étapes 4 et 5 de
+   * « Cap sur Majorque »). La dernière carte n'existe pas encore : écran de
+   * fin provisoire (`FIN_PROVISOIRE`).
+   */
+  private talkToBebePoulpette(npc: Npc): void {
+    this.audio.play("dialogue");
+    this.dialogue.show(npc.name, BEBE_POULPETTE_LINES);
+    this.onDialogueEnd = () => {
+      this.talkedTo.add("bebe_poulpette");
+      this.capMajorque.step = 4;
+      this.controls.inventoryBadge = true;
+      this.audio.play("quest");
+      if (this.player.addXp(25) > 0) this.onLevelUp();
+      this.startFade(() => {
+        this.capMajorque.step = 5;
+        this.capMajorque.stage = "done";
+        // Pas de dernière carte : retour devant l'hôtel, écran de fin provisoire
+        const hotel = this.maps.soller.buildings.find((b) => b.door === "hotel")!;
+        this.enterMap("soller", hotel.outsideSpawn);
+        this.dialogue.show("Fin provisoire", FIN_PROVISOIRE);
+        this.saveNow();
+      });
+    };
   }
 
   private upgradeHouse(): boolean {
@@ -2100,7 +2428,12 @@ export class Game {
       tile === Tile.DoorAppartementMiteux ||
       tile === Tile.DoorChambre ||
       tile === Tile.DoorLabo ||
-      tile === Tile.DoorAirbnb;
+      tile === Tile.DoorAirbnb ||
+      tile === Tile.DoorDernierApp ||
+      tile === Tile.DoorCarrefour ||
+      tile === Tile.DoorHotel ||
+      tile === Tile.DoorRestaurant ||
+      tile === Tile.DoorChambre44;
     if (!isDoor && tile !== Tile.Exit && !onBoat && !onBus) {
       this.portalArmed = true; // sortie de la zone : le portail se réarme
       return;
@@ -2183,11 +2516,48 @@ export class Game {
         this.enterMap("airbnbHumide", this.maps.airbnbHumide.spawn);
         this.saveNow();
       });
+    } else if (
+      tile === Tile.DoorDernierApp ||
+      tile === Tile.DoorCarrefour ||
+      tile === Tile.DoorHotel ||
+      tile === Tile.DoorRestaurant ||
+      tile === Tile.DoorChambre44
+    ) {
+      const target: MapId =
+        tile === Tile.DoorDernierApp
+          ? "dernierAppartement"
+          : tile === Tile.DoorCarrefour
+            ? "carrefour"
+            : tile === Tile.DoorHotel
+              ? "hotelSoller"
+              : tile === Tile.DoorRestaurant
+                ? "restaurantPaella"
+                : "chambre44";
+      this.audio.play("portal");
+      this.startFade(() => {
+        this.enterMap(target, this.maps[target].spawn);
+        // Chambre 44 atteinte : étape 3 de « Cap sur Majorque » (Bébé-Poulpette pas encore rencontrée)
+        if (target === "chambre44" && this.capMajorque.stage === "active" && this.capMajorque.step < 3) {
+          this.capMajorque.step = 3;
+          this.controls.inventoryBadge = true;
+        }
+        this.saveNow();
+      });
     } else if (tile === Tile.Exit) {
       this.audio.play("portal");
       const from = this.currentMapId;
       this.startFade(() => {
-        if (from === "laboMecatronique" || from === "airbnbHumide") {
+        if (from === "dernierAppartement" || from === "carrefour") {
+          const doorKind = from === "dernierAppartement" ? "dernierAppartement" : "carrefour";
+          const door = this.maps.audun.buildings.find((b) => b.door === doorKind)!;
+          this.enterMap("audun", door.outsideSpawn);
+        } else if (from === "hotelSoller" || from === "restaurantPaella") {
+          const doorKind = from === "hotelSoller" ? "hotel" : "restaurant";
+          const door = this.maps.soller.buildings.find((b) => b.door === doorKind)!;
+          this.enterMap("soller", door.outsideSpawn);
+        } else if (from === "chambre44") {
+          this.enterMap("hotelSoller", this.maps.hotelSoller.returnFromChambre);
+        } else if (from === "laboMecatronique" || from === "airbnbHumide") {
           const doorKind = from === "laboMecatronique" ? "labo" : "airbnb";
           const door = this.maps.dlr.buildings.find((b) => b.door === doorKind)!;
           this.enterMap("dlr", door.outsideSpawn);
@@ -2256,13 +2626,25 @@ export class Game {
         };
       } else if (this.currentMapId === "dlr" && this.capDlr.stage === "active" && this.capDlr.step === 4) {
         // Bus de DLR, Christof a révélé qu'Anaelle est partie à Audun-le-Tiche :
-        // étape 5 (fin de ce tronçon). La carte d'Audun-le-Tiche n'existe pas
-        // encore (`AUDUN_ENABLED`) : le bus l'annonce et ne l'ouvre pas ; la
-        // carte du monde ne propose que le retour à Luxembourg-Ville.
-        this.dialogue.show("Le Bus", AUDUN_ENABLED ? AUDUN_DEPART : AUDUN_NOT_YET);
+        // étape 5. Audun-le-Tiche apparaît sur la carte du monde (dérivé de
+        // l'étape 5, recalculé à chaque entrée de carte).
+        this.dialogue.show("Le Bus", AUDUN_DEPART);
         this.onDialogueEnd = () => {
           if (this.capDlr.step < 5) this.capDlr.step = 5;
+          this.worldMap.unlocked.add("audun");
           this.controls.inventoryBadge = true;
+          this.worldMap.show(this.currentMapId);
+        };
+      } else if (this.currentMapId === "audun" && this.capAudun.stage === "active" && this.capAudun.step === 3) {
+        // Bus d'Audun-le-Tiche, lettre de l'hôtel lue : Majorque est proposé
+        // (étape 4, fin de « Cap sur Audun-le-Tiche »).
+        this.dialogue.show("Le Bus", MAJORQUE_DEPART);
+        this.onDialogueEnd = () => {
+          this.capAudun.step = 4;
+          this.capAudun.stage = "done";
+          this.worldMap.unlocked.add("soller");
+          this.controls.inventoryBadge = true;
+          this.audio.play("quest");
           this.worldMap.show(this.currentMapId);
         };
       } else {
@@ -2335,7 +2717,7 @@ export class Game {
     // passe plein écran de moins par image (compte à 3x sur mobile).
     if (!this.paintedMapCoversView()) {
       ctx.fillStyle =
-        this.currentMapId === "maison" || this.currentMapId === "laboMecatronique" || this.currentMapId === "airbnbHumide"
+        this.currentMapId === "maison" || DARK_BACKDROP_MAPS.has(this.currentMapId)
           ? "#0f1424"
           : TILE_COLORS[Tile.Water];
       ctx.fillRect(0, 0, this.width, this.height);
@@ -2370,6 +2752,8 @@ export class Game {
       this.capNormandie,
       this.capLuxembourg,
       this.capDlr,
+      this.capAudun,
+      this.capMajorque,
       this.sprites
     );
     this.housePanel.draw(ctx, this.width, this.height, this.houseLevel, this.inventory, this.sprites);
@@ -2506,6 +2890,40 @@ export class Game {
           const vert = this.map.get(x, y - 1) === Tile.SafetyStripe || this.map.get(x, y + 1) === Tile.SafetyStripe;
           if (horiz || !vert) ctx.fillRect(x * TILE, y * TILE + 13, TILE + 1, 6);
           if (vert) ctx.fillRect(x * TILE + 13, y * TILE, 6, TILE + 1);
+        } else if (tile === Tile.Mirabellier) {
+          // Feuillage du mirabellier (le tronc est la tuile) avec quelques mirabelles
+          ctx.fillStyle = "#4f8a3a";
+          ctx.beginPath();
+          ctx.arc((x + 0.5) * TILE, y * TILE + 6, 17, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#e8b92b";
+          ctx.fillRect(x * TILE + 5, y * TILE - 2, 4, 4);
+          ctx.fillRect(x * TILE + 20, y * TILE + 2, 4, 4);
+          ctx.fillRect(x * TILE + 12, y * TILE - 8, 4, 4);
+        } else if (tile === Tile.Mailboxes) {
+          // Petites boîtes grises avec leur fente
+          ctx.fillStyle = "#4a525a";
+          ctx.fillRect(x * TILE + 3, y * TILE + 4, TILE - 6, 3);
+          ctx.fillRect(x * TILE + 3, y * TILE + 14, TILE - 6, 3);
+          ctx.fillRect(x * TILE + 3, y * TILE + 24, TILE - 6, 3);
+        } else if (tile === Tile.GardenRack) {
+          // Petits plants rouges et verts en rayon
+          ctx.fillStyle = "#d94a3a";
+          ctx.fillRect(x * TILE + 6, y * TILE + 8, 6, 6);
+          ctx.fillRect(x * TILE + 19, y * TILE + 14, 6, 6);
+        } else if (tile === Tile.PaellaTable) {
+          // Nappe à carreaux et paëlla dorée
+          ctx.fillStyle = "#c94f4f";
+          ctx.fillRect(x * TILE + 2, y * TILE + 2, TILE - 4, 4);
+          ctx.fillStyle = "#e8b830";
+          ctx.beginPath();
+          ctx.arc((x + 0.5) * TILE, (y + 0.5) * TILE + 2, 11, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (tile === Tile.PaellaPan) {
+          ctx.fillStyle = "#e8b830";
+          ctx.beginPath();
+          ctx.arc((x + 0.5) * TILE, (y + 0.5) * TILE, 13, 0, Math.PI * 2);
+          ctx.fill();
         } else if (tile === Tile.PicnicTable) {
           // Plateau et deux bancs
           ctx.fillStyle = "#7c5528";
@@ -2560,6 +2978,20 @@ export class Game {
       this.drawLaboDecor(ctx);
     } else if (this.currentMapId === "airbnbHumide") {
       this.drawAirbnbHumideDecor(ctx);
+    } else if (this.currentMapId === "audun") {
+      this.drawAudunDecor(ctx);
+    } else if (this.currentMapId === "dernierAppartement") {
+      this.drawDernierAppartementDecor(ctx);
+    } else if (this.currentMapId === "carrefour") {
+      this.drawCarrefourDecor(ctx);
+    } else if (this.currentMapId === "soller") {
+      this.drawSollerDecor(ctx);
+    } else if (this.currentMapId === "hotelSoller") {
+      this.drawHotelSollerDecor(ctx);
+    } else if (this.currentMapId === "chambre44") {
+      this.drawChambre44Decor(ctx);
+    } else if (this.currentMapId === "restaurantPaella") {
+      this.drawRestaurantDecor(ctx);
     }
   }
 
@@ -2595,6 +3027,84 @@ export class Game {
     }
     ctx.font = "10px monospace";
     this.drawOutlinedLabel(ctx, "table de pique-nique", this.maps.dlr.picnicTable.x, this.maps.dlr.picnicTable.y - 20);
+  }
+
+  /** Audun-le-Tiche : bruine grise (traits fixes) et étiquettes des deux bâtiments accessibles. */
+  private drawAudunDecor(ctx: CanvasRenderingContext2D): void {
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    for (const b of this.maps.audun.buildings) this.drawOutlinedLabel(ctx, b.name, b.labelX, b.labelY - 8);
+  }
+
+  /** Dernier appartement : fenêtre sur la pluie, étiquettes des boîtes aux lettres et du bureau. */
+  private drawDernierAppartementDecor(ctx: CanvasRenderingContext2D): void {
+    const room = this.maps.dernierAppartement;
+    // Fenêtre sur le mur du haut, pluie fine derrière
+    ctx.fillStyle = "#7f98a8";
+    ctx.fillRect(room.window.x - 22, TILE * 0.2, 44, TILE * 0.6);
+    ctx.fillStyle = "rgba(255,255,255,0.55)";
+    for (let i = 0; i < 6; i++) ctx.fillRect(room.window.x - 18 + i * 7, TILE * 0.25 + (i % 2) * 5, 1, 7);
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    this.drawOutlinedLabel(ctx, "boîtes aux lettres", room.mailboxes.x, room.mailboxes.y - 24);
+    this.drawOutlinedLabel(ctx, "bureau", 6.5 * TILE, 3.5 * TILE + 20);
+  }
+
+  /** Carrefour : caddies, étiquettes de la caisse et du rayon jardinerie. */
+  private drawCarrefourDecor(ctx: CanvasRenderingContext2D): void {
+    const shop = this.maps.carrefour;
+    ctx.fillStyle = "#9aa4ab";
+    for (let i = 0; i < 3; i++) ctx.fillRect(12 * TILE + i * 12, 9 * TILE + 8, 10, 8);
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    this.drawOutlinedLabel(ctx, "caisse", shop.checkout.x, shop.checkout.y - 20);
+    this.drawOutlinedLabel(ctx, "jardinerie", shop.garden.x, shop.garden.y + 28);
+  }
+
+  /** Port de Sóller : barques de pêcheurs sur la baie et étiquettes des deux bâtiments accessibles. */
+  private drawSollerDecor(ctx: CanvasRenderingContext2D): void {
+    ctx.fillStyle = "#8a5a33";
+    for (let i = 0; i < SOLLER_BOATS.length; i++) {
+      const b = SOLLER_BOATS[i];
+      ctx.beginPath();
+      ctx.ellipse(b[0] * TILE, b[1] * TILE, 14, 6, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    for (const b of this.maps.soller.buildings) this.drawOutlinedLabel(ctx, b.name, b.labelX, b.labelY - 8);
+  }
+
+  /** Hall de l'hôtel : étiquettes de la réception vide, du bar et de la porte de la chambre 44. */
+  private drawHotelSollerDecor(ctx: CanvasRenderingContext2D): void {
+    const hall = this.maps.hotelSoller;
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    this.drawOutlinedLabel(ctx, "réception (vide)", hall.reception.x, hall.reception.y - 22);
+    this.drawOutlinedLabel(ctx, "bar", hall.bar.x, hall.bar.y - 22);
+    this.drawOutlinedLabel(ctx, "44", (Math.floor(hall.width / 2) + 0.5) * TILE, 1.2 * TILE);
+  }
+
+  /** Chambre 44 : baie vitrée sur la mer (mur du haut). */
+  private drawChambre44Decor(ctx: CanvasRenderingContext2D): void {
+    ctx.fillStyle = "#4aa0d9";
+    ctx.fillRect(2 * TILE, TILE * 0.2, 3 * TILE, TILE * 0.6);
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    this.drawOutlinedLabel(ctx, "lit", (this.maps.chambre44.width - 2) * TILE, 2 * TILE - 6);
+  }
+
+  /** Restaurant : ardoise du jour et étiquettes de la poêle et de la table à la paëlla. */
+  private drawRestaurantDecor(ctx: CanvasRenderingContext2D): void {
+    const resto = this.maps.restaurantPaella;
+    ctx.fillStyle = "#2f3a34";
+    ctx.fillRect(resto.slate.x - 28, TILE * 0.15, 56, TILE * 0.7);
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "#f2f0e4";
+    ctx.fillText("paëlla", resto.slate.x, TILE * 0.62);
+    this.drawOutlinedLabel(ctx, "poêle à paëlla", resto.pan.x, resto.pan.y - 22);
+    this.drawOutlinedLabel(ctx, "paëlla de poulet", resto.paellaTable.x, resto.paellaTable.y - 20);
   }
 
   /** Étiquettes du bras robotique, du tableau, de la vitrine, de l'imprimante et de la cafetière. */

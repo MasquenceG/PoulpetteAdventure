@@ -1,0 +1,153 @@
+import { Tile, TILE } from "../constants";
+import { GameMap } from "./GameMap";
+import type { MonsterKindId } from "../entities/Monster";
+
+/** Ce que la porte d'un bâtiment fait quand Poulpette marche dessus. */
+export type SollerDoorKind = "hotel" | "restaurant";
+
+/**
+ * Bâtiments accessibles, posés en dur (bornes de tuiles incluses). Porte au
+ * centre du mur sud, ouverte dès l'arrivée (aucun verrou, aucun `DoorClosed`).
+ */
+const BUILDINGS: ReadonlyArray<{
+  name: string;
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+  door: SollerDoorKind;
+}> = [
+  { name: "Hôtel 5 étoiles", x0: 30, y0: 12, x1: 41, y1: 19, door: "hotel" },
+  { name: "Restaurant de paëlla", x0: 19, y0: 28, x1: 26, y1: 33, door: "restaurant" }
+];
+
+/** Façades ocre décoratives : aucune porte, aucune écriture. */
+const DECOR_BUILDINGS: ReadonlyArray<{ x0: number; y0: number; x1: number; y1: number }> = [
+  { x0: 24, y0: 4, x1: 31, y1: 9 },
+  { x0: 34, y0: 4, x1: 42, y1: 9 },
+  { x0: 46, y0: 4, x1: 56, y1: 9 },
+  { x0: 46, y0: 12, x1: 56, y1: 17 },
+  { x0: 24, y0: 12, x1: 27, y1: 17 },
+  { x0: 46, y0: 21, x1: 55, y1: 26 },
+  { x0: 30, y0: 24, x1: 40, y1: 28 },
+  { x0: 30, y0: 34, x1: 40, y1: 38 },
+  { x0: 44, y0: 29, x1: 52, y1: 33 },
+  { x0: 24, y0: 36, x1: 28, y1: 41 }
+];
+
+/**
+ * Largeur de la mer à la ligne `y` (colonnes 0 à `shoreX(y)` incluses) : une
+ * baie en fer à cheval, plus profonde au milieu de la carte.
+ */
+function shoreX(y: number): number {
+  const t = (y - 22) / 21;
+  return 7 + Math.round(7 * (1 - t * t));
+}
+
+/**
+ * Points d'apparition des monstres (coordonnées de tuiles, centre de tuile
+ * ajouté par `Game.ts`). **Ne jamais réordonner ni insérer au milieu** : les
+ * morts sont sauvées sous `soller:<indice>` ; ajouter seulement à la fin.
+ * Méduses dans l'eau (jamais hors de leur plan d'eau), Touristes sur la
+ * promenade pavée, à 8 tuiles au moins des portes et du bus (vérifié par
+ * `scripts/smoke_audun_soller.mjs`).
+ */
+export const SOLLER_MONSTER_SPAWNS: ReadonlyArray<{ kind: MonsterKindId; tx: number; ty: number }> = [
+  // Méduses : dans la baie, à gauche de la carte
+  { kind: "meduse", tx: 4, ty: 12 },
+  { kind: "meduse", tx: 7, ty: 22 },
+  { kind: "meduse", tx: 4, ty: 32 },
+  { kind: "meduse", tx: 4, ty: 3 },
+  // Touristes : promenade pavée
+  { kind: "touriste", tx: 21, ty: 8 },
+  { kind: "touriste", tx: 24, ty: 22 },
+  { kind: "touriste", tx: 35, ty: 31 },
+  { kind: "touriste", tx: 14, ty: 40 }
+];
+
+/**
+ * Port de Sóller (Majorque) — septième carte, aussi grande que Normandie
+ * (60×44). Une crique : mer à gauche (terrain des Méduses), petite plage de
+ * sable, promenade et pavé chaud partout ailleurs, palmiers, façades ocre.
+ * Hôtel 5 étoiles face à la baie au centre-est, Restaurant de paëlla au bord
+ * de l'eau côté plage, arrêt de bus côté terre (sud-est). Tout est ouvert dès
+ * l'arrivée ; les monstres sont facultatifs. Atteinte en bus depuis Audun-le-
+ * Tiche une fois la lettre de l'hôtel lue (voir GAME_DESIGN.md sections 4 et
+ * 5). Rendu par tuiles (placeholders) tant que `map_soller.png` n'est pas livré.
+ */
+export class Soller extends GameMap {
+  readonly id = "soller";
+  readonly displayName = "Port de Sóller";
+
+  /** Arrêt de bus : point d'arrivée en bus, côté terre (sud-est, `Tile.Bus`, permanent). */
+  readonly busSpot = { x: 55.5 * TILE, y: 38.5 * TILE };
+  readonly spawn = { x: this.busSpot.x, y: this.busSpot.y - TILE };
+  readonly respawn = { x: this.busSpot.x, y: this.busSpot.y - TILE };
+
+  /** Nom, étiquette, porte (mur sud) et point de sortie de chaque bâtiment accessible. */
+  readonly buildings: ReadonlyArray<{
+    name: string;
+    labelX: number;
+    labelY: number;
+    doorX: number;
+    doorY: number;
+    door: SollerDoorKind;
+    outsideSpawn: { x: number; y: number };
+  }> = BUILDINGS.map((b) => {
+    const doorCol = Math.floor((b.x0 + b.x1) / 2);
+    const doorX = (doorCol + 0.5) * TILE;
+    const doorY = (b.y1 + 0.5) * TILE;
+    return {
+      name: b.name,
+      labelX: ((b.x0 + b.x1 + 1) / 2) * TILE,
+      labelY: b.y0 * TILE,
+      doorX,
+      doorY,
+      door: b.door,
+      outsideSpawn: { x: doorX, y: doorY + TILE }
+    };
+  });
+
+  constructor() {
+    super(60, 44);
+    this.generate();
+  }
+
+  private generate(): void {
+    // Pavé chaud partout, mer à gauche (baie), sable le long de l'eau
+    this.fillRect(0, 0, this.width - 1, this.height - 1, Tile.WarmPavement);
+    for (let y = 1; y < this.height - 1; y++) {
+      const w = shoreX(y);
+      this.fillRect(0, y, w, y, Tile.Water);
+      this.fillRect(w + 1, y, w + 3, y, Tile.Sand);
+    }
+    // Ceinture : façades ocre en haut, en bas et à droite ; la mer ferme la gauche
+    for (let x = 0; x < this.width; x++) {
+      this.set(x, 0, x <= shoreX(1) ? Tile.Water : Tile.OchreWall);
+      this.set(x, this.height - 1, x <= shoreX(this.height - 2) ? Tile.Water : Tile.OchreWall);
+    }
+    for (let y = 0; y < this.height; y++) this.set(this.width - 1, y, Tile.OchreWall);
+
+    // Palmiers en pots le long de la promenade (jamais sur un point d'apparition)
+    for (let y = 5; y < this.height - 3; y += 5) this.set(shoreX(y) + 7, y, Tile.Tree);
+
+    // Bâtiments accessibles : ocre, porte au centre du mur sud (ouvertes)
+    for (const b of BUILDINGS) {
+      this.fillRect(b.x0, b.y0, b.x1, b.y1, Tile.OchreWall);
+      this.set(Math.floor((b.x0 + b.x1) / 2), b.y1, b.door === "hotel" ? Tile.DoorHotel : Tile.DoorRestaurant);
+    }
+
+    // Façades décoratives : ocre, aucune porte, aucune écriture
+    for (const b of DECOR_BUILDINGS) this.fillRect(b.x0, b.y0, b.x1, b.y1, Tile.OchreWall);
+
+    // Arrêt de bus : à demeure (zone de transport, comme à DLR)
+    this.set(55, 38, Tile.Bus);
+  }
+
+  /** Remplit un rectangle de tuiles (bornes incluses). */
+  private fillRect(x0: number, y0: number, x1: number, y1: number, t: Tile): void {
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) this.set(x, y, t);
+    }
+  }
+}
