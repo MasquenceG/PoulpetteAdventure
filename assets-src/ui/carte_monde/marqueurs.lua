@@ -339,6 +339,134 @@ local function pictoDlr()
   return cv
 end
 
+local function line(p, x0, y0, x1, y1, c)
+  local n = math.max(math.abs(x1 - x0), math.abs(y1 - y0))
+  for k = 0, n do
+    local t = (n == 0) and 0 or k / n
+    p:set(math.floor(x0 + (x1 - x0) * t + 0.5), math.floor(y0 + (y1 - y0) * t + 0.5), c)
+  end
+end
+
+-- Audun-le-Tiche (ajoute le 01/10/2026) : ancien bassin minier de Lorraine.
+-- Un chevalement de mine couleur rouille (la teinte #a8553a de la terre
+-- rouge et de l'ancienne pastille), sa molette en haut et sa jambe de force,
+-- devant deux maisons grises a toits d'ardoise.
+local PALETTE_AUDUN = PALETTE .. [[
+2 #c9714a    # rouille : lumiere
+3 #a8553a    # rouille (terre rouge d'Audun-le-Tiche)
+4 #7a3a2a    # rouille : ombre
+5 #b9bab4    # facade grise : lumiere
+0 #9a9b96    # facade grise
+Y #74756f    # facade grise : ombre
+]]
+local function pictoAudun()
+  local cv = cv32()
+  local p = cv32()
+  -- maison grise de Lorraine (a droite), pignon d'ardoise
+  local HOUSE_A = {
+    "...Z...",
+    "..ZxX..",
+    ".ZZxXX.",
+    "ZZxxxXX",
+    "50000YY",
+    "5Q0Q0YY",
+    "50000YY",
+    "5B00QYY",
+    "5B000YY",
+  }
+  checkRows("HOUSE_A", HOUSE_A)
+  stamp(p, 18, 14, HOUSE_A)
+  -- chevalement en A : deux montants qui se rejoignent sous la molette,
+  -- traverses ; le creux reste creme (une charpente ouverte, pas un bloc)
+  local TOWER = {
+    "...333...",
+    "..3...4..",
+    "..2.4.4..",
+    "..3...4..",
+    "...444...",
+    ".2333334.",
+    "..2...4..",
+    "..2...4..",
+    "..2...4..",
+    ".23...34.",
+    ".2333334.",
+    ".2.....4.",
+    ".2.....4.",
+    "23.....34",
+    "2.......4",
+    "2.......4",
+    "233333334",
+  }
+  checkRows("TOWER", TOWER)
+  stamp(p, 8, 6, TOWER)
+  outline(p, "O")
+  over(cv, p)
+  return cv
+end
+
+-- Port de Soller (ajoute le 01/10/2026) : la baie ensoleillee de Majorque.
+-- Une maison ocre (la teinte #e0a94a de l'ancienne pastille) a volets verts
+-- et toit de tuiles, un palmier, sur une langue de sable au bord de l'eau
+-- bleue.
+local PALETTE_SOLLER = PALETTE .. [[
+2 #f2c56e    # ocre : lumiere
+3 #e0a94a    # ocre (facade, ancienne pastille de Port de Soller)
+4 #b9822f    # ocre : ombre
+5 #ec8a52    # tuiles : lumiere
+0 #d8693c    # tuiles
+Y #a8492a    # tuiles : ombre
+D #f0d59c    # sable
+d #d6b479    # sable : ombre
+z #4cb3dd    # mer
+w #82d3ee    # mer : reflet
+]]
+local function pictoSoller()
+  local cv = cv32()
+  local p = cv32()
+  -- l'eau et la plage, en bas, dans le disque du medaillon (contour compris)
+  local function inner(x, y)
+    local dx, dy = x + 0.5 - 16, y + 0.5 - FACE_CY
+    return dx * dx + dy * dy <= (FACE_R - 2.2) ^ 2
+  end
+  for y = 20, 25 do
+    for x = 4, 28 do
+      if inner(x, y) then p:set(x, y, (y >= 22) and "z" or ((y == 21 and x % 5 == 0) and "d" or "D")) end
+    end
+  end
+  for _, q in ipairs({ { 9, 23 }, { 10, 23 }, { 16, 24 }, { 17, 24 }, { 22, 23 } }) do if inner(q[1], q[2]) then p:set(q[1], q[2], "w") end end
+  -- maison ocre : toit de tuiles a deux pans, facade, volets verts, porte
+  local ROOF = {
+    "....5500....",
+    "..55500000..",
+    "5550000000YY",
+  }
+  checkRows("ROOF", ROOF)
+  stamp(p, 13, 10, ROOF)
+  for y = 13, 20 do
+    for x = 14, 23 do p:set(x, y, (x == 14) and "2" or (x >= 22) and "4" or "3") end
+  end
+  for _, w in ipairs({ { 16, 15 }, { 20, 15 } }) do
+    p:set(w[1] - 1, w[2], "7"); p:set(w[1], w[2], "Q"); p:set(w[1] + 1, w[2], "7")
+    p:set(w[1] - 1, w[2] + 1, "7"); p:set(w[1], w[2] + 1, "Q"); p:set(w[1] + 1, w[2] + 1, "7")
+  end
+  p:set(18, 18, "B"); p:set(19, 18, "B"); p:set(18, 19, "B"); p:set(19, 19, "b"); p:set(18, 20, "B"); p:set(19, 20, "B")
+  -- palmier a gauche : tronc courbe, palmes
+  line(p, 9, 20, 10, 11, "b")
+  p:set(10, 14, "B"); p:set(9, 18, "B")
+  local FRONDS = {
+    "..66.66..",
+    ".6777776.",
+    "67789877.",
+    "7.89.98.7",
+    "..8...8..",
+  }
+  checkRows("FRONDS", FRONDS)
+  stamp(p, 6, 7, FRONDS)
+  outline(p, "O")
+  over(cv, p)
+  return cv
+end
+
 -- cadenas (frame verrouillee)
 local LOCK = {
   "..OOO..",
@@ -377,6 +505,8 @@ local MARKERS = {
   { "map_marker_normandie", pictoNormandie, "Normandie : une tete de Vache" },
   { "map_marker_luxembourg", pictoLuxembourg, "Luxembourg-Ville : toits d'ardoise et clocher" },
   { "map_marker_dlr", pictoDlr, "DLR : le Laboratoire mecatronique et son engrenage", PALETTE_DLR },
+  { "map_marker_audun", pictoAudun, "Audun-le-Tiche : un chevalement de mine rouille et des maisons grises", PALETTE_AUDUN },
+  { "map_marker_soller", pictoSoller, "Port de Soller : une maison ocre a volets verts, un palmier, la plage", PALETTE_SOLLER },
 }
 -- only=<nom> : n'ecrit que ce sprite (les autres .pxs, deja livres, ne sont
 -- pas reecrits). Ex. : ... marqueurs.lua --out assets-src\ui\carte_monde only=map_marker_dlr
