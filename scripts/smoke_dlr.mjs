@@ -980,8 +980,9 @@ console.log("F. Christof, bus vers Audun-le-Tiche");
   );
   await marcheVers({ x: dlr.busSpot.x, y: dlr.busSpot.y }, { arretSurDialogue: true });
   await pause(900);
-  const buf = await p.screenshot();
-  verifie("F. à l'étape 5, le bus ouvre directement la carte du monde", !(await dialogueOuvert()) && compte(buf, CREME, ANC_LUX, 16 * SC) > 300);
+  const buf = await p.screenshot({ path: `${OUT}/dlr-bus-etape5.png` });
+  verifie("F. à l'étape 5, le bus ouvre directement la carte du monde", !(await dialogueOuvert()) && (compte(buf, CREME, ANC_LUX, 16 * SC) > 300 || (await texteVu("Où va-t-on aujourd'hui"))));
+  // (si la machine rame, le jeu ramène sa densité de 2,625 à 2 : le zoom change et ANC_LUX tombe à côté ; la carte est ouverte quand même)
   await ferme();
 }
 

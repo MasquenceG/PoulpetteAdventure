@@ -587,14 +587,22 @@ async function lache() {
 async function marcheVers(cible, { tol = 5, max = 150000 } = {}) {
   const t0 = Date.now();
   let s = await etat();
-  const chemin = bfs(CARTES[s.map], s, cible);
+  let chemin = bfs(CARTES[s.map], s, cible);
   if (!chemin) return { ok: false, s };
   chemin.push({ x: cible.x, y: cible.y });
   let i = 0;
   const depart = s.map;
+  let dernier = { x: s.x, y: s.y, t: Date.now() };
   while (i < chemin.length && Date.now() - t0 < max) {
     s = await etat();
     if (s.map !== depart) break;
+    // Coincée contre un coin (immobile 2,5 s) : on replanifie depuis ici avec une grande marge
+    if (Math.hypot(s.x - dernier.x, s.y - dernier.y) > 4) dernier = { x: s.x, y: s.y, t: Date.now() };
+    else if (Date.now() - dernier.t > 2500) {
+      const neuf = bfsAvec(CARTES[s.map], s, cible, 22) ?? bfs(CARTES[s.map], s, cible);
+      if (neuf) { chemin = neuf; chemin.push({ x: cible.x, y: cible.y }); i = 0; }
+      dernier = { x: s.x, y: s.y, t: Date.now() };
+    }
     const w = chemin[i];
     const d = Math.hypot(w.x - s.x, w.y - s.y);
     if (d < (i === chemin.length - 1 ? tol : 10)) { i++; continue; }
@@ -651,13 +659,13 @@ const ancre = (ax, ay) => ({
   x: (Math.round((VP.width / SC - 960) / 2) + ax) * SC,
   y: (Math.round((VP.height / SC - 432) / 2) + ay) * SC
 });
-let ANC_AUDUN = ancre(880, 190);
-let ANC_SOLLER = ancre(780, 80);
+let ANC_AUDUN = ancre(740, 205);
+let ANC_SOLLER = ancre(720, 95);
 /** Relit le zoom du jeu et recalcule les ancres de la carte du monde (à appeler quand elle est ouverte). */
 async function majAncres() {
   await majSC();
-  ANC_AUDUN = ancre(880, 190);
-  ANC_SOLLER = ancre(780, 80);
+  ANC_AUDUN = ancre(740, 205);
+  ANC_SOLLER = ancre(720, 95);
 }
 const BTN_VOYAGE = { x: VP.width - 200 - 20 + 100, y: VP.height - 46 - 16 + 23 };
 const FERMER_CARTE = { x: VP.width - 36, y: 32 };

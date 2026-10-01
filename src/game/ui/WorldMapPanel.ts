@@ -151,8 +151,8 @@ const DESTINATIONS: Destination[] = [
   {
     id: "audun",
     name: "Audun-le-Tiche",
-    ax: 880,
-    ay: 190,
+    ax: 740,
+    ay: 205,
     stars: 3,
     info: "Une ville-village grise de Lorraine : ChatChoux et Choupisson y ont logé.",
     revealOnly: true,
@@ -167,8 +167,8 @@ const DESTINATIONS: Destination[] = [
   {
     id: "soller",
     name: "Port de Sóller",
-    ax: 780,
-    ay: 80,
+    ax: 720,
+    ay: 95,
     stars: 3,
     info: "Majorque : une baie au grand soleil, et une chambre 44.",
     revealOnly: true,
