@@ -1081,8 +1081,8 @@ asset) ; chaque entité garde son chemin sprite (planches déclarées dans
       écrans, voyage direct).
 - [ ] **À faire côté pixel-artist** : `world_map_bg.lua` (`ANCHORS`, `BUS`,
       `ROAD_E`, `revue.lua`) dessine encore l'ancienne ancre de Luxembourg-Ville
-      (688, 276) ; recaler sur (510, 300) / DLR (637, 288), et le trait
-      Audun → Sóller (740, 205) → (720, 95).
+      (688, 276) ; recaler sur (510, 300) / DLR (637, 288) et Audun (740, 254),
+      Sóller restant en (720, 95).
 - [ ] **Dernière carte « Est de la Moselle frontalière »** : non implémentée.
       Le fondu de Bébé-Poulpette (étape 5) ramène devant l'hôtel avec un écran
       de fin provisoire « À suivre… » (`FIN_PROVISOIRE`, `Game.ts`). Pas de

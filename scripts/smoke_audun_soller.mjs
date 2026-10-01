@@ -681,12 +681,12 @@ const ancre = (ax, ay) => ({
   x: (Math.round((VP.width / SC - 960) / 2) + ax) * SC,
   y: (Math.round((VP.height / SC - 432) / 2) + ay) * SC
 });
-let ANC_AUDUN = ancre(740, 205);
+let ANC_AUDUN = ancre(740, 254);
 let ANC_SOLLER = ancre(720, 95);
 /** Relit le zoom du jeu et recalcule les ancres de la carte du monde (à appeler quand elle est ouverte). */
 async function majAncres() {
   await majSC();
-  ANC_AUDUN = ancre(740, 205);
+  ANC_AUDUN = ancre(740, 254);
   ANC_SOLLER = ancre(720, 95);
 }
 const BTN_VOYAGE = { x: VP.width - 200 - 20 + 100, y: VP.height - 46 - 16 + 23 };

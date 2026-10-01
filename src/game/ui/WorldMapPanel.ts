@@ -144,7 +144,7 @@ const DESTINATIONS: Destination[] = [
     id: "audun",
     name: "Audun-le-Tiche",
     ax: 740,
-    ay: 205,
+    ay: 254,
     stars: 3,
     info: "Une ville-village grise de Lorraine : ChatChoux et Choupisson y ont logé.",
     revealOnly: true,

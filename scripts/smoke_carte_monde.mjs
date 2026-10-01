@@ -28,7 +28,7 @@ const ANCRES = {
   normandie: [256, 262],
   luxembourg: [510, 300],
   dlr: [637, 288],
-  audun: [740, 205],
+  audun: [740, 254],
   soller: [720, 95]
 };
 // Débloqués dans la sauvegarde des parties 1 et 2 (Luxembourg-Ville incluse, pas DLR ni la suite)

@@ -19,12 +19,15 @@ adapté à un projet solo : date, branche/PR, résumé.
   Luxembourg (688, 276) → (510, 300), DLR (836, 300) → (637, 288) (hors écran
   sur un écran large) ; `routeVia` rattaché à DLR (le trait de bus suit la
   route). Tous les marqueurs sont dans x ∈ [190, 770].
+- **Audun-le-Tiche déplacé sur la terre** : (740, 205) → (740, 254), la pastille
+  et son nom ne chevauchent plus le trait de côte (le trait de bus DLR → Audun
+  reste une ligne droite). Port de Sóller (720, 95) reste en mer (Majorque).
 - Tests : `smoke_carte_monde.mjs` (partie 3 : 7 destinations visibles et
   cliquables depuis chaque carte, écrans 915×412 et 2553×1177, voyage direct bateau et bus),
   `smoke_dlr.mjs` (DLR visible depuis Normandie une fois débloquée, absente sinon),
   `smoke_luxembourg.mjs`, `smoke_dlr_assets.mjs` (nouvelles ancres).
 - Reste (pixel-artist) : le fond peint `world_map_bg` garde l'ancienne ancre de
-  Luxembourg-Ville dans `world_map_bg.lua`.
+  Luxembourg-Ville dans `world_map_bg.lua`, à recaler sur les nouvelles ancres.
 
 ### 2026-10-01 — branche `ccr-1b5dbd04-6x4gf1` : Audun-le-Tiche et Port de Sóller implémentés
 
