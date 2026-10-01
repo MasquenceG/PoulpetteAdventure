@@ -58,6 +58,51 @@ export const DLR_MONSTER_SPAWNS: ReadonlyArray<{ kind: MonsterKindId; tx: number
   { kind: "chariot_fou", tx: 3, ty: 33 }
 ];
 
+/** Identifiants des décors tapables « pour l'immersion » (boîte de dialogue sans quête ni objet). */
+export type DlrDecorId = "soufflerie" | "antenne" | "velos" | "borne";
+
+/**
+ * Décor tapable : une zone rectangulaire (pixels monde) où un tap ouvre une
+ * boîte de dialogue d'ambiance, et un point d'appui (`stand`) atteignable à
+ * pied qui satisfait la règle de portée de `Game.ts::tapDlrDecor` (Poulpette à
+ * moins d'une tuile de la zone). Aucune tuile n'est modifiée : la grille reste
+ * celle de la carte peinte (`grille_dlr.json`), un décor ne bloque donc aucun
+ * passage.
+ */
+export interface DlrDecor {
+  readonly id: DlrDecorId;
+  readonly x0: number;
+  readonly y0: number;
+  readonly x1: number;
+  readonly y1: number;
+  readonly stand: { readonly x: number; readonly y: number };
+}
+
+/** Zone en pixels monde à partir de bornes de tuiles (incluses) élargies de `pad` tuiles. */
+function zone(tx0: number, ty0: number, tx1: number, ty1: number, pad: number): Pick<DlrDecor, "x0" | "y0" | "x1" | "y1"> {
+  return { x0: (tx0 - pad) * TILE, y0: (ty0 - pad) * TILE, x1: (tx1 + 1 + pad) * TILE, y1: (ty1 + 1 + pad) * TILE };
+}
+
+/**
+ * Les quatre décors tapables de DLR. Positions choisies d'après la carte
+ * peinte `map_dlr.png` et vérifiées par `scripts/smoke_dlr_decor.mjs`
+ * (atteignables à pied, hors des points d'apparition, jamais sur la voie de
+ * charge d'un Chariot fou).
+ * - soufflerie : le grand bloc de l'est (`DECOR_BUILDINGS` x 40-50, y 15-20),
+ *   zone élargie d'une tuile tout autour, accessible par la pelouse sud ;
+ * - antenne : pelouse du nord-ouest, tuile (11, 8), à 6 tuiles du Kehrbot (16, 4) ;
+ * - velos : devant (au sud de) le bloc de l'ouest (x 9-17, y 14-19), tuiles
+ *   (9..11, 20), sur le béton entre le bloc et la pelouse ;
+ * - borne : accotement à l'est de la route, tuile (5, 10), à 3 tuiles du
+ *   Chariot fou (2, 10) dont la voie de charge reste sur la chaussée (x 1-4).
+ */
+export const DLR_DECORS: ReadonlyArray<DlrDecor> = [
+  { id: "soufflerie", ...zone(40, 15, 50, 20, 1), stand: { x: 44.5 * TILE, y: 21.5 * TILE } },
+  { id: "antenne", ...zone(11, 8, 11, 8, 0.5), stand: { x: 11.5 * TILE, y: 9.5 * TILE } },
+  { id: "velos", ...zone(9, 20, 11, 20, 0.5), stand: { x: 10.5 * TILE, y: 21.5 * TILE } },
+  { id: "borne", ...zone(5, 10, 5, 10, 0.5), stand: { x: 6.5 * TILE, y: 10.5 * TILE } }
+];
+
 /** Route pour voitures, à l'ouest : bande nord-sud de 4 tuiles sur toute la hauteur (bornes de colonnes incluses). */
 const ROAD_X0 = 1;
 const ROAD_X1 = 4;
