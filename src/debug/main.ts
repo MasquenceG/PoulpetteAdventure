@@ -58,6 +58,13 @@ import { AppartementMiteuxChambreInterior } from "../game/world/AppartementMiteu
 import { Dlr } from "../game/world/Dlr";
 import { LaboMecatroniqueInterior } from "../game/world/LaboMecatroniqueInterior";
 import { AirbnbHumideInterior } from "../game/world/AirbnbHumideInterior";
+import { Audun } from "../game/world/Audun";
+import { DernierAppartementInterior } from "../game/world/DernierAppartementInterior";
+import { CarrefourInterior } from "../game/world/CarrefourInterior";
+import { Soller } from "../game/world/Soller";
+import { HotelSollerInterior } from "../game/world/HotelSollerInterior";
+import { Chambre44Interior } from "../game/world/Chambre44Interior";
+import { RestaurantPaellaInterior } from "../game/world/RestaurantPaellaInterior";
 
 // ------------------------------------------------------------------ données
 
@@ -92,7 +99,14 @@ const MAP_NAMES: Record<MapId, string> = {
   appartementMiteuxChambre: "Chambre (Appartement miteux)",
   dlr: "DLR (Allemagne)",
   laboMecatronique: "Laboratoire mécatronique",
-  airbnbHumide: "AirBnb humide"
+  airbnbHumide: "AirBnb humide",
+  audun: "Audun-le-Tiche",
+  dernierAppartement: "Dernier appartement",
+  carrefour: "Carrefour",
+  soller: "Port de Sóller",
+  hotelSoller: "Hôtel 5 étoiles",
+  chambre44: "Chambre 44",
+  restaurantPaella: "Restaurant de paëlla"
 };
 
 const STAGE_NAMES: Record<QuestStage, string> = {
@@ -136,7 +150,26 @@ const CAP_DLR_STEPS: Array<[number, string]> = [
   [2, "2 — Christof rencontré, il veut la carte nettoyée"],
   [3, "3 — carte nettoyée (4 Kehrbots + 2 Chariots fous), retour à Christof"],
   [4, "4 — Christof a révélé Audun-le-Tiche"],
-  [5, "5 — de retour au bus, direction Audun-le-Tiche (carte à venir)"]
+  [5, "5 — de retour au bus, direction Audun-le-Tiche (Audun apparaît sur la carte du monde)"]
+];
+
+/** Étapes de « Cap sur Audun-le-Tiche » (AudunQuest.step), telles que Game.ts les lit. */
+const CAP_AUDUN_STEPS: Array<[number, string]> = [
+  [0, "0 — pas commencée"],
+  [1, "1 — arrivée à Audun-le-Tiche"],
+  [2, "2 — Propriétaire rencontré, clé de la boîte aux lettres donnée"],
+  [3, "3 — boîte ouverte, lettre lue (Port de Sóller apparaît sur la carte du monde)"],
+  [4, "4 — de retour au bus, direction Majorque"]
+];
+
+/** Étapes de « Cap sur Majorque » (MajorqueQuest.step), telles que Game.ts les lit. */
+const CAP_MAJORQUE_STEPS: Array<[number, string]> = [
+  [0, "0 — pas commencée"],
+  [1, "1 — arrivée à Port de Sóller"],
+  [2, "2 — paëlla prise / scène de la Serveuse vue"],
+  [3, "3 — chambre 44 atteinte"],
+  [4, "4 — Bébé-Poulpette rencontrée (elle disparaît de la chambre)"],
+  [5, "5 — proposition acceptée, fondu lancé (fin provisoire)"]
 ];
 
 /** PNJ (et étapes de dialogue) mémorisés dans flags.talkedTo. */
@@ -146,7 +179,9 @@ const TALKED_TO: Array<[string, string]> = [
   ["chouette_intro", "Intro de la chouette (jardin indiqué)"],
   ["dede:bus_unlocked", "Dédé rencontré (bus apparu en Normandie)"],
   ["christof:met", "Christof rencontré (DLR)"],
-  ["christof:audun", "Christof a révélé Audun-le-Tiche (DLR)"]
+  ["christof:audun", "Christof a révélé Audun-le-Tiche (DLR)"],
+  ["proprietaire", "Propriétaire rencontré (Audun-le-Tiche)"],
+  ["bebe_poulpette", "Bébé-Poulpette retrouvée (Port de Sóller)"]
 ];
 
 /** Messages à usage unique connus (flags.seen). */
@@ -164,7 +199,11 @@ const SEEN_KEYS: Array<[string, string]> = [
   ["luxembourg:arrival", "Arrivée à Luxembourg-Ville"],
   ["luxembourg:dlr_hint", "Panneau des départs (indice DLR)"],
   ["map:dlr", "Titre « DLR (Allemagne) »"],
-  ["dlr:arrival", "Arrivée à DLR"]
+  ["dlr:arrival", "Arrivée à DLR"],
+  ["map:audun", "Titre « Audun-le-Tiche »"],
+  ["audun_arrivee", "Arrivée à Audun-le-Tiche"],
+  ["map:soller", "Titre « Port de Sóller »"],
+  ["soller_arrivee", "Arrivée à Port de Sóller"]
 ];
 
 const SOUNDS: SoundId[] = [
@@ -209,6 +248,13 @@ const appartementMiteuxChambre = new AppartementMiteuxChambreInterior();
 const dlr = new Dlr();
 const laboMecatronique = new LaboMecatroniqueInterior();
 const airbnbHumide = new AirbnbHumideInterior();
+const audun = new Audun();
+const dernierAppartement = new DernierAppartementInterior();
+const carrefour = new CarrefourInterior();
+const soller = new Soller();
+const hotelSoller = new HotelSollerInterior();
+const chambre44 = new Chambre44Interior();
+const restaurantPaella = new RestaurantPaellaInterior();
 
 const TELEPORTS: Teleport[] = [
   { label: "Guilis — départ", map: "guilis", point: () => guilis.spawn },
@@ -246,7 +292,22 @@ const TELEPORTS: Teleport[] = [
   { label: "Labo mécatronique — entrée", map: "laboMecatronique", point: () => laboMecatronique.spawn },
   { label: "Labo mécatronique — près de Christof", map: "laboMecatronique", point: () => ({ x: laboMecatronique.christofSpot.x + TILE, y: laboMecatronique.christofSpot.y }) },
   { label: "AirBnb humide — entrée", map: "airbnbHumide", point: () => airbnbHumide.spawn },
-  { label: "AirBnb humide — bureau (PC)", map: "airbnbHumide", point: () => ({ x: airbnbHumide.deskPickup.x, y: airbnbHumide.deskPickup.y + TILE }) }
+  { label: "AirBnb humide — bureau (PC)", map: "airbnbHumide", point: () => ({ x: airbnbHumide.deskPickup.x, y: airbnbHumide.deskPickup.y + TILE }) },
+  { label: "Audun — arrêt de bus (arrivée)", map: "audun", point: () => audun.spawn },
+  { label: "Audun — devant le Dernier appartement", map: "audun", point: () => audun.buildings.find((b) => b.door === "dernierAppartement")!.outsideSpawn },
+  { label: "Audun — devant le Carrefour", map: "audun", point: () => audun.buildings.find((b) => b.door === "carrefour")!.outsideSpawn },
+  { label: "Audun — verger de mirabelliers", map: "audun", point: () => ({ x: 7.5 * TILE, y: 14.5 * TILE }) },
+  { label: "Dernier appartement — entrée", map: "dernierAppartement", point: () => dernierAppartement.spawn },
+  { label: "Dernier appartement — près du Propriétaire", map: "dernierAppartement", point: () => ({ x: dernierAppartement.proprietaireSpot.x, y: dernierAppartement.proprietaireSpot.y + 2 * TILE }) },
+  { label: "Carrefour — entrée", map: "carrefour", point: () => carrefour.spawn },
+  { label: "Carrefour — rayon jardinerie", map: "carrefour", point: () => ({ x: carrefour.garden.x, y: carrefour.garden.y + TILE }) },
+  { label: "Sóller — arrêt de bus (arrivée)", map: "soller", point: () => soller.spawn },
+  { label: "Sóller — devant l'Hôtel", map: "soller", point: () => soller.buildings.find((b) => b.door === "hotel")!.outsideSpawn },
+  { label: "Sóller — devant le Restaurant", map: "soller", point: () => soller.buildings.find((b) => b.door === "restaurant")!.outsideSpawn },
+  { label: "Sóller — plage (près des Méduses)", map: "soller", point: () => ({ x: 16.5 * TILE, y: 22.5 * TILE }) },
+  { label: "Hôtel — hall (entrée)", map: "hotelSoller", point: () => hotelSoller.spawn },
+  { label: "Chambre 44 — entrée", map: "chambre44", point: () => chambre44.spawn },
+  { label: "Restaurant — près de la paëlla", map: "restaurantPaella", point: () => ({ x: restaurantPaella.paellaTable.x, y: restaurantPaella.paellaTable.y + 2 * TILE }) }
 ];
 
 // ------------------------------------------------------------------- état
@@ -537,6 +598,29 @@ function syncCapDlr(): void {
   }
 }
 
+/**
+ * Cohérence état/étape de « Cap sur Audun-le-Tiche », comme `sanitizeCapAudun`
+ * et Game.ts la lisent : la clé de la boîte aux lettres est dans le sac dès
+ * l'étape 2, la lettre de l'hôtel dès l'étape 3 (Game.ts les redonne au
+ * chargement). Port de Sóller apparaît sur la carte du monde à l'étape 3.
+ */
+function syncCapAudun(): void {
+  const ca = data.quests.capAudun;
+  if (ca.stage === "none") ca.step = 0;
+  else if (ca.stage === "done") ca.step = 4;
+  else if (ca.step === 0) ca.step = 1;
+  if (ca.step >= 2) data.inventory.cle_boite_aux_lettres = 1;
+  if (ca.step >= 3) data.inventory.lettre_hotel_soller = 1;
+}
+
+/** Cohérence état/étape de « Cap sur Majorque » (Bébé-Poulpette disparaît dès l'étape 4). */
+function syncCapMajorque(): void {
+  const cm = data.quests.capMajorque;
+  if (cm.stage === "none") cm.step = 0;
+  else if (cm.stage === "done") cm.step = 5;
+  else if (cm.step === 0) cm.step = 1;
+}
+
 function addUnique(list: string[], ...keys: string[]): void {
   for (const k of keys) if (!list.includes(k)) list.push(k);
 }
@@ -618,6 +702,17 @@ function dlrReady(d: SaveData): void {
   d.inventory.cle_appartement = 1;
   d.inventory.veste_choupisson = 1;
   addUnique(d.flags.seen, "luxembourg:arrival", "bus:depart", "luxembourg:dlr_hint", "map:luxembourg");
+}
+
+/**
+ * Base commune aux scénarios Audun-le-Tiche / Port de Sóller : DLR bouclée
+ * (« Cap sur DLR » terminée, donc Audun-le-Tiche débloquée sur la carte du monde).
+ */
+function audunReady(d: SaveData): void {
+  dlrReady(d);
+  d.quests.capDlr = { stage: "done", step: 5, kehrbots: DLR_KEHRBOTS, chariots: DLR_CHARIOTS };
+  addUnique(d.flags.seen, "map:dlr", "dlr:arrival", "bus:depart");
+  addUnique(d.flags.talkedTo, "christof:met", "christof:audun");
 }
 
 const SCENARIOS: Scenario[] = [
@@ -1105,6 +1200,79 @@ const SCENARIOS: Scenario[] = [
     }
   },
   {
+    label: "🌧️ Arrivée à Audun-le-Tiche",
+    hint: "« Cap sur Audun-le-Tiche » étape 1, Poulpette à l'arrêt de bus, message d'arrivée déjà vu.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "active", step: 1 };
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee");
+      placeAt(d, "audun", audun.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🔑 Clé de la boîte aux lettres",
+    hint: "Étape 2 : Propriétaire rencontré, clé de la boîte aux lettres en poche, devant la boîte.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "active", step: 2 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee");
+      addUnique(d.flags.talkedTo, "proprietaire");
+      placeAt(d, "dernierAppartement", { x: dernierAppartement.mailboxes.x, y: dernierAppartement.mailboxes.y - TILE });
+      return d;
+    }
+  },
+  {
+    label: "✉️ Lettre lue, direction Majorque",
+    hint: "Étape 3 : lettre de l'hôtel dans le sac, Port de Sóller débloqué, Poulpette à l'arrêt de bus d'Audun.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "active", step: 3 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee");
+      addUnique(d.flags.talkedTo, "proprietaire");
+      placeAt(d, "audun", { x: audun.busSpot.x, y: audun.busSpot.y - 2 * TILE });
+      return d;
+    }
+  },
+  {
+    label: "🏖️ À Port de Sóller",
+    hint: "« Cap sur Audun-le-Tiche » terminée, « Cap sur Majorque » étape 1, Poulpette à l'arrêt de bus de Sóller.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.capMajorque = { stage: "active", step: 1 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee");
+      addUnique(d.flags.talkedTo, "proprietaire");
+      placeAt(d, "soller", soller.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🛏️ Devant Bébé-Poulpette",
+    hint: "« Cap sur Majorque » étape 3 : dans la chambre 44, Bébé-Poulpette est là.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.capMajorque = { stage: "active", step: 3 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee");
+      addUnique(d.flags.talkedTo, "proprietaire");
+      placeAt(d, "chambre44", chambre44.spawn);
+      return d;
+    }
+  },
+  {
     label: "🏁 Fin de l'Alpha",
     hint: "Les deux quêtes terminées, niveau max, sac plein.",
     build: () => {
@@ -1252,6 +1420,8 @@ function questsCard(): HTMLElement {
   const cn = data.quests.capNormandie;
   const cl = data.quests.capLuxembourg;
   const cd = data.quests.capDlr;
+  const ca = data.quests.capAudun;
+  const cm = data.quests.capMajorque;
   const stages = Object.entries(STAGE_NAMES) as Array<[QuestStage, string]>;
   return card(
     "quetes",
@@ -1342,6 +1512,30 @@ function questsCard(): HTMLElement {
       cd.chariots = n;
       markDirty();
     }, { hint: "Compteur de quête, de 0 à 2 (rempli d'office à l'étape 3)" }),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Cap sur Audun-le-Tiche")),
+    selectRow("État", stages, ca.stage, (s) => {
+      ca.stage = s;
+      syncCapAudun();
+      markDirty();
+    }, "Se lance toute seule à l'arrivée à Audun-le-Tiche (bus depuis DLR)"),
+    selectRow("Étape", CAP_AUDUN_STEPS, ca.step, (n) => {
+      ca.step = n as 0 | 1 | 2 | 3 | 4;
+      if (n > 0 && ca.stage === "none") ca.stage = "active";
+      syncCapAudun();
+      markDirty();
+    }, "L'étape 2 donne la clé de la boîte aux lettres, l'étape 3 la lettre et débloque Port de Sóller"),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Cap sur Majorque")),
+    selectRow("État", stages, cm.stage, (s) => {
+      cm.stage = s;
+      syncCapMajorque();
+      markDirty();
+    }, "Se lance toute seule à l'arrivée au Port de Sóller (bus depuis Audun-le-Tiche)"),
+    selectRow("Étape", CAP_MAJORQUE_STEPS, cm.step, (n) => {
+      cm.step = n as 0 | 1 | 2 | 3 | 4 | 5;
+      if (n > 0 && cm.stage === "none") cm.stage = "active";
+      syncCapMajorque();
+      markDirty();
+    }, "Bébé-Poulpette disparaît de la chambre 44 dès l'étape 4"),
     h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Déjà rencontrés")),
     ...TALKED_TO.map(([key, label]) =>
       toggleRow(label, data.flags.talkedTo.includes(key), (on) => {

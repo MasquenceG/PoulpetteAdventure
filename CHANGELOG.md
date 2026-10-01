@@ -9,6 +9,34 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-01 — branche `ccr-1b5dbd04-6x4gf1` : Audun-le-Tiche et Port de Sóller implémentés
+
+- **Audun-le-Tiche et Port de Sóller, sixième et septième cartes, jouables en
+  placeholders** : `Audun.ts` (48×36) et `Soller.ts` (60×44) ; intérieurs
+  `DernierAppartementInterior`, `CarrefourInterior`, `HotelSollerInterior`,
+  `Chambre44Interior`, `RestaurantPaellaInterior` ; 17 nouvelles tuiles.
+- **Monstres** Droguée, Guêpe de mirabelle, Méduse (aquatique :
+  `MonsterKindDef.aquatic`, `GameMap.leavesWater`) et Touriste
+  (`CHARGER_CONFIG.chargeDamage`) ; **PNJ** Propriétaire, Bébé-Poulpette
+  (disparaît dès `capMajorque.step >= 4`) et Serveuse ; **objets**
+  `cle_boite_aux_lettres`, `lettre_hotel_soller` (relisible depuis le Sac),
+  `plant_tomate_cerise`, `paella_poulet`.
+- **Quêtes suivies** « Cap sur Audun-le-Tiche » et « Cap sur Majorque »,
+  dialogues finaux de `GAME_DESIGN.md` (≤120 caractères). La dernière carte
+  « Est de la Moselle frontalière » n'existe pas : le fondu de la chambre 44
+  ramène devant l'hôtel avec un écran de fin provisoire « À suivre… ».
+- **Sauvegarde v11** : `quests.capAudun` et `quests.capMajorque`, migration
+  10 → 11 (`sanitizeCapAudun`, `sanitizeCapMajorque`) ; clé et lettre redonnées
+  au chargement selon l'étape ; déblocages de la carte du monde dérivés.
+- **Carte du monde et bus** : chaîne Normandie > Luxembourg > DLR > Audun >
+  Sóller (`busFrom`, `from`), marqueurs `map_marker_audun`/`map_marker_soller`
+  (repli pastille). `AUDUN_ENABLED` supprimé : le bus de DLR mène à Audun.
+  « Cap sur DLR » passe à `done` à la première arrivée à Audun-le-Tiche.
+- `/debug` : cartes, téléports, scénarios (arrivée à Audun, clé, lettre lue,
+  Port de Sóller, devant Bébé-Poulpette) et formulaires des deux quêtes.
+  Test : `scripts/smoke_audun_soller.mjs` ; `smoke_dlr.mjs` mis à jour (v11,
+  bus vers Audun ouvert).
+
 ### 2026-09-30 — branche `claude/dlr-assets` : monstres, Christof, icônes et marqueur de DLR en pixel art
 
 - **Kehrbot** (`monster_kehrbot`) et **Chariot fou** (`monster_chariot_fou`)

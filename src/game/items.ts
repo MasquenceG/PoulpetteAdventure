@@ -9,7 +9,11 @@ export type ItemId =
   | "veste_choupisson"
   | "cle_appartement"
   | "cle_airbnb"
-  | "pc_minecraft";
+  | "pc_minecraft"
+  | "cle_boite_aux_lettres"
+  | "lettre_hotel_soller"
+  | "plant_tomate_cerise"
+  | "paella_poulet";
 
 export interface ItemDef {
   id: ItemId;
@@ -79,6 +83,37 @@ export const ITEMS: Record<ItemId, ItemDef> = {
     id: "pc_minecraft",
     name: "PC avec Minecraft",
     color: "#5aa84e",
+    heal: 0,
+    legendary: true,
+    unique: true
+  },
+  // Audun-le-Tiche et Port de Sóller (voir GAME_DESIGN.md section 3)
+  cle_boite_aux_lettres: {
+    id: "cle_boite_aux_lettres",
+    name: "Clé de la boîte aux lettres",
+    color: "#b9b2a0",
+    heal: 0,
+    unique: true
+  },
+  lettre_hotel_soller: {
+    id: "lettre_hotel_soller",
+    name: "Lettre de l'hôtel de Port de Sóller",
+    color: "#f2ead2",
+    heal: 0,
+    unique: true // relisible depuis le Sac (tap) : rejoue les répliques de la lettre
+  },
+  plant_tomate_cerise: {
+    id: "plant_tomate_cerise",
+    name: "Plant de tomate cerise",
+    color: "#d94a3a",
+    heal: 0,
+    legendary: true,
+    unique: true
+  },
+  paella_poulet: {
+    id: "paella_poulet",
+    name: "Paëlla de poulet",
+    color: "#e8b830",
     heal: 0,
     legendary: true,
     unique: true

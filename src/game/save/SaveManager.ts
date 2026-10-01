@@ -54,21 +54,48 @@ export interface LuxembourgQuest {
 
 /** Quête « Cap sur DLR ». */
 export interface DlrQuest {
-  stage: QuestStage; // "done" n'est pas encore utilisé dans ce tronçon
+  stage: QuestStage; // "done" dès la première arrivée à Audun-le-Tiche
   /**
    * 0 = pas commencée
    * 1 = arrivée à DLR par le bus (quête active)
    * 2 = Christof rencontré au Laboratoire mécatronique : il veut la carte nettoyée
    * 3 = carte nettoyée (4 Kehrbots et 2 Chariots fous chatouillés) : retour à Christof
    * 4 = Christof a révélé qu'Anaelle (ChatChoux) est partie à Audun-le-Tiche
-   * 5 = de retour au bus de DLR, direction Audun-le-Tiche (fin de ce tronçon, la carte
-   *     n'existe pas encore : voir `AUDUN_ENABLED` dans constants.ts)
+   * 5 = de retour au bus de DLR, direction Audun-le-Tiche (la quête passe à `done`
+   *     à la première arrivée à Audun-le-Tiche)
    */
   step: 0 | 1 | 2 | 3 | 4 | 5;
   /** Kehrbots chatouillés, de 0 à 4 (`DLR_KEHRBOTS`). */
   kehrbots: number;
   /** Chariots fous chatouillés, de 0 à 2 (`DLR_CHARIOTS`). */
   chariots: number;
+}
+
+/** Quête « Cap sur Audun-le-Tiche ». */
+export interface AudunQuest {
+  stage: QuestStage;
+  /**
+   * 0 = pas commencée
+   * 1 = arrivée à Audun-le-Tiche (quête active)
+   * 2 = Propriétaire rencontré, clé de la boîte aux lettres donnée
+   * 3 = boîte ouverte, lettre lue (Port de Sóller apparaît sur la carte du monde)
+   * 4 = de retour au bus, direction Majorque (`stage: "done"`)
+   */
+  step: 0 | 1 | 2 | 3 | 4;
+}
+
+/** Quête « Cap sur Majorque ». */
+export interface MajorqueQuest {
+  stage: QuestStage;
+  /**
+   * 0 = pas commencée
+   * 1 = arrivée au Port de Sóller
+   * 2 = paëlla prise / scène de la Serveuse vue (optionnel)
+   * 3 = chambre 44 atteinte
+   * 4 = Bébé-Poulpette rencontrée (elle disparaît de la chambre dès `step >= 4`)
+   * 5 = proposition acceptée, fondu lancé (`stage: "done"`)
+   */
+  step: 0 | 1 | 2 | 3 | 4 | 5;
 }
 
 /** Nombre de Kehrbots et de Chariots fous à chatouiller pour « nettoyer » DLR (= points d'apparition de `Dlr.ts`). */
@@ -91,7 +118,14 @@ export type MapId =
   | "appartementMiteuxChambre"
   | "dlr"
   | "laboMecatronique"
-  | "airbnbHumide";
+  | "airbnbHumide"
+  | "audun"
+  | "dernierAppartement"
+  | "carrefour"
+  | "soller"
+  | "hotelSoller"
+  | "chambre44"
+  | "restaurantPaella";
 
 export interface SaveData {
   version: number;
@@ -105,6 +139,8 @@ export interface SaveData {
     capNormandie: NormandyQuest;
     capLuxembourg: LuxembourgQuest;
     capDlr: DlrQuest;
+    capAudun: AudunQuest;
+    capMajorque: MajorqueQuest;
   };
   /** Clé « carte:index » -> date de cueillette (epoch ms) : une ressource prise ne repousse plus. */
   nodesTaken: Record<string, number>;
@@ -130,7 +166,7 @@ export const SAVE_STORAGE_KEY = "poulpette_save";
 const STORAGE_KEY = SAVE_STORAGE_KEY;
 
 /** Version courante du format de sauvegarde. */
-export const SAVE_VERSION = 10;
+export const SAVE_VERSION = 11;
 
 /**
  * Migrations : à chaque changement de format, ajouter une entrée
@@ -314,6 +350,22 @@ const MIGRATIONS: Record<number, Migration> = {
       ...((old.quests ?? {}) as Record<string, unknown>),
       capDlr: { stage: "none", step: 0, kehrbots: 0, chariots: 0 }
     }
+  }),
+  // v10 -> v11 : nouvelles quêtes « Cap sur Audun-le-Tiche » et « Cap sur
+  // Majorque » (suite de « Cap sur DLR », voir GAME_DESIGN.md section 6). Les
+  // nouvelles cartes et les nouveaux objets (cle_boite_aux_lettres,
+  // lettre_hotel_soller, plant_tomate_cerise, paella_poulet) sont des ajouts
+  // purs de `MapId`/`ItemId`. Le déblocage d'Audun-le-Tiche
+  // (`capDlr.step >= 5`) et de Port de Sóller (`capAudun.step >= 3`) sur la
+  // carte du monde est dérivé au chargement : aucun champ de plus.
+  10: (old) => ({
+    ...old,
+    version: 11,
+    quests: {
+      ...((old.quests ?? {}) as Record<string, unknown>),
+      capAudun: { stage: "none", step: 0 },
+      capMajorque: { stage: "none", step: 0 }
+    }
   })
 };
 
@@ -400,6 +452,32 @@ function sanitizeCapDlr(v: Record<string, unknown>): DlrQuest {
   return { stage, step: step as 0 | 1 | 2 | 3 | 4 | 5, kehrbots, chariots };
 }
 
+/** Quête « Cap sur Audun-le-Tiche » : l'étape doit rester cohérente avec l'état. */
+function sanitizeCapAudun(v: Record<string, unknown>): AudunQuest {
+  const stage = sanitizeStage(v.stage);
+  let step = clampInt(v.step, 0, 4, 0);
+  if (stage === "none") step = 0;
+  else if (stage === "active" && step === 0) step = 1;
+  else if (stage === "done" || step === 4) {
+    // L'étape 4 n'existe qu'une fois la quête terminée (bus de la lettre).
+    return { stage: "done", step: 4 };
+  }
+  return { stage, step: step as 0 | 1 | 2 | 3 | 4 };
+}
+
+/** Quête « Cap sur Majorque » : l'étape doit rester cohérente avec l'état. */
+function sanitizeCapMajorque(v: Record<string, unknown>): MajorqueQuest {
+  const stage = sanitizeStage(v.stage);
+  let step = clampInt(v.step, 0, 5, 0);
+  if (stage === "none") step = 0;
+  else if (stage === "active" && step === 0) step = 1;
+  else if (stage === "done" || step >= 4) {
+    // 4 = retrouvailles faites, 5 = fin du fondu : dans les deux cas la quête est close.
+    return { stage: "done", step: 5 };
+  }
+  return { stage, step: step as 0 | 1 | 2 | 3 | 4 | 5 };
+}
+
 /**
  * Ne garde que les entrées « clé -> date » valides. Une date future (horloge
  * de l'appareil reculée) est ramenée à maintenant plutôt que supprimée : ces
@@ -442,6 +520,8 @@ function sanitize(data: Record<string, unknown>): SaveData {
   const cn = (quests.capNormandie ?? {}) as Record<string, unknown>;
   const cl = (quests.capLuxembourg ?? {}) as Record<string, unknown>;
   const cd = (quests.capDlr ?? {}) as Record<string, unknown>;
+  const ca = (quests.capAudun ?? {}) as Record<string, unknown>;
+  const cm = (quests.capMajorque ?? {}) as Record<string, unknown>;
 
   const f = (data.flags ?? {}) as Record<string, unknown>;
   const talkedTo = Array.isArray(f.talkedTo)
@@ -471,7 +551,14 @@ function sanitize(data: Record<string, unknown>): SaveData {
       currentMap === "appartementMiteuxChambre" ||
       currentMap === "dlr" ||
       currentMap === "laboMecatronique" ||
-      currentMap === "airbnbHumide"
+      currentMap === "airbnbHumide" ||
+      currentMap === "audun" ||
+      currentMap === "dernierAppartement" ||
+      currentMap === "carrefour" ||
+      currentMap === "soller" ||
+      currentMap === "hotelSoller" ||
+      currentMap === "chambre44" ||
+      currentMap === "restaurantPaella"
         ? currentMap
         : "guilis",
     player: {
@@ -493,7 +580,9 @@ function sanitize(data: Record<string, unknown>): SaveData {
       voyage: sanitizeVoyage(v),
       capNormandie: sanitizeCapNormandie(cn),
       capLuxembourg: sanitizeCapLuxembourg(cl),
-      capDlr: sanitizeCapDlr(cd)
+      capDlr: sanitizeCapDlr(cd),
+      capAudun: sanitizeCapAudun(ca),
+      capMajorque: sanitizeCapMajorque(cm)
     },
     nodesTaken: sanitizeTimestamps(data.nodesTaken),
     spawnsKilled: sanitizeTimestamps(data.spawnsKilled),

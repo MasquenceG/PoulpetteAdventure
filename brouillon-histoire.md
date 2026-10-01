@@ -52,7 +52,7 @@ Bâtiments accessibles :
 - Boucherie de Yoann : au sud-ouest. Ouverte avec le DST de math de ChatChoux.
 - Rotomagus : au nord-est, restaurant de viande. Ouvert avec la terrine de Yoann.
 
-Objets legendaires :
+Objets légendaires :
 - DST de math de ChatChoux : sur le bureau du prof, dans Devoir surveillé (ESIGELEC). Débloque la Boucherie de Yoann.
 - Terrine de Yoann : offerte par Yoann dans sa Boucherie. Débloque le Rotomagus.
 
@@ -76,7 +76,7 @@ d'un Mario, chaque carte se terminera sur ce même type de révélation, jusqu'�
 la toute fin du jeu où on les retrouve enfin).
 Geoffrey n'apparaît que quand Poulpette a le Diplôme ESIGELEC.
 
-**La Boucherie de Yoann**. Dans **Devoir surveillé** (la salle de DST au-delà du Hall d'entrée), 
+**La Boucherie de Yoann**. Dans **Devoir surveillé** (la salle de DST au-delà du Hall d'entrée),
 Poulpette récupère le **DST de math de ChatChoux** sur le bureau du prof — un objet
 légendaire. Cet objet débloque la porte de la Boucherie de Yoann, au
 sud-ouest de Normandie. **Yoann**, le boucher, lui dit que ça fait longtemps
@@ -86,7 +86,7 @@ objet légendaire, cadeau pour la route.
 **Le Rotomagus**. La terrine débloque la porte du
 Rotomagus, au nord-est de Normandie. C'est là, dans ce restaurant, que
 Poulpette doit retrouver la prochaine piste de ChatChoux et Choupisson.
-Un serveur est là, et demande pourquoi Poulpette est ici alors que c'est un 
+Un serveur est là, et demande pourquoi Poulpette est ici alors que c'est un
 restaurant de viande, pas de poisson. Poulpette est confuse et explique qu'elle
 est là pour retrouver un couple. Le serveur dit qu'il sait très bien de qui Poulpette
 parle et qu'il a entendu le couple dire que c'était leur dernier restaurant en tant
@@ -103,21 +103,21 @@ montrer le voyage, pas d'animation).
 carte: aussi grande que Normandie
 sol: pavé de Luxembourg-Ville, espace vert urbain (pots, arbres uniques, etc.)
 style: beaucoup de bâtiments où Poulpette ne peut pas aller. Les bâtiments inaccessibles n'ont pas
-de porte ni d'écriture dessus. Style un peu Haussmann à la luxembourgeoise. 
+de porte ni d'écriture dessus. Style un peu Haussmann à la luxembourgeoise.
 C'est Luxembourg-Ville donc dense avec des rues.
 
-Personnage :
+Personnages :
 - **Charel** : jeune barman de Clausen, cheveux noirs bien coiffés. Parle luxembourgeois : Poulpette ne comprend rien.
 - **Petit-Choupisson** : jeune hérisson trapu, plus petit que Choupisson, toujours pressé. Croisé à Belval, il revient de DLR mais Poulpette ne le laisse pas finir sa phrase.
 
-Bâtiments accessibles : 
+Bâtiments accessibles :
 - Appartement miteux : ouvert avec la clé de l'appartement. Bâtiment rose de l'extérieur. Blanc avec parquet à l'intérieur.
 - Clausen : ouvert dès le début, c'est un endroit avec des bars. Lieu où Poulpette trouve la clé de l'appartement.
 - Gare centrale : zone de transport pour Normandie <-> Luxembourg
 - Belval : ancienne zone industrielle rénovée en zone d'activité (une place ouverte, pas un bâtiment : c'est là qu'apparaît Petit-Choupisson).
 
-Objets legendaires :
-- Veste de choupisson
+Objets légendaires :
+- Veste de Choupisson
 
 Monstres :
 - Pigeons grand-ducaux : sur les pavés de Luxembourg-Ville (4 points).
@@ -144,17 +144,17 @@ carte: aussi grande que Normandie
 sol: béton et espace vert, style site de recherche industrielle
 style: grand centre de recherche allemand avec du béton, une route pour voitures à l'ouest et bâtiments en béton allemand
 
-Personnage :
+Personnages :
 - Christof : l'ancien chef de stage de ChatChoux. Allemand rigolo, il parle anglais (des phrases courtes et claires : la barrière de langue vient du côté de Poulpette, jamais de lui). Dans le labo, près du grand bras robotique (proposition).
 
 Bâtiments accessibles :
-- Laboratoire mécatronique : ouvert dès le début. Béton brut, grandes baies vitrées, porte au milieu de la façade sud, seul bâtiment du site avec une enseigne. Intérieur: sol de béton lisse avec bandes jaunes de sécurité, un grand bras robotique au milieu, une imprimante 3D, un tableau blanc plein de formules et de petits dessins de robots, une vitrine où traîne un Kehrbot démonté, une cafetière allemande.
+- Laboratoire mécatronique : ouvert dès le début. Béton brut, grandes baies vitrées, porte au milieu de la façade sud, seul bâtiment du site avec une enseigne. Intérieur : sol de béton lisse avec bandes jaunes de sécurité, un grand bras robotique au milieu, une imprimante 3D, un tableau blanc plein de formules et de petits dessins de robots, une vitrine où traîne un Kehrbot démonté, une cafetière allemande.
 - Arrêt de bus (proposition) : une zone ouverte, pas un bâtiment, au sud-est (à l'opposé de la route), comme la Gare centrale. C'est là que Poulpette arrive et repart.
-- AirBnb humide : location de chatChoux pendant qu'elle est en stage, la clé se trouve sur la table de pique nique dehors a coté du labo mecatronique
+- Airbnb humide : location de ChatChoux pendant qu'elle est en stage ; la clé se trouve sur la table de pique-nique, dehors, à côté du labo mécatronique.
 - Tous les autres bâtiments du site sont inaccessibles : béton, sans porte ni écriture, comme à Luxembourg.
 
 Objet légendaire :
-- PC avec Minecraft : trouvé dans le airbnb humide
+- PC avec Minecraft : trouvé dans l'Airbnb humide
 
 Monstres :
 - Kehrbot : aspirobot de labo. Poursuite simple, lent mais tenace. 4 points, sur les pelouses et les dalles autour du labo (nord-est, nord-ouest, sud, sud-est). Chatouillé, il « se met en veille » avec un petit bip triste.
@@ -171,34 +171,32 @@ Elle a fini son stage et est partie avec Choupisson à Audun-le-Tiche !
 Mince, c'était juste à côté du Luxembourg... Si ça se trouve, c'est ce que voulait dire Petit-Choupisson avant qu'elle le coupe.
 Eh bien, retour dans le bus, direction Audun-le-Tiche !
 
-> curseur narrative-designer
-
-## Audun-Le-Tiche
+## Audun-le-Tiche
 
 carte: plus petite que Normandie
-sol: a toi de voir, regarde des images de Audun-le-Tiche
-style: ville-village ancien post aire miniere. il ne fait pas beau.
+sol: à toi de voir, regarde des images d'Audun-le-Tiche
+style: ville-village ancien, post-ère minière. Il ne fait pas beau.
 
 Personnages :
-- Le propriétaire 
+- Le propriétaire
 
-Bâtiments accessibles : 
+Bâtiments accessibles :
 - Dernier appartement
 - Carrefour (le magasin)
 
-Objet legendaire :
+Objet légendaire :
 - Plant de tomate cerise
 
-Monstre :
-- Droguées (pixel art de femme qui fume du canabis medicinal, yeux rouge)
+Monstres :
+- Droguées (pixel art de femme qui fume du cannabis médicinal, yeux rouges)
 - Guêpe de mirabelle
 
-Poulpette n'aime pas du tout audun le tiche ! Elle ne s'y sens pas bien mais garde son courage et cherche.
-Elle peux rentrer dans le dernier appartement afin d'y trouver le propriétaire.
-Elle décrit chatChoux et choupisson et le propriétaire dit qu'ils viennent de rendre l'appartement et ne sont plus là.
->> propose moi des choses a faire pour le propriétaire.
-Après la quête du propriétaire, il dit a Poulpette que chatChoux et choupisson sont a Majorque !
-Poulpette n'en peux plus, elle est triste de les rater mais se dit que Majorque c'est quand même cool.
+Poulpette n'aime pas du tout Audun-le-Tiche ! Elle ne s'y sent pas bien, mais garde son courage et cherche.
+Elle peut entrer dans le dernier appartement afin d'y trouver le propriétaire.
+Elle décrit ChatChoux et Choupisson, et le propriétaire dit qu'ils viennent de rendre l'appartement et ne sont plus là.
+>> propose-moi des choses à faire pour le propriétaire.
+Après la quête du propriétaire, il dit à Poulpette que ChatChoux et Choupisson sont à Majorque !
+Poulpette n'en peut plus, elle est triste de les rater mais se dit que Majorque c'est quand même cool.
 Elle retourne au bus et Majorque est directement proposé.
 
 ## Port de Sóller
@@ -207,37 +205,39 @@ carte: aussi grande que Normandie
 sol: Port de Sóller est une crique (recherche sur internet si besoin) donc mer à gauche/pavé
 style: Port de Sóller
 
-Personnage :
-- Bebe-Poulpette (petite poulpette orange)
+Personnages :
+- Bébé-Poulpette (petite poulpette orange)
 
-Bâtiments accessibles : 
-- Hotel 5 étoile
+Bâtiments accessibles :
+- Hôtel 5 étoiles
 - Restaurant de paëlla
 
-Objet legendaire :
-- paëlla de poulet
+Objet légendaire :
+- Paëlla de poulet
 
-Monstre :
-- Meduse (dans l'eau)
+Monstres :
+- Méduse (dans l'eau)
 - Touriste
 
-Poulpette arrive à Port de Soller, il fait super beau et elle trouve la baie du port super belle.
-Dans le restaurant, elle peux trouver une paëlla de poulet sur une table. Et une serveuse qui lui dit "Ho mon prochain repas ! Viens la dans mon assiette" et poulpette prend peur et part en courant.
-Dans l'hôtel 5 étoiles, l'entré est très belle avec une réception, un canapé, un bar etc.
-une porte donne sur la chambre 44.
-dans la chambre 44 se trouve bebe-poulpette, la petite soeur de poulpette.
-elles sont super contente de se retrouver et discute avant que bébé poulpette dise que chatChoux et choupisson sont rentrés un peu avant elle dans l'est de la Moselle frontalière !
-elle propose qu'elles rentre ensemble. 
-poulpette dit oui, et les deux voyages directement (fondu) dans la dernière carte !
-note: bebe-poulpette n'apparaît plus dans la chambre 44 si poulpette y retourne.
+Poulpette arrive à Port de Sóller, il fait super beau et elle trouve la baie du port super belle.
+Dans le restaurant, elle peut trouver une paëlla de poulet sur une table, et une serveuse qui lui dit : « Oh, mon prochain repas ! Viens là, dans mon assiette ! ». Poulpette prend peur et part en courant.
+Dans l'hôtel 5 étoiles, l'entrée est très belle, avec une réception, un canapé, un bar, etc.
+Une porte donne sur la chambre 44.
+Dans la chambre 44 se trouve Bébé-Poulpette, la petite sœur de Poulpette.
+Elles sont super contentes de se retrouver et discutent, avant que Bébé-Poulpette dise que ChatChoux et Choupisson sont rentrés un peu avant elle, dans l'est de la Moselle frontalière !
+Elle propose qu'elles rentrent ensemble.
+Poulpette dit oui, et les deux voyagent directement (fondu) vers la dernière carte !
+Note : Bébé-Poulpette n'apparaît plus dans la chambre 44 si Poulpette y retourne.
+
+> curseur narrative-designer
 
 ## Est de la Moselle frontalière
 
-carte: belle, verdoyante, avec la riviere qui passe, des maison magnifique
+carte: belle, verdoyante, avec la rivière qui passe et de magnifiques maisons
 sol: de l'herbe
-style: jardin d'eden
+style: jardin d'Éden
 
-Bâtiments accessibles : 
-- Maison de chatChoux et choupisson : c'est la très grande maison de chatChoux et choupisson
+Bâtiments accessibles :
+- Maison de ChatChoux et Choupisson : c'est la très grande maison de ChatChoux et Choupisson
 
-C'est la fin du jeu. Poulpette, chatChoux et choupisson vont tous enssemble dans leur nouvelle maison à la frontiere du Luxembourg.
+C'est la fin du jeu. Poulpette, ChatChoux et Choupisson vont tous ensemble dans leur nouvelle maison, à la frontière du Luxembourg.

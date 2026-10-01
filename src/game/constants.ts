@@ -144,21 +144,46 @@ export enum Tile {
   /** Mur moisi de l'AirBnb humide : solide. */
   DampWall = 63,
   /** Bureau de l'AirBnb humide : solide, tapable (le PC avec Minecraft y est trouvé). */
-  PcDesk = 64
+  PcDesk = 64,
+  // Audun-le-Tiche (Lorraine, post-ère minière)
+  /** Terre rougeâtre (clin d'œil au minerai de fer de la « minette ») : praticable. */
+  RedEarth = 65,
+  /** Tronc de mirabellier du verger : solide, feuillage dessiné par le jeu. */
+  Mirabellier = 66,
+  /** Mur de brique : façade des bâtiments d'Audun-le-Tiche et ceinture de la ville. */
+  BrickWall = 67,
+  /** Portail (non solide) vers le Dernier appartement. Ouvert dès le début. */
+  DoorDernierApp = 68,
+  /** Portail (non solide) vers le Carrefour (le magasin). Ouvert dès le début. */
+  DoorCarrefour = 69,
+  // Intérieur du Dernier appartement
+  /** Rangée de boîtes aux lettres de l'entrée : solide, tapable (une seule boîte s'ouvre). */
+  Mailboxes = 70,
+  /** Cartons empilés : solide, décoratif. */
+  Cardboard = 71,
+  // Intérieur du Carrefour
+  /** Rayon de magasin : solide, décoratif. */
+  Shelf = 72,
+  /** Rayon jardinerie : solide, tapable (le Plant de tomate cerise y est pris). */
+  GardenRack = 73,
+  // Port de Sóller (Majorque)
+  /** Pavé chaud de la promenade : équivalent de `Tile.Pavement` pour Port de Sóller. */
+  WarmPavement = 74,
+  /** Façade ocre aux volets verts : bâtiments de Port de Sóller. */
+  OchreWall = 75,
+  /** Portail (non solide) vers l'Hôtel 5 étoiles. Ouvert dès l'arrivée. */
+  DoorHotel = 76,
+  /** Portail (non solide) vers le Restaurant de paëlla. Ouvert dès l'arrivée. */
+  DoorRestaurant = 77,
+  /** Portail (non solide), du hall de l'Hôtel vers la chambre 44 (l'unique porte qui s'ouvre). */
+  DoorChambre44 = 78,
+  /** Marbre du hall de l'Hôtel 5 étoiles : non solide. */
+  MarbleFloor = 79,
+  /** Table du restaurant avec la paëlla de poulet : solide, tapable. */
+  PaellaTable = 80,
+  /** Immense poêle à paëlla de la cuisine ouverte : solide, décoratif. */
+  PaellaPan = 81
 }
-
-/**
- * Drapeau d'ouverture de la ligne de bus DLR -> Audun-le-Tiche. La carte
- * d'Audun-le-Tiche n'est pas écrite : tant que ce drapeau est faux, prendre
- * le bus à l'étape 4 de « Cap sur DLR » (étape 5 atteinte) se contente
- * d'annoncer que la ligne n'ouvre pas encore (voir `Game.ts::checkPortals`),
- * et la destination n'existe ni dans
- * `MapId` ni sur la carte du monde. Pour ouvrir Audun-le-Tiche : écrire la
- * carte, l'ajouter à `MapId`/`Game.maps`, déclarer sa destination dans
- * `WorldMapPanel.ts` (bus, `from: ["dlr"]`, `revealOnly`), la débloquer quand
- * `capDlr.step >= 5`, puis passer ce drapeau à `true`.
- */
-export const AUDUN_ENABLED = false;
 
 export const TILE_COLORS: Record<Tile, string> = {
   [Tile.Water]: "#2a6db5",
@@ -225,7 +250,24 @@ export const TILE_COLORS: Record<Tile, string> = {
   [Tile.CoffeeMaker]: "#6b4a3a",
   [Tile.DampFloor]: "#7e968f",
   [Tile.DampWall]: "#4f6a64",
-  [Tile.PcDesk]: "#6a5a48"
+  [Tile.PcDesk]: "#6a5a48",
+  [Tile.RedEarth]: "#a8553a",
+  [Tile.Mirabellier]: "#6b4a2a",
+  [Tile.BrickWall]: "#9a4e3c",
+  [Tile.DoorDernierApp]: "#4a2e24",
+  [Tile.DoorCarrefour]: "#3a5a8a",
+  [Tile.Mailboxes]: "#7e8a94",
+  [Tile.Cardboard]: "#b58a55",
+  [Tile.Shelf]: "#8a9aa6",
+  [Tile.GardenRack]: "#5aa05a",
+  [Tile.WarmPavement]: "#dcc8a0",
+  [Tile.OchreWall]: "#d9a24e",
+  [Tile.DoorHotel]: "#6a3a2a",
+  [Tile.DoorRestaurant]: "#3f7a4a",
+  [Tile.DoorChambre44]: "#6a3a2a",
+  [Tile.MarbleFloor]: "#ece6da",
+  [Tile.PaellaTable]: "#e8d8a8",
+  [Tile.PaellaPan]: "#6a6a6a"
 };
 
 export const SOLID_TILES: ReadonlySet<Tile> = new Set([
@@ -264,7 +306,16 @@ export const SOLID_TILES: ReadonlySet<Tile> = new Set([
   Tile.DisplayCase,
   Tile.CoffeeMaker,
   Tile.DampWall,
-  Tile.PcDesk
+  Tile.PcDesk,
+  Tile.Mirabellier,
+  Tile.BrickWall,
+  Tile.Mailboxes,
+  Tile.Cardboard,
+  Tile.Shelf,
+  Tile.GardenRack,
+  Tile.OchreWall,
+  Tile.PaellaTable,
+  Tile.PaellaPan
 ]);
 
 /** Tuiles qui déclenchent une transition quand Poulpette marche dessus. */
@@ -282,7 +333,12 @@ export const PORTAL_TILES: ReadonlySet<Tile> = new Set([
   Tile.DoorAppartementMiteux,
   Tile.DoorChambre,
   Tile.DoorLabo,
-  Tile.DoorAirbnb
+  Tile.DoorAirbnb,
+  Tile.DoorDernierApp,
+  Tile.DoorCarrefour,
+  Tile.DoorHotel,
+  Tile.DoorRestaurant,
+  Tile.DoorChambre44
 ]);
 
 /** Multiplicateur de vitesse du joueur selon la tuile (haut-fonds ralentissants). */

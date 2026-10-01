@@ -898,8 +898,8 @@ n'importe où une fois débloquée (carte du monde, voir « Interface » ci-dess
 - [x] DLR (Allemagne) : **implémenté** avec des placeholders (branche
       `claude/dlr`, en attente de l'avis de l'utilisateur) — voir « DLR —
       cinquième carte » ci-dessous. Audun-le-Tiche et Port de Sóller :
-      esquissés dans `brouillon-histoire.md`, pas encore repris par le
-      narrative-designer.
+      **implémentés** avec des placeholders — voir « Audun-le-Tiche et Port
+      de Sóller — sixième et septième cartes » plus bas.
 
 ### DLR (Allemagne) — cinquième carte (implémentée, placeholders)
 
@@ -935,10 +935,10 @@ assets Aseprite plus tard sur demande, le moteur bascule tout seul).
 - [x] Quête suivie « Cap sur DLR » : `SaveData.quests.capDlr`, `SAVE_VERSION`
       10 + migration, entrée `QUEST_DEFS`, scénarios et formulaires de
       `/debug`. Test : `scripts/smoke_dlr.mjs`.
-- [ ] Bus DLR → Audun-le-Tiche : carte non écrite. Le bus de DLR à l'étape 4
-      annonce que la ligne n'est pas ouverte et passe la quête à l'étape 5
-      (drapeau `AUDUN_ENABLED` dans `constants.ts`, procédure d'ouverture en
-      commentaire).
+- [x] Bus DLR → Audun-le-Tiche : ouvert (drapeau `AUDUN_ENABLED` supprimé).
+      Le bus de DLR à l'étape 4 passe la quête à l'étape 5 et la carte du
+      monde propose Audun-le-Tiche ; « Cap sur DLR » passe à `done` à la
+      première arrivée à Audun-le-Tiche.
 - [x] Sprites dessinés avec Aseprite (branche `claude/dlr-assets`, en
       attente de l'avis de l'utilisateur) : `monster_kehrbot` et
       `monster_chariot_fou` (natif 144×144 → 48×48), `npc_christof` (192×288
@@ -1030,3 +1030,66 @@ le game-master ; même échelle que `MONSTER_KINDS`) :
 - Faut-il clore « Cap sur le Luxembourg » (`stage: "done"`) à l'arrivée à DLR ?
 - Récompense (XP) de « Cap sur DLR » : non précisée.
 
+
+### Audun-le-Tiche et Port de Sóller — sixième et septième cartes (implémentées, placeholders)
+
+Suite de « Cap sur DLR ». Fil narratif complet et dialogues finaux dans
+**[GAME_DESIGN.md](GAME_DESIGN.md)** (sections 2, 3, 4, 5, 6 et « Spécification
+d'implémentation »). Tout est en **placeholders** (formes géométriques, aucun
+asset) ; chaque entité garde son chemin sprite (planches déclarées dans
+`Sprites.ts`, non livrées) et son repli.
+
+- [x] Cartes `audun` (`Audun.ts`, 48×36) et `soller` (`Soller.ts`, 60×44),
+      intérieurs `dernierAppartement`, `carrefour`, `hotelSoller`, `chambre44`,
+      `restaurantPaella` ; 17 nouvelles tuiles (`Tile.RedEarth` à
+      `Tile.PaellaPan`) ; `MapId`, `travelTo`, sorties `Exit` par carte.
+- [x] Monstres : **Droguée** et **Guêpe de mirabelle** (4 points chacune, Audun,
+      clés `audun:<indice>`), **Méduse** (4 points dans l'eau, **aquatique** :
+      `MonsterKindDef.aquatic` + `GameMap.leavesWater`, ne quitte jamais son plan
+      d'eau, recul d'un coup compris) et **Touriste** (4 points sur la promenade,
+      Sóller, clés `soller:<indice>`). Réutilisent les deux machines à états
+      (`CHARGER_CONFIG` gagne `chargeDamage` : le Touriste ne fait que 1 dégât
+      même en ruée).
+- [x] PNJ : **Propriétaire**, **Bébé-Poulpette** (disparaît dès
+      `capMajorque.step >= 4`), **Serveuse**.
+- [x] Objets : `cle_boite_aux_lettres` et `lettre_hotel_soller` (quête,
+      uniques ; la lettre se relit d'un tap dans le Sac), `plant_tomate_cerise`
+      et `paella_poulet` (légendaires uniques, section « Objets légendaires »).
+      Sauvegarde à `capAudun.step >= 2` / `>= 3` : clé / lettre redonnées au
+      chargement.
+- [x] Quêtes suivies « Cap sur Audun-le-Tiche » (`capAudun`, 4 étapes) et
+      « Cap sur Majorque » (`capMajorque`, 5 étapes), `SAVE_VERSION` 11 +
+      migration 10 → 11 (`sanitizeCapAudun`, `sanitizeCapMajorque`), entrées
+      `QUEST_DEFS`, scénarios et formulaires de `/debug`.
+- [x] Chaîne de bus Normandie > Luxembourg > DLR > Audun > Sóller : marqueurs
+      `map_marker_audun` / `map_marker_soller` (repli : pastilles `#a8553a` et
+      `#e0a94a`), `Destination.busFrom` et `from` (Audun visible depuis DLR,
+      Audun, Sóller ; Sóller depuis Audun et Sóller), `revealOnly`. Déblocages
+      dérivés (`capDlr.step >= 5`, `capAudun.step >= 3`), sans champ de plus.
+- [x] Messages à usage unique `audun_arrivee` et `soller_arrivee` (`firstTime`).
+- [x] Test : `scripts/smoke_audun_soller.mjs`.
+- [ ] **Dernière carte « Est de la Moselle frontalière »** : non implémentée.
+      Le fondu de Bébé-Poulpette (étape 5) ramène devant l'hôtel avec un écran
+      de fin provisoire « À suivre… » (`FIN_PROVISOIRE`, `Game.ts`). Pas de
+      retour prévu depuis cette carte (aller simple, à confirmer).
+- [ ] Sprites, cartes peintes, marqueurs et icônes : à dessiner (agent
+      `pixel-artist`) sur demande de l'utilisateur.
+
+**Choix par défaut retenus à l'implémentation** (à valider avec le
+game-master / l'utilisateur) :
+- Stats indicatives : Droguée PV 4, poursuite 32, détection 90, xp 10 ;
+  Guêpe de mirabelle PV 2, piqué 175 (2 dégâts), détection 100, xp 10 ;
+  Méduse PV 4, poursuite 22, détection 110, xp 10 ; Touriste PV 4, ruée 150
+  sur 90 px (1 dégât), détection 100, xp 12. Respawn 50 à 60 s.
+- Droguée : pas de « léger ralentissement » du joueur au contact de sa fumée
+  (la doc laisse la valeur à fixer) ; seulement 1 dégât de contact.
+- Récompenses d'XP : 15 à la lecture de la lettre, 25 aux retrouvailles avec
+  Bébé-Poulpette.
+- Positions : Dernier appartement au centre d'Audun, Carrefour au nord-est
+  côté route, bus à l'est ; hôtel au centre-est de Sóller, restaurant côté
+  plage, bus au sud-est. Dernier appartement en une seule pièce.
+- Gag de la Serveuse : après le cri, fondu et retour devant le restaurant,
+  paëlla gardée ; reprendre la table dit « déjà pris » ; la Serveuse rassure
+  si Poulpette revient lui parler.
+- Textes provisoires (`TODO(narrative)`) : accueil de la Serveuse, texte de la
+  caisse et du rayon jardinerie, annonce du bus vers Majorque.

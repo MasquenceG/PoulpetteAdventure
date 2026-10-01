@@ -20,7 +20,7 @@ améliorable, quêtes, combat, sauvegarde migrée, PWA installable.
 | Repère | Valeur |
 | --- | --- |
 | `GAME_VERSION` (`src/game/constants.ts`) | `0.4.0-beta1` |
-| `SAVE_VERSION` (`src/game/save/SaveManager.ts`) | `10` |
+| `SAVE_VERSION` (`src/game/save/SaveManager.ts`) | `11` |
 | Dernier commit en production | `af3f8be` |
 | Prochaine itération | **Beta 1 — les vrais assets** (voir ROADMAP.md) |
 
@@ -233,8 +233,34 @@ Beta 1**.
   `map_dlr`, `map_labo_mecatronique`, `map_airbnb_humide`) sont déclarées dans
   `Sprites.ts` mais pas livrées. Dialogues provisoires marqués
   `TODO(narrative)`. `DLR_MONSTER_SPAWNS` : ne jamais réordonner (clés
-  `dlr:<indice>`). Bus vers Audun-le-Tiche : `AUDUN_ENABLED` (constants.ts)
-  faux tant que la carte n'existe pas. Test de fumée : `scripts/smoke_dlr.mjs`.
+  `dlr:<indice>`). Le bus de DLR mène désormais à Audun-le-Tiche (le drapeau
+  `AUDUN_ENABLED` a été supprimé). Test de fumée : `scripts/smoke_dlr.mjs`.
+- **Audun-le-Tiche et Port de Sóller** (branche `ccr-1b5dbd04-6x4gf1`, en
+  attente de l'avis de l'utilisateur) : sixième et septième cartes, jouables en
+  **placeholders** (formes géométriques, aucun asset). `Audun.ts` (48×36 :
+  verger de mirabelliers, terre rouge, brique, route au nord, bus à l'est) +
+  intérieurs `DernierAppartementInterior` (Propriétaire, boîtes aux lettres) et
+  `CarrefourInterior` (Plant de tomate cerise) ; `Soller.ts` (60×44 : baie à
+  gauche, plage, promenade, bus au sud-est) + `HotelSollerInterior` (hall, une
+  seule porte ouvrante), `Chambre44Interior` (Bébé-Poulpette),
+  `RestaurantPaellaInterior` (paëlla, Serveuse). Monstres Droguée et Guêpe de
+  mirabelle (`AUDUN_MONSTER_SPAWNS`, clés `audun:<indice>`), Méduse
+  (**aquatique** : `MonsterKindDef.aquatic`, `GameMap.leavesWater`) et Touriste
+  (`SOLLER_MONSTER_SPAWNS`, clés `soller:<indice>` ; ne jamais réordonner, ajouter
+  à la fin). Objets `cle_boite_aux_lettres`, `lettre_hotel_soller` (relisible
+  depuis le Sac), `plant_tomate_cerise`, `paella_poulet`. Quêtes « Cap sur
+  Audun-le-Tiche » (`capAudun`) et « Cap sur Majorque » (`capMajorque`),
+  `SAVE_VERSION` 11. Bus en **chaîne** Normandie > Luxembourg > DLR > Audun >
+  Sóller (`WorldMapPanel` : `busFrom`, `from`). **La dernière carte « Est de la
+  Moselle frontalière » n'est PAS implémentée** : le fondu de Bébé-Poulpette
+  ramène devant l'hôtel avec un écran de fin provisoire « À suivre… »
+  (`FIN_PROVISOIRE` dans `Game.ts`). Dialogues de la doc (≤120 caractères) ;
+  quelques textes d'ambiance provisoires marqués `TODO(narrative)`. Planches
+  déclarées dans `Sprites.ts` mais non livrées (`monster_droguee`,
+  `monster_guepe_mirabelle`, `monster_meduse`, `monster_touriste`,
+  `npc_proprietaire`, `npc_serveuse`, `npc_bebe_poulpette`, `item_*`,
+  `map_marker_audun`, `map_marker_soller`). Test de fumée :
+  `scripts/smoke_audun_soller.mjs`.
 - **Monstres, PNJ, icônes et marqueur de DLR** (branche `claude/dlr-assets`,
   en attente de l'avis de l'utilisateur) : dessinés avec Aseprite, créations
   originales. `monster_kehrbot` (`assets-src/monstres/kehrbot/`, aspirobot à
@@ -354,7 +380,7 @@ l'écran « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1
 - `src/game/world/` — `GuilisIsland` (hub : maison, ponton, huîtres),
   `DodoIsland` (haut-fonds, récifs, jardin de cassonade), `HomeInterior`
   (lit, établi — amélioration désactivée pour l'instant, voir « Contenu retiré »),
-  `Dlr` (DLR, 60×44 : route à l'ouest, labo, AirBnb humide, arrêt de bus ; intérieurs `LaboMecatroniqueInterior`, `AirbnbHumideInterior`), `Normandie` (60×44, très grande : mer au nord, bocage sur les autres bords,
+  `Dlr` (DLR, 60×44 : route à l'ouest, labo, AirBnb humide, arrêt de bus ; intérieurs `LaboMecatroniqueInterior`, `AirbnbHumideInterior`), `Audun` (48×36 ; `DernierAppartementInterior`, `CarrefourInterior`), `Soller` (60×44 ; `HotelSollerInterior`, `Chambre44Interior`, `RestaurantPaellaInterior`), `Normandie` (60×44, très grande : mer au nord, bocage sur les autres bords,
   bâtiments posés en dur sans fonction de gameplay — pas encore accessible en
   jeu, aucun trajet en bateau ni PNJ ; voir GAME_DESIGN.md section 4).
   Les ressources ramassables (huîtres, cassonade) sont à usage unique : une
@@ -365,10 +391,11 @@ l'écran « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1
 - `src/game/stats.ts` — table de niveaux (PV/force/vitesse), courbe d'XP, cap.
 - `src/game/items.ts` — définitions d'objets et piles d'inventaire.
 - `src/game/entities/` — Player (stats par niveau, Propulsion, vitesse selon le
-  terrain), Npc (couleur de placeholder par PNJ), Monster (8 types dont Kehrbot et Chariot fou de DLR, 2
+  terrain), Npc (couleur de placeholder par PNJ), Monster (12 types dont Kehrbot et Chariot fou de DLR, Droguée, Guêpe de mirabelle, Méduse et Touriste, 2
   machines à états génériques : Chat/Chat sauvage/Renert/Kehrbot en poursuite simple,
-  Crabe/Mouette/Pigeon/Chariot fou en chargeur télégraphié via `updateCharger`
-  (configurable par monstre : `telegraphTime`, `chargeDist`, `lockAxisY`) — la
+  Droguée/Méduse en poursuite simple (la Méduse est aquatique : elle ne quitte jamais l'eau),
+  Crabe/Mouette/Pigeon/Chariot fou/Guêpe de mirabelle/Touriste en chargeur télégraphié via `updateCharger`
+  (configurable par monstre : `telegraphTime`, `chargeDist`, `lockAxisY`, `chargeDamage`) — la
   Mouette et le Pigeon patrouillent pendant leur « idle » au lieu de rester
   immobiles comme le Crabe ; Pigeon grand-ducal et Renert rôdent à
   Luxembourg-Ville, points dans `LUXEMBOURG_MONSTER_SPAWNS`, sprites
