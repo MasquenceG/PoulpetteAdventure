@@ -26,7 +26,7 @@ export interface VoyageQuest {
 
 /** Quête « Cap sur la Normandie ». */
 export interface NormandyQuest {
-  stage: QuestStage; // "done" n'est pas encore utilisé dans ce tronçon
+  stage: QuestStage; // "done" dès la première arrivée à Audun-le-Tiche
   /**
    * 0 = pas commencée
    * 1 = souvenir déclenché par la photo, en attente de parler à la Marmotte
@@ -61,8 +61,8 @@ export interface DlrQuest {
    * 2 = Christof rencontré au Laboratoire mécatronique : il veut la carte nettoyée
    * 3 = carte nettoyée (4 Kehrbots et 2 Chariots fous chatouillés) : retour à Christof
    * 4 = Christof a révélé qu'Anaelle (ChatChoux) est partie à Audun-le-Tiche
-   * 5 = de retour au bus de DLR, direction Audun-le-Tiche (fin de ce tronçon, la carte
-   *     n'existe pas encore : voir `AUDUN_ENABLED` dans constants.ts)
+   * 5 = de retour au bus de DLR, direction Audun-le-Tiche (la quête passe à `done`
+   *     à la première arrivée à Audun-le-Tiche)
    */
   step: 0 | 1 | 2 | 3 | 4 | 5;
   /** Kehrbots chatouillés, de 0 à 4 (`DLR_KEHRBOTS`). */
@@ -416,7 +416,10 @@ function sanitizeCapNormandie(v: Record<string, unknown>): NormandyQuest {
   let step = clampInt(v.step, 0, 4, 0);
   if (stage === "none") step = 0;
   else if (stage === "active" && step === 0) step = 1;
-  else if (stage === "done") step = 4;
+  else if (stage === "done" || step === 4) {
+    // L'étape 4 n'existe qu'une fois la quête terminée (bus de la lettre).
+    return { stage: "done", step: 4 };
+  }
   return { stage, step: step as 0 | 1 | 2 | 3 | 4 };
 }
 
@@ -426,7 +429,10 @@ function sanitizeCapLuxembourg(v: Record<string, unknown>): LuxembourgQuest {
   let step = clampInt(v.step, 0, 5, 0);
   if (stage === "none") step = 0;
   else if (stage === "active" && step === 0) step = 1;
-  else if (stage === "done") step = 5;
+  else if (stage === "done" || step >= 4) {
+    // 4 = retrouvailles faites, 5 = fondu fini : dans les deux cas la quête est close.
+    return { stage: "done", step: 5 };
+  }
   return { stage, step: step as 0 | 1 | 2 | 3 | 4 | 5 };
 }
 

@@ -2136,7 +2136,8 @@ export class Game {
     this.dialogue.show(npc.name, BEBE_POULPETTE_LINES);
     this.onDialogueEnd = () => {
       this.talkedTo.add("bebe_poulpette");
-      this.capMajorque.step = 4;
+      // L'étape 4 n'est jamais sauvegardée seule : la quête passe directement à
+      // done/5 dans le fondu (sinon quitter pendant le fondu perdrait la fin).
       this.controls.inventoryBadge = true;
       this.audio.play("quest");
       if (this.player.addXp(25) > 0) this.onLevelUp();

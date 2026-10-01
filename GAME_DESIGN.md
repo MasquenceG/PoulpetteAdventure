@@ -1130,9 +1130,8 @@ changer ; détail dans ROADMAP.md, section DLR) :
   (compteurs 4 Kehrbots + 2 Chariots fous, comptés aux étapes 1 et 2, respawn
   normal jusque-là ; à 4/2, DLR se vide sans respawn) ; 4 retour à Christof
   (15 XP), qui révèle qu'Anaelle est partie à Audun-le-Tiche ; 5 retour au bus
-  de DLR, direction Audun-le-Tiche. La carte d'Audun-le-Tiche n'existant pas
-  (`AUDUN_ENABLED` faux), le bus annonce que la ligne n'ouvre pas encore ;
-  la quête reste `active` à l'étape 5.
+  de DLR, direction Audun-le-Tiche. La quête passe à `done` à la première
+  arrivée à Audun-le-Tiche (le bus de DLR y mène désormais).
 - Chariot fou chatouillé comme les autres monstres (« Arrêt d'urgence ! »),
   Kehrbot « Mise en veille… » avec un bip triste.
 - L'AirBnb humide (clé de la table de pique-nique, puis PC) est hors quête.

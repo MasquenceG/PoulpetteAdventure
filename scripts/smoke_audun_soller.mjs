@@ -293,6 +293,7 @@ const compteTuiles = (m, t) => {
       if (soller.leavesWater(m.x, m.y, 12)) horsEau++;
       minX = Math.min(minX, m.x); maxX = Math.max(maxX, m.x);
     }
+    verifie("méduse : hors carte compte comme hors de l'eau", soller.leavesWater(-5, 100, 12) && soller.leavesWater(100, -5, 12) && soller.leavesWater(soller.width * 32 + 5, 100, 12));
     verifie(`méduse(${s.tx},${s.ty}) : 30 s de dérive sans jamais toucher autre chose que de l'eau (étendue ${(maxX - minX).toFixed(0)} px)`, horsEau === 0 && maxX - minX > 15);
     // Poulpette sur la berge, à l'est : la méduse la suit vers la plage sans y entrer
     const berge = joueur(c.x + 6 * T, c.y);
@@ -430,7 +431,9 @@ const compteTuiles = (m, t) => {
   q = v11b({ capAudun: { stage: "active", step: 99 } })?.quests.capAudun;
   verifie("capAudun : valeur aberrante bornée (<= 4)", q?.step === 4, JSON.stringify(q));
   q = v11b({ capMajorque: { stage: "active", step: 4 } })?.quests.capMajorque;
-  verifie("capMajorque : étape 4 conservée (Bébé-Poulpette rencontrée)", q?.stage === "active" && q.step === 4, JSON.stringify(q));
+  verifie("capMajorque : étape 4 (fondu interrompu) => quête terminée, étape 5", q?.stage === "done" && q.step === 5, JSON.stringify(q));
+  q = v11b({ capAudun: { stage: "active", step: 4 } })?.quests.capAudun;
+  verifie("capAudun : active/étape 4 incohérent => terminée", q?.stage === "done" && q.step === 4, JSON.stringify(q));
   q = v11b({ capMajorque: { stage: "done", step: 0 } })?.quests.capMajorque;
   verifie("capMajorque : « terminée » => étape 5", q?.stage === "done" && q.step === 5, JSON.stringify(q));
   q = v11b({ capMajorque: { stage: "none", step: 5 } })?.quests.capMajorque;

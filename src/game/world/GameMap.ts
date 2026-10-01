@@ -90,6 +90,9 @@ export abstract class GameMap {
     const maxX = Math.floor((x + radius) / TILE);
     const minY = Math.floor((y - radius) / TILE);
     const maxY = Math.floor((y + radius) / TILE);
+    // Hors carte, `get()` renvoie de l'eau : sans ce garde-fou, une Méduse
+    // poussée au bord sortirait du monde et deviendrait inatteignable.
+    if (minX < 0 || minY < 0 || maxX >= this.width || maxY >= this.height) return true;
     for (let ty = minY; ty <= maxY; ty++) {
       for (let tx = minX; tx <= maxX; tx++) {
         if (this.get(tx, ty) === Tile.Water) continue;
