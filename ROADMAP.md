@@ -1040,7 +1040,7 @@ asset) ; chaque entité garde son chemin sprite (planches déclarées dans
 `Sprites.ts`, non livrées) et son repli.
 
 - [x] Cartes `audun` (`Audun.ts`, 48×36) et `soller` (`Soller.ts`, 60×44),
-      intérieurs `dernierAppartement`, `carrefour`, `hotelSoller`, `chambre44`,
+      intérieurs `hallImmeuble`, `dernierAppartement`, `carrefour`, `hotelSoller`, `chambre44`,
       `restaurantPaella` ; 17 nouvelles tuiles (`Tile.RedEarth` à
       `Tile.PaellaPan`) ; `MapId`, `travelTo`, sorties `Exit` par carte.
 - [x] Monstres : **Droguée** et **Guêpe de mirabelle** (4 points chacune, Audun,
@@ -1087,7 +1087,7 @@ game-master / l'utilisateur) :
   Bébé-Poulpette.
 - Positions : Dernier appartement au centre d'Audun, Carrefour au nord-est
   côté route, bus à l'est ; hôtel au centre-est de Sóller, restaurant côté
-  plage, bus au sud-est. Dernier appartement en une seule pièce.
+  plage, bus au sud-est. Dernier appartement en deux cartes : entrée de l'immeuble (boîtes aux lettres, ascenseur en panne, escalier) puis la pièce à l'étage.
 - Gag de la Serveuse : après le cri, fondu et retour devant le restaurant,
   paëlla gardée ; reprendre la table dit « déjà pris » ; la Serveuse rassure
   si Poulpette revient lui parler.

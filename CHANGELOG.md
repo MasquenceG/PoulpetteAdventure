@@ -13,8 +13,9 @@ adapté à un projet solo : date, branche/PR, résumé.
 
 - **Audun-le-Tiche et Port de Sóller, sixième et septième cartes, jouables en
   placeholders** : `Audun.ts` (48×36) et `Soller.ts` (60×44) ; intérieurs
-  `DernierAppartementInterior`, `CarrefourInterior`, `HotelSollerInterior`,
-  `Chambre44Interior`, `RestaurantPaellaInterior` ; 17 nouvelles tuiles.
+  `ImmeubleAudunInterior` (entrée de l'immeuble : boîtes aux lettres, ascenseur
+  en panne, escalier), `DernierAppartementInterior` (étage), `CarrefourInterior`, `HotelSollerInterior`,
+  `Chambre44Interior`, `RestaurantPaellaInterior` ; 19 nouvelles tuiles (dont `ElevatorDoor` et `DoorStairs` de l'entrée de l'immeuble).
 - **Monstres** Droguée, Guêpe de mirabelle, Méduse (aquatique :
   `MonsterKindDef.aquatic`, `GameMap.leavesWater`) et Touriste
   (`CHARGER_CONFIG.chargeDamage`) ; **PNJ** Propriétaire, Bébé-Poulpette

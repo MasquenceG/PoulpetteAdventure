@@ -6,7 +6,7 @@
 //   - grilles d'Audun-le-Tiche (48×36) et de Port de Sóller (60×44) : portes
 //     ouvertes au centre du mur sud (aucun DoorClosed), arrêt de bus, mer à
 //     gauche de Sóller, intérieurs (tailles, sorties, porte unique de la
-//     chambre 44, boîtes aux lettres, rayon jardinerie, table à la paëlla) ;
+//     chambre 44, hall (boîtes aux lettres, ascenseur, escalier), rayon jardinerie, table à la paëlla) ;
 //   - atteignabilité (BFS, cercle de Poulpette) : portes, bus, Propriétaire,
 //     boîtes aux lettres, jardinerie, chambre 44, Bébé-Poulpette, Serveuse,
 //     table à la paëlla, chaque point d'apparition ;
@@ -23,8 +23,10 @@
 //   migration v10 -> v11 avec progression intacte ; bus de DLR -> carte du
 //   monde (Audun-le-Tiche apparaît) -> arrivée à Audun-le-Tiche ; carte du
 //   monde sans Port de Sóller avant la lettre ; Dernier appartement,
-//   Propriétaire (clé de la boîte aux lettres, dialogue de 5 répliques),
-//   boîtes aux lettres (lettre de l'hôtel, étape 3), bus -> Port de Sóller ;
+//   Entrée de l'immeuble (boîtes fermées sans clé, ascenseur « HORS SERVICE »),
+//   escalier -> Dernier appartement (étage), Propriétaire (clé, dialogue de 5
+//   répliques), redescente, boîtes aux lettres (lettre de l'hôtel, étape 3),
+//   remontée -> Propriétaire, bus -> Port de Sóller ;
 //   Hôtel, chambre 44, Bébé-Poulpette (6 répliques, fondu, fin provisoire,
 //   elle disparaît) ; Restaurant (paëlla prise puis gag de la Serveuse, fuite)
 //   ; Carrefour (Plant de tomate cerise, une seule fois) ; sauvegarde sans
@@ -71,6 +73,7 @@ const src = (p) => JSON.stringify(join(racine, "src/game", p));
 writeFileSync(
   join(tmp, "entry.ts"),
   `export { Audun, AUDUN_MONSTER_SPAWNS } from ${src("world/Audun.ts")};
+export { ImmeubleAudunInterior } from ${src("world/ImmeubleAudunInterior.ts")};
 export { DernierAppartementInterior } from ${src("world/DernierAppartementInterior.ts")};
 export { CarrefourInterior } from ${src("world/CarrefourInterior.ts")};
 export { Soller, SOLLER_MONSTER_SPAWNS } from ${src("world/Soller.ts")};
@@ -88,6 +91,7 @@ const M = await import(pathToFileURL(join(tmp, "out.mjs")).href);
 const { Tile, Monster, MONSTER_KINDS } = M;
 
 const audun = new M.Audun();
+const hall = new M.ImmeubleAudunInterior();
 const dernier = new M.DernierAppartementInterior();
 const carrefour = new M.CarrefourInterior();
 const soller = new M.Soller();
@@ -95,7 +99,7 @@ const hotel = new M.HotelSollerInterior();
 const chambre44 = new M.Chambre44Interior();
 const resto = new M.RestaurantPaellaInterior();
 const dlr = new M.Dlr();
-const CARTES = { audun, dernierAppartement: dernier, carrefour, soller, hotelSoller: hotel, chambre44, restaurantPaella: resto, dlr };
+const CARTES = { audun, hallImmeuble: hall, dernierAppartement: dernier, carrefour, soller, hotelSoller: hotel, chambre44, restaurantPaella: resto, dlr };
 const centre = (tx, ty) => ({ x: (tx + 0.5) * T, y: (ty + 0.5) * T });
 const porteDe = (carte, kind) => carte.buildings.find((x) => x.door === kind);
 const dernierB = porteDe(audun, "dernierAppartement");
@@ -218,14 +222,29 @@ const compteTuiles = (m, t) => {
 
 // 1c. Intérieurs
 {
+  // Entrée de l'immeuble (rez-de-chaussée) : boîtes aux lettres, ascenseur en panne, escalier
+  verifie("Entrée de l'immeuble : 12×8, id « hallImmeuble », nom « Entrée de l'immeuble »", hall.width === 12 && hall.height === 8 && hall.id === "hallImmeuble" && hall.displayName === "Entrée de l'immeuble");
+  verifie("Entrée de l'immeuble : sortie au centre du mur sud (6,7)", hall.get(6, 7) === Tile.Exit && compteTuiles(hall, Tile.Exit).length === 1);
+  const bal = compteTuiles(hall, Tile.Mailboxes);
+  verifie("Entrée de l'immeuble : 2 tuiles de boîtes aux lettres solides, près de la porte", bal.length === 2 && bal.every(([x, y]) => y === 7 && Math.abs(x - 6) <= 2) && M.SOLID_TILES.has(Tile.Mailboxes), JSON.stringify(bal));
+  const asc = compteTuiles(hall, Tile.ElevatorDoor);
+  verifie("Entrée de l'immeuble : ascenseur (2 tuiles solides, mur nord)", asc.length === 2 && asc.every(([, y]) => y === 0) && M.SOLID_TILES.has(Tile.ElevatorDoor) && !M.PORTAL_TILES.has(Tile.ElevatorDoor), JSON.stringify(asc));
+  const esc = compteTuiles(hall, Tile.DoorStairs);
+  verifie("Entrée de l'immeuble : une seule tuile d'escalier (portail non solide, mur nord)", esc.length === 1 && esc[0][1] === 0 && M.PORTAL_TILES.has(Tile.DoorStairs) && !M.SOLID_TILES.has(Tile.DoorStairs), JSON.stringify(esc));
+  verifie("Entrée de l'immeuble : plus de Propriétaire ni de cartons ici", compteTuiles(hall, Tile.Cardboard).length === 0 && compteTuiles(hall, Tile.TeacherDesk).length === 0);
+  verifie("Entrée de l'immeuble : arrivée libre, boîtes aux lettres à portée de tap", !hall.collides(hall.spawn.x, hall.spawn.y, R) && atteignable(hall, hall.spawn, { x: hall.mailboxes.x, y: hall.mailboxes.y - T }));
+  verifie("Entrée de l'immeuble : ascenseur à portée de tap", atteignable(hall, hall.spawn, { x: hall.elevator.x, y: hall.elevator.y + T }));
+  verifie("Entrée de l'immeuble : escalier franchissable depuis l'entrée", atteignable(hall, hall.spawn, { x: hall.stairs.x, y: hall.stairs.y }));
+  verifie("Entrée de l'immeuble : retour de l'escalier libre, et ni sur un portail ni sur la sortie", !hall.collides(hall.returnFromStairs.x, hall.returnFromStairs.y, R) && hall.get(Math.floor(hall.returnFromStairs.x / T), Math.floor(hall.returnFromStairs.y / T)) === Tile.Floor);
+  verifie("Entrée de l'immeuble : de l'escalier on rejoint la sortie (aucun soft-lock)", atteignable(hall, hall.returnFromStairs, { x: hall.spawn.x, y: (hall.height - 1 + 0.5) * T }));
+  // Dernier appartement (étage)
   verifie("Dernier appartement : 14×9 (comme le Premier appartement)", dernier.width === 14 && dernier.height === 9);
-  verifie("Dernier appartement : sortie au centre du mur sud", dernier.get(7, 8) === Tile.Exit);
-  const bal = compteTuiles(dernier, Tile.Mailboxes);
-  verifie("Dernier appartement : 2 tuiles de boîtes aux lettres solides, près de la porte", bal.length === 2 && bal.every(([x, y]) => y === 8 && Math.abs(x - 7) <= 2) && M.SOLID_TILES.has(Tile.Mailboxes), JSON.stringify(bal));
+  verifie("Dernier appartement : sortie au centre du mur sud (l'escalier qui redescend)", dernier.get(7, 8) === Tile.Exit && compteTuiles(dernier, Tile.Exit).length === 1);
+  verifie("Dernier appartement : plus de boîtes aux lettres (déplacées au rez-de-chaussée)", compteTuiles(dernier, Tile.Mailboxes).length === 0 && !("mailboxes" in dernier));
   verifie("Dernier appartement : cartons empilés (solides), bureau du Propriétaire (solide)", compteTuiles(dernier, Tile.Cardboard).length >= 4 && compteTuiles(dernier, Tile.TeacherDesk).length >= 3);
   verifie("Dernier appartement : Propriétaire derrière son bureau, sur tuile libre", !dernier.collides(dernier.proprietaireSpot.x, dernier.proprietaireSpot.y, R) && dernier.proprietaireSpot.y < 3 * T);
   verifie("Dernier appartement : Propriétaire joignable pour lui parler (à moins de 2,5 tuiles)", atteignable(dernier, dernier.spawn, { x: 6.5 * T, y: 4.5 * T }) && Math.hypot(6.5 * T - dernier.proprietaireSpot.x, 4.5 * T - dernier.proprietaireSpot.y) < 2.5 * T);
-  verifie("Dernier appartement : boîtes aux lettres à portée de tap", atteignable(dernier, dernier.spawn, { x: dernier.mailboxes.x, y: dernier.mailboxes.y - T }));
+  verifie("Dernier appartement : de l'étage on rejoint la sortie vers l'escalier (aucun soft-lock)", atteignable(dernier, { x: 6.5 * T, y: 4.5 * T }, { x: dernier.spawn.x, y: (dernier.height - 1 + 0.5) * T }));
   verifie("Carrefour : sortie au centre du mur sud", carrefour.get(9, carrefour.height - 1) === Tile.Exit);
   verifie("Carrefour : rayon jardinerie (2 tuiles solides) et rayons", compteTuiles(carrefour, Tile.GardenRack).length === 2 && compteTuiles(carrefour, Tile.Shelf).length >= 10);
   verifie("Carrefour : rayon jardinerie à portée de tap", atteignable(carrefour, carrefour.spawn, { x: carrefour.garden.x, y: carrefour.garden.y + T }));
@@ -442,7 +461,7 @@ const compteTuiles = (m, t) => {
   verifie("capMajorque : valeur aberrante bornée (<= 5)", q?.step === 5, JSON.stringify(q));
   q = v11b({ capMajorque: undefined, capAudun: undefined });
   verifie("champs absents en v11 -> valeurs par défaut", q?.quests.capAudun.stage === "none" && q.quests.capMajorque.step === 0);
-  for (const carte of ["audun", "dernierAppartement", "carrefour", "soller", "hotelSoller", "chambre44", "restaurantPaella"]) {
+  for (const carte of ["audun", "hallImmeuble", "dernierAppartement", "carrefour", "soller", "hotelSoller", "chambre44", "restaurantPaella"]) {
     const s = v11b({}, { currentMap: carte });
     verifie(`currentMap « ${carte} » accepté`, s?.currentMap === carte);
   }
@@ -740,17 +759,30 @@ console.log("B. Chaîne DLR -> Audun-le-Tiche -> Port de Sóller");
   await p.mouse.click(FERMER_CARTE.x, FERMER_CARTE.y);
   await pause(400);
 
-  // 3. Dernier appartement : entrée, Propriétaire
+  // 3. Entrée de l'immeuble (rez-de-chaussée) : boîtes fermées, ascenseur en panne, escalier ; puis l'étage
   await marcheVers({ x: dernierB.doorX, y: dernierB.doorY - 4 });
-  verifie("B. marche jusqu'au portail : entrée dans le Dernier appartement", await attendCarte("dernierAppartement", 4000), JSON.stringify(await etat()));
+  verifie("B. marche jusqu'au portail : entrée dans l'Entrée de l'immeuble (pas directement l'appartement)", await attendCarte("hallImmeuble", 4000), JSON.stringify(await etat()));
   await pause(1200);
-  await p.screenshot({ path: `${OUT}/audun-dernier-appartement.png` });
+  await p.screenshot({ path: `${OUT}/audun-hall-immeuble.png` });
   // Boîtes aux lettres sans la clé : fermées à clé
-  await marcheVers({ x: dernier.mailboxes.x, y: dernier.mailboxes.y - T });
-  await tapeMonde(dernier.mailboxes);
+  await marcheVers({ x: hall.mailboxes.x, y: hall.mailboxes.y - T });
+  await tapeMonde(hall.mailboxes);
   const tapsFerme = await fermeDialogue();
   sv = await lireSave();
   verifie("B. boîtes aux lettres sans la clé : « fermées à clé », rien ne change", tapsFerme === 1 && (await texteVu("Elles sont fermées à clé")) && sv.quests?.capAudun?.step === 1 && !sv.inventory?.lettre_hotel_soller, `${tapsFerme} taps`);
+  // Ascenseur en panne
+  await marcheVers({ x: hall.elevator.x, y: hall.elevator.y + T });
+  await tapeMonde(hall.elevator, "audun-ascenseur");
+  const tapsAsc = await fermeDialogue();
+  sv = await lireSave();
+  verifie("B. ascenseur : « HORS SERVICE », une réplique, rien ne change", tapsAsc === 1 && (await texteVu("HORS SERVICE")) && (await etat())?.map === "hallImmeuble" && sv.quests?.capAudun?.step === 1, `${tapsAsc} taps`);
+  // Escalier : on monte au Dernier appartement
+  await marcheVers({ x: hall.stairs.x, y: hall.stairs.y });
+  verifie("B. l'escalier mène au Dernier appartement", await attendCarte("dernierAppartement", 4000), JSON.stringify(await etat()));
+  await pause(1200);
+  await p.screenshot({ path: `${OUT}/audun-dernier-appartement.png` });
+  const sHaut = await etat();
+  verifie("B. arrivée à l'étage au pied de l'escalier (sortie)", Math.abs(sHaut.x - dernier.spawn.x) < 20 && Math.abs(sHaut.y - dernier.spawn.y) < 20, JSON.stringify(sHaut));
   // Propriétaire
   await marcheVers({ x: 6.5 * T, y: 4.5 * T });
   await tapeMonde(dernier.proprietaireSpot, "audun-proprietaire");
@@ -765,9 +797,15 @@ console.log("B. Chaîne DLR -> Audun-le-Tiche -> Port de Sóller");
   sv = await lireSave();
   verifie("B. Propriétaire reparlé avant la lettre : 2 répliques (« La boîte aux lettres est dans l'entrée »)", tapsProp2 === 2 && sv.quests?.capAudun?.step === 2 && sv.inventory?.cle_boite_aux_lettres === 1, `${tapsProp2} taps`);
 
-  // 4. Boîtes aux lettres avec la clé : la lettre de l'hôtel
-  await marcheVers({ x: dernier.mailboxes.x, y: dernier.mailboxes.y - T });
-  await tapeMonde(dernier.mailboxes, "audun-boites");
+  // 4. On redescend (escalier dans l'autre sens), boîtes aux lettres avec la clé : la lettre de l'hôtel
+  await marcheVers({ x: dernier.spawn.x, y: (dernier.height - 1 + 0.5) * T });
+  verifie("B. sortie de l'étage : retour à l'Entrée de l'immeuble (et non à Audun)", await attendCarte("hallImmeuble", 4000), JSON.stringify(await etat()));
+  await pause(600);
+  const sBas = await etat();
+  verifie("B. redescente : arrivée au pied de l'escalier", Math.abs(sBas.x - hall.returnFromStairs.x) < 20 && Math.abs(sBas.y - hall.returnFromStairs.y) < 20, JSON.stringify(sBas));
+  await p.screenshot({ path: `${OUT}/audun-hall-retour.png` });
+  await marcheVers({ x: hall.mailboxes.x, y: hall.mailboxes.y - T });
+  await tapeMonde(hall.mailboxes, "audun-boites");
   const xpAvant = sv.player?.xp ?? 0;
   const tapsLettre = await fermeDialogue();
   await pause(500);
@@ -776,10 +814,14 @@ console.log("B. Chaîne DLR -> Audun-le-Tiche -> Port de Sóller");
   verifie("B. lettre dans le Sac, « Cap sur Audun-le-Tiche » étape 3", sv.inventory?.lettre_hotel_soller === 1 && sv.quests?.capAudun?.step === 3 && sv.inventory?.cle_boite_aux_lettres === 1, JSON.stringify([sv.inventory, sv.quests?.capAudun]));
   verifie("B. XP créditée à la lecture de la lettre (15)", (sv.player?.xp ?? 0) >= xpAvant + 15, `${xpAvant} -> ${sv.player?.xp}`);
   verifie("B. message système de la lettre", await texteVu("Tu as reçu : Lettre de l'hôtel de Port de Sóller."));
-  await tapeMonde(dernier.mailboxes);
+  await tapeMonde(hall.mailboxes);
   const tapsVide = await fermeDialogue();
   sv = await lireSave();
   verifie("B. la boîte est vide ensuite, pas de seconde lettre", tapsVide === 1 && (await texteVu("La boîte aux lettres est vide")) && sv.inventory?.lettre_hotel_soller === 1, `${tapsVide} taps`);
+  // Remonter : l'escalier fonctionne dans les deux sens, le Propriétaire est resté à l'étage
+  await marcheVers({ x: hall.stairs.x, y: hall.stairs.y });
+  verifie("B. on remonte par l'escalier (deuxième fois)", await attendCarte("dernierAppartement", 4000), JSON.stringify(await etat()));
+  await pause(600);
   await marcheVers({ x: 6.5 * T, y: 4.5 * T });
   await tapeMonde(dernier.proprietaireSpot);
   const tapsApres = await fermeDialogue();
@@ -797,10 +839,13 @@ console.log("B. Chaîne DLR -> Audun-le-Tiche -> Port de Sóller");
 
   // 5. Sortie, retour au bus : Majorque proposé
   await marcheVers({ x: dernier.spawn.x, y: (dernier.height - 1 + 0.5) * T });
-  verifie("B. sortie du Dernier appartement : retour à Audun-le-Tiche", await attendCarte("audun", 4000), JSON.stringify(await etat()));
+  verifie("B. redescente de l'étage : Entrée de l'immeuble", await attendCarte("hallImmeuble", 4000), JSON.stringify(await etat()));
+  await pause(600);
+  await marcheVers({ x: hall.spawn.x, y: (hall.height - 1 + 0.5) * T });
+  verifie("B. sortie de l'Entrée de l'immeuble : retour à Audun-le-Tiche", await attendCarte("audun", 4000), JSON.stringify(await etat()));
   await pause(600);
   const sOut = await etat();
-  verifie("B. retour devant la porte du Dernier appartement", Math.abs(sOut.x - dernierB.outsideSpawn.x) < 20 && Math.abs(sOut.y - dernierB.outsideSpawn.y) < 20, JSON.stringify(sOut));
+  verifie("B. retour devant la porte du bâtiment", Math.abs(sOut.x - dernierB.outsideSpawn.x) < 20 && Math.abs(sOut.y - dernierB.outsideSpawn.y) < 20, JSON.stringify(sOut));
   await marcheVers(centre(45, 24));
   const dlgMaj = await fermeDialogue();
   await pause(500);

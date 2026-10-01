@@ -59,6 +59,7 @@ import { Dlr } from "../game/world/Dlr";
 import { LaboMecatroniqueInterior } from "../game/world/LaboMecatroniqueInterior";
 import { AirbnbHumideInterior } from "../game/world/AirbnbHumideInterior";
 import { Audun } from "../game/world/Audun";
+import { ImmeubleAudunInterior } from "../game/world/ImmeubleAudunInterior";
 import { DernierAppartementInterior } from "../game/world/DernierAppartementInterior";
 import { CarrefourInterior } from "../game/world/CarrefourInterior";
 import { Soller } from "../game/world/Soller";
@@ -101,6 +102,7 @@ const MAP_NAMES: Record<MapId, string> = {
   laboMecatronique: "Laboratoire mécatronique",
   airbnbHumide: "AirBnb humide",
   audun: "Audun-le-Tiche",
+  hallImmeuble: "Entrée de l'immeuble",
   dernierAppartement: "Dernier appartement",
   carrefour: "Carrefour",
   soller: "Port de Sóller",
@@ -249,6 +251,7 @@ const dlr = new Dlr();
 const laboMecatronique = new LaboMecatroniqueInterior();
 const airbnbHumide = new AirbnbHumideInterior();
 const audun = new Audun();
+const hallImmeuble = new ImmeubleAudunInterior();
 const dernierAppartement = new DernierAppartementInterior();
 const carrefour = new CarrefourInterior();
 const soller = new Soller();
@@ -297,6 +300,9 @@ const TELEPORTS: Teleport[] = [
   { label: "Audun — devant le Dernier appartement", map: "audun", point: () => audun.buildings.find((b) => b.door === "dernierAppartement")!.outsideSpawn },
   { label: "Audun — devant le Carrefour", map: "audun", point: () => audun.buildings.find((b) => b.door === "carrefour")!.outsideSpawn },
   { label: "Audun — verger de mirabelliers", map: "audun", point: () => ({ x: 7.5 * TILE, y: 14.5 * TILE }) },
+  { label: "Entrée de l'immeuble — hall", map: "hallImmeuble", point: () => hallImmeuble.spawn },
+  { label: "Entrée de l'immeuble — boîtes aux lettres", map: "hallImmeuble", point: () => ({ x: hallImmeuble.mailboxes.x, y: hallImmeuble.mailboxes.y - TILE }) },
+  { label: "Entrée de l'immeuble — ascenseur en panne", map: "hallImmeuble", point: () => ({ x: hallImmeuble.elevator.x, y: hallImmeuble.elevator.y + TILE }) },
   { label: "Dernier appartement — entrée", map: "dernierAppartement", point: () => dernierAppartement.spawn },
   { label: "Dernier appartement — près du Propriétaire", map: "dernierAppartement", point: () => ({ x: dernierAppartement.proprietaireSpot.x, y: dernierAppartement.proprietaireSpot.y + 2 * TILE }) },
   { label: "Carrefour — entrée", map: "carrefour", point: () => carrefour.spawn },
@@ -1221,7 +1227,7 @@ const SCENARIOS: Scenario[] = [
       d.inventory.cle_boite_aux_lettres = 1;
       addUnique(d.flags.seen, "map:audun", "audun_arrivee");
       addUnique(d.flags.talkedTo, "proprietaire");
-      placeAt(d, "dernierAppartement", { x: dernierAppartement.mailboxes.x, y: dernierAppartement.mailboxes.y - TILE });
+      placeAt(d, "hallImmeuble", { x: hallImmeuble.mailboxes.x, y: hallImmeuble.mailboxes.y - TILE });
       return d;
     }
   },
