@@ -1191,13 +1191,13 @@ fin) :
  "Hmm, hmm. Une chouette et un hérisson ? Partis ce matin.",
  "Hmm, hmm. Ils ont rendu l'appartement. Il est tout vide.",
  "Mais leur courrier arrive toujours. Tiens, la clé de la boîte.",
- "Elle est dans l'entrée. Regarde dedans, petite pieuvre."]
+ "Elle est en bas, dans l'entrée. Regarde dedans, petite pieuvre."]
 ```
 Message système à la remise : « Tu as reçu : Clé de la boîte aux lettres. »
 
 Propriétaire, **pendant** (reparlé avant d'avoir lu la lettre) :
 ```ts
-["Hmm, hmm. La boîte aux lettres est dans l'entrée.",
+["Hmm, hmm. La boîte aux lettres est en bas, dans l'entrée.",
  "Tu as la clé. Il n'y a plus qu'à tourner !"]
 ```
 

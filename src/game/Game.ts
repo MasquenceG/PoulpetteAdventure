@@ -518,10 +518,10 @@ const PROPRIETAIRE_BEFORE = [
   "Hmm, hmm. Une chouette et un hérisson ? Partis ce matin.",
   "Hmm, hmm. Ils ont rendu l'appartement. Il est tout vide.",
   "Mais leur courrier arrive toujours. Tiens, la clé de la boîte.",
-  "Elle est dans l'entrée. Regarde dedans, petite pieuvre."
+  "Elle est en bas, dans l'entrée. Regarde dedans, petite pieuvre."
 ];
 const PROPRIETAIRE_DURING = [
-  "Hmm, hmm. La boîte aux lettres est dans l'entrée.",
+  "Hmm, hmm. La boîte aux lettres est en bas, dans l'entrée.",
   "Tu as la clé. Il n'y a plus qu'à tourner !"
 ];
 const PROPRIETAIRE_AFTER = [
