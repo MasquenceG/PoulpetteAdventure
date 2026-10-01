@@ -27,6 +27,7 @@ import { LaboMecatroniqueInterior, type LaboPropId } from "./world/LaboMecatroni
 import { AirbnbHumideInterior } from "./world/AirbnbHumideInterior";
 import { Audun, AUDUN_MONSTER_SPAWNS } from "./world/Audun";
 import { DernierAppartementInterior } from "./world/DernierAppartementInterior";
+import { ImmeubleAudunInterior } from "./world/ImmeubleAudunInterior";
 import { CarrefourInterior } from "./world/CarrefourInterior";
 import { Soller, SOLLER_MONSTER_SPAWNS } from "./world/Soller";
 import { HotelSollerInterior } from "./world/HotelSollerInterior";
@@ -213,6 +214,7 @@ const MAP_BACKGROUNDS: Partial<Record<MapId, SpriteId>> = {
 const DARK_BACKDROP_MAPS: ReadonlySet<MapId> = new Set<MapId>([
   "laboMecatronique",
   "airbnbHumide",
+  "hallImmeuble",
   "dernierAppartement",
   "carrefour",
   "hotelSoller",
@@ -516,10 +518,10 @@ const PROPRIETAIRE_BEFORE = [
   "Hmm, hmm. Une chouette et un hérisson ? Partis ce matin.",
   "Hmm, hmm. Ils ont rendu l'appartement. Il est tout vide.",
   "Mais leur courrier arrive toujours. Tiens, la clé de la boîte.",
-  "Elle est dans l'entrée. Regarde dedans, petite pieuvre."
+  "Elle est en bas, dans l'entrée. Regarde dedans, petite pieuvre."
 ];
 const PROPRIETAIRE_DURING = [
-  "Hmm, hmm. La boîte aux lettres est dans l'entrée.",
+  "Hmm, hmm. La boîte aux lettres est en bas, dans l'entrée.",
   "Tu as la clé. Il n'y a plus qu'à tourner !"
 ];
 const PROPRIETAIRE_AFTER = [
@@ -527,6 +529,7 @@ const PROPRIETAIRE_AFTER = [
   "Le bus t'attend. Bon voyage !"
 ];
 const MAILBOX_LOCKED = ["Une rangée de boîtes aux lettres. Elles sont fermées à clé."];
+const ELEVATOR_BROKEN = ["Un panneau est scotché sur l'ascenseur : « HORS SERVICE ». Il faudra prendre l'escalier."];
 const MAILBOX_EMPTY = ["La boîte aux lettres est vide, maintenant."];
 const LETTER_LINES = [
   "Hôtel 5 étoiles, Port de Sóller (Majorque).",
@@ -629,6 +632,7 @@ export class Game {
     laboMecatronique: LaboMecatroniqueInterior;
     airbnbHumide: AirbnbHumideInterior;
     audun: Audun;
+    hallImmeuble: ImmeubleAudunInterior;
     dernierAppartement: DernierAppartementInterior;
     carrefour: CarrefourInterior;
     soller: Soller;
@@ -738,6 +742,7 @@ export class Game {
       laboMecatronique: new LaboMecatroniqueInterior(),
       airbnbHumide: new AirbnbHumideInterior(),
       audun: new Audun(),
+      hallImmeuble: new ImmeubleAudunInterior(),
       dernierAppartement: new DernierAppartementInterior(),
       carrefour: new CarrefourInterior(),
       soller: new Soller(),
@@ -1255,6 +1260,7 @@ export class Game {
         appartementMiteuxChambre: this.maps.appartementMiteuxChambre.spawn,
         laboMecatronique: this.maps.laboMecatronique.spawn,
         airbnbHumide: this.maps.airbnbHumide.spawn,
+        hallImmeuble: this.maps.hallImmeuble.spawn,
         dernierAppartement: this.maps.dernierAppartement.spawn,
         carrefour: this.maps.carrefour.spawn,
         hotelSoller: this.maps.hotelSoller.spawn,
@@ -1685,10 +1691,15 @@ export class Game {
       }
     }
 
-    if (this.currentMapId === "dernierAppartement") {
-      if (this.nearTap(wx, wy, this.maps.dernierAppartement.mailboxes)) {
+    if (this.currentMapId === "hallImmeuble") {
+      if (this.nearTap(wx, wy, this.maps.hallImmeuble.mailboxes)) {
         this.audio.play("dialogue");
         this.openMailbox();
+        return;
+      }
+      if (this.nearTap(wx, wy, this.maps.hallImmeuble.elevator)) {
+        this.audio.play("dialogue");
+        this.dialogue.show("Ascenseur", ELEVATOR_BROKEN);
         return;
       }
     }
@@ -2434,7 +2445,8 @@ export class Game {
       tile === Tile.DoorCarrefour ||
       tile === Tile.DoorHotel ||
       tile === Tile.DoorRestaurant ||
-      tile === Tile.DoorChambre44;
+      tile === Tile.DoorChambre44 ||
+      tile === Tile.DoorStairs;
     if (!isDoor && tile !== Tile.Exit && !onBoat && !onBus) {
       this.portalArmed = true; // sortie de la zone : le portail se réarme
       return;
@@ -2526,7 +2538,7 @@ export class Game {
     ) {
       const target: MapId =
         tile === Tile.DoorDernierApp
-          ? "dernierAppartement"
+          ? "hallImmeuble"
           : tile === Tile.DoorCarrefour
             ? "carrefour"
             : tile === Tile.DoorHotel
@@ -2544,12 +2556,22 @@ export class Game {
         }
         this.saveNow();
       });
+    } else if (tile === Tile.DoorStairs) {
+      // Pied de l'escalier du hall : on monte au Dernier appartement
+      this.audio.play("portal");
+      this.startFade(() => {
+        this.enterMap("dernierAppartement", this.maps.dernierAppartement.spawn);
+        this.saveNow();
+      });
     } else if (tile === Tile.Exit) {
       this.audio.play("portal");
       const from = this.currentMapId;
       this.startFade(() => {
-        if (from === "dernierAppartement" || from === "carrefour") {
-          const doorKind = from === "dernierAppartement" ? "dernierAppartement" : "carrefour";
+        if (from === "dernierAppartement") {
+          // On redescend l'escalier : arrivée au pied de l'escalier du hall
+          this.enterMap("hallImmeuble", this.maps.hallImmeuble.returnFromStairs);
+        } else if (from === "hallImmeuble" || from === "carrefour") {
+          const doorKind = from === "hallImmeuble" ? "dernierAppartement" : "carrefour";
           const door = this.maps.audun.buildings.find((b) => b.door === doorKind)!;
           this.enterMap("audun", door.outsideSpawn);
         } else if (from === "hotelSoller" || from === "restaurantPaella") {
@@ -2907,6 +2929,31 @@ export class Game {
           ctx.fillRect(x * TILE + 3, y * TILE + 4, TILE - 6, 3);
           ctx.fillRect(x * TILE + 3, y * TILE + 14, TILE - 6, 3);
           ctx.fillRect(x * TILE + 3, y * TILE + 24, TILE - 6, 3);
+        } else if (tile === Tile.ElevatorDoor) {
+          // Porte d'ascenseur métallique, bouton d'appel et panneau « hors service » de travers
+          ctx.fillStyle = "#6f7b83";
+          ctx.fillRect(x * TILE + 1, y * TILE + 2, TILE - 2, TILE - 4);
+          ctx.fillStyle = "#2f363b";
+          ctx.fillRect((x + 1) * TILE - 2, y * TILE + 2, 2, TILE - 4);
+          if (this.map.get(x + 1, y) !== Tile.ElevatorDoor) {
+            ctx.fillStyle = "#d8d2a0";
+            ctx.fillRect(x * TILE + 4, y * TILE + 10, 12, 9);
+            ctx.fillStyle = "#c0392b";
+            ctx.fillRect(x * TILE + 6, y * TILE + 13, 8, 2);
+            ctx.fillStyle = "#d94a3a";
+            ctx.fillRect(x * TILE + 23, y * TILE + 12, 4, 4);
+          }
+        } else if (tile === Tile.DoorStairs) {
+          // Marches de l'escalier qui monte, vues de face
+          ctx.fillStyle = "#6e5f4e";
+          ctx.fillRect(x * TILE, y * TILE, TILE, TILE);
+          for (let i = 0; i < 4; i++) {
+            ctx.fillStyle = i % 2 === 0 ? "#b5a58d" : "#9a8a72";
+            ctx.fillRect(x * TILE + 3 + i, y * TILE + 3 + i * 7, TILE - 6 - i * 2, 6);
+          }
+          ctx.fillStyle = "#4a3f33";
+          ctx.fillRect(x * TILE, y * TILE, 2, TILE);
+          ctx.fillRect(x * TILE + TILE - 2, y * TILE, 2, TILE);
         } else if (tile === Tile.GardenRack) {
           // Petits plants rouges et verts en rayon
           ctx.fillStyle = "#d94a3a";
@@ -2981,6 +3028,8 @@ export class Game {
       this.drawAirbnbHumideDecor(ctx);
     } else if (this.currentMapId === "audun") {
       this.drawAudunDecor(ctx);
+    } else if (this.currentMapId === "hallImmeuble") {
+      this.drawHallImmeubleDecor(ctx);
     } else if (this.currentMapId === "dernierAppartement") {
       this.drawDernierAppartementDecor(ctx);
     } else if (this.currentMapId === "carrefour") {
@@ -3037,7 +3086,17 @@ export class Game {
     for (const b of this.maps.audun.buildings) this.drawOutlinedLabel(ctx, b.name, b.labelX, b.labelY - 8);
   }
 
-  /** Dernier appartement : fenêtre sur la pluie, étiquettes des boîtes aux lettres et du bureau. */
+  /** Entrée de l'immeuble : étiquettes des boîtes aux lettres, de l'ascenseur en panne et de l'escalier. */
+  private drawHallImmeubleDecor(ctx: CanvasRenderingContext2D): void {
+    const hall = this.maps.hallImmeuble;
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    this.drawOutlinedLabel(ctx, "boîtes aux lettres", hall.mailboxes.x, hall.mailboxes.y - 24);
+    this.drawOutlinedLabel(ctx, "ascenseur", hall.elevator.x, hall.elevator.y + 34);
+    this.drawOutlinedLabel(ctx, "escalier", hall.stairs.x, hall.stairs.y + 34);
+  }
+
+  /** Dernier appartement : fenêtre sur la pluie, étiquette du bureau. */
   private drawDernierAppartementDecor(ctx: CanvasRenderingContext2D): void {
     const room = this.maps.dernierAppartement;
     // Fenêtre sur le mur du haut, pluie fine derrière
@@ -3047,7 +3106,6 @@ export class Game {
     for (let i = 0; i < 6; i++) ctx.fillRect(room.window.x - 18 + i * 7, TILE * 0.25 + (i % 2) * 5, 1, 7);
     ctx.font = "10px monospace";
     ctx.textAlign = "center";
-    this.drawOutlinedLabel(ctx, "boîtes aux lettres", room.mailboxes.x, room.mailboxes.y - 24);
     this.drawOutlinedLabel(ctx, "bureau", 6.5 * TILE, 3.5 * TILE + 20);
   }
 

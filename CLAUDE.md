@@ -239,7 +239,7 @@ Beta 1**.
   attente de l'avis de l'utilisateur) : sixième et septième cartes, jouables en
   **placeholders** (formes géométriques, aucun asset). `Audun.ts` (48×36 :
   verger de mirabelliers, terre rouge, brique, route au nord, bus à l'est) +
-  intérieurs `DernierAppartementInterior` (Propriétaire, boîtes aux lettres) et
+  intérieurs `ImmeubleAudunInterior` (entrée : boîtes aux lettres, ascenseur en panne, escalier), `DernierAppartementInterior` (étage : Propriétaire) et
   `CarrefourInterior` (Plant de tomate cerise) ; `Soller.ts` (60×44 : baie à
   gauche, plage, promenade, bus au sud-est) + `HotelSollerInterior` (hall, une
   seule porte ouvrante), `Chambre44Interior` (Bébé-Poulpette),
@@ -380,7 +380,7 @@ l'écran « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1
 - `src/game/world/` — `GuilisIsland` (hub : maison, ponton, huîtres),
   `DodoIsland` (haut-fonds, récifs, jardin de cassonade), `HomeInterior`
   (lit, établi — amélioration désactivée pour l'instant, voir « Contenu retiré »),
-  `Dlr` (DLR, 60×44 : route à l'ouest, labo, AirBnb humide, arrêt de bus ; intérieurs `LaboMecatroniqueInterior`, `AirbnbHumideInterior`), `Audun` (48×36 ; `DernierAppartementInterior`, `CarrefourInterior`), `Soller` (60×44 ; `HotelSollerInterior`, `Chambre44Interior`, `RestaurantPaellaInterior`), `Normandie` (60×44, très grande : mer au nord, bocage sur les autres bords,
+  `Dlr` (DLR, 60×44 : route à l'ouest, labo, AirBnb humide, arrêt de bus ; intérieurs `LaboMecatroniqueInterior`, `AirbnbHumideInterior`), `Audun` (48×36 ; `ImmeubleAudunInterior`, `DernierAppartementInterior`, `CarrefourInterior`), `Soller` (60×44 ; `HotelSollerInterior`, `Chambre44Interior`, `RestaurantPaellaInterior`), `Normandie` (60×44, très grande : mer au nord, bocage sur les autres bords,
   bâtiments posés en dur sans fonction de gameplay — pas encore accessible en
   jeu, aucun trajet en bateau ni PNJ ; voir GAME_DESIGN.md section 4).
   Les ressources ramassables (huîtres, cassonade) sont à usage unique : une

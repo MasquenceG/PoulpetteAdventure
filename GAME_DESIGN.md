@@ -662,7 +662,7 @@ avec le game-master.
 
 | Nom | Position | Description |
 | --- | --- | --- |
-| **Dernier appartement** | Centre de la carte, façade de brique | **Bâtiment accessible, ouvert dès le début.** Intérieur : une seule pièce, comme le Premier appartement de Normandie — vide, cartons empilés, un bureau pour le **Propriétaire**, une fenêtre sur la pluie. Près de la porte, l'**entrée de l'immeuble** : une rangée de **boîtes aux lettres** (zone tapable) dont l'une contient la **lettre de l'hôtel de Port de Sóller** (voir section 6). |
+| **Dernier appartement** | Centre de la carte, façade de brique | **Bâtiment accessible, ouvert dès le début, en deux cartes en enfilade.** La porte de la façade mène à l'**Entrée de l'immeuble** (`hallImmeuble`, rez-de-chaussée) : une rangée de **boîtes aux lettres** (zone tapable) dont l'une contient la **lettre de l'hôtel de Port de Sóller** (voir section 6), un **ascenseur en panne** (zone tapable, « Hors service ») et un **escalier** qui monte au **Dernier appartement** (étage, `dernierAppartement`) : une seule pièce, comme le Premier appartement de Normandie — vide, cartons empilés, un bureau pour le **Propriétaire**, une fenêtre sur la pluie. L'escalier fonctionne dans les deux sens. |
 | **Carrefour** (le magasin) | Bord de carte, côté route | **Bâtiment accessible** (grande enseigne, **nom gardé tel quel**, décision de l'utilisateur). Intérieur : rayons, caddies, caisse sans caissier ; le **Plant de tomate cerise** se prend au rayon jardinerie, tap, une seule fois (voir section 3). |
 | **Arrêt de bus** | Bord de carte, côté opposé au verger | **Pas un bâtiment** : zone ouverte, comme à DLR. C'est là que Poulpette arrive et repart (bus présent en permanence). Une fois la lettre lue, **Majorque** y est proposé. |
 
@@ -758,7 +758,8 @@ flowchart LR
     Labo(["🔬 Laboratoire mécatronique<br/>intérieur"])
     AirBnb(["🏚️ AirBnb humide<br/>intérieur"])
     Audun(["🏘️ Audun-le-Tiche<br/>placeholders"])
-    DernierApp(["🏚️ Dernier appartement<br/>intérieur"])
+    HallImmeuble(["🏢 Entrée de l'immeuble<br/>intérieur"])
+    DernierApp(["🏚️ Dernier appartement<br/>intérieur, à l'étage"])
     Carrefour(["🛒 Carrefour<br/>intérieur"])
     Soller(["🏖️ Port de Sóller<br/>Majorque, écrite"])
     Hotel(["🏨 Hôtel 5 étoiles<br/>intérieur"])
@@ -782,7 +783,8 @@ flowchart LR
     DLR <-->|porte| Labo
     DLR <-->|porte, débloquée par la clé de la table de pique-nique| AirBnb
     DLR -.->|bus, débloqué par Christof| Audun
-    Audun <-.->|porte| DernierApp
+    Audun <-.->|porte| HallImmeuble
+    HallImmeuble <-.->|escalier| DernierApp
     Audun <-.->|porte| Carrefour
     Audun -.->|bus, proposé après la lettre de la boîte aux lettres| Soller
     Soller <-.->|porte| Hotel
@@ -1160,8 +1162,8 @@ courses, quartier tranquille — sont **rejetées** et supprimées).
   2. Elle entre dans le **Dernier appartement** et parle au **Propriétaire**.
      Il lui apprend que ChatChoux et Choupisson ont rendu l'appartement, et
      lui **donne la clé de la boîte aux lettres**.
-  3. Dans l'entrée de l'immeuble (intérieur du Dernier appartement, près de la
-     porte), elle ouvre la **boîte aux lettres** avec la clé : elle y trouve
+  3. Elle redescend l'escalier jusqu'à l'**entrée de l'immeuble** (rez-de-chaussée,
+     intérieur `hallImmeuble`), où elle ouvre la **boîte aux lettres** avec la clé : elle y trouve
      la **lettre de demande de satisfaction de l'hôtel 5 étoiles de Port de
      Sóller (Majorque)**, adressée à ChatChoux et Choupisson. Elle comprend
      qu'elle doit aller à Majorque.
@@ -1189,13 +1191,13 @@ fin) :
  "Hmm, hmm. Une chouette et un hérisson ? Partis ce matin.",
  "Hmm, hmm. Ils ont rendu l'appartement. Il est tout vide.",
  "Mais leur courrier arrive toujours. Tiens, la clé de la boîte.",
- "Elle est dans l'entrée. Regarde dedans, petite pieuvre."]
+ "Elle est en bas, dans l'entrée. Regarde dedans, petite pieuvre."]
 ```
 Message système à la remise : « Tu as reçu : Clé de la boîte aux lettres. »
 
 Propriétaire, **pendant** (reparlé avant d'avoir lu la lettre) :
 ```ts
-["Hmm, hmm. La boîte aux lettres est dans l'entrée.",
+["Hmm, hmm. La boîte aux lettres est en bas, dans l'entrée.",
  "Tu as la clé. Il n'y a plus qu'à tourner !"]
 ```
 
@@ -1335,9 +1337,11 @@ sanitisation comme les autres (`sanitizeCap…`) :
 **Cartes et interactions** :
 - Audun-le-Tiche : 48×36, bâtiments accessibles = Dernier appartement et
   Carrefour (`addDoor`, porte au centre du mur sud), Arrêt de bus (bus
-  permanent). Dernier appartement : une pièce, avec un objet tapable
-  « boîtes aux lettres » sur le mur près de la porte (une seule zone de tap,
-  une seule boîte ouvrable) et le Propriétaire derrière son bureau.
+  permanent). Dernier appartement en deux cartes : Entrée de l'immeuble
+  (`hallImmeuble`, 12×8 : objet tapable « boîtes aux lettres » sur le mur près de
+  la sortie, une seule zone de tap et une seule boîte ouvrable ; ascenseur en
+  panne tapable ; tuile d'escalier) puis Dernier appartement (14×9, à l'étage :
+  le Propriétaire derrière son bureau, la sortie redescend au pied de l'escalier).
 - Port de Sóller : 60×44, bâtiments accessibles = Hôtel 5 étoiles (+ Chambre
   44 en enfilade), Restaurant de paëlla, Arrêt de bus. Aucun verrou : pas de
   `DoorClosed`.
@@ -1464,9 +1468,13 @@ et à enrichir dès qu'un nom se fige.
   minière, plus petite que Normandie, où il ne fait pas beau. Atteignable en
   bus depuis DLR (voir section 5). **Implémenté (placeholders).**
 - **Dernier appartement** — bâtiment accessible d'Audun-le-Tiche où se tient
-  le Propriétaire ; ChatChoux et Choupisson viennent de le rendre. Sa
-  **boîte aux lettres** (dans l'entrée) contient la lettre de l'hôtel de
-  Port de Sóller. **Implémenté (placeholders).**
+  le Propriétaire, à l'étage ; ChatChoux et Choupisson viennent de le rendre.
+  Sa **boîte aux lettres** (au rez-de-chaussée, dans l'**Entrée de
+  l'immeuble**) contient la lettre de l'hôtel de Port de Sóller.
+  **Implémenté (placeholders).**
+- **Entrée de l'immeuble** (`hallImmeuble`) — rez-de-chaussée du Dernier
+  appartement : boîtes aux lettres, **ascenseur en panne** (panneau « Hors
+  service ») et **escalier** vers l'appartement. **Implémenté (placeholders).**
 - **Carrefour** — le magasin d'Audun-le-Tiche, bâtiment accessible où se
   trouve le Plant de tomate cerise. **Nom gardé tel quel** (décision de
   l'utilisateur, malgré l'enseigne réelle). **Implémenté (placeholders).**

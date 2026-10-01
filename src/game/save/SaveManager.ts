@@ -120,6 +120,7 @@ export type MapId =
   | "laboMecatronique"
   | "airbnbHumide"
   | "audun"
+  | "hallImmeuble"
   | "dernierAppartement"
   | "carrefour"
   | "soller"
@@ -553,6 +554,7 @@ function sanitize(data: Record<string, unknown>): SaveData {
       currentMap === "laboMecatronique" ||
       currentMap === "airbnbHumide" ||
       currentMap === "audun" ||
+      currentMap === "hallImmeuble" ||
       currentMap === "dernierAppartement" ||
       currentMap === "carrefour" ||
       currentMap === "soller" ||

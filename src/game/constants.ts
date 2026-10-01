@@ -152,7 +152,7 @@ export enum Tile {
   Mirabellier = 66,
   /** Mur de brique : façade des bâtiments d'Audun-le-Tiche et ceinture de la ville. */
   BrickWall = 67,
-  /** Portail (non solide) vers le Dernier appartement. Ouvert dès le début. */
+  /** Portail (non solide) vers l'Entrée de l'immeuble du Dernier appartement. Ouvert dès le début. */
   DoorDernierApp = 68,
   /** Portail (non solide) vers le Carrefour (le magasin). Ouvert dès le début. */
   DoorCarrefour = 69,
@@ -182,7 +182,12 @@ export enum Tile {
   /** Table du restaurant avec la paëlla de poulet : solide, tapable. */
   PaellaTable = 80,
   /** Immense poêle à paëlla de la cuisine ouverte : solide, décoratif. */
-  PaellaPan = 81
+  PaellaPan = 81,
+  // Entrée de l'immeuble d'Audun-le-Tiche
+  /** Porte d'ascenseur en panne : solide, tapable (« Hors service »). */
+  ElevatorDoor = 82,
+  /** Départ de l'escalier de l'immeuble : portail (non solide) vers le Dernier appartement. */
+  DoorStairs = 83
 }
 
 export const TILE_COLORS: Record<Tile, string> = {
@@ -267,7 +272,9 @@ export const TILE_COLORS: Record<Tile, string> = {
   [Tile.DoorChambre44]: "#6a3a2a",
   [Tile.MarbleFloor]: "#ece6da",
   [Tile.PaellaTable]: "#e8d8a8",
-  [Tile.PaellaPan]: "#6a6a6a"
+  [Tile.PaellaPan]: "#6a6a6a",
+  [Tile.ElevatorDoor]: "#8f9ba3",
+  [Tile.DoorStairs]: "#8a7a66"
 };
 
 export const SOLID_TILES: ReadonlySet<Tile> = new Set([
@@ -315,7 +322,8 @@ export const SOLID_TILES: ReadonlySet<Tile> = new Set([
   Tile.GardenRack,
   Tile.OchreWall,
   Tile.PaellaTable,
-  Tile.PaellaPan
+  Tile.PaellaPan,
+  Tile.ElevatorDoor
 ]);
 
 /** Tuiles qui déclenchent une transition quand Poulpette marche dessus. */
@@ -338,7 +346,8 @@ export const PORTAL_TILES: ReadonlySet<Tile> = new Set([
   Tile.DoorCarrefour,
   Tile.DoorHotel,
   Tile.DoorRestaurant,
-  Tile.DoorChambre44
+  Tile.DoorChambre44,
+  Tile.DoorStairs
 ]);
 
 /** Multiplicateur de vitesse du joueur selon la tuile (haut-fonds ralentissants). */
