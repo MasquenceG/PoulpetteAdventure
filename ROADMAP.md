@@ -974,9 +974,10 @@ changer) :
 - Chariot fou : chatouillé comme les autres monstres ; défaite « Arrêt
   d'urgence ! » (Kehrbot : « Mise en veille… » + bip triste `sad`).
 - Christof : répliques en français avec le marqueur « (en anglais) ».
-- Carte du monde : trait de bus Luxembourg → DLR (`busFrom`, ligne droite,
-  pas encore de `routeVia`) ; DLR n'apparaît que depuis Luxembourg-Ville et
-  DLR (`Destination.from`), donc pas depuis Normandie.
+- Carte du monde : trait de bus Luxembourg → DLR (`busFrom`) ; DLR est
+  visible de partout dès qu'elle est débloquée (la règle `Destination.from`,
+  « pas depuis Normandie », a été supprimée le 01/10/2026 : voir « Carte du
+  monde simplifiée » plus bas).
 - « Cap sur le Luxembourg » n'est pas modifiée ; « Cap sur DLR » reste
   `active` à l'étape 5. Récompense : 15 XP au retour à Christof.
 - L'AirBnb humide (clé puis PC) est hors quête.
@@ -1063,11 +1064,25 @@ asset) ; chaque entité garde son chemin sprite (planches déclarées dans
       `QUEST_DEFS`, scénarios et formulaires de `/debug`.
 - [x] Chaîne de bus Normandie > Luxembourg > DLR > Audun > Sóller : marqueurs
       `map_marker_audun` / `map_marker_soller` (repli : pastilles `#a8553a` et
-      `#e0a94a`), `Destination.busFrom` et `from` (Audun visible depuis DLR,
-      Audun, Sóller ; Sóller depuis Audun et Sóller), `revealOnly`. Déblocages
-      dérivés (`capDlr.step >= 5`, `capAudun.step >= 3`), sans champ de plus.
+      `#e0a94a`), `Destination.busFrom` (trait de la chaîne), `revealOnly`.
+      Déblocages dérivés (`capDlr.step >= 5`, `capAudun.step >= 3`), sans champ
+      de plus. (Une première version limitait la visibilité par carte avec
+      `Destination.from` ; supprimé, voir « Carte du monde simplifiée ».)
 - [x] Messages à usage unique `audun_arrivee` et `soller_arrivee` (`firstTime`).
 - [x] Test : `scripts/smoke_audun_soller.mjs`.
+- [x] **Carte du monde simplifiée (01/10/2026)** : un lieu débloqué est visible
+      et joignable depuis n'importe quelle carte (`Destination.from` supprimé,
+      `visibleDestinations()` = `!revealOnly || unlocked`). `busFrom` et le tracé
+      en chaîne restent, purement visuels. Luxembourg-Ville (688, 276) → (510, 300)
+      et DLR (836, 300) → (637, 288), sur la route peinte, pour que tous les
+      marqueurs tiennent dans x ∈ [190, 770] (DLR était hors écran sur un écran
+      large : le fond est centré et rogné). Test : `scripts/smoke_carte_monde.mjs`
+      (partie 3 : 7 destinations visibles et cliquables depuis chaque carte, deux
+      écrans, voyage direct).
+- [ ] **À faire côté pixel-artist** : `world_map_bg.lua` (`ANCHORS`, `BUS`,
+      `ROAD_E`, `revue.lua`) dessine encore l'ancienne ancre de Luxembourg-Ville
+      (688, 276) ; recaler sur (510, 300) / DLR (637, 288), et le trait
+      Audun → Sóller (740, 205) → (720, 95).
 - [ ] **Dernière carte « Est de la Moselle frontalière »** : non implémentée.
       Le fondu de Bébé-Poulpette (étape 5) ramène devant l'hôtel avec un écran
       de fin provisoire « À suivre… » (`FIN_PROVISOIRE`, `Game.ts`). Pas de

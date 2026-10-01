@@ -9,6 +9,23 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-01 — branche `claude/carte-monde-simple` : carte du monde simplifiée
+
+- **Un lieu débloqué est accessible de partout** : `Destination.from` supprimé
+  de `WorldMapPanel.ts` ; `visibleDestinations()` ne garde que `revealOnly` +
+  déblocage. Normandie → DLR, Sóller → Guilis, etc. se font directement. Le
+  tracé en chaîne du bus (`busFrom`) reste, purement visuel.
+- **Luxembourg-Ville et DLR repositionnées plus à gauche**, sur la route peinte :
+  Luxembourg (688, 276) → (510, 300), DLR (836, 300) → (637, 288) (hors écran
+  sur un écran large) ; `routeVia` rattaché à DLR (le trait de bus suit la
+  route). Tous les marqueurs sont dans x ∈ [190, 770].
+- Tests : `smoke_carte_monde.mjs` (partie 3 : 7 destinations visibles et
+  cliquables depuis chaque carte, écrans 915×412 et 2553×1177, voyage direct bateau et bus),
+  `smoke_dlr.mjs` (DLR visible depuis Normandie une fois débloquée, absente sinon),
+  `smoke_luxembourg.mjs`, `smoke_dlr_assets.mjs` (nouvelles ancres).
+- Reste (pixel-artist) : le fond peint `world_map_bg` garde l'ancienne ancre de
+  Luxembourg-Ville dans `world_map_bg.lua`.
+
 ### 2026-10-01 — branche `ccr-1b5dbd04-6x4gf1` : Audun-le-Tiche et Port de Sóller implémentés
 
 - **Audun-le-Tiche et Port de Sóller, sixième et septième cartes, jouables en

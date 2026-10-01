@@ -251,7 +251,7 @@ Beta 1**.
   depuis le Sac), `plant_tomate_cerise`, `paella_poulet`. Quêtes « Cap sur
   Audun-le-Tiche » (`capAudun`) et « Cap sur Majorque » (`capMajorque`),
   `SAVE_VERSION` 11. Bus en **chaîne** Normandie > Luxembourg > DLR > Audun >
-  Sóller (`WorldMapPanel` : `busFrom`, `from`). **La dernière carte « Est de la
+  Sóller (`WorldMapPanel` : `busFrom`, tracé purement visuel : un lieu débloqué est visible et joignable depuis n'importe quelle carte). **La dernière carte « Est de la
   Moselle frontalière » n'est PAS implémentée** : le fondu de Bébé-Poulpette
   ramène devant l'hôtel avec un écran de fin provisoire « À suivre… »
   (`FIN_PROVISOIRE` dans `Game.ts`). Dialogues de la doc (≤120 caractères) ;
