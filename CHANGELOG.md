@@ -9,6 +9,23 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-01 — branche `claude/dlr-decor` : 4 décors tapables à DLR
+
+- **La soufflerie, l'antenne-relais, l'abri à vélos et la borne de recharge** :
+  un tap près du décor ouvre une boîte de dialogue d'ambiance (aucune quête,
+  aucun objet). Premier tap : texte complet ; retaps : variante courte, suivie
+  **en mémoire** pour la session (`Game.dlrDecorSeen`), rien dans la sauvegarde
+  (pas de `firstTime`, pas de changement de `SAVE_VERSION`).
+- Zones de tap dans `Dlr.ts::DLR_DECORS`, textes dans
+  `Game.ts::DLR_DECOR_TEXT`, tap géré par `Game.ts::tapDlrDecor` (tap dans la
+  zone, Poulpette à moins d'une tuile). Aucune tuile ajoutée : la grille reste
+  celle de la carte peinte. Repères placeholder dessinés seulement hors carte
+  peinte. Aucun asset touché.
+- Test de fumée : `scripts/smoke_dlr_decor.mjs` (grille identique à
+  `grille_dlr.json`, atteignabilité BFS, hors points d'apparition et voies de
+  charge, marche au joystick, titres et répliques, retap, tap hors zone ou
+  trop loin, sauvegarde inchangée, rechargement).
+
 ### 2026-10-01 — branche `ccr-1b5dbd04-6x4gf1` : Audun-le-Tiche et Port de Sóller implémentés
 
 - **Audun-le-Tiche et Port de Sóller, sixième et septième cartes, jouables en
