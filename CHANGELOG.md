@@ -26,8 +26,23 @@ adapté à un projet solo : date, branche/PR, résumé.
   cliquables depuis chaque carte, écrans 915×412 et 2553×1177, voyage direct bateau et bus),
   `smoke_dlr.mjs` (DLR visible depuis Normandie une fois débloquée, absente sinon),
   `smoke_luxembourg.mjs`, `smoke_dlr_assets.mjs` (nouvelles ancres).
-- Reste (pixel-artist) : le fond peint `world_map_bg` garde l'ancienne ancre de
-  Luxembourg-Ville dans `world_map_bg.lua`, à recaler sur les nouvelles ancres.
+- **Fond de la carte du monde recalé (pixel-artist, Aseprite)** :
+  `world_map_bg.png` (960×432) redessiné par `world_map_bg.lua`, qui lit
+  désormais ancres et `routeVia` dans `WorldMapPanel.ts` et échoue si un point
+  ambré du bus sort du centre de la route peinte. Route Normandie →
+  Luxembourg-Ville → DLR, tout droit sous le trait DLR → Audun-le-Tiche, puis
+  jusqu'au bord est (plus rien à l'ancienne ancre (688, 276)) ; clairière de
+  prairie sous les marqueurs à terre ; couloir libre sous le trait Audun →
+  Sóller ; petite île de Majorque sous Port de Sóller (jetée, voilier, maison
+  ocre, pins).
+- **Marqueurs `map_marker_audun`** (chevalement de mine rouille `#a8553a`,
+  maison grise à pignon d'ardoise) **et `map_marker_soller`** (maison ocre
+  `#e0a94a` à volets verts, palmier, plage), générés par `marqueurs.lua only=…`
+  et livrés : plus aucune pastille placeholder sur la carte du monde.
+  `revue.lua` montre les 7 destinations et les 4 traits de bus.
+- Tests : `smoke_carte_monde.mjs` (fond 960×432, planches 96×32, 7 médaillons
+  crème, teinte des anciennes pastilles limitée à la vignette, planches
+  chargées) ; `smoke_audun_soller.mjs` (marqueurs dessinés au lieu des pastilles).
 
 ### 2026-10-01 — branche `ccr-1b5dbd04-6x4gf1` : Audun-le-Tiche et Port de Sóller implémentés
 

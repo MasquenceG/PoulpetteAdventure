@@ -139,7 +139,7 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `prop_table_cle` | rien (veste et clé non peintes : la table ne disait pas qu'il y avait un objet à prendre) | 40×32 × 2 (1 pixel = 1 unité) | ✅ dessiné avec Aseprite (étape 8, `assets-src/objets/table_cle/`), posé par le moteur sur la table du fond de Clausen : frame 0 veste + clé, frame 1 veste seule une fois la clé dans le Sac ; avis de l'utilisateur attendu |
 | `npc_charel`, `npc_dede`, `npc_petit_choupisson` | placeholders (déclarés, non livrés) | voir fiche étape 8 | description de `GAME_DESIGN.md`/`ROADMAP.md` (étape 8, pas encore dessiné) |
 | `item_cle_appartement` | pastille de couleur | natif 68×68 → 26 px CSS | fiche étape 8 |
-| `world_map_bg`, `map_marker_guilis`/`_dodo`/`_normandie`/`_luxembourg`, `map_poulpette` | ✅ dessinés avec Aseprite (`assets-src/ui/carte_monde/`), avis de l'utilisateur attendu | 960×432 ; 32×32 × 3 par destination ; 24×24 × 4 (unités monde, zoom entier) | fiche étape 8 |
+| `world_map_bg`, `map_marker_guilis`/`_dodo`/`_normandie`/`_luxembourg`/`_dlr`/`_audun`/`_soller`, `map_poulpette` | ✅ dessinés avec Aseprite (`assets-src/ui/carte_monde/`), avis de l'utilisateur attendu | 960×432 ; 32×32 × 3 par destination ; 24×24 × 4 (unités monde, zoom entier) | fiche étape 8 |
 
 Les planches `tile_*` et `prop_*` déclarées dans `Sprites.ts` ne servent plus
 depuis les cartes peintes : à retirer à la fin, pas à dessiner.
@@ -1079,16 +1079,25 @@ asset) ; chaque entité garde son chemin sprite (planches déclarées dans
       large : le fond est centré et rogné). Test : `scripts/smoke_carte_monde.mjs`
       (partie 3 : 7 destinations visibles et cliquables depuis chaque carte, deux
       écrans, voyage direct).
-- [ ] **À faire côté pixel-artist** : `world_map_bg.lua` (`ANCHORS`, `BUS`,
-      `ROAD_E`, `revue.lua`) dessine encore l'ancienne ancre de Luxembourg-Ville
-      (688, 276) ; recaler sur (510, 300) / DLR (637, 288) et Audun (740, 254),
-      Sóller restant en (720, 95).
+- [x] **Fond de la carte du monde recalé (pixel-artist, 01/10/2026, avis de
+      l'utilisateur attendu)** : `world_map_bg.lua` lit les ancres et les
+      `routeVia` dans `WorldMapPanel.ts` (le build échoue si un point ambré du
+      bus n'est pas au centre de la route peinte). Route de terre Normandie →
+      Luxembourg-Ville (510, 300) → DLR (637, 288), tout droit sous le trait
+      DLR → Audun-le-Tiche (740, 254), puis jusqu'au bord est ; clairière de
+      prairie sous chaque marqueur à terre (ni arbre ni colline dans le cadre
+      du marqueur, du pion et du nom) ; couloir libre sous le trait Audun →
+      Sóller ; petite île de Majorque sous Port de Sóller (720, 95) avec jetée,
+      voilier, maison ocre et pins. Marqueurs `map_marker_audun` (chevalement
+      de mine rouille, maison grise) et `map_marker_soller` (maison ocre,
+      palmier, plage) livrés : plus de pastille placeholder.
 - [ ] **Dernière carte « Est de la Moselle frontalière »** : non implémentée.
       Le fondu de Bébé-Poulpette (étape 5) ramène devant l'hôtel avec un écran
       de fin provisoire « À suivre… » (`FIN_PROVISOIRE`, `Game.ts`). Pas de
       retour prévu depuis cette carte (aller simple, à confirmer).
-- [ ] Sprites, cartes peintes, marqueurs et icônes : à dessiner (agent
-      `pixel-artist`) sur demande de l'utilisateur.
+- [ ] Sprites, cartes peintes et icônes : à dessiner (agent `pixel-artist`)
+      sur demande de l'utilisateur (les marqueurs de la carte du monde sont
+      faits).
 
 **Choix par défaut retenus à l'implémentation** (à valider avec le
 game-master / l'utilisateur) :

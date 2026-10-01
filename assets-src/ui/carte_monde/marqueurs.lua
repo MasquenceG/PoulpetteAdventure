@@ -1,6 +1,7 @@
 -- Generateur des sprites de la carte du monde (PoulpetteAdventure) :
 --   map_marker_guilis.pxs, map_marker_dodo.pxs, map_marker_normandie.pxs,
---   map_marker_luxembourg.pxs (32x32, 3 frames : normal / selectionne /
+--   map_marker_luxembourg.pxs, map_marker_dlr.pxs, map_marker_audun.pxs,
+--   map_marker_soller.pxs (32x32, 3 frames : normal / selectionne /
 --   verrouille) et map_poulpette.pxs (24x24, 4 frames de respiration).
 --
 --   .\ase.ps1 lua assets-src\ui\carte_monde\marqueurs.lua --out assets-src\ui\carte_monde

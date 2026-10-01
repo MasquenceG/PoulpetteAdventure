@@ -8,7 +8,7 @@
 // jamais deux conteneurs séparés — voir CLAUDE.md) :
 //   docker run --rm -v "${PWD}:/app" -v "${PWD}\scripts\shots:/out" -e SHOTS_DIR=/out -w /app mcr.microsoft.com/playwright:v1.48.0-jammy sh -c "npm install --silent --no-save playwright-core@1.48.0 >/dev/null 2>&1; npm run build >/tmp/b.log 2>&1 || cat /tmp/b.log; npx vite preview --port 4173 --host 127.0.0.1 >/tmp/v.log 2>&1 & sleep 6; node scripts/smoke_carte_monde.mjs"
 import { chromium } from "playwright-core";
-import { mkdirSync } from "node:fs";
+import { mkdirSync, readFileSync } from "node:fs";
 import { decodePng } from "./png.mjs";
 
 const T = 32;
@@ -168,12 +168,45 @@ const DEPARTS = [
   { carte: "soller", x: 55.5 * T32, y: 38.5 * T32, via: "bus", vers: "luxembourg", cap: "bus" }
 ];
 const TOUTES = Object.keys(ANCRES);
-// Audun-le-Tiche et Port de Sóller n'ont pas encore leur marqueur dessiné : pastille placeholder (couleur
-// de la destination, anneau doré ffd76a quand elle est sélectionnée) au lieu du médaillon crème.
-const PASTILLE = { audun: "a8553a", soller: "e0a94a" };
-const nMarqueur = (img, dpr, sc, pos, id) =>
-  compte(img, dpr, sc, pos, "f7eecb", -16, -16, 16, 16) + (PASTILLE[id] ? compte(img, dpr, sc, pos, PASTILLE[id], -16, -16, 16, 16) : 0);
+// Les 7 marqueurs sont dessinés (médaillon crème). Audun-le-Tiche et Port de Sóller gardent la teinte de
+// leur ancienne pastille placeholder (#a8553a, #e0a94a) dans leur vignette : on compte ces pixels dans la
+// frame « normal » du PNG livré, et à l'écran il ne doit y en avoir guère plus (une pastille pleine de
+// 32×32 en mettrait ~15 fois plus), ni guère moins (vignette bien dessinée).
+const nMarqueur = (img, dpr, sc, pos) => compte(img, dpr, sc, pos, "f7eecb", -16, -16, 16, 16);
 const nDore = (img, dpr, sc, pos) => compte(img, dpr, sc, pos, "efc321", -17, -18, 17, 17) + compte(img, dpr, sc, pos, "ffd76a", -20, -20, 20, 20);
+const PASTILLE = { audun: "a8553a", soller: "e0a94a" };
+const png = (nom) => decodePng(readFileSync(`public/assets/${nom}.png`));
+/** Pixels d'une couleur dans la frame `f` (32×32) d'une planche de marqueur. */
+function pixelsFrame(img, hex, f = 0) {
+  const cible = parseInt(hex, 16);
+  let n = 0;
+  for (let y = 0; y < 32; y++) {
+    for (let x = f * 32; x < f * 32 + 32; x++) {
+      const i = (y * img.width + x) * 4;
+      if (img.pixels[i + 3] > 0 && ((img.pixels[i] << 16) | (img.pixels[i + 1] << 8) | img.pixels[i + 2]) === cible) n++;
+    }
+  }
+  return n;
+}
+{
+  const fond = png("world_map_bg");
+  verifie("world_map_bg.png livré en 960×432 (sinon le moteur l'ignore)", fond.width === 960 && fond.height === 432, `${fond.width}×${fond.height}`);
+  for (const id of TOUTES) {
+    const m = png(`map_marker_${id}`);
+    verifie(`map_marker_${id}.png livré en 3 frames 32×32`, m.width === 96 && m.height === 32, `${m.width}×${m.height}`);
+  }
+  for (const [id, hex] of Object.entries(PASTILLE)) {
+    const n = pixelsFrame(png(`map_marker_${id}`), hex);
+    verifie(`map_marker_${id} : teinte de l'ancienne pastille (#${hex}) gardée dans la vignette`, n >= 15 && n <= 120, `${n} px`);
+  }
+}
+/** Pas de pastille placeholder : la teinte n'occupe à l'écran que la place de la vignette livrée (k² px par pixel du sprite). */
+function sansPastille(img, dpr, sc, pos, id) {
+  const k2 = (sc * dpr) ** 2;
+  const attendu = pixelsFrame(png(`map_marker_${id}`), PASTILLE[id]) * k2;
+  const vu = compte(img, dpr, sc, pos, PASTILLE[id], -20, -20, 20, 20);
+  return { ok: vu >= 0.5 * attendu && vu <= 1.2 * attendu, detail: `${vu} px vus, ${attendu} attendus (vignette)` };
+}
 verifie("7 destinations connues du test", TOUTES.length === 7, TOUTES.join(","));
 verifie(
   "Marqueurs dans la zone sûre x ∈ [190, 770] (visibles sur tout écran)",
@@ -223,9 +256,20 @@ for (const [ecran, vp, dpr] of [
     for (const id of TOUTES) {
       const pos = css(...ANCRES[id]);
       const dedans = pos.x - 16 * sc >= 0 && pos.x + 16 * sc <= vp.width && pos.y - 16 * sc >= 0 && pos.y + 16 * sc <= vp.height;
-      const creme = nMarqueur(base, dpr, sc, pos, id);
-      verifie(`${nom} : ${id} visible (marqueur entier à l'écran, médaillon ou pastille)`, dedans && creme > 300, `${Math.round(pos.x)},${Math.round(pos.y)} ${creme} px`);
+      const creme = nMarqueur(base, dpr, sc, pos);
+      verifie(`${nom} : ${id} visible (marqueur entier à l'écran, médaillon crème)`, dedans && creme > 300, `${Math.round(pos.x)},${Math.round(pos.y)} ${creme} px`);
+      if (PASTILLE[id] && id !== dep.carte) {
+        // (sur la carte de départ, le pion de Poulpette couvre le haut de la vignette)
+        const s = sansPastille(base, dpr, sc, pos, id);
+        verifie(`${nom} : ${id} dessiné avec sa vignette, plus de pastille placeholder`, s.ok, s.detail);
+      }
     }
+    const charges = await p.evaluate(() => performance.getEntriesByType("resource").map((r) => r.name.split("/").pop()));
+    verifie(
+      `${nom} : planches world_map_bg, map_marker_audun et map_marker_soller chargées`,
+      ["world_map_bg.png", "map_marker_audun.png", "map_marker_soller.png"].every((f) => charges.includes(f)),
+      charges.filter((f) => f.startsWith("map_") || f.startsWith("world_")).join(",")
+    );
     // Chaque marqueur est cliquable : le tap le sélectionne (plus de liseré doré qu'avant)
     let avant = base;
     for (const id of TOUTES) {

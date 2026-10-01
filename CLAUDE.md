@@ -300,6 +300,9 @@ Beta 1**.
   l'avis de l'utilisateur) : `world_map_bg` 960×432, un marqueur par
   destination (`map_marker_<lieu>`, 32×32 × 3) et `map_poulpette` 24×24 × 4,
   `assets-src/ui/carte_monde/`. Test de fumée : `scripts/smoke_carte_monde.mjs`.
+  Recalé sur les nouvelles ancres (branche `claude/carte-monde-simple`, avis
+  attendu) : ancres et route du bus lues dans `WorldMapPanel.ts`, île de
+  Majorque sous Port de Sóller, marqueurs `map_marker_audun`/`_soller` livrés.
 - **Bouton du menu et panneau du Sac** (branche `claude/interface-menu-sac`,
   en attente de l'avis de l'utilisateur) : sprites `ui_*` de
   `assets-src/ui/interface/`, dessinés en « pixels d'interface » (entier de

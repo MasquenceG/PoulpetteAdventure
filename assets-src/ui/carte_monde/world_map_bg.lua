@@ -14,14 +14,20 @@
 --   - Iles recalculees depuis la grille du jeu a 3 px par case (meme code que
 --     guilis.lua / dodo.lua, pas une reduction de leurs images) ; la grille du
 --     Dodo est controlee contre cartes/dodo/grille_dodo.json.
---   - Normandie et Luxembourg-Ville restent generiques (pas de divulgachage) :
---     bocage, bois, collines, la route.
+--   - Les lieux du continent (Normandie, Luxembourg-Ville, DLR,
+--     Audun-le-Tiche) restent generiques (pas de divulgachage : le fond est
+--     le meme avant deblocage) : bocage, bois, collines, la route, et une
+--     clairiere de prairie sous chaque marqueur.
+--   - Majorque (Port de Soller) : petite ile dessinee d'apres la vraie, en
+--     mer au nord-est (01/10/2026).
 --   - Aucun texte (les noms sont dessines par le code), palette fermee, une
 --     lumiere en haut a gauche.
 --
--- Les ancres ci-dessous doivent rester identiques a DESTINATIONS
--- (WorldMapPanel.ts) : les iles sont placees pour que le marqueur et le pion
--- de Poulpette ne cachent ni la maison des Guilis ni le lagon du Dodo.
+-- Les ancres et la route du bus sont LUES dans DESTINATIONS
+-- (WorldMapPanel.ts) : changer une ancre la-bas puis reconstruire. Les iles
+-- sont placees pour que le marqueur et le pion de Poulpette ne cachent ni la
+-- maison des Guilis ni le lagon du Dodo (si leur ancre bouge, recaler
+-- GU.ox/DO.ox plus bas).
 --
 -- Sortie : build\world_map_bg.aseprite (calques sol / decor),
 -- build\world_map_bg.png (livre dans public/assets/), agrandissements de

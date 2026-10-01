@@ -691,8 +691,15 @@ async function majAncres() {
 }
 const BTN_VOYAGE = { x: VP.width - 200 - 20 + 100, y: VP.height - 46 - 16 + 23 };
 const FERMER_CARTE = { x: VP.width - 36, y: 32 };
-const COUL_AUDUN = "a8553a"; // pastille placeholder d'Audun-le-Tiche
-const COUL_SOLLER = "e0a94a"; // pastille placeholder de Port de Sóller
+// Marqueurs livrés (map_marker_audun / map_marker_soller) : médaillon crème, comme les autres ; leurs
+// vignettes gardent la teinte des anciennes pastilles (#a8553a, #e0a94a), en petite quantité.
+const CREME = "f7eecb";
+const COUL_AUDUN = "a8553a";
+const COUL_SOLLER = "e0a94a";
+/** Marqueur affiché sur cette ancre (médaillon crème + teinte de sa vignette). */
+const marqueurVu = (buf, anc, coul) => compte(buf, CREME, anc, 16 * SC) > 300 && compte(buf, coul, anc, 16 * SC) > 20;
+/** Rien sur cette ancre : ni médaillon ni teinte de la destination. */
+const marqueurAbsent = (buf, anc, coul) => compte(buf, CREME, anc, 22 * SC) === 0 && compte(buf, coul, anc, 22 * SC) === 0;
 
 // ---------------------------------------------------------------------------
 // A. Migration v10 -> v11 dans le navigateur, progression intacte
@@ -730,9 +737,8 @@ console.log("B. Chaîne DLR -> Audun-le-Tiche -> Port de Sóller");
   verifie("B. bus de DLR (étape 4) : une réplique « direction Audun-le-Tiche », puis étape 5", dlgBus === 1 && sv.quests?.capDlr?.step === 5 && (await texteVu("direction Audun-le-Tiche")), `${dlgBus} taps ; ${JSON.stringify(sv.quests?.capDlr)}`);
   await majAncres();
   let buf = await p.screenshot({ path: `${OUT}/audun-carte-depuis-dlr.png` });
-  const nAudun = compte(buf, COUL_AUDUN, ANC_AUDUN, 22 * SC);
-  verifie("B. la carte du monde propose Audun-le-Tiche (pastille placeholder)", nAudun > 300, `${nAudun} px`);
-  verifie("B. Port de Sóller n'est pas encore sur la carte du monde", compte(buf, COUL_SOLLER, ANC_SOLLER, 22 * SC) === 0);
+  verifie("B. la carte du monde propose Audun-le-Tiche (marqueur dessiné)", marqueurVu(buf, ANC_AUDUN, COUL_AUDUN), `${compte(buf, CREME, ANC_AUDUN, 16 * SC)} crème, ${compte(buf, COUL_AUDUN, ANC_AUDUN, 16 * SC)} rouille`);
+  verifie("B. Port de Sóller n'est pas encore sur la carte du monde", marqueurAbsent(buf, ANC_SOLLER, COUL_SOLLER));
   await p.mouse.click(ANC_AUDUN.x, ANC_AUDUN.y);
   await pause(300);
   await p.screenshot({ path: `${OUT}/audun-carte-selectionnee.png` });
@@ -755,7 +761,7 @@ console.log("B. Chaîne DLR -> Audun-le-Tiche -> Port de Sóller");
   await pause(600);
   await majAncres();
   buf = await p.screenshot({ path: `${OUT}/audun-carte-avant-lettre.png` });
-  verifie("B. bus d'Audun avant la lettre : carte du monde sans Port de Sóller", compte(buf, COUL_SOLLER, ANC_SOLLER, 22 * SC) === 0 && compte(buf, COUL_AUDUN, ANC_AUDUN, 22 * SC) > 300);
+  verifie("B. bus d'Audun avant la lettre : carte du monde sans Port de Sóller", marqueurAbsent(buf, ANC_SOLLER, COUL_SOLLER) && marqueurVu(buf, ANC_AUDUN, COUL_AUDUN));
   await p.mouse.click(FERMER_CARTE.x, FERMER_CARTE.y);
   await pause(400);
 
@@ -853,8 +859,7 @@ console.log("B. Chaîne DLR -> Audun-le-Tiche -> Port de Sóller");
   verifie("B. bus d'Audun après la lettre : « direction Majorque », « Cap sur Audun-le-Tiche » terminée (étape 4)", dlgMaj === 1 && sv.quests?.capAudun?.stage === "done" && sv.quests.capAudun.step === 4 && (await texteVu("direction Majorque")), `${dlgMaj} taps ; ${JSON.stringify(sv.quests?.capAudun)}`);
   await majAncres();
   buf = await p.screenshot({ path: `${OUT}/audun-carte-apres-lettre.png` });
-  const nSoller = compte(buf, COUL_SOLLER, ANC_SOLLER, 22 * SC);
-  verifie("B. la carte du monde propose Port de Sóller (pastille placeholder)", nSoller > 300, `${nSoller} px`);
+  verifie("B. la carte du monde propose Port de Sóller (marqueur dessiné)", marqueurVu(buf, ANC_SOLLER, COUL_SOLLER), `${compte(buf, CREME, ANC_SOLLER, 16 * SC)} crème, ${compte(buf, COUL_SOLLER, ANC_SOLLER, 16 * SC)} ocre`);
   await p.mouse.click(ANC_SOLLER.x, ANC_SOLLER.y);
   await pause(300);
   await p.mouse.click(BTN_VOYAGE.x, BTN_VOYAGE.y);
