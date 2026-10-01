@@ -171,8 +171,6 @@ Elle a fini son stage et est partie avec Choupisson à Audun-le-Tiche !
 Mince, c'était juste à côté du Luxembourg... Si ça se trouve, c'est ce que voulait dire Petit-Choupisson avant qu'elle le coupe.
 Eh bien, retour dans le bus, direction Audun-le-Tiche !
 
-> curseur narrative-designer
-
 ## Audun-le-Tiche
 
 carte: plus petite que Normandie
@@ -230,6 +228,8 @@ Elles sont super contentes de se retrouver et discutent, avant que Bébé-Poulpe
 Elle propose qu'elles rentrent ensemble.
 Poulpette dit oui, et les deux voyagent directement (fondu) vers la dernière carte !
 Note : Bébé-Poulpette n'apparaît plus dans la chambre 44 si Poulpette y retourne.
+
+> curseur narrative-designer
 
 ## Est de la Moselle frontalière
 
