@@ -623,6 +623,42 @@
       "frameWidth": 68,
       "frameHeight": 68
     },
+    "item_cle_boite_aux_lettres.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/cle_boite_aux_lettres/item_cle_boite_aux_lettres.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cle_boite_aux_lettres",
+      "note": "creation originale (aucune fiche modele), generee par cle_boite_aux_lettres.lua (construction de cle_airbnb.lua) : petite cle de boite aux lettres en laiton (tete ronde, lame courte a trois dents) en diagonale, anneau brise d'acier et jeton rond en email bleu marque d'une enveloppe ; objet de quete, pas legendaire ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
+    "item_lettre_hotel_soller.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/lettre_hotel_soller/item_lettre_hotel_soller.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre lettre_hotel_soller",
+      "note": "creation originale (aucune fiche modele), generee par lettre_hotel_soller.lua : enveloppe creme (#f2ead2) vue de dos, un peu penchee, rabat en V ferme par un cachet de cire rouge a etoile doree, frise de cinq etoiles dorees de l'hotel ; objet de quete, pas legendaire ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
+    "item_plant_tomate_cerise.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/plant_tomate_cerise/item_plant_tomate_cerise.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre plant_tomate_cerise",
+      "note": "creation originale (aucune fiche modele), generee par plant_tomate_cerise.lua : jeune plant en pot de terre cuite tuteure par un bambou, feuilles dentelees, tomates cerises rouges (#d94a3a) et une verte ; legendaire : trois etincelles dorees ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
+    "item_paella_poulet.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/paella_poulet/item_paella_poulet.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre paella_poulet",
+      "note": "creation originale (aucune fiche modele), generee par paella_poulet.lua : poele a paella en acier a deux anses vue de trois-quarts, riz au safran (#e8b830), pilons de poulet dores, poivron rouge, petits pois, quartiers de citron ; legendaire : trois etincelles dorees ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
     "node_huitre.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/objets/huitre/node_huitre.pxs",
