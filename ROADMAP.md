@@ -1112,9 +1112,13 @@ asset) ; chaque entité garde son chemin sprite (planches déclarées dans
       `item_lettre_hotel_soller`, `item_plant_tomate_cerise`,
       `item_paella_poulet`. Tests : `scripts/smoke_pnj_audun_soller.mjs`,
       `scripts/smoke_sac_audun_soller.mjs`.
-- [ ] Cartes peintes d'Audun-le-Tiche, de Port de Sóller et de leurs
-      intérieurs : à dessiner (agent `pixel-artist`) sur demande de
-      l'utilisateur (les marqueurs de la carte du monde sont faits).
+- [x] **Cartes peintes d'Audun-le-Tiche (pixel-artist, 02/10/2026, avis de
+      l'utilisateur et revue tech-lead attendus)** : `map_audun`,
+      `map_hall_immeuble`, `map_dernier_appartement`, `map_carrefour`,
+      `prop_plant_tomate` (posé par le moteur). Test :
+      `scripts/smoke_carte_audun.mjs`.
+- [ ] Cartes peintes de Port de Sóller et de ses intérieurs : à dessiner
+      (agent `pixel-artist`), lot suivant.
 
 **Choix par défaut retenus à l'implémentation** (à valider avec le
 game-master / l'utilisateur) :

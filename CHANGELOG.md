@@ -9,6 +9,21 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-02 — branche `claude/monstres-audun-soller-assets` : cartes peintes d'Audun-le-Tiche
+
+- **Quatre cartes peintes avec Aseprite** (1 pixel = 1 unité, grilles
+  contrôlées contre le jeu) : `map_audun` 1536×1152, `map_hall_immeuble`
+  384×256, `map_dernier_appartement` 448×288, `map_carrefour` 576×384.
+  Scripts dans `assets-src/cartes/<carte>/`, `dump_map.ts` exporte les quatre
+  grilles, `interieur.lua` connaît les tuiles d'Audun.
+- **Code** : déclarations dans `Sprites.ts` (quatre cartes, `prop_plant_tomate`)
+  et `Game.ts::MAP_BACKGROUNDS` ; le plant de tomate cerise est posé par
+  `drawPaintedMapOverlays` sur l'étagère du Carrefour tant qu'il n'est pas
+  dans le Sac (`PLANT_TOMATE_PROP_DY`, aucune allocation, repli inchangé).
+- Test de fumée : `scripts/smoke_carte_audun.mjs` (tailles, mode peint, collisions
+  et portes à la marche, arrêt de bus, taps des boîtes aux lettres et de
+  l'ascenseur, plant posé puis disparu une fois pris).
+
 ### 2026-10-02 — branche `claude/monstres-audun-soller-assets` : PNJ et icônes du Sac d'Audun-le-Tiche et de Port de Sóller dessinés
 
 - **PNJ dessinés avec Aseprite** : Propriétaire et Serveuse (natif 192×288,

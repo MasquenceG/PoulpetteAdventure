@@ -309,6 +309,19 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   bâtons rompus (`I.herringbone`, lames de 8×16 : à 6×12 le motif fait
   « briques »), dalles de 32, lino de 16, octogones à cabochons (un damier
   terre cuite/crème de 16 était trop criard).
+- **Audun-le-Tiche** (02/10/2026, premier jet) : une ville sans grille
+  d'obstacles au sol paraît vide en pavé uni ; trottoirs de dalles devant
+  chaque façade (bordure, caniveau), placette aux pavés en éventail, flaques,
+  feuilles mortes structurent sans rien ajouter de solide. Le bruit lent à
+  seuil bas (herbe, terre rouge) refaisait du camouflage : grandes plages
+  (période 64–70) et quelques pixels isolés. Un repère haut (chevalement)
+  se pose sur les cases d'un bâtiment et peut dépasser par le haut (le
+  contrôle ne borne que les côtés et le bas). Interieurs : un objet tapable
+  posé SUR la bordure (boîtes aux lettres, porte d'ascenseur) se contrôle
+  comme un mur (`interieur.lua` : `WALLS`), un portail sur le mur du haut
+  (escalier) marque ses pixels d'ouverture dans `R.door`. Une affichette de
+  travers : cisailler par paliers qui tombent entre les lettres (une
+  rotation déforme les lettres 3×5).
 - Du décor hors grille ne doit pas avoir l'air solide (un sentier, des
   coquillages : oui ; un buisson : non). Les entités que le jeu dessine
   lui-même (ressources, PNJ) ne vont pas sur la carte.

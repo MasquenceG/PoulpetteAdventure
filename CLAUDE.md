@@ -260,8 +260,26 @@ Beta 1**.
   (`FIN_PROVISOIRE` dans `Game.ts`). Dialogues de la doc (≤120 caractères) ;
   quelques textes d'ambiance provisoires marqués `TODO(narrative)`. Planches
   déclarées dans `Sprites.ts` mais non livrées : aucune (monstres, PNJ et
-  icônes dessinés, voir les deux paragraphes suivants ; cartes encore rendues
-  par tuiles). Test de fumée : `scripts/smoke_audun_soller.mjs`.
+  icônes dessinés, voir les paragraphes suivants ; Audun-le-Tiche peinte,
+  Port de Sóller et ses intérieurs encore rendus par tuiles). Test de fumée :
+  `scripts/smoke_audun_soller.mjs`.
+- **Cartes peintes d'Audun-le-Tiche** (branche
+  `claude/monstres-audun-soller-assets`, en attente de l'avis de
+  l'utilisateur ; touche `Sprites.ts` et `Game.ts`, revue tech-lead à faire) :
+  `map_audun` 1536×1152 (`assets-src/cartes/audun/audun.lua` : pavé mouillé,
+  verger de mirabelliers, terre rouge et vieille voie, maisons de brique et
+  d'enduit, immeuble « A LOUER », Carrefour à toit plat, chevalement
+  rouillé, mur d'enceinte), `map_hall_immeuble` 384×256,
+  `map_dernier_appartement` 448×288 et `map_carrefour` 576×384 (briques de
+  `interieur.lua`, étendues aux tuiles d'Audun : boîtes aux lettres et
+  ascenseur posés sur la bordure, escalier contrôlé comme une porte). Grilles
+  contrôlées contre le jeu (`dump_map.ts audun|hallImmeuble|
+  dernierAppartement|carrefour`). L'étagère du rayon jardinerie est peinte
+  avec une place libre : `prop_plant_tomate` (18×20,
+  `assets-src/objets/plant_tomate/`) y est posé par
+  `Game.ts::drawPaintedMapOverlays` tant que `plant_tomate_cerise` n'est pas
+  dans le Sac (`PLANT_TOMATE_PROP_DY`). Test de fumée :
+  `scripts/smoke_carte_audun.mjs`.
 - **PNJ et icônes du Sac d'Audun-le-Tiche et de Port de Sóller** (branche
   `claude/monstres-audun-soller-assets`, en attente de l'avis de
   l'utilisateur) : dessinés avec Aseprite, créations originales.
