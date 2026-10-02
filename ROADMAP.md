@@ -1101,9 +1101,14 @@ asset) ; chaque entité garde son chemin sprite (planches déclarées dans
       Le fondu de Bébé-Poulpette (étape 5) ramène devant l'hôtel avec un écran
       de fin provisoire « À suivre… » (`FIN_PROVISOIRE`, `Game.ts`). Pas de
       retour prévu depuis cette carte (aller simple, à confirmer).
-- [ ] Sprites, cartes peintes et icônes : à dessiner (agent `pixel-artist`)
-      sur demande de l'utilisateur (les marqueurs de la carte du monde sont
-      faits).
+- [x] **Monstres dessinés (pixel-artist, 02/10/2026, avis de l'utilisateur
+      attendu)** : `monster_droguee`, `monster_guepe_mirabelle`,
+      `monster_meduse`, `monster_touriste` (Aseprite, natif 144×144 → 48×48,
+      teintes de base des placeholders). Test :
+      `scripts/smoke_monstres_audun_soller.mjs`.
+- [ ] Autres sprites (PNJ Propriétaire, Serveuse, Bébé-Poulpette), cartes
+      peintes et icônes : à dessiner (agent `pixel-artist`) sur demande de
+      l'utilisateur (les marqueurs de la carte du monde sont faits).
 
 **Choix par défaut retenus à l'implémentation** (à valider avec le
 game-master / l'utilisateur) :

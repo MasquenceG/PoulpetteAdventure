@@ -9,6 +9,23 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-02 — branche `claude/monstres-audun-soller-assets` : monstres d'Audun-le-Tiche et de Port de Sóller dessinés
+
+- **Droguée, Guêpe de mirabelle, Méduse et Touriste dessinés avec Aseprite**
+  (créations originales, natif 144×144 affiché 48×48, 4 frames) :
+  `assets-src/monstres/<nom>/<nom>.lua` → `monster_<nom>.pxs`, livrés dans
+  `public/assets/`, provenance dans `assets.json`. Aucune ligne de code moteur
+  modifiée (les planches étaient déjà déclarées dans `Sprites.ts`).
+- Teintes de base des placeholders reprises (peau #e8dcc0 et yeux #d62828 de
+  la Droguée, jaune #e8b92b de la Guêpe, mauve #c8a8e8 de la Méduse, chemise
+  #7fb4d9 du Touriste) : `smoke_audun_soller.mjs` passe toujours.
+- Contrôle des sprites sur fonds unis (Audun et Sóller sont encore rendus par
+  tuiles) : `assets-src/monstres/controle_fonds.lua`.
+- Test de fumée : `scripts/smoke_monstres_audun_soller.mjs` (planches, bords,
+  transparence, teintes dans le décor, animation, Méduse dans l'eau, yeux et
+  volutes de la Droguée, télégraphe de la Guêpe et du Touriste mesuré contre
+  la taille en patrouille).
+
 ### 2026-10-01 — branche `claude/dlr-decor` : 4 décors tapables à DLR
 
 - **La soufflerie, l'antenne-relais, l'abri à vélos et la borne de recharge** :

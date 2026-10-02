@@ -259,11 +259,25 @@ Beta 1**.
   ramène devant l'hôtel avec un écran de fin provisoire « À suivre… »
   (`FIN_PROVISOIRE` dans `Game.ts`). Dialogues de la doc (≤120 caractères) ;
   quelques textes d'ambiance provisoires marqués `TODO(narrative)`. Planches
-  déclarées dans `Sprites.ts` mais non livrées (`monster_droguee`,
-  `monster_guepe_mirabelle`, `monster_meduse`, `monster_touriste`,
-  `npc_proprietaire`, `npc_serveuse`, `npc_bebe_poulpette`, `item_*`,
-  `map_marker_audun`, `map_marker_soller`). Test de fumée :
-  `scripts/smoke_audun_soller.mjs`.
+  déclarées dans `Sprites.ts` mais non livrées (`npc_proprietaire`,
+  `npc_serveuse`, `npc_bebe_poulpette`, `item_*`, `map_marker_audun`,
+  `map_marker_soller`). Test de fumée : `scripts/smoke_audun_soller.mjs`.
+- **Monstres d'Audun-le-Tiche et de Port de Sóller** (branche
+  `claude/monstres-audun-soller-assets`, en attente de l'avis de
+  l'utilisateur) : dessinés avec Aseprite, créations originales, natif
+  144×144 → 48×48. `monster_droguee` (`assets-src/monstres/droguee/`, jeune
+  femme en bonnet vert sauge et manteau moutarde, paupières lourdes sur des
+  yeux rouges, cigarette roulée et volutes vertes et roses),
+  `monster_guepe_mirabelle` (`assets-src/monstres/guepe_mirabelle/`, guêpe
+  ronde de profil qui serre une mirabelle), `monster_meduse`
+  (`assets-src/monstres/meduse/`, ombrelle mauve qui affleure, anneau
+  d'écume, bras sous la surface) et `monster_touriste`
+  (`assets-src/monstres/touriste/`, chapeau de paille, chemise hawaïenne,
+  appareil photo, chaussettes dans des sandales). Teintes de base des
+  placeholders reprises (#e8dcc0, #d62828, #e8b92b, #c8a8e8, #7fb4d9) :
+  `smoke_audun_soller.mjs` les compte toujours. Contrôle sur fonds unis (cartes
+  encore rendues par tuiles) : `assets-src/monstres/controle_fonds.lua`. Test
+  de fumée : `scripts/smoke_monstres_audun_soller.mjs`.
 - **Monstres, PNJ, icônes et marqueur de DLR** (branche `claude/dlr-assets`,
   en attente de l'avis de l'utilisateur) : dessinés avec Aseprite, créations
   originales. `monster_kehrbot` (`assets-src/monstres/kehrbot/`, aspirobot à

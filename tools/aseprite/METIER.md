@@ -180,6 +180,23 @@ devant le tablier sombre. Hérisson vu de face : une seule couronne de
 piquants autour d'un grand visage fait « potiron à mèches » ; deux rangs
 de piquants décalés d'un demi-pas (rang arrière plus sombre), manteau
 plus large que le visage et mèches qui retombent sur le front.
+Monstres d'Audun-le-Tiche et de Sóller (02/10/2026, premier jet) : des
+« yeux rouges » rendus comme un œil tout rouge à pupille noire font peur
+(regard de démon), et des aplats rouges calés sur la grille font du
+maquillage de clown ; ce qui se lit « yeux fatigués » sans inquiéter : cils
+sombres **à plat** (en biais = air méchant), demi-lune claire avec pupille,
+paupière basse rouge. De la fumée en boules rondes à reflet se lit comme des
+bulles, en rubans comme des vers : petits nuages bosselés (trois boules
+fusionnées), cernés de leur propre teinte sombre, ombre en bas à droite, sans
+reflet rond. Guêpe : sans taille fine ni abdomen en goutte, elle se lit
+abeille. Créature aquatique : bras sous la surface cernés de bleu d'eau
+profonde (pas de prune) et anneau d'écume en tirets sur la ligne d'eau.
+Un humain dans le cadre monstre 48×48 (pieds sur la ligne centre + rayon)
+plafonne à ~33 unités de haut : il paraît petit à côté de Poulpette.
+Le télégraphe d'un chargeur (frame 1 ×1,2) se mesure contre le même monstre
+en patrouille, pas en max/min d'une série : après la première charge il
+télégraphie sous Poulpette, dessinée par-dessus les monstres
+(`scripts/smoke_monstres_audun_soller.mjs`).
 
 **Tentacules / membres souples** (`px.tube`) :
 
