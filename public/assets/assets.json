@@ -829,6 +829,51 @@
       "frameWidth": 448,
       "frameHeight": 288
     },
+    "map_audun.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/audun/audun.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cartes\\audun",
+      "note": "1 pixel = 1 unite monde (48x36 cases). Creation originale : pave gris mouille et trottoirs, verger de mirabelliers sous l'herbe humide, terre rouge de l'ancien carreau de mine et sa vieille voie, maisons de brique et d'enduit a toits de tuiles, immeuble du Dernier appartement (« A LOUER », plaque 12), Carrefour a toit plat (enseigne en simple texte), salle des machines et chevalement rouille, mur d'enceinte de brique. Arret de bus non peint (prop_bus). Grille recalculee comme Audun.ts et comparee a grille_audun.json (export dump_map.ts), controle des obstacles, des portes, du pourtour et des teintes reservees aux tests.",
+      "frames": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1152
+    },
+    "map_hall_immeuble.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/hall_immeuble/hall_immeuble.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre hall_immeuble",
+      "note": "1 pixel = 1 unite monde (12x8 cases). Creation originale, briques communes interieur.lua : carreaux de ciment, lambris vert, ascenseur en panne (« HORS SERVICE »), pied de l'escalier, boites aux lettres (etiquette au petit chat), tableau d'affichage. Grille comparee a grille_hall_immeuble.json, controle au pixel des murs, des portails (sortie, escalier) et des points de tap.",
+      "frames": 1,
+      "frameWidth": 384,
+      "frameHeight": 256
+    },
+    "map_dernier_appartement.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/dernier_appartement/dernier_appartement.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre dernier_appartement",
+      "note": "1 pixel = 1 unite monde (14x9 cases). Creation originale, briques communes interieur.lua : papier peint fane, traces de cadres, parquet a batons rompus, fenetre sur la pluie, bureau du Proprietaire (telephone, registre, boite a cles), cartons de demenagement. Grille comparee a grille_dernier_appartement.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 448,
+      "frameHeight": 288
+    },
+    "map_carrefour.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/carrefour/carrefour.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre carrefour",
+      "note": "1 pixel = 1 unite monde (18x12 cases). Creation originale, briques communes interieur.lua : carrelage de magasin, gondoles de produits, caisse sans caissier, rayon jardinerie (place libre : le plant est le sprite prop_plant_tomate), enseigne en simple texte, affiches PROMO. Grille comparee a grille_carrefour.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 576,
+      "frameHeight": 384
+    },
+    "prop_plant_tomate.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/plant_tomate/prop_plant_tomate.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre plant_tomate",
+      "note": "creation originale, generee par plant_tomate.lua (ne plus le relancer apres retouche du .pxs) : plant de tomate cerise en pot, tuteur de bambou, tomates rouges. 1 pixel = 1 unite monde. Pose par le moteur sur l'etagere de map_carrefour (Game.ts::drawPaintedMapOverlays) tant que plant_tomate_cerise n'est pas dans le Sac.",
+      "frames": 1,
+      "frameWidth": 18,
+      "frameHeight": 20
+    },
     "prop_bureau_pc.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/objets/bureau_pc/prop_bureau_pc.pxs",

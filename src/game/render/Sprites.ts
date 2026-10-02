@@ -167,6 +167,14 @@ export const SPRITES = {
   map_clausen_bar: S("map_clausen_bar.png", 1, 512, 352, 512, 352), // 16×11
   map_appartement_miteux: S("map_appartement_miteux.png", 1, 448, 288, 448, 288), // 14×9
   map_appartement_miteux_chambre: S("map_appartement_miteux_chambre.png", 1, 320, 224, 320, 224), // 10×7
+  // Audun-le-Tiche et ses trois intérieurs, dessinés avec Aseprite
+  // (assets-src/cartes/audun/, hall_immeuble/, dernier_appartement/,
+  // carrefour/) ; tant qu'une carte n'est pas livrée, son rendu par tuiles
+  // reste actif (`Game.ts::MAP_BACKGROUNDS`).
+  map_audun: S("map_audun.png", 1, 1536, 1152, 1536, 1152), // 48×36
+  map_hall_immeuble: S("map_hall_immeuble.png", 1, 384, 256, 384, 256), // 12×8
+  map_dernier_appartement: S("map_dernier_appartement.png", 1, 448, 288, 448, 288), // 14×9
+  map_carrefour: S("map_carrefour.png", 1, 576, 384, 576, 384), // 18×12
 
   tile_grass: S("tile_grass.png"),
   tile_flower: S("tile_flower.png"),
@@ -204,6 +212,11 @@ export const SPRITES = {
   // carte peinte tant que cle_airbnb n'est pas dans le Sac
   // (Game.ts::drawPaintedMapOverlays).
   prop_pique_nique_cle: S("prop_pique_nique_cle.png", 1, 28, 22, 28, 22),
+  // Plant de tomate cerise sur l'étagère du rayon jardinerie du Carrefour
+  // (assets-src/objets/plant_tomate/), 1 pixel = 1 unité. Posé par le moteur
+  // sur la carte peinte tant que plant_tomate_cerise n'est pas dans le Sac
+  // (Game.ts::drawPaintedMapOverlays).
+  prop_plant_tomate: S("prop_plant_tomate.png", 1, 18, 20, 18, 20),
   prop_house: S("prop_house.png"),
   prop_door: S("prop_door.png"),
   // Ressources posées sur les cartes : résolution native, dessinées sur ~30 unités
