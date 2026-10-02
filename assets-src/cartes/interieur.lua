@@ -41,16 +41,21 @@ M.Tile = {
   -- DLR : Laboratoire mecatronique, AirBnb humide
   Concrete = 51, ConcreteWall = 52, SafetyStripe = 56, RobotArm = 57, Printer3D = 58,
   Whiteboard = 59, DisplayCase = 60, CoffeeMaker = 61, DampFloor = 62, DampWall = 63, PcDesk = 64,
+  -- Audun-le-Tiche : entree de l'immeuble, Dernier appartement, Carrefour
+  Mailboxes = 70, Cardboard = 71, Shelf = 72, GardenRack = 73, ElevatorDoor = 82, DoorStairs = 83,
 }
 local SOLID = {
   [8] = true, [23] = true, [24] = true, [25] = true, [26] = true, [27] = true, [28] = true,
   [30] = true, [31] = true, [32] = true, [33] = true, [35] = true, [36] = true,
   [42] = true, [43] = true, [44] = true, [45] = true, [47] = true, [48] = true,
   [52] = true, [57] = true, [58] = true, [59] = true, [60] = true, [61] = true, [63] = true, [64] = true,
+  [70] = true, [71] = true, [72] = true, [73] = true, [82] = true,
 }
 M.SOLID = SOLID
--- tuiles de mur (bordure de la piece)
-local WALLS = { [8] = true, [23] = true, [30] = true, [52] = true, [63] = true }
+-- tuiles de mur (bordure de la piece) ; les boites aux lettres et la porte
+-- d'ascenseur sont posees SUR la bordure (cases de mur tapables) : meme
+-- controle qu'un mur (aucun pixel de plancher), leur decor est un decor mural
+local WALLS = { [8] = true, [23] = true, [30] = true, [52] = true, [63] = true, [70] = true, [82] = true }
 M.WALLS = WALLS
 
 -- lettres de pixels 3x5 (enseignes, tableau, ardoises) ----------------------
