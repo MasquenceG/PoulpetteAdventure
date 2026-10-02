@@ -398,6 +398,33 @@
       "frameWidth": 192,
       "frameHeight": 288
     },
+    "npc_proprietaire.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/proprietaire/npc_proprietaire.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre proprietaire",
+      "note": "creation originale (aucune fiche modele), dessine natif 192x288 (3x) via proprietaire.lua, affiche 64x96 en jeu : homme d'un certain age, crane degarni, couronne et moustache grises, gros sourcils, nez rougeaud, gilet de laine taupe (#6e5a46) sur chemise a carreaux, trousseau de cles en laiton a la ceinture ; attente : respiration, cles qui tintent, sourcils et moustache au « Hmm, hmm »",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 288
+    },
+    "npc_serveuse.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/serveuse/npc_serveuse.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre serveuse",
+      "note": "creation originale (aucune fiche modele), dessine natif 192x288 (3x) via serveuse.lua, affiche 64x96 en jeu : serveuse majorquine souriante, chignon a oeillet rouge, creoles, chemisier blanc casse (#d9d4c8) a manches bouffantes, jupe rouge et petit tablier blanc, carnet et crayon ; attente : respiration, elle note, clin d'oeil",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 288
+    },
+    "npc_bebe_poulpette.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/bebe_poulpette/npc_bebe_poulpette.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre bebe_poulpette",
+      "note": "creation originale, construite comme Poulpette (memes briques px.sphere / px.tube, memes yeux) a 1 pixel par unite puis posee en blocs 3x3 (agrandissement entier) : natif 192x192, affiche 64x64 en jeu ; petite soeur orange (#f08a3c), dome plus petit, gros yeux, joues roses, tentacules courts en spirale, noeud turquoise ; attente joyeuse (ecrasee, petit bond yeux plisses)",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 192
+    },
     "npc_petit_choupisson.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/personnages/petit_choupisson/npc_petit_choupisson.pxs",
