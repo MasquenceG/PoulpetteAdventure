@@ -1106,8 +1106,14 @@ asset) ; chaque entité garde son chemin sprite (planches déclarées dans
       `monster_meduse`, `monster_touriste` (Aseprite, natif 144×144 → 48×48,
       teintes de base des placeholders). Test :
       `scripts/smoke_monstres_audun_soller.mjs`.
-- [ ] Autres sprites (PNJ Propriétaire, Serveuse, Bébé-Poulpette), cartes
-      peintes et icônes : à dessiner (agent `pixel-artist`) sur demande de
+- [x] **PNJ et icônes du Sac dessinés (pixel-artist, 02/10/2026, avis de
+      l'utilisateur attendu)** : `npc_proprietaire`, `npc_serveuse`,
+      `npc_bebe_poulpette`, `item_cle_boite_aux_lettres`,
+      `item_lettre_hotel_soller`, `item_plant_tomate_cerise`,
+      `item_paella_poulet`. Tests : `scripts/smoke_pnj_audun_soller.mjs`,
+      `scripts/smoke_sac_audun_soller.mjs`.
+- [ ] Cartes peintes d'Audun-le-Tiche, de Port de Sóller et de leurs
+      intérieurs : à dessiner (agent `pixel-artist`) sur demande de
       l'utilisateur (les marqueurs de la carte du monde sont faits).
 
 **Choix par défaut retenus à l'implémentation** (à valider avec le

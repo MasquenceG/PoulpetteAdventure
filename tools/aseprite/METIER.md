@@ -197,6 +197,23 @@ Le télégraphe d'un chargeur (frame 1 ×1,2) se mesure contre le même monstre
 en patrouille, pas en max/min d'une série : après la première charge il
 télégraphie sous Poulpette, dessinée par-dessus les monstres
 (`scripts/smoke_monstres_audun_soller.mjs`).
+PNJ d'Audun et de Sóller (02/10/2026, premier jet) : un membre de la famille
+de Poulpette (Bébé-Poulpette) se construit avec SES briques
+(`px.sphere`/`px.tube`, mêmes yeux 7×7) à 1 pixel par unité, puis chaque
+pixel posé en bloc 3×3 dans le cadre natif (agrandissement entier) : côte à
+côte, les deux sœurs ont le même grain. Bébé = dôme plus petit, mêmes yeux
+(donc énormes), tentacules courts, joues, un nœud. Visage féminin : cils
+relevés + sourcils en biais + grand sourire = air narquois ; sourcils hauts
+et ronds, petits cils, sourire plus court. Un clin d'œil une frame sur quatre
+passe bien en attente à 4 images/s.
+Icônes 68×68 : tout trait de moins de ~5 px natifs (tige, tuteur) est mangé
+par la silhouette de 2 px et devient une ligne noire ; des feuilles pointues
+et dentelées se lisent comme du cannabis : lobes ronds. Sur un fond de riz
+jaune, un os de pilon crème disparaît : blanc cassé cerné de brun.
+`build.ps1 -Livrer` recopie AUSSI les PNG des autres assets depuis les
+`build\` locaux, parfois périmés (`prop_table_cle.png`, `world_map_bg.png`
+le 02/10/2026) : `git status` après chaque livraison, et
+`git checkout -- <fichier>` pour ce qui n'est pas du lot.
 
 **Tentacules / membres souples** (`px.tube`) :
 

@@ -9,6 +9,21 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-02 — branche `claude/monstres-audun-soller-assets` : PNJ et icônes du Sac d'Audun-le-Tiche et de Port de Sóller dessinés
+
+- **PNJ dessinés avec Aseprite** : Propriétaire et Serveuse (natif 192×288,
+  affichés 64×96, attente animée), Bébé-Poulpette (construite comme Poulpette
+  à 1 pixel par unité, posée en blocs 3×3 : natif 192×192, affichée 64×64).
+- **Icônes du Sac** (natif 68×68, 26 px CSS) : clé de la boîte aux lettres,
+  lettre de l'hôtel, plant de tomate cerise et paëlla de poulet (légendaires,
+  trois étincelles).
+- Teintes de base des placeholders reprises ; commentaires de `Sprites.ts`
+  mis à jour (aucune ligne de code moteur modifiée).
+- Tests de fumée : `scripts/smoke_pnj_audun_soller.mjs` (planches, ligne des
+  pieds, PNJ dessinés et animés dans leurs intérieurs, tap = dialogue) et
+  `scripts/smoke_sac_audun_soller.mjs` (planches, contour, étincelles, icônes
+  dans le Sac, tap sur la lettre = relecture).
+
 ### 2026-10-02 — branche `claude/monstres-audun-soller-assets` : monstres d'Audun-le-Tiche et de Port de Sóller dessinés
 
 - **Droguée, Guêpe de mirabelle, Méduse et Touriste dessinés avec Aseprite**

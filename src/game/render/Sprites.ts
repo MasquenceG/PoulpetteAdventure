@@ -89,8 +89,8 @@ export const SPRITES = {
   monster_kehrbot: S("monster_kehrbot.png", 4, 144, 144, 48, 48),
   monster_chariot_fou: S("monster_chariot_fou.png", 4, 144, 144, 48, 48),
   // Droguée, Guêpe de mirabelle (Audun-le-Tiche), Méduse et Touriste (Port de
-  // Sóller) : pas encore dessinés, planches non déclarées dans assets.json
-  // (repli placeholder). Même gabarit : natif 144x144 affiché 48x48, 4 frames.
+  // Sóller) : dessinés avec Aseprite (assets-src/monstres/). Même gabarit :
+  // natif 144x144 affiché 48x48, 4 frames.
   monster_droguee: S("monster_droguee.png", 4, 144, 144, 48, 48),
   monster_guepe_mirabelle: S("monster_guepe_mirabelle.png", 4, 144, 144, 48, 48),
   monster_meduse: S("monster_meduse.png", 4, 144, 144, 48, 48),
@@ -134,7 +134,7 @@ export const SPRITES = {
   // Propriétaire (Dernier appartement) et Serveuse (Restaurant de paëlla) :
   // humains, gabarit de Christof ; Bébé-Poulpette (chambre 44) : petite
   // poulpette orange, gabarit des PNJ animaux (natif 192x192, AFFICHE 64x64).
-  // Pas encore dessinés (repli placeholder).
+  // Dessinés avec Aseprite (assets-src/personnages/).
   npc_proprietaire: S("npc_proprietaire.png", 4, 192, 288, 64, 96),
   npc_serveuse: S("npc_serveuse.png", 4, 192, 288, 64, 96),
   npc_bebe_poulpette: S("npc_bebe_poulpette.png", 4, 192, 192, 64, 64),
@@ -230,7 +230,7 @@ export const SPRITES = {
   // Clé de l'AirBnb humide et PC avec Minecraft (DLR) : pas encore dessinés (repli pastille de couleur)
   item_cle_airbnb: S("item_cle_airbnb.png", 1, 68, 68, 26, 26),
   item_pc_minecraft: S("item_pc_minecraft.png", 1, 68, 68, 26, 26),
-  // Audun-le-Tiche et Port de Sóller : pas encore dessinés (repli pastille de couleur)
+  // Audun-le-Tiche et Port de Sóller (dessinés avec Aseprite, assets-src/objets/)
   item_cle_boite_aux_lettres: S("item_cle_boite_aux_lettres.png", 1, 68, 68, 26, 26),
   item_lettre_hotel_soller: S("item_lettre_hotel_soller.png", 1, 68, 68, 26, 26),
   item_plant_tomate_cerise: S("item_plant_tomate_cerise.png", 1, 68, 68, 26, 26),

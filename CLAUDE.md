@@ -259,9 +259,27 @@ Beta 1**.
   ramène devant l'hôtel avec un écran de fin provisoire « À suivre… »
   (`FIN_PROVISOIRE` dans `Game.ts`). Dialogues de la doc (≤120 caractères) ;
   quelques textes d'ambiance provisoires marqués `TODO(narrative)`. Planches
-  déclarées dans `Sprites.ts` mais non livrées (`npc_proprietaire`,
-  `npc_serveuse`, `npc_bebe_poulpette`, `item_*`, `map_marker_audun`,
-  `map_marker_soller`). Test de fumée : `scripts/smoke_audun_soller.mjs`.
+  déclarées dans `Sprites.ts` mais non livrées : aucune (monstres, PNJ et
+  icônes dessinés, voir les deux paragraphes suivants ; cartes encore rendues
+  par tuiles). Test de fumée : `scripts/smoke_audun_soller.mjs`.
+- **PNJ et icônes du Sac d'Audun-le-Tiche et de Port de Sóller** (branche
+  `claude/monstres-audun-soller-assets`, en attente de l'avis de
+  l'utilisateur) : dessinés avec Aseprite, créations originales.
+  `npc_proprietaire` (`assets-src/personnages/proprietaire/`, 192×288 →
+  64×96, crâne dégarni, moustache grise, gilet de laine taupe, trousseau de
+  clés qui tinte) et `npc_serveuse` (`assets-src/personnages/serveuse/`,
+  chignon à œillet, chemisier blanc cassé, jupe rouge, carnet, clin d'œil) ;
+  `npc_bebe_poulpette` (`assets-src/personnages/bebe_poulpette/`, 192×192 →
+  64×64) construite comme Poulpette (mêmes briques, mêmes yeux) à 1 pixel par
+  unité puis posée en blocs 3×3, orange, nœud turquoise, petit bond de joie.
+  Icônes 68×68 : `item_cle_boite_aux_lettres` (petite clé de laiton, jeton
+  bleu à enveloppe), `item_lettre_hotel_soller` (enveloppe à cachet de cire
+  et étoiles dorées), `item_plant_tomate_cerise` et `item_paella_poulet`
+  (légendaires : trois étincelles). Teintes de base des placeholders reprises
+  (#6e5a46, #d9d4c8, #f08a3c, #f2ead2, #d94a3a, #e8b830). Contrôle des PNJ
+  sur fonds unis : `assets-src/personnages/controle_fonds.lua`. Tests de
+  fumée : `scripts/smoke_pnj_audun_soller.mjs`,
+  `scripts/smoke_sac_audun_soller.mjs`.
 - **Monstres d'Audun-le-Tiche et de Port de Sóller** (branche
   `claude/monstres-audun-soller-assets`, en attente de l'avis de
   l'utilisateur) : dessinés avec Aseprite, créations originales, natif
