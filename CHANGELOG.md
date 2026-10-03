@@ -9,6 +9,23 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-03 — branche `claude/monstres-audun-soller-assets` : petites corrections (carte du monde, test DLR, « ! » de Bébé-Poulpette)
+
+- **Marqueur DLR de la carte du monde** : déjà corrigé en amont (PR #55,
+  ancre DLR (637, 288), dans la zone sûre x 176–784) ; vérifié par capture à
+  915×412, densité 2,625 : marqueur, nom et fiche entièrement visibles, tap
+  qui sélectionne.
+- **`smoke_dlr.mjs` (section F) et `smoke_dlr_assets.mjs`** : cause = le test,
+  pas le jeu. Sur une machine lente, `Game.start()` ramène la densité du
+  canvas de 2,625 à 2 (repli de performance voulu) ; le zoom entier passe de
+  3/2,625 à 3/2 px CSS par unité et les ancres des marqueurs, calculées une
+  fois pour 2,625, tombent à côté. Reproduit avec `docker --cpus=0.4`. Les
+  tests relisent désormais la densité effective (`calibre()`).
+- **« ! » de Bébé-Poulpette** : `NPC_MARKER.bebe_poulpette` 28 → 21 (tête
+  mesurée sur la planche : 19 à 21 unités au-dessus du centre).
+- **Décors tapables de DLR** : audit sur `map_dlr.png`, voir ROADMAP (antenne,
+  vélos et borne n'ont rien de peint dessous ; à dessiner par le pixel-artist).
+
 ### 2026-10-03 — branche `claude/monstres-audun-soller-assets` : cartes peintes de Port de Sóller
 
 - **Quatre cartes peintes avec Aseprite** (1 pixel = 1 unité, grilles

@@ -960,6 +960,12 @@ assets Aseprite plus tard sur demande, le moteur bascule tout seul).
 - [ ] Props peints des décors tapables (antenne-relais, abri à vélos, borne de
       recharge ; la soufflerie est un bloc déjà peint) : à dessiner par le
       pixel-artist, puis les poser comme `prop_pique_nique_cle`.
+      Audit du 03/10/2026 sur `map_dlr.png` : la soufflerie (tuiles 40-50 ×
+      15-20) est un bloc de halle d'essais bien identifiable ; antenne
+      (zone 336-400 × 240-304), vélos (272-400 × 624-688) et borne
+      (144-208 × 304-368) sont de la pelouse ou du béton nu, rien de peint.
+      Pistes : l'appui-vélos peint (deux vélos, ~1106-1142 × 400-414) et le
+      mât de toit du labo existent déjà ailleurs sur la carte.
 - [x] Intérieurs peints avec Aseprite (branche `claude/dlr-assets`, en
       attente de l'avis de l'utilisateur) : `map_labo_mecatronique` (640×416,
       `assets-src/cartes/labo_mecatronique/`) et `map_airbnb_humide`
