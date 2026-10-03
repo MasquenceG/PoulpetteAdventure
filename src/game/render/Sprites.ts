@@ -175,6 +175,12 @@ export const SPRITES = {
   map_hall_immeuble: S("map_hall_immeuble.png", 1, 384, 256, 384, 256), // 12×8
   map_dernier_appartement: S("map_dernier_appartement.png", 1, 448, 288, 448, 288), // 14×9
   map_carrefour: S("map_carrefour.png", 1, 576, 384, 576, 384), // 18×12
+  // Port de Sóller et ses trois intérieurs, dessinés avec Aseprite
+  // (assets-src/cartes/soller/, hotel_soller/, chambre44/, restaurant_paella/).
+  map_soller: S("map_soller.png", 1, 1920, 1408, 1920, 1408), // 60×44
+  map_hotel_soller: S("map_hotel_soller.png", 1, 512, 352, 512, 352), // 16×11
+  map_chambre44: S("map_chambre44.png", 1, 320, 224, 320, 224), // 10×7
+  map_restaurant_paella: S("map_restaurant_paella.png", 1, 512, 352, 512, 352), // 16×11
 
   tile_grass: S("tile_grass.png"),
   tile_flower: S("tile_flower.png"),
@@ -217,6 +223,10 @@ export const SPRITES = {
   // sur la carte peinte tant que plant_tomate_cerise n'est pas dans le Sac
   // (Game.ts::drawPaintedMapOverlays).
   prop_plant_tomate: S("prop_plant_tomate.png", 1, 18, 20, 18, 20),
+  // Paëlla de poulet sur la table du Restaurant de paella (assets-src/objets/
+  // paella/), 1 pixel = 1 unité. Posée par le moteur sur la carte peinte tant
+  // que paella_poulet n'est pas dans le Sac (Game.ts::drawPaintedMapOverlays).
+  prop_paella: S("prop_paella.png", 1, 32, 22, 32, 22),
   prop_house: S("prop_house.png"),
   prop_door: S("prop_door.png"),
   // Ressources posées sur les cartes : résolution native, dessinées sur ~30 unités

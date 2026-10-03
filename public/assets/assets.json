@@ -874,6 +874,51 @@
       "frameWidth": 18,
       "frameHeight": 20
     },
+    "map_soller.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/soller/soller.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cartes\\soller",
+      "note": "1 pixel = 1 unite monde (60x44 cases). Creation originale : baie turquoise qui suit exactement ses cases d'eau (Meduse aquatique), barques, bouees, plage et parasols, promenade a frise de vagues, palmiers en pots, rails du tram, rose des vents, facades majorquines a volets verts, linge, stores, terrasses, Hotel (HOTEL, etoiles) et Restaurant (PAELLA). Case du bus laissee libre (prop_bus). Grille comparee a grille_soller.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 1920,
+      "frameHeight": 1408
+    },
+    "map_hotel_soller.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/hotel_soller/hotel_soller.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre hotel_soller",
+      "note": "1 pixel = 1 unite monde (16x11 cases). Creation originale, briques communes interieur.lua : sol de marbre a frise, pilastres et corniche doree, reception vide, bar, salon, cinq portes de chambre dont seule la 44 est ouverte. Grille comparee a grille_hotel_soller.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 512,
+      "frameHeight": 352
+    },
+    "map_chambre44.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/chambre44/chambre44.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre chambre44",
+      "note": "1 pixel = 1 unite monde (10x7 cases). Creation originale, briques communes interieur.lua : baie vitree sur la mer, moquette bleue, lit fait avec cygne en serviette et chocolats. Grille comparee a grille_chambre44.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 320,
+      "frameHeight": 224
+    },
+    "map_restaurant_paella.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/restaurant_paella/restaurant_paella.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre restaurant_paella",
+      "note": "1 pixel = 1 unite monde (16x11 cases). Creation originale, briques communes interieur.lua : tomettes, frise d'azulejos, ardoise PAELLA DEL DIA, grande poele sur le feu, tables dressees, table de la paella avec un dessous-de-plat vide (la paella est le sprite prop_paella). Grille comparee a grille_restaurant_paella.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 512,
+      "frameHeight": 352
+    },
+    "prop_paella.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/paella/prop_paella.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre paella",
+      "note": "creation originale, generee par paella.lua (ne plus le relancer apres retouche du .pxs) : paella de poulet dans sa poele d'acier, riz au safran, pilons, poivron, petits pois, citron, vapeur. 1 pixel = 1 unite monde. Posee par le moteur sur la table de map_restaurant_paella (Game.ts::drawPaintedMapOverlays) tant que paella_poulet n'est pas dans le Sac.",
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 22
+    },
     "prop_bureau_pc.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/objets/bureau_pc/prop_bureau_pc.pxs",

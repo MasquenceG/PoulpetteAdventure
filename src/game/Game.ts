@@ -171,6 +171,14 @@ const PC_DESK_PROP_DY = -14;
  */
 const PLANT_TOMATE_PROP_DY = -8;
 
+/**
+ * Décalage vertical du centre de `prop_paella` (32×22) par rapport à
+ * `RestaurantPaellaInterior.paellaTable` (y 176) : le cadre couvre la carte de
+ * y 152 à 173, poêle posée sur le dessous-de-plat peint au milieu de la table
+ * (voir assets-src/objets/paella/paella.lua).
+ */
+const PAELLA_PROP_DY = -13;
+
 /** Barques de pêcheurs sur la baie de Port de Sóller (x, y en tuiles, sur l'eau). */
 const SOLLER_BOATS: ReadonlyArray<readonly [number, number]> = [
   [5, 8],
@@ -216,7 +224,11 @@ const MAP_BACKGROUNDS: Partial<Record<MapId, SpriteId>> = {
   audun: "map_audun",
   hallImmeuble: "map_hall_immeuble",
   dernierAppartement: "map_dernier_appartement",
-  carrefour: "map_carrefour"
+  carrefour: "map_carrefour",
+  soller: "map_soller",
+  hotelSoller: "map_hotel_soller",
+  chambre44: "map_chambre44",
+  restaurantPaella: "map_restaurant_paella"
 };
 
 /**
@@ -3514,6 +3526,15 @@ export class Game {
       if ((this.inventory.plant_tomate_cerise ?? 0) === 0) {
         const garden = this.maps.carrefour.garden;
         this.sprites.draw(ctx, "prop_plant_tomate", 0, garden.x, garden.y + PLANT_TOMATE_PROP_DY);
+      }
+    } else if (this.currentMapId === "restaurantPaella") {
+      // La table est dressée avec un dessous-de-plat vide : le moteur y pose
+      // la paëlla de poulet tant qu'elle n'est pas dans le Sac (même
+      // condition que le tap, déduite de l'inventaire : rien à sauvegarder).
+      // Sans le sprite, rien de plus.
+      if ((this.inventory.paella_poulet ?? 0) === 0) {
+        const table = this.maps.restaurantPaella.paellaTable;
+        this.sprites.draw(ctx, "prop_paella", 0, table.x, table.y + PAELLA_PROP_DY);
       }
     }
   }
