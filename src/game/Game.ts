@@ -709,7 +709,7 @@ const MOSELLE_PETIT_LINES = [
 ];
 const MOSELLE_PETIT_BOUCLE = ["Ça alors ! Toujours là, Poulpette ? Moi aussi !"];
 /** Durée (s) avant laquelle l'écran « Fin » ignore les taps (le mot a le temps d'apparaître). */
-const FIN_TAP_DELAY = 2.2;
+const FIN_TAP_DELAY = 3;
 /** Durée (s) du fondu au noir de l'écran « Fin ». */
 const FIN_FADE = 1.4;
 

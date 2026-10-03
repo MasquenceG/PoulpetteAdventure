@@ -137,7 +137,7 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   la dernière carte. Bébé-Poulpette n'apparaît plus dans la chambre 44 si
   Poulpette y retourne.
 - **Est de la Moselle frontalière**, huitième et **dernière carte** —
-  **écrite, pas implémentée** (version de l'utilisateur dans
+  **écrite et implémentée (placeholders)** (version de l'utilisateur dans
   `brouillon-histoire.md`, intégrée le 03/10/2026). C'est la **fin du jeu** :
   le mécanisme « raté de peu » se referme. Poulpette et Bébé-Poulpette
   arrivent par fondu dans un pays **beau et verdoyant** (herbe, rivière qui
@@ -225,9 +225,9 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   possible après le déploiement en staging).
 - La suite du jeu : toutes les cartes jusqu'à **Port de Sóller** sont écrites
   **et implémentées (placeholders)**. L'**Est de la Moselle frontalière** (la
-  maison de ChatChoux et Choupisson, fin du jeu) est **écrit, pas
-  implémenté** : l'écran de fin actuel (`FIN_PROVISOIRE`) est provisoire et
-  sera remplacé par la vraie fin (écran « Fin », section 6). Après l'écran,
+  maison de ChatChoux et Choupisson, fin du jeu) est **écrit et implémenté
+  (placeholders)** : l'ancien écran provisoire (`FIN_PROVISOIRE`) a laissé la
+  place à la vraie fin (écran « Fin », section 6). Après l'écran,
   Poulpette reste dans le salon, libre de ses mouvements, et peut reprendre
   le bus pour revenir finir légendaires et monstres. Ce que devient
   l'histoire **au-delà** (suite, cinématique v2) n'est pas défini.
@@ -273,7 +273,7 @@ Poulpette les rate toujours de peu, et un PNJ de fin de carte le lui confirme
 des compagnons de voyage perdus ?) n'est pas précisé — à inventer le moment
 venu, sans anticiper dessus.
 
-**Ce que l'Est de la Moselle frontalière ajoute (écrit, à implémenter)** :
+**Ce que l'Est de la Moselle frontalière ajoute (implémenté, placeholders)** :
 ils apparaissent enfin, **dans le grand salon de leur maison**, côte à côte,
 **super contents de voir Poulpette**. Ils lui racontent leurs **aventures de
 jeunesse** et disent qu'ils sont **enfin heureux dans leur foyer**. C'est
@@ -827,7 +827,8 @@ Choupisson, où le fil rouge se referme (voir section 1). Poulpette y arrive
 section 5 et 6). **Très grande** : l'utilisateur demande de ne pas lésiner
 sur la taille des cartes.
 
-⚠️ **Écrite, pas implémentée.** Tout ce qui suit vient de la version de
+✅ **Implémentée en placeholders** (branche `claude/moselle`, `Moselle.ts` et
+`MoselleInterieurs.ts` ; assets à dessiner). Tout ce qui suit vient de la version de
 l'utilisateur (`brouillon-histoire.md`, section « Est de la Moselle
 frontalière »), complétée par les **décisions de l'utilisateur du
 03/10/2026** (retour après la fin, rivière, voitures, positions, ids,
@@ -962,7 +963,7 @@ flowchart LR
     Hotel(["🏨 Hôtel 5 étoiles<br/>intérieur"])
     Chambre44(["🛏️ Chambre 44<br/>intérieur"])
     Resto(["🥘 Restaurant de paëlla<br/>intérieur"])
-    Final(["🌿 Est de la Moselle frontalière<br/>dernière carte, à implémenter"])
+    Final(["🌿 Est de la Moselle frontalière<br/>dernière carte, placeholders"])
     Salon(["🛋️ Grand salon<br/>intérieur, entrée de la maison"])
     Jardin(["🌳 Jardin<br/>intérieur"])
     Couloir(["🚪 Couloir de l'étage<br/>intérieur"])
@@ -995,22 +996,23 @@ flowchart LR
     Soller <-->|porte| Hotel
     Hotel <-->|porte| Chambre44
     Soller <-->|porte| Resto
-    Chambre44 -.->|fondu, avec Bébé-Poulpette, aller simple jusqu'à la fin| Final
+    Chambre44 -->|fondu, avec Bébé-Poulpette, aller simple jusqu'à la fin| Final
     Monde(["🗺️ Carte du monde<br/>lieux débloqués"])
-    Final <-.->|arrêt de bus, actif seulement après la fin| Monde
-    Final <-.->|porte, entrée de la maison| Salon
-    Salon <-.->|accès| Jardin
-    Salon <-.->|escalier| Couloir
-    Couloir <-.->|porte| ChambreCouple
-    Couloir <-.->|porte| ChambrePoulpette
-    Couloir <-.->|porte| DeuxiemeChambre
-    Couloir <-.->|porte| Bureau
-    Couloir <-.->|porte| SalleDeBain
+    Final <-->|arrêt de bus, actif seulement après la fin| Monde
+    Final <-->|porte, entrée de la maison| Salon
+    Salon <-->|porte-fenêtre| Jardin
+    Salon <-->|escalier| Couloir
+    Couloir <-->|porte| ChambreCouple
+    Couloir <-->|porte| ChambrePoulpette
+    Couloir <-->|porte| DeuxiemeChambre
+    Couloir <-->|porte| Bureau
+    Couloir <-->|porte| SalleDeBain
 ```
 
-Traits pointillés = liaisons **pas encore implémentées** : la dernière carte
-et ses huit pièces (« Est de la Moselle frontalière » : extérieur, maison
-de ChatChoux et Choupisson). Les traits pleins sont implémentés. Le retour
+Toutes les liaisons du diagramme sont **implémentées** (placeholders), y
+compris la dernière carte et ses huit pièces (« Est de la Moselle
+frontalière » : extérieur, maison de ChatChoux et Choupisson ; liaisons
+déclarées dans `GameMap.links`). Le retour
 Port de Sóller → Audun-le-Tiche en bus est prévu par symétrie avec les
 cartes précédentes ; la dernière carte est atteinte par fondu depuis la
 chambre 44 (voir point 13). **Retour (décidé)** : la dernière carte a un
@@ -1110,7 +1112,7 @@ Ordre de découverte du joueur :
     **Le bus va à Majorque** (pas de ferry) : fondu simple, aucune
     complication de voyage (décision de l'utilisateur).
 13. **Dernière carte (Est de la Moselle frontalière)**, huitième carte,
-    **écrite, pas implémentée** (voir section 4). Liaison fixée par le
+    **implémentée (placeholders)** (voir section 4). Liaison fixée par le
     brouillon : depuis la chambre 44, une fois les retrouvailles avec
     Bébé-Poulpette faites et sa proposition acceptée, **fondu direct** vers
     cette carte (Poulpette arrive avec Bébé-Poulpette, à l'extérieur, devant
@@ -1478,7 +1480,7 @@ Message d'arrivée (une fois, `firstTime`) :
 
 ### Cap sur Majorque
 
-Suite de « Cap sur Audun-le-Tiche ». ✅ **Implémentée avec des placeholders** (`SaveData.quests.capMajorque` ; **fin provisoire** « À suivre… » actuelle dans le code, à remplacer par la vraie fin décrite dans « Fin du jeu » plus bas). Nom,
+Suite de « Cap sur Audun-le-Tiche ». ✅ **Implémentée avec des placeholders** (`SaveData.quests.capMajorque` ; le fondu de la fin enchaîne sur la dernière carte, voir « Fin du jeu » plus bas ; l'ancien écran provisoire « À suivre… » a disparu). Nom,
 étapes et décisions ci-dessous **figés** (utilisateur, 1er octobre 2026).
 
 - **Donnée par** : personne — se déclenche à l'arrivée au Port de Sóller.
@@ -1507,8 +1509,8 @@ Suite de « Cap sur Audun-le-Tiche ». ✅ **Implémentée avec des placeholders
      **quitté l'île avant elle** et sont rentrés dans l'est de la Moselle
      frontalière, et propose de rentrer ensemble.
   6. Poulpette dit oui : **fondu** direct vers la dernière carte (« Est de
-     la Moselle frontalière », voir « Fin du jeu » ci-dessous ; **aujourd'hui,
-     le code ramène devant l'hôtel avec un écran provisoire** : à remplacer).
+     la Moselle frontalière », voir « Fin du jeu » ci-dessous ; **implémenté** :
+     `Game.ts::talkToBebePoulpette` enchaîne sur `enterMap("moselle", …)`).
 - **Note de design** : Bébé-Poulpette n'apparaît plus dans la chambre 44 si
   Poulpette y retourne (drapeau mémorisé dans la sauvegarde ; le fondu étant
   sans retour, le cas ne se présente qu'à la reprise d'une sauvegarde).
@@ -1540,13 +1542,14 @@ d'un « bloup ! ». Voix validée.)
 ### Fin du jeu — « Est de la Moselle frontalière »
 
 Suite de « Cap sur Majorque » : la dernière carte, où le fil rouge se
-referme. ⚠️ **Écrite, pas implémentée** : tout ce qui suit est **à
-implémenter** (placeholders d'abord, ChatChoux et Choupisson dessinés en
+referme. ✅ **Implémentée en placeholders** (branche `claude/moselle` :
+cartes, quête, scène du salon, écran « Fin », retour par l'arrêt de bus ;
+reste à dessiner : les cartes peintes et ChatChoux et Choupisson, dessinés en
 dernier). Enchaînement d'après la version de l'utilisateur
 (`brouillon-histoire.md`) et décisions de l'utilisateur du 03/10/2026. Ce qui
-reste marqué *(proposition)* n'est pas validé. Cette fin **remplace l'écran
+reste marqué *(proposition)* n'est pas validé. Cette fin **a remplacé l'écran
 de fin provisoire** de Port de Sóller (`FIN_PROVISOIRE`, « À suivre… » devant
-l'hôtel).
+l'hôtel, supprimé).
 
 - **Nom de la quête (validé)** : « Cap sur la Moselle », dans la lignée des
   autres « Cap sur… ». **Donnée par**
@@ -1657,8 +1660,9 @@ Luxembourg, stage de ChatChoux à DLR, Audun-le-Tiche, Majorque).
 
 ### Spécification d'implémentation (Est de la Moselle frontalière)
 
-À destination du développeur. **Rien de tout cela n'est codé.** Ids
-**validés** (noms de champs à ajuster au style du code).
+À destination du développeur. ✅ **Implémenté en placeholders** (voir
+« Choix d'implémentation » à la fin de cette sous-section) ; seuls les assets
+restent à faire. Ids **validés** (noms de champs ajustés au style du code).
 
 **Cartes** (`MapId`, une classe `GameMap` chacune) : `moselle` (extérieur,
 72×52), `salonMoselle` (24×16), `jardinMoselle` (32×24), `couloirMoselle`
@@ -1755,9 +1759,41 @@ voitures (**Renault Captur grise**, **Peugeot 208 anthracite**) : peintes dans
 la carte extérieure, décor non tapable. ⚠️ **Mémoire** : 2304×1664 est la plus grande carte
 peinte (≈ 15 Mo décodée contre ≈ 10,8 Mo pour Normandie 1920×1408) : à
 vérifier sur Android milieu de gamme (cible 60 fps, `CLAUDE.md`, règle 4).
-Test de fumée à prévoir : `scripts/smoke_moselle.mjs` (arrivée par le fondu,
+Test de fumée : `scripts/smoke_moselle.mjs` (arrivée par le fondu,
 pièces atteignables, PNJ aux bons endroits, Petit-Choupisson absent de
 Belval, écran de fin).
+
+**Choix d'implémentation (placeholders)** :
+- Classes `Moselle.ts` et `MoselleInterieurs.ts` ; onze nouvelles tuiles
+  (`DoorMoselle`, `DoorRoom`, `HouseMoselle`, `KitchenUnit`, `Bathtub`,
+  `Shower`, `SeaRug`, `Trampoline`, `DirtPath`, `CarGrey`, `CarAnthracite`).
+  Les liaisons sont déclarées par carte (`GameMap.links` : tuile -> carte et
+  point d'arrivée) plutôt que codées en dur dans `checkPortals`.
+- Extérieur : porte (50, 26), cour devant (50, 27), arrivée (6, 26) sur un
+  chemin de terre ; arrêt de bus (8, 42) au bout d'un sentier au sud-ouest ;
+  rivière en `Tile.Shallow` autour de x = 35 (le chemin la traverse à gué, la
+  rivière n'est jamais recouverte) ; voitures : Captur grise (46-47, 29) et
+  208 anthracite (53-54, 29), solides, de part et d'autre de l'allée de la
+  porte ; dix maisons décoratives (`HouseMoselle` est réservée à la maison du
+  couple) ; haie de bordure ; arbres fruitiers sur herbe dégagée.
+- Salon : sortie (12, 15), escalier (20, 0), porte-fenêtre (23, 8) ;
+  ChatChoux (7,5 ; 11,5) et Choupisson (8,5 ; 11,5) côte à côte. Jardin :
+  sortie (0, 12) ; pommier (25, 6), terrasse, cuisine d'extérieur, trampoline.
+  Couloir : escalier (2, 5) au sud ; cinq portes au nord, colonnes 3 (chambre
+  du couple), 7 (chambre de Poulpette), 11 (deuxième chambre), 15 (bureau),
+  19 (salle de bain). Chaque pièce : sortie au centre du mur sud.
+  Bébé-Poulpette (8,5 ; 5,5) dans la chambre du couple, Petit-Choupisson
+  (7,5 ; 5,5) dans la deuxième chambre.
+- Bébé-Poulpette **n'accompagne pas** Poulpette à l'arrivée (la spécification
+  ne la place que dans la chambre du couple). Les décors tapables
+  d'ambiance (optionnels, *proposition*) ne sont pas faits.
+- Écran « Fin » : fondu au noir 1,4 s, mot « Fin » doré, « toucher pour
+  fermer » et tap acceptés après 3 s ; en mémoire seulement.
+- Carte du monde : la destination est liée visuellement à Luxembourg-Ville
+  (`busFrom`) ; l'ancre y = 372 est basse : sur un écran très court, le nom
+  passe à droite du marqueur au lieu d'être coupé, et sur un écran large mais
+  court (2553×1177) le marqueur sort de l'image (le fond de 432 unités est
+  rogné) : à revoir avec la retouche de `world_map_bg`.
 
 ### Spécification d'implémentation (Audun-le-Tiche et Port de Sóller)
 
@@ -1826,11 +1862,10 @@ et nombre de points à fixer avec le game-master ; points posés loin des
 portes, du bus et de la boîte aux lettres.
 
 **Écarts et choix à l'implémentation (placeholders)** :
-- **Dernière carte non implémentée (état actuel du code)** : après
-  l'acceptation de Bébé-Poulpette, le fondu ramène devant l'Hôtel 5 étoiles
-  avec un écran de fin provisoire (« À suivre… », `FIN_PROVISOIRE` dans
-  `Game.ts`). `capMajorque` passe à `done`, étape 5. **À remplacer** par la
-  vraie fin (voir « Fin du jeu » et sa spécification, ci-dessus).
+- **Dernière carte** : après l'acceptation de Bébé-Poulpette, `capMajorque`
+  passe à `done`, étape 5, et le fondu enchaîne sur l'Est de la Moselle
+  frontalière (l'ancien écran « À suivre… », `FIN_PROVISOIRE`, est supprimé ;
+  voir « Fin du jeu » et sa spécification).
 - « Cap sur DLR » passe à `done` à la première arrivée à Audun-le-Tiche.
 - **Droguées** : 1 dégât de contact, pas de « léger ralentissement » du joueur
   (valeur laissée à fixer). Stats des quatre monstres indicatives (ROADMAP.md).
@@ -1972,7 +2007,7 @@ et à enrichir dès qu'un nom se fige.
   cases : belle, verdoyante, rivière, magnifiques maisons, style « jardin
   d'Éden », **sans monstre ni objet**. Atteinte par fondu depuis la chambre 44
   avec Bébé-Poulpette (voir section 5) ; arrêt de bus et marqueur de carte
-  du monde actifs seulement après la fin. **Écrite, à implémenter**
+  du monde actifs seulement après la fin. **Implémentée (placeholders)**
   (section 4).
 - **Maison de ChatChoux et Choupisson** — la très grande maison du couple,
   seul bâtiment accessible de la dernière carte, devant laquelle sont garées
@@ -2058,7 +2093,7 @@ et à enrichir dès qu'un nom se fige.
   trapu (un animal), ami de Poulpette et de Choupisson, piquants brun clair
   ébouriffés, qui connaît déjà Poulpette. Revient de DLR (là où était ChatChoux — première
   révélation de sa destination dans le jeu), interrompu par Poulpette avant
-  d'en dire plus (voir section 6). **Dernière carte (à implémenter)** : on le
+  d'en dire plus (voir section 6). **Dernière carte (implémentée)** : on le
   retrouve dans la deuxième chambre de la maison de ChatChoux et Choupisson ;
   il disparaît de Belval.
 - **Christof** — PNJ du Laboratoire mécatronique (DLR), humain allemand
@@ -2186,15 +2221,15 @@ implémenter, dessinés en dernier d'après une photo de l'utilisateur)**
 - **Cap sur la Moselle** *(nom validé par l'utilisateur)* — quête de la dernière
   carte (Est de la Moselle frontalière) : arrivée par fondu, visite de la
   maison, discussion avec ChatChoux et Choupisson, écran « Fin ».
-  **Écrite, à implémenter** (section 6).
+  **Implémentée (placeholders)** (section 6).
 
 **Écran de fin**
 - **« Fin »** — texte de l'écran de fin du jeu, affiché après la discussion
   avec ChatChoux et Choupisson (décision de l'utilisateur du 03/10/2026 ; un
   tap le ferme, Poulpette reste dans le salon). Une cinématique de fin est
-  prévue en **v2** (hors périmètre). Remplace l'écran provisoire
-  « À suivre… » (`FIN_PROVISOIRE`) de Port de Sóller, qui reste dans le code
-  actuel jusqu'à son remplacement. **À implémenter.**
+  prévue en **v2** (hors périmètre). A remplacé l'écran provisoire
+  « À suivre… » (`FIN_PROVISOIRE`) de Port de Sóller (supprimé).
+  **Implémenté** (`Game.ts::drawEndScreen`, fondu au noir, tap accepté après 3 s).
 - **`map_marker_moselle`** *(id retenu)* — marqueur de carte du monde de
   l'Est de la Moselle frontalière (32×32 × 3 états), actif après la fin.
 - **Arrêt de bus (Est de la Moselle frontalière)** — arrêt de bus posé sur la

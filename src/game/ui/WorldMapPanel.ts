@@ -637,16 +637,25 @@ export class WorldMapPanel {
   /** Nom de la destination, en pixels CSS : contour sombre pour rester lisible sur le fond peint. */
   private drawMarkerLabel(ctx: CanvasRenderingContext2D, d: Destination): void {
     const p = this.anchorScreen(d);
-    const y = p.y + MARKER_R * this.scale + 16;
+    let x = p.x;
+    let y = p.y + MARKER_R * this.scale + 16;
     ctx.font = "12px monospace";
     ctx.textAlign = "center";
+    // Écran trop court (le fond de 432 unités est rogné) : un marqueur très bas (l'Est
+    // de la Moselle, y = 372) perdrait son nom sous le bord de l'écran. Le nom passe
+    // alors à droite du marqueur, centré sur lui, au lieu d'être coupé.
+    if (y > this.height - 6) {
+      x = p.x + MARKER_R * this.scale + 8;
+      y = p.y + 4;
+      ctx.textAlign = "left";
+    }
     ctx.save();
     ctx.lineJoin = "round";
     ctx.lineWidth = 3;
     ctx.strokeStyle = "#2a1c24";
-    ctx.strokeText(d.name, p.x, y);
+    ctx.strokeText(d.name, x, y);
     ctx.restore();
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(d.name, p.x, y);
+    ctx.fillText(d.name, x, y);
   }
 }

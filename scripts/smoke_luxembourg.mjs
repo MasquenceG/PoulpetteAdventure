@@ -426,9 +426,9 @@ function verifie(nom, ok, detail) {
     (sv.inventory?.coquillage ?? 0) === 0 &&
     sv.quests?.capNormandie?.step === 4;
   const migre =
-    sv.version === 11 && sv.quests?.capLuxembourg?.stage === "none" && sv.quests?.capLuxembourg?.step === 0;
-  verifie("Migration v8 -> v11 : progression intacte", intact, JSON.stringify(sv.player));
-  verifie("Migration v8 -> v11 : capLuxembourg par défaut", migre, JSON.stringify(sv.quests?.capLuxembourg));
+    sv.version === 12 && sv.quests?.capLuxembourg?.stage === "none" && sv.quests?.capLuxembourg?.step === 0;
+  verifie("Migration v8 -> v12 : progression intacte", intact, JSON.stringify(sv.player));
+  verifie("Migration v8 -> v12 : capLuxembourg par défaut", migre, JSON.stringify(sv.quests?.capLuxembourg));
   await ctx.close();
 }
 

@@ -112,11 +112,12 @@ export class Moselle extends GameMap {
       this.fillRect(cx - 2, y, cx + 1, y, Tile.Shallow);
     }
 
-    // Chemin d'arrivée (ouest -> maison) et cour devant la maison
-    this.fillRect(2, 26, 43, 27, Tile.DirtPath);
-    this.fillRect(43, 27, 57, 30, Tile.DirtPath);
+    // Chemin d'arrivée (ouest -> maison) et cour devant la maison : posés sur l'herbe
+    // seulement, la rivière reste continue et le chemin la traverse à gué.
+    this.fillGrass(2, 26, 43, 27, Tile.DirtPath);
+    this.fillGrass(43, 27, 57, 30, Tile.DirtPath);
     // Sentier vers l'arrêt de bus, au sud-ouest
-    this.fillRect(7, 28, 8, BUS_TILE.y, Tile.DirtPath);
+    this.fillGrass(7, 28, 8, BUS_TILE.y, Tile.DirtPath);
 
     // Maison de ChatChoux et Choupisson : façade crème, porte au centre du mur sud
     const h = MOSELLE_HOUSE;
@@ -171,6 +172,13 @@ export class Moselle extends GameMap {
       }
     }
     return true;
+  }
+
+  /** Remplit de 	 les seules cases d'herbe d'un rectangle (bornes incluses) : l'eau n'est jamais recouverte. */
+  private fillGrass(x0: number, y0: number, x1: number, y1: number, t: Tile): void {
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) if (this.get(x, y) === Tile.Grass) this.set(x, y, t);
+    }
   }
 
   /** Remplit un rectangle de tuiles (bornes incluses). */

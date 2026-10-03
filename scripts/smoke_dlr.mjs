@@ -399,11 +399,11 @@ console.log("--- Partie 1 : grille, monstres, sauvegarde (Node) ---");
   const sm = new M.SaveManager();
   stock.set("poulpette_save", JSON.stringify(base()));
   const v10 = sm.load();
-  verifie("SAVE_VERSION vaut 11 (v10 = DLR, migrée vers v11 au chargement)", M.SAVE_VERSION === 11);
+  verifie("SAVE_VERSION vaut 12 (v10 = DLR, migrée jusqu'à v12 au chargement)", M.SAVE_VERSION === 12);
   verifie("Migration v9 -> v10 : capDlr par défaut", JSON.stringify(v10?.quests.capDlr) === JSON.stringify({ stage: "none", step: 0, kehrbots: 0, chariots: 0 }), JSON.stringify(v10?.quests.capDlr));
   verifie(
     "Migration v9 -> v10 : progression intacte",
-    v10?.version === 11 && v10.player.level === 5 && v10.player.xp === 260 && v10.inventory.terrine === 1 && v10.inventory.coquillage === undefined && v10.inventory.cle_appartement === 1 &&
+    v10?.version === 12 && v10.player.level === 5 && v10.player.xp === 260 && v10.inventory.terrine === 1 && v10.inventory.coquillage === undefined && v10.inventory.cle_appartement === 1 &&
       v10.quests.capLuxembourg.step === 5 && v10.quests.capNormandie.step === 4 && v10.currentMap === "luxembourg" && v10.spawnsKilled["luxembourg:2"] === 2000 && v10.nodesTaken["guilis:huitre:0"] === 1000 &&
       v10.flags.talkedTo.includes("dede:bus_unlocked") && v10.flags.seen.includes("luxembourg:arrival")
   );
@@ -647,7 +647,7 @@ console.log("A. Migration v9 -> v10");
   await ouvre(v9, { god: true, freezeMonsters: true, overlay: true });
   await pause(6200); // autosave inconditionnelle (AUTOSAVE_INTERVAL = 5 s)
   const sv = await lireSave();
-  verifie("A. version 11 écrite", sv.version === 11, String(sv.version));
+  verifie("A. version 12 écrite", sv.version === 12, String(sv.version));
   verifie("A. capDlr par défaut", JSON.stringify(sv.quests?.capDlr) === JSON.stringify({ stage: "none", step: 0, kehrbots: 0, chariots: 0 }), JSON.stringify(sv.quests?.capDlr));
   verifie(
     "A. progression intacte (niveau, XP, sac, quêtes, monstre mort)",
