@@ -26,6 +26,7 @@ import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { decodePng } from "./png.mjs";
 
 const T = 32;
 const R = 12; // Player.radius
@@ -137,6 +138,16 @@ function bfsAvec(m, from, to, clear) {
 }
 const atteignable = (m, from, to) => bfs(m, from, to) !== null;
 
+/** Teinte propre de chaque décor peint (DECOR_ZONES de dlr.lua) ; la soufflerie est le bloc de béton lui-même. */
+const TEINTE_DECOR = { antenne: "c8ccd0", velos: "3a8a9a", borne: "2f5f7a" };
+function compteEcran(buf, hex) {
+  const { width, height, pixels } = decodePng(buf);
+  const cible = parseInt(hex, 16);
+  let n = 0;
+  for (let q = 0; q < width * height * 4; q += 4) if (((pixels[q] << 16) | (pixels[q + 1] << 8) | pixels[q + 2]) === cible) n++;
+  return n;
+}
+
 /** Distance d'un point au rectangle [x0,x1]×[y0,y1] (0 si dedans). */
 const distRect = (d, x, y) => Math.hypot(Math.max(d.x0 - x, 0, x - d.x1), Math.max(d.y0 - y, 0, y - d.y1));
 const rectsSeCoupent = (a, b) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
@@ -216,6 +227,27 @@ console.log("--- Partie 1 : grille et zones (Node) ---");
   verifie("labo : porte toujours franchissable", atteignable(dlr, dep, { x: laboB.doorX, y: laboB.doorY }));
   verifie("AirBnb : porte franchissable une fois ouverte", atteignable(dlrOuvert, dep, { x: airbnbB.doorX, y: airbnbB.doorY }));
   verifie("table de pique-nique : toujours à portée de tap", atteignable(dlr, dep, { x: dlr.picnicTable.x, y: dlr.picnicTable.y + T }));
+
+  // Chaque décor est peint DANS sa zone sur map_dlr.png : sa teinte propre
+  // (assets-src/cartes/dlr/dlr.lua, DECOR_ZONES) y est, et nulle part ailleurs ;
+  // et la zone n'est plus le fond d'origine (pelouse ou béton) seul.
+  const { width, height, pixels } = decodePng(readFileSync(join(racine, "public/assets/map_dlr.png")));
+  const FONDS = new Set(["5eaa48", "66b14f", "4c933d", "82c563", "bdb9b0", "b7b3a9", "c2bdb1", "c6c2b9", "b1ada3", "a6a298"].map((h) => parseInt(h, 16)));
+  for (const [id, hex] of Object.entries(TEINTE_DECOR)) {
+    const d = decor(id);
+    const cible = parseInt(hex, 16);
+    let dedans = 0, dehors = 0, autres = 0;
+    for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+      const q = (y * width + x) * 4;
+      const v = (pixels[q] << 16) | (pixels[q + 1] << 8) | pixels[q + 2];
+      const inZ = x >= d.x0 && x < d.x1 && y >= d.y0 && y < d.y1;
+      if (v === cible) { if (inZ) dedans++; else dehors++; }
+      if (inZ && !FONDS.has(v)) autres++;
+    }
+    const aire = (d.x1 - d.x0) * (d.y1 - d.y0);
+    verifie(`${id} : peint dans sa zone de map_dlr.png (#${hex} : ${dedans} px dedans, ${dehors} dehors)`, dedans >= 30 && dehors === 0);
+    verifie(`${id} : la zone n'est plus du fond nu (${Math.round((100 * autres) / aire)} % de pixels hors pelouse/béton)`, autres >= aire * 0.12);
+  }
 }
 
 // =============================================================================
@@ -373,7 +405,11 @@ console.log("A. Marche jusqu'à chaque décor, premier tap, retap");
     const r = await marcheVers(d.stand);
     s = await etat();
     verifie(`A. ${id} : Poulpette arrive au point d'appui à pied`, r.ok && Math.hypot(s.x - d.stand.x, s.y - d.stand.y) < 12, JSON.stringify(s));
-    await p.screenshot({ path: `${OUT}/dlr-decor-${id}.png` });
+    const vue = await p.screenshot({ path: `${OUT}/dlr-decor-${id}.png` });
+    if (TEINTE_DECOR[id]) {
+      const n = compteEcran(vue, TEINTE_DECOR[id]);
+      verifie(`A. ${id} : décor peint visible en jeu (#${TEINTE_DECOR[id]})`, n > 80, `${n} px`);
+    }
     await vide();
     await tapeMonde(CIBLE[id].x, CIBLE[id].y);
     await verifieDialogue(`A. ${id} (1er tap)`, t.titre, t.first);
