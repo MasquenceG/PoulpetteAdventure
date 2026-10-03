@@ -1106,10 +1106,12 @@ asset) ; chaque entité garde son chemin sprite (planches déclarées dans
       voilier, maison ocre et pins. Marqueurs `map_marker_audun` (chevalement
       de mine rouille, maison grise) et `map_marker_soller` (maison ocre,
       palmier, plage) livrés : plus de pastille placeholder.
-- [ ] **Dernière carte « Est de la Moselle frontalière »** : non implémentée.
+- [ ] **Dernière carte « Est de la Moselle frontalière »** : non implémentée
+      (écrite : voir la section « Est de la Moselle frontalière » plus bas).
       Le fondu de Bébé-Poulpette (étape 5) ramène devant l'hôtel avec un écran
       de fin provisoire « À suivre… » (`FIN_PROVISOIRE`, `Game.ts`). Pas de
-      retour prévu depuis cette carte (aller simple, à confirmer).
+      retour prévu depuis cette carte dans le brouillon (aller simple, à
+      confirmer).
 - [x] **Monstres dessinés (pixel-artist, 02/10/2026, avis de l'utilisateur
       attendu)** : `monster_droguee`, `monster_guepe_mirabelle`,
       `monster_meduse`, `monster_touriste` (Aseprite, natif 144×144 → 48×48,
@@ -1150,3 +1152,91 @@ game-master / l'utilisateur) :
   si Poulpette revient lui parler.
 - Textes provisoires (`TODO(narrative)`) : accueil de la Serveuse, texte de la
   caisse et du rayon jardinerie, annonce du bus vers Majorque.
+
+
+### Est de la Moselle frontalière — huitième et dernière carte (écrite, à implémenter)
+
+La **fin du jeu** : la maison de ChatChoux et Choupisson. Fil narratif, tailles,
+fiches et spécification complète dans **[GAME_DESIGN.md](GAME_DESIGN.md)**
+(sections 1, 2, 4, 5, 6 « Fin du jeu » et « Spécification d'implémentation
+(Est de la Moselle frontalière) »). Décisions de l'utilisateur : **aucun
+monstre, aucun objet** (ni légendaire), **aucune pièce verrouillée**, accès
+par fondu depuis la chambre 44 (aller simple dans le brouillon), écran de fin
+« À suivre... » après la discussion avec ChatChoux et Choupisson. Ce qui est
+marqué *(proposition)* dans GAME_DESIGN.md n'est pas validé. **Aucun code
+n'est écrit** ; l'écran de fin provisoire (`FIN_PROVISOIRE`, `Game.ts`) reste
+en place jusqu'à l'implémentation.
+
+**Points ouverts à trancher avant ou pendant le développement** (détail et
+recommandations : GAME_DESIGN.md, section 6, « Questions ouvertes ») : retour
+possible après la fin, ce qui se passe après « À suivre... », sortie de la
+maison, marqueur de carte du monde, rivière franchissable ou non, sauvegardes
+déjà bloquées sur l'écran de fin provisoire, dialogues de la scène finale
+(propositions seulement).
+
+**Développement** (placeholders d'abord, ordre suggéré) :
+- [ ] Neuf cartes (`MapId`, classes `GameMap`, `travelTo`/`enterMap`, liste de
+      validation de `currentMap` dans `SaveManager.ts`) : `moselle` **72×52**,
+      `salonMoselle` **24×16**, `jardinMoselle` **32×24**, `couloirMoselle`
+      **22×6**, `chambreCouple` **18×12**, `chambrePoulpette`,
+      `deuxiemeChambre` et `bureauMoselle` **14×10**, `salleDeBain` **12×9**
+      (cases de 32 px ; ids proposés).
+- [ ] Liaisons : porte de la maison (mur sud) → salon ; salon ↔ jardin ;
+      salon ↔ couloir (escalier) ; couloir → 5 portes (bureau, chambre du
+      couple, chambre de Poulpette, deuxième chambre, salle de bain) ; chaque
+      pièce ressort sur le couloir ; aucune porte verrouillée ; pas de bus ni
+      de ponton dans cette carte (sauf décision sur le retour).
+- [ ] Fondu d'arrivée depuis la chambre 44 (remplace `FIN_PROVISOIRE`) ;
+      point d'arrivée extérieur ; Bébé-Poulpette qui arrive avec Poulpette.
+- [ ] PNJ : ChatChoux et Choupisson (salon), Bébé-Poulpette (chambre du
+      couple), Petit-Choupisson (deuxième chambre) ; Petit-Choupisson absent de
+      Belval quand `capMajorque.step >= 5`.
+- [ ] Quête « Cap sur la Moselle » (nom proposé) : `capMoselle`, `SAVE_VERSION`
+      11 → 12 + migration (`sanitizeCapMoselle`), entrée `QUEST_DEFS`, scénarios
+      et formulaires de `/debug` ; Bébé-Poulpette de la chambre 44 qui disparaît
+      selon `capMoselle` pour ne pas bloquer les sauvegardes de l'écran provisoire.
+- [ ] Scène finale : trois échanges courts dans le salon, puis écran
+      « À suivre... » plein écran (dialogues à écrire ou à valider ; voir
+      GAME_DESIGN.md pour les propositions) ; réplique de boucle des PNJ.
+- [ ] Décors d'ambiance tapables (optionnels, proposition) : pommier,
+      trampoline, cuisine d'extérieur, étagères, télé, PC, voitures.
+- [ ] Test de fumée `scripts/smoke_moselle.mjs` (arrivée, pièces atteignables,
+      PNJ aux bons endroits, Petit-Choupisson absent de Belval, fin).
+- [ ] Mettre à jour CLAUDE.md, README.md, GAME_DESIGN.md et CHANGELOG.md au
+      moment de l'implémentation (retirer « fin provisoire »).
+
+**Assets** (agent `pixel-artist`, planches déclarées dans `Sprites.ts` avec
+repli placeholder ; **tout le reste avant ChatChoux et Choupisson**) :
+- [ ] `map_moselle` **2304×1664** (rivière, herbe, magnifiques maisons
+      inaccessibles, maison de ChatChoux et Choupisson, jardin d'Éden). ⚠️ La
+      plus grande carte peinte du jeu (≈ 15 Mo décodée) : vérifier la mémoire
+      et le 60 fps sur Android milieu de gamme.
+- [ ] Les deux voitures devant la maison : **Renault Captur** et **Peugeot 208**
+      (peintes dans la carte, ou `prop_` si tapables ; couleurs libres).
+- [ ] `map_salon_moselle` **768×512** : grande télé, beau canapé, beau fauteuil,
+      belle cuisine ouverte, belle table à manger, belle étagère à souvenirs,
+      escalier.
+- [ ] `map_jardin_moselle` **1024×768** : pommier, belle terrasse avec table,
+      cuisine d'extérieur, trampoline.
+- [ ] `map_couloir_moselle` **704×192** (cinq portes, escalier).
+- [ ] `map_chambre_couple` **576×384** : lit king size, étagère à souvenirs
+      (autre que celle du salon), photos partout (des humains).
+- [ ] `map_chambre_poulpette` **448×320** : chambre d'ami aux couleurs de la mer.
+- [ ] `map_deuxieme_chambre` **448×320** : une deuxième chambre (aucun détail
+      dans le brouillon).
+- [ ] `map_bureau_moselle` **448×320** : grand bureau au fond, **PC fixe noir
+      de Choupisson** et **PC portable gris de ChatChoux** (peints dans la
+      carte).
+- [ ] `map_salle_de_bain` **384×288** : super moderne, douche et baignoire.
+- [ ] Contrôle : grilles des cartes contre le jeu (`dump_map.ts`), taille
+      dessinée = taille de la carte en pixels, teintes des sprites bannies des
+      cartes (voir `assets-src/README.md`).
+- [ ] `npc_bebe_poulpette` et `npc_petit_choupisson` : **déjà dessinés**, à
+      vérifier dans leurs nouvelles pièces (fonds).
+- [ ] **EN DERNIER : `npc_chatchoux` et `npc_choupisson`** (humains, en couple).
+      **Contrainte de l'utilisateur : l'agent `pixel-artist` doit d'abord
+      demander à l'utilisateur une photo d'eux**, pour les dessiner
+      parfaitement en pixel art, et ne les faire qu'**après tout le reste**
+      (cartes, voitures, props, décors). Pas de motif de chat ni de chouette.
+- [ ] Pas de marqueur de carte du monde tant que le retour n'est pas décidé
+      (sinon `map_marker_moselle` 32×32 × 3 états et recalage de `world_map_bg`).

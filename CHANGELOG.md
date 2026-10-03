@@ -9,6 +9,29 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-03 — branche `claude/histoire-moselle` : la dernière carte (Est de la Moselle frontalière) écrite dans les docs
+
+- **Docs uniquement, aucun code, aucun asset, aucune sauvegarde touchés.**
+  `GAME_DESIGN.md` intègre la section du brouillon « Est de la Moselle
+  frontalière » : histoire (fin du jeu), fiches de ChatChoux et Choupisson (PNJ
+  du grand salon, humains), Bébé-Poulpette (chambre du couple) et
+  Petit-Choupisson (deuxième chambre, disparaît de Belval), carte extérieure
+  72×52 et maison à huit pièces (salon 24×16, jardin 32×24, couloir 22×6,
+  chambre du couple 18×12, chambre de Poulpette, deuxième chambre et bureau
+  14×10, salle de bain 12×9), aucun monstre ni objet, voitures (Renault Captur,
+  Peugeot 208), liaisons et diagramme, quête « Cap sur la Moselle »
+  (proposition de nom), écran de fin « À suivre... », spécification
+  d'implémentation, noms figés. Les anciens statuts « écrite, pas implémentée »
+  d'Audun-le-Tiche, de Port de Sóller et de la Paëlla sont corrigés.
+- Les dialogues de la scène finale ne sont pas dans le brouillon : seules des
+  **propositions** non validées sont écrites (section 6).
+- `ROADMAP.md` : section « Est de la Moselle frontalière » (checklist de
+  développement et d'assets). Contrainte : l'agent `pixel-artist` demande
+  d'abord une photo de ChatChoux et Choupisson à l'utilisateur et les dessine
+  **en dernier**.
+- `brouillon-histoire.md` : seul le curseur `> curseur narrative-designer` est
+  déplacé (fin du fichier).
+
 ### 2026-10-03 — branche `claude/airbnb-sans-chats` : plus de chats dans l'AirBnb humide
 
 - **`map_airbnb_humide.png`** (Aseprite, `assets-src/cartes/airbnb_humide/airbnb_humide.lua`) :
