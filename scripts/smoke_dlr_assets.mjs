@@ -26,6 +26,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { decodePng } from "./png.mjs";
+import { calibreCarte } from "./carte_monde_ancres.mjs";
 
 const T = 32;
 const DPR = 2.625;
@@ -224,12 +225,12 @@ for (const m of MONSTRES) {
 
 // --- 4. Carte du monde : marqueur DLR ----------------------------------------------------
 {
-  // Densité réelle du canvas (le jeu la ramène de 2,625 à 2 si la machine rame : le zoom change)
+  // Densité réelle du canvas (repli 2,625 -> 2 sur machine lente : voir scripts/carte_monde_ancres.mjs)
   let SC = 1, ANC_DLR = { x: 0, y: 0 };
   const calibre = async () => {
-    const d = (await p.evaluate(() => { const c = document.querySelector("canvas"); return c ? c.width / window.innerWidth : 0; })) || DPR;
-    SC = Math.max(1, Math.round((VP.height * d) / 320)) / d;
-    ANC_DLR = { x: (Math.round((VP.width / SC - 960) / 2) + 637) * SC, y: (Math.round((VP.height / SC - 432) / 2) + 288) * SC };
+    const r = await calibreCarte(p, VP, DPR, [[637, 288]]);
+    SC = r.sc;
+    ANC_DLR = r.ancres[0];
   };
   // Sur le bus de la Gare centrale de Luxembourg-Ville : la carte du monde s'ouvre
   await ouvre(sauvegarde({ currentMap: "luxembourg", player: { x: 11.5 * T, y: 38 * T, hp: 20, level: 5, xp: 200 } }), { god: true, freezeMonsters: true }, 800);
@@ -242,6 +243,7 @@ for (const m of MONSTRES) {
   const gris = compte(buf, ["9aa0a6"], ANC_DLR, 20 * SC).n;
   verifie("Carte du monde : marqueur DLR dessiné (médaillon crème, engrenage orange)", creme > 300 && engrenage > 50, `${creme} crème, ${engrenage} orange`);
   verifie("Carte du monde : plus de pastille placeholder grise", gris === 0, `${gris} px`);
+  await calibre();
   await p.mouse.click(ANC_DLR.x, ANC_DLR.y);
   await pause(400);
   const buf2 = await p.screenshot({ path: join(OUT, "dlr_carte_monde_fiche.png") });
