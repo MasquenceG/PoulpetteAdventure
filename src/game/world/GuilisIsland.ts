@@ -29,14 +29,6 @@ export class GuilisIsland extends GameMap {
    */
   readonly boatZone = { x0: 622, y0: 734, x1: 690, y1: 768 };
 
-  /** Bancs d'huîtres : coquillages, à usage unique (ne repoussent pas). */
-  readonly oysterSpots: ReadonlyArray<{ x: number; y: number }> = [
-    { x: 7.5 * TILE, y: 15.5 * TILE },
-    { x: 32.5 * TILE, y: 10.5 * TILE },
-    { x: 14.5 * TILE, y: 20.5 * TILE },
-    { x: 27.5 * TILE, y: 6.5 * TILE }
-  ];
-
   constructor() {
     super(40, 24);
     this.generate();

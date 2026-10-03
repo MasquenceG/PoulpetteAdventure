@@ -1,7 +1,6 @@
 /** Objets de l'Alpha 1 (spec game-master). Piles max 99. */
 
 export type ItemId =
-  | "coquillage"
   | "beignet"
   | "cassonade"
   | "dst_math"
@@ -39,7 +38,6 @@ export interface ItemDef {
 export const STACK_MAX = 99;
 
 export const ITEMS: Record<ItemId, ItemDef> = {
-  coquillage: { id: "coquillage", name: "Coquillage", color: "#e8d0a8", heal: 0 },
   beignet: { id: "beignet", name: "Beignet de Guili", color: "#e8b04a", heal: -1 },
   cassonade: { id: "cassonade", name: "Cassonade", color: "#f2a3c7", heal: 0 },
   dst_math: {

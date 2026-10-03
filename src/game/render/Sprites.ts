@@ -230,20 +230,18 @@ export const SPRITES = {
   prop_house: S("prop_house.png"),
   prop_door: S("prop_door.png"),
   // Ressources posées sur les cartes : résolution native, dessinées sur ~30 unités
-  // Huîtres et plant de cassonade : dessinés avec Aseprite
-  // (assets-src/objets/huitre/, assets-src/objets/node_cassonade/), natif
+  // Plant de cassonade : dessiné avec Aseprite
+  // (assets-src/objets/node_cassonade/), natif
   // 90x90 = 3x les 30 unités affichées : avec le zoom entier du monde (3
   // pixels réels par unité sur le téléphone visé), 1 pixel natif = 1 pixel
   // de l'écran.
-  node_huitre: S("node_huitre.png", 1, 90, 90, 30, 30),
   node_cassonade: S("node_cassonade.png", 1, 90, 90, 30, 30),
   // Objets
   // Icônes du Sac : résolution native, dessinées sur 26 px d'écran (CSS)
-  // Coquillage, beignet et cassonade : dessinés avec Aseprite
+  // Beignet et cassonade : dessinés avec Aseprite
   // (assets-src/objets/), natif 68x68 : 26 px CSS x densité 2,625
   // (téléphone visé) = 68 pixels réels, soit 1 pixel natif = 1 pixel de
   // l'écran.
-  item_coquillage: S("item_coquillage.png", 1, 68, 68, 26, 26),
   item_beignet: S("item_beignet.png", 1, 68, 68, 26, 26),
   item_cassonade: S("item_cassonade.png", 1, 68, 68, 26, 26),
   item_dst_math: S("item_dst_math.png", 1, 68, 68, 26, 26),

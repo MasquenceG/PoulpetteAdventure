@@ -63,7 +63,7 @@ function save(inventory, quests) {
     savedAt: new Date().toISOString()
   };
 }
-const SAC_PLEIN = { beignet: 3, coquillage: 7, cassonade: 4, cle_appartement: 1, dst_math: 1, terrine: 1 };
+const SAC_PLEIN = { beignet: 3, cassonade: 4, cle_appartement: 1, dst_math: 1, terrine: 1 };
 
 const b = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});
 
@@ -300,7 +300,7 @@ for (const [nom, vp, dpr] of [
   const dpr = 2.625;
   // Sac qui ne déborde pas : pas de barre
   {
-    const A = await ouvrir(save({ beignet: 3, coquillage: 2 }, QUETES_COMPLETES), vp, dpr, "sac-court", "sac");
+    const A = await ouvrir(save({ beignet: 3, cassonade: 2 }, QUETES_COMPLETES), vp, dpr, "sac-court", "sac");
     const img = await A.shot("defil-sac-court");
     verifie("Sac court : pas de barre de défilement", pouce(img, A.g) === null);
     await A.ctx.close();
@@ -351,7 +351,7 @@ for (const [nom, vp, dpr] of [
     await A.tap(g.px + 140, g.py + 50);
     st = await A.stocks();
     verifie("Sac : après défilement, tap sur la rangée décalée = beignet consommé", st.inventory?.beignet === 2 && st.player?.hp > 3, `beignet ${st.inventory?.beignet}, PV ${st.player?.hp}`);
-    // Jusqu'en bas : la rangée sous le doigt est maintenant celle du coquillage (non consommable)
+    // Jusqu'en bas : la rangée sous le doigt est maintenant celle d'un objet non consommable
     await A.molette(500);
     const imgBas = await A.shot("defil-sac-bas");
     const pBas = pouce(imgBas, g);
@@ -360,7 +360,7 @@ for (const [nom, vp, dpr] of [
     verifie("Sac : la section « Objets légendaires » est atteignable", orBas > 100, `${orBas} px or`);
     await A.tap(g.px + 140, g.py + 60);
     st = await A.stocks();
-    verifie("Sac : tap au même endroit en bas de liste = autre rangée, beignet intact", st.inventory?.beignet === 2 && st.inventory?.coquillage === 7, `beignet ${st.inventory?.beignet}, coquillage ${st.inventory?.coquillage}`);
+    verifie("Sac : tap au même endroit en bas de liste = autre rangée, beignet intact", st.inventory?.beignet === 2 && st.inventory?.cassonade === 4, `beignet ${st.inventory?.beignet}, cassonade ${st.inventory?.cassonade}`);
     // Poulpette n'a pas de barre ; revenir au Sac remet à 0
     await A.onglet("poulpette");
     const imgP = await A.shot("defil-poulpette");
@@ -382,8 +382,13 @@ for (const [nom, vp, dpr] of [
   const orHaut = compte(haut, dpr, OR, g.px + 20, g.py + 41, g.px + g.pw - 30, g.py + g.ph - 28);
   await A.molette(1000);
   const bas = await A.shot("defil-tres-bas-sac-bas");
-  const orBas = compte(bas, dpr, OR, g.px + 20, g.py + 41, g.px + g.pw - 30, g.py + g.ph - 28);
-  verifie("Très bas : le Sac est atteignable (en-tête « Objets légendaires » invisible en haut, visible en bas)", orHaut === 0 && orBas > 100, `${orHaut} -> ${orBas} px or`);
+  // Tout en bas, les trois rangées légendaires (DST, Terrine, Veste) remplissent
+  // la fenêtre et l'en-tête est juste au-dessus : on remonte un peu pour le voir.
+  await A.molette(-50);
+  const milieu = await A.shot("defil-tres-bas-sac-milieu");
+  const orMilieu = compte(milieu, dpr, OR, g.px + 20, g.py + 41, g.px + g.pw - 30, g.py + g.ph - 28);
+  await A.molette(1000);
+  verifie("Très bas : le Sac est atteignable (en-tête « Objets légendaires » invisible en haut, atteint en défilant)", orHaut === 0 && orMilieu > 100, `${orHaut} -> ${orMilieu} px or`);
   const ph = pouce(haut, g);
   const pb = pouce(bas, g);
   verifie("Très bas : pouce plus court (contenu plus grand que la fenêtre) et qui descend", ph !== null && pb !== null && ph.bot - ph.top < 90 && pb.top > ph.top + 20, `${JSON.stringify(ph)} -> ${JSON.stringify(pb)}`);
