@@ -403,7 +403,7 @@ console.log("--- Partie 1 : grille, monstres, sauvegarde (Node) ---");
   verifie("Migration v9 -> v10 : capDlr par défaut", JSON.stringify(v10?.quests.capDlr) === JSON.stringify({ stage: "none", step: 0, kehrbots: 0, chariots: 0 }), JSON.stringify(v10?.quests.capDlr));
   verifie(
     "Migration v9 -> v10 : progression intacte",
-    v10?.version === 11 && v10.player.level === 5 && v10.player.xp === 260 && v10.inventory.terrine === 1 && v10.inventory.coquillage === 7 && v10.inventory.cle_appartement === 1 &&
+    v10?.version === 11 && v10.player.level === 5 && v10.player.xp === 260 && v10.inventory.terrine === 1 && v10.inventory.coquillage === undefined && v10.inventory.cle_appartement === 1 &&
       v10.quests.capLuxembourg.step === 5 && v10.quests.capNormandie.step === 4 && v10.currentMap === "luxembourg" && v10.spawnsKilled["luxembourg:2"] === 2000 && v10.nodesTaken["guilis:huitre:0"] === 1000 &&
       v10.flags.talkedTo.includes("dede:bus_unlocked") && v10.flags.seen.includes("luxembourg:arrival")
   );
@@ -651,7 +651,7 @@ console.log("A. Migration v9 -> v10");
   verifie("A. capDlr par défaut", JSON.stringify(sv.quests?.capDlr) === JSON.stringify({ stage: "none", step: 0, kehrbots: 0, chariots: 0 }), JSON.stringify(sv.quests?.capDlr));
   verifie(
     "A. progression intacte (niveau, XP, sac, quêtes, monstre mort)",
-    sv.player?.level === 5 && sv.player?.xp === 500 && sv.inventory?.terrine === 1 && sv.inventory?.coquillage === 7 && sv.inventory?.cle_appartement === 1 &&
+    sv.player?.level === 5 && sv.player?.xp === 500 && sv.inventory?.terrine === 1 && sv.inventory?.coquillage === undefined && sv.inventory?.cle_appartement === 1 &&
       sv.quests?.capLuxembourg?.step === 5 && sv.quests?.capNormandie?.step === 4 && sv.quests?.welcome?.stage === "done" && (sv.spawnsKilled?.["luxembourg:0"] ?? 0) > 0,
     JSON.stringify({ player: sv.player, inv: sv.inventory })
   );

@@ -660,7 +660,6 @@ function tutorialDone(d: SaveData): void {
   addUnique(d.flags.talkedTo, "marmotte");
   addUnique(d.flags.seen, "map:guilis");
   d.inventory.beignet = 2;
-  d.inventory.coquillage = 3;
   d.player.hp = maxHpOf(d);
 }
 
@@ -729,11 +728,10 @@ const SCENARIOS: Scenario[] = [
   },
   {
     label: "🦫 Tutoriel prêt à rendre",
-    hint: "Quête de la Marmotte en cours, 3 Chats + 3 coquillages : il n'y a plus qu'à lui parler.",
+    hint: "Quête de la Marmotte en cours, 3 Chats chatouillés : il n'y a plus qu'à lui parler.",
     build: () => {
       const d = fresh();
       d.quests.welcome = { stage: "active", kills: 3, shells: 3 };
-      d.inventory.coquillage = 3;
       d.player.level = 2;
       d.player.xp = xpForLevel(2);
       d.player.hp = maxHpOf(d);
@@ -1442,10 +1440,6 @@ function questsCard(): HTMLElement {
       w.kills = n;
       markDirty();
     }),
-    numberRow("Coquillages", w.shells, 0, 3, (n) => {
-      w.shells = n;
-      markDirty();
-    }, { hint: "Compteur de quête (le Sac est à part)" }),
     buttons(
       btn("Prête à rendre", () => {
         data.quests.welcome = { stage: "active", kills: 3, shells: 3 };

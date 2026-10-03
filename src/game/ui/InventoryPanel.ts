@@ -69,7 +69,6 @@ const BAG_SECTIONS = [
     legendary: false,
     items: [
       "beignet",
-      "coquillage",
       "cassonade",
       "cle_appartement",
       "cle_airbnb",
@@ -90,7 +89,6 @@ export const BAG_LISTS_EVERY_ITEM: [UnlistedItem] extends [never] ? true : never
 
 /** Icône de chaque objet ; sans planche livrée, la pastille de couleur reste. */
 const ITEM_SPRITES: Record<ItemId, SpriteId> = {
-  coquillage: "item_coquillage",
   beignet: "item_beignet",
   cassonade: "item_cassonade",
   dst_math: "item_dst_math",
@@ -171,13 +169,10 @@ const QUEST_DEFS: QuestDef[] = [
     title: "Bienvenue chez les Guilis",
     visible: (s) => s.welcome.stage !== "none",
     finished: (s) => s.welcome.stage === "done",
-    shown: () => 2,
-    steps: [
-      { label: (s) => `Chatouiller 3 Chats (${s.welcome.kills}/3)`, done: (s) => s.welcome.kills >= 3 },
-      { label: (s) => `Ramasser 3 coquillages (${s.welcome.shells}/3)`, done: (s) => s.welcome.shells >= 3 }
-    ],
-    next: (s) => (s.welcome.kills >= 3 && s.welcome.shells >= 3 ? "Retourne voir Guili !" : null),
-    key: (s) => stageCode(s.welcome.stage) * 10000 + Math.min(s.welcome.kills, 99) * 100 + Math.min(s.welcome.shells, 99)
+    shown: () => 1,
+    steps: [{ label: (s) => `Chatouiller 3 Chats (${s.welcome.kills}/3)`, done: (s) => s.welcome.kills >= 3 }],
+    next: (s) => (s.welcome.kills >= 3 ? "Retourne voir Guili !" : null),
+    key: (s) => stageCode(s.welcome.stage) * 10000 + Math.min(s.welcome.kills, 99) * 100
   },
   {
     title: "Cap sur l'île du Dodo",

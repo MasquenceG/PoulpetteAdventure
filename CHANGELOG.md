@@ -9,6 +9,20 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-03 — branche `feature/est-moselle-maison` : retrait de l'objet Coquillage
+
+- L'objet **Coquillage** est retiré du jeu : les monstres ne laissent plus de
+  butin (`rollLoot` supprimé), les bancs d'huîtres des Guilis disparaissent
+  (`oysterSpots`, nœud `huitre`), la quête « Bienvenue chez les Guilis » ne
+  demande plus que 3 Chats (2 Beignets + 20 XP inchangés), « Cap sur l'île du
+  Dodo » ne donne plus que 10 XP.
+- Sprites `item_coquillage` et `node_huitre` retirés de `Sprites.ts`, de
+  `assets.json` et de `public/assets/` (sources conservées dans `assets-src/`).
+- Coût de l'amélioration de la maison (désactivée) : cassonade seule.
+- Sauvegarde : pas de bump de `SAVE_VERSION` — `WelcomeQuest.shells` reste dans
+  le format (ignoré), et le Coquillage des sauvegardes existantes est écarté par
+  `sanitize` (objet inconnu).
+
 ### 2026-10-03 — branche `claude/monstres-audun-soller-assets` : décors tapables de DLR peints
 
 - **`map_dlr.png`** (Aseprite, `assets-src/cartes/dlr/dlr.lua`) : l'antenne-relais

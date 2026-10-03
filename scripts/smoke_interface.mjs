@@ -10,7 +10,7 @@
 //   4. un coup reçu : un cœur plein de moins ;
 //   5. dialogue avec la Grosse Marmotte : cadre de cuir, languette du nom,
 //      flèche ; un tap passe à la réplique suivante ;
-//   6. indice au ramassage d'une huître : bandeau de cuir et mini-sac dessiné,
+//   6. indice au ramassage d'un plant de cassonade : bandeau de cuir et mini-sac dessiné,
 //      aucun émoji dans les textes d'indice du code ;
 //   7. carte du monde : bouton de fermeture, fiche de cuir, étoiles, bouton
 //      vert ; le voyage part ;
@@ -53,7 +53,7 @@ function save(map, x, y, extra = {}) {
     version: 9,
     currentMap: map,
     player: { x, y, hp: 3, level: 5, xp: 250 },
-    inventory: { beignet: 3, coquillage: 7 },
+    inventory: { beignet: 3 },
     house: { level: 1 },
     quests: {
       welcome: { stage: "done", kills: 3, shells: 3 },
@@ -262,7 +262,7 @@ for (const [nom, map, x, y] of [
 }
 
 // 6. Indices : tap sur la Marmotte de loin (« Approche-toi… »), puis ramassage
-//    d'une huître en marchant dessus (« Coquillage +1 » et mini-sac dessiné)
+//    d'un plant de cassonade en marchant dessus (« Cassonade +1 » et mini-sac dessiné)
 {
   const { ctx, p } = await ouvrir(save("guilis", 31 * T, 10.5 * T), VP, DPR, "indice");
   const bande = (hex) => [VP.width / 2 - 260, 40, VP.width / 2 + 260, 78, hex];
@@ -275,15 +275,20 @@ for (const [nom, map, x, y] of [
   const m1 = await mesure(p, { cuir: bande(C.cuir), nuit: bande(C.alveole) });
   await p.screenshot({ path: `${OUT}/interface-indice.png` });
   verifie("Indice « Approche-toi » : bandeau de cuir cousu, intérieur bleu nuit", m1.cuir > 1500 && m1.nuit > 3000, `${m1.cuir} cuir, ${m1.nuit} bleu nuit`);
-  // Joystick vers la droite jusqu'à l'huître (32,5 ; 10,5)
-  await p.waitForTimeout(2600); // l'indice précédent s'efface
+  await ctx.close();
+}
+{
+  // Plant de cassonade du jardin du Dodo (27,5 ; 5,5), à 1,5 case de Poulpette
+  const { ctx, p } = await ouvrir(save("dodo", 26 * T, 5.5 * T), VP, DPR, "indice-ramassage");
+  const bande = (hex) => [VP.width / 2 - 260, 40, VP.width / 2 + 260, 78, hex];
+  // Joystick vers la droite jusqu'au plant
   await p.mouse.move(300, 300);
   await p.mouse.down();
   await p.mouse.move(345, 300, { steps: 3 });
   await p.waitForTimeout(500);
   await p.mouse.up();
   // Le mini-sac est le seul cuir DANS l'intérieur bleu nuit du bandeau
-  // (lignes 53 à 62, hors bords : « Coquillage +1 » + sac ≈ 160 px de large)
+  // (lignes 53 à 62, hors bords : « Cassonade +1 » + sac ≈ 160 px de large)
   const interieur = [VP.width / 2 - 68, 53, VP.width / 2 + 68, 62, C.cuir];
   const m2 = await mesure(p, { cuir: bande(C.cuir), sac: interieur });
   await p.screenshot({ path: `${OUT}/interface-indice-sac.png` });

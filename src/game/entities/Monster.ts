@@ -1,6 +1,5 @@
 import { GameMap } from "../world/GameMap";
 import { Player } from "./Player";
-import type { ItemId } from "../items";
 import { SPRITES, frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
 
 export type MonsterKindId =
@@ -229,11 +228,6 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
     respawn: 55
   }
 };
-
-/** Tire le butin d'un monstre (spec game-master). */
-export function rollLoot(_kind: MonsterKindId): ItemId {
-  return "coquillage";
-}
 
 type MonsterState = "idle" | "telegraph" | "charge" | "rest";
 

@@ -214,7 +214,7 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 
 | Nom | Carte | Rôle | Description |
 | --- | --- | --- | --- |
-| **Grosse Marmotte** | Île des Guilis (devant/près de la maison de Poulpette) | Donneuse de quêtes du hub ; boulangère de l'île | Placeholder marron. Voix de boulangère enjouée. Lance la quête tutoriel (chatouiller les Chats, ramasser des coquillages) puis la quête du voyage vers l'île du Dodo (chercher de la cassonade pour la Fête des Bulles). Reste la donneuse/receveuse de quête même une fois toutes ses quêtes terminées (dialogue de remerciement en boucle). |
+| **Grosse Marmotte** | Île des Guilis (devant/près de la maison de Poulpette) | Donneuse de quêtes du hub ; boulangère de l'île | Placeholder marron. Voix de boulangère enjouée. Lance la quête tutoriel (chatouiller 3 Chats) puis la quête du voyage vers l'île du Dodo (chercher de la cassonade pour la Fête des Bulles). Reste la donneuse/receveuse de quête même une fois toutes ses quêtes terminées (dialogue de remerciement en boucle). |
 | **Petite chouette qui chante** | Île du Dodo | PNJ de destination ; jardinière | Placeholder rose. Chante pour endormir l'île (« hou-hou »). Accueille Poulpette à son arrivée, indique le jardin de cassonade au nord-est, puis réceptionne la cassonade récoltée et donne des beignets pour la route. |
 | **Geoffrey** | Normandie (Hall d'entrée d'ESIGELEC, `esigelecHall`) | PNJ de l'arc d'arrivée en Normandie ; ami de ChatChoux et Choupisson | Un humain, cheveux foncés, assez grand. **Ami de ChatChoux et Choupisson** — ce qui explique qu'il soit en mesure de confirmer à Poulpette qu'ils sont passés par l'ESIGELEC et repartis (encore un « raté de peu », voir section 1). **Implémenté** (`Game.ts::populateEsigelecHall`/`talkToGeoffrey`) : posé dans le coin salon du Hall d'entrée, mais seulement une fois que Poulpette a lu la note sur la table du Premier appartement (`capNormandie.step >= 3`) — avant ça, personne dans la pièce. Son dialogue (5 répliques) révèle que ChatChoux et Choupisson viennent tout juste de finir leurs études à l'ESIGELEC et ne sont donc plus là ; ça passe `capNormandie.step` à 4 et clôt ce tronçon de la quête. Répété ensuite, il n'a plus qu'une réplique de regret. Placeholder marron foncé, yeux beige clair. Aucune autre fonction : ne pas lui inventer de quête ou de commerce sans que l'utilisateur ne le précise. |
 | **Yoann** | Normandie (Boucherie de Yoann, sud-ouest, intérieur `boucherie`) | Tenancier de la Boucherie de Yoann ; ami de ChatChoux et Choupisson | Un humain, chapeau melon noir, un peu enrobé. Un homme vraiment adorable. **Implémenté** (`Game.ts::populateBoucherie`/`talkToYoann`) : posé derrière l'étale, dans l'arrière-boutique (jamais accessible, Poulpette lui parle par-dessus le comptoir). La Boucherie n'est accessible qu'une fois le DST de math de ChatChoux récupéré (voir section 4 et 6). Même discours que Geoffrey : Poulpette lui décrit ChatChoux et Choupisson, il répond que ça fait longtemps qu'il ne les a pas vus, puis offre à Poulpette une **terrine** — objet légendaire (voir section 3). Reparlé ensuite, il s'excuse d'avoir des clients. Placeholder noir (chapeau), yeux beige clair. Aucune autre fonction : ne pas lui inventer de commerce ou de quête sans que l'utilisateur ne le précise. |
@@ -276,7 +276,7 @@ invisibles pour le joueur jusqu'à la dernière carte.
 | **Kehrbot** (`kehrbot`) — **implémenté (placeholders)** | DLR (pelouses et dalles autour du Laboratoire mécatronique, **4 points** : nord-est, nord-ouest, sud, sud-est) | Aspirobot de labo qui s'est emballé. Poursuite simple (même famille que le Chat sauvage et le Renert), **lent mais tenace**. Chatouillé, il « se met en veille » avec un petit bip triste (pas de mort, pas de casse : ton du jeu). Un exemplaire démonté traîne dans la vitrine du labo. Stats à fixer à l'implémentation avec le game-master (indicatives dans `ROADMAP.md`). |
 | **Chariot fou** (`chariot_fou`) — **implémenté (placeholders)** | DLR (route à l'ouest, **2 points** : l'un au nord, l'autre au sud) | Véhicule autonome de test, sans conducteur. **Chargeur télégraphié** (même machine à états que le Crabe, la Mouette et le Pigeon) : ses feux clignotent 0,5 s, puis il fonce **en ligne droite le long de la route** et freine au bout. Stats à fixer à l'implémentation avec le game-master. Façon de le « chatouiller » non précisée par l'utilisateur (voir points ouverts dans `ROADMAP.md`). |
 | **Droguées** (`droguee`, nom du brouillon, **figé**) — **implémentée (placeholders)** | Audun-le-Tiche (rues et placettes) | Version de l'utilisateur : « pixel art de femme qui fume du cannabis médicinal, yeux rouges ». **Nom et concept gardés tels quels** ; description finale dans l'encadré ci-dessous. |
-| **Guêpe de mirabelle** (`guepe_mirabelle`, id retenu) — **implémentée (placeholders)** | Audun-le-Tiche (autour des mirabelliers, 4 points) | Guêpe gourmande attirée par les mirabelles (clin d'œil lorrain). *(monstre aérien, même grammaire que la Mouette — vole en cercle près de son arbre, gonfle 0,5 s, pique en ligne droite, dégâts 1/2, PV 2 ; chatouillée, elle s'endort en faisant « bzzz… » et laisse tomber un Coquillage, comme tous les monstres.)* Stats à fixer avec le game-master. |
+| **Guêpe de mirabelle** (`guepe_mirabelle`, id retenu) — **implémentée (placeholders)** | Audun-le-Tiche (autour des mirabelliers, 4 points) | Guêpe gourmande attirée par les mirabelles (clin d'œil lorrain). *(monstre aérien, même grammaire que la Mouette — vole en cercle près de son arbre, gonfle 0,5 s, pique en ligne droite, dégâts 1/2, PV 2 ; chatouillée, elle s'endort en faisant « bzzz… » et ne laisse rien, comme tous les monstres.)* Stats à fixer avec le game-master. |
 | **Méduse** (`meduse`, id retenu) — **implémentée (placeholders)** | Port de Sóller (dans l'eau, à gauche de la carte) | Monstre **aquatique** : « dans l'eau » (brouillon). *(Dérive lentement dans son plan d'eau et n'en sort jamais, poursuite très lente ; contact 1 dégât ; chatouillée, elle rosit et s'éloigne en flottant. Poulpette reste sur la berge : la Méduse ne sort jamais de son plan d'eau.)* |
 | **Touriste** (`touriste`, id retenu) — **implémenté (placeholders)** | Port de Sóller (promenade pavée) | Un touriste en chapeau de paille, appareil photo en bandoulière. *(Chargeur télégraphié — il lève son appareil, « flash » de 0,5 s comme télégraphe, puis fonce pour le « meilleur angle » ; il adore la « petite pieuvre mignonne » et veut un selfie : contact = câlin-photo, 1 dégât, jamais méchant. Chatouillé, il éclate de rire et repart bronzer.)* Stats à fixer avec le game-master. |
 
@@ -292,13 +292,12 @@ invisibles pour le joueur jusqu'à la dernière carte.
 > complètement ailleurs.
 > **Comportement** : errent lentement en boucle près de leur point d'origine ;
 > le contact avec leur nuage de fumée = 1 dégât et léger ralentissement
-> (valeurs à fixer avec le game-master). Chatouillées, elles ont le fou rire
-> (« Hihi, j'ai le fou rire ! ») et rentrent chez elles. Butin : un
-> Coquillage. Placeholder : cercle beige avec yeux rouges et volutes
+> (valeurs à fixer avec le game-master). Chatouillées, elles s'insulte
+> (« Ech sinn e Stéck Dreck ») et rentrent chez elles. Aucun
+> butin. Placeholder : cercle beige avec yeux rouges et volutes
 > vert-rose.
 
-Tous les monstres laissent tomber un Coquillage à leur mort (butin uniforme,
-spec game-master).
+Les monstres ne laissent aucun butin (l'objet Coquillage a été retiré du jeu).
 
 ✅ **Pigeon grand-ducal et Renert (Luxembourg-Ville) sont implémentés** :
 `LUXEMBOURG_MONSTER_SPAWNS` dans `src/game/world/LuxembourgVille.ts` (4
@@ -340,7 +339,7 @@ similaire.
 
 | Nom (id) | Usage |
 | --- | --- |
-| **Coquillage** (`coquillage`) | Objet de collecte et de butin (récolté aux bancs d'huîtres, laissé par tous les monstres à leur mort). Non consommable. Sert de monnaie de quête (Bienvenue chez les Guilis en demande 3) et de récompense (8 offerts en fin de quête du voyage). Aussi utilisé comme coût d'amélioration de la maison (code présent, fonctionnalité en pause — voir note ci-dessous, ce coût est amené à changer). |
+| ~~Coquillage~~ (`coquillage`) | **Retiré du jeu** (octobre 2026) : plus de butin des monstres, plus de bancs d'huîtres, plus de quête qui en demande ni qui en offre. Le nom reste libre. Les sauvegardes existantes l'ignorent (`sanitize` ne garde que les objets connus). |
 | **Beignet de Guili** (`beignet`) | Consommable : soigne Poulpette à fond au tap dans le sac. Récompense de quête (2 offerts à la fin de « Bienvenue chez les Guilis » et à mi-parcours de « Cap sur l'île du Dodo »). |
 | **Cassonade** (`cassonade`) | Objet de collecte (jardin de la Petite chouette qui chante, île du Dodo, à usage unique par plant) et objet de quête : 3 cassonades sont l'ingrédient que la Grosse Marmotte attend pour lancer sa pâte à beignets en vue de la Fête des Bulles. Aussi utilisée comme coût d'amélioration de la maison (fonctionnalité en pause — voir note ci-dessous, ce coût est amené à changer). |
 
@@ -369,8 +368,8 @@ liées à un lieu précis), plutôt que des ressources qu'on collecte en nombre.
 Sur consigne de l'utilisateur, la piste actuelle est que la **première
 amélioration de la maison** ("Maison douillette") demandera 3 de ces objets
 uniques plutôt que les ressources empilables listées ci-dessus — le coût
-actuel dans le code (`HOUSE_UPGRADES`, `src/game/stats.ts` : 12 Coquillages +
-4 Cassonades) n'est donc plus la référence à jour pour cette amélioration, en
+actuel dans le code (`HOUSE_UPGRADES`, `src/game/stats.ts` : 4 Cassonades
+seules, depuis le retrait du Coquillage) n'est donc plus la référence à jour pour cette amélioration, en
 attendant sa réécriture.
 
 | Nom (id) | Où le trouver | Rôle |
@@ -407,8 +406,7 @@ les PNJ, les intérieurs et le trajet en bateau ne le sont pas encore.
 ### Île des Guilis
 
 Carte de départ et hub du jeu (40×24 tuiles). C'est chez Poulpette : sa
-maison (3×2, porte au sud), le ponton avec Le Bato, des bancs d'huîtres à
-usage unique (4, ne repoussent jamais une fois pris), des rochers repaires
+maison (3×2, porte au sud), le ponton avec Le Bato, des rochers repaires
 de Crabes, quelques fleurs décoratives sur l'herbe. Sert de tutoriel :
 c'est ici que Poulpette apprend à se battre (bouton attaque) et à parler aux
 PNJ. Peuplée de 4 Chats et 2 Crabes **qui ne réapparaissent jamais** une
@@ -958,13 +956,11 @@ Ordre de découverte du joueur :
 - **Déclenchement** : premier dialogue avec la Grosse Marmotte.
 - **Étapes** :
   1. Chatouiller 3 Chats (bouton attaque).
-  2. Ramasser 3 Coquillages (aux bancs d'huîtres, ou laissés par des
-     monstres vaincus).
-  3. Revenir parler à la Grosse Marmotte une fois les deux objectifs
-     atteints pour rendre la quête.
+  2. Revenir parler à la Grosse Marmotte une fois l'objectif atteint pour
+     rendre la quête.
 - **Récompense** : 2 Beignets de Guili + 20 XP.
 - **Détail de conception** : la progression se rattrape rétroactivement — un
-  joueur qui aurait déjà tué des Chats ou ramassé des coquillages avant de
+  joueur qui aurait déjà tué des Chats avant de
   parler à la Grosse Marmotte voit son compteur de quête se caler dessus dès
   qu'elle est acceptée, plutôt que de perdre ce qu'il avait déjà fait.
 
@@ -987,8 +983,7 @@ Ordre de découverte du joueur :
   4. Reprendre Le Bato, rentrer sur l'île des Guilis avec au moins 3
      Cassonades en poche, et parler à la Grosse Marmotte pour rendre la
      quête.
-- **Récompense finale** : 3 Cassonades consommées, 8 Coquillages + 10 XP
-  offerts. La Grosse Marmotte ne fait plus référence à la maison dans ce
+- **Récompense finale** : 3 Cassonades consommées, 10 XP offerts. La Grosse Marmotte ne fait plus référence à la maison dans ce
   dialogue (l'amélioration de la maison est actuellement en pause, voir
   `CLAUDE.md` — inutile de la teaser tant qu'elle n'est pas réactivée).
 - **Point d'attention** : si la Grosse Marmotte réclame la cassonade avant
@@ -1402,7 +1397,7 @@ sanitisation comme les autres (`sanitizeCap…`) :
   joignable de partout.
 
 **Monstres** (ids dans `MONSTER_KINDS`) : `droguee`, `guepe_mirabelle` (Audun) ;
-`meduse`, `touriste` (Port de Sóller). Butin uniforme : un Coquillage. Stats
+`meduse`, `touriste` (Port de Sóller). Pas de butin. Stats
 et nombre de points à fixer avec le game-master ; points posés loin des
 portes, du bus et de la boîte aux lettres.
 
@@ -1659,7 +1654,6 @@ et à enrichir dès qu'un nom se fige.
   voir section 2).
 
 **Objets** (id de code entre parenthèses)
-- **Coquillage** (`coquillage`)
 - **Beignet de Guili** (`beignet`)
 - **Cassonade** (`cassonade`) — anciennement « Sucrebulle ».
 - *Libres pour de futurs objets* : Perle, Algue croquante (retirés du jeu,
