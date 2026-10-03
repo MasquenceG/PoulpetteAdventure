@@ -1109,9 +1109,9 @@ asset) ; chaque entité garde son chemin sprite (planches déclarées dans
 - [ ] **Dernière carte « Est de la Moselle frontalière »** : non implémentée
       (écrite : voir la section « Est de la Moselle frontalière » plus bas).
       Le fondu de Bébé-Poulpette (étape 5) ramène devant l'hôtel avec un écran
-      de fin provisoire « À suivre… » (`FIN_PROVISOIRE`, `Game.ts`). Pas de
-      retour prévu depuis cette carte dans le brouillon (aller simple, à
-      confirmer).
+      de fin provisoire « À suivre… » (`FIN_PROVISOIRE`, `Game.ts`). Décidé :
+      retour possible seulement après la fin (arrêt de bus actif + marqueur
+      de carte du monde).
 - [x] **Monstres dessinés (pixel-artist, 02/10/2026, avis de l'utilisateur
       attendu)** : `monster_droguee`, `monster_guepe_mirabelle`,
       `monster_meduse`, `monster_touriste` (Aseprite, natif 144×144 → 48×48,
@@ -1161,18 +1161,30 @@ fiches et spécification complète dans **[GAME_DESIGN.md](GAME_DESIGN.md)**
 (sections 1, 2, 4, 5, 6 « Fin du jeu » et « Spécification d'implémentation
 (Est de la Moselle frontalière) »). Décisions de l'utilisateur : **aucun
 monstre, aucun objet** (ni légendaire), **aucune pièce verrouillée**, accès
-par fondu depuis la chambre 44 (aller simple dans le brouillon), écran de fin
-« À suivre... » après la discussion avec ChatChoux et Choupisson. Ce qui est
-marqué *(proposition)* dans GAME_DESIGN.md n'est pas validé. **Aucun code
-n'est écrit** ; l'écran de fin provisoire (`FIN_PROVISOIRE`, `Game.ts`) reste
-en place jusqu'à l'implémentation.
+par fondu depuis la chambre 44, écran de fin **« Fin »** (et non « À suivre... »)
+après la discussion avec ChatChoux et Choupisson. Ce qui est marqué
+*(proposition)* dans GAME_DESIGN.md n'est pas validé (ids, nom de quête,
+dialogues, emplacements). **Aucun code n'est écrit** ; l'écran de fin
+provisoire (`FIN_PROVISOIRE`, `Game.ts`, « À suivre… ») reste en place
+jusqu'à l'implémentation.
 
-**Points ouverts à trancher avant ou pendant le développement** (détail et
-recommandations : GAME_DESIGN.md, section 6, « Questions ouvertes ») : retour
-possible après la fin, ce qui se passe après « À suivre... », sortie de la
-maison, marqueur de carte du monde, rivière franchissable ou non, sauvegardes
-déjà bloquées sur l'écran de fin provisoire, dialogues de la scène finale
-(propositions seulement).
+**Décidé par l'utilisateur (03/10/2026)** : retour possible après la fin (un
+**arrêt de bus** posé sur la carte extérieure, actif **seulement après la
+fin**, et un marqueur `map_marker_moselle` sur la carte du monde, visible de
+partout une fois la Moselle atteinte, destination choisissable une fois la
+fin vue) ; après l'écran « Fin », un tap le ferme et Poulpette reste dans le
+salon, libre de ses mouvements (répliques de boucle) ; sortie de la maison =
+porte d'entrée, mur sud du salon ; jardin accessible uniquement depuis le
+salon ; rivière en eau peu profonde qui ralentit sans bloquer ; PC avec
+Minecraft de DLR non lié au PC portable gris ; veste de Choupisson non
+retirée du Sac. **Reste ouvert** (GAME_DESIGN.md, section 6, « Questions
+ouvertes ») : voitures (propriétaire, couleurs), validation des dialogues,
+sauvegardes déjà bloquées sur l'écran provisoire.
+
+**Évolution future (v2, hors périmètre actuel)** : une **cinématique de fin**
+est prévue par l'utilisateur dans une v2. L'écran « Fin » actuel est un
+écran simple, à remplacer à ce moment-là ; ne rien préparer de plus
+maintenant.
 
 **Développement** (placeholders d'abord, ordre suggéré) :
 - [ ] Neuf cartes (`MapId`, classes `GameMap`, `travelTo`/`enterMap`, liste de
@@ -1184,8 +1196,10 @@ déjà bloquées sur l'écran de fin provisoire, dialogues de la scène finale
 - [ ] Liaisons : porte de la maison (mur sud) → salon ; salon ↔ jardin ;
       salon ↔ couloir (escalier) ; couloir → 5 portes (bureau, chambre du
       couple, chambre de Poulpette, deuxième chambre, salle de bain) ; chaque
-      pièce ressort sur le couloir ; aucune porte verrouillée ; pas de bus ni
-      de ponton dans cette carte (sauf décision sur le retour).
+      pièce ressort sur le couloir ; aucune porte verrouillée ; jardin sans
+      sortie vers l'extérieur ; rivière en eau peu profonde (ralentit, ne
+      bloque pas) ; **arrêt de bus** (`Tile.Bus`, case proposée (8, 42)) posé
+      seulement quand `capMoselle.step >= 2` (fin vue), pas de ponton.
 - [ ] Fondu d'arrivée depuis la chambre 44 (remplace `FIN_PROVISOIRE`) ;
       point d'arrivée extérieur ; Bébé-Poulpette qui arrive avec Poulpette.
 - [ ] PNJ : ChatChoux et Choupisson (salon), Bébé-Poulpette (chambre du
@@ -1195,9 +1209,14 @@ déjà bloquées sur l'écran de fin provisoire, dialogues de la scène finale
       11 → 12 + migration (`sanitizeCapMoselle`), entrée `QUEST_DEFS`, scénarios
       et formulaires de `/debug` ; Bébé-Poulpette de la chambre 44 qui disparaît
       selon `capMoselle` pour ne pas bloquer les sauvegardes de l'écran provisoire.
-- [ ] Scène finale : trois échanges courts dans le salon, puis écran
-      « À suivre... » plein écran (dialogues à écrire ou à valider ; voir
-      GAME_DESIGN.md pour les propositions) ; réplique de boucle des PNJ.
+- [ ] Scène finale : trois échanges courts dans le salon, puis écran « Fin »
+      plein écran (dialogues à écrire ou à valider ; voir GAME_DESIGN.md pour
+      les propositions) ; un tap ferme l'écran, Poulpette reste dans le salon,
+      réplique de boucle des PNJ (`capMoselle.step >= 2`).
+- [ ] Carte du monde : entrée `moselle` dans `WorldMapPanel.ts` (`revealOnly`,
+      visible dès `capMoselle.step >= 1`, sélectionnable dès `>= 2`, ancre
+      proposée (580, 372)), arrivée au pied de l'arrêt de bus sans rejouer
+      la quête ; `smoke_carte_monde.mjs` étendu à 8 destinations.
 - [ ] Décors d'ambiance tapables (optionnels, proposition) : pommier,
       trampoline, cuisine d'extérieur, étagères, télé, PC, voitures.
 - [ ] Test de fumée `scripts/smoke_moselle.mjs` (arrivée, pièces atteignables,
@@ -1238,5 +1257,6 @@ repli placeholder ; **tout le reste avant ChatChoux et Choupisson**) :
       demander à l'utilisateur une photo d'eux**, pour les dessiner
       parfaitement en pixel art, et ne les faire qu'**après tout le reste**
       (cartes, voitures, props, décors). Pas de motif de chat ni de chouette.
-- [ ] Pas de marqueur de carte du monde tant que le retour n'est pas décidé
-      (sinon `map_marker_moselle` 32×32 × 3 états et recalage de `world_map_bg`).
+- [ ] `map_marker_moselle` 32×32 × 3 états (id proposé) et **retouche de
+      `world_map_bg`** (clairière et route sous l'ancre proposée (580, 372),
+      `busFrom`) ; `world_map_bg.lua` lit les ancres de `WorldMapPanel.ts`.

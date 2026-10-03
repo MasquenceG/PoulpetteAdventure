@@ -275,7 +275,7 @@ On retrouve Petit-Choupisson dans la deuxième chambre. Il disparaît donc de Be
 Un Renault Captur et une Peugeot 208 sont devant la maison.
 ChatChoux et Choupisson sont dans le salon et sont super contents de voir Poulpette !!
 Ils racontent leurs aventures de jeunesse et disent qu'ils sont enfin heureux dans leur foyer.
-Après cette discussion avec ChatChoux et Choupisson, le jeu se termine sur un écran « À suivre... ».
+Après cette discussion avec ChatChoux et Choupisson, le jeu se termine sur un écran « Fin ». (Une cinématique de fin est prévue dans une v2.)
 Tu me demanderas une photo de ChatChoux et Choupisson afin de faire leur personnage pixel art parfaitement. Tu finiras par eux, fais tout le reste avant.
 
 > curseur narrative-designer

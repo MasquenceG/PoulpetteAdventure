@@ -152,8 +152,11 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   disparu de Belval. **ChatChoux et Choupisson** sont dans le salon, super
   contents de voir Poulpette ; ils racontent leurs aventures de jeunesse et
   disent qu'ils sont **enfin heureux dans leur foyer**. Après cette
-  discussion, le jeu se termine sur un écran **« À suivre... »** (détail en
-  section 4 et 6). La chambre de Poulpette, « aux couleurs de la mer », est
+  discussion, le jeu se termine sur un écran **« Fin »** (détail en
+  section 4 et 6) ; une **cinématique de fin** est prévue dans une **v2**
+  (hors périmètre actuel). Une fois la fin vue, un **arrêt de bus** de la
+  carte devient actif : Poulpette peut repartir et finir ce qui reste
+  (décision de l'utilisateur). La chambre de Poulpette, « aux couleurs de la mer », est
   une chambre d'ami (*lecture du narrative-designer, à confirmer : ils lui
   ont gardé une place*).
 - **Nuance sur le mécanisme « raté de peu »** : à Audun-le-Tiche c'est
@@ -223,9 +226,10 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   **et implémentées (placeholders)**. L'**Est de la Moselle frontalière** (la
   maison de ChatChoux et Choupisson, fin du jeu) est **écrit, pas
   implémenté** : l'écran de fin actuel (`FIN_PROVISOIRE`) est provisoire et
-  sera remplacé par la vraie fin (« À suivre... », section 6). Ce que devient
-  l'histoire **après** « À suivre... » n'est pas défini (section 6, points
-  ouverts).
+  sera remplacé par la vraie fin (écran « Fin », section 6). Après l'écran,
+  Poulpette reste dans le salon, libre de ses mouvements, et peut reprendre
+  le bus pour revenir finir légendaires et monstres. Ce que devient
+  l'histoire **au-delà** (suite, cinématique v2) n'est pas défini.
 
 ---
 
@@ -247,7 +251,7 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 | **Propriétaire** | Audun-le-Tiche (Dernier appartement, intérieur) — **implémenté (placeholders)** | Propriétaire du Dernier appartement ; donne la clé de la boîte aux lettres, d'où vient la piste de Majorque | Un humain, un homme d'un certain âge, bourru mais attachant, gilet de laine et trousseau de clés à la ceinture. **Nom figé : « Propriétaire », sans prénom** (décision de l'utilisateur). Tic de langage : « Hmm, hmm. » en début de réplique. Poulpette lui décrit ChatChoux et Choupisson ; il répond qu'ils ont rendu l'appartement, puis lui **donne la clé de la boîte aux lettres** (directement, en fin de dialogue). Il ne révèle pas lui-même Majorque : c'est la lettre de l'hôtel qui s'en charge (section 6). Après la lettre, une réplique d'encouragement en boucle. Aucune autre fonction : pas de commerce. |
 | **Bébé-Poulpette** | Port de Sóller (Hôtel 5 étoiles, chambre 44) — **implémentée (placeholders)** | Petite sœur de Poulpette ; annonce la destination finale et accompagne Poulpette | Une petite poulpette **orange** (Poulpette est blanche), la **petite sœur** de Poulpette. Elles sont super contentes de se retrouver. Elle apprend à Poulpette que ChatChoux et Choupisson sont rentrés un peu avant elle dans l'est de la Moselle frontalière, et propose de rentrer ensemble : fondu vers la dernière carte. N'apparaît plus dans la chambre 44 si Poulpette y retourne. Voix (validée) : très enjouée, appelle Poulpette « grande sœur », ponctue d'un « bloup ! ». Dit que ChatChoux et Choupisson ont **quitté l'île avant elle**. Présente dès l'arrivée (hôtel et chambre 44 sont ouverts dès le début). **Dernière carte (à implémenter)** : elle se tient dans la **chambre de ChatChoux et Choupisson** (Est de la Moselle frontalière) et dit à Poulpette, quand celle-ci lui parle, qu'elle **espère que Poulpette va rester longtemps**. Répliques exactes non écrites dans le brouillon (proposition en section 6). |
 | **Serveuse** *(nom du rôle)* | Port de Sóller (Restaurant de paëlla, intérieur) — **implémentée (placeholders)** | Gag du restaurant : fait fuir Poulpette | Une serveuse humaine. Devant la paëlla de poulet posée sur la table, elle s'exclame : « Oh, mon prochain repas ! Viens là, dans mon assiette ! » ; Poulpette prend peur et s'enfuit. Aucune autre fonction. Ton validé : blague de serveuse gourmande, pas une menace ; clin d'œil rassurant si Poulpette revient (section 6). |
-| **ChatChoux** | Est de la Moselle frontalière (maison de ChatChoux et Choupisson, **grand salon**) — **à implémenter, en dernier** | Le but ultime du jeu, enfin retrouvée ; fin du jeu | Une **humaine** (une femme), en couple avec Choupisson ; Christof l'appelle « Anaelle » (voir plus bas). Dans le salon avec Choupisson, **super contente** de voir Poulpette. Avec lui, elle raconte ses aventures de jeunesse et dit qu'ils sont **enfin heureux dans leur foyer** ; la discussion se termine sur l'écran « À suivre... » (section 6). Apparence : à dessiner d'après une **photo fournie par l'utilisateur** (voir section 4 et ROADMAP.md). Dialogues non écrits dans le brouillon (propositions en section 6). Placeholder à choisir (couleur à définir). |
+| **ChatChoux** | Est de la Moselle frontalière (maison de ChatChoux et Choupisson, **grand salon**) — **à implémenter, en dernier** | Le but ultime du jeu, enfin retrouvée ; fin du jeu | Une **humaine** (une femme), en couple avec Choupisson ; Christof l'appelle « Anaelle » (voir plus bas). Dans le salon avec Choupisson, **super contente** de voir Poulpette. Avec lui, elle raconte ses aventures de jeunesse et dit qu'ils sont **enfin heureux dans leur foyer** ; la discussion se termine sur l'écran « Fin » (section 6) ; après quoi ils ont une réplique de boucle. Apparence : à dessiner d'après une **photo fournie par l'utilisateur** (voir section 4 et ROADMAP.md). Dialogues non écrits dans le brouillon (propositions en section 6). Placeholder à choisir (couleur à définir). |
 | **Choupisson** | Est de la Moselle frontalière (maison de ChatChoux et Choupisson, **grand salon**) — **à implémenter, en dernier** | Le but ultime du jeu, enfin retrouvé ; fin du jeu | Un **humain** (un homme), en couple avec ChatChoux. **Tête en l'air** : il a oublié sa veste et sa clé dans un bar de Clausen (voir section 3). Même scène que ChatChoux (un seul échange avec le couple, les deux se tiennent côte à côte dans le salon). Apparence : à dessiner d'après la **photo de l'utilisateur**, comme ChatChoux. Dialogues non écrits dans le brouillon. |
 
 Geoffrey, Yoann, Dédé, Charel, Christof, le Propriétaire, la Serveuse, ChatChoux et Choupisson sont les PNJ **humains** du jeu — jusqu'ici les
@@ -273,7 +277,7 @@ ils apparaissent enfin, **dans le grand salon de leur maison**, côte à côte,
 **super contents de voir Poulpette**. Ils lui racontent leurs **aventures de
 jeunesse** et disent qu'ils sont **enfin heureux dans leur foyer**. C'est
 leur seule scène : ils sont PNJ de la dernière carte uniquement, et leur
-discussion avec Poulpette déclenche l'écran de fin « À suivre... ». Ils ont
+discussion avec Poulpette déclenche l'écran de fin « Fin ». Ils ont
 une chambre avec un lit king size, des photos partout et une étagère à
 souvenirs (celle du couple), un **bureau** où trônent le **PC fixe noir de
 Choupisson** et le **PC portable gris de ChatChoux**, et une **chambre
@@ -444,11 +448,10 @@ objet légendaire** (décision de l'utilisateur). Rien à ramasser dans la
 maison ni le jardin : le mobilier, les PC (celui de Choupisson, noir, fixe ;
 celui de ChatChoux, gris, portable), les étagères à souvenirs, le pommier et
 le reste sont du **décor** (éventuellement tapable, section 4). Le total des
-légendaires reste à 6. ⚠️ **Point de continuité** : le **PC avec Minecraft**
-de DLR est décrit comme « l'ordinateur de ChatChoux pendant son stage » ;
-rien ne dit si c'est le même que son PC portable gris du bureau. Ne pas
-établir de lien dans les textes tant que l'utilisateur n'a pas tranché
-(section 6, points ouverts).
+légendaires reste à 6. **Décision de l'utilisateur (03/10/2026)** : le **PC avec Minecraft** de
+DLR (« l'ordinateur de ChatChoux pendant son stage ») n'est **pas lié** au PC
+portable gris du bureau : ne jamais établir de lien entre les deux dans les
+textes ni les assets.
 
 ---
 
@@ -808,8 +811,9 @@ game-master.
   des Guilis). Éviter « chez nous » dans les dialogues avant la dernière
   carte.
 - **Dernier trajet** : fondu direct vers la dernière carte, sans bus ni Bato.
-  Le retour vers Port de Sóller depuis la dernière carte n'est pas prévu
-  (point ouvert, section 6).
+  Avant la fin, aucun retour depuis la dernière carte ; après la fin, un
+  arrêt de bus actif ouvre la carte du monde (décision du 03/10/2026, voir
+  section 5, point 13).
 - **Pourquoi Bébé-Poulpette est seule dans un hôtel 5 étoiles** : non
   expliqué, volontairement.
 
@@ -842,9 +846,25 @@ contre 60×44 pour Normandie, la plus grande jusqu'ici). Contient la rivière,
 les maisons magnifiques et **la maison de ChatChoux et Choupisson avec ses
 deux voitures devant** : une **Renault Captur** et une **Peugeot 208**
 (décor posé devant la porte ; le brouillon ne précise ni les couleurs ni
-laquelle est à qui). Positions *(proposition)* : arrivée de Poulpette à
-l'ouest sur un chemin, rivière au centre, maison de ChatChoux et Choupisson
-vers l'est, porte au centre du mur sud (convention `addDoor`).
+laquelle est à qui). **Rivière (décidé) : eau peu profonde qui ralentit
+Poulpette, jamais bloquante** (même principe que les haut-fonds de l'île du
+Dodo). Positions *(proposition)* : arrivée de Poulpette à l'ouest sur un
+chemin (vers la case (6, 26)), rivière au centre, maison de ChatChoux et
+Choupisson vers l'est, porte au centre du mur sud (convention `addDoor`, vers
+la case (50, 26)).
+
+**Arrêt de bus (décidé : il existe, actif seulement après la fin)** : un
+arrêt de bus (`Tile.Bus`, comme les autres arrêts) est posé sur la carte
+extérieure, **sans bâtiment**. **Avant la fin** : l'arrêt n'existe pas (simple
+herbe, comme le bus de Normandie avant Dédé), aucune carte du monde, aucun
+retour possible. **Une fois la fin vue** (`capMoselle` done) : il apparaît ;
+marcher dessus ouvre la carte du monde, accessible de partout comme les autres
+arrêts, ce qui permet de **revenir finir légendaires et monstres**.
+Emplacement *(proposition)* : au sud-ouest, au bord du chemin d'arrivée (vers
+la case (8, 42)), bien visible et loin de la maison (plus de 40 cases de la
+porte) pour ne pas gâcher la scène du salon. Conséquence : une fois la fin
+vue, Petit-Choupisson reste **absent de Belval** (`capMajorque.step >= 5`),
+ce qui est cohérent : il est dans la deuxième chambre.
 
 **Maison de ChatChoux et Choupisson** : une très grande maison, **toutes les
 pièces sont visitables** (aucune pièce verrouillée : pas de clé, pas de
@@ -853,8 +873,8 @@ pièces sont visitables** (aucune pièce verrouillée : pas de clé, pas de
 
 | Pièce (id proposé) | Taille (cases de 32 px / pixels) | Contenu | Portes et liaisons |
 | --- | --- | --- | --- |
-| **Grand salon** (`salonMoselle`) | 24×16 (768×512) | Grande télé, beau canapé, beau fauteuil, belle cuisine **ouverte sur le salon**, belle table à manger, belle étagère à souvenirs, escalier vers l'étage. **ChatChoux et Choupisson** s'y tiennent. | **Entrée de la maison** : porte de la carte extérieure, sortie au mur sud (ramène devant la porte). **Escalier** vers le couloir de l'étage. **Accès au jardin** (porte-fenêtre *(proposition)*). |
-| **Jardin** (`jardinMoselle`) | 32×24 (1024×768) | Pommier, belle terrasse avec une table, cuisine d'extérieur, trampoline. | **Accessible depuis le salon** ; la sortie du jardin ramène au salon. Aucune liaison directe avec l'extérieur de la carte *(à trancher, voir section 6)*. |
+| **Grand salon** (`salonMoselle`) | 24×16 (768×512) | Grande télé, beau canapé, beau fauteuil, belle cuisine **ouverte sur le salon**, belle table à manger, belle étagère à souvenirs, escalier vers l'étage. **ChatChoux et Choupisson** s'y tiennent. | **Entrée de la maison (décidé)** : porte de la carte extérieure ; la **sortie de la maison est la porte d'entrée, mur sud du salon** (ramène devant la porte). **Escalier** vers le couloir de l'étage. **Accès au jardin** (porte-fenêtre *(proposition)*). |
+| **Jardin** (`jardinMoselle`) | 32×24 (1024×768) | Pommier, belle terrasse avec une table, cuisine d'extérieur, trampoline. | **Accessible uniquement depuis le salon** ; la sortie du jardin ramène au salon. **Aucune liaison avec l'extérieur de la carte (décidé).** |
 | **Couloir de l'étage** (`couloirMoselle`) | 22×6 (704×192) | Sert de couloir. | Arrivée de l'escalier (retour au salon). **Cinq portes** : bureau, chambre de ChatChoux et Choupisson, chambre de Poulpette, deuxième chambre, salle de bain. Répartition des portes sur les murs : libre *(à fixer à l'implémentation et au dessin, aucune contrainte narrative)*. |
 | **Chambre de ChatChoux et Choupisson** (`chambreCouple`) | 18×12 (576×384) | Grande chambre : **étagère à souvenirs** (une autre que celle du salon), **grand lit king size**, **photos partout**. **Bébé-Poulpette** s'y tient. | Sortie vers le couloir. |
 | **Chambre de Poulpette** (`chambrePoulpette`) | 14×10 (448×320) | **Chambre d'ami aux couleurs de la mer** (Poulpette est un animal de la mer). Aucun PNJ. | Sortie vers le couloir. |
@@ -884,7 +904,9 @@ Bébé-Poulpette (chambre de ChatChoux et Choupisson), Petit-Choupisson
 (deuxième chambre). Fiches en section 2. **Ils sont dessinés en dernier**,
 après tout le reste de la carte (voir ROADMAP.md).
 
-**Scène finale et fin du jeu** : voir section 6 (« Fin du jeu »).
+**Scène finale et fin du jeu** : voir section 6 (« Fin du jeu »). L'écran de
+fin s'appelle **« Fin »** ; une cinématique de fin est prévue dans une v2
+(hors périmètre).
 
 ---
 
@@ -968,7 +990,9 @@ flowchart LR
     Soller <-->|porte| Hotel
     Hotel <-->|porte| Chambre44
     Soller <-->|porte| Resto
-    Chambre44 -.->|fondu, avec Bébé-Poulpette, aller simple| Final
+    Chambre44 -.->|fondu, avec Bébé-Poulpette, aller simple jusqu'à la fin| Final
+    Monde(["🗺️ Carte du monde<br/>lieux débloqués"])
+    Final <-.->|arrêt de bus, actif seulement après la fin| Monde
     Final <-.->|porte, entrée de la maison| Salon
     Salon <-.->|accès| Jardin
     Salon <-.->|escalier| Couloir
@@ -984,10 +1008,10 @@ et ses huit pièces (« Est de la Moselle frontalière » : extérieur, maison
 de ChatChoux et Choupisson). Les traits pleins sont implémentés. Le retour
 Port de Sóller → Audun-le-Tiche en bus est prévu par symétrie avec les
 cartes précédentes ; la dernière carte est atteinte par fondu depuis la
-chambre 44 (voir point 13). **Aucune flèche ne ramène de la dernière carte
-vers Port de Sóller** : le brouillon ne prévoit pas de retour (point ouvert,
-section 6). Les ids de pièces ci-dessus sont des **propositions** (voir
-section 4).
+chambre 44 (voir point 13). **Retour (décidé)** : la dernière carte a un
+**arrêt de bus actif seulement après la fin**, qui ouvre la carte du monde
+(« Carte du monde » ci-dessus : tous les lieux débloqués, comme partout). Les
+ids de pièces ci-dessus sont des **propositions** (voir section 4).
 
 Le Premier appartement, le Hall d'entrée, « Devoir surveillé » (les deux
 derniers formant l'intérieur d'ESIGELEC), la Boucherie de Yoann, le
@@ -1085,16 +1109,27 @@ Ordre de découverte du joueur :
     brouillon : depuis la chambre 44, une fois les retrouvailles avec
     Bébé-Poulpette faites et sa proposition acceptée, **fondu direct** vers
     cette carte (Poulpette arrive avec Bébé-Poulpette, à l'extérieur, devant
-    le chemin menant à la maison *(proposition de point d'arrivée)*). Pas de
-    bus ni de Bato, **pas de carte du monde** : le brouillon n'en prévoit pas
-    dans cette carte. **Aller simple** : aucun retour vers Port de Sóller
-    n'est prévu par le brouillon (fin du jeu). **À trancher** (section 6) :
-    la carte du monde propose-t-elle ce lieu, et peut-on revenir en arrière
-    après « À suivre... » ? Tant que rien n'est tranché, **ne pas ajouter
-    de marqueur** de carte du monde pour cette carte (la règle générale « un
-    lieu débloqué est accessible de partout » ne s'applique donc pas à
-    elle). À l'intérieur de la carte, les liaisons sont celles de la maison
-    (voir le diagramme).
+    le chemin menant à la maison *(proposition de point d'arrivée)*).
+    **Décisions de l'utilisateur (03/10/2026)** :
+    - **Avant la fin** : aller simple. Pas de bus, pas de Bato, pas de carte
+      du monde, aucun retour possible.
+    - **Après la fin** (« Fin » vu, `capMoselle` done) : un **arrêt de bus**
+      (`Tile.Bus`) devient actif dans la carte et ouvre la carte du monde,
+      accessible de partout (règle générale) : Poulpette peut revenir finir
+      légendaires et monstres.
+    - **Carte du monde** : nouveau marqueur **`map_marker_moselle`** (32×32 × 3
+      états, id proposé), `revealOnly`, visible de partout **une fois la
+      Moselle atteinte** ; la destination ne peut être **choisie** qu'une fois
+      la fin vue (avant, c'est un lieu atteint dont on ne peut pas repartir).
+      Ancre *(proposition)* : **(580, 372)** dans le fond 960×432 (zone x ∈
+      [190, 770] ; au sud de Luxembourg-Ville (510, 300) et de DLR (637, 288),
+      à plus de 55 px de tout autre marqueur ; le nom tient sous le marqueur
+      avant le bord bas à 432). Le fond `world_map_bg` (et son trait de bus,
+      `busFrom`) **devra être retouché par le pixel-artist** (clairière sous
+      le marqueur, route), le build de `world_map_bg.lua` lit les ancres de
+      `WorldMapPanel.ts`.
+    - À l'intérieur de la carte, les liaisons sont celles de la maison (voir
+      le diagramme).
     ⚠️ La règle du point 7 (les traits du bus partent tous de Normandie)
     n'est plus vraie avec la chaîne de bus Normandie → Luxembourg-Ville →
     DLR → Audun-le-Tiche → Port de Sóller : le trait du bus est une
@@ -1102,7 +1137,7 @@ Ordre de découverte du joueur :
     hub — purement visuelle, puisque tout lieu débloqué se rejoint
     directement. Chaque nouvelle destination demande
     aussi un marqueur de carte du monde (`map_marker_audun`,
-    `map_marker_soller`).
+    `map_marker_soller`, puis `map_marker_moselle`).
 
 ---
 
@@ -1530,18 +1565,33 @@ l'hôtel).
   5. **ChatChoux et Choupisson**, dans le salon, sont **super contents** de
      voir Poulpette. Ils lui racontent leurs **aventures de jeunesse** et
      disent qu'ils sont **enfin heureux dans leur foyer**.
-  6. **Après cette discussion**, le jeu se termine sur un écran
-     **« À suivre... »** (texte du brouillon, trois points).
+  6. **Après cette discussion**, le jeu se termine sur un écran **« Fin »**
+     (décision de l'utilisateur du 03/10/2026 ; le brouillon disait d'abord
+     « À suivre... »). Une **cinématique de fin est prévue dans une v2**
+     (**hors périmètre actuel**, voir ROADMAP.md).
+  7. **Après l'écran « Fin »** (décidé) : un tap le ferme et Poulpette **reste
+     dans le salon, libre de ses mouvements**. ChatChoux, Choupisson et les
+     autres personnages ont une **réplique de boucle**. L'**arrêt de bus**
+     de la carte extérieure devient actif : elle peut repartir par la carte
+     du monde pour finir légendaires et monstres.
 - **Ordre des étapes 3 et 4** : le brouillon ne dit pas s'il faut voir
-  Bébé-Poulpette et Petit-Choupisson avant la discussion du salon. **Seule la
-  discussion avec ChatChoux et Choupisson déclenche la fin** ; le reste est
-  facultatif et dans l'ordre que le joueur veut *(lecture du brouillon : à
-  confirmer, voir points ouverts)*.
-- **Écran de fin** : un écran « À suivre... » après la discussion. Forme *(à
-  fixer, proposition)* : fondu au noir, le texte « À suivre... » centré,
-  petit son doux ; aucune mention de crédits ni de « Fin » dans le brouillon.
-  Remplace la boîte de dialogue « Fin provisoire ». Ce qui se passe **après**
-  l'écran n'est pas défini (points ouverts).
+  Bébé-Poulpette et Petit-Choupisson avant la discussion du salon.
+  **Décision retenue (recommandation non contredite par l'utilisateur)** :
+  seule la discussion avec ChatChoux et Choupisson déclenche la fin ; le
+  reste est facultatif et dans l'ordre que le joueur veut.
+- **Écran de fin** : un écran **« Fin »** après la discussion. Forme
+  *(proposition)* : fondu au noir, le mot « Fin » centré, petit son doux,
+  tap pour fermer. Remplace la boîte de dialogue « Fin provisoire » actuelle
+  (voir plus bas).
+- **Décisions de l'utilisateur sur les points ouverts (03/10/2026)** :
+  retour après la fin **oui** (arrêt de bus actif seulement après la fin,
+  marqueur `map_marker_moselle` sur la carte du monde) ; sortie de la maison
+  = porte d'entrée, mur sud du salon ; jardin accessible **uniquement** par
+  le salon, sans sortie vers l'extérieur ; rivière en eau peu profonde qui
+  ralentit sans bloquer ; **PC avec Minecraft de DLR non lié** au PC
+  portable gris de ChatChoux ; **veste de Choupisson non retirée du Sac**,
+  aucune interaction particulière à la fin (les propositions de dialogue
+  ci-dessous n'évoquent donc pas la veste).
 - **Fin de ce tronçon / du jeu** : plus aucun « raté de peu ». Récompense :
   non précisée (XP à fixer avec le game-master ; aucun objet, voir
   section 3).
@@ -1572,23 +1622,29 @@ Luxembourg, stage de ChatChoux à DLR, Audun-le-Tiche, Majorque).
 ["ChatChoux : Poulpette ?! C'est bien toi ?",
  "Choupisson : Ma petite pieuvre ! Tu nous as retrouvés !",
  "Poulpette : Je vous ai cherchés partout ! Même à Majorque !",
- "Poulpette : Choupisson, tu as oublié ta veste à Clausen !",
- "Choupisson : Ma veste ! Et ma clé ! Je suis vraiment tête en l'air."]
+ "ChatChoux : Quel voyage ! Viens, assieds-toi avec nous."]
 // échange 2 (aventures de jeunesse)
 ["ChatChoux : On a fini nos études en Normandie, tu sais.",
  "Choupisson : Puis un stage au Luxembourg. Un tout petit pays !",
  "ChatChoux : Et moi, un stage en Allemagne, avec plein de robots.",
  "Choupisson : Audun, bof. Mais Majorque, quel soleil !",
  "ChatChoux : Quelle belle jeunesse, tous ces voyages !"]
-// échange 3 (le foyer), puis fondu vers l'écran « À suivre... »
+// échange 3 (le foyer), puis fondu vers l'écran « Fin »
 ["Choupisson : Maintenant, on est rentrés. Enfin chez nous.",
  "ChatChoux : Une maison, un jardin, un pommier, un trampoline !",
  "Choupisson : Et une chambre aux couleurs de la mer, pour toi !",
  "Poulpette : Je suis tellement contente de vous voir !",
  "ChatChoux : Nous aussi. On est enfin heureux, ici."]
 ```
-*(Proposition annexe : la veste de Choupisson n'est qu'évoquée en
-dialogue ; la retirer du Sac n'est pas nécessaire — point ouvert.)*
+```ts
+// PROPOSITION — répliques de boucle, une fois la fin vue
+// ChatChoux et Choupisson (salon)
+["ChatChoux : Reste autant que tu veux, petite pieuvre.",
+ "Choupisson : On est bien, ici. Pas besoin de partir !"]
+// Petit-Choupisson (deuxième chambre)
+["Ça alors ! Toujours là, Poulpette ? Moi aussi !"]
+// Bébé-Poulpette (déjà proposée plus haut : « Bloup ! Reste encore un peu, grande sœur. »)
+```
 
 ### Spécification d'implémentation (Est de la Moselle frontalière)
 
@@ -1608,8 +1664,15 @@ la liste de validation de `currentMap` dans `SaveManager.ts` et à
 jardin (porte-fenêtre) ; salon ↔ couloir (tuile d'escalier, comme
 `hallImmeuble` ↔ `dernierAppartement`) ; couloir → cinq portes vers les
 cinq pièces ; chaque pièce ressort sur le couloir. **Aucune porte
-verrouillée** (pas de `DoorClosed`). Pas de portail vers la carte du monde
-dans cette carte (pas de `Tile.Bus`, pas de ponton).
+verrouillée** (pas de `DoorClosed`). Le jardin n'a **aucune** liaison avec
+l'extérieur. **Arrêt de bus** sur la carte extérieure (`Tile.Bus`, case
+proposée (8, 42), sud-ouest) : **posé seulement quand `capMoselle.step >=
+2`** (fin vue), même modèle que `Normandie.ts::unlockBus` (herbe avant,
+`Tile.Bus` après, aussi au chargement d'une sauvegarde qui a déjà la fin).
+Pas de ponton.
+**Rivière** : tuile d'eau **peu profonde** (ralentit, ne bloque pas ; modèle
+des haut-fonds du Dodo), jamais d'eau profonde ni de bordure infranchissable
+en travers du chemin de la maison.
 
 **Arrivée** : le fondu de Bébé-Poulpette (`Game.ts::talkToBebePoulpette`)
 enchaîne désormais sur `enterMap("moselle", spawn)` au lieu de
@@ -1627,9 +1690,9 @@ est nouveau. Aucune condition d'apparition : tous présents dès l'arrivée.
 
 **Petit-Choupisson disparaît de Belval** : `populateBelval` doit ne rien
 poser quand `capMajorque.step >= 5` (déjà sauvegardé par le fondu) :
-**aucun nouveau champ de sauvegarde nécessaire** pour ce point. À noter : la
-disparition n'est observable que si le joueur peut retourner à Belval (point
-ouvert « retour possible »).
+**aucun nouveau champ de sauvegarde nécessaire** pour ce point. Le retour en
+bus étant possible après la fin, la disparition est **observable** (Belval
+vide) : c'est cohérent, il est dans la deuxième chambre.
 
 **Sauvegarde** *(SAVE_VERSION actuelle : 11)* : proposition de **bump
 11 → 12** avec migration (valeurs par défaut sûres) pour une quête
@@ -1651,25 +1714,40 @@ Moselle »), page `/debug` (formulaire et scénarios « Arrivée en Moselle »,
 
 **Déclencheur de la fin** : fin du troisième échange du salon
 (`onDialogueEnd`) → `capMoselle` à `done`/2, XP éventuel, fondu au noir,
-écran « À suivre... », `saveNow()` (même modèle que le fondu de
+écran **« Fin »**, `saveNow()` (même modèle que le fondu de
 Bébé-Poulpette). L'écran de fin est un nouvel affichage plein écran (et non
-plus une boîte de dialogue) ; son comportement après coup est un point
-ouvert. **Reprise de sauvegarde après la fin** : `currentMap` reste dans la
-maison ; les PNJ du salon ont une réplique de boucle (à écrire).
+plus une boîte de dialogue). **Après l'écran (décidé)** : un tap le ferme,
+Poulpette reste dans le salon, libre de ses mouvements ; ChatChoux,
+Choupisson, Bébé-Poulpette et Petit-Choupisson ont une réplique de boucle
+(`capMoselle.step >= 2`) ; l'arrêt de bus apparaît (`unlockBus`).
+**Reprise de sauvegarde après la fin** : `currentMap` reste dans la maison (ou
+la carte où le joueur est parti en bus), l'arrêt de bus est déjà posé. Pas
+d'écran « Fin » rejoué à la reprise. La **cinématique de fin** est **v2**,
+hors périmètre.
 
-**Carte du monde** : **aucun marqueur** tant que le point ouvert n'est pas
-tranché (le brouillon ne prévoit pas de carte du monde dans cette carte).
-Si l'utilisateur veut un retour : un `map_marker_moselle` 32×32 × 3 états,
-une ancre à poser dans la zone sûre x ∈ [190, 770] du fond (au-delà de Port
-de Sóller, à l'est), un `busFrom` et une entrée `revealOnly` ; le fond
-`world_map_bg` serait à recaler par le pixel-artist.
+**Carte du monde (décidé : le lieu y figure)** : `map_marker_moselle` (32×32 ×
+3 états, id proposé) ; entrée `Destination` `moselle` de `WorldMapPanel.ts`,
+`revealOnly`, visible de partout dès que la Moselle est atteinte
+(`capMoselle.step >= 1`) mais **destination sélectionnable seulement une fois
+la fin vue** (`capMoselle.step >= 2`) ; marqueur de bus (`busFrom`), comme
+les autres arrêts. Arrivée par la carte du monde : au pied de l'arrêt de bus
+(`Tile.Bus`), sans rejouer l'arrivée par fondu ni la quête. Ancre
+*(proposition)* **(580, 372)** dans le fond 960×432 (zone x ∈ [190, 770] ;
+anciennes ancres : Guilis (360, 184), Dodo (608, 128), Normandie (256, 262),
+Luxembourg (510, 300), DLR (637, 288), Audun (740, 254), Sóller (720, 95) :
+aucune à moins de 55 px). **Le fond `world_map_bg` devra être retouché par le
+pixel-artist** (clairière et route sous le marqueur ; `world_map_bg.lua` lit
+les ancres de `WorldMapPanel.ts`). Test à étendre : `smoke_carte_monde.mjs`
+(8 destinations visibles et cliquables après la fin).
 
 **Assets** (planches déclarées dans `Sprites.ts` avec repli placeholder) :
 neuf cartes peintes (2304×1664, 768×512, 1024×768, 704×192, 576×384,
 448×320 ×3, 384×288 ; image = taille dessinée = taille de la carte en
 pixels) ; PNJ `npc_chatchoux` et `npc_choupisson` **à dessiner en dernier,
 d'après une photo fournie par l'utilisateur** (l'agent la lui demande
-avant) ; `npc_bebe_poulpette` et `npc_petit_choupisson` existent. Les deux
+avant) ; `npc_bebe_poulpette` et `npc_petit_choupisson` existent ;
+`map_marker_moselle` (32×32 × 3 états) et retouche de `world_map_bg` ; écran
+« Fin » (texte, sans asset obligatoire). Les deux
 voitures (Renault Captur, Peugeot 208) : peintes dans la carte extérieure,
 sauf décision contraire. ⚠️ **Mémoire** : 2304×1664 est la plus grande carte
 peinte (≈ 15 Mo décodée contre ≈ 10,8 Mo pour Normandie 1920×1408) : à
@@ -1768,49 +1846,32 @@ Décidées le 1er octobre 2026 : tout ce qui précède est figé. Reste ouvert :
 - **Pourquoi Bébé-Poulpette est seule dans un hôtel 5 étoiles** : volontairement
   pas expliqué (voir section 1, « Ce qui reste à inventer »).
 - **Dernière carte (Est de la Moselle frontalière)** : intégrée le 03/10/2026
-  (sections 1, 2, 4, 5 et « Fin du jeu » ci-dessus). Points à trancher par
-  l'utilisateur, avec la recommandation du `narrative-designer` :
-  1. **Retour possible une fois la fin atteinte ?** Le brouillon ne prévoit
-     ni bus, ni Bato, ni carte du monde dans cette carte. *Recommandation* :
-     après l'écran « À suivre... », ramener Poulpette dans le salon et la
-     laisser libre de visiter la maison (aucun blocage), **et** poser un
-     arrêt de bus au bord de la carte extérieure, actif seulement une fois la
-     fin vue, pour finir les objets légendaires et monstres restants. Sans
-     ça, une partie sauvegardée après la fin est une impasse.
-  2. **Que se passe-t-il après « À suivre... » ?** *Recommandation* : un tap
-     ferme l'écran et rend la main dans le salon ; PNJ avec une réplique de
-     boucle ; aucun nouveau contenu.
-  3. **Où est la sortie de la maison ?** Le brouillon dit seulement qu'on
-     entre par le grand salon. *Recommandation* : la sortie est la porte
-     d'entrée, côté salon (mur sud), qui ramène devant la maison.
-  4. **Le jardin a-t-il une sortie vers l'extérieur ?** Non précisé.
-     *Recommandation* : non, il n'est accessible que par le salon (comme dit
-     le brouillon).
-  5. **La carte du monde propose-t-elle ce lieu ?** Non précisé.
-     *Recommandation* : seulement si le retour (point 1) est retenu, avec un
-     `map_marker_moselle` ; sinon aucun marqueur.
-  6. **Ordre de la visite** : faut-il voir Bébé-Poulpette et
-     Petit-Choupisson avant le salon ? *Recommandation* : non, la fin est
-     déclenchée uniquement par la discussion du salon.
-  7. **La rivière** est-elle franchissable (gué, eau peu profonde) ou
-     infranchissable avec des ponts décoratifs ? *Recommandation* : eau peu
-     profonde qui ralentit (comme les haut-fonds du Dodo), jamais
-     bloquante.
-  8. **Qui possède quelle voiture** (Captur, 208) et leurs couleurs ?
+  (sections 1, 2, 4, 5 et « Fin du jeu » ci-dessus).
+  **Décidés par l'utilisateur (03/10/2026)** : retour possible après la fin
+  (arrêt de bus actif seulement après la fin + marqueur `map_marker_moselle`
+  sur la carte du monde) ; après l'écran « Fin », un tap le ferme et Poulpette
+  reste dans le salon, libre de ses mouvements, avec des répliques de boucle ;
+  écran « Fin » (et non « À suivre... »), cinématique de fin en v2, hors
+  périmètre ; sortie de la maison = porte d'entrée, mur sud du salon ; jardin
+  accessible uniquement depuis le salon ; rivière en eau peu profonde qui
+  ralentit sans bloquer ; PC avec Minecraft de DLR non lié au PC portable
+  gris ; veste de Choupisson non retirée du Sac, sans interaction à la fin ;
+  carte du monde : le lieu y figure.
+  **Retenu sans objection (recommandation du narrative-designer, à
+  confirmer)** : seule la discussion du salon déclenche la fin, la visite de
+  Bébé-Poulpette et de Petit-Choupisson est facultative et libre.
+  **Reste ouvert** :
+  1. **Voitures** : qui possède la Captur et la 208, et leurs couleurs ?
      *Recommandation* : décor non tapable, couleurs au choix du pixel-artist
      d'après la photo de l'utilisateur.
-  9. **Continuité PC** : le « PC avec Minecraft » de DLR (ordinateur de
-     ChatChoux pendant son stage) est-il son PC portable gris du bureau ?
-     *Recommandation* : ne pas les lier.
-  10. **La veste de Choupisson** : la lui rendre en dialogue seulement, ou
-      aussi la retirer du Sac ? *Recommandation* : dialogue seulement
-      (aucun changement d'inventaire).
-  11. **Dialogues et scène finale** : tous les textes de la section « Fin du
-      jeu » sont des **propositions** ; à valider ou réécrire.
-  12. **Nom de la quête** : « Cap sur la Moselle » est une proposition.
-  13. **Joueurs bloqués par l'ancien écran provisoire** (sauvegardes à
-      `capMajorque.step = 5`, `currentMap = "soller"`) : voir la
-      spécification d'implémentation.
+  2. **Dialogues et scène finale** : tous les textes de la section « Fin du
+     jeu » sont des **propositions** ; à valider ou réécrire.
+  3. **Nom de la quête** (« Cap sur la Moselle »), **ids des cartes**,
+     **emplacements** (arrivée, arrêt de bus, ancre du marqueur) : propositions.
+  4. **Joueurs bloqués par l'ancien écran provisoire** (sauvegardes à
+     `capMajorque.step = 5`, `currentMap = "soller"`) : voir la
+     spécification d'implémentation (Bébé-Poulpette retrouvée en chambre 44
+     tant que `capMoselle.step < 1`).
 - **Inflation des légendaires** (6 pour une amélioration qui en demande 3) :
   à trancher quand la maison redeviendra améliorable (section 3).
 - **Stats des monstres** et **positions exactes** des bâtiments des deux
@@ -1922,7 +1983,9 @@ et à enrichir dès qu'un nom se fige.
 - **Est de la Moselle frontalière** — huitième et dernière carte, 72×52
   cases : belle, verdoyante, rivière, magnifiques maisons, style « jardin
   d'Éden », **sans monstre ni objet**. Atteinte par fondu depuis la chambre 44
-  avec Bébé-Poulpette (voir section 5). **Écrite, à implémenter** (section 4).
+  avec Bébé-Poulpette (voir section 5) ; arrêt de bus et marqueur de carte
+  du monde actifs seulement après la fin. **Écrite, à implémenter**
+  (section 4).
 - **Maison de ChatChoux et Choupisson** — la très grande maison du couple,
   seul bâtiment accessible de la dernière carte, devant laquelle sont garées
   une **Renault Captur** et une **Peugeot 208**. On y entre par le grand
@@ -2134,11 +2197,17 @@ implémenter, dessinés en dernier d'après une photo de l'utilisateur)**
   carte. **Implémenté (placeholders).**
 - **Cap sur la Moselle** *(nom proposé, non validé)* — quête de la dernière
   carte (Est de la Moselle frontalière) : arrivée par fondu, visite de la
-  maison, discussion avec ChatChoux et Choupisson, écran « À suivre... ».
+  maison, discussion avec ChatChoux et Choupisson, écran « Fin ».
   **Écrite, à implémenter** (section 6).
 
 **Écran de fin**
-- **« À suivre... »** — texte de l'écran de fin du jeu, affiché après la
-  discussion avec ChatChoux et Choupisson (texte du brouillon, trois points).
-  Remplace l'écran provisoire « À suivre… » (`FIN_PROVISOIRE`) de Port de
-  Sóller. **À implémenter.**
+- **« Fin »** — texte de l'écran de fin du jeu, affiché après la discussion
+  avec ChatChoux et Choupisson (décision de l'utilisateur du 03/10/2026 ; un
+  tap le ferme, Poulpette reste dans le salon). Une cinématique de fin est
+  prévue en **v2** (hors périmètre). Remplace l'écran provisoire
+  « À suivre… » (`FIN_PROVISOIRE`) de Port de Sóller, qui reste dans le code
+  actuel jusqu'à son remplacement. **À implémenter.**
+- **`map_marker_moselle`** *(id proposé)* — marqueur de carte du monde de
+  l'Est de la Moselle frontalière (32×32 × 3 états), actif après la fin.
+- **Arrêt de bus (Est de la Moselle frontalière)** — arrêt de bus posé sur la
+  carte extérieure, actif seulement une fois la fin vue.
