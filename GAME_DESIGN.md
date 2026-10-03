@@ -32,7 +32,7 @@ puis prend Le Bato pour découvrir les îles voisines et aider leurs habitants
 à leur tour.
 
 Le but ultime de Poulpette, sous ce quotidien, est de retrouver
-**ChatChoux** et **Choupisson** — deux ami·es qu'elle a perdu·es de vue. Ce
+**ChatChoux** et **Choupisson** — deux humains, un couple, ses ami·es qu'elle a perdu·es de vue. Ce
 n'est volontairement pas appuyé dans les quêtes actuelles (c'est un fil de
 fond, pas un objectif affiché dès le départ) : la Grosse Marmotte le révèle
 seulement une fois les quêtes de l'île des Guilis et de l'île du Dodo
@@ -69,8 +69,8 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 - Le monde s'appelle **la Mer des Bulles** et se parcourt via une carte du
   monde (marqueurs d'îles tapables) et Le Bato, qui fait la traversée
   gratuitement dans les deux sens.
-- Le but ultime de Poulpette est de retrouver **ChatChoux** (une chouette) et
-  **Choupisson** (un hérisson). Le déclic ne vient pas d'un aveu spontané de
+- Le but ultime de Poulpette est de retrouver **ChatChoux** (une femme) et
+  **Choupisson** (un homme), deux **humains** en couple. Le déclic ne vient pas d'un aveu spontané de
   la Grosse Marmotte, mais d'un objet très simple : une photo, déjà accrochée
   au mur de la maison de Poulpette, où on la voit avec ChatChoux et
   Choupisson. Une fois les quêtes actuelles terminées (« Bienvenue chez les
@@ -221,14 +221,14 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 | **Vaches** | Normandie (champ au sud-est) | PNJ animaux d'ambiance, collectifs | **Implémentées** (3, `Game.ts::populateNormandie`) : errent dans leur enclos sans jamais en sortir, ne font que meuh — aucune quête, pur décor vivant. Symbole d'ambiance normande explicitement voulu par l'utilisateur. |
 | **Dédé** | Normandie (Rotomagus, intérieur `rotomagus`) | Serveur du Rotomagus ; révèle la piste du Luxembourg | Un humain, serveur grand et dégingandé, gilet gris anthracite. **Implémenté** (`Game.ts::populateRotomagus`/`talkToDede`) : posé dans la salle, toujours présent une fois la porte débloquée (comme Yoann). Poulpette lui décrit ChatChoux et Choupisson ; il se souvient les avoir entendus dire que c'était leur dernier repas ici en tant qu'étudiants, avant de partir à l'étranger — et qu'il a entendu **Choupisson** (et lui seul) parler du Luxembourg ; de ChatChoux, aucune nouvelle, elle reste un mystère total jusqu'à Petit-Choupisson (voir plus bas). Une fois son dialogue terminé (9 répliques), un bus apparaît entre le Rotomagus et l'enclos des Vaches (`Normandie.ts::unlockBus`). Reparlé ensuite, une seule réplique de regret. Placeholder gris foncé (le gilet), yeux beige clair (mêmes teintes que Yoann). |
 | **Charel** | Luxembourg-Ville (Clausen, intérieur `clausenBar`) | Barman de Clausen | Un humain, jeune barman, cheveux noirs bien coiffés. **Implémenté** (`Game.ts::populateClausenBar`/`talkToCharel`) : posé derrière le comptoir (arrière-comptoir jamais accessible, même principe que Yoann/Dédé), toujours là (Clausen est ouvert dès le début). Parle en luxembourgeois ; Poulpette ne comprend rien et le laisse tranquille — pur décor, aucune quête ni objet donné en dialogue. C'est sur une table au fond de la salle, pas par Charel, que Poulpette trouve la veste de Choupisson et la clé de l'appartement miteux (voir section 3 et 6). Placeholder noir (les cheveux), yeux beige clair. |
-| **Petit-Choupisson** | Luxembourg-Ville (Belval) | Ami de Poulpette et Choupisson, croisé en chemin | Un jeune hérisson trapu, plus petit que Choupisson, piquants brun clair ébouriffés, toujours un peu pressé. **Implémenté** (`Game.ts::populateBelval`/`talkToPetitChoupisson`) : n'apparaît qu'une fois la note « Stage terminé ! » lue dans la chambre de l'Appartement miteux (`capLuxembourg.step >= 3`). Il revient de DLR (là où était ChatChoux — première fois que sa destination est révélée dans le jeu) et commence à en dire plus, mais Poulpette l'interrompt, déjà décidée à partir pour l'Allemagne, et repart sans le laisser finir. Reparlé ensuite, une seule réplique amusée. Placeholder brun clair (les piquants), yeux marron foncé. |
+| **Petit-Choupisson** | Luxembourg-Ville (Belval) | Ami de Poulpette et de Choupisson, croisé en chemin | Un jeune hérisson trapu (un animal, comme la Petite chouette), ami de Poulpette et de Choupisson, piquants brun clair ébouriffés, toujours un peu pressé. **Implémenté** (`Game.ts::populateBelval`/`talkToPetitChoupisson`) : n'apparaît qu'une fois la note « Stage terminé ! » lue dans la chambre de l'Appartement miteux (`capLuxembourg.step >= 3`). Il revient de DLR (là où était ChatChoux — première fois que sa destination est révélée dans le jeu) et commence à en dire plus, mais Poulpette l'interrompt, déjà décidée à partir pour l'Allemagne, et repart sans le laisser finir. Reparlé ensuite, une seule réplique amusée. Placeholder brun clair (les piquants), yeux marron foncé. |
 | **Christof** | DLR (Laboratoire mécatronique, intérieur) — **implémenté (placeholders)** | Ancien chef de stage de ChatChoux ; n'aide Poulpette qu'en échange d'un coup de main, puis révèle la piste d'Audun-le-Tiche | Un humain allemand, rigolo. Parle anglais, en phrases courtes et claires : la barrière de langue vient du côté de Poulpette (qui « baragouine un peu l'anglais »), jamais de lui. Posé dans le labo, près du grand bras robotique (*proposition, pas validée par l'utilisateur*). **Enchaînement (version de l'utilisateur, répliques non écrites)** : Poulpette lui demande dans un anglais approximatif (« Dou you no ife chatChoux ize ici ? ») ; il rigole — elle ne parle pas très bien anglais — et veut bien l'aider à condition qu'elle règle le souci de **Kehrbot** et de **Chariot fou**. Une fois la carte nettoyée de ces monstres, il dit qu'**Anaelle** (ChatChoux, voir plus bas) était sa stagiaire, super compétente, qu'elle l'aimait bien, et qu'elle a fini son stage et est partie avec Choupisson à **Audun-le-Tiche**. Poulpette se dit que c'est sans doute ce que Petit-Choupisson voulait dire avant qu'elle le coupe. Aucune autre fonction : pas de commerce, pas de quête annexe. |
 | **Propriétaire** | Audun-le-Tiche (Dernier appartement, intérieur) — **implémenté (placeholders)** | Propriétaire du Dernier appartement ; donne la clé de la boîte aux lettres, d'où vient la piste de Majorque | Un humain, un homme d'un certain âge, bourru mais attachant, gilet de laine et trousseau de clés à la ceinture. **Nom figé : « Propriétaire », sans prénom** (décision de l'utilisateur). Tic de langage : « Hmm, hmm. » en début de réplique. Poulpette lui décrit ChatChoux et Choupisson ; il répond qu'ils ont rendu l'appartement, puis lui **donne la clé de la boîte aux lettres** (directement, en fin de dialogue). Il ne révèle pas lui-même Majorque : c'est la lettre de l'hôtel qui s'en charge (section 6). Après la lettre, une réplique d'encouragement en boucle. Aucune autre fonction : pas de commerce. |
 | **Bébé-Poulpette** | Port de Sóller (Hôtel 5 étoiles, chambre 44) — **implémentée (placeholders)** | Petite sœur de Poulpette ; annonce la destination finale et accompagne Poulpette | Une petite poulpette **orange** (Poulpette est blanche), la **petite sœur** de Poulpette. Elles sont super contentes de se retrouver. Elle apprend à Poulpette que ChatChoux et Choupisson sont rentrés un peu avant elle dans l'est de la Moselle frontalière, et propose de rentrer ensemble : fondu vers la dernière carte. N'apparaît plus dans la chambre 44 si Poulpette y retourne. Voix (validée) : très enjouée, appelle Poulpette « grande sœur », ponctue d'un « bloup ! ». Dit que ChatChoux et Choupisson ont **quitté l'île avant elle**. Présente dès l'arrivée (hôtel et chambre 44 sont ouverts dès le début). |
 | **Serveuse** *(nom du rôle)* | Port de Sóller (Restaurant de paëlla, intérieur) — **implémentée (placeholders)** | Gag du restaurant : fait fuir Poulpette | Une serveuse humaine. Devant la paëlla de poulet posée sur la table, elle s'exclame : « Oh, mon prochain repas ! Viens là, dans mon assiette ! » ; Poulpette prend peur et s'enfuit. Aucune autre fonction. Ton validé : blague de serveuse gourmande, pas une menace ; clin d'œil rassurant si Poulpette revient (section 6). |
 
 Geoffrey, Yoann, Dédé, Charel, Christof, le Propriétaire et la Serveuse sont les PNJ **humains** du jeu — jusqu'ici les
-PNJ étaient des espèces animales (Guilis, chouette, hérisson) sans lien
+PNJ étaient des espèces animales (Guilis, chouette, hérisson de Belval) sans lien
 affiché avec le monde réel. Normandie, Luxembourg-Ville et DLR introduisent
 délibérément des humains, cohérent avec leur cadre « ailleurs » plus
 terre-à-terre que la Mer des Bulles (voir section 4).
@@ -236,8 +236,8 @@ terre-à-terre que la Mer des Bulles (voir section 4).
 ### ChatChoux et Choupisson
 
 Les deux ami·es que Poulpette cherche à retrouver — le but ultime de toute
-son aventure (voir section 1). **ChatChoux** est une chouette, **Choupisson**
-est un hérisson. Ils ne sont ni des PNJ de carte (on ne leur parle pas, ils
+son aventure (voir section 1). **ChatChoux** est une humaine (une femme), **Choupisson**
+est un humain (un homme), et ils forment un couple. Ils ne sont ni des PNJ de carte (on ne leur parle pas, ils
 n'ont pas de position sur l'île des Guilis ou l'île du Dodo) ni des
 personnages encore écrits en détail : **le joueur ne les voit qu'à la toute
 fin du jeu**, jamais avant. D'ici là, ils n'existent que par leur absence :
@@ -251,8 +251,8 @@ fait son stage, sous la direction de **Christof**, qui la connaît sous le
 prénom **Anaelle** (sa stagiaire, super compétente, qui l'aimait bien).
 Elle a logé dans l'**AirBnb humide** pendant ce
 stage, puis est repartie avec Choupisson pour Audun-le-Tiche. **Anaelle**
-n'est que le prénom civil que lui donne Christof, un humain : dans le jeu
-et pour Poulpette, c'est toujours **ChatChoux** (interprétation de la
+est le prénom de ChatChoux, tel que Christof le dit : dans le jeu
+et pour Poulpette, elle reste **ChatChoux** (interprétation de la
 version de l'utilisateur, à lui faire confirmer). Ils restent invisibles
 pour le joueur.
 
@@ -440,7 +440,7 @@ sent bon le sel » — encore un peu vide, mais déjà chez elle.
 Un troisième objet mural, tapable comme le lit et l'établi : **la photo**
 (le cadre doré déjà peint sur `map_maison.png`, à repeindre par le
 pixel-artist en portrait plutôt qu'en trèfle). C'est une photo de Poulpette
-avec ChatChoux et Choupisson. Avant que la Grosse Marmotte n'y fasse
+avec ChatChoux et Choupisson (deux humains, un couple). Avant que la Grosse Marmotte n'y fasse
 allusion (fin de « Cap sur l'île du Dodo »), la taper affiche un texte
 neutre qui nomme simplement les deux ami·es. Une fois l'indice de la
 Marmotte donné, le tap suivant déclenche le souvenir qui lance la quête
@@ -1230,8 +1230,8 @@ courses, quartier tranquille — sont **rejetées** et supprimées).
 Propriétaire, **avant** (première visite, 5 répliques, la clé est remise à la
 fin) :
 ```ts
-["Poulpette : Bonjour ! Je cherche une chouette et un hérisson.",
- "Hmm, hmm. Une chouette et un hérisson ? Partis ce matin.",
+["Poulpette : Bonjour ! Je cherche un couple, ChatChoux et Choupisson.",
+ "Hmm, hmm. Un couple ? Oui, ils sont partis ce matin.",
  "Hmm, hmm. Ils ont rendu l'appartement. Il est tout vide.",
  "Mais leur courrier arrive toujours. Tiens, la clé de la boîte.",
  "Elle est en bas, dans l'entrée. Regarde dedans, petite pieuvre."]
@@ -1593,8 +1593,8 @@ et à enrichir dès qu'un nom se fige.
   l'appartement miteux est trouvée sur une table, pas donnée par lui (voir
   section 6).
 - **Petit-Choupisson** — PNJ de Belval (Luxembourg-Ville), un jeune hérisson
-  trapu, plus petit que Choupisson, piquants brun clair ébouriffés, qui
-  connaît déjà Poulpette. Revient de DLR (là où était ChatChoux — première
+  trapu (un animal), ami de Poulpette et de Choupisson, piquants brun clair
+  ébouriffés, qui connaît déjà Poulpette. Revient de DLR (là où était ChatChoux — première
   révélation de sa destination dans le jeu), interrompu par Poulpette avant
   d'en dire plus (voir section 6).
 - **Christof** — PNJ du Laboratoire mécatronique (DLR), humain allemand
@@ -1615,12 +1615,15 @@ et à enrichir dès qu'un nom se fige.
   son clin d'œil rassurant la rend gourmande, pas méchante. **Implémenté (placeholders).**
 
 **Personnages du fil rouge (non joués, vus seulement en fin de jeu)**
-- **ChatChoux** — une chouette. Avec Choupisson, le but ultime que Poulpette
+- **ChatChoux** — une humaine (une femme), en couple avec Choupisson. Avec lui, le but ultime que Poulpette
   poursuit tout au long du jeu (voir section 1). **Anaelle** est le prénom
-  sous lequel Christof (DLR) la connaît : un nom civil
-  utilisé par lui seul, ChatChoux reste son nom dans le jeu (voir
-  section 2).
-- **Choupisson** — un hérisson. Avec ChatChoux, le but ultime que Poulpette
+  de ChatChoux, tel que Christof (DLR) le dit : lui seul l'emploie, ChatChoux
+  reste son nom dans le jeu (voir section 2). **Décision de l'utilisateur
+  (03/10/2026) : ChatChoux et Choupisson sont des humains** (un couple), et non
+  plus une chouette et un hérisson ; pas d'apparence détaillée pour l'instant
+  (l'utilisateur fournira une photo pour dessiner leurs personnages en fin de
+  projet).
+- **Choupisson** — un humain (un homme), en couple avec ChatChoux. Avec elle, le but ultime que Poulpette
   poursuit tout au long du jeu (voir section 1).
 
 **Monstres** (id de code entre parenthèses)
