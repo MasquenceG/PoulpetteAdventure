@@ -9,6 +9,14 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-03 — branche `claude/airbnb-sans-chats` : plus de chats dans l'AirBnb humide
+
+- **`map_airbnb_humide.png`** (Aseprite, `assets-src/cartes/airbnb_humide/airbnb_humide.lua`) :
+  les motifs de chat sont retirés (ChatChoux n'est plus une chouette) : affiche
+  de chat → affiche de montagne, tête de chat dans la buée → smiley, chaussons
+  à oreilles de chat → mules de feutre bleu, tasse au chat → tasse à pois
+  rouges. Composition, grille et collisions inchangées (448×288).
+
 ### 2026-10-03 — branche `claude/chatchoux-humains` : ChatChoux et Choupisson sont des humains
 
 - Décision de l'utilisateur : ChatChoux (une femme, prénom « Anaelle » cité par Christof) et Choupisson (un homme) sont des humains en couple, plus une chouette et un hérisson. `GAME_DESIGN.md` corrigé (histoire, fiches, noms figés) ; dialogue du Propriétaire d'Audun-le-Tiche reformulé (`Game.ts`) ; `smoke_audun_soller.mjs` et `smoke_pnj_audun_soller.mjs` mis à jour. Aucun id, asset ni format de sauvegarde touché. Inchangés : Petite chouette qui chante, Petit-Choupisson (reste un petit hérisson, ami de Poulpette et de Choupisson : la comparaison « plus petit que Choupisson » est retirée de `GAME_DESIGN.md` et du commentaire de `petit_choupisson.lua`).

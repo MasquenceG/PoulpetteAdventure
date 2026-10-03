@@ -8,15 +8,17 @@
 -- (le cousin allemand de l'Appartement miteux, dans d'autres teintes :
 -- verts-de-gris, bleus pales, bois gonfle). Papier peint bleu-vert qui
 -- cloque, coulures brunes qui descendent du plafond, moisissure noire dans
--- les coins, fenetre embuee ou quelqu'un a dessine une tete de chat,
--- deshumidificateur plein (voyant rouge) qui n'y suffit pas, etagere aux
+-- les coins, fenetre embuee ou quelqu'un a dessine un smiley du doigt,
+-- affiche de montagne gondolee, deshumidificateur plein (voyant rouge) qui n'y suffit pas, etagere aux
 -- livres gondoles ou pousse un champignon, calendrier du stage. Parquet
 -- gonfle (lames bombees, une lame soulevee), flaques sous les fuites. Lit
 -- une place sans drap (Tile.BareBed) : la fuite tombe dessus, un seau est
 -- pose sur le matelas. Bureau (Tile.PcDesk) VIDE et sa chaise : le PC avec
 -- Minecraft est un sprite du moteur (prop_bureau_pc, assets-src/objets/
 -- bureau_pc/), dessine tant qu'il n'est pas dans le Sac. Valise ouverte,
--- chaussons a oreilles de chat, champignons dans un coin.
+-- chaussons, champignons dans un coin. Aucun motif de chat (retires le
+-- 03/10/2026 : ChatChoux n'est plus une chouette, l'utilisateur ne veut plus
+-- de chats dans cette piece).
 --
 -- Grille recalculee comme AirbnbHumideInterior.ts, comparee a
 -- grille_airbnb_humide.json (export du jeu :
@@ -270,21 +272,22 @@ do
   R:drect(64, 150, 110, 150, SK[1])                               -- charniere
   R:shade(R.shadow2, 66, 176, 112, 177); R:shade(R.shadow, 112, 131, 113, 177)
 end
--- chaussons a oreilles de chat, au pied du lit
+-- chaussons simples (mules de feutre bleu), au pied du lit : bout ferme en
+-- haut, semelle claire a l'arriere
 do
   local rows = {
-    ".o...o.",
-    "oPo.oPo",
-    "oWWWWWo",
-    "oWkWkWo",
-    "oWWPWWo",
-    "oWWWWWo",
-    "oWWWWSo",
-    ".oooooo",
+    ".oooo.",
+    "oLLBBo",
+    "oLBBDo",
+    "oDDDDo",
+    "oPPPPo",
+    "oPPPSo",
+    "oPPSSo",
+    ".oooo.",
   }
-  local map = { o = C("6a6060"), W = C("ece6dc"), P = C("f0a8b8"), k = C("3a3434"), S = C("cfc8bb") }
-  R:stamp(104, 104, rows, map); R:stamp(114, 106, rows, map)
-  R:shade(R.shadow, 105, 112, 111, 112); R:shade(R.shadow, 115, 114, 121, 114)
+  local map = { o = C("3e3a40"), L = C("8aa6c4"), B = C("6a86a8"), D = C("4e6a8a"), P = C("ece6dc"), S = C("cfc8bb") }
+  R:stamp(105, 104, rows, map); R:stamp(113, 106, rows, map)
+  R:shade(R.shadow, 106, 112, 110, 112); R:shade(R.shadow, 114, 114, 118, 114)
 end
 -- champignons dans le coin bas gauche, paillasson detrempe
 do
@@ -306,26 +309,35 @@ end
 
 -- ------------------------------------------------------------------ mur du fond
 R.cur = "wall_decor"
--- affiche d'un chat (celle de ChatChoux), gondolee, un coin qui se decolle
+-- affiche de montagne (sommets enneiges, soleil, collines), gondolee, un coin
+-- qui se decolle ; legende en traits sous l'image
 do
   local x0, y0, x1, y1 = 100, 6, 121, 25
   R:drect(x0 - 1, y0 - 1, x1 + 1, y1 + 1, LINE)
   R:drect(x0, y0, x1, y1, C("f2d9a8")); R:drect(x1, y0 + 1, x1, y1, C("d8bc88"))
   R:drect(x0 + 1, y0 + 10, x1 - 1, y0 + 11, C("e8c890"))            -- ondulation
-  R:stamp(x0 + 5, y0 + 4, {
-    "o.....o",
-    "oo...oo",
-    "ogogogo",
-    "ogkgkgo",
-    "oggpggo",
-    ".ooooo.",
-    "..ogo..",
-    ".ogggo.",
-  }, { o = C("3a3434"), g = C("8a8a8a"), k = C("2a2a2a"), p = C("f0a8b8") })
+  R:stamp(x0 + 3, y0 + 2, {
+    "llllllllllllllll",
+    "lllllllllllyylll",
+    "bbbbbbbbbbbyybbb",
+    "bbbbbbsbbbbbbbbb",
+    "bbbbbssMbbbbbbbb",
+    "bbbbsmsMMbbbsbbb",
+    "bbbmmmMMMbbsMMbb",
+    "bbmmmmMMMMmmMMMb",
+    "bmmmmmMMMMmmMMMM",
+    "ggggggggmMMMMMMM",
+    "gggggggggggGGGGG",
+    "ggggGGGGGGGGGGGG",
+    "GGGGGGGGGGGGGGGG",
+  }, { l = C("c4dfe8"), b = C("9cc4d8"), y = C("f4d06a"), s = C("f6f6ee"),
+       m = C("7e8a9a"), M = C("5e6878"), g = C("6a9a5a"), G = C("4e7a46") })
+  R:drect(x0 + 5, y0 + 16, x0 + 16, y0 + 16, C("8a7a5a"))             -- legende
+  R:drect(x0 + 7, y0 + 18, x0 + 14, y0 + 18, C("b09a70"))
   R:dput(x1, y1, nil); R:dput(x1 - 1, y1, C("c4a878")); R:dput(x1, y1 - 1, C("c4a878")); R:dput(x1 - 1, y1 - 1, C("f8ecd0"))
   R:shade(R.wallShadow, x1 + 2, y0 + 1, x1 + 3, y1 + 2)
 end
--- fenetre embuee : une tete de chat dessinee du doigt dans la buee
+-- fenetre embuee : un smiley dessine du doigt dans la buee
 do
   local x0, x1, y0, y1 = 216, 263, 5, 24
   local FR = { C("b9b6a8"), C("d8d5c8"), C("ecebe2") }
@@ -350,16 +362,16 @@ do
     for y = y1 - 2 - len, y1 - 2 do R:dput(x0 + dx, y, CLEAR) end
     R:dput(x0 + dx, y1 - 2 - len - 1, FOG[3])
   end
-  -- tete de chat dessinee dans la buee (vitre de droite)
+  -- smiley dessine dans la buee (vitre de droite)
   R:stamp(mid + 5, y0 + 4, {
-    "c.....c",
-    "cc...cc",
-    "c.ccc.c",
-    "c.....c",
-    "c.c.c.c",
-    "c.....c",
-    ".c.c.c.",
-    "..ccc..",
+    "..ccccc..",
+    ".c.....c.",
+    "c..c.c..c",
+    "c.......c",
+    "c.c...c.c",
+    "c..ccc..c",
+    ".c.....c.",
+    "..ccccc..",
   }, { c = CLEAR })
   -- appui, moisissure sur l'appui
   R:drect(x0 - 3, y1 + 2, x1 + 3, y1 + 3, LINE)
@@ -513,10 +525,10 @@ do
   Rc(348, 89, 361, 89, WD[1]); Rc(353, 85, 356, 86, WD[1]); Rc(353, 91, 356, 92, WD[1])
   Rc(385, 83, 387, 95, WD[2]); Rc(387, 83, 387, 95, WD[1])
   Rc(347, 95, 362, 96, WD[1])
-  -- tasse au chat, dans le coin droit du plateau
+  -- tasse a pois rouges, dans le coin droit du plateau
   Rc(383, 68, 387, 73, C("f0ece2")); Rc(383, 68, 387, 68, C("fbf8f0")); Rc(387, 69, 387, 73, C("cfc8b8"))
   Rc(384, 69, 386, 69, C("4a3524")); Rc(388, 70, 388, 71, C("f0ece2"))
-  cv:set(384 - X0, 71 - Y0, C("3a3434")); cv:set(386 - X0, 71 - Y0, C("3a3434"))
+  cv:set(384 - X0, 71 - Y0, C("c8343a")); cv:set(386 - X0, 72 - Y0, C("c8343a"))
   R:piece(cv, X0, Y0, LINE)
   R:castShadow(346, 68, 389, 96, 3)
   -- aureoles de tasse sur le plateau
