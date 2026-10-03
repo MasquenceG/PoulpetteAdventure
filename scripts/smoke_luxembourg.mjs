@@ -423,7 +423,7 @@ function verifie(nom, ok, detail) {
     sv.player?.level === 5 &&
     sv.player?.xp === 500 &&
     (sv.inventory?.terrine ?? 0) === 1 &&
-    (sv.inventory?.coquillage ?? 0) === 7 &&
+    (sv.inventory?.coquillage ?? 0) === 0 &&
     sv.quests?.capNormandie?.step === 4;
   const migre =
     sv.version === 11 && sv.quests?.capLuxembourg?.stage === "none" && sv.quests?.capLuxembourg?.step === 0;

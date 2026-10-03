@@ -431,7 +431,7 @@ const compteTuiles = (m, t) => {
   verifie("Migration v10 -> v11 : capAudun et capMajorque par défaut", JSON.stringify(v11?.quests.capAudun) === JSON.stringify({ stage: "none", step: 0 }) && JSON.stringify(v11?.quests.capMajorque) === JSON.stringify({ stage: "none", step: 0 }), JSON.stringify([v11?.quests.capAudun, v11?.quests.capMajorque]));
   verifie(
     "Migration v10 -> v11 : progression intacte (niveau, XP, sac, quêtes, DLR, monstre mort)",
-    v11?.version === 11 && v11.player.level === 6 && v11.player.xp === 320 && v11.inventory.terrine === 1 && v11.inventory.coquillage === 7 && v11.inventory.cle_airbnb === 1 && v11.inventory.pc_minecraft === 1 &&
+    v11?.version === 11 && v11.player.level === 6 && v11.player.xp === 320 && v11.inventory.terrine === 1 && v11.inventory.coquillage === undefined && v11.inventory.cle_airbnb === 1 && v11.inventory.pc_minecraft === 1 &&
       v11.quests.capLuxembourg.step === 5 && v11.quests.capDlr.step === 5 && v11.quests.capDlr.kehrbots === 4 && v11.quests.capNormandie.step === 4 && v11.currentMap === "dlr" &&
       v11.spawnsKilled["dlr:2"] === 2000 && v11.nodesTaken["guilis:huitre:0"] === 1000 && v11.flags.talkedTo.includes("christof:audun") && v11.flags.seen.includes("dlr:arrival")
   );
@@ -716,7 +716,7 @@ console.log("A. Migration v10 -> v11");
   verifie("A. capAudun et capMajorque par défaut", JSON.stringify(sv.quests?.capAudun) === JSON.stringify({ stage: "none", step: 0 }) && JSON.stringify(sv.quests?.capMajorque) === JSON.stringify({ stage: "none", step: 0 }), JSON.stringify([sv.quests?.capAudun, sv.quests?.capMajorque]));
   verifie(
     "A. progression intacte (niveau, XP, sac, quêtes, monstre mort)",
-    sv.player?.level === 6 && sv.player?.xp === 640 && sv.inventory?.coquillage === 7 && sv.inventory?.pc_minecraft === 1 && sv.inventory?.cle_airbnb === 1 &&
+    sv.player?.level === 6 && sv.player?.xp === 640 && sv.inventory?.coquillage === undefined && sv.inventory?.pc_minecraft === 1 && sv.inventory?.cle_airbnb === 1 &&
       sv.quests?.capDlr?.step === 4 && sv.quests?.capLuxembourg?.step === 5 && sv.quests?.capNormandie?.step === 4 && (sv.spawnsKilled?.["dlr:0"] ?? 0) > 0,
     JSON.stringify({ player: sv.player, inv: sv.inventory })
   );
@@ -1023,7 +1023,7 @@ console.log("E. Rechargements");
     fait = (await lireSave()).spawnsKilled?.[`audun:${d0}`] > 0;
   }
   const sv = await lireSave();
-  verifie("E. Droguée chatouillée : point mort mémorisé sous audun:<indice>, XP et Coquillage crédités", fait && sv.player?.xp >= 210 && (sv.inventory?.coquillage ?? 0) >= 1, JSON.stringify({ k: sv.spawnsKilled, xp: sv.player?.xp, inv: sv.inventory }));
+  verifie("E. Droguée chatouillée : point mort mémorisé sous audun:<indice>, XP crédités", fait && sv.player?.xp >= 210, JSON.stringify({ k: sv.spawnsKilled, xp: sv.player?.xp, inv: sv.inventory }));
   verifie("E. « Hihi, j'ai le fou rire ! » affiché à sa défaite", await texteVu("fou rire"));
   await ferme();
 }

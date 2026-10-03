@@ -35,7 +35,7 @@ import { Chambre44Interior } from "./world/Chambre44Interior";
 import { RestaurantPaellaInterior } from "./world/RestaurantPaellaInterior";
 import { ATTACK_MIN_DOT, ATTACK_REACH, Player } from "./entities/Player";
 import { Npc } from "./entities/Npc";
-import { Monster, MONSTER_KINDS, rollLoot, type MonsterKindId } from "./entities/Monster";
+import { Monster, MONSTER_KINDS, type MonsterKindId } from "./entities/Monster";
 import { BubblePool } from "./entities/Bubble";
 import { TouchControls } from "./input/TouchControls";
 import { DialogueBox } from "./ui/DialogueBox";
@@ -248,7 +248,6 @@ const DARK_BACKDROP_MAPS: ReadonlySet<MapId> = new Set<MapId>([
 
 /** Planche de sprites par type de ressource ramassable. */
 const NODE_SPRITES: Record<GatherNode["kind"], SpriteId> = {
-  huitre: "node_huitre",
   cassonade: "node_cassonade"
 };
 
@@ -263,7 +262,7 @@ interface SpawnPoint {
 
 interface GatherNode {
   key: string; // « carte:type:index »
-  kind: "huitre" | "cassonade";
+  kind: "cassonade";
   x: number;
   y: number;
 }
@@ -280,7 +279,6 @@ interface FloatingText {
 const MARMOTTE_INTRO = [
   "Bonjour Poulpette ! Les Chats embêtent toute la plage…",
   "Tapote le bouton épée pour les chatouiller. Élimine-en 3, veux-tu ?",
-  "Ramasse aussi 3 coquillages, ils en laissent tomber en partant.",
   "Si tu as bobo, va faire une sieste dans ton lit : ça soigne tout !"
 ];
 const MARMOTTE_IN_PROGRESS = ["Alors, ces Chats ? Il t'en reste à chatouiller sur la plage !"];
@@ -1086,7 +1084,6 @@ export class Game {
   }
 
   private populateGuilis(): void {
-    const m = this.maps.guilis;
     // Placeholder marron en attendant le sprite de marmotte
     this.npcs.push(
       new Npc("marmotte", 22 * TILE, 9 * TILE, "Grosse Marmotte", MARMOTTE_INTRO, "#8a6242", "#3a2617")
@@ -1100,9 +1097,6 @@ export class Game {
       ["crabe", 28.5 * TILE, 16.5 * TILE]
     ];
     this.addSpawns("guilis", points);
-    m.oysterSpots.forEach((s, i) =>
-      this.nodes.push({ key: `guilis:huitre:${i}`, kind: "huitre", x: s.x, y: s.y })
-    );
   }
 
   private populateDodo(): void {
@@ -1424,7 +1418,6 @@ export class Game {
     const def = MONSTER_KINDS[spawn.kind];
     this.addFloatingText(m.x, m.y - 18, `+${def.xp} XP`);
     const gained = this.player.addXp(def.xp);
-    this.gainItem(rollLoot(spawn.kind), 1);
 
     if (this.welcome.stage === "active" && spawn.kind === "chat" && this.welcome.kills < QUEST_TARGET) {
       this.welcome.kills++;
@@ -1494,10 +1487,7 @@ export class Game {
     addItem(this.inventory, id, n);
     this.controls.inventoryBadge = true;
     this.audio.play("pickup");
-    if (this.welcome.stage === "active" && id === "coquillage" && this.welcome.shells < QUEST_TARGET) {
-      this.welcome.shells = Math.min(QUEST_TARGET, this.welcome.shells + n);
-      this.showHint(`Coquillages ${this.welcome.shells}/${QUEST_TARGET}`, 4);
-    } else if (this.voyage.stage === "active" && this.voyage.step === 2 && id === "cassonade" && this.voyage.cassonade < VOYAGE_CASSONADE) {
+    if (this.voyage.stage === "active" && this.voyage.step === 2 && id === "cassonade" && this.voyage.cassonade < VOYAGE_CASSONADE) {
       this.voyage.cassonade = Math.min(VOYAGE_CASSONADE, this.voyage.cassonade + n);
       this.showHint(`Cassonade ${this.voyage.cassonade}/${VOYAGE_CASSONADE}`, 4);
     } else {
@@ -1912,19 +1902,18 @@ export class Game {
         this.welcome.stage = "active";
         // Rattrapage : les Chats de l'île des Guilis ne repoussant plus, un
         // joueur qui en aurait tué avant de parler à la Marmotte doit quand
-        // même voir sa quête progresser (même logique que les coquillages).
+        // même voir sa quête progresser.
         this.welcome.kills = Math.min(
           this.spawns.filter((s) => s.kind === "chat" && s.monster === null).length,
           QUEST_TARGET
         );
-        this.welcome.shells = Math.min(this.inventory.coquillage ?? 0, QUEST_TARGET);
         this.controls.inventoryBadge = true;
         this.showHint("Nouvelle quête : Bienvenue chez les Guilis (voir le Sac)", 4);
       };
       return;
     }
     if (this.welcome.stage === "active") {
-      if (this.welcome.kills >= QUEST_TARGET && this.welcome.shells >= QUEST_TARGET) {
+      if (this.welcome.kills >= QUEST_TARGET) {
         this.dialogue.show(npc.name, MARMOTTE_TURN_IN);
         this.onDialogueEnd = () => {
           this.welcome.stage = "done";
@@ -1968,10 +1957,9 @@ export class Game {
           this.voyage.stage = "done";
           this.voyage.step = 4;
           removeItem(this.inventory, "cassonade", VOYAGE_CASSONADE);
-          addItem(this.inventory, "coquillage", 8);
           this.controls.inventoryBadge = true;
           this.audio.play("quest");
-          this.showHint("Récompense : 8 Coquillages + 10 XP !", 4);
+          this.showHint("Récompense : 10 XP !", 4);
           if (this.player.addXp(10) > 0) this.onLevelUp();
         };
       } else {
@@ -2817,11 +2805,7 @@ export class Game {
       if ((this.nodesTaken[node.key] ?? 0) !== 0) continue;
       if (Math.hypot(node.x - this.player.x, node.y - this.player.y) < this.player.radius + 8) {
         this.nodesTaken[node.key] = Date.now();
-        if (node.kind === "huitre") {
-          this.gainItem("coquillage", 1);
-        } else {
-          this.gainItem("cassonade", Math.random() < 0.2 ? 2 : 1);
-        }
+        this.gainItem("cassonade", Math.random() < 0.2 ? 2 : 1);
         this.saveNow();
       }
     }
@@ -3626,25 +3610,15 @@ export class Game {
       if ((this.nodesTaken[node.key] ?? 0) !== 0) continue;
       if (this.sprites.draw(ctx, NODE_SPRITES[node.kind], 0, node.x, node.y)) continue;
       const sway = Math.sin(this.elapsed * 2 + node.x) * 2;
-      if (node.kind === "huitre") {
-        ctx.fillStyle = "#cbb994";
-        ctx.beginPath();
-        ctx.ellipse(node.x, node.y, 9, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = "#8d7f66";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-      } else {
-        // Cassonade : petit corail rose pétillant
-        ctx.fillStyle = "#f2a3c7";
-        ctx.beginPath();
-        ctx.arc(node.x, node.y, 7, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "rgba(255,255,255,0.85)";
-        ctx.beginPath();
-        ctx.arc(node.x + sway, node.y - 10, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
+      // Cassonade : petit corail rose pétillant
+      ctx.fillStyle = "#f2a3c7";
+      ctx.beginPath();
+      ctx.arc(node.x, node.y, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "rgba(255,255,255,0.85)";
+      ctx.beginPath();
+      ctx.arc(node.x + sway, node.y - 10, 2.5, 0, Math.PI * 2);
+      ctx.fill();
     }
   }
 

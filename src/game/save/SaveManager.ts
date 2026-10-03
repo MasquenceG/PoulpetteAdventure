@@ -12,6 +12,7 @@ export type QuestStage = "none" | "active" | "done";
 export interface WelcomeQuest {
   stage: QuestStage;
   kills: number;
+  /** Obsolète (l'objet Coquillage est retiré) : conservé dans la sauvegarde, ignoré par le jeu. */
   shells: number;
 }
 

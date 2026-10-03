@@ -19,8 +19,7 @@ Personnages :
 
 **Bienvenue chez les Guilis.** Des Chats embêtent la plage de l'île. La
 **Grosse Marmotte**, boulangère de l'île, demande à Poulpette de les
-chatouiller (pas de mal, juste des chatouilles) et de ramasser des
-coquillages. Poulpette s'exécute, revient la voir, reçoit des beignets en
+chatouiller (pas de mal, juste des chatouilles). Poulpette s'exécute, revient la voir, reçoit des beignets en
 récompense.
 
 **Cap sur l'île du Dodo.** La Fête des Bulles approche sur l'île des Guilis,
