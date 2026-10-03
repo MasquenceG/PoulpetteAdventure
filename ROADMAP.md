@@ -127,8 +127,8 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 | `npc_marmotte` | 106 → 80 | 80×80 × 4 | fiche modèle marmotte 1 |
 | `npc_chouette` | 106 → 64 | 64×64 × 4 | fiche modèle chouette 2 (rose) |
 | `monster_chat`, `monster_crabe` | 87 et 117 → 48 | 48×48 × 4 | fiches chat 2, crabe 3 |
-| `item_coquillage`, `_beignet`, `_cassonade` | 55 à 77 → 26 px d'écran | natif 68×68 → 26 px CSS (1 px natif = 1 px réel à densité 2,625) | coquillage, beignet et cassonade **intégrés** (étape 3) : `assets-src/objets/coquillage/` ; fiches objets variante 1 |
-| `node_huitre`, `node_cassonade` | 120 et 84 → 30 | natif 90×90 → 30 unités (1 px natif = 1 px réel au zoom entier 3) | huître et cassonade **intégrées** (étape 3) : `assets-src/objets/huitre/`, `assets-src/objets/node_cassonade/` ; fiches variante 1 |
+| `item_beignet`, `_cassonade` (+ ~~`item_coquillage`~~) | 55 à 77 → 26 px d'écran | natif 68×68 → 26 px CSS (1 px natif = 1 px réel à densité 2,625) | beignet et cassonade **intégrés** (étape 3) ; fiches objets variante 1. **Coquillage retiré du jeu (octobre 2026)** : source conservée dans `assets-src/objets/coquillage/`, PNG et déclaration supprimés |
+| `node_cassonade` (+ ~~`node_huitre`~~) | 120 et 84 → 30 | natif 90×90 → 30 unités (1 px natif = 1 px réel au zoom entier 3) | cassonade **intégrée** (étape 3) : `assets-src/objets/node_cassonade/` ; fiches variante 1. **Huîtres retirées du jeu (octobre 2026)** : source conservée dans `assets-src/objets/huitre/` |
 | icône PWA (`public/icons/`) | illustration « La vague » | 64×64, agrandie ×8 (512) et ×3 (192) | **intégrée** (étape 5) : `assets-src/icones/pwa/icone.lua` |
 | `monster_pigeon`, `monster_renert` | placeholders | natif 144×144 × 4 → 48×48 | ✅ dessinés avec Aseprite (créations originales, `assets-src/monstres/pigeon/`, `assets-src/monstres/renert/`), livrés ; pigeon : marche + picorage, jabot gonflé par l'agrandissement ×1,2 du moteur au télégraphe ; renard : trot 4 frames, queue en panache à bout crème ; avis de l'utilisateur attendu |
 | `monster_chat_sauvage`, `monster_mouette` | placeholders (déclarés, non livrés) | 48×48 × 4 | description de `GAME_DESIGN.md` |

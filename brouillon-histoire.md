@@ -3,13 +3,13 @@
 Poulpette, une petite pieuvre blanche, vit sur l'**île des Guilis**, au
 milieu de la **Mer des Bulles**. C'est chez elle : elle a une maison, un lit,
 un établi, et une photo accrochée au mur où on la voit avec deux ami·es,
-**ChatChoux** (une chouette) et **Choupisson** (un hérisson).
+**ChatChoux** et **Choupisson** (deux humains, un couple).
 
 ## Personnages principaux
 
 - **Poulpette** : une petite pieuvre blanche, l'héroïne. Vit sur l'île des Guilis.
-- **ChatChoux** : une chouette, amie de Poulpette. Toujours une étape devant elle : on ne la voit qu'à la toute fin du jeu.
-- **Choupisson** : un hérisson, ami de Poulpette (et compagnon de ChatChoux). Tête en l'air : il oublie sa veste et sa clé dans un bar. On ne le voit qu'à la fin du jeu.
+- **ChatChoux** : une humaine, amie de Poulpette. Toujours une étape devant elle : on ne la voit qu'à la toute fin du jeu.
+- **Choupisson** : un humain, ami de Poulpette (et compagnon de ChatChoux). Tête en l'air : il oublie sa veste et sa clé dans un bar. On ne le voit qu'à la fin du jeu.
 
 ## Tutoriel
 
@@ -19,8 +19,7 @@ Personnages :
 
 **Bienvenue chez les Guilis.** Des Chats embêtent la plage de l'île. La
 **Grosse Marmotte**, boulangère de l'île, demande à Poulpette de les
-chatouiller (pas de mal, juste des chatouilles) et de ramasser des
-coquillages. Poulpette s'exécute, revient la voir, reçoit des beignets en
+chatouiller (pas de mal, juste des chatouilles). Poulpette s'exécute, revient la voir, reçoit des beignets en
 récompense.
 
 **Cap sur l'île du Dodo.** La Fête des Bulles approche sur l'île des Guilis,
@@ -108,12 +107,12 @@ C'est Luxembourg-Ville donc dense avec des rues.
 
 Personnages :
 - **Charel** : jeune barman de Clausen, cheveux noirs bien coiffés. Parle luxembourgeois : Poulpette ne comprend rien.
-- **Petit-Choupisson** : jeune hérisson trapu, plus petit que Choupisson, toujours pressé. Croisé à Belval, il revient de DLR mais Poulpette ne le laisse pas finir sa phrase.
+- **Petit-Choupisson** : jeune hérisson trapu, ami de Poulpette et de Choupisson, toujours pressé. Croisé à Belval, il revient de DLR mais Poulpette ne le laisse pas finir sa phrase.
 
 Bâtiments accessibles :
 - Appartement miteux : ouvert avec la clé de l'appartement. Bâtiment rose de l'extérieur. Blanc avec parquet à l'intérieur.
 - Clausen : ouvert dès le début, c'est un endroit avec des bars. Lieu où Poulpette trouve la clé de l'appartement.
-- Gare centrale : zone de transport pour Normandie <-> Luxembourg
+- Gare centrale : zone de transport (arrêt de bus). De n'importe quel arrêt de bus, on peut aller dans n'importe quel lieu déjà débloqué.
 - Belval : ancienne zone industrielle rénovée en zone d'activité (une place ouverte, pas un bâtiment : c'est là qu'apparaît Petit-Choupisson).
 
 Objets légendaires :
@@ -123,7 +122,7 @@ Monstres :
 - Pigeons grand-ducaux : sur les pavés de Luxembourg-Ville (4 points).
 - Renerts : des renards qui rôdent dans les rues et espaces verts (3 points), d'après le poème luxembourgeois *De Renert*.
 
-Poulpette arrive en train à Gare centrale. Elle se balade sans indications jusqu'à trouver Clausen.
+Poulpette arrive en train à la Gare centrale. Elle se balade sans indications jusqu'à trouver Clausen.
 Clausen est l'endroit où se retrouvent les jeunes : un seul bar où il est possible d'entrer. C'est un bar moderne avec un alambic en cuivre au milieu.
 Le serveur parle luxembourgeois, Poulpette ne comprend rien et le laisse tranquille. Sur une table au fond, Poulpette reconnaît la veste de Choupisson et une clé.
 Quelle tête en l'air, Choupisson ! Elle prend la clé et continue de chercher dans Luxembourg-Ville.
@@ -178,7 +177,7 @@ sol: à toi de voir, regarde des images d'Audun-le-Tiche
 style: ville-village ancien, post-ère minière. Il ne fait pas beau.
 
 Personnages :
-- Le propriétaire
+- Le propriétaire (sans nom)
 
 Bâtiments accessibles :
 - Dernier appartement
@@ -194,7 +193,6 @@ Monstres :
 Poulpette n'aime pas du tout Audun-le-Tiche ! Elle ne s'y sent pas bien, mais garde son courage et cherche.
 Elle peut entrer dans le dernier appartement afin d'y trouver le propriétaire.
 Elle décrit ChatChoux et Choupisson, et le propriétaire dit qu'ils viennent de rendre l'appartement et ne sont plus là.
->> propose-moi des choses à faire pour le propriétaire.
 Après la quête du propriétaire, il dit à Poulpette que ChatChoux et Choupisson sont à Majorque !
 Poulpette n'en peut plus, elle est triste de les rater mais se dit que Majorque c'est quand même cool.
 Elle retourne au bus et Majorque est directement proposé.
@@ -207,6 +205,7 @@ style: Port de Sóller
 
 Personnages :
 - Bébé-Poulpette (petite poulpette orange)
+- La serveuse du restaurant (sans nom)
 
 Bâtiments accessibles :
 - Hôtel 5 étoiles
@@ -237,7 +236,47 @@ carte: belle, verdoyante, avec la rivière qui passe et de magnifiques maisons
 sol: de l'herbe
 style: jardin d'Éden
 
+Personnages :
+- ChatChoux et Choupisson : dans le salon.
+- Bébé-Poulpette : dans la chambre de ChatChoux et Choupisson.
+- Petit-Choupisson : dans la deuxième chambre.
+
+Monstres : aucun.
+
+Objet légendaire : aucun.
+
 Bâtiments accessibles :
 - Maison de ChatChoux et Choupisson : c'est la très grande maison de ChatChoux et Choupisson
 
-C'est la fin du jeu. Poulpette, ChatChoux et Choupisson vont tous ensemble dans leur nouvelle maison, à la frontière du Luxembourg.
+Tailles (en cases de 32 px ; pour repère : Normandie 60×44, maison de Poulpette 14×9, Rotomagus 20×13) :
+- carte extérieure : 72×52 (rivière, maisons magnifiques, la maison de ChatChoux et Choupisson avec sa voiture devant)
+- grand salon (cuisine ouverte, table à manger, étagère à souvenirs, escalier vers l'étage) : 24×16
+- jardin (pommier, terrasse, cuisine d'extérieur, trampoline) : 32×24, accessible depuis le salon
+- couloir de l'étage : 22×6
+- chambre de ChatChoux et Choupisson : 18×12
+- chambre de Poulpette : 14×10
+- deuxième chambre : 14×10
+- bureau : 14×10
+- salle de bain : 12×9
+
+Maison de ChatChoux et Choupisson :
+- entrée par le grand salon avec grande télé, un beau canapé, un beau fauteuil, une belle cuisine ouverte sur le salon, une belle table à manger, une belle étagère à souvenirs. Accès vers le couloir de l'étage et le jardin.
+- couloir de l'étage : sert de couloir. Accès vers le bureau, la chambre de ChatChoux et Choupisson, la chambre de Poulpette, la deuxième chambre et la salle de bain.
+- chambre de ChatChoux et Choupisson : une grande chambre avec une étagère à souvenirs (une autre que celle du salon), un grand lit king size et des photos partout.
+- deuxième chambre : c'est une deuxième chambre.
+- chambre de Poulpette : c'est une chambre d'ami aux couleurs de la mer (vu que Poulpette est un animal de la mer).
+- bureau (pièce) : un grand bureau (meuble) au fond, avec le PC fixe noir de Choupisson et le PC portable gris de ChatChoux.
+- salle de bain super moderne avec douche et baignoire.
+- jardin magnifique avec un pommier, une belle terrasse avec une table, une cuisine d'extérieur, un trampoline.
+
+Ne lésine pas sur la taille des maps.
+
+C'est la fin du jeu. Poulpette et Bébé-Poulpette vont à la maison de ChatChoux et Choupisson.
+Bébé-Poulpette est dans la chambre de ChatChoux et Choupisson et dit à Poulpette, quand elle lui parle, qu'elle espère que Poulpette va rester longtemps.
+On retrouve Petit-Choupisson dans la deuxième chambre. Il disparaît donc de Belval.
+Un Renault Captur et une Peugeot 208 sont devant la maison.
+ChatChoux et Choupisson sont dans le salon et sont super contents de voir Poulpette !!
+Ils racontent leurs aventures de jeunesse et disent qu'ils sont enfin heureux dans leur foyer.
+Après cette discussion avec ChatChoux et Choupisson, le jeu se termine sur un écran « À suivre... ».
+Tu me demanderas une photo de ChatChoux et Choupisson afin de faire leur personnage pixel art parfaitement. Tu finiras par eux, fais tout le reste avant.
+

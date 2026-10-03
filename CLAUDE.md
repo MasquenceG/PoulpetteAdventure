@@ -171,8 +171,8 @@ Beta 1**.
   ROADMAP.md, en attente de l'avis final de l'utilisateur) : Poulpette (8
   planches 48×48, `assets-src/personnages/poulpette/`), l'île des Guilis
   (`map_guilis.png` 1280×768), la troupe (Marmotte, Chouette, Chat, Crabe),
-  les objets et ressources du Sac (coquillage, beignet, cassonade, huîtres,
-  plant de cassonade), l'île du Dodo (`map_dodo.png` 1152×832) et l'intérieur
+  les objets et ressources du Sac (beignet, cassonade, plant de cassonade ;
+  coquillage et huîtres retirés du jeu en octobre 2026), l'île du Dodo (`map_dodo.png` 1152×832) et l'intérieur
   de la maison (`map_maison.png` 448×288). Toutes les cartes ont leur grille
   contrôlée contre le jeu (`grille=<sortie de dump_map.ts>`).
 - **Icône PWA** (étape 5) : dessinée avec Aseprite aussi
@@ -452,13 +452,13 @@ l'écran « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1
   transition — jamais les deux en même temps).
 - `src/game/world/GameMap.ts` — classe de base des cartes (tuiles, collisions
   cercle/AABB, génération d'île).
-- `src/game/world/` — `GuilisIsland` (hub : maison, ponton, huîtres),
+- `src/game/world/` — `GuilisIsland` (hub : maison, ponton),
   `DodoIsland` (haut-fonds, récifs, jardin de cassonade), `HomeInterior`
   (lit, établi — amélioration désactivée pour l'instant, voir « Contenu retiré »),
   `Dlr` (DLR, 60×44 : route à l'ouest, labo, AirBnb humide, arrêt de bus ; intérieurs `LaboMecatroniqueInterior`, `AirbnbHumideInterior`), `Audun` (48×36 ; `ImmeubleAudunInterior`, `DernierAppartementInterior`, `CarrefourInterior`), `Soller` (60×44 ; `HotelSollerInterior`, `Chambre44Interior`, `RestaurantPaellaInterior`), `Normandie` (60×44, très grande : mer au nord, bocage sur les autres bords,
   bâtiments posés en dur sans fonction de gameplay — pas encore accessible en
   jeu, aucun trajet en bateau ni PNJ ; voir GAME_DESIGN.md section 4).
-  Les ressources ramassables (huîtres, cassonade) sont à usage unique : une
+  Les ressources ramassables (cassonade) sont à usage unique : une
   fois prises, elles ne repoussent jamais (`Game.updateNodes()`). Les
   monstres de l'île des Guilis (tutoriel) ne réapparaissent pas non plus une
   fois tués (`Game.addSpawns()`/`onMonsterKilled()`, `spawn.timer = Infinity`)

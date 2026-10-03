@@ -2,7 +2,7 @@
 // assets-src/ui/interface/) :
 //   1. le bouton est dessiné avec le sprite (médaillon crème, sac de cuir), pas
 //      avec l'émoji, sur trois décors (île des Guilis, Normandie, Clausen) ;
-//   2. la pastille « nouveau » apparaît au ramassage d'une huître, disparaît à
+//   2. la pastille « nouveau » apparaît au ramassage d'un plant de cassonade, disparaît à
 //      l'ouverture du Sac ;
 //   3. Sac ouvert : cadre de cuir, bouton en frame « ouvert » (anneau de
 //      laiton) ; les trois onglets s'activent au tap (onglet actif bleu nuit
@@ -42,7 +42,7 @@ const VERT = "6cb64a"; // interrupteur activé
 const GRIS = "6d6e6b"; // interrupteur coupé
 const BULLE = "78c8ff"; // puce des quêtes, barre d'XP
 
-const INVENTAIRE = { beignet: 3, coquillage: 7, cassonade: 4, cle_appartement: 1, dst_math: 1, terrine: 1 };
+const INVENTAIRE = { beignet: 3, cassonade: 4, cle_appartement: 1, dst_math: 1, terrine: 1 };
 
 function save(map, x, y, extra = {}) {
   return {
@@ -143,12 +143,12 @@ for (const [nom, map, x, y] of [
   await ctx.close();
 }
 
-// 2 à 5. Sur une huître des Guilis : pastille, Sac, onglets, beignet, réglage, fermeture
+// 2 à 5. Sur un plant de cassonade du Dodo : pastille, Sac, onglets, beignet, réglage, fermeture
 {
-  const { ctx, p } = await ouvrir(save("guilis", 32.5 * T, 10.5 * T), VP, DPR, "sac");
+  const { ctx, p } = await ouvrir(save("dodo", 27.5 * T, 5.5 * T), VP, DPR, "sac");
   let img = await shot(p, "sac-pastille");
   const orange = compte(img, DPR, ORANGE, g.bx, g.by - 36, g.bx + 36, g.by);
-  verifie("Huître ramassée : pastille « nouveau » dessinée (sprite orange)", orange > 150, `${orange} px`);
+  verifie("Plant ramassé : pastille « nouveau » dessinée (sprite orange)", orange > 150, `${orange} px`);
 
   await tap(p, g.bx, g.by);
   img = await shot(p, "sac-onglet-sac");
