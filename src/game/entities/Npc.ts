@@ -13,6 +13,8 @@ const NPC_SPRITES: Record<string, SpriteId> = {
   proprietaire: "npc_proprietaire",
   serveuse: "npc_serveuse",
   bebe_poulpette: "npc_bebe_poulpette",
+  chatchoux: "npc_chatchoux",
+  choupisson: "npc_choupisson",
   // Les trois Vaches de la pâture (Game.ts::populateNormandie) partagent un sprite
   vache0: "npc_vache",
   vache1: "npc_vache",
@@ -36,6 +38,9 @@ const NPC_MARKER: Record<string, number> = {
   christof: 47,
   proprietaire: 47,
   serveuse: 47,
+  // Humains au gabarit de Christof (placeholder : à ajuster au dessin livré)
+  chatchoux: 47,
+  choupisson: 47,
   // Petite et ronde : tête à 19-21 unités au-dessus du centre (saute de joie)
   bebe_poulpette: 21
 };

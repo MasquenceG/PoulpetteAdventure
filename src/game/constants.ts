@@ -186,8 +186,35 @@ export enum Tile {
   // Entrée de l'immeuble d'Audun-le-Tiche
   /** Porte d'ascenseur en panne : solide, tapable (« Hors service »). */
   ElevatorDoor = 82,
-  /** Départ de l'escalier de l'immeuble : portail (non solide) vers le Dernier appartement. */
-  DoorStairs = 83
+  /**
+   * Départ d'un escalier : portail (non solide). Dans l'immeuble d'Audun-le-Tiche
+   * il mène au Dernier appartement ; dans la maison de la Moselle, la
+   * destination est lue dans `GameMap.links` (salon <-> couloir).
+   */
+  DoorStairs = 83,
+  // Est de la Moselle frontalière (dernière carte)
+  /** Porte d'entrée de la maison de ChatChoux et Choupisson (mur sud) : portail (non solide) vers le salon. */
+  DoorMoselle = 84,
+  /** Porte intérieure de la maison (couloir -> pièces, salon -> jardin) : portail (non solide), destination dans `GameMap.links`. */
+  DoorRoom = 85,
+  /** Façade crème de la maison de ChatChoux et Choupisson : solide. */
+  HouseMoselle = 86,
+  /** Éléments de cuisine (cuisine ouverte du salon, cuisine d'extérieur, vasques) : solide. */
+  KitchenUnit = 87,
+  /** Baignoire de la salle de bain : solide. */
+  Bathtub = 88,
+  /** Douche de la salle de bain : solide. */
+  Shower = 89,
+  /** Tapis bleu mer de la chambre de Poulpette : non solide. */
+  SeaRug = 90,
+  /** Trampoline du jardin : solide, décoratif. */
+  Trampoline = 91,
+  /** Chemin de terre battue de la Moselle : non solide. */
+  DirtPath = 92,
+  /** Renault Captur grise, garée devant la maison : solide, décor non tapable. */
+  CarGrey = 93,
+  /** Peugeot 208 anthracite, garée devant la maison : solide, décor non tapable. */
+  CarAnthracite = 94
 }
 
 export const TILE_COLORS: Record<Tile, string> = {
@@ -274,7 +301,18 @@ export const TILE_COLORS: Record<Tile, string> = {
   [Tile.PaellaTable]: "#e8d8a8",
   [Tile.PaellaPan]: "#6a6a6a",
   [Tile.ElevatorDoor]: "#8f9ba3",
-  [Tile.DoorStairs]: "#8a7a66"
+  [Tile.DoorStairs]: "#8a7a66",
+  [Tile.DoorMoselle]: "#6a4a2e",
+  [Tile.DoorRoom]: "#8a6a44",
+  [Tile.HouseMoselle]: "#eadfc2",
+  [Tile.KitchenUnit]: "#c4c9cf",
+  [Tile.Bathtub]: "#eef5f7",
+  [Tile.Shower]: "#9ed0e0",
+  [Tile.SeaRug]: "#3f9fb8",
+  [Tile.Trampoline]: "#2b2f36",
+  [Tile.DirtPath]: "#c9a878",
+  [Tile.CarGrey]: "#8e9296",
+  [Tile.CarAnthracite]: "#3b3f44"
 };
 
 export const SOLID_TILES: ReadonlySet<Tile> = new Set([
@@ -323,7 +361,14 @@ export const SOLID_TILES: ReadonlySet<Tile> = new Set([
   Tile.OchreWall,
   Tile.PaellaTable,
   Tile.PaellaPan,
-  Tile.ElevatorDoor
+  Tile.ElevatorDoor,
+  Tile.HouseMoselle,
+  Tile.KitchenUnit,
+  Tile.Bathtub,
+  Tile.Shower,
+  Tile.Trampoline,
+  Tile.CarGrey,
+  Tile.CarAnthracite
 ]);
 
 /** Tuiles qui déclenchent une transition quand Poulpette marche dessus. */
@@ -347,7 +392,9 @@ export const PORTAL_TILES: ReadonlySet<Tile> = new Set([
   Tile.DoorHotel,
   Tile.DoorRestaurant,
   Tile.DoorChambre44,
-  Tile.DoorStairs
+  Tile.DoorStairs,
+  Tile.DoorMoselle,
+  Tile.DoorRoom
 ]);
 
 /** Multiplicateur de vitesse du joueur selon la tuile (haut-fonds ralentissants). */

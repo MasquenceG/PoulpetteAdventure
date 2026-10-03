@@ -99,6 +99,18 @@ export interface MajorqueQuest {
   step: 0 | 1 | 2 | 3 | 4 | 5;
 }
 
+/** Quête « Cap sur la Moselle » (dernière carte, fin du jeu). */
+export interface MoselleQuest {
+  stage: QuestStage;
+  /**
+   * 0 = pas commencée
+   * 1 = arrivée dans l'Est de la Moselle frontalière (quête active)
+   * 2 = discussion du salon terminée, écran « Fin » atteint (`stage: "done"`) :
+   *     l'arrêt de bus de la carte extérieure devient actif
+   */
+  step: 0 | 1 | 2;
+}
+
 /** Nombre de Kehrbots et de Chariots fous à chatouiller pour « nettoyer » DLR (= points d'apparition de `Dlr.ts`). */
 export const DLR_KEHRBOTS = 4;
 export const DLR_CHARIOTS = 2;
@@ -127,7 +139,16 @@ export type MapId =
   | "soller"
   | "hotelSoller"
   | "chambre44"
-  | "restaurantPaella";
+  | "restaurantPaella"
+  | "moselle"
+  | "salonMoselle"
+  | "jardinMoselle"
+  | "couloirMoselle"
+  | "chambreCouple"
+  | "chambrePoulpette"
+  | "deuxiemeChambre"
+  | "bureauMoselle"
+  | "salleDeBain";
 
 export interface SaveData {
   version: number;
@@ -143,6 +164,7 @@ export interface SaveData {
     capDlr: DlrQuest;
     capAudun: AudunQuest;
     capMajorque: MajorqueQuest;
+    capMoselle: MoselleQuest;
   };
   /** Clé « carte:index » -> date de cueillette (epoch ms) : une ressource prise ne repousse plus. */
   nodesTaken: Record<string, number>;
@@ -168,7 +190,7 @@ export const SAVE_STORAGE_KEY = "poulpette_save";
 const STORAGE_KEY = SAVE_STORAGE_KEY;
 
 /** Version courante du format de sauvegarde. */
-export const SAVE_VERSION = 11;
+export const SAVE_VERSION = 12;
 
 /**
  * Migrations : à chaque changement de format, ajouter une entrée
@@ -368,6 +390,21 @@ const MIGRATIONS: Record<number, Migration> = {
       capAudun: { stage: "none", step: 0 },
       capMajorque: { stage: "none", step: 0 }
     }
+  }),
+  // v11 -> v12 : nouvelle quête « Cap sur la Moselle » (dernière carte, fin du
+  // jeu, voir GAME_DESIGN.md section 6). Les neuf nouvelles cartes sont des
+  // ajouts purs de `MapId`. L'arrêt de bus de la Moselle (`capMoselle.step >= 2`),
+  // la destination de la carte du monde et l'absence de Petit-Choupisson à
+  // Belval (`capMajorque.step >= 5`) sont dérivés au chargement : aucun champ
+  // de plus. Les anciennes sauvegardes (écran de fin provisoire) ne reçoivent
+  // que la valeur par défaut : décision de l'utilisateur (reset des sauvegardes de test).
+  11: (old) => ({
+    ...old,
+    version: 12,
+    quests: {
+      ...((old.quests ?? {}) as Record<string, unknown>),
+      capMoselle: { stage: "none", step: 0 }
+    }
   })
 };
 
@@ -480,6 +517,55 @@ function sanitizeCapMajorque(v: Record<string, unknown>): MajorqueQuest {
   return { stage, step: step as 0 | 1 | 2 | 3 | 4 | 5 };
 }
 
+/** Quête « Cap sur la Moselle » : l'étape doit rester cohérente avec l'état. */
+function sanitizeCapMoselle(v: Record<string, unknown>): MoselleQuest {
+  const stage = sanitizeStage(v.stage);
+  let step = clampInt(v.step, 0, 2, 0);
+  if (stage === "none") step = 0;
+  else if (stage === "active" && step === 0) step = 1;
+  else if (stage === "done" || step === 2) {
+    // L'étape 2 n'existe qu'une fois la fin vue : la quête est alors terminée.
+    return { stage: "done", step: 2 };
+  }
+  return { stage, step: step as 0 | 1 | 2 };
+}
+
+/** Cartes connues de la sauvegarde (hors « guilis », valeur de repli). */
+const KNOWN_MAPS: ReadonlySet<string> = new Set<MapId>([
+  "dodo",
+  "maison",
+  "normandie",
+  "appartement",
+  "esigelecHall",
+  "devoirSurveille",
+  "boucherie",
+  "rotomagus",
+  "luxembourg",
+  "clausenBar",
+  "appartementMiteux",
+  "appartementMiteuxChambre",
+  "dlr",
+  "laboMecatronique",
+  "airbnbHumide",
+  "audun",
+  "hallImmeuble",
+  "dernierAppartement",
+  "carrefour",
+  "soller",
+  "hotelSoller",
+  "chambre44",
+  "restaurantPaella",
+  "moselle",
+  "salonMoselle",
+  "jardinMoselle",
+  "couloirMoselle",
+  "chambreCouple",
+  "chambrePoulpette",
+  "deuxiemeChambre",
+  "bureauMoselle",
+  "salleDeBain"
+]);
+
 /**
  * Ne garde que les entrées « clé -> date » valides. Une date future (horloge
  * de l'appareil reculée) est ramenée à maintenant plutôt que supprimée : ces
@@ -524,6 +610,7 @@ function sanitize(data: Record<string, unknown>): SaveData {
   const cd = (quests.capDlr ?? {}) as Record<string, unknown>;
   const ca = (quests.capAudun ?? {}) as Record<string, unknown>;
   const cm = (quests.capMajorque ?? {}) as Record<string, unknown>;
+  const cmo = (quests.capMoselle ?? {}) as Record<string, unknown>;
 
   const f = (data.flags ?? {}) as Record<string, unknown>;
   const talkedTo = Array.isArray(f.talkedTo)
@@ -538,32 +625,7 @@ function sanitize(data: Record<string, unknown>): SaveData {
 
   return {
     version: SAVE_VERSION,
-    currentMap:
-      currentMap === "dodo" ||
-      currentMap === "maison" ||
-      currentMap === "normandie" ||
-      currentMap === "appartement" ||
-      currentMap === "esigelecHall" ||
-      currentMap === "devoirSurveille" ||
-      currentMap === "boucherie" ||
-      currentMap === "rotomagus" ||
-      currentMap === "luxembourg" ||
-      currentMap === "clausenBar" ||
-      currentMap === "appartementMiteux" ||
-      currentMap === "appartementMiteuxChambre" ||
-      currentMap === "dlr" ||
-      currentMap === "laboMecatronique" ||
-      currentMap === "airbnbHumide" ||
-      currentMap === "audun" ||
-      currentMap === "hallImmeuble" ||
-      currentMap === "dernierAppartement" ||
-      currentMap === "carrefour" ||
-      currentMap === "soller" ||
-      currentMap === "hotelSoller" ||
-      currentMap === "chambre44" ||
-      currentMap === "restaurantPaella"
-        ? currentMap
-        : "guilis",
+    currentMap: typeof currentMap === "string" && KNOWN_MAPS.has(currentMap) ? (currentMap as MapId) : "guilis",
     player: {
       x: asNumber(p.x, 20 * 32),
       y: asNumber(p.y, 14 * 32),
@@ -585,7 +647,8 @@ function sanitize(data: Record<string, unknown>): SaveData {
       capLuxembourg: sanitizeCapLuxembourg(cl),
       capDlr: sanitizeCapDlr(cd),
       capAudun: sanitizeCapAudun(ca),
-      capMajorque: sanitizeCapMajorque(cm)
+      capMajorque: sanitizeCapMajorque(cm),
+      capMoselle: sanitizeCapMoselle(cmo)
     },
     nodesTaken: sanitizeTimestamps(data.nodesTaken),
     spawnsKilled: sanitizeTimestamps(data.spawnsKilled),
