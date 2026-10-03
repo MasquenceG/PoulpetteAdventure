@@ -322,6 +322,22 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   (escalier) marque ses pixels d'ouverture dans `R.door`. Une affichette de
   travers : cisailler par paliers qui tombent entre les lettres (une
   rotation déforme les lettres 3×5).
+- **Port de Sóller** (03/10/2026, premier jet) : la mer suit exactement ses
+  cases (monstre aquatique) ; pour qu'un rivage en escalier ne se voie pas
+  au large, le dégradé de profondeur suit la formule lisse du rivage (sans
+  arrondi), bornée près des cases de sable. Piège : `edgeDist` renvoie 99
+  quand aucune case voisine n'est différente : ce n'est pas une distance,
+  la traiter comme « loin » sinon une bande claire traverse la baie. Le
+  large en taches de bruit faisait du camouflage : lignes de houle
+  sinueuses à la place. La promenade est une courbe lisse posée sur des
+  cases de pavé (purement visuelle). Contre les grandes surfaces sobres :
+  trottoir clair au pied de chaque façade, rails de tram et rose des vents à
+  plat, terrasses de bistrot et bancs bas, parasols sur le sable.
+  Intérieurs : des tomettes de 16 en quinconce font « briques », en carré
+  non ; des chocolats bruns sur un oreiller font des yeux (petits, dorés) ;
+  deux meubles du même `kind` dans `finish` doivent partager un seul nom de
+  propriétaire. `finish{forbid=...}` refuse les teintes des sprites que les
+  tests comptent à l'écran.
 - Du décor hors grille ne doit pas avoir l'air solide (un sentier, des
   coquillages : oui ; un buisson : non). Les entités que le jeu dessine
   lui-même (ressources, PNJ) ne vont pas sur la carte.

@@ -9,6 +9,26 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-03 — branche `claude/monstres-audun-soller-assets` : cartes peintes de Port de Sóller
+
+- **Quatre cartes peintes avec Aseprite** (1 pixel = 1 unité, grilles
+  contrôlées contre le jeu) : `map_soller` 1920×1408 (baie turquoise qui suit
+  exactement les cases d'eau, barques, bouées, plage et parasols, promenade à
+  frise de vagues, palmiers en pots, rails du tram, rose des vents, façades
+  majorquines, terrasses, Hôtel et Restaurant), `map_hotel_soller` 512×352
+  (une seule porte ouvrante, la 44), `map_chambre44` 320×224,
+  `map_restaurant_paella` 512×352. Scripts dans `assets-src/cartes/<carte>/`,
+  `dump_map.ts` exporte les quatre grilles, `interieur.lua` connaît les tuiles
+  de Sóller et refuse les teintes réservées (`forbid`).
+- **Code** : déclarations dans `Sprites.ts` (quatre cartes, `prop_paella`
+  32×22) et `Game.ts::MAP_BACKGROUNDS` ; la paëlla de poulet est posée par
+  `drawPaintedMapOverlays` sur la table du restaurant tant qu'elle n'est pas
+  dans le Sac (`PAELLA_PROP_DY`, aucune allocation, repli inchangé).
+- Test de fumée : `scripts/smoke_carte_soller.mjs` (tailles, teintes réservées,
+  mode peint, Méduse, Touriste, Bébé-Poulpette et Serveuse visibles,
+  collisions et portes à la marche, porte fermée du hall, arrêt de bus,
+  paëlla posée puis absente une fois prise).
+
 ### 2026-10-02 — branche `claude/monstres-audun-soller-assets` : cartes peintes d'Audun-le-Tiche
 
 - **Quatre cartes peintes avec Aseprite** (1 pixel = 1 unité, grilles

@@ -260,9 +260,25 @@ Beta 1**.
   (`FIN_PROVISOIRE` dans `Game.ts`). Dialogues de la doc (≤120 caractères) ;
   quelques textes d'ambiance provisoires marqués `TODO(narrative)`. Planches
   déclarées dans `Sprites.ts` mais non livrées : aucune (monstres, PNJ et
-  icônes dessinés, voir les paragraphes suivants ; Audun-le-Tiche peinte,
-  Port de Sóller et ses intérieurs encore rendus par tuiles). Test de fumée :
+  icônes dessinés, voir les paragraphes suivants ; Audun-le-Tiche, Port de
+  Sóller et leurs intérieurs peints). Test de fumée :
   `scripts/smoke_audun_soller.mjs`.
+- **Cartes peintes de Port de Sóller** (branche
+  `claude/monstres-audun-soller-assets`, en attente de l'avis de
+  l'utilisateur ; touche `Sprites.ts` et `Game.ts`, revue tech-lead à faire) :
+  `map_soller` 1920×1408 (`assets-src/cartes/soller/soller.lua` : baie qui
+  suit exactement les cases d'eau, la Méduse y reste lisible ; plage,
+  promenade, palmiers en pots sur les cases Tree, rails du tram et rose des
+  vents à plat, façades majorquines, Hôtel « HOTEL » et Restaurant
+  « PAELLA » ; case du bus libre), `map_hotel_soller` 512×352 (une seule
+  porte ouvrante, la 44), `map_chambre44` 320×224 et `map_restaurant_paella`
+  512×352 (briques de `interieur.lua`). Grilles contrôlées contre le jeu
+  (`dump_map.ts soller|hotelSoller|chambre44|restaurantPaella`), teintes des
+  sprites comptées par les tests bannies des cartes. La table de la paëlla
+  est peinte avec un dessous-de-plat vide : `prop_paella` (32×22,
+  `assets-src/objets/paella/`) y est posé par
+  `Game.ts::drawPaintedMapOverlays` tant que `paella_poulet` n'est pas dans
+  le Sac (`PAELLA_PROP_DY`). Test de fumée : `scripts/smoke_carte_soller.mjs`.
 - **Cartes peintes d'Audun-le-Tiche** (branche
   `claude/monstres-audun-soller-assets`, en attente de l'avis de
   l'utilisateur ; touche `Sprites.ts` et `Game.ts`, revue tech-lead à faire) :

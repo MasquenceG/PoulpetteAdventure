@@ -1117,8 +1117,11 @@ asset) ; chaque entité garde son chemin sprite (planches déclarées dans
       `map_hall_immeuble`, `map_dernier_appartement`, `map_carrefour`,
       `prop_plant_tomate` (posé par le moteur). Test :
       `scripts/smoke_carte_audun.mjs`.
-- [ ] Cartes peintes de Port de Sóller et de ses intérieurs : à dessiner
-      (agent `pixel-artist`), lot suivant.
+- [x] **Cartes peintes de Port de Sóller (pixel-artist, 03/10/2026, avis de
+      l'utilisateur et revue tech-lead attendus)** : `map_soller`,
+      `map_hotel_soller`, `map_chambre44`, `map_restaurant_paella`,
+      `prop_paella` (posé par le moteur). Test :
+      `scripts/smoke_carte_soller.mjs`.
 
 **Choix par défaut retenus à l'implémentation** (à valider avec le
 game-master / l'utilisateur) :
