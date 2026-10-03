@@ -824,7 +824,7 @@
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/cartes/airbnb_humide/airbnb_humide.lua",
       "construire": ".\\assets-src\\build.ps1 -Filtre airbnb_humide",
-      "note": "1 pixel = 1 unite monde (14x9 cases). Creation originale, briques communes dans assets-src/cartes/interieur.lua : papier peint qui cloque, moisissure, fenetre embuee, parquet gonfle, flaques, lit sans drap avec un seau, bureau VIDE (le PC est le sprite prop_bureau_pc). Grille recalculee comme AirbnbHumideInterior.ts et comparee a grille_airbnb_humide.json (export dump_map.ts), controle au pixel des murs, de la porte, du lit, du bureau et du point de tap du bureau.",
+      "note": "1 pixel = 1 unite monde (14x9 cases). Creation originale, briques communes dans assets-src/cartes/interieur.lua : papier peint qui cloque, moisissure, affiche de montagne, fenetre embuee (smiley dans la buee), parquet gonfle, flaques, lit sans drap avec un seau, bureau VIDE (le PC est le sprite prop_bureau_pc). Grille recalculee comme AirbnbHumideInterior.ts et comparee a grille_airbnb_humide.json (export dump_map.ts), controle au pixel des murs, de la porte, du lit, du bureau et du point de tap du bureau.",
       "frames": 1,
       "frameWidth": 448,
       "frameHeight": 288

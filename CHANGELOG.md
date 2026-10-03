@@ -9,6 +9,14 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-03 — branche `claude/airbnb-sans-chats` : plus de chats dans l'AirBnb humide
+
+- **`map_airbnb_humide.png`** (Aseprite, `assets-src/cartes/airbnb_humide/airbnb_humide.lua`) :
+  les motifs de chat sont retirés (ChatChoux n'est plus une chouette) : affiche
+  de chat → affiche de montagne, tête de chat dans la buée → smiley, chaussons
+  à oreilles de chat → mules de feutre bleu, tasse au chat → tasse à pois
+  rouges. Composition, grille et collisions inchangées (448×288).
+
 ### 2026-10-03 — branche `claude/monstres-audun-soller-assets` : décors tapables de DLR peints
 
 - **`map_dlr.png`** (Aseprite, `assets-src/cartes/dlr/dlr.lua`) : l'antenne-relais
