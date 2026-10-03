@@ -245,8 +245,23 @@ export class WorldMapPanel {
 
   handleTap(x: number, y: number): void {
     if (!this.open) return;
-    // Bouton de fermeture
-    if (x > this.width - 56 && y < 56) {
+    // Marqueur le plus proche du doigt, dans son rayon de tap (position convertie
+    // en pixels CSS, `TAP_R` reste en CSS)
+    let hit: Destination | null = null;
+    let hitDist = TAP_R + 1;
+    for (const d of this.visibleDestinations()) {
+      const p = this.anchorScreen(d);
+      const dist = Math.hypot(x - p.x, y - p.y);
+      if (dist <= TAP_R && dist < hitDist) {
+        hit = d;
+        hitDist = dist;
+      }
+    }
+    // Bouton de fermeture (médaillon centré en (width - 36, 32)). À densité de
+    // repli (zoom 3/2), Port de Sóller est près du coin haut droit : son rayon de
+    // tap déborde sur la zone du bouton. Dans ce recouvrement, le plus proche
+    // des deux centres l'emporte, pour qu'un tap sur le marqueur ne ferme pas la carte.
+    if (x > this.width - 56 && y < 56 && !(hit && hitDist < Math.hypot(x - (this.width - 36), y - 32))) {
       this.open = false;
       this.onClose?.();
       return;
@@ -264,14 +279,7 @@ export class WorldMapPanel {
         return;
       }
     }
-    // Marqueurs (position convertie en pixels CSS, `TAP_R` reste en CSS)
-    for (const d of this.visibleDestinations()) {
-      const p = this.anchorScreen(d);
-      if (Math.hypot(x - p.x, y - p.y) <= TAP_R) {
-        this.selected = d.id;
-        return;
-      }
-    }
+    if (hit) this.selected = hit.id;
   }
 
   /**

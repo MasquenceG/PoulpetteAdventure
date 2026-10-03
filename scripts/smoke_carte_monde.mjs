@@ -293,6 +293,44 @@ for (const [ecran, vp, dpr] of [
     await ctx.close();
   }
 }
+// 4. Densité de repli (2 : un téléphone lent, zoom 3/2 px CSS par unité) : Port de Sóller
+//    est près du coin haut droit, son rayon de tap (46 px) déborde sur la zone du bouton
+//    fermer. Un tap sur le marqueur doit sélectionner Sóller sans fermer la carte ; le
+//    bouton fermer, lui, ferme toujours (WorldMapPanel.handleTap : le plus proche des
+//    deux centres l'emporte dans le recouvrement).
+{
+  const vp = { width: 915, height: 412 };
+  const dpr = 2;
+  const nom = "densite de repli 2";
+  const { ctx, p, css, sc } = await ouvrir(vp, dpr, nom, saveToutDebloque(DEPARTS[0]));
+  verifie(`${nom} : zoom 3/2 px CSS par unité (3 pixels réels)`, Math.abs(sc * dpr - 3) < 1e-9 && Math.abs(sc - 1.5) < 1e-9, String(sc));
+  const base = decodePng(await p.screenshot({ path: `${OUT}/carte-monde-repli-densite2.png` }));
+  const soller = css(...ANCRES.soller);
+  const bouton = { x: vp.width - 36, y: 32 };
+  const mer0 = compte(base, dpr, sc, css(480, 110), "1d3a86", -40, -20, 40, 20);
+  verifie(`${nom} : carte ouverte`, mer0 > 2000, `${mer0} px`);
+  verifie(
+    `${nom} : le marqueur de Sóller déborde bien sur la zone du bouton fermer (cas visé)`,
+    Math.hypot(soller.x - bouton.x, soller.y - bouton.y) < 46 + 20,
+    `Sóller ${Math.round(soller.x)},${Math.round(soller.y)} ; bouton ${bouton.x},${bouton.y}`
+  );
+  const dore0 = nDore(base, dpr, sc, soller);
+  await p.mouse.click(soller.x, soller.y);
+  await p.waitForTimeout(300);
+  const apres = decodePng(await p.screenshot({ path: `${OUT}/carte-monde-repli-soller.png` }));
+  const mer1 = compte(apres, dpr, sc, css(480, 110), "1d3a86", -40, -20, 40, 20);
+  const dore1 = nDore(apres, dpr, sc, soller);
+  verifie(`${nom} : tap à l'ancre de Sóller ne ferme pas la carte`, mer1 > 2000, `${mer1} px`);
+  verifie(`${nom} : tap à l'ancre de Sóller ouvre sa fiche (liseré doré)`, dore1 - dore0 > 100, `${dore0} -> ${dore1} px`);
+  // Le bouton fermer ferme toujours la carte
+  await p.mouse.click(bouton.x, bouton.y);
+  await p.waitForTimeout(400);
+  const ferme = decodePng(await p.screenshot({ path: `${OUT}/carte-monde-repli-fermee.png` }));
+  const mer2 = compte(ferme, dpr, sc, css(480, 110), "1d3a86", -40, -20, 40, 20);
+  verifie(`${nom} : le bouton fermer ferme la carte`, mer2 < 500, `${mer2} px`);
+  await ctx.close();
+}
+
 for (const r of resultats) console.log(r);
 console.log("ERREURS :", erreurs.length ? erreurs.join(" | ") : "aucune");
 if (erreurs.length) process.exitCode = 1;
