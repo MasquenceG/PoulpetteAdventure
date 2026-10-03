@@ -36,7 +36,8 @@ const NPC_MARKER: Record<string, number> = {
   christof: 47,
   proprietaire: 47,
   serveuse: 47,
-  bebe_poulpette: 28
+  // Petite et ronde : tête à 19-21 unités au-dessus du centre (saute de joie)
+  bebe_poulpette: 21
 };
 
 /** Zone (unités monde) dans laquelle un PNJ erre sans jamais en sortir. */
