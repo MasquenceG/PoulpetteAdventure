@@ -9,6 +9,112 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-03 — branche `claude/monstres-audun-soller-assets` : décors tapables de DLR peints
+
+- **`map_dlr.png`** (Aseprite, `assets-src/cartes/dlr/dlr.lua`) : l'antenne-relais
+  (grande parabole grise tournée vers le ciel sur un mât en treillis, tuile
+  (11, 8)), l'abri à vélos (toit sur poteaux, quatre vélos identiques, lecteur
+  de badge à diode verte, tuiles (9..11, 20)) et la borne de recharge (colonne,
+  écran, éclair, gros câble qui pend et traîne dans l'herbe, place de recharge
+  peinte sur la chaussée, tuile (5, 10)) sont peints dans leur zone tapable,
+  conformes aux dialogues. Cases praticables, grille inchangée, aucun code moteur
+  touché. Chaque décor a une teinte propre, contrôlée au build (dans sa zone,
+  nulle part ailleurs).
+- `scripts/smoke_dlr_decor.mjs` : vérifie ces teintes dans les zones de
+  `map_dlr.png`, que les zones ne sont plus du fond nu, et que chaque décor est
+  visible en jeu au point d'appui.
+
+### 2026-10-03 — branche `claude/monstres-audun-soller-assets` : petites corrections (carte du monde, test DLR, « ! » de Bébé-Poulpette)
+
+- **Marqueur DLR de la carte du monde** : déjà corrigé en amont (PR #55,
+  ancre DLR (637, 288), dans la zone sûre x 176–784) ; vérifié par capture à
+  915×412, densité 2,625 : marqueur, nom et fiche entièrement visibles, tap
+  qui sélectionne.
+- **`smoke_dlr.mjs` (section F) et `smoke_dlr_assets.mjs`** : cause = le test,
+  pas le jeu. Sur une machine lente, `Game.start()` ramène la densité du
+  canvas de 2,625 à 2 (repli de performance voulu) ; le zoom entier passe de
+  3/2,625 à 3/2 px CSS par unité et les ancres des marqueurs, calculées une
+  fois pour 2,625, tombent à côté. Reproduit avec `docker --cpus=0.4`. Les
+  tests relisent désormais la densité effective (`calibre()`).
+- **« ! » de Bébé-Poulpette** : `NPC_MARKER.bebe_poulpette` 28 → 21 (tête
+  mesurée sur la planche : 19 à 21 unités au-dessus du centre).
+- **Carte du monde, tap de Port de Sóller** : sur écran étroit (< ~830 px à
+  412 de haut, à densité de repli 2, zoom 3/2), l'ancre de Sóller tombe dans la
+  zone du bouton fermer, que `WorldMapPanel.handleTap` testait avant les
+  marqueurs : un tap sur Sóller fermait la carte. Dans le recouvrement, le plus
+  proche des deux centres l'emporte (`closeWins`). Test : `smoke_carte_monde.mjs`
+  partie 4 (800×400, densité 2 ; échoue avec l'ancien `handleTap`). Calibrage
+  des ancres mutualisé dans `scripts/carte_monde_ancres.mjs`.
+- **Décors tapables de DLR** : audit sur `map_dlr.png`, voir ROADMAP (antenne,
+  vélos et borne n'ont rien de peint dessous ; à dessiner par le pixel-artist).
+
+### 2026-10-03 — branche `claude/monstres-audun-soller-assets` : cartes peintes de Port de Sóller
+
+- **Quatre cartes peintes avec Aseprite** (1 pixel = 1 unité, grilles
+  contrôlées contre le jeu) : `map_soller` 1920×1408 (baie turquoise qui suit
+  exactement les cases d'eau, barques, bouées, plage et parasols, promenade à
+  frise de vagues, palmiers en pots, rails du tram, rose des vents, façades
+  majorquines, terrasses, Hôtel et Restaurant), `map_hotel_soller` 512×352
+  (une seule porte ouvrante, la 44), `map_chambre44` 320×224,
+  `map_restaurant_paella` 512×352. Scripts dans `assets-src/cartes/<carte>/`,
+  `dump_map.ts` exporte les quatre grilles, `interieur.lua` connaît les tuiles
+  de Sóller et refuse les teintes réservées (`forbid`).
+- **Code** : déclarations dans `Sprites.ts` (quatre cartes, `prop_paella`
+  32×22) et `Game.ts::MAP_BACKGROUNDS` ; la paëlla de poulet est posée par
+  `drawPaintedMapOverlays` sur la table du restaurant tant qu'elle n'est pas
+  dans le Sac (`PAELLA_PROP_DY`, aucune allocation, repli inchangé).
+- Test de fumée : `scripts/smoke_carte_soller.mjs` (tailles, teintes réservées,
+  mode peint, Méduse, Touriste, Bébé-Poulpette et Serveuse visibles,
+  collisions et portes à la marche, porte fermée du hall, arrêt de bus,
+  paëlla posée puis absente une fois prise).
+
+### 2026-10-02 — branche `claude/monstres-audun-soller-assets` : cartes peintes d'Audun-le-Tiche
+
+- **Quatre cartes peintes avec Aseprite** (1 pixel = 1 unité, grilles
+  contrôlées contre le jeu) : `map_audun` 1536×1152, `map_hall_immeuble`
+  384×256, `map_dernier_appartement` 448×288, `map_carrefour` 576×384.
+  Scripts dans `assets-src/cartes/<carte>/`, `dump_map.ts` exporte les quatre
+  grilles, `interieur.lua` connaît les tuiles d'Audun.
+- **Code** : déclarations dans `Sprites.ts` (quatre cartes, `prop_plant_tomate`)
+  et `Game.ts::MAP_BACKGROUNDS` ; le plant de tomate cerise est posé par
+  `drawPaintedMapOverlays` sur l'étagère du Carrefour tant qu'il n'est pas
+  dans le Sac (`PLANT_TOMATE_PROP_DY`, aucune allocation, repli inchangé).
+- Test de fumée : `scripts/smoke_carte_audun.mjs` (tailles, mode peint, collisions
+  et portes à la marche, arrêt de bus, taps des boîtes aux lettres et de
+  l'ascenseur, plant posé puis disparu une fois pris).
+
+### 2026-10-02 — branche `claude/monstres-audun-soller-assets` : PNJ et icônes du Sac d'Audun-le-Tiche et de Port de Sóller dessinés
+
+- **PNJ dessinés avec Aseprite** : Propriétaire et Serveuse (natif 192×288,
+  affichés 64×96, attente animée), Bébé-Poulpette (construite comme Poulpette
+  à 1 pixel par unité, posée en blocs 3×3 : natif 192×192, affichée 64×64).
+- **Icônes du Sac** (natif 68×68, 26 px CSS) : clé de la boîte aux lettres,
+  lettre de l'hôtel, plant de tomate cerise et paëlla de poulet (légendaires,
+  trois étincelles).
+- Teintes de base des placeholders reprises ; commentaires de `Sprites.ts`
+  mis à jour (aucune ligne de code moteur modifiée).
+- Tests de fumée : `scripts/smoke_pnj_audun_soller.mjs` (planches, ligne des
+  pieds, PNJ dessinés et animés dans leurs intérieurs, tap = dialogue) et
+  `scripts/smoke_sac_audun_soller.mjs` (planches, contour, étincelles, icônes
+  dans le Sac, tap sur la lettre = relecture).
+
+### 2026-10-02 — branche `claude/monstres-audun-soller-assets` : monstres d'Audun-le-Tiche et de Port de Sóller dessinés
+
+- **Droguée, Guêpe de mirabelle, Méduse et Touriste dessinés avec Aseprite**
+  (créations originales, natif 144×144 affiché 48×48, 4 frames) :
+  `assets-src/monstres/<nom>/<nom>.lua` → `monster_<nom>.pxs`, livrés dans
+  `public/assets/`, provenance dans `assets.json`. Aucune ligne de code moteur
+  modifiée (les planches étaient déjà déclarées dans `Sprites.ts`).
+- Teintes de base des placeholders reprises (peau #e8dcc0 et yeux #d62828 de
+  la Droguée, jaune #e8b92b de la Guêpe, mauve #c8a8e8 de la Méduse, chemise
+  #7fb4d9 du Touriste) : `smoke_audun_soller.mjs` passe toujours.
+- Contrôle des sprites sur fonds unis (Audun et Sóller sont encore rendus par
+  tuiles) : `assets-src/monstres/controle_fonds.lua`.
+- Test de fumée : `scripts/smoke_monstres_audun_soller.mjs` (planches, bords,
+  transparence, teintes dans le décor, animation, Méduse dans l'eau, yeux et
+  volutes de la Droguée, télégraphe de la Guêpe et du Touriste mesuré contre
+  la taille en patrouille).
+
 ### 2026-10-01 — branche `claude/dlr-decor` : 4 décors tapables à DLR
 
 - **La soufflerie, l'antenne-relais, l'abri à vélos et la borne de recharge** :

@@ -37,6 +37,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { decodePng } from "./png.mjs";
+import { calibreCarte } from "./carte_monde_ancres.mjs";
 
 const T = 32;
 const R = 12; // Player.radius
@@ -620,13 +621,17 @@ async function tapeCouleur(hex, nomShot) {
   return true;
 }
 
-// Carte du monde : ancre d'un marqueur en pixels CSS (mêmes formules que Game.resize + WorldMapPanel.draw)
-const SC = Math.max(1, Math.round((VP.height * DPR) / 320)) / DPR;
-const OFF_X = Math.round((VP.width / SC - 960) / 2);
-const OFF_Y = Math.round((VP.height / SC - 432) / 2);
-const ancre = (ax, ay) => ({ x: (OFF_X + ax) * SC, y: (OFF_Y + ay) * SC });
-const ANC_LUX = ancre(510, 300);
-const ANC_DLR = ancre(637, 288);
+// Carte du monde : ancres des marqueurs en pixels CSS, recalculées sur la densité RÉELLE du canvas
+// (repli de performance 2,625 -> 2 sur machine lente : voir scripts/carte_monde_ancres.mjs).
+// `calibre()` est à appeler juste avant chaque capture ou clic qui s'appuie sur une ancre.
+let SC = 1;
+let ANC_LUX = { x: 0, y: 0 };
+let ANC_DLR = { x: 0, y: 0 };
+async function calibre() {
+  const r = await calibreCarte(p, VP, DPR, [[510, 300], [637, 288]]);
+  SC = r.sc;
+  [ANC_LUX, ANC_DLR] = r.ancres;
+}
 const BTN_VOYAGE = { x: VP.width - 200 - 20 + 100, y: VP.height - 46 - 16 + 23 };
 const CREME = "f7eecb"; // médaillon crème des marqueurs livrés
 // Le marqueur de DLR est livré (map_marker_dlr) : son médaillon est crème comme les autres ;
@@ -661,6 +666,7 @@ console.log("B. Carte du monde");
   const busNormandie = { x: 48.5 * T, y: 24.5 * T }; // Normandie.BUS_TILE (48, 24)
   await ouvre(sauvegarde({ currentMap: "normandie", player: { x: busNormandie.x, y: busNormandie.y, hp: 20, level: 5, xp: 200 } }));
   await pause(800); // portalLock (0,4 s) + déclenchement du portail
+  await calibre();
   const buf = await p.screenshot({ path: `${OUT}/dlr-carte-depuis-normandie.png` });
   const lux = compte(buf, CREME, ANC_LUX, 16 * SC);
   verifie("B. depuis Normandie, la carte du monde est ouverte (marqueur de Luxembourg-Ville)", lux > 300, `${lux} px crème`);
@@ -675,6 +681,7 @@ console.log("B. Carte du monde");
   sv.quests.capLuxembourg = { stage: "active", step: 4 };
   await ouvre(sv);
   await pause(800);
+  await calibre();
   const buf = await p.screenshot({ path: `${OUT}/dlr-carte-depuis-normandie-verrouillee.png` });
   const lux = compte(buf, CREME, ANC_LUX, 16 * SC);
   const dlrCachee = compte(buf, CREME, ANC_DLR, 20 * SC);
@@ -686,9 +693,11 @@ console.log("B. Carte du monde");
   // Départ : sur le bus de la Gare centrale (Luxembourg), DLR débloquée par capLuxembourg.step >= 5 (dérivé au chargement)
   await ouvre(sauvegarde({ currentMap: "luxembourg", player: { x: 11.5 * T, y: 38 * T, hp: 20, level: 5, xp: 200 } }));
   await pause(800);
+  await calibre();
   const buf = await p.screenshot({ path: `${OUT}/dlr-carte-depuis-luxembourg.png` });
   const n = compte(buf, CREME, ANC_DLR, 20 * SC);
   verifie("B. depuis Luxembourg-Ville, DLR est sur la carte du monde (marqueur dessiné)", n > 300, `${n} px`);
+  await calibre(); // un repli de densité peut survenir entre la capture et le clic
   await p.mouse.click(ANC_DLR.x, ANC_DLR.y);
   await pause(300);
   await p.screenshot({ path: `${OUT}/dlr-carte-selectionnee.png` });
@@ -972,9 +981,11 @@ console.log("F. Christof, bus vers Audun-le-Tiche");
   const sv = await lireSave();
   verifie("F. étape 5 atteinte (fin de ce tronçon), quête toujours active", taps === 1 && sv.quests?.capDlr?.step === 5 && sv.quests.capDlr.stage === "active", `${taps} taps ; ${JSON.stringify(sv.quests?.capDlr)}`);
   // La carte du monde s'est ouverte (Luxembourg-Ville visible, DLR où se trouve Poulpette)
+  await calibre();
   const buf = await p.screenshot({ path: `${OUT}/dlr-carte-depuis-dlr.png` });
   verifie("F. la carte du monde s'ouvre depuis DLR (marqueur de Luxembourg-Ville)", compte(buf, CREME, ANC_LUX, 16 * SC) > 300, `${compte(buf, CREME, ANC_LUX, 16 * SC)} px`);
   verifie("F. DLR est là aussi (Poulpette y est)", compte(buf, CREME, ANC_DLR, 20 * SC) > 300);
+  await calibre(); // un repli de densité peut survenir entre la capture et le clic
   await p.mouse.click(ANC_LUX.x, ANC_LUX.y);
   await pause(300);
   await p.mouse.click(BTN_VOYAGE.x, BTN_VOYAGE.y);
@@ -996,9 +1007,9 @@ console.log("F. Christof, bus vers Audun-le-Tiche");
   );
   await marcheVers({ x: dlr.busSpot.x, y: dlr.busSpot.y }, { arretSurDialogue: true });
   await pause(900);
+  await calibre();
   const buf = await p.screenshot({ path: `${OUT}/dlr-bus-etape5.png` });
-  verifie("F. à l'étape 5, le bus ouvre directement la carte du monde", !(await dialogueOuvert()) && (compte(buf, CREME, ANC_LUX, 16 * SC) > 300 || (await texteVu("Où va-t-on aujourd'hui"))));
-  // (si la machine rame, le jeu ramène sa densité de 2,625 à 2 : le zoom change et ANC_LUX tombe à côté ; la carte est ouverte quand même)
+  verifie("F. à l'étape 5, le bus ouvre directement la carte du monde", !(await dialogueOuvert()) && compte(buf, CREME, ANC_LUX, 16 * SC) > 300);
   await ferme();
 }
 

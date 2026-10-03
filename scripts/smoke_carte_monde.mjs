@@ -293,6 +293,45 @@ for (const [ecran, vp, dpr] of [
     await ctx.close();
   }
 }
+// 4. Écran étroit à densité de repli (2 : un téléphone lent, zoom 3/2 px CSS par unité) :
+//    à 800×400, l'ancre de Port de Sóller tombe DANS la zone du bouton fermer
+//    (x > largeur - 56, y < 56) et à 14 px de son centre. L'ancien handleTap testait la
+//    fermeture avant les marqueurs : taper sur Sóller fermait la carte. Maintenant le
+//    plus proche des deux centres l'emporte : le tap à l'ancre sélectionne Sóller sans
+//    fermer, et le tap au centre du bouton ferme toujours. (À 915×412 le cas ne se
+//    produit pas : l'ancre est hors de la zone.)
+{
+  const vp = { width: 800, height: 400 };
+  const dpr = 2;
+  const nom = "800x400 densite de repli 2";
+  const { ctx, p, css, sc } = await ouvrir(vp, dpr, nom, saveToutDebloque(DEPARTS[0]));
+  verifie(`${nom} : zoom 3/2 px CSS par unité (3 pixels réels)`, Math.abs(sc - 1.5) < 1e-9, String(sc));
+  const base = decodePng(await p.screenshot({ path: `${OUT}/carte-monde-800x400-repli.png` }));
+  const soller = css(...ANCRES.soller);
+  const bouton = { x: vp.width - 36, y: 32 }; // centre du bouton fermer (WorldMapPanel)
+  const mer0 = compte(base, dpr, sc, css(480, 110), "1d3a86", -40, -20, 40, 20);
+  verifie(`${nom} : carte ouverte`, mer0 > 1000, `${mer0} px`);
+  verifie(
+    `${nom} : l'ancre de Sóller tombe dans la zone du bouton fermer (cas visé)`,
+    soller.x > vp.width - 56 && soller.y < 56,
+    `Sóller ${soller.x},${soller.y} ; zone x > ${vp.width - 56}, y < 56`
+  );
+  const dore0 = nDore(base, dpr, sc, soller);
+  await p.mouse.click(soller.x, soller.y);
+  await p.waitForTimeout(300);
+  const apres = decodePng(await p.screenshot({ path: `${OUT}/carte-monde-800x400-repli-soller.png` }));
+  const mer1 = compte(apres, dpr, sc, css(480, 110), "1d3a86", -40, -20, 40, 20);
+  const dore1 = nDore(apres, dpr, sc, soller);
+  verifie(`${nom} : tap à l'ancre de Sóller ne ferme pas la carte`, mer1 > 1000, `${mer1} px`);
+  verifie(`${nom} : tap à l'ancre de Sóller sélectionne Sóller (liseré doré)`, dore1 - dore0 > 100, `${dore0} -> ${dore1} px`);
+  // Le centre du bouton fermer ferme toujours la carte
+  await p.mouse.click(bouton.x, bouton.y);
+  await p.waitForTimeout(400);
+  const ferme = decodePng(await p.screenshot({ path: `${OUT}/carte-monde-800x400-repli-fermee.png` }));
+  const mer2 = compte(ferme, dpr, sc, css(480, 110), "1d3a86", -40, -20, 40, 20);
+  verifie(`${nom} : le tap au centre du bouton fermer ferme la carte`, mer2 < 500, `${mer2} px`);
+  await ctx.close();
+}
 for (const r of resultats) console.log(r);
 console.log("ERREURS :", erreurs.length ? erreurs.join(" | ") : "aucune");
 if (erreurs.length) process.exitCode = 1;

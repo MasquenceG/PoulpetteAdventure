@@ -1452,6 +1452,163 @@ local function picnicTable()
   end
 end
 
+-- ------------------------------------------------------------ decors tapables
+-- Trois des quatre decors tapables de Game.ts::tapDlrDecor (zones dans
+-- Dlr.ts::DLR_DECORS) : peints DANS leur zone, sur des cases praticables
+-- (rien n'est bloque, la grille ne change pas). Chacun a une teinte qui
+-- n'existe nulle part ailleurs sur la carte (controle plus bas, et
+-- scripts/smoke_dlr_decor.mjs la cherche dans la zone).
+local DECOR_ZONES = {
+  antenne = { 336, 240, 400, 304, C("c8ccd0") },   -- tuile (11,8) : cuvette de la parabole
+  velos = { 272, 624, 400, 688, C("3a8a9a") },     -- tuiles (9..11,20) : cadres des velos
+  borne = { 144, 304, 208, 368, C("2f5f7a") },     -- tuile (5,10) : colonne de la borne
+}
+-- Antenne-relais : « une grande parabole grise, tournee vers le ciel » sur
+-- un mat en treillis, deux petits panneaux, balise rouge
+local function antenna()
+  local cx, base = 368, 292
+  local DISH = DECOR_ZONES.antenne[5]
+  shadowEllipse(cx + 10, base + 2, 18, 5)
+  -- dalle de beton
+  rect(cx - 15, base - 4, cx + 14, base + 3, BOUT)
+  rect(cx - 14, base - 3, cx + 13, base + 2, CONCS[2][3]); rect(cx - 14, base - 3, cx + 13, base - 3, CONCS[2][4])
+  for x = cx - 14, cx + 13 do dput(x, base + 2, CONCS[2][2]) end
+  -- mat en treillis (pieds ecartes en bas), croisillons
+  local top = base - 30
+  for y = top, base - 3 do
+    local t = (y - top) / (base - 3 - top)
+    local hw = math.floor(3 + t * 4 + 0.5)
+    dput(cx - hw - 1, y, BOUT); dput(cx - hw, y, STEEL[4]); dput(cx + hw, y, STEEL[2]); dput(cx + hw + 1, y, BOUT)
+    local k = (y - top) % 8
+    local u = math.floor(k / 8 * (2 * hw) + 0.5)
+    if hw > 0 then dput(cx - hw + u, y, STEEL[3]); dput(cx + hw - u, y, STEEL[2]) end
+    if k == 0 then for x = cx - hw, cx + hw do dput(x, y, STEEL[3]) end end
+  end
+  -- deux panneaux d'antenne de part et d'autre du mat
+  for _, s in ipairs({ -1, 1 }) do
+    local px0 = (s < 0) and (cx - 12) or (cx + 8)
+    rect(px0 - 1, top + 5, px0 + 4, top + 16, BOUT)
+    rect(px0, top + 6, px0 + 3, top + 15, STEEL[4]); rect(px0 + 3, top + 6, px0 + 3, top + 15, STEEL[3])
+  end
+  -- parabole : grande cuvette vue du dessus en biais, tournee vers le ciel
+  local dx0, dy0, rx, ry = cx - 2, top - 8, 18, 10
+  for y = dy0 - ry - 1, dy0 + ry + 1 do for x = dx0 - rx - 1, dx0 + rx + 1 do
+    local d = ((x + 0.5 - dx0) / rx) ^ 2 + ((y + 0.5 - dy0) / ry) ^ 2
+    if d <= 1 then
+      -- cuvette : la paroi du haut-gauche (dos a la lumiere) est dans l'ombre,
+      -- celle du bas-droite, tournee vers la lumiere, est claire
+      local col = DISH
+      local di = ((x + 0.5 - dx0 - 3) / (rx * 0.86)) ^ 2 + ((y + 0.5 - dy0 - 2) / (ry * 0.8)) ^ 2
+      if d > 0.86 then col = (x > dx0 or y > dy0 + 3) and STEEL[3] or C("e2e4e6")        -- levre
+      elseif di > 1 then col = STEEL[3]                                                  -- paroi a l'ombre
+      elseif di > 0.55 and (x > dx0 + 2 or y > dy0 + 2) then col = C("e2e4e6") end       -- paroi eclairee
+      dput(x, y, col)
+    elseif d <= 1.28 then dput(x, y, BOUT) end
+  end end
+  -- bras et source au foyer, balise rouge
+  for k = 0, 7 do dput(dx0 + 4 - k // 2, dy0 - k, STEEL[1]) end
+  rect(dx0, dy0 - 10, dx0 + 2, dy0 - 8, STEEL[1]); dput(dx0 + 1, dy0 - 11, C("d9423a"))
+  -- pied de la parabole sur le mat
+  rect(cx - 2, dy0 + ry, cx + 1, top + 1, STEEL[1])
+end
+-- Abri a velos devant le bloc de l'ouest : toit sur poteaux, rail, quatre
+-- velos identiques, lecteur de badge a diode verte
+local function bikeShelter()
+  local x0, x1 = 280, 392
+  local FR = DECOR_ZONES.velos[5]
+  local FR_LT, FR_DK = C("5aaabb"), C("2a6a78")
+  local TYRE = C("30353c")
+  shadowRect(x0 + 2, 642, x1 + 4, 651)
+  -- toit en tole (bande vue de face), bordure sombre
+  rect(x0 - 1, 629, x1 + 1, 641, BOUT)
+  for y = 630, 640 do for x = x0, x1 do
+    local col = ((x - x0) % 8 == 0) and STEEL[2] or STEEL[3]
+    if y <= 631 then col = STEEL[4] elseif y >= 639 then col = STEEL[1] end
+    dput(x, y, col)
+  end end
+  -- poteaux
+  for _, px0 in ipairs({ x0 + 1, x1 - 3 }) do
+    for y = 642, 668 do dput(px0 - 1, y, BOUT); dput(px0, y, STEEL[3]); dput(px0 + 1, y, STEEL[1]); dput(px0 + 2, y, BOUT) end
+  end
+  -- rail au sol
+  for x = x0 + 4, x1 - 5 do dput(x, 667, STEEL[2]); dput(x, 668, STEEL[1]) end
+  -- velos identiques, de profil
+  local function wheel(wx, wy)
+    for y = wy - 5, wy + 5 do for x = wx - 5, wx + 5 do
+      local d = math.sqrt((x + 0.5 - wx - 0.5) ^ 2 + (y + 0.5 - wy - 0.5) ^ 2)
+      if d <= 5.2 and d >= 3.6 then dput(x, y, TYRE) elseif d < 3.6 and d >= 2.8 then dput(x, y, STEEL[4]) end
+    end end
+    dput(wx, wy, STEEL[2])
+  end
+  for k = 0, 3 do
+    local bx = x0 + 12 + k * 25
+    wheel(bx + 4, 661); wheel(bx + 17, 661)
+    -- cadre
+    for i = 0, 7 do dput(bx + 8 + i, 653, FR_LT); dput(bx + 8 + i, 654, FR) end                      -- tube horizontal
+    for i = 0, 7 do dput(bx + 8 + i // 4, 654 + i, FR) end                                            -- tube de selle
+    for i = 0, 6 do dput(bx + 15 - i // 2 * 1 - i // 3, 655 + i, FR_DK) end                          -- tube oblique
+    for i = 4, 10 do dput(bx + i, 661, FR_DK) end                                                     -- base
+    for i = 0, 7 do dput(bx + 16 + i // 4, 654 + i, FR) end                                           -- fourche
+    rect(bx + 6, 651, bx + 9, 652, BOUT)                                                              -- selle
+    rect(bx + 15, 650, bx + 18, 651, STEEL[1])                                                        -- guidon
+    dput(bx + 11, 660, STEEL[1]); dput(bx + 12, 660, STEEL[1])                                        -- pedalier
+  end
+  -- lecteur de badge (petite borne, ecran, diode verte qui clignote)
+  local rx0 = x1 + 1
+  for y = 652, 668 do dput(rx0 + 2, y, STEEL[1]); dput(rx0 + 3, y, STEEL[2]) end
+  rect(rx0 - 1, 643, rx0 + 6, 653, BOUT)
+  rect(rx0, 644, rx0 + 5, 652, STEEL[3]); rect(rx0, 644, rx0 + 5, 644, STEEL[4])
+  rect(rx0 + 1, 646, rx0 + 4, 648, GLASS_DK); dput(rx0 + 1, 646, GLASS_LT)
+  dput(rx0 + 2, 650, C("6ad04a")); dput(rx0 + 3, 650, C("6ad04a"))
+end
+-- Borne de recharge des chariots autonomes au bord de la route : colonne,
+-- ecran, eclair, gros cable qui pend et traine dans l'herbe ; place de
+-- recharge marquee sur la chaussee (a plat)
+local function chargerPost()
+  -- place de recharge peinte sur l'enrobe (a plat), le long du trottoir
+  for y = 312, 358 do
+    for x = 124, 152 do
+      local edge = (y == 312 or y == 313 or y == 357 or y == 358 or x == 124 or x == 125)
+      if edge then sput(x, y, (y == 313 or y == 358 or x == 125) and P.paintSh or P.paint, ZR) end
+    end
+  end
+  -- eclair peint au milieu de la place
+  local BOLT = { { 140, 322 }, { 139, 324 }, { 138, 326 }, { 137, 328 }, { 136, 330 }, { 137, 331 }, { 138, 331 }, { 139, 331 }, { 140, 331 },
+    { 139, 333 }, { 138, 335 }, { 137, 337 }, { 136, 339 } }
+  for _, b in ipairs(BOLT) do sput(b[1], b[2], P.paint, ZR); sput(b[1] + 1, b[2], P.paint, ZR); sput(b[1], b[2] + 1, P.paint, ZR); sput(b[1] + 1, b[2] + 1, P.paint, ZR) end
+  local cx = 178
+  local BODY = DECOR_ZONES.borne[5]
+  local BODY_LT, BODY_DK = C("4a7fa0"), C("23485c")
+  shadowEllipse(cx + 8, 351, 14, 4)
+  -- socle
+  rect(cx - 11, 343, cx + 10, 352, BOUT)
+  rect(cx - 10, 344, cx + 9, 351, CONCS[2][3]); for x = cx - 10, cx + 9 do dput(x, 344, CONCS[2][4]); dput(x, 351, CONCS[2][2]) end
+  -- colonne
+  rect(cx - 7, 309, cx + 6, 345, BOUT)
+  for y = 310, 344 do for x = cx - 6, cx + 5 do
+    local col = BODY
+    if x <= cx - 5 then col = BODY_LT elseif x >= cx + 4 then col = BODY_DK end
+    if y <= 311 then col = BODY_LT end
+    dput(x, y, col)
+  end end
+  dput(cx - 7, 309, nil); dput(cx + 6, 309, nil)
+  -- ecran et diode verte
+  rect(cx - 4, 314, cx + 3, 321, BOUT)
+  rect(cx - 3, 315, cx + 2, 320, GLASS); rect(cx - 3, 315, cx + 2, 315, GLASS_LT)
+  for x = cx - 2, cx + 1 do dput(x, 318, C("6ad04a")) end
+  -- eclair jaune
+  for _, b in ipairs({ { 1, 325 }, { 0, 326 }, { -1, 327 }, { 0, 327 }, { 1, 327 }, { 0, 328 }, { -1, 329 } }) do dput(cx + b[1], b[2], P.yel) end
+  -- prise et gros cable qui pend puis traine dans l'herbe jusqu'a la fiche
+  rect(cx + 6, 330, cx + 8, 333, STEEL[1])
+  local CABLE, CABLE_LT = C("30353c"), C("50565e")
+  local pts = {}
+  for y = 333, 349 do pts[#pts + 1] = { cx + 9 + math.floor(math.sin((y - 333) / 5) * 2 + 0.5), y } end
+  for x = cx + 10, cx + 24 do pts[#pts + 1] = { x, 350 - math.floor(math.sin((x - cx - 10) / 4) * 2 + 0.5) } end
+  for _, q in ipairs(pts) do dput(q[1], q[2], CABLE); dput(q[1] + 1, q[2], CABLE_LT) end
+  -- fiche posee dans l'herbe
+  rect(cx + 24, 346, cx + 29, 351, BOUT); rect(cx + 25, 347, cx + 28, 350, STEEL[3]); dput(cx + 25, 347, STEEL[4])
+end
+
 -- ------------------------------------------------------------ assemblage
 local objs = {}
 local function add(y, f) objs[#objs + 1] = { y = y, f = f } end
@@ -1485,6 +1642,9 @@ for k, tr in ipairs(TREES) do
   add(tr[2] * T + 29, function() oak(tr[1], tr[2], s, ramp) end)
 end
 add(14 * T + 31, picnicTable)
+add(8 * T + 30, antenna)
+add(20 * T + 31, bikeShelter)
+add(10 * T + 31, chargerPost)
 -- pourtour : haies de thuyas (cases de mur), guerite, barrieres, portillons
 local function seg(cells, seed, base) add(base, function() hedgeGroup(cells, seed) end) end
 do
@@ -1602,6 +1762,16 @@ do
     if forbid[v] then errs[#errs + 1] = string.format("teinte reservee (%s) en (%d,%d)", forbid[v], x, y); if #errs > 5 then break end end
     if v == table_c and (x < 33 * T - 8 or x > 34 * T + 8 or y < 14 * T - 8 or y > 15 * T + 8) then errs[#errs + 1] = string.format("#a8763e hors de la table en (%d,%d)", x, y); if #errs > 5 then break end end
   end if #errs > 5 then break end end
+  -- decors tapables : leur teinte propre est dans leur zone, et nulle part ailleurs
+  for id, z in pairs(DECOR_ZONES) do
+    local inside, outside = 0, 0
+    for y = 0, H - 1 do for x = 0, W - 1 do
+      if flat:getPixel(x, y) == z[5] then
+        if x >= z[1] and x < z[3] and y >= z[2] and y < z[4] then inside = inside + 1 else outside = outside + 1 end
+      end
+    end end
+    if inside < 30 or outside > 0 then errs[#errs + 1] = string.format("decor %s : %d px de sa teinte dans la zone, %d dehors", id, inside, outside) end
+  end
   if #errs > 0 then error(table.concat(errs, " ; "), 0) end
   print(string.format("[ok] map_dlr : %dx%d, %d couleurs, 2 calques (sol, decor), teintes des tests respectees", W, H, ncol))
 end
@@ -1616,4 +1786,7 @@ px.zoom(prev .. "/map_dlr_bus_x3.png", flat, 3, 1280, 1080, 640, 328)
 px.zoom(prev .. "/map_dlr_ouest_x3.png", flat, 3, 250, 400, 400, 330)
 px.zoom(prev .. "/map_dlr_hall_x3.png", flat, 3, 1240, 440, 420, 260)
 px.zoom(prev .. "/map_dlr_x1.png", flat, 1, 0, 0, W, H)
+px.zoom(prev .. "/map_dlr_antenne_x4.png", flat, 4, 300, 170, 150, 150)
+px.zoom(prev .. "/map_dlr_velos_x4.png", flat, 4, 250, 560, 180, 150)
+px.zoom(prev .. "/map_dlr_borne_x4.png", flat, 4, 100, 250, 150, 150)
 end)

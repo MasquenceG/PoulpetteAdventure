@@ -89,8 +89,8 @@ export const SPRITES = {
   monster_kehrbot: S("monster_kehrbot.png", 4, 144, 144, 48, 48),
   monster_chariot_fou: S("monster_chariot_fou.png", 4, 144, 144, 48, 48),
   // Droguée, Guêpe de mirabelle (Audun-le-Tiche), Méduse et Touriste (Port de
-  // Sóller) : pas encore dessinés, planches non déclarées dans assets.json
-  // (repli placeholder). Même gabarit : natif 144x144 affiché 48x48, 4 frames.
+  // Sóller) : dessinés avec Aseprite (assets-src/monstres/). Même gabarit :
+  // natif 144x144 affiché 48x48, 4 frames.
   monster_droguee: S("monster_droguee.png", 4, 144, 144, 48, 48),
   monster_guepe_mirabelle: S("monster_guepe_mirabelle.png", 4, 144, 144, 48, 48),
   monster_meduse: S("monster_meduse.png", 4, 144, 144, 48, 48),
@@ -134,7 +134,7 @@ export const SPRITES = {
   // Propriétaire (Dernier appartement) et Serveuse (Restaurant de paëlla) :
   // humains, gabarit de Christof ; Bébé-Poulpette (chambre 44) : petite
   // poulpette orange, gabarit des PNJ animaux (natif 192x192, AFFICHE 64x64).
-  // Pas encore dessinés (repli placeholder).
+  // Dessinés avec Aseprite (assets-src/personnages/).
   npc_proprietaire: S("npc_proprietaire.png", 4, 192, 288, 64, 96),
   npc_serveuse: S("npc_serveuse.png", 4, 192, 288, 64, 96),
   npc_bebe_poulpette: S("npc_bebe_poulpette.png", 4, 192, 192, 64, 64),
@@ -167,6 +167,20 @@ export const SPRITES = {
   map_clausen_bar: S("map_clausen_bar.png", 1, 512, 352, 512, 352), // 16×11
   map_appartement_miteux: S("map_appartement_miteux.png", 1, 448, 288, 448, 288), // 14×9
   map_appartement_miteux_chambre: S("map_appartement_miteux_chambre.png", 1, 320, 224, 320, 224), // 10×7
+  // Audun-le-Tiche et ses trois intérieurs, dessinés avec Aseprite
+  // (assets-src/cartes/audun/, hall_immeuble/, dernier_appartement/,
+  // carrefour/) ; tant qu'une carte n'est pas livrée, son rendu par tuiles
+  // reste actif (`Game.ts::MAP_BACKGROUNDS`).
+  map_audun: S("map_audun.png", 1, 1536, 1152, 1536, 1152), // 48×36
+  map_hall_immeuble: S("map_hall_immeuble.png", 1, 384, 256, 384, 256), // 12×8
+  map_dernier_appartement: S("map_dernier_appartement.png", 1, 448, 288, 448, 288), // 14×9
+  map_carrefour: S("map_carrefour.png", 1, 576, 384, 576, 384), // 18×12
+  // Port de Sóller et ses trois intérieurs, dessinés avec Aseprite
+  // (assets-src/cartes/soller/, hotel_soller/, chambre44/, restaurant_paella/).
+  map_soller: S("map_soller.png", 1, 1920, 1408, 1920, 1408), // 60×44
+  map_hotel_soller: S("map_hotel_soller.png", 1, 512, 352, 512, 352), // 16×11
+  map_chambre44: S("map_chambre44.png", 1, 320, 224, 320, 224), // 10×7
+  map_restaurant_paella: S("map_restaurant_paella.png", 1, 512, 352, 512, 352), // 16×11
 
   tile_grass: S("tile_grass.png"),
   tile_flower: S("tile_flower.png"),
@@ -204,6 +218,15 @@ export const SPRITES = {
   // carte peinte tant que cle_airbnb n'est pas dans le Sac
   // (Game.ts::drawPaintedMapOverlays).
   prop_pique_nique_cle: S("prop_pique_nique_cle.png", 1, 28, 22, 28, 22),
+  // Plant de tomate cerise sur l'étagère du rayon jardinerie du Carrefour
+  // (assets-src/objets/plant_tomate/), 1 pixel = 1 unité. Posé par le moteur
+  // sur la carte peinte tant que plant_tomate_cerise n'est pas dans le Sac
+  // (Game.ts::drawPaintedMapOverlays).
+  prop_plant_tomate: S("prop_plant_tomate.png", 1, 18, 20, 18, 20),
+  // Paëlla de poulet sur la table du Restaurant de paella (assets-src/objets/
+  // paella/), 1 pixel = 1 unité. Posée par le moteur sur la carte peinte tant
+  // que paella_poulet n'est pas dans le Sac (Game.ts::drawPaintedMapOverlays).
+  prop_paella: S("prop_paella.png", 1, 32, 22, 32, 22),
   prop_house: S("prop_house.png"),
   prop_door: S("prop_door.png"),
   // Ressources posées sur les cartes : résolution native, dessinées sur ~30 unités
@@ -230,7 +253,7 @@ export const SPRITES = {
   // Clé de l'AirBnb humide et PC avec Minecraft (DLR) : pas encore dessinés (repli pastille de couleur)
   item_cle_airbnb: S("item_cle_airbnb.png", 1, 68, 68, 26, 26),
   item_pc_minecraft: S("item_pc_minecraft.png", 1, 68, 68, 26, 26),
-  // Audun-le-Tiche et Port de Sóller : pas encore dessinés (repli pastille de couleur)
+  // Audun-le-Tiche et Port de Sóller (dessinés avec Aseprite, assets-src/objets/)
   item_cle_boite_aux_lettres: S("item_cle_boite_aux_lettres.png", 1, 68, 68, 26, 26),
   item_lettre_hotel_soller: S("item_lettre_hotel_soller.png", 1, 68, 68, 26, 26),
   item_plant_tomate_cerise: S("item_plant_tomate_cerise.png", 1, 68, 68, 26, 26),

@@ -18,8 +18,24 @@
 //   npx tsx assets-src/cartes/dump_map.ts appartementMiteuxChambre > appartement_miteux_chambre.json
 //   npx tsx assets-src/cartes/dump_map.ts laboMecatronique > labo_mecatronique.json
 //   npx tsx assets-src/cartes/dump_map.ts airbnbHumide > airbnb_humide.json
+//   npx tsx assets-src/cartes/dump_map.ts audun > audun.json
+//   npx tsx assets-src/cartes/dump_map.ts hallImmeuble > hall_immeuble.json
+//   npx tsx assets-src/cartes/dump_map.ts dernierAppartement > dernier_appartement.json
+//   npx tsx assets-src/cartes/dump_map.ts carrefour > carrefour.json
+//   npx tsx assets-src/cartes/dump_map.ts soller > soller.json
+//   npx tsx assets-src/cartes/dump_map.ts hotelSoller > hotel_soller.json
+//   npx tsx assets-src/cartes/dump_map.ts chambre44 > chambre44.json
+//   npx tsx assets-src/cartes/dump_map.ts restaurantPaella > restaurant_paella.json
 import { Tile, TILE } from "../../src/game/constants";
 import { AirbnbHumideInterior } from "../../src/game/world/AirbnbHumideInterior";
+import { Audun } from "../../src/game/world/Audun";
+import { CarrefourInterior } from "../../src/game/world/CarrefourInterior";
+import { Chambre44Interior } from "../../src/game/world/Chambre44Interior";
+import { HotelSollerInterior } from "../../src/game/world/HotelSollerInterior";
+import { RestaurantPaellaInterior } from "../../src/game/world/RestaurantPaellaInterior";
+import { Soller } from "../../src/game/world/Soller";
+import { DernierAppartementInterior } from "../../src/game/world/DernierAppartementInterior";
+import { ImmeubleAudunInterior } from "../../src/game/world/ImmeubleAudunInterior";
 import { LaboMecatroniqueInterior } from "../../src/game/world/LaboMecatroniqueInterior";
 import { AppartementMiteuxChambreInterior } from "../../src/game/world/AppartementMiteuxChambreInterior";
 import { AppartementMiteuxInterior } from "../../src/game/world/AppartementMiteuxInterior";
@@ -109,6 +125,38 @@ if (id === "normandie") {
   const a = new AirbnbHumideInterior();
   map = a;
   points = { spawn: a.spawn, deskPickup: a.deskPickup };
+} else if (id === "audun") {
+  const a = new Audun();
+  map = a;
+  points = { spawn: a.spawn, busSpot: a.busSpot, buildings: a.buildings, mirabelliers: a.mirabelliers };
+} else if (id === "hallImmeuble") {
+  const h = new ImmeubleAudunInterior();
+  map = h;
+  points = { spawn: h.spawn, returnFromStairs: h.returnFromStairs, mailboxes: h.mailboxes, elevator: h.elevator, stairs: h.stairs };
+} else if (id === "dernierAppartement") {
+  const d = new DernierAppartementInterior();
+  map = d;
+  points = { spawn: d.spawn, proprietaireSpot: d.proprietaireSpot, window: d.window };
+} else if (id === "carrefour") {
+  const c = new CarrefourInterior();
+  map = c;
+  points = { spawn: c.spawn, garden: c.garden, checkout: c.checkout };
+} else if (id === "soller") {
+  const s = new Soller();
+  map = s;
+  points = { spawn: s.spawn, busSpot: s.busSpot, buildings: s.buildings };
+} else if (id === "hotelSoller") {
+  const h = new HotelSollerInterior();
+  map = h;
+  points = { spawn: h.spawn, returnFromChambre: h.returnFromChambre, reception: h.reception, bar: h.bar };
+} else if (id === "chambre44") {
+  const c = new Chambre44Interior();
+  map = c;
+  points = { spawn: c.spawn, bebeSpot: c.bebeSpot };
+} else if (id === "restaurantPaella") {
+  const r = new RestaurantPaellaInterior();
+  map = r;
+  points = { spawn: r.spawn, serveuseSpot: r.serveuseSpot, paellaTable: r.paellaTable, pan: r.pan, slate: r.slate };
 } else if (id === "dodo") {
   const dodo = new DodoIsland();
   map = dodo;

@@ -238,6 +238,9 @@ Beta 1**.
   Quatre décors tapables d'ambiance (soufflerie, antenne-relais, abri à
   vélos, borne de recharge : `Dlr.ts::DLR_DECORS`, `Game.ts::tapDlrDecor`,
   suivi en mémoire, rien en sauvegarde) : `scripts/smoke_dlr_decor.mjs`.
+  Antenne, abri à vélos et borne sont peints dans `map_dlr.png`, dans leur
+  zone (`dlr.lua::DECOR_ZONES`, une teinte propre par décor contrôlée au
+  build et par le test) ; la soufflerie est le bloc de béton peint.
 - **Audun-le-Tiche et Port de Sóller** (branche `ccr-1b5dbd04-6x4gf1`, en
   attente de l'avis de l'utilisateur) : sixième et septième cartes, jouables en
   **placeholders** (formes géométriques, aucun asset). `Audun.ts` (48×36 :
@@ -259,11 +262,77 @@ Beta 1**.
   ramène devant l'hôtel avec un écran de fin provisoire « À suivre… »
   (`FIN_PROVISOIRE` dans `Game.ts`). Dialogues de la doc (≤120 caractères) ;
   quelques textes d'ambiance provisoires marqués `TODO(narrative)`. Planches
-  déclarées dans `Sprites.ts` mais non livrées (`monster_droguee`,
-  `monster_guepe_mirabelle`, `monster_meduse`, `monster_touriste`,
-  `npc_proprietaire`, `npc_serveuse`, `npc_bebe_poulpette`, `item_*`,
-  `map_marker_audun`, `map_marker_soller`). Test de fumée :
+  déclarées dans `Sprites.ts` mais non livrées : aucune (monstres, PNJ et
+  icônes dessinés, voir les paragraphes suivants ; Audun-le-Tiche, Port de
+  Sóller et leurs intérieurs peints). Test de fumée :
   `scripts/smoke_audun_soller.mjs`.
+- **Cartes peintes de Port de Sóller** (branche
+  `claude/monstres-audun-soller-assets`, en attente de l'avis de
+  l'utilisateur ; touche `Sprites.ts` et `Game.ts`, revue tech-lead à faire) :
+  `map_soller` 1920×1408 (`assets-src/cartes/soller/soller.lua` : baie qui
+  suit exactement les cases d'eau, la Méduse y reste lisible ; plage,
+  promenade, palmiers en pots sur les cases Tree, rails du tram et rose des
+  vents à plat, façades majorquines, Hôtel « HOTEL » et Restaurant
+  « PAELLA » ; case du bus libre), `map_hotel_soller` 512×352 (une seule
+  porte ouvrante, la 44), `map_chambre44` 320×224 et `map_restaurant_paella`
+  512×352 (briques de `interieur.lua`). Grilles contrôlées contre le jeu
+  (`dump_map.ts soller|hotelSoller|chambre44|restaurantPaella`), teintes des
+  sprites comptées par les tests bannies des cartes. La table de la paëlla
+  est peinte avec un dessous-de-plat vide : `prop_paella` (32×22,
+  `assets-src/objets/paella/`) y est posé par
+  `Game.ts::drawPaintedMapOverlays` tant que `paella_poulet` n'est pas dans
+  le Sac (`PAELLA_PROP_DY`). Test de fumée : `scripts/smoke_carte_soller.mjs`.
+- **Cartes peintes d'Audun-le-Tiche** (branche
+  `claude/monstres-audun-soller-assets`, en attente de l'avis de
+  l'utilisateur ; touche `Sprites.ts` et `Game.ts`, revue tech-lead à faire) :
+  `map_audun` 1536×1152 (`assets-src/cartes/audun/audun.lua` : pavé mouillé,
+  verger de mirabelliers, terre rouge et vieille voie, maisons de brique et
+  d'enduit, immeuble « A LOUER », Carrefour à toit plat, chevalement
+  rouillé, mur d'enceinte), `map_hall_immeuble` 384×256,
+  `map_dernier_appartement` 448×288 et `map_carrefour` 576×384 (briques de
+  `interieur.lua`, étendues aux tuiles d'Audun : boîtes aux lettres et
+  ascenseur posés sur la bordure, escalier contrôlé comme une porte). Grilles
+  contrôlées contre le jeu (`dump_map.ts audun|hallImmeuble|
+  dernierAppartement|carrefour`). L'étagère du rayon jardinerie est peinte
+  avec une place libre : `prop_plant_tomate` (18×20,
+  `assets-src/objets/plant_tomate/`) y est posé par
+  `Game.ts::drawPaintedMapOverlays` tant que `plant_tomate_cerise` n'est pas
+  dans le Sac (`PLANT_TOMATE_PROP_DY`). Test de fumée :
+  `scripts/smoke_carte_audun.mjs`.
+- **PNJ et icônes du Sac d'Audun-le-Tiche et de Port de Sóller** (branche
+  `claude/monstres-audun-soller-assets`, en attente de l'avis de
+  l'utilisateur) : dessinés avec Aseprite, créations originales.
+  `npc_proprietaire` (`assets-src/personnages/proprietaire/`, 192×288 →
+  64×96, crâne dégarni, moustache grise, gilet de laine taupe, trousseau de
+  clés qui tinte) et `npc_serveuse` (`assets-src/personnages/serveuse/`,
+  chignon à œillet, chemisier blanc cassé, jupe rouge, carnet, clin d'œil) ;
+  `npc_bebe_poulpette` (`assets-src/personnages/bebe_poulpette/`, 192×192 →
+  64×64) construite comme Poulpette (mêmes briques, mêmes yeux) à 1 pixel par
+  unité puis posée en blocs 3×3, orange, nœud turquoise, petit bond de joie.
+  Icônes 68×68 : `item_cle_boite_aux_lettres` (petite clé de laiton, jeton
+  bleu à enveloppe), `item_lettre_hotel_soller` (enveloppe à cachet de cire
+  et étoiles dorées), `item_plant_tomate_cerise` et `item_paella_poulet`
+  (légendaires : trois étincelles). Teintes de base des placeholders reprises
+  (#6e5a46, #d9d4c8, #f08a3c, #f2ead2, #d94a3a, #e8b830). Contrôle des PNJ
+  sur fonds unis : `assets-src/personnages/controle_fonds.lua`. Tests de
+  fumée : `scripts/smoke_pnj_audun_soller.mjs`,
+  `scripts/smoke_sac_audun_soller.mjs`.
+- **Monstres d'Audun-le-Tiche et de Port de Sóller** (branche
+  `claude/monstres-audun-soller-assets`, en attente de l'avis de
+  l'utilisateur) : dessinés avec Aseprite, créations originales, natif
+  144×144 → 48×48. `monster_droguee` (`assets-src/monstres/droguee/`, jeune
+  femme en bonnet vert sauge et manteau moutarde, paupières lourdes sur des
+  yeux rouges, cigarette roulée et volutes vertes et roses),
+  `monster_guepe_mirabelle` (`assets-src/monstres/guepe_mirabelle/`, guêpe
+  ronde de profil qui serre une mirabelle), `monster_meduse`
+  (`assets-src/monstres/meduse/`, ombrelle mauve qui affleure, anneau
+  d'écume, bras sous la surface) et `monster_touriste`
+  (`assets-src/monstres/touriste/`, chapeau de paille, chemise hawaïenne,
+  appareil photo, chaussettes dans des sandales). Teintes de base des
+  placeholders reprises (#e8dcc0, #d62828, #e8b92b, #c8a8e8, #7fb4d9) :
+  `smoke_audun_soller.mjs` les compte toujours. Contrôle sur fonds unis (cartes
+  encore rendues par tuiles) : `assets-src/monstres/controle_fonds.lua`. Test
+  de fumée : `scripts/smoke_monstres_audun_soller.mjs`.
 - **Monstres, PNJ, icônes et marqueur de DLR** (branche `claude/dlr-assets`,
   en attente de l'avis de l'utilisateur) : dessinés avec Aseprite, créations
   originales. `monster_kehrbot` (`assets-src/monstres/kehrbot/`, aspirobot à
