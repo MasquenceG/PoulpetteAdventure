@@ -577,8 +577,8 @@ const DEFEAT_TEXT: Partial<Record<MonsterKindId, string>> = {
 // sauf les textes marqués TODO(narrative), provisoires.
 const AUDUN_ARRIVAL = ["Brrr… Je n'aime pas du tout cet endroit. Mais je suis courageuse !"];
 const PROPRIETAIRE_BEFORE = [
-  "Poulpette : Bonjour ! Je cherche une chouette et un hérisson.",
-  "Hmm, hmm. Une chouette et un hérisson ? Partis ce matin.",
+  "Poulpette : Bonjour ! Je cherche un couple, ChatChoux et Choupisson.",
+  "Hmm, hmm. Un couple ? Oui, ils sont partis ce matin.",
   "Hmm, hmm. Ils ont rendu l'appartement. Il est tout vide.",
   "Mais leur courrier arrive toujours. Tiens, la clé de la boîte.",
   "Elle est en bas, dans l'entrée. Regarde dedans, petite pieuvre."

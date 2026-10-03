@@ -62,7 +62,7 @@ const chambre = new M.Chambre44Interior();
 
 const PNJ = [
   { id: "proprietaire", png: "npc_proprietaire.png", base: "6e5a46", carte: "dernierAppartement", map: dernier, spot: dernier.proprietaireSpot, joueur: { dx: 0, dy: 2 * T },
-    teintes: ["b6b4ae", "8e7760", "c49a34", "c9cfb6"], oeil: "e8c49a", texte: "Je cherche une chouette", capture: "pnj_proprietaire" },
+    teintes: ["b6b4ae", "8e7760", "c49a34", "c9cfb6"], oeil: "e8c49a", texte: "Je cherche un couple", capture: "pnj_proprietaire" },
   { id: "serveuse", png: "npc_serveuse.png", base: "d9d4c8", carte: "restaurantPaella", map: resto, spot: resto.serveuseSpot, joueur: { dx: 0, dy: 2 * T },
     teintes: ["c8433a", "dc9c74", "61392a", "fbfaf5"], oeil: "3a2a1a", texte: "Bienvenue", capture: "pnj_serveuse" },
   { id: "bebe_poulpette", png: "npc_bebe_poulpette.png", base: "f08a3c", carte: "chambre44", map: chambre, spot: chambre.bebeSpot, joueur: { dx: 0, dy: 2 * T },

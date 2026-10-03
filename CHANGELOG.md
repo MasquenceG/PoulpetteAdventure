@@ -17,6 +17,10 @@ adapté à un projet solo : date, branche/PR, résumé.
   à oreilles de chat → mules de feutre bleu, tasse au chat → tasse à pois
   rouges. Composition, grille et collisions inchangées (448×288).
 
+### 2026-10-03 — branche `claude/chatchoux-humains` : ChatChoux et Choupisson sont des humains
+
+- Décision de l'utilisateur : ChatChoux (une femme, prénom « Anaelle » cité par Christof) et Choupisson (un homme) sont des humains en couple, plus une chouette et un hérisson. `GAME_DESIGN.md` corrigé (histoire, fiches, noms figés) ; dialogue du Propriétaire d'Audun-le-Tiche reformulé (`Game.ts`) ; `smoke_audun_soller.mjs` et `smoke_pnj_audun_soller.mjs` mis à jour. Aucun id, asset ni format de sauvegarde touché. Inchangés : Petite chouette qui chante, Petit-Choupisson (reste un petit hérisson, ami de Poulpette et de Choupisson : la comparaison « plus petit que Choupisson » est retirée de `GAME_DESIGN.md` et du commentaire de `petit_choupisson.lua`).
+
 ### 2026-10-03 — branche `feature/est-moselle-maison` : retrait de l'objet Coquillage
 
 - L'objet **Coquillage** est retiré du jeu : les monstres ne laissent plus de

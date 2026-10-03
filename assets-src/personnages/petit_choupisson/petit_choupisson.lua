@@ -1,5 +1,5 @@
 -- Petit-Choupisson : PNJ de Belval (Luxembourg-Ville). Un jeune herisson
--- trapu, plus petit que Choupisson, piquants brun clair ebouriffes
+-- trapu, ami de Poulpette et de Choupisson, piquants brun clair ebouriffes
 -- (GAME_DESIGN.md, section 2). Creation originale, pas de fiche modele.
 --
 --   .\ase.ps1 lua assets-src\personnages\petit_choupisson\petit_choupisson.lua --out assets-src\personnages\petit_choupisson
