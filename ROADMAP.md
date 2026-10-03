@@ -1162,9 +1162,9 @@ fiches et spécification complète dans **[GAME_DESIGN.md](GAME_DESIGN.md)**
 (Est de la Moselle frontalière) »). Décisions de l'utilisateur : **aucun
 monstre, aucun objet** (ni légendaire), **aucune pièce verrouillée**, accès
 par fondu depuis la chambre 44, écran de fin **« Fin »** (et non « À suivre... »)
-après la discussion avec ChatChoux et Choupisson. Ce qui est marqué
-*(proposition)* dans GAME_DESIGN.md n'est pas validé (ids, nom de quête,
-dialogues, emplacements). **Aucun code n'est écrit** ; l'écran de fin
+après la discussion avec ChatChoux et Choupisson. Ids, nom de quête, positions
+et dialogues sont **validés** (passe de relecture des dialogues possible après
+le déploiement en staging). **Aucun code n'est écrit** ; l'écran de fin
 provisoire (`FIN_PROVISOIRE`, `Game.ts`, « À suivre… ») reste en place
 jusqu'à l'implémentation.
 
@@ -1177,9 +1177,10 @@ salon, libre de ses mouvements (répliques de boucle) ; sortie de la maison =
 porte d'entrée, mur sud du salon ; jardin accessible uniquement depuis le
 salon ; rivière en eau peu profonde qui ralentit sans bloquer ; PC avec
 Minecraft de DLR non lié au PC portable gris ; veste de Choupisson non
-retirée du Sac. **Reste ouvert** (GAME_DESIGN.md, section 6, « Questions
-ouvertes ») : voitures (propriétaire, couleurs), validation des dialogues,
-sauvegardes déjà bloquées sur l'écran provisoire.
+retirée du Sac ; voitures : Renault Captur **grise** et Peugeot 208
+**anthracite**, décor non tapable ; seule la discussion du salon déclenche la
+fin ; anciennes sauvegardes de test sans importance (reset total). **Rien
+d'ouvert** (GAME_DESIGN.md, section 6, « Questions ouvertes »).
 
 **Évolution future (v2, hors périmètre actuel)** : une **cinématique de fin**
 est prévue par l'utilisateur dans une v2. L'écran « Fin » actuel est un
@@ -1192,33 +1193,33 @@ maintenant.
       `salonMoselle` **24×16**, `jardinMoselle` **32×24**, `couloirMoselle`
       **22×6**, `chambreCouple` **18×12**, `chambrePoulpette`,
       `deuxiemeChambre` et `bureauMoselle` **14×10**, `salleDeBain` **12×9**
-      (cases de 32 px ; ids proposés).
+      (cases de 32 px ; ids validés).
 - [ ] Liaisons : porte de la maison (mur sud) → salon ; salon ↔ jardin ;
       salon ↔ couloir (escalier) ; couloir → 5 portes (bureau, chambre du
       couple, chambre de Poulpette, deuxième chambre, salle de bain) ; chaque
       pièce ressort sur le couloir ; aucune porte verrouillée ; jardin sans
       sortie vers l'extérieur ; rivière en eau peu profonde (ralentit, ne
-      bloque pas) ; **arrêt de bus** (`Tile.Bus`, case proposée (8, 42)) posé
+      bloque pas) ; **arrêt de bus** (`Tile.Bus`, case (8, 42)) posé
       seulement quand `capMoselle.step >= 2` (fin vue), pas de ponton.
 - [ ] Fondu d'arrivée depuis la chambre 44 (remplace `FIN_PROVISOIRE`) ;
-      point d'arrivée extérieur ; Bébé-Poulpette qui arrive avec Poulpette.
+      point d'arrivée extérieur, case (6, 26) ; Bébé-Poulpette qui arrive avec
+      Poulpette.
 - [ ] PNJ : ChatChoux et Choupisson (salon), Bébé-Poulpette (chambre du
       couple), Petit-Choupisson (deuxième chambre) ; Petit-Choupisson absent de
       Belval quand `capMajorque.step >= 5`.
-- [ ] Quête « Cap sur la Moselle » (nom proposé) : `capMoselle`, `SAVE_VERSION`
-      11 → 12 + migration (`sanitizeCapMoselle`), entrée `QUEST_DEFS`, scénarios
-      et formulaires de `/debug` ; Bébé-Poulpette de la chambre 44 qui disparaît
-      selon `capMoselle` pour ne pas bloquer les sauvegardes de l'écran provisoire.
+- [ ] Quête « Cap sur la Moselle » (nom validé) : `capMoselle`, `SAVE_VERSION`
+      11 → 12 + migration par défaut (`sanitizeCapMoselle`), entrée
+      `QUEST_DEFS`, scénarios et formulaires de `/debug`.
 - [ ] Scène finale : trois échanges courts dans le salon, puis écran « Fin »
-      plein écran (dialogues à écrire ou à valider ; voir GAME_DESIGN.md pour
-      les propositions) ; un tap ferme l'écran, Poulpette reste dans le salon,
+      plein écran (dialogues validés, dans GAME_DESIGN.md section 6) ; un tap ferme l'écran, Poulpette reste dans le salon,
       réplique de boucle des PNJ (`capMoselle.step >= 2`).
 - [ ] Carte du monde : entrée `moselle` dans `WorldMapPanel.ts` (`revealOnly`,
       visible dès `capMoselle.step >= 1`, sélectionnable dès `>= 2`, ancre
-      proposée (580, 372)), arrivée au pied de l'arrêt de bus sans rejouer
+      (580, 372)), arrivée au pied de l'arrêt de bus sans rejouer
       la quête ; `smoke_carte_monde.mjs` étendu à 8 destinations.
 - [ ] Décors d'ambiance tapables (optionnels, proposition) : pommier,
-      trampoline, cuisine d'extérieur, étagères, télé, PC, voitures.
+      trampoline, cuisine d'extérieur, étagères, télé, PC (pas les voitures,
+      non tapables).
 - [ ] Test de fumée `scripts/smoke_moselle.mjs` (arrivée, pièces atteignables,
       PNJ aux bons endroits, Petit-Choupisson absent de Belval, fin).
 - [ ] Mettre à jour CLAUDE.md, README.md, GAME_DESIGN.md et CHANGELOG.md au
@@ -1230,8 +1231,8 @@ repli placeholder ; **tout le reste avant ChatChoux et Choupisson**) :
       inaccessibles, maison de ChatChoux et Choupisson, jardin d'Éden). ⚠️ La
       plus grande carte peinte du jeu (≈ 15 Mo décodée) : vérifier la mémoire
       et le 60 fps sur Android milieu de gamme.
-- [ ] Les deux voitures devant la maison : **Renault Captur** et **Peugeot 208**
-      (peintes dans la carte, ou `prop_` si tapables ; couleurs libres).
+- [ ] Les deux voitures devant la maison : **Renault Captur grise** et
+      **Peugeot 208 anthracite** (peintes dans la carte, décor non tapable).
 - [ ] `map_salon_moselle` **768×512** : grande télé, beau canapé, beau fauteuil,
       belle cuisine ouverte, belle table à manger, belle étagère à souvenirs,
       escalier.
@@ -1257,6 +1258,6 @@ repli placeholder ; **tout le reste avant ChatChoux et Choupisson**) :
       demander à l'utilisateur une photo d'eux**, pour les dessiner
       parfaitement en pixel art, et ne les faire qu'**après tout le reste**
       (cartes, voitures, props, décors). Pas de motif de chat ni de chouette.
-- [ ] `map_marker_moselle` 32×32 × 3 états (id proposé) et **retouche de
-      `world_map_bg`** (clairière et route sous l'ancre proposée (580, 372),
+- [ ] `map_marker_moselle` 32×32 × 3 états (id retenu) et **retouche de
+      `world_map_bg`** (clairière et route sous l'ancre (580, 372),
       `busFrom`) ; `world_map_bg.lua` lit les ancres de `WorldMapPanel.ts`.
