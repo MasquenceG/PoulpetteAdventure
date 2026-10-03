@@ -9,6 +9,10 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-03 — branche `claude/chatchoux-humains` : ChatChoux et Choupisson sont des humains
+
+- Décision de l'utilisateur : ChatChoux (une femme, prénom « Anaelle » cité par Christof) et Choupisson (un homme) sont des humains en couple, plus une chouette et un hérisson. `GAME_DESIGN.md` corrigé (histoire, fiches, noms figés) ; dialogue du Propriétaire d'Audun-le-Tiche reformulé (`Game.ts`) ; `smoke_audun_soller.mjs` et `smoke_pnj_audun_soller.mjs` mis à jour. Aucun id, asset ni format de sauvegarde touché. Inchangés : Petite chouette qui chante, Petit-Choupisson (reste un hérisson, décision en attente).
+
 ### 2026-10-03 — branche `claude/monstres-audun-soller-assets` : décors tapables de DLR peints
 
 - **`map_dlr.png`** (Aseprite, `assets-src/cartes/dlr/dlr.lua`) : l'antenne-relais

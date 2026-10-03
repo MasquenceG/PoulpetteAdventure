@@ -795,7 +795,7 @@ console.log("B. Chaîne DLR -> Audun-le-Tiche -> Port de Sóller");
   const tapsProp = await fermeDialogue();
   await pause(500);
   sv = await lireSave();
-  verifie("B. Propriétaire, première visite : dialogue de 5 répliques", tapsProp === 5 && (await texteVu("Partis ce matin")), `${tapsProp} taps`);
+  verifie("B. Propriétaire, première visite : dialogue de 5 répliques", tapsProp === 5 && (await texteVu("partis ce matin")), `${tapsProp} taps`);
   verifie("B. le Propriétaire donne directement la clé de la boîte aux lettres (étape 2)", sv.inventory?.cle_boite_aux_lettres === 1 && sv.quests?.capAudun?.step === 2 && sv.flags?.talkedTo?.includes("proprietaire"), JSON.stringify([sv.inventory, sv.quests?.capAudun]));
   verifie("B. message système de la remise de la clé", await texteVu("Tu as reçu : Clé de la boîte aux lettres."));
   await tapeMonde(dernier.proprietaireSpot);

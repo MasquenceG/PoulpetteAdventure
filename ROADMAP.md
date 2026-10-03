@@ -1034,8 +1034,8 @@ le game-master ; même échelle que `MONSTER_KINDS`) :
 - L'AirBnb humide est-il une étape de la quête ou reste-t-il optionnel ?
 - Retour vers Christof : « Christof dit qu'Anaelle... » suppose que Poulpette
   retourne lui parler une fois la carte nettoyée.
-- **Anaelle = ChatChoux** : lu ainsi (Christof est un humain qui connaît
-  ChatChoux sous ce prénom) ; à confirmer.
+- **Anaelle = ChatChoux** : lu ainsi (Anaelle est le prénom de ChatChoux, une
+  humaine, tel que Christof le dit) ; à confirmer.
 - Christof parle anglais mais le jeu est entièrement en français : afficher
   ses répliques en français avec un signe « (en anglais) », ou un peu
   d'anglais réel ?
