@@ -38,7 +38,13 @@ adapté à un projet solo : date, branche/PR, résumé.
   tests relisent désormais la densité effective (`calibre()`).
 - **« ! » de Bébé-Poulpette** : `NPC_MARKER.bebe_poulpette` 28 → 21 (tête
   mesurée sur la planche : 19 à 21 unités au-dessus du centre).
-- **Carte du monde, tap de Port de Sóller** : à densité de repli (2, zoom 3/2), le rayon de tap du marqueur de Sóller (près du coin haut droit) recouvre la zone du bouton fermer, testée avant les marqueurs. Dans le recouvrement, le plus proche des deux centres l'emporte (WorldMapPanel.handleTap). Assertions dans smoke_carte_monde.mjs (partie 4). Calibrage des ancres mutualisé dans scripts/carte_monde_ancres.mjs.
+- **Carte du monde, tap de Port de Sóller** : sur écran étroit (< ~830 px à
+  412 de haut, à densité de repli 2, zoom 3/2), l'ancre de Sóller tombe dans la
+  zone du bouton fermer, que `WorldMapPanel.handleTap` testait avant les
+  marqueurs : un tap sur Sóller fermait la carte. Dans le recouvrement, le plus
+  proche des deux centres l'emporte (`closeWins`). Test : `smoke_carte_monde.mjs`
+  partie 4 (800×400, densité 2 ; échoue avec l'ancien `handleTap`). Calibrage
+  des ancres mutualisé dans `scripts/carte_monde_ancres.mjs`.
 - **Décors tapables de DLR** : audit sur `map_dlr.png`, voir ROADMAP (antenne,
   vélos et borne n'ont rien de peint dessous ; à dessiner par le pixel-artist).
 

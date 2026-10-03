@@ -261,7 +261,9 @@ export class WorldMapPanel {
     // repli (zoom 3/2), Port de Sóller est près du coin haut droit : son rayon de
     // tap déborde sur la zone du bouton. Dans ce recouvrement, le plus proche
     // des deux centres l'emporte, pour qu'un tap sur le marqueur ne ferme pas la carte.
-    if (x > this.width - 56 && y < 56 && !(hit && hitDist < Math.hypot(x - (this.width - 36), y - 32))) {
+    const dClose = Math.hypot(x - (this.width - 36), y - 32);
+    const closeWins = !hit || dClose <= hitDist;
+    if (x > this.width - 56 && y < 56 && closeWins) {
       this.open = false;
       this.onClose?.();
       return;
