@@ -20,8 +20,13 @@ adapté à un projet solo : date, branche/PR, résumé.
   chambre du couple 18×12, chambre de Poulpette, deuxième chambre et bureau
   14×10, salle de bain 12×9), aucun monstre ni objet, voitures (Renault Captur,
   Peugeot 208), liaisons et diagramme, quête « Cap sur la Moselle »
-  (proposition de nom), écran de fin « À suivre... », spécification
-  d'implémentation, noms figés. Les anciens statuts « écrite, pas implémentée »
+  (proposition de nom), écran de fin « Fin » (cinématique de fin prévue en v2,
+  hors périmètre), spécification d'implémentation, noms figés. Décidé par
+  l'utilisateur : retour possible après la fin (arrêt de bus actif seulement
+  après la fin + marqueur `map_marker_moselle` sur la carte du monde), sortie
+  par la porte d'entrée du salon, jardin sans sortie extérieure, rivière en
+  eau peu profonde, PC avec Minecraft non lié au PC portable gris, veste de
+  Choupisson gardée dans le Sac. Les anciens statuts « écrite, pas implémentée »
   d'Audun-le-Tiche, de Port de Sóller et de la Paëlla sont corrigés.
 - Les dialogues de la scène finale ne sont pas dans le brouillon : seules des
   **propositions** non validées sont écrites (section 6).
@@ -29,8 +34,10 @@ adapté à un projet solo : date, branche/PR, résumé.
   développement et d'assets). Contrainte : l'agent `pixel-artist` demande
   d'abord une photo de ChatChoux et Choupisson à l'utilisateur et les dessine
   **en dernier**.
-- `brouillon-histoire.md` : seul le curseur `> curseur narrative-designer` est
-  déplacé (fin du fichier).
+- `brouillon-histoire.md` : le curseur `> curseur narrative-designer` est
+  déplacé (fin du fichier) et la ligne de fin devient « un écran « Fin ».
+  (Une cinématique de fin est prévue dans une v2.) » (autorisé par
+  l'utilisateur).
 
 ### 2026-10-03 — branche `claude/airbnb-sans-chats` : plus de chats dans l'AirBnb humide
 
