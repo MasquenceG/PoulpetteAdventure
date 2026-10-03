@@ -9,6 +9,21 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-03 — branche `claude/monstres-audun-soller-assets` : décors tapables de DLR peints
+
+- **`map_dlr.png`** (Aseprite, `assets-src/cartes/dlr/dlr.lua`) : l'antenne-relais
+  (grande parabole grise tournée vers le ciel sur un mât en treillis, tuile
+  (11, 8)), l'abri à vélos (toit sur poteaux, quatre vélos identiques, lecteur
+  de badge à diode verte, tuiles (9..11, 20)) et la borne de recharge (colonne,
+  écran, éclair, gros câble qui pend et traîne dans l'herbe, place de recharge
+  peinte sur la chaussée, tuile (5, 10)) sont peints dans leur zone tapable,
+  conformes aux dialogues. Cases praticables, grille inchangée, aucun code moteur
+  touché. Chaque décor a une teinte propre, contrôlée au build (dans sa zone,
+  nulle part ailleurs).
+- `scripts/smoke_dlr_decor.mjs` : vérifie ces teintes dans les zones de
+  `map_dlr.png`, que les zones ne sont plus du fond nu, et que chaque décor est
+  visible en jeu au point d'appui.
+
 ### 2026-10-03 — branche `claude/monstres-audun-soller-assets` : petites corrections (carte du monde, test DLR, « ! » de Bébé-Poulpette)
 
 - **Marqueur DLR de la carte du monde** : déjà corrigé en amont (PR #55,

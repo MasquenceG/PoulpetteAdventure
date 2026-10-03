@@ -338,6 +338,13 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   deux meubles du même `kind` dans `finish` doivent partager un seul nom de
   propriétaire. `finish{forbid=...}` refuse les teintes des sprites que les
   tests comptent à l'écran.
+- **Décors tapables** (DLR, 03/10/2026) : un objet que le jeu rend tapable
+  (zone dans le code, dialogue qui le décrit) doit être peint DANS sa zone
+  et ressembler à ce que dit le dialogue (« parabole tournée vers le ciel » :
+  une cuvette, paroi du haut-gauche à l'ombre, sinon on lit une table ronde).
+  Lui donner une teinte propre, contrôlée au build (dans la zone, nulle part
+  ailleurs) : le test de fumée peut alors la chercher. Relire les zones
+  tapables du code avant de peindre une carte.
 - Du décor hors grille ne doit pas avoir l'air solide (un sentier, des
   coquillages : oui ; un buisson : non). Les entités que le jeu dessine
   lui-même (ressources, PNJ) ne vont pas sur la carte.

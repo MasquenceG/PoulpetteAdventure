@@ -957,10 +957,13 @@ assets Aseprite plus tard sur demande, le moteur bascule tout seul).
 - [x] Quatre décors tapables d'ambiance (branche `claude/dlr-decor`) :
       soufflerie, antenne-relais, abri à vélos, borne de recharge
       (`Dlr.ts::DLR_DECORS`). Test : `scripts/smoke_dlr_decor.mjs`.
-- [ ] Props peints des décors tapables (antenne-relais, abri à vélos, borne de
-      recharge ; la soufflerie est un bloc déjà peint) : à dessiner par le
-      pixel-artist, puis les poser comme `prop_pique_nique_cle`.
-      Audit du 03/10/2026 sur `map_dlr.png` : la soufflerie (tuiles 40-50 ×
+- [x] **Décors tapables peints dans `map_dlr.png` (pixel-artist, 03/10/2026,
+      avis de l'utilisateur attendu)** : antenne-relais, abri à vélos et
+      borne de recharge peints directement dans la carte, dans leur zone (pas
+      de prop : rien ne disparaît en jeu) ; la soufflerie était déjà un bloc
+      peint. Test : `scripts/smoke_dlr_decor.mjs` (teinte propre de chaque
+      décor dans sa zone, visible en jeu).
+      Audit du 03/10/2026 (avant correction) sur `map_dlr.png` : la soufflerie (tuiles 40-50 ×
       15-20) est un bloc de halle d'essais bien identifiable ; antenne
       (zone 336-400 × 240-304), vélos (272-400 × 624-688) et borne
       (144-208 × 304-368) sont de la pelouse ou du béton nu, rien de peint.

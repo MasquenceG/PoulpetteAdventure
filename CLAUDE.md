@@ -238,6 +238,9 @@ Beta 1**.
   Quatre décors tapables d'ambiance (soufflerie, antenne-relais, abri à
   vélos, borne de recharge : `Dlr.ts::DLR_DECORS`, `Game.ts::tapDlrDecor`,
   suivi en mémoire, rien en sauvegarde) : `scripts/smoke_dlr_decor.mjs`.
+  Antenne, abri à vélos et borne sont peints dans `map_dlr.png`, dans leur
+  zone (`dlr.lua::DECOR_ZONES`, une teinte propre par décor contrôlée au
+  build et par le test) ; la soufflerie est le bloc de béton peint.
 - **Audun-le-Tiche et Port de Sóller** (branche `ccr-1b5dbd04-6x4gf1`, en
   attente de l'avis de l'utilisateur) : sixième et septième cartes, jouables en
   **placeholders** (formes géométriques, aucun asset). `Audun.ts` (48×36 :
