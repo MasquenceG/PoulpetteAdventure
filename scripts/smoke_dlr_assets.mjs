@@ -224,13 +224,17 @@ for (const m of MONSTRES) {
 
 // --- 4. Carte du monde : marqueur DLR ----------------------------------------------------
 {
-  const SC = Math.max(1, Math.round((VP.height * DPR) / 320)) / DPR;
-  const OFF_X = Math.round((VP.width / SC - 960) / 2);
-  const OFF_Y = Math.round((VP.height / SC - 432) / 2);
-  const ANC_DLR = { x: (OFF_X + 637) * SC, y: (OFF_Y + 288) * SC };
+  // Densité réelle du canvas (le jeu la ramène de 2,625 à 2 si la machine rame : le zoom change)
+  let SC = 1, ANC_DLR = { x: 0, y: 0 };
+  const calibre = async () => {
+    const d = (await p.evaluate(() => { const c = document.querySelector("canvas"); return c ? c.width / window.innerWidth : 0; })) || DPR;
+    SC = Math.max(1, Math.round((VP.height * d) / 320)) / d;
+    ANC_DLR = { x: (Math.round((VP.width / SC - 960) / 2) + 637) * SC, y: (Math.round((VP.height / SC - 432) / 2) + 288) * SC };
+  };
   // Sur le bus de la Gare centrale de Luxembourg-Ville : la carte du monde s'ouvre
   await ouvre(sauvegarde({ currentMap: "luxembourg", player: { x: 11.5 * T, y: 38 * T, hp: 20, level: 5, xp: 200 } }), { god: true, freezeMonsters: true }, 800);
   await pause(800);
+  await calibre();
   const buf = await p.screenshot({ path: join(OUT, "dlr_carte_monde_marqueur.png") });
   verifie("Carte du monde : planche map_marker_dlr.png chargée", (await charges()).includes("map_marker_dlr.png"));
   const creme = compte(buf, ["f7eecb"], ANC_DLR, 20 * SC).n;
