@@ -43,6 +43,8 @@ M.Tile = {
   Whiteboard = 59, DisplayCase = 60, CoffeeMaker = 61, DampFloor = 62, DampWall = 63, PcDesk = 64,
   -- Audun-le-Tiche : entree de l'immeuble, Dernier appartement, Carrefour
   Mailboxes = 70, Cardboard = 71, Shelf = 72, GardenRack = 73, ElevatorDoor = 82, DoorStairs = 83,
+  -- Port de Soller : hall de l'Hotel, chambre 44, Restaurant de paella
+  Bed = 9, Rug = 11, DoorClosed = 20, DoorChambre44 = 78, MarbleFloor = 79, PaellaTable = 80, PaellaPan = 81,
 }
 local SOLID = {
   [8] = true, [23] = true, [24] = true, [25] = true, [26] = true, [27] = true, [28] = true,
@@ -50,12 +52,14 @@ local SOLID = {
   [42] = true, [43] = true, [44] = true, [45] = true, [47] = true, [48] = true,
   [52] = true, [57] = true, [58] = true, [59] = true, [60] = true, [61] = true, [63] = true, [64] = true,
   [70] = true, [71] = true, [72] = true, [73] = true, [82] = true,
+  [9] = true, [20] = true, [80] = true, [81] = true,
 }
 M.SOLID = SOLID
 -- tuiles de mur (bordure de la piece) ; les boites aux lettres et la porte
 -- d'ascenseur sont posees SUR la bordure (cases de mur tapables) : meme
 -- controle qu'un mur (aucun pixel de plancher), leur decor est un decor mural
-local WALLS = { [8] = true, [23] = true, [30] = true, [52] = true, [63] = true, [70] = true, [82] = true }
+-- (de meme les portes decoratives fermees du hall de l'Hotel, Tile.DoorClosed)
+local WALLS = { [8] = true, [23] = true, [30] = true, [52] = true, [63] = true, [70] = true, [82] = true, [20] = true }
 M.WALLS = WALLS
 
 -- lettres de pixels 3x5 (enseignes, tableau, ardoises) ----------------------
@@ -458,12 +462,17 @@ function M.room(px, o)
       px.zoom(prev .. "/" .. base .. "_" .. z[1] .. "_x3.png", flat, 3, z[2], z[3], z[4], z[5])
     end
     px.zoom(prev .. "/" .. base .. "_x2.png", flat, 2, 0, 0, W, H)
+    -- p.forbid = { "rrggbb" = "raison" } : teintes reservees (sprites que les
+    -- tests de fumee comptent a l'ecran), interdites sur la carte
+    local forbid = {}
+    for hex, why in pairs(p.forbid or {}) do forbid[px.hex(hex)] = why end
     local counts, ncol = {}, 0
     for y = 0, H - 1 do
       for x = 0, W - 1 do
         local v = flat:getPixel(x, y)
         if pcx.rgbaA(v) ~= 255 then error(string.format("pixel non opaque en (%d,%d)", x, y), 0) end
         if not counts[v] then counts[v] = true; ncol = ncol + 1 end
+        if forbid[v] then error(string.format("teinte reservee (%s) en (%d,%d)", forbid[v], x, y), 0) end
       end
     end
     print(string.format("[ok] %s : %dx%d, %d couleurs, 2 calques (sol, decor)", base, W, H, ncol))
