@@ -258,7 +258,10 @@ Beta 1**.
   Audun-le-Tiche » (`capAudun`) et « Cap sur Majorque » (`capMajorque`),
   `SAVE_VERSION` 11. Bus en **chaîne** Normandie > Luxembourg > DLR > Audun >
   Sóller (`WorldMapPanel` : `busFrom`, tracé purement visuel : un lieu débloqué est visible et joignable depuis n'importe quelle carte). **La dernière carte « Est de la
-  Moselle frontalière » n'est PAS implémentée** : le fondu de Bébé-Poulpette
+  Moselle frontalière » n'est PAS implémentée** (elle est **écrite** dans
+  GAME_DESIGN.md et ROADMAP.md : 72×52 cases, maison à huit pièces,
+  ChatChoux et Choupisson dessinés en dernier d'après une photo de
+  l'utilisateur) : le fondu de Bébé-Poulpette
   ramène devant l'hôtel avec un écran de fin provisoire « À suivre… »
   (`FIN_PROVISOIRE` dans `Game.ts`). Dialogues de la doc (≤120 caractères) ;
   quelques textes d'ambiance provisoires marqués `TODO(narrative)`. Planches

@@ -228,8 +228,6 @@ Elle propose qu'elles rentrent ensemble.
 Poulpette dit oui, et les deux voyagent directement (fondu) vers la dernière carte !
 Note : Bébé-Poulpette n'apparaît plus dans la chambre 44 si Poulpette y retourne.
 
-> curseur narrative-designer
-
 ## Est de la Moselle frontalière
 
 carte: belle, verdoyante, avec la rivière qui passe et de magnifiques maisons
@@ -277,6 +275,8 @@ On retrouve Petit-Choupisson dans la deuxième chambre. Il disparaît donc de Be
 Un Renault Captur et une Peugeot 208 sont devant la maison.
 ChatChoux et Choupisson sont dans le salon et sont super contents de voir Poulpette !!
 Ils racontent leurs aventures de jeunesse et disent qu'ils sont enfin heureux dans leur foyer.
-Après cette discussion avec ChatChoux et Choupisson, le jeu se termine sur un écran « À suivre... ».
+Après cette discussion avec ChatChoux et Choupisson, le jeu se termine sur un écran « Fin ». (Une cinématique de fin est prévue dans une v2.)
 Tu me demanderas une photo de ChatChoux et Choupisson afin de faire leur personnage pixel art parfaitement. Tu finiras par eux, fais tout le reste avant.
+
+> curseur narrative-designer
 

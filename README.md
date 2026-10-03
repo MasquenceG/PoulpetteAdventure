@@ -113,8 +113,9 @@ rouge : retrouver ChatChoux et Choupisson), des personnages, des objets, des
 cartes et des quêtes. Cartes jouables aujourd'hui : île des Guilis, île du
 Dodo, Normandie, Luxembourg-Ville, **DLR (Allemagne)**, **Audun-le-Tiche** et
 **Port de Sóller** (Majorque), en placeholders ; seule la dernière carte (« Est
-de la Moselle frontalière ») reste à faire — le jeu se termine pour l'instant
-par un écran « À suivre… » provisoire.
+de la Moselle frontalière », la maison de ChatChoux et Choupisson, **écrite
+dans GAME_DESIGN.md mais pas implémentée**) reste à faire — le jeu se termine
+pour l'instant par un écran « À suivre… » provisoire.
 
 ## Reprendre le projet
 
