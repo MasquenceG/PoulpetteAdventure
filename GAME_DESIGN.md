@@ -292,8 +292,8 @@ invisibles pour le joueur jusqu'à la dernière carte.
 > complètement ailleurs.
 > **Comportement** : errent lentement en boucle près de leur point d'origine ;
 > le contact avec leur nuage de fumée = 1 dégât et léger ralentissement
-> (valeurs à fixer avec le game-master). Chatouillées, elles ont le fou rire
-> (« Hihi, j'ai le fou rire ! ») et rentrent chez elles. Aucun
+> (valeurs à fixer avec le game-master). Chatouillées, elles s'insulte
+> (« Ech sinn e Stéck Dreck ») et rentrent chez elles. Aucun
 > butin. Placeholder : cercle beige avec yeux rouges et volutes
 > vert-rose.
 

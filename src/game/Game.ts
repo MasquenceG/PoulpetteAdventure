@@ -566,7 +566,7 @@ const AUDUN_DEPART = ["Poulpette remonte dans le bus, direction Audun-le-Tiche."
 const DEFEAT_TEXT: Partial<Record<MonsterKindId, string>> = {
   kehrbot: "Mise en veille…",
   chariot_fou: "Arrêt d'urgence !",
-  droguee: "Hihi, j'ai le fou rire !",
+  droguee: "Ech sinn e Stéck Dreck !",
   guepe_mirabelle: "Bzzz… zzz…",
   meduse: "Elle rosit et s'éloigne…",
   touriste: "Ha ha ha !"

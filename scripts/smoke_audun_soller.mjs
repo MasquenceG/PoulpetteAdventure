@@ -1024,7 +1024,7 @@ console.log("E. Rechargements");
   }
   const sv = await lireSave();
   verifie("E. Droguée chatouillée : point mort mémorisé sous audun:<indice>, XP crédités", fait && sv.player?.xp >= 210, JSON.stringify({ k: sv.spawnsKilled, xp: sv.player?.xp, inv: sv.inventory }));
-  verifie("E. « Hihi, j'ai le fou rire ! » affiché à sa défaite", await texteVu("fou rire"));
+  verifie("E. « Ech sinn e Stéck Dreck ! » affiché à sa défaite", await texteVu("Ech sinn e Stéck Dreck !"));
   await ferme();
 }
 
