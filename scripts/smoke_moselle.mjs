@@ -21,7 +21,9 @@
 //   pilotée UNIQUEMENT au joystick et par des taps : migration v11 -> v12 ;
 //   fondu de Bébé-Poulpette (chambre 44) -> arrivée en Moselle, quête démarrée,
 //   plus d'écran « À suivre… » ; arrêt de bus inactif avant la fin ; marche
-//   jusqu'à la maison (rivière à gué), salon, jardin, escalier, couloir, les cinq
+//   jusqu'à la maison (rivière franchie par le pont, sans patauger), voitures
+//   tapables (texte complet puis variante courte, sauvegarde inchangée), salon,
+//   jardin (avec son potager), escalier, couloir, les cinq
 //   pièces, Bébé-Poulpette et Petit-Choupisson (facultatifs, ne déclenchent pas
 //   la fin) ; scène du salon pas à pas (3 échanges, 14 répliques), écran « Fin »,
 //   sauvegarde, tap pour fermer, Poulpette libre, rechargement sans rejouer la
@@ -67,8 +69,9 @@ const tmp = mkdtempSync(join(tmpdir(), "moselle-"));
 const src = (p) => JSON.stringify(join(racine, "src/game", p));
 writeFileSync(
   join(tmp, "entry.ts"),
-  `export { Moselle, MOSELLE_CARS, MOSELLE_DOOR, MOSELLE_OUTSIDE_SPAWN } from ${src("world/Moselle.ts")};
+  `export { Moselle, MOSELLE_CARS, MOSELLE_CAR_TAPS, MOSELLE_BRIDGE, MOSELLE_DOOR, MOSELLE_OUTSIDE_SPAWN } from ${src("world/Moselle.ts")};
 export {
+  POTAGER, POTAGER_PORTE_OUEST, POTAGER_PORTE_SUD, POTAGER_BROUETTE, POTAGER_ARROSOIR,
   SalonMoselleInterior, JardinMoselleInterior, CouloirMoselleInterior, ChambreCoupleInterior,
   ChambrePoulpetteInterior, DeuxiemeChambreInterior, BureauMoselleInterior, SalleDeBainInterior
 } from ${src("world/MoselleInterieurs.ts")};
@@ -213,7 +216,7 @@ console.log("--- Partie 1 : grilles, liaisons, dialogues, sauvegarde (Node) ---"
   let traverse = true;
   for (let y = 1; y <= 50; y++) {
     let n = 0;
-    for (let x = 1; x < 71; x++) if (moselle.get(x, y) === Tile.Shallow) n++;
+    for (let x = 1; x < 71; x++) if (moselle.get(x, y) === Tile.Shallow || moselle.get(x, y) === Tile.Bridge) n++;
     if (n < 3) traverse = false;
   }
   verifie("moselle : la rivière traverse toute la carte du nord au sud (au moins 3 tuiles de large à chaque ligne)", traverse);
@@ -223,26 +226,56 @@ console.log("--- Partie 1 : grilles, liaisons, dialogues, sauvegarde (Node) ---"
   const captur = compteTuiles(moselle, Tile.CarGrey), peugeot = compteTuiles(moselle, Tile.CarAnthracite);
   verifie("moselle : Renault Captur grise (2 tuiles solides) devant la maison, au sud-ouest de la porte", captur.length === 2 && captur.every(([x, y]) => y === 29 && x >= 46 && x <= 47) && M.SOLID_TILES.has(Tile.CarGrey), JSON.stringify(captur));
   verifie("moselle : Peugeot 208 anthracite (2 tuiles solides) devant la maison, au sud-est de la porte", peugeot.length === 2 && peugeot.every(([x, y]) => y === 29 && x >= 53 && x <= 54) && M.SOLID_TILES.has(Tile.CarAnthracite), JSON.stringify(peugeot));
-  verifie("moselle : les deux voitures sont des décors (nommées, jamais tapables : aucune zone dans la carte)", M.MOSELLE_CARS.length === 2 && M.MOSELLE_CARS[0].name === "Renault Captur" && M.MOSELLE_CARS[1].name === "Peugeot 208" && !("tapZone" in moselle));
+  verifie("moselle : les deux voitures sont nommées (Renault Captur « captur », Peugeot 208 « p208 »), solides et tapables (une zone chacune)", M.MOSELLE_CARS.length === 2 && M.MOSELLE_CARS[0].name === "Renault Captur" && M.MOSELLE_CARS[0].id === "captur" && M.MOSELLE_CARS[1].name === "Peugeot 208" && M.MOSELLE_CARS[1].id === "p208" && M.MOSELLE_CAR_TAPS.length === 2);
+  // Zones de tap et points d'appui : zone = voiture élargie d'une demi-tuile, appui libre et atteignable depuis la porte
+  const zoneAttendue = { captur: [45.5, 28.5, 48.5, 30.5], p208: [52.5, 28.5, 55.5, 30.5] };
+  for (const c of M.MOSELLE_CAR_TAPS) {
+    const z = zoneAttendue[c.id];
+    verifie(`moselle : voiture ${c.id} : zone de tap = voiture + 0,5 tuile (${z.join(", ")} en tuiles)`, [c.x0 / T, c.y0 / T, c.x1 / T, c.y1 / T].every((v, i) => v === z[i]), JSON.stringify([c.x0 / T, c.y0 / T, c.x1 / T, c.y1 / T]));
+    const t = tuileDe(c.stand);
+    verifie(`moselle : voiture ${c.id} : point d'appui (${t.tx}, ${t.ty}) libre, dans la cour, à moins d'une tuile de la zone`, !moselle.collides(c.stand.x, c.stand.y, R) && moselle.get(t.tx, t.ty) === Tile.DirtPath && c.stand.x >= c.x0 && c.stand.x <= c.x1 && c.stand.y >= c.y0 && c.stand.y <= c.y1);
+    verifie(`moselle : voiture ${c.id} : point d'appui atteignable à pied depuis la porte de la maison ET depuis l'arrivée`, atteignable(moselle, h.outsideSpawn, c.stand) && atteignable(moselle, c.stand, h.outsideSpawn) && atteignable(moselle, moselle.spawn, c.stand));
+  }
+  // Les voitures restent solides et ne bloquent aucun passage : l'allée de la porte et le tour des voitures sont praticables
+  const carTiles = [...compteTuiles(moselle, Tile.CarGrey), ...compteTuiles(moselle, Tile.CarAnthracite)];
+  verifie("moselle : les 4 tuiles de voiture restent solides", carTiles.length === 4 && carTiles.every(([x, y]) => M.SOLID_TILES.has(moselle.get(x, y))));
+  verifie("moselle : on contourne les voitures (rangées y 28 et y 30 praticables d'un bout à l'autre de la cour)", atteignable(moselle, centre(44, 28), centre(56, 28)) && atteignable(moselle, centre(44, 30), centre(56, 30)) && atteignable(moselle, centre(44, 28), centre(56, 30)));
   // Arrêt de bus : absent avant la fin
   verifie("moselle : pas d'arrêt de bus avant la fin (aucune tuile Bus, simple chemin en (8, 42))", compteTuiles(moselle, Tile.Bus).length === 0 && moselle.get(8, 42) === Tile.DirtPath && !moselle.busUnlocked);
   // Atteignabilité depuis l'arrivée, avant et après l'arrêt de bus
   const dep = moselle.spawn;
-  verifie("moselle : la porte est atteignable à pied depuis l'arrivée (à gué)", atteignable(moselle, dep, { x: h.doorX, y: h.doorY }));
+  verifie("moselle : la porte est atteignable à pied depuis l'arrivée (par le pont)", atteignable(moselle, dep, { x: h.doorX, y: h.doorY }));
   verifie("moselle : le pied de la porte est atteignable", atteignable(moselle, dep, h.outsideSpawn));
-  const bfsPorte = bfs(moselle, dep, { x: h.doorX, y: h.doorY });
-  let gue = false;
-  if (bfsPorte) {
-    // Le chemin traverse la rivière : au moins un point de la polyligne tombe sur une tuile d'eau peu profonde
-    for (let i = 0; i + 1 < bfsPorte.length; i++) {
-      const a = i === 0 ? dep : bfsPorte[i - 1], b = bfsPorte[i];
+  /** Tuiles (noms) survolées par la polyligne du plus court chemin `from` -> `to`. */
+  const tuilesDuChemin = (from, to) => {
+    const vues = new Set();
+    const chemin = bfs(moselle, from, to);
+    if (!chemin) return vues;
+    for (let i = 0; i < chemin.length; i++) {
+      const a = i === 0 ? from : chemin[i - 1], b = chemin[i];
       for (let k = 0; k <= 20; k++) {
         const x = a.x + ((b.x - a.x) * k) / 20, y = a.y + ((b.y - a.y) * k) / 20;
-        if (moselle.get(Math.floor(x / T), Math.floor(y / T)) === Tile.Shallow) gue = true;
+        vues.add(Tile[moselle.get(Math.floor(x / T), Math.floor(y / T))]);
       }
     }
-  }
-  verifie("moselle : pour aller à la maison, le chemin le plus court traverse la rivière à gué", gue);
+    return vues;
+  };
+  const versMaison = tuilesDuChemin(dep, h.outsideSpawn);
+  verifie("moselle : pour aller à la maison, le plus court chemin passe par le pont, sans patauger (aucune tuile Shallow)", versMaison.has("Bridge") && !versMaison.has("Shallow"), [...versMaison].join(","));
+  // Pont : tablier de 4×2 cases sur toute la largeur de l'eau du sentier, prolongé par le sentier
+  const B = M.MOSELLE_BRIDGE;
+  const pont = compteTuiles(moselle, Tile.Bridge);
+  verifie("moselle : pont de bois = 8 tuiles Bridge, x 30-33 sur y 26-27 (4×2), rien d'autre", B.x0 === 30 && B.x1 === 33 && B.y0 === 26 && B.y1 === 27 && pont.length === 8 && pont.every(([x, y]) => x >= 30 && x <= 33 && y >= 26 && y <= 27), JSON.stringify(pont));
+  verifie("moselle : le pont est praticable et sans ralentissement (ni solide, ni portail, aucune entrée dans TILE_SPEED)", !M.SOLID_TILES.has(Tile.Bridge) && !M.PORTAL_TILES.has(Tile.Bridge) && M.TILE_SPEED[Tile.Bridge] === undefined);
+  verifie("moselle : le tablier couvre toute la rivière du sentier (aucune tuile Shallow sur y 26-27)", [26, 27].every((y) => Array.from({ length: 70 }, (_, i) => moselle.get(1 + i, y)).every((t) => t !== Tile.Shallow)));
+  verifie("moselle : le sentier prolonge le pont de chaque côté (x 29 et x 34, y 26-27)", [26, 27].every((y) => moselle.get(29, y) === Tile.DirtPath && moselle.get(34, y) === Tile.DirtPath));
+  verifie("moselle : l'eau borde le pont au nord (y 25) et au sud (y 28) : la rivière reste continue", Array.from({ length: 4 }, (_, i) => moselle.get(30 + i, 25) === Tile.Shallow && moselle.get(30 + i, 28) === Tile.Shallow).every(Boolean));
+  verifie("moselle : le pont se traverse d'un bout à l'autre à pied sur ses deux rangées", [26, 27].every((ty) => atteignable(moselle, centre(29, ty), centre(34, ty))));
+  // Rivière hors pont : toujours franchissable à gué, ralentissante
+  const gueDepart = centre(28, 23), gueArrivee = centre(41, 23);
+  const gue = tuilesDuChemin(gueDepart, gueArrivee);
+  verifie("moselle : hors du pont la rivière reste franchissable à gué (chemin 28,23 -> 41,23 par des tuiles Shallow), ralentissante x0,72", atteignable(moselle, gueDepart, gueArrivee) && gue.has("Shallow") && !gue.has("Bridge") && M.TILE_SPEED[Tile.Shallow] === 0.72, [...gue].join(","));
+  verifie("moselle : la rivière reste franchissable à gué juste au nord et au sud du pont (y 24 et y 30)", [24, 30].every((ty) => atteignable(moselle, centre(28, ty), centre(38, ty))));
   moselle.unlockBus();
   const bus = compteTuiles(moselle, Tile.Bus);
   verifie("moselle : après unlockBus, un seul arrêt de bus, au sud-ouest (8, 42), portail non solide", bus.length === 1 && bus[0][0] === 8 && bus[0][1] === 42 && M.PORTAL_TILES.has(Tile.Bus) && !M.SOLID_TILES.has(Tile.Bus) && moselle.busUnlocked, JSON.stringify(bus));
@@ -313,6 +346,44 @@ console.log("--- Partie 1 : grilles, liaisons, dialogues, sauvegarde (Node) ---"
   verifie("bureauMoselle : grand bureau au fond (>= 14 tuiles solides), PC fixe et PC portable posés dessus, aucun PNJ", compteTuiles(bureau, Tile.StudyDesk).length >= 14 && bureau.towerPc.y < 2 * T && bureau.laptop.y < 2 * T && bureau.towerPc.x !== bureau.laptop.x);
   verifie("salleDeBain : douche, baignoire et vasques (solides)", compteTuiles(sdb, Tile.Shower).length >= 2 && compteTuiles(sdb, Tile.Bathtub).length >= 2 && compteTuiles(sdb, Tile.KitchenUnit).length >= 2 && [Tile.Shower, Tile.Bathtub].every((t) => M.SOLID_TILES.has(t)));
   verifie("jardinMoselle : pommier, terrasse avec une table, cuisine d'extérieur, trampoline", compteTuiles(jardin, Tile.Tree).length >= 1 && compteTuiles(jardin, Tile.WarmPavement).length > 30 && compteTuiles(jardin, Tile.TableWhite).length === 2 && compteTuiles(jardin, Tile.KitchenUnit).length >= 3 && compteTuiles(jardin, Tile.Trampoline).length === 4);
+  // Potager du jardin : enclos x 16-22, y 5-11, quatre carrés de 2×2, deux allées en croix, deux entrées
+  {
+    const P = M.POTAGER;
+    verifie("jardinMoselle : potager = enclos de 7×7 cases (x 16-22, y 5-11), entrées ouest (16, 8) et sud (19, 11)", P.x0 === 16 && P.y0 === 5 && P.x1 === 22 && P.y1 === 11 && M.POTAGER_PORTE_OUEST.tx === 16 && M.POTAGER_PORTE_OUEST.ty === 8 && M.POTAGER_PORTE_SUD.tx === 19 && M.POTAGER_PORTE_SUD.ty === 11);
+    const clotureAttendue = [];
+    for (let x = 16; x <= 22; x++) for (const y of [5, 11]) if (!(x === 19 && y === 11)) clotureAttendue.push(`${x},${y}`);
+    for (let y = 6; y <= 10; y++) for (const x of [16, 22]) if (!(x === 16 && y === 8)) clotureAttendue.push(`${x},${y}`);
+    const cloture = compteTuiles(jardin, Tile.GardenFence).map(([x, y]) => `${x},${y}`);
+    verifie("jardinMoselle : clôture basse sur le pourtour de l'enclos, 22 tuiles, ouverte aux deux entrées seulement", cloture.length === 22 && clotureAttendue.every((c) => cloture.includes(c)), cloture.length + " tuiles");
+    const carres = { VegTomato: [17, 6, 18, 7], VegSalad: [20, 6, 21, 7], VegCarrot: [17, 9, 18, 10], VegBeans: [20, 9, 21, 10] };
+    for (const [nom, [x0, y0, x1, y1]] of Object.entries(carres)) {
+      const l = compteTuiles(jardin, Tile[nom]);
+      const attendu = [];
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) attendu.push(`${x},${y}`);
+      verifie(`jardinMoselle : carré ${nom} = 4 tuiles solides aux cases (${x0}-${x1}, ${y0}-${y1})`, l.length === 4 && l.every(([x, y]) => attendu.includes(`${x},${y}`)) && M.SOLID_TILES.has(Tile[nom]), JSON.stringify(l));
+    }
+    // Allées : croix de terre battue (colonne 19 et rangée 8) + entrées ; rien d'autre en terre battue dans le jardin
+    const terre = compteTuiles(jardin, Tile.DirtPath).map(([x, y]) => `${x},${y}`);
+    const alleesAttendues = [];
+    for (let y = 6; y <= 11; y++) alleesAttendues.push(`19,${y}`);
+    for (let x = 16; x <= 21; x++) if (x !== 19) alleesAttendues.push(`${x},8`);
+    verifie("jardinMoselle : allées de terre battue en croix (colonne 19, rangée 8), entrées comprises : 11 tuiles non solides", terre.length === 11 && alleesAttendues.every((c) => terre.includes(c)) && !M.SOLID_TILES.has(Tile.DirtPath), terre.join(" "));
+    verifie("jardinMoselle : brouette (15, 10) et arrosoir (21, 12) hors de l'enclos, solides", jardin.get(15, 10) === Tile.Wheelbarrow && jardin.get(21, 12) === Tile.WateringCan && compteTuiles(jardin, Tile.Wheelbarrow).length === 1 && compteTuiles(jardin, Tile.WateringCan).length === 1 && M.SOLID_TILES.has(Tile.Wheelbarrow) && M.SOLID_TILES.has(Tile.WateringCan));
+    // Rien de ce qui existait n'a bougé : pommier, terrasse, cuisine, trampoline, fleurs, entrée
+    verifie("jardinMoselle : pommier (25, 6), terrasse (90 dalles), cuisine d'extérieur (3-6, 8), trampoline (22-23, 15-16), huit fleurs, sortie (0, 12) intacts", jardin.get(25, 6) === Tile.Tree && compteTuiles(jardin, Tile.WarmPavement).length === 90 && [3, 4, 5, 6].every((x) => jardin.get(x, 8) === Tile.KitchenUnit) && compteTuiles(jardin, Tile.Trampoline).length === 4 && compteTuiles(jardin, Tile.Flower).length === 8 && jardin.get(0, 12) === Tile.Exit);
+    const boite = { x0: P.x0 - 1, y0: P.y0 - 1, x1: P.x1 + 1, y1: P.y1 + 1 };
+    const dehors = (x0, y0, x1, y1) => x1 < boite.x0 || x0 > boite.x1 || y1 < boite.y0 || y0 > boite.y1;
+    verifie("jardinMoselle : potager à plus d'une case de la terrasse, du pommier, de la cuisine d'extérieur et du trampoline, loin de l'entrée (0, 12)", dehors(2, 7, 11, 16) && dehors(25, 6, 25, 6) && dehors(3, 8, 6, 8) && dehors(22, 15, 23, 16) && P.x0 >= 10);
+    // Atteignabilité : entrées, allées, pourtour des carrés, brouette/arrosoir, terrasse, trampoline, pommier, depuis l'arrivée
+    const stands = { "entrée ouest (16, 8)": centre(16, 8), "entrée sud (19, 11)": centre(19, 11), "croisement des allées (19, 8)": centre(19, 8), "allée nord (19, 6)": centre(19, 6), "allée est (21, 8)": centre(21, 8), "allée sud (19, 10)": centre(19, 10), "allée ouest (17, 8)": centre(17, 8), "devant l'entrée ouest (15, 8)": centre(15, 8), "devant l'entrée sud (19, 12)": centre(19, 12), "à côté de la brouette (15, 9)": centre(15, 9), "à côté de l'arrosoir (20, 12)": centre(20, 12), "pied du pommier (25, 7)": centre(25, 7), "terrasse (6, 13)": { x: jardin.table.x, y: jardin.table.y + 2 * T }, "trampoline": { x: jardin.trampoline.x - 2 * T, y: jardin.trampoline.y } };
+    for (const [nom, pt] of Object.entries(stands)) verifie(`jardinMoselle : ${nom} atteignable à pied depuis l'arrivée`, atteignable(jardin, jardin.spawn, pt) && atteignable(jardin, pt, jardin.spawn));
+    const r = remplit(jardin, jardin.spawn);
+    const fleurs = compteTuiles(jardin, Tile.Flower);
+    verifie("jardinMoselle : les huit fleurs sont atteignables à pied", fleurs.every(([x, y]) => r.at((x + 0.5) * T, (y + 0.5) * T)));
+    // L'enclos est traversable : de l'entrée ouest à l'entrée sud en passant par les allées (sans jamais fouler un carré)
+    const chemin = bfs(jardin, centre(16, 8), centre(19, 11));
+    verifie("jardinMoselle : on traverse le potager par les allées (entrée ouest -> entrée sud) sans toucher un carré", chemin !== null);
+  }
   // Aucun objet : ni ramassable ni PC lié à celui de DLR
   const decorTapable = ["deskPickup", "keyTable", "garden", "paellaTable", "picnicTable", "props"].filter((k) => NEUF.some((id) => k in CARTES[id]));
   verifie("Moselle : aucun objet ramassable ni zone de quête (rien à ramasser, PC sans lien avec celui de DLR)", decorTapable.length === 0 && !Object.keys(M.ITEMS).some((k) => /moselle|chatchoux|choupisson_pc/.test(k)), decorTapable.join(","));
@@ -718,14 +789,95 @@ console.log("C. Arrêt de bus inactif avant la fin");
 console.log("D. Marche jusqu'à la maison");
 {
   const h = moselle.house;
+  // Retour au point d'arrivée (le test C a mené Poulpette à l'arrêt de bus, au sud) : le trajet vers la maison est celui d'un joueur qui vient d'arriver
+  await marcheVers(moselle.spawn, { tol: 8 });
+  tuilesVues.clear();
   const t0 = Date.now();
   await marcheVers(h.outsideSpawn);
   await p.screenshot({ path: `${OUT}/moselle-devant-maison.png` });
-  verifie("D. la rivière a été traversée à gué (tuile Shallow foulée, Poulpette arrive de l'autre côté)", tuilesVues.has("Shallow") && (await etat()).tx > 40, `${[...tuilesVues].join(",")} en ${Math.round((Date.now() - t0) / 1000)} s`);
-  // Voitures : tapées, elles ne répondent pas (décor non tapable)
-  const captur = { x: 47 * T, y: 29.5 * T };
-  await tapeMonde(captur);
-  verifie("D. une voiture tapée ne déclenche aucun dialogue (décor non tapable)", !(await dialogueOuvert()));
+  verifie("D. la rivière a été traversée par le pont (tuile Bridge foulée, aucune tuile Shallow, Poulpette arrive de l'autre côté)", tuilesVues.has("Bridge") && !tuilesVues.has("Shallow") && (await etat()).tx > 40, `${[...tuilesVues].join(",")} en ${Math.round((Date.now() - t0) / 1000)} s`);
+  // Voitures tapables : zone, portée, premier tap / retap, sauvegarde inchangée
+  {
+    const lireEtat = async () => {
+      const sv = await lireSave();
+      return JSON.stringify({ k: Object.keys(sv).sort(), inventory: sv.inventory, quests: sv.quests, flags: sv.flags, spawnsKilled: sv.spawnsKilled, nodesTaken: sv.nodesTaken, house: sv.house, settings: sv.settings });
+    };
+    const avant = await lireEtat();
+    /** Vrai si la réplique est à l'écran, d'un seul bloc ou découpée en lignes par le retour à la ligne de la boîte. */
+    const ligneAffichee = (ligne) =>
+      p.evaluate((l) => {
+        const vus = [...window.__seen];
+        if (vus.some((s) => s.includes(l))) return true;
+        const frags = vus.filter((s) => s.length > 2 && l.includes(s));
+        return l.split(" ").every((m) => frags.some((f) => f.split(" ").includes(m)));
+      }, ligne);
+    const dialogueCarte = async (nom, titre, lignes) => {
+      verifie(`${nom} : boîte ouverte`, await dialogueOuvert());
+      verifie(`${nom} : titre « ${titre} »`, await texteVu(titre));
+      for (let i = 0; i < lignes.length; i++) {
+        verifie(`${nom} : réplique ${i + 1}/${lignes.length} affichée`, await ligneAffichee(lignes[i]), lignes[i]);
+        await oublieTextes();
+        await tapDialogue();
+      }
+      verifie(`${nom} : boîte refermée après ${lignes.length} réplique(s)`, !(await dialogueOuvert()));
+    };
+    const TEXTES = {
+      captur: { titre: "Le Renault Captur", first: ["Le Captur gris : un coffre immense, des sièges moelleux. La voiture des grands déménagements.", "Poulpette y a voyagé sur une pile de cartons, ventouses collées au pare-brise.", "Choupisson y a oublié sa veste, évidemment. Le siège arrière en parle encore."], repeat: ["Poulpette tapote la portière. Pour une fois, c'est elle qui est arrivée la première."] },
+      p208: { titre: "La Peugeot 208", first: ["Petite, vive, anthracite : la Peugeot 208 adore les virages. Poulpette, beaucoup moins.", "Sur la route des vacances, radio à fond : tout le monde chantait faux, même la pieuvre.", "Un soir de pluie, tout le monde est rentré trempé en riant. Le siège avant sèche encore."], repeat: ["Poulpette fredonne le refrain du voyage. La 208 se tait, mais ses phares ont l'air de sourire."] }
+    };
+    // Les textes du jeu sont exactement ceux validés (même ponctuation, mêmes apostrophes)
+    const jeu = readFileSync(join(racine, "src/game/Game.ts"), "utf8");
+    const doc = readFileSync(join(racine, "GAME_DESIGN.md"), "utf8").replace(/\s+/g, " "); // la doc retourne à la ligne en cours de réplique
+    const toutes = Object.values(TEXTES).flatMap((t) => [t.titre, ...t.first, ...t.repeat]);
+    verifie("D. voitures : titres et répliques présents tels quels dans Game.ts ET dans GAME_DESIGN.md", toutes.every((t) => jeu.includes(JSON.stringify(t)) && doc.includes(t)), JSON.stringify(toutes.filter((t) => !jeu.includes(JSON.stringify(t)) || !doc.includes(t))));
+    verifie("D. voitures : chaque réplique ≤ 120 caractères", toutes.every((t) => t.length <= 120), String(Math.max(...toutes.map((t) => t.length))));
+
+    // Trop loin : devant la porte (50, 27), la Captur est à plus d'une tuile de sa zone -> rien
+    await oublieTextes();
+    await tapeMonde({ x: 47 * T, y: 29.5 * T });
+    verifie("D. voiture tapée de trop loin (Poulpette devant la porte, > 1 tuile de la zone) : aucune boîte", !(await dialogueOuvert()));
+    // Au pied de la Captur, hors zone : un tap ailleurs ne déclenche rien
+    const cap = M.MOSELLE_CAR_TAPS.find((c) => c.id === "captur"), peu = M.MOSELLE_CAR_TAPS.find((c) => c.id === "p208");
+    const r1 = await marcheVers(cap.stand);
+    const sc = await etat();
+    verifie("D. Captur : Poulpette arrive à pied au point d'appui (46, 28)", r1.ok && sc.tx === 46 && sc.ty === 28, JSON.stringify(sc));
+    await oublieTextes();
+    await tapeMonde({ x: 46.5 * T, y: 27 * T });
+    verifie("D. tap hors zone (la cour au nord de la Captur) : aucune boîte", !(await dialogueOuvert()));
+    await tapeMonde({ x: 53.5 * T, y: 29.5 * T });
+    verifie("D. Peugeot tapée depuis la Captur (7 cases plus loin) : aucune boîte", !(await dialogueOuvert()));
+    await oublieTextes();
+    await tapeMonde({ x: 47 * T, y: 29.5 * T });
+    await dialogueCarte("D. Captur (1er tap)", TEXTES.captur.titre, TEXTES.captur.first);
+    await oublieTextes();
+    await tapeMonde({ x: 46.5 * T, y: 29.5 * T });
+    await dialogueCarte("D. Captur (retap)", TEXTES.captur.titre, TEXTES.captur.repeat);
+    await oublieTextes();
+    await tapeMonde({ x: 47.5 * T, y: 29.5 * T });
+    verifie("D. Captur (3e tap) : encore la variante courte", (await dialogueOuvert()) && (await ligneAffichee(TEXTES.captur.repeat[0])));
+    await tapDialogue();
+    // Peugeot 208
+    const r2 = await marcheVers(peu.stand);
+    const sp = await etat();
+    verifie("D. Peugeot : Poulpette arrive à pied au point d'appui (53, 28)", r2.ok && sp.tx === 53 && sp.ty === 28, JSON.stringify(sp));
+    await oublieTextes();
+    await tapeMonde({ x: 54 * T, y: 29.5 * T });
+    await dialogueCarte("D. Peugeot (1er tap)", TEXTES.p208.titre, TEXTES.p208.first);
+    await oublieTextes();
+    await tapeMonde({ x: 53.5 * T, y: 29.5 * T });
+    await dialogueCarte("D. Peugeot (retap)", TEXTES.p208.titre, TEXTES.p208.repeat);
+    // Les voitures restent solides : marcher dessus est impossible
+    await joystick(0, 1, 1); // plein sud, droit sur la Peugeot, pendant 1,2 s
+    await pause(1200);
+    const sb = await etat();
+    await lache();
+    verifie("D. les voitures restent solides (poussée plein sud sur la Peugeot : Poulpette reste à la rangée 28)", sb.ty === 28 && sb.y <= 29 * T - R + 1, JSON.stringify(sb));
+    // Sauvegarde : aucune écriture liée aux voitures
+    await pause(6200); // autosave inconditionnelle (5 s)
+    const apres = await lireEtat();
+    verifie("D. voitures : sauvegarde inchangée (mêmes clés, sac, quêtes, flags, monstres, nœuds) et aucune clé « voiture »", apres === avant && !/voiture|captur|p208|moselleCar/i.test(Object.keys(await lireSave()).join(",")), apres === avant ? "" : `${avant}\n${apres}`);
+  }
+  await marcheVers(h.outsideSpawn);
   await marcheVers({ x: h.doorX, y: h.doorY - 4 });
   verifie("D. marche jusqu'à la porte : entrée dans le Grand salon", await attendCarte("salonMoselle", 4000), JSON.stringify(await etat()));
   await pause(1200);
@@ -751,6 +903,23 @@ console.log("E. Visite de la maison");
   await marcheVers({ x: jardin.table.x, y: jardin.table.y + 2 * T });
   await marcheVers({ x: jardin.trampoline.x - 2 * T, y: jardin.trampoline.y });
   verifie("E. jardin : terrasse et trampoline atteignables, aucun dialogue, aucune sortie sur l'extérieur", (await etat())?.map === "jardinMoselle" && !(await dialogueOuvert()));
+  // Potager : entrée ouest, croisement des allées, entrée sud ; les carrés sont du décor muet
+  {
+    const r1 = await marcheVers(centre(16, 8));
+    const r2 = await marcheVers(centre(19, 8));
+    const s = await etat();
+    verifie("E. potager : Poulpette entre par l'ouest et arrive au croisement des allées (19, 8), sur la terre battue", r1.ok && r2.ok && s.tx === 19 && s.ty === 8 && s.tile === "DirtPath", JSON.stringify(s));
+    const buf = await p.screenshot({ path: `${OUT}/moselle-potager.png` });
+    const cultures = { tomates: compte(buf, "d63a2e"), salades: compte(buf, "a6e06a"), carottes: compte(buf, "f08a3c"), haricots: compte(buf, "b9d65a") };
+    verifie("E. potager : cultures visibles à l'écran (tomates rouges, salades vert clair, carottes orange, haricots)", cultures.tomates > 40 && cultures.salades > 40 && cultures.carottes > 40 && cultures.haricots > 20, JSON.stringify(cultures));
+    await oublieTextes();
+    await tapeMonde(centre(17, 6));
+    await tapeMonde(centre(20, 10));
+    verifie("E. potager : taper les carrés ne déclenche rien (décor muet, aucun dialogue)", !(await dialogueOuvert()));
+    const r3 = await marcheVers(centre(19, 12));
+    const s3 = await etat();
+    verifie("E. potager : ressortie par l'entrée sud, aucun dialogue, toujours dans le jardin", r3.ok && s3.map === "jardinMoselle" && s3.ty === 12 && !(await dialogueOuvert()), JSON.stringify(s3));
+  }
   const sortie = jardin.links[0];
   await marcheVers(centre(sortie.tx, sortie.ty));
   verifie("E. la sortie du jardin ramène au salon (jamais à l'extérieur)", await attendCarte("salonMoselle", 4000), JSON.stringify(await etat()));

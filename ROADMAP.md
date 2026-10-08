@@ -1178,7 +1178,7 @@ porte d'entrée, mur sud du salon ; jardin accessible uniquement depuis le
 salon ; rivière en eau peu profonde qui ralentit sans bloquer ; PC avec
 Minecraft de DLR non lié au PC portable gris ; veste de Choupisson non
 retirée du Sac ; voitures : Renault Captur **grise** et Peugeot 208
-**anthracite**, décor non tapable ; seule la discussion du salon déclenche la
+**anthracite**, solides et **tapables** (décision du 08/10/2026) ; seule la discussion du salon déclenche la
 fin ; anciennes sauvegardes de test sans importance (reset total). **Rien
 d'ouvert** (GAME_DESIGN.md, section 6, « Questions ouvertes »).
 
@@ -1219,9 +1219,16 @@ maintenant.
       (580, 372)), arrivée au pied de l'arrêt de bus sans rejouer
       la quête ; `smoke_carte_monde.mjs` étendu à 8 destinations.
 - [ ] Décors d'ambiance tapables (optionnels, proposition) : pommier,
-      trampoline, cuisine d'extérieur, étagères, télé, PC (pas les voitures,
-      non tapables). **Non faits** : textes non écrits, à demander au
-      `narrative-designer` si l'utilisateur les veut.
+      trampoline, cuisine d'extérieur, étagères, télé, PC. **Non faits** :
+      textes non écrits, à demander au `narrative-designer` si l'utilisateur
+      les veut.
+- [x] **Voitures tapables** (décision du 08/10/2026) : Renault Captur et
+      Peugeot 208, solides, zone de tap = voiture + 0,5 tuile, appuis (46, 28)
+      et (53, 28), texte complet puis variante courte, suivi en mémoire
+      (`MOSELLE_CAR_TAPS`, `Game.ts::tapMoselleCar`), rien en sauvegarde.
+- [x] **Pont** sur la rivière (`Tile.Bridge`, x 30-33, y 26-27, sans
+      ralentissement) et **potager** du jardin (enclos x 16-22, y 5-11, quatre
+      carrés, brouette, arrosoir), placeholders. Test : `smoke_moselle.mjs`.
 - [x] Test de fumée `scripts/smoke_moselle.mjs` (arrivée, pièces atteignables,
       PNJ aux bons endroits, Petit-Choupisson absent de Belval, fin).
 - [x] Mettre à jour CLAUDE.md, README.md, GAME_DESIGN.md et CHANGELOG.md au
@@ -1232,14 +1239,29 @@ repli placeholder ; **tout le reste avant ChatChoux et Choupisson**) :
 - [ ] `map_moselle` **2304×1664** (rivière, herbe, magnifiques maisons
       inaccessibles, maison de ChatChoux et Choupisson, jardin d'Éden). ⚠️ La
       plus grande carte peinte du jeu (≈ 15 Mo décodée) : vérifier la mémoire
-      et le 60 fps sur Android milieu de gamme.
-- [ ] Les deux voitures devant la maison : **Renault Captur grise** et
-      **Peugeot 208 anthracite** (peintes dans la carte, décor non tapable).
+      et le 60 fps sur Android milieu de gamme. **Doit montrer le pont de
+      bois** : tablier de planches de 4×2 cases, **x 30-33, y 26-27** (toute
+      la largeur de l'eau du chemin), prolongé par le chemin de terre aux
+      colonnes 29 et 34, petites rambardes sur les bords nord (y 26) et sud
+      (y 27) ; le reste de la rivière reste de l'eau peu profonde (gué).
+- [ ] Les deux voitures devant la maison : **Renault Captur grise** (cases
+      (46-47, 29)) et **Peugeot 208 anthracite** (cases (53-54, 29)), peintes
+      dans la carte ; solides et **tapables** (zones de tap en code, rien à
+      livrer en plus).
 - [ ] `map_salon_moselle` **768×512** : grande télé, beau canapé, beau fauteuil,
       belle cuisine ouverte, belle table à manger, belle étagère à souvenirs,
       escalier.
 - [ ] `map_jardin_moselle` **1024×768** : pommier, belle terrasse avec table,
-      cuisine d'extérieur, trampoline.
+      cuisine d'extérieur, trampoline, et le **potager** : enclos de 7×7
+      cases **x 16-22, y 5-11** (pixels 512-735, 160-383), clôture basse de
+      bois avec deux entrées (ouest (16, 8), sud (19, 11)), deux allées de
+      terre battue en croix (colonne 19, rangée 8), quatre carrés surélevés
+      de 2×2 en bois : **tomates** rouges sur tuteurs (17-18, 6-7),
+      **salades** vert clair (20-21, 6-7), **carottes** aux collets orange
+      (17-18, 9-10), **haricots** grimpants sur piquets (20-21, 9-10) ;
+      **brouette** (15, 10) et **arrosoir** (21, 12) hors de l'enclos. Les
+      carrés, la clôture, la brouette et l'arrosoir sont solides : la grille
+      du jeu fait foi (`dump_map.ts jardinMoselle`).
 - [ ] `map_couloir_moselle` **704×192** (cinq portes, escalier).
 - [ ] `map_chambre_couple` **576×384** : lit king size, étagère à souvenirs
       (autre que celle du salon), photos partout (des humains).
