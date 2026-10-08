@@ -138,6 +138,11 @@ export const SPRITES = {
   npc_proprietaire: S("npc_proprietaire.png", 4, 192, 288, 64, 96),
   npc_serveuse: S("npc_serveuse.png", 4, 192, 288, 64, 96),
   npc_bebe_poulpette: S("npc_bebe_poulpette.png", 4, 192, 192, 64, 64),
+  // ChatChoux et Choupisson (salon de la maison de la Moselle, dernière carte) :
+  // humains, gabarit de Christof ; PAS encore dessinés (repli placeholder). À
+  // dessiner EN DERNIER, d'après une photo fournie par l'utilisateur.
+  npc_chatchoux: S("npc_chatchoux.png", 4, 192, 288, 64, 96),
+  npc_choupisson: S("npc_choupisson.png", 4, 192, 288, 64, 96),
   // Tuiles
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
   // tuiles et dessinée à la taille de la carte en unités monde (deux derniers
@@ -181,6 +186,20 @@ export const SPRITES = {
   map_hotel_soller: S("map_hotel_soller.png", 1, 512, 352, 512, 352), // 16×11
   map_chambre44: S("map_chambre44.png", 1, 320, 224, 320, 224), // 10×7
   map_restaurant_paella: S("map_restaurant_paella.png", 1, 512, 352, 512, 352), // 16×11
+  // Est de la Moselle frontalière (dernière carte) et les huit pièces de la
+  // maison : PAS encore dessinées (planches non déclarées dans assets.json,
+  // repli sur le rendu par tuiles). Taille dessinée = taille de la carte en
+  // unités monde (`Game.ts::MAP_BACKGROUNDS`). map_moselle est la plus grande
+  // carte peinte du jeu (≈ 15 Mo décodée) : à vérifier sur Android milieu de gamme.
+  map_moselle: S("map_moselle.png", 1, 2304, 1664, 2304, 1664), // 72×52
+  map_salon_moselle: S("map_salon_moselle.png", 1, 768, 512, 768, 512), // 24×16
+  map_jardin_moselle: S("map_jardin_moselle.png", 1, 1024, 768, 1024, 768), // 32×24
+  map_couloir_moselle: S("map_couloir_moselle.png", 1, 704, 192, 704, 192), // 22×6
+  map_chambre_couple: S("map_chambre_couple.png", 1, 576, 384, 576, 384), // 18×12
+  map_chambre_poulpette: S("map_chambre_poulpette.png", 1, 448, 320, 448, 320), // 14×10
+  map_deuxieme_chambre: S("map_deuxieme_chambre.png", 1, 448, 320, 448, 320), // 14×10
+  map_bureau_moselle: S("map_bureau_moselle.png", 1, 448, 320, 448, 320), // 14×10
+  map_salle_de_bain: S("map_salle_de_bain.png", 1, 384, 288, 384, 288), // 12×9
 
   tile_grass: S("tile_grass.png"),
   tile_flower: S("tile_flower.png"),
@@ -304,6 +323,8 @@ export const SPRITES = {
   // Audun-le-Tiche et Port de Sóller : pas encore dessinés (pastille placeholder)
   map_marker_audun: S("map_marker_audun.png", 3, 32, 32, 32, 32),
   map_marker_soller: S("map_marker_soller.png", 3, 32, 32, 32, 32),
+  // Est de la Moselle frontalière : pas encore dessiné (pastille placeholder)
+  map_marker_moselle: S("map_marker_moselle.png", 3, 32, 32, 32, 32),
   // Mini-Poulpette dédiée à la carte du monde (24×24, bas ligne 21, 4 frames
   // de respiration) ; sans elle, `WorldMapPanel` retombe sur `poulpette_idle`
   // à 1:1 (jamais réduite).

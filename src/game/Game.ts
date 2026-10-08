@@ -8,7 +8,7 @@ import {
   Tile,
   VISIBLE_TILES_Y
 } from "./constants";
-import { GameMap } from "./world/GameMap";
+import { GameMap, type MapLink } from "./world/GameMap";
 import { GuilisIsland } from "./world/GuilisIsland";
 import { DodoIsland } from "./world/DodoIsland";
 import { HomeInterior } from "./world/HomeInterior";
@@ -33,6 +33,17 @@ import { Soller, SOLLER_MONSTER_SPAWNS } from "./world/Soller";
 import { HotelSollerInterior } from "./world/HotelSollerInterior";
 import { Chambre44Interior } from "./world/Chambre44Interior";
 import { RestaurantPaellaInterior } from "./world/RestaurantPaellaInterior";
+import { Moselle, MOSELLE_CARS } from "./world/Moselle";
+import {
+  BureauMoselleInterior,
+  ChambreCoupleInterior,
+  ChambrePoulpetteInterior,
+  CouloirMoselleInterior,
+  DeuxiemeChambreInterior,
+  JardinMoselleInterior,
+  SalleDeBainInterior,
+  SalonMoselleInterior
+} from "./world/MoselleInterieurs";
 import { ATTACK_MIN_DOT, ATTACK_REACH, Player } from "./entities/Player";
 import { Npc } from "./entities/Npc";
 import { Monster, MONSTER_KINDS, type MonsterKindId } from "./entities/Monster";
@@ -70,6 +81,7 @@ import {
   type LuxembourgQuest,
   type MajorqueQuest,
   type MapId,
+  type MoselleQuest,
   type NormandyQuest,
   type SaveData,
   type VoyageQuest,
@@ -228,7 +240,16 @@ const MAP_BACKGROUNDS: Partial<Record<MapId, SpriteId>> = {
   soller: "map_soller",
   hotelSoller: "map_hotel_soller",
   chambre44: "map_chambre44",
-  restaurantPaella: "map_restaurant_paella"
+  restaurantPaella: "map_restaurant_paella",
+  moselle: "map_moselle",
+  salonMoselle: "map_salon_moselle",
+  jardinMoselle: "map_jardin_moselle",
+  couloirMoselle: "map_couloir_moselle",
+  chambreCouple: "map_chambre_couple",
+  chambrePoulpette: "map_chambre_poulpette",
+  deuxiemeChambre: "map_deuxieme_chambre",
+  bureauMoselle: "map_bureau_moselle",
+  salleDeBain: "map_salle_de_bain"
 };
 
 /**
@@ -243,7 +264,15 @@ const DARK_BACKDROP_MAPS: ReadonlySet<MapId> = new Set<MapId>([
   "carrefour",
   "hotelSoller",
   "chambre44",
-  "restaurantPaella"
+  "restaurantPaella",
+  "salonMoselle",
+  "jardinMoselle",
+  "couloirMoselle",
+  "chambreCouple",
+  "chambrePoulpette",
+  "deuxiemeChambre",
+  "bureauMoselle",
+  "salleDeBain"
 ]);
 
 /** Planche de sprites par type de ressource ramassable. */
@@ -628,13 +657,61 @@ const BEBE_POULPETTE_LINES = [
   "On rentre ensemble ? Dis oui, dis oui !",
   "Poulpette : Oui ! Allons les retrouver, toutes les deux !"
 ];
-// TODO(narrative) / DERNIÈRE CARTE : « Est de la Moselle frontalière » n'est pas
-// implémentée. Écran de fin provisoire : le fondu ramène devant l'hôtel et ce
-// message s'affiche. À remplacer par le fondu vers la vraie dernière carte.
-const FIN_PROVISOIRE = [
-  "Poulpette et Bébé-Poulpette rentrent ensemble, vers l'est de la Moselle frontalière.",
-  "À suivre…"
+
+// ---- Est de la Moselle frontalière (dernière carte, fin du jeu) ----------------
+// Dialogues FINAUX de GAME_DESIGN.md section 6 (validés par l'utilisateur, ≤120
+// caractères par réplique), sauf l'indice d'arrivée, provisoire.
+// TODO(narrative) : indice d'arrivée, la doc n'écrit aucun texte pour l'arrivée.
+const MOSELLE_ARRIVEE_INDICE = "Direction : la maison de ChatChoux et Choupisson, à l'est !";
+const MOSELLE_TITRE_SCENE = "ChatChoux et Choupisson";
+/** Les trois échanges courts de la scène du salon, qui s'enchaînent. */
+const MOSELLE_SCENE: ReadonlyArray<string[]> = [
+  // échange 1 (retrouvailles)
+  [
+    "ChatChoux : Poulpette ?! C'est bien toi ?",
+    "Choupisson : Ma petite pieuvre ! Tu nous as retrouvés !",
+    "Poulpette : Je vous ai cherchés partout ! Même à Majorque !",
+    "ChatChoux : Quel voyage ! Viens, assieds-toi avec nous."
+  ],
+  // échange 2 (aventures de jeunesse)
+  [
+    "ChatChoux : On a fini nos études en Normandie, tu sais.",
+    "Choupisson : Puis un stage au Luxembourg. Un tout petit pays !",
+    "ChatChoux : Et moi, un stage en Allemagne, avec plein de robots.",
+    "Choupisson : Audun, bof. Mais Majorque, quel soleil !",
+    "ChatChoux : Quelle belle jeunesse, tous ces voyages !"
+  ],
+  // échange 3 (le foyer), puis fondu vers l'écran « Fin »
+  [
+    "Choupisson : Maintenant, on est rentrés. Enfin chez nous.",
+    "ChatChoux : Une maison, un jardin, un pommier, un trampoline !",
+    "Choupisson : Et une chambre aux couleurs de la mer, pour toi !",
+    "Poulpette : Je suis tellement contente de vous voir !",
+    "ChatChoux : Nous aussi. On est enfin heureux, ici."
+  ]
 ];
+/** Répliques de boucle, une fois la fin vue (`capMoselle.step >= 2`). */
+const MOSELLE_BOUCLE_COUPLE = [
+  "ChatChoux : Reste autant que tu veux, petite pieuvre.",
+  "Choupisson : On est bien, ici. Pas besoin de partir !"
+];
+const MOSELLE_BEBE_LINES = [
+  "Bloup ! Regarde, il y a des photos partout !",
+  "Ils sont si contents que tu sois là, grande sœur.",
+  "J'espère que tu vas rester longtemps. Bloup !"
+];
+const MOSELLE_BEBE_BOUCLE = ["Bloup ! Reste encore un peu, grande sœur."];
+const MOSELLE_PETIT_LINES = [
+  "Ça alors ! Poulpette ! Cette fois, je finis ma phrase !",
+  "À Belval, je voulais dire : ils sont partis à Audun !",
+  "Mais tu les as trouvés quand même. Bravo !",
+  "Moi, j'ai une chambre ici. Je ne bouge plus. Enfin... presque."
+];
+const MOSELLE_PETIT_BOUCLE = ["Ça alors ! Toujours là, Poulpette ? Moi aussi !"];
+/** Durée (s) avant laquelle l'écran « Fin » ignore les taps (le mot a le temps d'apparaître). */
+const FIN_TAP_DELAY = 3;
+/** Durée (s) du fondu au noir de l'écran « Fin ». */
+const FIN_FADE = 1.4;
 
 const CHOUETTE_INTRO = [
   "Hou-hou… ? Oh, une petite bulle toute blanche. Bienvenue, bienvenue.",
@@ -702,6 +779,15 @@ export class Game {
     hotelSoller: HotelSollerInterior;
     chambre44: Chambre44Interior;
     restaurantPaella: RestaurantPaellaInterior;
+    moselle: Moselle;
+    salonMoselle: SalonMoselleInterior;
+    jardinMoselle: JardinMoselleInterior;
+    couloirMoselle: CouloirMoselleInterior;
+    chambreCouple: ChambreCoupleInterior;
+    chambrePoulpette: ChambrePoulpetteInterior;
+    deuxiemeChambre: DeuxiemeChambreInterior;
+    bureauMoselle: BureauMoselleInterior;
+    salleDeBain: SalleDeBainInterior;
   };
   private currentMapId: MapId = "guilis";
   private map: GameMap;
@@ -729,6 +815,13 @@ export class Game {
   private capDlr: DlrQuest = { stage: "none", step: 0, kehrbots: 0, chariots: 0 };
   private capAudun: AudunQuest = { stage: "none", step: 0 };
   private capMajorque: MajorqueQuest = { stage: "none", step: 0 };
+  private capMoselle: MoselleQuest = { stage: "none", step: 0 };
+  /**
+   * Écran « Fin » plein écran (fin du jeu) : ouvert à la fin de la scène du
+   * salon, fermé par un tap. En mémoire seulement : jamais rejoué à la reprise
+   * d'une sauvegarde. `at` = instant (`elapsed`) de son ouverture.
+   */
+  private endScreen: { open: boolean; at: number } = { open: false, at: 0 };
   private houseLevel = 1;
   private talkedTo = new Set<string>();
   private seenSkillToast = false;
@@ -817,7 +910,16 @@ export class Game {
       soller: new Soller(),
       hotelSoller: new HotelSollerInterior(),
       chambre44: new Chambre44Interior(),
-      restaurantPaella: new RestaurantPaellaInterior()
+      restaurantPaella: new RestaurantPaellaInterior(),
+      moselle: new Moselle(),
+      salonMoselle: new SalonMoselleInterior(),
+      jardinMoselle: new JardinMoselleInterior(),
+      couloirMoselle: new CouloirMoselleInterior(),
+      chambreCouple: new ChambreCoupleInterior(),
+      chambrePoulpette: new ChambrePoulpetteInterior(),
+      deuxiemeChambre: new DeuxiemeChambreInterior(),
+      bureauMoselle: new BureauMoselleInterior(),
+      salleDeBain: new SalleDeBainInterior()
     };
     this.map = this.maps.guilis;
     this.player = new Player(this.maps.guilis.spawn.x, this.maps.guilis.spawn.y);
@@ -852,6 +954,9 @@ export class Game {
     if (this.capAudun.step >= 3 && (this.inventory.lettre_hotel_soller ?? 0) === 0) {
       addItem(this.inventory, "lettre_hotel_soller", 1);
     }
+    // L'arrêt de bus de la Moselle n'existe qu'une fois la fin vue (étape 2),
+    // y compris pour une sauvegarde qui l'a déjà vue.
+    if (this.capMoselle.step >= 2) this.maps.moselle.unlockBus();
     this.enterMap(this.currentMapId, null, false);
 
     this.controls = new TouchControls(canvas);
@@ -953,6 +1058,7 @@ export class Game {
     this.capDlr = save.quests.capDlr;
     this.capAudun = save.quests.capAudun;
     this.capMajorque = save.quests.capMajorque;
+    this.capMoselle = save.quests.capMoselle;
     this.talkedTo = new Set(save.flags.talkedTo);
     this.seenSkillToast = save.flags.seenSkillToast;
     this.boatUnlocked = save.flags.boatUnlocked;
@@ -997,7 +1103,8 @@ export class Game {
         capLuxembourg: this.capLuxembourg,
         capDlr: this.capDlr,
         capAudun: this.capAudun,
-        capMajorque: this.capMajorque
+        capMajorque: this.capMajorque,
+        capMoselle: this.capMoselle
       },
       nodesTaken: this.nodesTaken,
       spawnsKilled: this.spawnsKilled,
@@ -1063,6 +1170,9 @@ export class Game {
     else if (id === "soller") this.addSpawns("soller", this.spawnPoints(SOLLER_MONSTER_SPAWNS));
     else if (id === "chambre44") this.populateChambre44();
     else if (id === "restaurantPaella") this.populateRestaurant();
+    else if (id === "salonMoselle") this.populateSalonMoselle();
+    else if (id === "chambreCouple") this.populateChambreCouple();
+    else if (id === "deuxiemeChambre") this.populateDeuxiemeChambre();
 
     this.worldMap.unlocked = new Set<MapId>([
       "guilis",
@@ -1074,8 +1184,12 @@ export class Game {
       // Audun-le-Tiche : dérivé de « Cap sur DLR » (bus repris, étape 5) ; Port de
       // Sóller : dérivé de « Cap sur Audun-le-Tiche » (lettre lue, étape 3)
       ...(this.capDlr.step >= 5 ? (["audun"] as MapId[]) : []),
-      ...(this.capAudun.step >= 3 ? (["soller"] as MapId[]) : [])
+      ...(this.capAudun.step >= 3 ? (["soller"] as MapId[]) : []),
+      // Est de la Moselle : joignable seulement une fois la fin vue (étape 2)
+      ...(this.capMoselle.step >= 2 ? (["moselle"] as MapId[]) : [])
     ]);
+    // ... mais visible (verrouillé) dès l'arrivée (étape 1)
+    this.worldMap.revealed = new Set<MapId>(this.capMoselle.step >= 1 ? (["moselle"] as MapId[]) : []);
 
     // Le nom du lieu ne s'affiche qu'à la première visite
     if (announce && this.firstTime(`map:${id}`)) {
@@ -1201,6 +1315,10 @@ export class Game {
 
   private populateBelval(): void {
     if (this.capLuxembourg.step < 3) return;
+    // Il a déménagé dans la deuxième chambre de la maison de la Moselle dès que
+    // « Cap sur Majorque » est close (le fondu vers la dernière carte l'a posé) :
+    // Belval reste vide, même quand Poulpette revient en bus après la fin.
+    if (this.capMajorque.step >= 5) return;
     const spot = this.maps.luxembourg.belvalSpot;
     this.npcs.push(
       new Npc("petit_choupisson", spot.x, spot.y, "Petit-Choupisson", PETIT_CHOUPISSON_INTRO, "#c9915a", "#3a2617")
@@ -1253,6 +1371,31 @@ export class Game {
   private populateRestaurant(): void {
     const spot = this.maps.restaurantPaella.serveuseSpot;
     this.npcs.push(new Npc("serveuse", spot.x, spot.y, "Serveuse", SERVEUSE_HELLO, "#d9d4c8", "#3a2a1a"));
+  }
+
+  /**
+   * Salon de la maison de la Moselle : ChatChoux et Choupisson, côte à côte,
+   * toujours là (aucune condition d'apparition). Couleurs placeholder : yeux
+   * sombres, lisibles sur le corps. Un tap sur l'un ou l'autre lance la même scène.
+   */
+  private populateSalonMoselle(): void {
+    const m = this.maps.salonMoselle;
+    this.npcs.push(
+      new Npc("chatchoux", m.chatchouxSpot.x, m.chatchouxSpot.y, "ChatChoux", MOSELLE_SCENE[0], "#c77dba", "#2a1a2e"),
+      new Npc("choupisson", m.choupissonSpot.x, m.choupissonSpot.y, "Choupisson", MOSELLE_SCENE[0], "#4a8fb8", "#0f1f2a")
+    );
+  }
+
+  /** Chambre de ChatChoux et Choupisson : Bébé-Poulpette y est (aucune condition d'apparition). */
+  private populateChambreCouple(): void {
+    const spot = this.maps.chambreCouple.bebeSpot;
+    this.npcs.push(new Npc("bebe_poulpette", spot.x, spot.y, "Bébé-Poulpette", MOSELLE_BEBE_LINES, "#f08a3c", "#4a2a14"));
+  }
+
+  /** Deuxième chambre : Petit-Choupisson y est (il a quitté Belval, voir `populateBelval`). */
+  private populateDeuxiemeChambre(): void {
+    const spot = this.maps.deuxiemeChambre.petitSpot;
+    this.npcs.push(new Npc("petit_choupisson", spot.x, spot.y, "Petit-Choupisson", MOSELLE_PETIT_LINES, "#c9915a", "#3a2617"));
   }
 
   /** Laboratoire mécatronique : ouvert dès le début, Christof est donc toujours là. */
@@ -1313,6 +1456,8 @@ export class Game {
         dlr: this.maps.dlr.busSpot,
         audun: this.maps.audun.busSpot,
         soller: this.maps.soller.busSpot,
+        // Au pied de l'arrêt de bus de la Moselle (sans rejouer l'arrivée par fondu ni la quête)
+        moselle: this.maps.moselle.busSpot,
         // Jamais atteints via le Bato/bus (intérieurs), juste pour satisfaire le type
         maison: this.maps.maison.spawn,
         appartement: this.maps.appartement.spawn,
@@ -1330,7 +1475,15 @@ export class Game {
         carrefour: this.maps.carrefour.spawn,
         hotelSoller: this.maps.hotelSoller.spawn,
         chambre44: this.maps.chambre44.spawn,
-        restaurantPaella: this.maps.restaurantPaella.spawn
+        restaurantPaella: this.maps.restaurantPaella.spawn,
+        salonMoselle: this.maps.salonMoselle.spawn,
+        jardinMoselle: this.maps.jardinMoselle.spawn,
+        couloirMoselle: this.maps.couloirMoselle.spawn,
+        chambreCouple: this.maps.chambreCouple.spawn,
+        chambrePoulpette: this.maps.chambrePoulpette.spawn,
+        deuxiemeChambre: this.maps.deuxiemeChambre.spawn,
+        bureauMoselle: this.maps.bureauMoselle.spawn,
+        salleDeBain: this.maps.salleDeBain.spawn
       };
       const target = targets[to];
       this.enterMap(to, { x: target.x, y: target.y - TILE });
@@ -1525,13 +1678,14 @@ export class Game {
       this.inventoryPanel.open ||
       this.worldMap.open ||
       this.housePanel.open ||
+      this.endScreen.open ||
       this.fade > 0 ||
       this.sleep > 0
     );
   }
 
   private toggleInventory(): void {
-    if (this.dialogue.open || this.worldMap.open || this.housePanel.open || this.fade > 0 || this.sleep > 0) return;
+    if (this.dialogue.open || this.worldMap.open || this.housePanel.open || this.endScreen.open || this.fade > 0 || this.sleep > 0) return;
     this.inventoryPanel.toggle();
     this.audio.play("ui");
     if (this.inventoryPanel.open) this.controls.inventoryBadge = false;
@@ -1547,6 +1701,15 @@ export class Game {
 
   private handleTap(sx: number, sy: number): void {
     if (this.fade > 0 || this.sleep > 0) return;
+    if (this.endScreen.open) {
+      // L'écran « Fin » se ferme d'un tap, une fois le mot bien apparu : Poulpette reste libre dans le salon.
+      if (this.elapsed - this.endScreen.at >= FIN_TAP_DELAY) {
+        this.endScreen.open = false;
+        this.audio.play("ui");
+        this.saveNow();
+      }
+      return;
+    }
     if (this.dialogue.open) {
       this.dialogue.advance();
       this.audio.play("dialogue");
@@ -1849,12 +2012,20 @@ export class Game {
           else if (npc.id === "yoann") this.talkToYoann(npc);
           else if (npc.id === "dede") this.talkToDede(npc);
           else if (npc.id === "charel") this.talkToCharel(npc);
-          else if (npc.id === "petit_choupisson") this.talkToPetitChoupisson(npc);
+          else if (npc.id === "chatchoux" || npc.id === "choupisson") this.talkToChatChoux();
+          else if (npc.id === "petit_choupisson") {
+            // Même PNJ à Belval (piste DLR) et dans la deuxième chambre de la Moselle (fin)
+            if (this.currentMapId === "deuxiemeChambre") this.talkToPetitChoupissonMoselle(npc);
+            else this.talkToPetitChoupisson(npc);
+          }
           else if (npc.id === "christof") this.talkToChristof(npc);
           else if (npc.id === "proprietaire") this.talkToProprietaire(npc);
           else if (npc.id === "serveuse") this.talkToServeuse(npc);
-          else if (npc.id === "bebe_poulpette") this.talkToBebePoulpette(npc);
-          else this.talkToVache(npc);
+          else if (npc.id === "bebe_poulpette") {
+            // Même PNJ dans la chambre 44 (retrouvailles) et dans la chambre de la Moselle (fin)
+            if (this.currentMapId === "chambreCouple") this.talkToBebePoulpetteMoselle(npc);
+            else this.talkToBebePoulpette(npc);
+          } else this.talkToVache(npc);
         } else {
           this.showHint(`Approche-toi de ${npc.name} pour lui parler`, 2.5);
         }
@@ -2222,8 +2393,8 @@ export class Game {
   /**
    * Bébé-Poulpette, chambre 44 : retrouvailles, puis elle propose de rentrer
    * ensemble ; Poulpette dit oui et le jeu fond au noir (étapes 4 et 5 de
-   * « Cap sur Majorque »). La dernière carte n'existe pas encore : écran de
-   * fin provisoire (`FIN_PROVISOIRE`).
+   * « Cap sur Majorque »), puis enchaîne sur la dernière carte, l'Est de la
+   * Moselle frontalière, dont la quête « Cap sur la Moselle » démarre.
    */
   private talkToBebePoulpette(npc: Npc): void {
     this.audio.play("dialogue");
@@ -2236,15 +2407,67 @@ export class Game {
       this.audio.play("quest");
       if (this.player.addXp(25) > 0) this.onLevelUp();
       this.startFade(() => {
+        // Un seul état cohérent à chaque écriture : « Cap sur Majorque » close ET
+        // « Cap sur la Moselle » démarrée dans la même sauvegarde (Petit-Choupisson
+        // quitte alors Belval, `capMajorque.step >= 5`).
         this.capMajorque.step = 5;
         this.capMajorque.stage = "done";
-        // Pas de dernière carte : retour devant l'hôtel, écran de fin provisoire
-        const hotel = this.maps.soller.buildings.find((b) => b.door === "hotel")!;
-        this.enterMap("soller", hotel.outsideSpawn);
-        this.dialogue.show("Fin provisoire", FIN_PROVISOIRE);
+        this.capMoselle = { stage: "active", step: 1 };
+        this.enterMap("moselle", this.maps.moselle.spawn);
+        this.showHint(MOSELLE_ARRIVEE_INDICE, 4);
         this.saveNow();
       });
     };
+  }
+
+  /**
+   * ChatChoux et Choupisson, dans le salon : la scène finale, trois échanges
+   * courts qui s'enchaînent, puis la fin du jeu. Un tap sur l'un ou l'autre
+   * lance la même scène. Une fois la fin vue, une réplique de boucle.
+   */
+  private talkToChatChoux(): void {
+    this.audio.play("dialogue");
+    if (this.capMoselle.step >= 2) {
+      this.dialogue.show(MOSELLE_TITRE_SCENE, MOSELLE_BOUCLE_COUPLE);
+      return;
+    }
+    this.dialogue.show(MOSELLE_TITRE_SCENE, MOSELLE_SCENE[0]);
+    this.onDialogueEnd = () => {
+      this.dialogue.show(MOSELLE_TITRE_SCENE, MOSELLE_SCENE[1]);
+      this.onDialogueEnd = () => {
+        this.dialogue.show(MOSELLE_TITRE_SCENE, MOSELLE_SCENE[2]);
+        this.onDialogueEnd = () => this.finishGame();
+      };
+    };
+  }
+
+  /**
+   * Fin du jeu : « Cap sur la Moselle » terminée (étape 2), l'arrêt de bus de la
+   * carte extérieure apparaît et devient joignable depuis la carte du monde,
+   * puis écran « Fin » plein écran. Rien n'est écrit entre deux : l'état est
+   * sauvegardé d'un bloc. (Une cinématique de fin est prévue en v2.)
+   */
+  private finishGame(): void {
+    this.capMoselle = { stage: "done", step: 2 };
+    this.maps.moselle.unlockBus();
+    this.worldMap.unlocked.add("moselle");
+    this.worldMap.revealed.add("moselle");
+    this.controls.inventoryBadge = true;
+    this.audio.play("quest");
+    this.endScreen = { open: true, at: this.elapsed };
+    this.saveNow();
+  }
+
+  /** Bébé-Poulpette, chambre de ChatChoux et Choupisson : elle espère que Poulpette restera longtemps (facultatif, ne déclenche rien). */
+  private talkToBebePoulpetteMoselle(npc: Npc): void {
+    this.audio.play("dialogue");
+    this.dialogue.show(npc.name, this.capMoselle.step >= 2 ? MOSELLE_BEBE_BOUCLE : MOSELLE_BEBE_LINES);
+  }
+
+  /** Petit-Choupisson, deuxième chambre : il finit enfin sa phrase (facultatif, ne déclenche rien). */
+  private talkToPetitChoupissonMoselle(npc: Npc): void {
+    this.audio.play("dialogue");
+    this.dialogue.show(npc.name, this.capMoselle.step >= 2 ? MOSELLE_PETIT_BOUCLE : MOSELLE_PETIT_LINES);
   }
 
   private upgradeHouse(): boolean {
@@ -2359,7 +2582,7 @@ export class Game {
     this.elapsed += dt;
     // Renseigné à chaque tick, y compris en pause : un panneau ouvert doit
     // recevoir tous les taps, boutons du HUD compris.
-    this.controls.inputMode = this.dialogue.open || this.worldMap.open || this.housePanel.open || this.fade > 0 || this.sleep > 0
+    this.controls.inputMode = this.dialogue.open || this.worldMap.open || this.housePanel.open || this.endScreen.open || this.fade > 0 || this.sleep > 0
       ? "panel"
       : this.inventoryPanel.open
         ? "inventory"
@@ -2529,7 +2752,9 @@ export class Game {
       tile === Tile.DoorHotel ||
       tile === Tile.DoorRestaurant ||
       tile === Tile.DoorChambre44 ||
-      tile === Tile.DoorStairs;
+      tile === Tile.DoorStairs ||
+      tile === Tile.DoorMoselle ||
+      tile === Tile.DoorRoom;
     if (!isDoor && tile !== Tile.Exit && !onBoat && !onBus) {
       this.portalArmed = true; // sortie de la zone : le portail se réarme
       return;
@@ -2537,7 +2762,27 @@ export class Game {
     if (!this.portalArmed) return;
     this.portalArmed = false;
 
-    if (tile === Tile.Door) {
+    // Cartes à liaisons déclarées (maison de la Moselle : plusieurs sorties,
+    // escaliers et portes intérieures du même type) : la destination est lue
+    // dans `GameMap.links`, par case.
+    const link = tile === Tile.Exit || tile === Tile.DoorRoom || tile === Tile.DoorStairs ? this.linkUnderPlayer() : null;
+    if (link) {
+      this.audio.play("portal");
+      this.startFade(() => {
+        this.enterMap(link.to, link.arrive);
+        this.saveNow();
+      });
+      return;
+    }
+
+    if (tile === Tile.DoorMoselle) {
+      // Porte d'entrée de la maison de ChatChoux et Choupisson : on entre par le grand salon
+      this.audio.play("portal");
+      this.startFade(() => {
+        this.enterMap("salonMoselle", this.maps.salonMoselle.spawn);
+        this.saveNow();
+      });
+    } else if (tile === Tile.Door) {
       this.audio.play("portal");
       this.startFade(() => {
         this.enterMap("maison", this.maps.maison.spawn);
@@ -2759,6 +3004,18 @@ export class Game {
     }
   }
 
+  /** Liaison déclarée (`GameMap.links`) de la tuile sous Poulpette, ou null. N'est appelée qu'au franchissement d'un portail. */
+  private linkUnderPlayer(): MapLink | null {
+    const links = this.map.links;
+    if (!links) return null;
+    const tx = Math.floor(this.player.x / TILE);
+    const ty = Math.floor(this.player.y / TILE);
+    for (let i = 0; i < links.length; i++) {
+      if (links[i].tx === tx && links[i].ty === ty) return links[i];
+    }
+    return null;
+  }
+
   /**
    * Le Bato peint déborde de sa tuile `Tile.Boat` : le portail se déclenche
    * dès que Poulpette entre dans la zone mesurée sur la carte (voir
@@ -2856,6 +3113,7 @@ export class Game {
       this.capDlr,
       this.capAudun,
       this.capMajorque,
+      this.capMoselle,
       this.sprites
     );
     this.housePanel.draw(ctx, this.width, this.height, this.houseLevel, this.inventory, this.sprites);
@@ -2880,6 +3138,33 @@ export class Game {
         : this.sleep / SLEEP_HALF;
       ctx.fillStyle = `rgba(10,16,42,${Math.min(0.75, alpha)})`;
       ctx.fillRect(0, 0, this.width, this.height);
+    }
+
+    if (this.endScreen.open) this.drawEndScreen(ctx);
+  }
+
+  /**
+   * Écran « Fin » : fondu au noir, le mot « Fin » centré, puis « toucher pour
+   * fermer » une fois le tap accepté. Plein écran, par-dessus tout le reste ;
+   * aucune allocation (chaînes constantes, un seul `fillStyle` calculé).
+   * Écran simple : une cinématique de fin le remplacera en v2.
+   */
+  private drawEndScreen(ctx: CanvasRenderingContext2D): void {
+    const t = this.elapsed - this.endScreen.at;
+    const alpha = Math.min(1, t / FIN_FADE);
+    ctx.fillStyle = `rgba(6,8,18,${alpha})`;
+    ctx.fillRect(0, 0, this.width, this.height);
+    // Le mot apparaît quand l'écran est presque noir
+    const word = Math.max(0, Math.min(1, (t - FIN_FADE * 0.6) / 0.8));
+    if (word <= 0) return;
+    ctx.textAlign = "center";
+    ctx.font = "bold 56px monospace";
+    ctx.fillStyle = `rgba(255,215,106,${word})`;
+    ctx.fillText("Fin", this.width / 2, this.height / 2 + 14);
+    if (t >= FIN_TAP_DELAY) {
+      ctx.font = "13px monospace";
+      ctx.fillStyle = `rgba(255,255,255,${0.55 + 0.25 * Math.sin(t * 3)})`;
+      ctx.fillText("toucher pour fermer", this.width / 2, this.height / 2 + 56);
     }
   }
 
@@ -2961,7 +3246,9 @@ export class Game {
           tile === Tile.Exit ||
           tile === Tile.DoorApartment ||
           tile === Tile.DoorEsigelec ||
-          tile === Tile.DoorDst
+          tile === Tile.DoorDst ||
+          tile === Tile.DoorMoselle ||
+          tile === Tile.DoorRoom
         ) {
           if (!this.sprites.drawTile(ctx, "prop_door", x * TILE, y * TILE, TILE)) {
             ctx.fillStyle = "#e8c24a";
@@ -3058,6 +3345,20 @@ export class Game {
           ctx.fillRect(x * TILE + 2, y * TILE + TILE - 8, TILE - 4, 3);
           ctx.fillStyle = "#c9985a";
           ctx.fillRect(x * TILE + 3, y * TILE + 10, TILE - 6, 12);
+        } else if (tile === Tile.Trampoline) {
+          // Toile bleue tendue dans un cadre sombre
+          ctx.fillStyle = "#3f7fd0";
+          ctx.fillRect(x * TILE + 3, y * TILE + 3, TILE - 6, TILE - 6);
+        } else if (tile === Tile.Bathtub) {
+          // Cuve bleutée dans la porcelaine
+          ctx.fillStyle = "#bfe0ea";
+          ctx.fillRect(x * TILE + 3, y * TILE + 5, TILE - 6, TILE - 10);
+        } else if (tile === Tile.Shower) {
+          // Receveur et pommeau
+          ctx.fillStyle = "#6fb4cc";
+          ctx.fillRect(x * TILE + 4, y * TILE + 4, TILE - 8, TILE - 8);
+          ctx.fillStyle = "#e8eef0";
+          ctx.fillRect(x * TILE + 13, y * TILE + 3, 6, 4);
         }
       }
     }
@@ -3121,6 +3422,10 @@ export class Game {
       this.drawChambre44Decor(ctx);
     } else if (this.currentMapId === "restaurantPaella") {
       this.drawRestaurantDecor(ctx);
+    } else if (this.currentMapId === "moselle") {
+      this.drawMoselleDecor(ctx);
+    } else if (this.isMoselleInterior(this.currentMapId)) {
+      this.drawMoselleInteriorDecor(ctx);
     }
   }
 
@@ -3296,6 +3601,163 @@ export class Game {
     this.drawOutlinedLabel(ctx, "lit", (this.maps.chambre44.width - 2) * TILE, 2 * TILE - 6);
   }
 
+  /** Une des huit pièces de la maison de ChatChoux et Choupisson (le jardin compris) ? */
+  private isMoselleInterior(id: MapId): boolean {
+    return (
+      id === "salonMoselle" ||
+      id === "jardinMoselle" ||
+      id === "couloirMoselle" ||
+      id === "chambreCouple" ||
+      id === "chambrePoulpette" ||
+      id === "deuxiemeChambre" ||
+      id === "bureauMoselle" ||
+      id === "salleDeBain"
+    );
+  }
+
+  /** Houppier et fruits d'un arbre fruitier (le tronc est la tuile `Tile.Tree`) : placeholder. */
+  private drawFruitTree(ctx: CanvasRenderingContext2D, cx: number, cy: number, apples: boolean): void {
+    ctx.fillStyle = "#3f8a3c";
+    ctx.beginPath();
+    ctx.arc(cx, cy - 8, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#56a84c";
+    ctx.beginPath();
+    ctx.arc(cx - 6, cy - 12, 11, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = apples ? "#d63a2e" : "#f2c63a";
+    ctx.fillRect(cx - 12, cy - 10, 4, 4);
+    ctx.fillRect(cx + 6, cy - 16, 4, 4);
+    ctx.fillRect(cx + 2, cy - 2, 4, 4);
+    ctx.fillRect(cx - 4, cy - 22, 4, 4);
+  }
+
+  /**
+   * Est de la Moselle frontalière (placeholders) : houppiers des arbres
+   * fruitiers (seul le tronc est une tuile), façade, étiquette de la maison et
+   * carrosserie des deux voitures (décor non tapable). Les arbres hors de la vue
+   * ne sont pas dessinés (culling).
+   */
+  private drawMoselleDecor(ctx: CanvasRenderingContext2D): void {
+    const m = this.maps.moselle;
+    const x0 = this.camera.x - 40;
+    const y0 = this.camera.y - 40;
+    const x1 = this.camera.x + this.width / this.scale + 40;
+    const y1 = this.camera.y + this.height / this.scale + 40;
+    for (let i = 0; i < m.trees.length; i++) {
+      const t = m.trees[i];
+      if (t.x < x0 || t.x > x1 || t.y < y0 || t.y > y1) continue;
+      this.drawFruitTree(ctx, t.x, t.y, i % 3 === 0);
+    }
+    // Voitures : carrosserie arrondie, vitres, roues
+    for (let i = 0; i < MOSELLE_CARS.length; i++) {
+      const car = MOSELLE_CARS[i];
+      const cx = car.tx * TILE;
+      const cy = car.ty * TILE;
+      const w = car.w * TILE;
+      ctx.fillStyle = TILE_COLORS[car.tile];
+      ctx.beginPath();
+      ctx.roundRect(cx + 1, cy + 3, w - 2, TILE - 6, 6);
+      ctx.fill();
+      ctx.fillStyle = "#a8c4d4";
+      ctx.fillRect(cx + 10, cy + 7, w - 20, 8);
+      ctx.fillStyle = "#16181b";
+      ctx.fillRect(cx + 7, cy + TILE - 6, 8, 4);
+      ctx.fillRect(cx + w - 15, cy + TILE - 6, 8, 4);
+    }
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    this.drawOutlinedLabel(ctx, m.house.name, m.house.labelX, m.house.labelY - 8);
+    for (let i = 0; i < MOSELLE_CARS.length; i++) {
+      const car = MOSELLE_CARS[i];
+      this.drawOutlinedLabel(ctx, car.name, (car.tx + car.w / 2) * TILE, (car.ty + 1) * TILE + 12);
+    }
+  }
+
+  /**
+   * Les huit pièces de la maison (placeholders lisibles) : étiquettes des
+   * meubles, écran de la télé, photos de la chambre, PC du bureau, houppier du
+   * pommier. Aucune zone tapable, aucun objet à ramasser.
+   */
+  private drawMoselleInteriorDecor(ctx: CanvasRenderingContext2D): void {
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    const id = this.currentMapId;
+    if (id === "salonMoselle") {
+      const r = this.maps.salonMoselle;
+      ctx.fillStyle = "#0e1114"; // grand écran de la télé, contre le mur
+      ctx.fillRect(TILE + 2, 5 * TILE + 4, 6, 3 * TILE - 8);
+      this.drawOutlinedLabel(ctx, "télé", r.tv.x + 6, 5 * TILE - 4);
+      this.drawOutlinedLabel(ctx, "canapé", r.sofa.x, 5 * TILE - 4);
+      this.drawOutlinedLabel(ctx, "fauteuil", r.armchair.x, r.armchair.y + 26);
+      this.drawOutlinedLabel(ctx, "cuisine", r.kitchen.x, 2 * TILE + 12);
+      this.drawOutlinedLabel(ctx, "table à manger", r.diningTable.x, r.diningTable.y - 38);
+      this.drawOutlinedLabel(ctx, "souvenirs", r.shelf.x, 2 * TILE + 12);
+      this.drawOutlinedLabel(ctx, "escalier", r.stairs.x, r.stairs.y + 40);
+      this.drawOutlinedLabel(ctx, "jardin", r.gardenDoor.x - 10, r.gardenDoor.y - 22);
+      this.drawOutlinedLabel(ctx, "sortie", (12 + 0.5) * TILE, (r.height - 1) * TILE - 6);
+    } else if (id === "jardinMoselle") {
+      const r = this.maps.jardinMoselle;
+      this.drawFruitTree(ctx, r.appleTree.x, r.appleTree.y, true);
+      this.drawOutlinedLabel(ctx, "pommier", r.appleTree.x, r.appleTree.y + 30);
+      this.drawOutlinedLabel(ctx, "table de la terrasse", r.table.x, r.table.y - 52);
+      this.drawOutlinedLabel(ctx, "cuisine d'extérieur", r.outdoorKitchen.x, r.outdoorKitchen.y - 22);
+      this.drawOutlinedLabel(ctx, "trampoline", r.trampoline.x, r.trampoline.y + 52);
+      this.drawOutlinedLabel(ctx, "salon", TILE * 1.6, 12 * TILE - 22);
+    } else if (id === "couloirMoselle") {
+      const r = this.maps.couloirMoselle;
+      for (let i = 0; i < r.doors.length; i++) {
+        const d = r.doors[i];
+        this.drawOutlinedLabel(ctx, d.label, (d.tx + 0.5) * TILE, 1.55 * TILE);
+      }
+      this.drawOutlinedLabel(ctx, "escalier", r.stairs.x, r.stairs.y - 18);
+    } else if (id === "chambreCouple") {
+      const r = this.maps.chambreCouple;
+      // Photos partout : petits cadres sur les murs du haut et de gauche
+      for (let i = 0; i < 9; i++) {
+        ctx.fillStyle = i % 2 === 0 ? "#f2e6c8" : "#c8d8e8";
+        ctx.fillRect((5.2 + i * 0.75) * TILE, 3, 18, 14);
+        ctx.fillStyle = i % 3 === 0 ? "#8a5a3a" : "#4a7a5a";
+        ctx.fillRect((5.2 + i * 0.75) * TILE + 3, 6, 12, 8);
+      }
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = "#f2e6c8";
+        ctx.fillRect(3, (2.3 + i * 1.4) * TILE, 10, 16);
+        ctx.fillStyle = i % 2 === 0 ? "#8a5a3a" : "#4a6a9a";
+        ctx.fillRect(5, (2.3 + i * 1.4) * TILE + 3, 6, 10);
+      }
+      this.drawOutlinedLabel(ctx, "lit king size", r.bed.x, 3 * TILE + 12);
+      this.drawOutlinedLabel(ctx, "souvenirs", r.shelf.x, 2 * TILE + 12);
+    } else if (id === "chambrePoulpette") {
+      const r = this.maps.chambrePoulpette;
+      // Vaguelettes sur le tapis bleu mer
+      ctx.fillStyle = "rgba(255,255,255,0.28)";
+      for (let i = 0; i < 12; i++) ctx.fillRect((2 + (i % 4) * 3) * TILE + (i % 2) * 14, (4 + Math.floor(i / 4) * 2) * TILE + 8, 18, 3);
+      this.drawOutlinedLabel(ctx, "lit", r.bed.x, 3 * TILE + 12);
+      this.drawOutlinedLabel(ctx, "chambre d'ami, couleurs de la mer", (r.width / 2) * TILE, (r.height - 3) * TILE);
+    } else if (id === "deuxiemeChambre") {
+      const r = this.maps.deuxiemeChambre;
+      this.drawOutlinedLabel(ctx, "lit", r.bed.x, 3 * TILE + 12);
+      this.drawOutlinedLabel(ctx, "bureau", 11 * TILE, 2 * TILE + 12);
+    } else if (id === "bureauMoselle") {
+      const r = this.maps.bureauMoselle;
+      // PC fixe noir de Choupisson (tour + écran) et PC portable gris de ChatChoux
+      ctx.fillStyle = "#15171a";
+      ctx.fillRect(r.towerPc.x - 22, r.towerPc.y - 14, 26, 18); // écran
+      ctx.fillRect(r.towerPc.x + 8, r.towerPc.y - 16, 12, 24); // tour
+      ctx.fillStyle = "#8a9096";
+      ctx.fillRect(r.laptop.x - 16, r.laptop.y - 12, 32, 12); // écran du portable
+      ctx.fillStyle = "#b6bcc2";
+      ctx.fillRect(r.laptop.x - 18, r.laptop.y, 36, 6); // clavier
+      this.drawOutlinedLabel(ctx, "PC fixe noir", r.towerPc.x, 3 * TILE + 12);
+      this.drawOutlinedLabel(ctx, "PC portable gris", r.laptop.x, 3 * TILE + 12);
+    } else if (id === "salleDeBain") {
+      this.drawOutlinedLabel(ctx, "baignoire", 2.5 * TILE, 2 * TILE + 12);
+      this.drawOutlinedLabel(ctx, "vasques", 6.5 * TILE, 2 * TILE + 12);
+      this.drawOutlinedLabel(ctx, "douche", 10 * TILE, 3 * TILE + 12);
+    }
+  }
+
   /** Restaurant : ardoise du jour et étiquettes de la poêle et de la table à la paëlla. */
   private drawRestaurantDecor(ctx: CanvasRenderingContext2D): void {
     const resto = this.maps.restaurantPaella;
@@ -3448,7 +3910,9 @@ export class Game {
           tile === Tile.Exit ||
           tile === Tile.DoorApartment ||
           tile === Tile.DoorEsigelec ||
-          tile === Tile.DoorDst
+          tile === Tile.DoorDst ||
+          tile === Tile.DoorMoselle ||
+          tile === Tile.DoorRoom
         ) {
           const near = Math.hypot(this.player.x - (x + 0.5) * TILE, this.player.y - (y + 0.5) * TILE) < TILE * 3;
           if (near && Math.floor(this.elapsed / 0.6) % 2 === 0) {

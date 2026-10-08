@@ -66,6 +66,17 @@ import { Soller } from "../game/world/Soller";
 import { HotelSollerInterior } from "../game/world/HotelSollerInterior";
 import { Chambre44Interior } from "../game/world/Chambre44Interior";
 import { RestaurantPaellaInterior } from "../game/world/RestaurantPaellaInterior";
+import { Moselle } from "../game/world/Moselle";
+import {
+  BureauMoselleInterior,
+  ChambreCoupleInterior,
+  ChambrePoulpetteInterior,
+  CouloirMoselleInterior,
+  DeuxiemeChambreInterior,
+  JardinMoselleInterior,
+  SalleDeBainInterior,
+  SalonMoselleInterior
+} from "../game/world/MoselleInterieurs";
 
 // ------------------------------------------------------------------ données
 
@@ -108,7 +119,16 @@ const MAP_NAMES: Record<MapId, string> = {
   soller: "Port de Sóller",
   hotelSoller: "Hôtel 5 étoiles",
   chambre44: "Chambre 44",
-  restaurantPaella: "Restaurant de paëlla"
+  restaurantPaella: "Restaurant de paëlla",
+  moselle: "Est de la Moselle frontalière",
+  salonMoselle: "Grand salon (Moselle)",
+  jardinMoselle: "Jardin (Moselle)",
+  couloirMoselle: "Couloir de l'étage (Moselle)",
+  chambreCouple: "Chambre de ChatChoux et Choupisson",
+  chambrePoulpette: "Chambre de Poulpette",
+  deuxiemeChambre: "Deuxième chambre",
+  bureauMoselle: "Bureau (Moselle)",
+  salleDeBain: "Salle de bain (Moselle)"
 };
 
 const STAGE_NAMES: Record<QuestStage, string> = {
@@ -171,7 +191,14 @@ const CAP_MAJORQUE_STEPS: Array<[number, string]> = [
   [2, "2 — paëlla prise / scène de la Serveuse vue"],
   [3, "3 — chambre 44 atteinte"],
   [4, "4 — Bébé-Poulpette rencontrée (elle disparaît de la chambre)"],
-  [5, "5 — proposition acceptée, fondu lancé (fin provisoire)"]
+  [5, "5 — proposition acceptée, fondu lancé (arrivée en Moselle)"]
+];
+
+/** Étapes de « Cap sur la Moselle » (MoselleQuest.step), telles que Game.ts les lit. */
+const CAP_MOSELLE_STEPS: Array<[number, string]> = [
+  [0, "0 — pas commencée"],
+  [1, "1 — arrivée dans l'Est de la Moselle frontalière"],
+  [2, "2 — scène du salon vue, écran « Fin » : l'arrêt de bus est actif"]
 ];
 
 /** PNJ (et étapes de dialogue) mémorisés dans flags.talkedTo. */
@@ -205,7 +232,8 @@ const SEEN_KEYS: Array<[string, string]> = [
   ["map:audun", "Titre « Audun-le-Tiche »"],
   ["audun_arrivee", "Arrivée à Audun-le-Tiche"],
   ["map:soller", "Titre « Port de Sóller »"],
-  ["soller_arrivee", "Arrivée à Port de Sóller"]
+  ["soller_arrivee", "Arrivée à Port de Sóller"],
+  ["map:moselle", "Titre « Est de la Moselle frontalière »"]
 ];
 
 const SOUNDS: SoundId[] = [
@@ -258,6 +286,15 @@ const soller = new Soller();
 const hotelSoller = new HotelSollerInterior();
 const chambre44 = new Chambre44Interior();
 const restaurantPaella = new RestaurantPaellaInterior();
+const moselle = new Moselle();
+const salonMoselle = new SalonMoselleInterior();
+const jardinMoselle = new JardinMoselleInterior();
+const couloirMoselle = new CouloirMoselleInterior();
+const chambreCouple = new ChambreCoupleInterior();
+const chambrePoulpette = new ChambrePoulpetteInterior();
+const deuxiemeChambre = new DeuxiemeChambreInterior();
+const bureauMoselle = new BureauMoselleInterior();
+const salleDeBain = new SalleDeBainInterior();
 
 const TELEPORTS: Teleport[] = [
   { label: "Guilis — départ", map: "guilis", point: () => guilis.spawn },
@@ -313,7 +350,19 @@ const TELEPORTS: Teleport[] = [
   { label: "Sóller — plage (près des Méduses)", map: "soller", point: () => ({ x: 16.5 * TILE, y: 22.5 * TILE }) },
   { label: "Hôtel — hall (entrée)", map: "hotelSoller", point: () => hotelSoller.spawn },
   { label: "Chambre 44 — entrée", map: "chambre44", point: () => chambre44.spawn },
-  { label: "Restaurant — près de la paëlla", map: "restaurantPaella", point: () => ({ x: restaurantPaella.paellaTable.x, y: restaurantPaella.paellaTable.y + 2 * TILE }) }
+  { label: "Restaurant — près de la paëlla", map: "restaurantPaella", point: () => ({ x: restaurantPaella.paellaTable.x, y: restaurantPaella.paellaTable.y + 2 * TILE }) },
+  { label: "Moselle — arrivée (chemin de l'ouest)", map: "moselle", point: () => moselle.spawn },
+  { label: "Moselle — devant la maison", map: "moselle", point: () => moselle.house.outsideSpawn },
+  { label: "Moselle — arrêt de bus", map: "moselle", point: () => ({ x: moselle.busSpot.x, y: moselle.busSpot.y - TILE }) },
+  { label: "Salon — entrée", map: "salonMoselle", point: () => salonMoselle.spawn },
+  { label: "Salon — près de ChatChoux et Choupisson", map: "salonMoselle", point: () => ({ x: salonMoselle.chatchouxSpot.x + TILE / 2, y: salonMoselle.chatchouxSpot.y + TILE }) },
+  { label: "Jardin — entrée", map: "jardinMoselle", point: () => jardinMoselle.spawn },
+  { label: "Couloir de l'étage — escalier", map: "couloirMoselle", point: () => couloirMoselle.spawn },
+  { label: "Chambre du couple — près de Bébé-Poulpette", map: "chambreCouple", point: () => ({ x: chambreCouple.bebeSpot.x, y: chambreCouple.bebeSpot.y + 2 * TILE }) },
+  { label: "Chambre de Poulpette — entrée", map: "chambrePoulpette", point: () => chambrePoulpette.spawn },
+  { label: "Deuxième chambre — près de Petit-Choupisson", map: "deuxiemeChambre", point: () => ({ x: deuxiemeChambre.petitSpot.x, y: deuxiemeChambre.petitSpot.y + 2 * TILE }) },
+  { label: "Bureau — entrée", map: "bureauMoselle", point: () => bureauMoselle.spawn },
+  { label: "Salle de bain — entrée", map: "salleDeBain", point: () => salleDeBain.spawn }
 ];
 
 // ------------------------------------------------------------------- état
@@ -625,6 +674,19 @@ function syncCapMajorque(): void {
   if (cm.stage === "none") cm.step = 0;
   else if (cm.stage === "done") cm.step = 5;
   else if (cm.step === 0) cm.step = 1;
+}
+
+/**
+ * Cohérence état/étape de « Cap sur la Moselle », comme `sanitizeCapMoselle` et
+ * Game.ts la lisent : l'arrêt de bus et la destination de la carte du monde
+ * n'existent qu'à l'étape 2 (calculé au chargement par Game.ts).
+ */
+function syncCapMoselle(): void {
+  const cmo = data.quests.capMoselle;
+  if (cmo.stage === "none") cmo.step = 0;
+  else if (cmo.stage === "done") cmo.step = 2;
+  else if (cmo.step === 0) cmo.step = 1;
+  else if (cmo.step === 2) cmo.stage = "done";
 }
 
 function addUnique(list: string[], ...keys: string[]): void {
@@ -1277,6 +1339,57 @@ const SCENARIOS: Scenario[] = [
     }
   },
   {
+    label: "🌿 Arrivée en Moselle",
+    hint: "« Cap sur Majorque » terminée, « Cap sur la Moselle » étape 1 : sur le chemin de l'ouest, la maison à l'est, pas encore d'arrêt de bus.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.capMajorque = { stage: "done", step: 5 };
+      d.quests.capMoselle = { stage: "active", step: 1 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee", "map:moselle");
+      addUnique(d.flags.talkedTo, "proprietaire", "bebe_poulpette");
+      placeAt(d, "moselle", moselle.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🛋️ Devant ChatChoux et Choupisson",
+    hint: "« Cap sur la Moselle » étape 1, dans le salon : un tap sur l'un des deux lance la scène finale puis l'écran « Fin ».",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.capMajorque = { stage: "done", step: 5 };
+      d.quests.capMoselle = { stage: "active", step: 1 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee", "map:moselle");
+      addUnique(d.flags.talkedTo, "proprietaire", "bebe_poulpette");
+      placeAt(d, "salonMoselle", { x: salonMoselle.chatchouxSpot.x + TILE / 2, y: salonMoselle.chatchouxSpot.y + TILE });
+      return d;
+    }
+  },
+  {
+    label: "🎬 Fin vue",
+    hint: "« Cap sur la Moselle » terminée (étape 2) : l'arrêt de bus est posé, la Moselle est sur la carte du monde, répliques de boucle. Poulpette est dans le salon.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.capMajorque = { stage: "done", step: 5 };
+      d.quests.capMoselle = { stage: "done", step: 2 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee", "map:moselle");
+      addUnique(d.flags.talkedTo, "proprietaire", "bebe_poulpette");
+      placeAt(d, "salonMoselle", salonMoselle.spawn);
+      return d;
+    }
+  },
+  {
     label: "🏁 Fin de l'Alpha",
     hint: "Les deux quêtes terminées, niveau max, sac plein.",
     build: () => {
@@ -1426,6 +1539,7 @@ function questsCard(): HTMLElement {
   const cd = data.quests.capDlr;
   const ca = data.quests.capAudun;
   const cm = data.quests.capMajorque;
+  const cmo = data.quests.capMoselle;
   const stages = Object.entries(STAGE_NAMES) as Array<[QuestStage, string]>;
   return card(
     "quetes",
@@ -1535,7 +1649,19 @@ function questsCard(): HTMLElement {
       if (n > 0 && cm.stage === "none") cm.stage = "active";
       syncCapMajorque();
       markDirty();
-    }, "Bébé-Poulpette disparaît de la chambre 44 dès l'étape 4"),
+    }, "Bébé-Poulpette disparaît de la chambre 44 dès l'étape 4 ; à l'étape 5, Petit-Choupisson quitte Belval"),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Cap sur la Moselle")),
+    selectRow("État", stages, cmo.stage, (s) => {
+      cmo.stage = s;
+      syncCapMoselle();
+      markDirty();
+    }, "Se lance toute seule au fondu de Bébé-Poulpette (chambre 44) ; terminée = fin vue"),
+    selectRow("Étape", CAP_MOSELLE_STEPS, cmo.step, (n) => {
+      cmo.step = n as 0 | 1 | 2;
+      if (n > 0 && cmo.stage === "none") cmo.stage = "active";
+      syncCapMoselle();
+      markDirty();
+    }, "L'étape 2 pose l'arrêt de bus de la Moselle et le rend joignable depuis la carte du monde"),
     h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Déjà rencontrés")),
     ...TALKED_TO.map(([key, label]) =>
       toggleRow(label, data.flags.talkedTo.includes(key), (on) => {

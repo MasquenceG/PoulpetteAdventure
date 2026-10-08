@@ -16,18 +16,18 @@
 //   - simulation à 60 Hz du vrai `Monster.update` : Méduse qui ne quitte
 //     jamais l'eau (même poussée vers la berge), Guêpe (télégraphe 0,5 s puis
 //     piqué, 2 dégâts), Touriste (flash puis ruée, 1 seul dégât), Droguée ;
-//   - `SaveManager.load` (localStorage simulé) : migration v10 -> v11,
+//   - `SaveManager.load` (localStorage simulé) : migration v10 -> v12 (v11 = Audun/Sóller, v12 = Moselle),
 //     `sanitizeCapAudun`/`sanitizeCapMajorque`, nouvelles cartes et objets.
 // Partie 2 (Chromium, émulation tactile 1400×412, densité 2) : Poulpette
 //   pilotée UNIQUEMENT au joystick (événements Pointer) et par des taps :
-//   migration v10 -> v11 avec progression intacte ; bus de DLR -> carte du
+//   migration v10 -> v12 avec progression intacte ; bus de DLR -> carte du
 //   monde (Audun-le-Tiche apparaît) -> arrivée à Audun-le-Tiche ; carte du
 //   monde sans Port de Sóller avant la lettre ; Dernier appartement,
 //   Entrée de l'immeuble (boîtes fermées sans clé, ascenseur « HORS SERVICE »),
 //   escalier -> Dernier appartement (étage), Propriétaire (clé, dialogue de 5
 //   répliques), redescente, boîtes aux lettres (lettre de l'hôtel, étape 3),
 //   remontée -> Propriétaire, bus -> Port de Sóller ;
-//   Hôtel, chambre 44, Bébé-Poulpette (6 répliques, fondu, fin provisoire,
+//   Hôtel, chambre 44, Bébé-Poulpette (6 répliques, fondu vers la Moselle,
 //   elle disparaît) ; Restaurant (paëlla prise puis gag de la Serveuse, fuite)
 //   ; Carrefour (Plant de tomate cerise, une seule fois) ; sauvegarde sans
 //   les objets de quête : ils sont redonnés au chargement.
@@ -427,11 +427,11 @@ const compteTuiles = (m, t) => {
   const sm = new M.SaveManager();
   stock.set("poulpette_save", JSON.stringify(base()));
   const v11 = sm.load();
-  verifie("SAVE_VERSION vaut 11", M.SAVE_VERSION === 11);
-  verifie("Migration v10 -> v11 : capAudun et capMajorque par défaut", JSON.stringify(v11?.quests.capAudun) === JSON.stringify({ stage: "none", step: 0 }) && JSON.stringify(v11?.quests.capMajorque) === JSON.stringify({ stage: "none", step: 0 }), JSON.stringify([v11?.quests.capAudun, v11?.quests.capMajorque]));
+  verifie("SAVE_VERSION vaut 12 (v10 migrée jusqu'à v12 au chargement)", M.SAVE_VERSION === 12);
+  verifie("Migration v10 -> v12 : capAudun et capMajorque par défaut", JSON.stringify(v11?.quests.capAudun) === JSON.stringify({ stage: "none", step: 0 }) && JSON.stringify(v11?.quests.capMajorque) === JSON.stringify({ stage: "none", step: 0 }), JSON.stringify([v11?.quests.capAudun, v11?.quests.capMajorque]));
   verifie(
-    "Migration v10 -> v11 : progression intacte (niveau, XP, sac, quêtes, DLR, monstre mort)",
-    v11?.version === 11 && v11.player.level === 6 && v11.player.xp === 320 && v11.inventory.terrine === 1 && v11.inventory.coquillage === undefined && v11.inventory.cle_airbnb === 1 && v11.inventory.pc_minecraft === 1 &&
+    "Migration v10 -> v12 : progression intacte (niveau, XP, sac, quêtes, DLR, monstre mort)",
+    v11?.version === 12 && v11.player.level === 6 && v11.player.xp === 320 && v11.inventory.terrine === 1 && v11.inventory.coquillage === undefined && v11.inventory.cle_airbnb === 1 && v11.inventory.pc_minecraft === 1 &&
       v11.quests.capLuxembourg.step === 5 && v11.quests.capDlr.step === 5 && v11.quests.capDlr.kehrbots === 4 && v11.quests.capNormandie.step === 4 && v11.currentMap === "dlr" &&
       v11.spawnsKilled["dlr:2"] === 2000 && v11.nodesTaken["guilis:huitre:0"] === 1000 && v11.flags.talkedTo.includes("christof:audun") && v11.flags.seen.includes("dlr:arrival")
   );
@@ -480,9 +480,9 @@ const compteTuiles = (m, t) => {
   );
   const spk = v11b({}, { spawnsKilled: { "audun:0": 5000, "soller:4": 6000 } });
   verifie("spawnsKilled « audun:<indice> » et « soller:<indice> » conservés", spk?.spawnsKilled["audun:0"] === 5000 && spk.spawnsKilled["soller:4"] === 6000);
-  // Une sauvegarde plus récente (v12) n'est jamais écrasée
-  stock.set("poulpette_save", JSON.stringify(base({ version: 12 })));
-  verifie("Sauvegarde v12 (plus récente) : non chargée et sauvée de côté", sm.load() === null && stock.has("poulpette_save_backup_v12"));
+  // Une sauvegarde plus récente (v13) n'est jamais écrasée
+  stock.set("poulpette_save", JSON.stringify(base({ version: 13 })));
+  verifie("Sauvegarde v13 (plus récente) : non chargée et sauvée de côté", sm.load() === null && stock.has("poulpette_save_backup_v13"));
 }
 
 // =============================================================================
@@ -712,7 +712,7 @@ console.log("A. Migration v10 -> v11");
   await ouvre(v10);
   await pause(6200); // autosave inconditionnelle (AUTOSAVE_INTERVAL = 5 s)
   const sv = await lireSave();
-  verifie("A. version 11 écrite", sv.version === 11, String(sv.version));
+  verifie("A. version 12 écrite", sv.version === 12, String(sv.version));
   verifie("A. capAudun et capMajorque par défaut", JSON.stringify(sv.quests?.capAudun) === JSON.stringify({ stage: "none", step: 0 }) && JSON.stringify(sv.quests?.capMajorque) === JSON.stringify({ stage: "none", step: 0 }), JSON.stringify([sv.quests?.capAudun, sv.quests?.capMajorque]));
   verifie(
     "A. progression intacte (niveau, XP, sac, quêtes, monstre mort)",
@@ -896,14 +896,12 @@ console.log("B. Chaîne DLR -> Audun-le-Tiche -> Port de Sóller");
   const finTaps = await fermeDialogue();
   sv = await lireSave();
   verifie("B. proposition acceptée : « Cap sur Majorque » terminée (étape 5)", sv.quests?.capMajorque?.stage === "done" && sv.quests.capMajorque.step === 5, JSON.stringify(sv.quests?.capMajorque));
-  verifie("B. fin provisoire : « À suivre… » (la dernière carte n'est pas implémentée), retour devant l'hôtel", finTaps === 2 && (await texteVu("À suivre")) && (await etat())?.map === "soller", `${finTaps} taps ; ${JSON.stringify(await etat())}`);
-  await p.screenshot({ path: `${OUT}/soller-fin-provisoire.png` });
-  // Bébé-Poulpette a disparu de la chambre
-  await marcheVers({ x: hotelB.doorX, y: hotelB.doorY - 4 });
-  await attendCarte("hotelSoller", 4000);
-  await pause(1200);
-  await marcheVers({ x: 8.5 * T, y: 0.5 * T });
-  await attendCarte("chambre44", 4000);
+  // Le fondu enchaîne désormais sur la dernière carte (plus d'écran « À suivre… »)
+  verifie("B. le fondu mène à l'Est de la Moselle frontalière (plus d'écran « À suivre… », aucun dialogue de fin provisoire)", finTaps === 0 && !(await texteVu("À suivre")) && (await etat())?.map === "moselle" && sv.quests?.capMoselle?.stage === "active" && sv.quests.capMoselle.step === 1, `${finTaps} taps ; ${JSON.stringify(await etat())} ; ${JSON.stringify(sv.quests?.capMoselle)}`);
+  await p.screenshot({ path: `${OUT}/soller-vers-moselle.png` });
+  await ferme();
+  // Bébé-Poulpette a disparu de la chambre 44 (sauvegarde reprise après le fondu)
+  await ouvre(sauvegarde({ currentMap: "chambre44", player: { x: chambre44.spawn.x, y: chambre44.spawn.y, hp: 20, level: 5, xp: 200 }, quests: { capDlr: DLR_FINI, capAudun: { stage: "done", step: 4 }, capMajorque: { stage: "done", step: 5 }, capMoselle: { stage: "active", step: 1 } }, flags: flagsAudun(vuesSoller, ["proprietaire"]) }));
   await pause(1200);
   buf = await p.screenshot({ path: `${OUT}/soller-chambre44-vide.png` });
   verifie("B. retour dans la chambre 44 : Bébé-Poulpette a disparu (step >= 4)", (await etat())?.map === "chambre44" && compte(buf, "f08a3c") === 0, `${compte(buf, "f08a3c")} px orange`);

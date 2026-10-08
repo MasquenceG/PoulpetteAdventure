@@ -1,9 +1,23 @@
 import { SOLID_TILES, Tile, TILE } from "../constants";
+import type { MapId } from "../save/SaveManager";
 
 /** Position en unités monde. */
 export interface Point {
   x: number;
   y: number;
+}
+
+/**
+ * Liaison d'une tuile-portail vers une autre carte (cartes à plusieurs portes
+ * du même type : la maison de la Moselle). Quand Poulpette marche sur la tuile
+ * (`tx`, `ty`) — `Tile.Exit`, `Tile.DoorRoom` ou `Tile.DoorStairs` —, `Game.ts`
+ * l'envoie sur la carte `to` au point `arrive`.
+ */
+export interface MapLink {
+  tx: number;
+  ty: number;
+  to: MapId;
+  arrive: Point;
 }
 
 /** Rectangle en unités monde (bornes incluses). */
@@ -41,6 +55,8 @@ export abstract class GameMap {
    * chevauche le rectangle).
    */
   readonly boatZone?: Rect;
+  /** Liaisons des portes/sorties/escaliers vers d'autres cartes (voir `MapLink`) ; absent = logique propre à `Game.ts`. */
+  readonly links?: ReadonlyArray<MapLink>;
 
   constructor(
     readonly width: number,

@@ -167,6 +167,23 @@ const DESTINATIONS: Destination[] = [
     marker: "map_marker_soller",
     color: "#e0a94a",
     busFrom: "audun"
+  },
+  {
+    id: "moselle",
+    name: "Est de la Moselle frontalière",
+    // Ancre validée (GAME_DESIGN.md section 6) : à plus de 100 unités de Luxembourg-Ville
+    // (510, 300) et de DLR (637, 288), nom sous le marqueur avant le bord bas (432).
+    ax: 580,
+    ay: 372,
+    stars: 1,
+    info: "La maison de ChatChoux et Choupisson, à l'est de la Moselle frontalière.",
+    revealOnly: true,
+    transport: "bus",
+    marker: "map_marker_moselle",
+    color: "#8fbf6a",
+    // Trait de bus purement visuel, depuis Luxembourg-Ville (ligne droite : le
+    // fond peint n'a pas encore de route jusqu'ici, retouche à faire).
+    busFrom: "luxembourg"
   }
 ];
 
@@ -199,6 +216,13 @@ export class WorldMapPanel {
   private currentMap: MapId = "guilis";
   /** Cartes accessibles (chacune se débloque avec sa propre quête). */
   unlocked: Set<MapId> = new Set(["guilis"]);
+  /**
+   * Destinations « revealOnly » déjà atteintes mais pas encore joignables : le
+   * marqueur est visible (verrouillé, « Trop loin pour aujourd'hui… ») sans
+   * pouvoir être choisi. L'Est de la Moselle l'est dès l'arrivée (étape 1) et
+   * ne devient joignable qu'une fois la fin vue (`unlocked`).
+   */
+  revealed: Set<MapId> = new Set();
 
   onTravel: ((to: MapId) => void) | null = null;
   onClose: (() => void) | null = null;
@@ -240,7 +264,7 @@ export class WorldMapPanel {
    * only" restent cachées tant qu'elles ne sont pas débloquées.
    */
   private visibleDestinations(): Destination[] {
-    return DESTINATIONS.filter((d) => !d.revealOnly || this.unlocked.has(d.id));
+    return DESTINATIONS.filter((d) => !d.revealOnly || this.unlocked.has(d.id) || this.revealed.has(d.id));
   }
 
   handleTap(x: number, y: number): void {
@@ -613,16 +637,25 @@ export class WorldMapPanel {
   /** Nom de la destination, en pixels CSS : contour sombre pour rester lisible sur le fond peint. */
   private drawMarkerLabel(ctx: CanvasRenderingContext2D, d: Destination): void {
     const p = this.anchorScreen(d);
-    const y = p.y + MARKER_R * this.scale + 16;
+    let x = p.x;
+    let y = p.y + MARKER_R * this.scale + 16;
     ctx.font = "12px monospace";
     ctx.textAlign = "center";
+    // Écran trop court (le fond de 432 unités est rogné) : un marqueur très bas (l'Est
+    // de la Moselle, y = 372) perdrait son nom sous le bord de l'écran. Le nom passe
+    // alors à droite du marqueur, centré sur lui, au lieu d'être coupé.
+    if (y > this.height - 6) {
+      x = p.x + MARKER_R * this.scale + 8;
+      y = p.y + 4;
+      ctx.textAlign = "left";
+    }
     ctx.save();
     ctx.lineJoin = "round";
     ctx.lineWidth = 3;
     ctx.strokeStyle = "#2a1c24";
-    ctx.strokeText(d.name, p.x, y);
+    ctx.strokeText(d.name, x, y);
     ctx.restore();
     ctx.fillStyle = "#ffffff";
-    ctx.fillText(d.name, p.x, y);
+    ctx.fillText(d.name, x, y);
   }
 }

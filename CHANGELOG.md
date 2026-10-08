@@ -9,6 +9,56 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-03 — branche `claude/moselle` : la dernière carte, « Est de la Moselle frontalière » (fin du jeu), en placeholders
+
+- **Neuf cartes** : `moselle` (72×52 : herbe, fleurs, arbres fruitiers, rivière
+  peu profonde qui ralentit sans jamais bloquer, dix maisons décoratives sans
+  porte, la maison de ChatChoux et Choupisson avec sa porte au centre du mur sud
+  (50, 26), Renault Captur grise et Peugeot 208 anthracite devant, décor non
+  tapable), `salonMoselle` 24×16, `jardinMoselle` 32×24, `couloirMoselle` 22×6,
+  `chambreCouple` 18×12, `chambrePoulpette`, `deuxiemeChambre`, `bureauMoselle`
+  14×10, `salleDeBain` 12×9. Aucun monstre, aucun objet, aucune porte
+  verrouillée. Classes `Moselle.ts` et `MoselleInterieurs.ts`, onze nouvelles
+  tuiles (`DoorMoselle`, `DoorRoom`, `HouseMoselle`, `KitchenUnit`, `Bathtub`,
+  `Shower`, `SeaRug`, `Trampoline`, `DirtPath`, `CarGrey`, `CarAnthracite`).
+- **Liaisons déclarées par carte** (`GameMap.links`, `MapLink`) : porte d'entrée
+  <-> salon, salon <-> jardin (porte-fenêtre ; le jardin n'a aucune liaison avec
+  l'extérieur), salon <-> couloir (escalier), couloir -> cinq pièces, chaque
+  pièce ressort sur le couloir, juste sous sa porte.
+- **Arrivée** : le fondu de Bébé-Poulpette (chambre 44) enchaîne sur la Moselle
+  (case (6, 26)) au lieu de l'écran « À suivre… » provisoire (`FIN_PROVISOIRE`
+  supprimé) ; il pose « Cap sur Majorque » terminée et démarre « Cap sur la
+  Moselle » dans la même sauvegarde.
+- **PNJ** : ChatChoux et Choupisson (salon, côte à côte, la même scène pour l'un
+  ou l'autre), Bébé-Poulpette (chambre du couple), Petit-Choupisson (deuxième
+  chambre) ; Petit-Choupisson disparaît de Belval dès `capMajorque.step >= 5`.
+  Dialogues copiés tels quels de GAME_DESIGN.md.
+- **Fin du jeu** : à la fin des trois échanges du salon, « Cap sur la Moselle »
+  terminée (étape 2), écran plein écran « Fin » (fondu au noir, tap accepté après
+  3 s), `saveNow()`, puis Poulpette reste libre dans le salon avec des répliques
+  de boucle. Seule la scène du salon déclenche la fin (voir Bébé-Poulpette et
+  Petit-Choupisson est facultatif). Pas rejoué à la reprise d'une sauvegarde.
+  Cinématique de fin : v2, hors périmètre.
+- **Retour** : l'arrêt de bus de la Moselle (case (8, 42)) n'est posé qu'une fois
+  la fin vue (`Moselle.unlockBus`, aussi au chargement) ; carte du monde :
+  destination `moselle` (`revealOnly`, ancre (580, 372), `map_marker_moselle`
+  placeholder), visible dès l'arrivée mais verrouillée (`WorldMapPanel.revealed`),
+  joignable après la fin ; l'arrivée par la carte du monde se fait au pied de
+  l'arrêt, sans rejouer l'arrivée ni la quête.
+- **Sauvegarde** : `SAVE_VERSION` 11 -> 12, `capMoselle: { stage, step: 0 | 1 | 2 }`
+  (migration par défaut, `sanitizeCapMoselle`) ; validation de `currentMap` par
+  un ensemble de cartes connues. Quête « Cap sur la Moselle » dans le Sac ;
+  page `/debug` (quête, scénarios « Arrivée en Moselle », « Devant ChatChoux et
+  Choupisson », « Fin vue », téléports, cartes).
+- **Assets** : planches déclarées dans `Sprites.ts` mais non livrées (9 cartes
+  peintes, `npc_chatchoux`, `npc_choupisson`, `map_marker_moselle`), repli
+  placeholder ; rien dans `assets-src/`.
+- **Tests** : `scripts/smoke_moselle.mjs` (grilles, liaisons, atteignabilité,
+  dialogues, migration, parcours complet jusqu'à l'écran « Fin » et au voyage de
+  retour) ; `smoke_audun_soller`, `smoke_carte_monde` (8 destinations, Moselle
+  verrouillée avant la fin), `smoke_dlr`, `smoke_dlr_decor` et `smoke_luxembourg`
+  mis à jour pour la v12.
+
 ### 2026-10-03 — branche `claude/histoire-moselle` : la dernière carte (Est de la Moselle frontalière) écrite dans les docs
 
 - **Docs uniquement, aucun code, aucun asset, aucune sauvegarde touchés.**

@@ -9,6 +9,7 @@ import {
   type DlrQuest,
   type LuxembourgQuest,
   type MajorqueQuest,
+  type MoselleQuest,
   type NormandyQuest,
   type QuestStage,
   type VoyageQuest,
@@ -112,6 +113,7 @@ interface QuestSources {
   capDlr: DlrQuest;
   capAudun: AudunQuest;
   capMajorque: MajorqueQuest;
+  capMoselle: MoselleQuest;
 }
 
 /** Une étape d'une quête : libellé (fixe, ou calculé avec un compteur) et état. */
@@ -286,6 +288,19 @@ const QUEST_DEFS: QuestDef[] = [
           ? "Parle à la petite poulpette !"
           : null,
     key: (s) => stageCode(s.capMajorque.stage) * 100 + s.capMajorque.step
+  },
+  {
+    // Dernière quête du jeu : « Cap sur la Moselle » (voir GAME_DESIGN.md section 6).
+    title: "Cap sur la Moselle",
+    visible: (s) => s.capMoselle.stage !== "none",
+    finished: (s) => s.capMoselle.stage === "done",
+    shown: (s) => s.capMoselle.step + 1,
+    steps: [
+      { label: "Arriver dans l'Est de la Moselle frontalière", done: (s) => s.capMoselle.step >= 1 },
+      { label: "Retrouver ChatChoux et Choupisson, dans le salon de leur maison", done: (s) => s.capMoselle.step >= 2 }
+    ],
+    next: (s) => (s.capMoselle.step === 1 ? "Entre dans la maison, au bout du chemin : le salon t'attend !" : null),
+    key: (s) => stageCode(s.capMoselle.stage) * 100 + s.capMoselle.step
   }
 ];
 
@@ -480,7 +495,8 @@ export class InventoryPanel {
     capLuxembourg: { stage: "none", step: 0 },
     capDlr: { stage: "none", step: 0, kehrbots: 0, chariots: 0 },
     capAudun: { stage: "none", step: 0 },
-    capMajorque: { stage: "none", step: 0 }
+    capMajorque: { stage: "none", step: 0 },
+    capMoselle: { stage: "none", step: 0 }
   };
   /** Retrait du texte après chaque marque (repli sans habillage : largeur du glyphe, mesurée à la construction). */
   private readonly markIndent = [0, 0, 0, 0];
@@ -719,6 +735,7 @@ export class InventoryPanel {
     capDlr: DlrQuest,
     capAudun: AudunQuest,
     capMajorque: MajorqueQuest,
+    capMoselle: MoselleQuest,
     sprites?: SpriteBank
   ): void {
     if (!this.open) return;
@@ -774,7 +791,7 @@ export class InventoryPanel {
     // Fenêtre de contenu, puis contenu (mesuré/mis en cache si besoin)
     this.layoutWindow();
     if (this.tab !== "poulpette") {
-      this.ensureRows(ctx, inventory, welcome, voyage, capNormandie, capLuxembourg, capDlr, capAudun, capMajorque);
+      this.ensureRows(ctx, inventory, welcome, voyage, capNormandie, capLuxembourg, capDlr, capAudun, capMajorque, capMoselle);
       this.maxScroll = Math.max(0, this.contentH - this.winH);
       if (this.scroll > this.maxScroll) this.scroll = this.maxScroll;
       if (this.scroll < 0) this.scroll = 0;
@@ -1006,7 +1023,8 @@ export class InventoryPanel {
     capLuxembourg: LuxembourgQuest,
     capDlr: DlrQuest,
     capAudun: AudunQuest,
-    capMajorque: MajorqueQuest
+    capMajorque: MajorqueQuest,
+    capMoselle: MoselleQuest
   ): void {
     const q = this.qsrc;
     q.welcome = welcome;
@@ -1016,6 +1034,7 @@ export class InventoryPanel {
     q.capDlr = capDlr;
     q.capAudun = capAudun;
     q.capMajorque = capMajorque;
+    q.capMoselle = capMoselle;
 
     // Empreinte du contenu de l'onglet courant
     const now = this.sigNow;

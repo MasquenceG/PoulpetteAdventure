@@ -80,7 +80,8 @@ src/
     items.ts               # objets et piles d'inventaire
     audio.ts               # bips WebAudio placeholder + vibrations
     world/                 # GameMap (base), île des Guilis, île du Dodo,
-                           #   intérieur de la maison
+                           #   intérieur de la maison, Normandie, Luxembourg-Ville,
+                           #   DLR, Audun-le-Tiche, Port de Sóller, Moselle (+ pièces)
     entities/              # Player (Poulpette), Npc, Monster, Bubble
     input/TouchControls.ts # joystick dynamique, boutons, taps
     ui/                    # dialogue, inventaire, carte du monde, maison
@@ -112,10 +113,10 @@ dialogue avec l'utilisateur. Plan de remplacement : ROADMAP.md, Beta 1.
 rouge : retrouver ChatChoux et Choupisson), des personnages, des objets, des
 cartes et des quêtes. Cartes jouables aujourd'hui : île des Guilis, île du
 Dodo, Normandie, Luxembourg-Ville, **DLR (Allemagne)**, **Audun-le-Tiche** et
-**Port de Sóller** (Majorque), en placeholders ; seule la dernière carte (« Est
-de la Moselle frontalière », la maison de ChatChoux et Choupisson, **écrite
-dans GAME_DESIGN.md mais pas implémentée**) reste à faire — le jeu se termine
-pour l'instant par un écran « À suivre… » provisoire.
+**Port de Sóller** (Majorque) et **l'Est de la Moselle frontalière** (la maison
+de ChatChoux et Choupisson, neuf cartes : **le jeu est jouable de bout en bout,
+jusqu'à l'écran « Fin »**), le tout en placeholders. Une cinématique de fin est
+prévue dans une v2.
 
 ## Reprendre le projet
 

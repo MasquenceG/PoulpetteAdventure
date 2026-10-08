@@ -20,12 +20,17 @@ améliorable, quêtes, combat, sauvegarde migrée, PWA installable.
 | Repère | Valeur |
 | --- | --- |
 | `GAME_VERSION` (`src/game/constants.ts`) | `0.4.0-beta1` |
-| `SAVE_VERSION` (`src/game/save/SaveManager.ts`) | `11` |
+| `SAVE_VERSION` (`src/game/save/SaveManager.ts`) | `12` |
 | Dernier commit en production | `af3f8be` |
 | Prochaine itération | **Beta 1 — les vrais assets** (voir ROADMAP.md) |
 
 Le moteur est **prêt à recevoir les sprites** : tout est déjà branché, il ne
 manque que les PNG (voir « Les assets » plus bas).
+
+**Toutes les cartes de l'histoire sont jouables** (en placeholders pour les
+dernières) : la dernière, « Est de la Moselle frontalière » (la maison de
+ChatChoux et Choupisson), est implémentée sur la branche `claude/moselle` (pas
+encore en production) et le jeu se termine sur un écran « Fin » (voir plus bas).
 
 ## Commandes
 
@@ -257,18 +262,50 @@ Beta 1**.
   depuis le Sac), `plant_tomate_cerise`, `paella_poulet`. Quêtes « Cap sur
   Audun-le-Tiche » (`capAudun`) et « Cap sur Majorque » (`capMajorque`),
   `SAVE_VERSION` 11. Bus en **chaîne** Normandie > Luxembourg > DLR > Audun >
-  Sóller (`WorldMapPanel` : `busFrom`, tracé purement visuel : un lieu débloqué est visible et joignable depuis n'importe quelle carte). **La dernière carte « Est de la
-  Moselle frontalière » n'est PAS implémentée** (elle est **écrite** dans
-  GAME_DESIGN.md et ROADMAP.md : 72×52 cases, maison à huit pièces,
-  ChatChoux et Choupisson dessinés en dernier d'après une photo de
-  l'utilisateur) : le fondu de Bébé-Poulpette
-  ramène devant l'hôtel avec un écran de fin provisoire « À suivre… »
-  (`FIN_PROVISOIRE` dans `Game.ts`). Dialogues de la doc (≤120 caractères) ;
+  Sóller (`WorldMapPanel` : `busFrom`, tracé purement visuel : un lieu débloqué est visible et joignable depuis n'importe quelle carte). Le fondu de
+  Bébé-Poulpette enchaîne sur la dernière carte (voir « Est de la Moselle
+  frontalière » plus bas ; l'écran « À suivre… » provisoire, `FIN_PROVISOIRE`, a
+  disparu). Dialogues de la doc (≤120 caractères) ;
   quelques textes d'ambiance provisoires marqués `TODO(narrative)`. Planches
   déclarées dans `Sprites.ts` mais non livrées : aucune (monstres, PNJ et
   icônes dessinés, voir les paragraphes suivants ; Audun-le-Tiche, Port de
   Sóller et leurs intérieurs peints). Test de fumée :
   `scripts/smoke_audun_soller.mjs`.
+- **Est de la Moselle frontalière — la dernière carte, jouable de bout en bout**
+  (branche `claude/moselle`, en attente de l'avis de l'utilisateur), en
+  **placeholders** (aucun asset). `Moselle.ts` (72×52 : herbe, rivière en eau
+  peu profonde `Tile.Shallow` qui ralentit sans bloquer, dix maisons décoratives,
+  la maison de ChatChoux et Choupisson, porte (50, 26), Renault Captur grise et
+  Peugeot 208 anthracite solides et non tapables, arrivée (6, 26), arrêt de bus
+  (8, 42) posé par `unlockBus()` seulement une fois la fin vue) et
+  `MoselleInterieurs.ts` (huit classes : `SalonMoselleInterior` 24×16,
+  `JardinMoselleInterior` 32×24, `CouloirMoselleInterior` 22×6,
+  `ChambreCoupleInterior` 18×12, `ChambrePoulpetteInterior`,
+  `DeuxiemeChambreInterior`, `BureauMoselleInterior` 14×10,
+  `SalleDeBainInterior` 12×9). Aucun monstre, aucun objet, aucune porte fermée.
+  **Les liaisons sont déclarées par carte** (`GameMap.links`, `MapLink` : tuile
+  `Exit`/`DoorRoom`/`DoorStairs` -> carte et point d'arrivée, lues par
+  `Game.ts::checkPortals`/`linkUnderPlayer`) ; le jardin n'a aucune liaison avec
+  l'extérieur. Quête « Cap sur la Moselle » (`capMoselle`, étapes 0/1/2,
+  `SAVE_VERSION` 12) : démarrée par le fondu de `talkToBebePoulpette`
+  (`capMajorque` close dans la même écriture), terminée par la scène du salon
+  (`talkToChatChoux` : trois échanges chaînés, `finishGame()` : étape 2, arrêt
+  de bus, `endScreen` plein écran « Fin », `saveNow()`, tap accepté après 3 s,
+  jamais rejoué à la reprise). Seule cette scène déclenche la fin ; Bébé-Poulpette
+  (chambre du couple) et Petit-Choupisson (deuxième chambre) sont facultatifs
+  (`talkToBebePoulpetteMoselle`, `talkToPetitChoupissonMoselle`, répliques de
+  boucle à `capMoselle.step >= 2`) ; Petit-Choupisson ne s'affiche plus à Belval
+  dès `capMajorque.step >= 5`. Carte du monde : destination `moselle`
+  (`revealOnly`, ancre (580, 372), marqueur `map_marker_moselle`, `busFrom:
+  "luxembourg"`), visible dès l'étape 1 (`WorldMapPanel.revealed`), joignable
+  dès l'étape 2, arrivée au pied de l'arrêt sans rejouer l'arrivée. Planches
+  déclarées dans `Sprites.ts` mais **non livrées** : neuf cartes peintes
+  (`map_moselle` 2304×1664 est la plus grande carte du jeu : mémoire à vérifier
+  sur Android), `npc_chatchoux`, `npc_choupisson` (à dessiner EN DERNIER, d'après
+  une photo de l'utilisateur), `map_marker_moselle` (+ retouche de
+  `world_map_bg`). Dialogues copiés de GAME_DESIGN.md (testés mot pour mot) ;
+  indice d'arrivée provisoire (`TODO(narrative)`). Test de fumée :
+  `scripts/smoke_moselle.mjs` (`PARTIE1_SEULE=1` pour la seule partie Node).
 - **Cartes peintes de Port de Sóller** (branche
   `claude/monstres-audun-soller-assets`, en attente de l'avis de
   l'utilisateur ; touche `Sprites.ts` et `Game.ts`, revue tech-lead à faire) :
@@ -458,7 +495,7 @@ l'écran « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1
 - `src/game/world/` — `GuilisIsland` (hub : maison, ponton),
   `DodoIsland` (haut-fonds, récifs, jardin de cassonade), `HomeInterior`
   (lit, établi — amélioration désactivée pour l'instant, voir « Contenu retiré »),
-  `Dlr` (DLR, 60×44 : route à l'ouest, labo, AirBnb humide, arrêt de bus ; intérieurs `LaboMecatroniqueInterior`, `AirbnbHumideInterior`), `Audun` (48×36 ; `ImmeubleAudunInterior`, `DernierAppartementInterior`, `CarrefourInterior`), `Soller` (60×44 ; `HotelSollerInterior`, `Chambre44Interior`, `RestaurantPaellaInterior`), `Normandie` (60×44, très grande : mer au nord, bocage sur les autres bords,
+  `Dlr` (DLR, 60×44 : route à l'ouest, labo, AirBnb humide, arrêt de bus ; intérieurs `LaboMecatroniqueInterior`, `AirbnbHumideInterior`), `Audun` (48×36 ; `ImmeubleAudunInterior`, `DernierAppartementInterior`, `CarrefourInterior`), `Soller` (60×44 ; `HotelSollerInterior`, `Chambre44Interior`, `RestaurantPaellaInterior`), `Moselle` (72×52, la dernière carte ; huit pièces dans `MoselleInterieurs.ts`, liaisons dans `GameMap.links`), `Normandie` (60×44, très grande : mer au nord, bocage sur les autres bords,
   bâtiments posés en dur sans fonction de gameplay — pas encore accessible en
   jeu, aucun trajet en bateau ni PNJ ; voir GAME_DESIGN.md section 4).
   Les ressources ramassables (cassonade) sont à usage unique : une

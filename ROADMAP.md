@@ -1106,12 +1106,12 @@ asset) ; chaque entité garde son chemin sprite (planches déclarées dans
       voilier, maison ocre et pins. Marqueurs `map_marker_audun` (chevalement
       de mine rouille, maison grise) et `map_marker_soller` (maison ocre,
       palmier, plage) livrés : plus de pastille placeholder.
-- [ ] **Dernière carte « Est de la Moselle frontalière »** : non implémentée
-      (écrite : voir la section « Est de la Moselle frontalière » plus bas).
-      Le fondu de Bébé-Poulpette (étape 5) ramène devant l'hôtel avec un écran
-      de fin provisoire « À suivre… » (`FIN_PROVISOIRE`, `Game.ts`). Décidé :
-      retour possible seulement après la fin (arrêt de bus actif + marqueur
-      de carte du monde).
+- [x] **Dernière carte « Est de la Moselle frontalière »** : implémentée en
+      placeholders (voir la section « Est de la Moselle frontalière » plus
+      bas). Le fondu de Bébé-Poulpette (étape 5) enchaîne sur la Moselle ;
+      l'écran « À suivre… » provisoire (`FIN_PROVISOIRE`) a disparu. Retour
+      possible seulement après la fin (arrêt de bus actif + marqueur de carte
+      du monde).
 - [x] **Monstres dessinés (pixel-artist, 02/10/2026, avis de l'utilisateur
       attendu)** : `monster_droguee`, `monster_guepe_mirabelle`,
       `monster_meduse`, `monster_touriste` (Aseprite, natif 144×144 → 48×48,
@@ -1154,7 +1154,7 @@ game-master / l'utilisateur) :
   caisse et du rayon jardinerie, annonce du bus vers Majorque.
 
 
-### Est de la Moselle frontalière — huitième et dernière carte (écrite, à implémenter)
+### Est de la Moselle frontalière — huitième et dernière carte (implémentée en placeholders, assets à dessiner)
 
 La **fin du jeu** : la maison de ChatChoux et Choupisson. Fil narratif, tailles,
 fiches et spécification complète dans **[GAME_DESIGN.md](GAME_DESIGN.md)**
@@ -1164,9 +1164,9 @@ monstre, aucun objet** (ni légendaire), **aucune pièce verrouillée**, accès
 par fondu depuis la chambre 44, écran de fin **« Fin »** (et non « À suivre... »)
 après la discussion avec ChatChoux et Choupisson. Ids, nom de quête, positions
 et dialogues sont **validés** (passe de relecture des dialogues possible après
-le déploiement en staging). **Aucun code n'est écrit** ; l'écran de fin
-provisoire (`FIN_PROVISOIRE`, `Game.ts`, « À suivre… ») reste en place
-jusqu'à l'implémentation.
+le déploiement en staging). **Le code est écrit** (branche `claude/moselle`,
+placeholders, `SAVE_VERSION` 12) ; l'écran de fin provisoire (`FIN_PROVISOIRE`,
+« À suivre… ») a disparu. Reste : les assets (voir plus bas).
 
 **Décidé par l'utilisateur (03/10/2026)** : retour possible après la fin (un
 **arrêt de bus** posé sur la carte extérieure, actif **seulement après la
@@ -1188,41 +1188,43 @@ est prévue par l'utilisateur dans une v2. L'écran « Fin » actuel est un
 maintenant.
 
 **Développement** (placeholders d'abord, ordre suggéré) :
-- [ ] Neuf cartes (`MapId`, classes `GameMap`, `travelTo`/`enterMap`, liste de
+- [x] Neuf cartes (`MapId`, classes `GameMap`, `travelTo`/`enterMap`, liste de
       validation de `currentMap` dans `SaveManager.ts`) : `moselle` **72×52**,
       `salonMoselle` **24×16**, `jardinMoselle` **32×24**, `couloirMoselle`
       **22×6**, `chambreCouple` **18×12**, `chambrePoulpette`,
       `deuxiemeChambre` et `bureauMoselle` **14×10**, `salleDeBain` **12×9**
       (cases de 32 px ; ids validés).
-- [ ] Liaisons : porte de la maison (mur sud) → salon ; salon ↔ jardin ;
+- [x] Liaisons (`GameMap.links`) : porte de la maison (mur sud) → salon ; salon ↔ jardin ;
       salon ↔ couloir (escalier) ; couloir → 5 portes (bureau, chambre du
       couple, chambre de Poulpette, deuxième chambre, salle de bain) ; chaque
       pièce ressort sur le couloir ; aucune porte verrouillée ; jardin sans
       sortie vers l'extérieur ; rivière en eau peu profonde (ralentit, ne
       bloque pas) ; **arrêt de bus** (`Tile.Bus`, case (8, 42)) posé
       seulement quand `capMoselle.step >= 2` (fin vue), pas de ponton.
-- [ ] Fondu d'arrivée depuis la chambre 44 (remplace `FIN_PROVISOIRE`) ;
-      point d'arrivée extérieur, case (6, 26) ; Bébé-Poulpette qui arrive avec
-      Poulpette.
-- [ ] PNJ : ChatChoux et Choupisson (salon), Bébé-Poulpette (chambre du
+- [x] Fondu d'arrivée depuis la chambre 44 (remplace `FIN_PROVISOIRE`,
+      supprimé) ; point d'arrivée extérieur, case (6, 26). **Non fait** :
+      Bébé-Poulpette qui « arrive avec Poulpette » en suivante (la spécification
+      d'implémentation la place seulement dans la chambre du couple).
+- [x] PNJ : ChatChoux et Choupisson (salon), Bébé-Poulpette (chambre du
       couple), Petit-Choupisson (deuxième chambre) ; Petit-Choupisson absent de
       Belval quand `capMajorque.step >= 5`.
-- [ ] Quête « Cap sur la Moselle » (nom validé) : `capMoselle`, `SAVE_VERSION`
+- [x] Quête « Cap sur la Moselle » (nom validé) : `capMoselle`, `SAVE_VERSION`
       11 → 12 + migration par défaut (`sanitizeCapMoselle`), entrée
       `QUEST_DEFS`, scénarios et formulaires de `/debug`.
-- [ ] Scène finale : trois échanges courts dans le salon, puis écran « Fin »
+- [x] Scène finale : trois échanges courts dans le salon, puis écran « Fin »
       plein écran (dialogues validés, dans GAME_DESIGN.md section 6) ; un tap ferme l'écran, Poulpette reste dans le salon,
       réplique de boucle des PNJ (`capMoselle.step >= 2`).
-- [ ] Carte du monde : entrée `moselle` dans `WorldMapPanel.ts` (`revealOnly`,
+- [x] Carte du monde : entrée `moselle` dans `WorldMapPanel.ts` (`revealOnly`,
       visible dès `capMoselle.step >= 1`, sélectionnable dès `>= 2`, ancre
       (580, 372)), arrivée au pied de l'arrêt de bus sans rejouer
       la quête ; `smoke_carte_monde.mjs` étendu à 8 destinations.
 - [ ] Décors d'ambiance tapables (optionnels, proposition) : pommier,
       trampoline, cuisine d'extérieur, étagères, télé, PC (pas les voitures,
-      non tapables).
-- [ ] Test de fumée `scripts/smoke_moselle.mjs` (arrivée, pièces atteignables,
+      non tapables). **Non faits** : textes non écrits, à demander au
+      `narrative-designer` si l'utilisateur les veut.
+- [x] Test de fumée `scripts/smoke_moselle.mjs` (arrivée, pièces atteignables,
       PNJ aux bons endroits, Petit-Choupisson absent de Belval, fin).
-- [ ] Mettre à jour CLAUDE.md, README.md, GAME_DESIGN.md et CHANGELOG.md au
+- [x] Mettre à jour CLAUDE.md, README.md, GAME_DESIGN.md et CHANGELOG.md au
       moment de l'implémentation (retirer « fin provisoire »).
 
 **Assets** (agent `pixel-artist`, planches déclarées dans `Sprites.ts` avec

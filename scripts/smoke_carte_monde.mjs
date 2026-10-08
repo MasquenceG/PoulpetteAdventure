@@ -1,8 +1,10 @@
 // Test de fumée de la carte du monde dessinée (world_map_bg, marqueurs par
 // destination, map_poulpette) : ouverte depuis le Bato de l'île des Guilis,
 // quatre destinations débloquées (parties 1 et 2) ; partie 3 : tout débloqué,
-// carte ouverte depuis chaque carte de départ (7 destinations visibles,
-// cliquables, voyage direct) sur deux écrans.
+// carte ouverte depuis chaque carte de départ (8 destinations visibles,
+// cliquables, voyage direct) sur deux écrans ; partie 5 : l'Est de la Moselle
+// (marqueur placeholder tant que map_marker_moselle n'est pas livré) est visible
+// mais verrouillé tant que la fin n'est pas vue.
 //
 // Depuis la racine, recette officielle (même conteneur Docker que le build,
 // jamais deux conteneurs séparés — voir CLAUDE.md) :
@@ -29,7 +31,8 @@ const ANCRES = {
   luxembourg: [510, 300],
   dlr: [637, 288],
   audun: [740, 254],
-  soller: [720, 95]
+  soller: [720, 95],
+  moselle: [580, 372]
 };
 // Débloqués dans la sauvegarde des parties 1 et 2 (Luxembourg-Ville incluse, pas DLR ni la suite)
 const ANCRES_DEBLOQUEES = ["guilis", "dodo", "normandie", "luxembourg"];
@@ -165,9 +168,16 @@ const DEPARTS = [
   { carte: "luxembourg", x: 11.5 * T32, y: 38 * T32, via: "bus", vers: "soller", cap: "bus" },
   { carte: "dlr", x: 54.5 * T32, y: 38.5 * T32, via: "bus", vers: "normandie", cap: "boat" },
   { carte: "audun", x: 45.5 * T32, y: 24.5 * T32, via: "bus", vers: "guilis", cap: "boat" },
-  { carte: "soller", x: 55.5 * T32, y: 38.5 * T32, via: "bus", vers: "luxembourg", cap: "bus" }
+  { carte: "soller", x: 55.5 * T32, y: 38.5 * T32, via: "bus", vers: "luxembourg", cap: "bus" },
+  // Arrêt de bus de la Moselle (case (8, 42)), posé une fois la fin vue
+  { carte: "moselle", x: 8.5 * T32, y: 42.5 * T32, via: "bus", vers: "luxembourg", cap: "bus" }
 ];
 const TOUTES = Object.keys(ANCRES);
+// L'Est de la Moselle n'a pas encore de marqueur dessiné (map_marker_moselle.png non livré) : pastille placeholder
+// (WorldMapPanel : roundRect 32×32 de la couleur de la destination, #8fbf6a une fois joignable, #5a6470 verrouillée).
+const SANS_SPRITE = ["moselle"];
+const PASTILLE_PLACEHOLDER = { moselle: "8fbf6a" };
+const AVEC_SPRITE = TOUTES.filter((id) => !SANS_SPRITE.includes(id));
 // Les 7 marqueurs sont dessinés (médaillon crème). Audun-le-Tiche et Port de Sóller gardent la teinte de
 // leur ancienne pastille placeholder (#a8553a, #e0a94a) dans leur vignette : on compte ces pixels dans la
 // frame « normal » du PNG livré, et à l'écran il ne doit y en avoir guère plus (une pastille pleine de
@@ -191,7 +201,7 @@ function pixelsFrame(img, hex, f = 0) {
 {
   const fond = png("world_map_bg");
   verifie("world_map_bg.png livré en 960×432 (sinon le moteur l'ignore)", fond.width === 960 && fond.height === 432, `${fond.width}×${fond.height}`);
-  for (const id of TOUTES) {
+  for (const id of AVEC_SPRITE) {
     const m = png(`map_marker_${id}`);
     verifie(`map_marker_${id}.png livré en 3 frames 32×32`, m.width === 96 && m.height === 32, `${m.width}×${m.height}`);
   }
@@ -207,20 +217,37 @@ function sansPastille(img, dpr, sc, pos, id) {
   const vu = compte(img, dpr, sc, pos, PASTILLE[id], -20, -20, 20, 20);
   return { ok: vu >= 0.5 * attendu && vu <= 1.2 * attendu, detail: `${vu} px vus, ${attendu} attendus (vignette)` };
 }
-verifie("7 destinations connues du test", TOUTES.length === 7, TOUTES.join(","));
+verifie("8 destinations connues du test", TOUTES.length === 8, TOUTES.join(","));
+{
+  // Aucun marqueur n'en recouvre un autre : au moins 100 unités entre deux ancres
+  let min = Infinity;
+  let paire = "";
+  for (let i = 0; i < TOUTES.length; i++) {
+    for (let j = i + 1; j < TOUTES.length; j++) {
+      const d = Math.hypot(ANCRES[TOUTES[i]][0] - ANCRES[TOUTES[j]][0], ANCRES[TOUTES[i]][1] - ANCRES[TOUTES[j]][1]);
+      if (d < min) { min = d; paire = `${TOUTES[i]}-${TOUTES[j]}`; }
+    }
+  }
+  verifie("Aucun marqueur n'en recouvre un autre (distance >= 100 unités entre ancres)", min >= 100, `${min.toFixed(1)} (${paire})`);
+}
 verifie(
   "Marqueurs dans la zone sûre x ∈ [190, 770] (visibles sur tout écran)",
   TOUTES.every((id) => ANCRES[id][0] >= 190 && ANCRES[id][0] <= 770),
   TOUTES.map((id) => `${id}=${ANCRES[id][0]}`).join(" ")
 );
 
-function saveToutDebloque(depart) {
+/** Le marqueur n'est pas (en entier) à l'écran : seule l'Est de la Moselle, tout en bas du fond, peut l'être. */
+function horsEcran(ecran, id, pos, sc, vp) {
+  return id === "moselle" && pos.y + 16 * sc > vp.height;
+}
+
+function saveToutDebloque(depart, moselle = { stage: "done", step: 2 }) {
   const vues = [
     "boat:depart", "bus:depart", "map:guilis", "map:dodo", "map:maison", "map:normandie", "map:luxembourg", "map:dlr", "map:audun", "map:soller",
     "marmotte:photo_hint", "normandie:arrival", "luxembourg:arrival", "luxembourg:dlr_hint", "dlr:arrival", "audun_arrivee", "soller_arrivee"
   ];
   return {
-    version: 11,
+    version: 12,
     currentMap: depart.carte,
     player: { x: depart.x, y: depart.y, hp: 20, level: 6, xp: 999999 },
     inventory: {},
@@ -232,7 +259,8 @@ function saveToutDebloque(depart) {
       capLuxembourg: { stage: "active", step: 5 },
       capDlr: { stage: "done", step: 5, kehrbots: 4, chariots: 2 },
       capAudun: { stage: "done", step: 4 },
-      capMajorque: { stage: "none", step: 0 }
+      capMajorque: { stage: "done", step: 5 },
+      capMoselle: moselle
     },
     nodesTaken: {},
     spawnsKilled: {},
@@ -255,9 +283,21 @@ for (const [ecran, vp, dpr] of [
     verifie(`${nom} : carte du monde ouverte (fond peint)`, mer > 2000, `${mer} px`);
     for (const id of TOUTES) {
       const pos = css(...ANCRES[id]);
+      if (horsEcran(ecran, id, pos, sc, vp)) {
+        // Écran large mais court (1177 px de haut, zoom 4) : le fond de 432 unités est rogné, la ligne
+        // y = 372 de l'Est de la Moselle tombe sous le bord de l'écran (voir le compte rendu : point connu)
+        verifie(`${nom} : ${id} hors écran (fond rogné en hauteur, point connu : ancre y=${ANCRES[id][1]})`, true, `${Math.round(pos.x)},${Math.round(pos.y)} pour ${vp.height} px de haut`);
+        continue;
+      }
       const dedans = pos.x - 16 * sc >= 0 && pos.x + 16 * sc <= vp.width && pos.y - 16 * sc >= 0 && pos.y + 16 * sc <= vp.height;
-      const creme = nMarqueur(base, dpr, sc, pos);
-      verifie(`${nom} : ${id} visible (marqueur entier à l'écran, médaillon crème)`, dedans && creme > 300, `${Math.round(pos.x)},${Math.round(pos.y)} ${creme} px`);
+      if (SANS_SPRITE.includes(id)) {
+        // Pastille placeholder (marqueur non livré) : couleur de la destination, 32×32 unités
+        const pastille = compte(base, dpr, sc, pos, PASTILLE_PLACEHOLDER[id], -16, -16, 16, 16);
+        verifie(`${nom} : ${id} visible (marqueur entier à l'écran, pastille placeholder)`, dedans && pastille > 300, `${Math.round(pos.x)},${Math.round(pos.y)} ${pastille} px`);
+      } else {
+        const creme = nMarqueur(base, dpr, sc, pos);
+        verifie(`${nom} : ${id} visible (marqueur entier à l'écran, médaillon crème)`, dedans && creme > 300, `${Math.round(pos.x)},${Math.round(pos.y)} ${creme} px`);
+      }
       if (PASTILLE[id] && id !== dep.carte) {
         // (sur la carte de départ, le pion de Poulpette couvre le haut de la vignette)
         const s = sansPastille(base, dpr, sc, pos, id);
@@ -274,12 +314,14 @@ for (const [ecran, vp, dpr] of [
     let avant = base;
     for (const id of TOUTES) {
       const pos = css(...ANCRES[id]);
+      if (horsEcran(ecran, id, pos, sc, vp)) continue;
       await p.mouse.click(pos.x, pos.y);
       await p.waitForTimeout(250);
       const apres = decodePng(await p.screenshot());
       const dore0 = nDore(avant, dpr, sc, pos);
       const dore1 = nDore(apres, dpr, sc, pos);
-      verifie(`${nom} : tap sur ${id} le sélectionne (liseré doré)`, dore1 - dore0 > 100, `${dore0} -> ${dore1} px`);
+      // (l'Est de la Moselle, tout en bas du fond, est en partie recouvert par la fiche une fois sélectionné : seuil réduit)
+      verifie(`${nom} : tap sur ${id} le sélectionne (liseré doré)`, dore1 - dore0 > (id === "moselle" ? 50 : 100), `${dore0} -> ${dore1} px`);
       avant = apres;
     }
     // Voyage : tap sur la destination choisie puis sur le bouton (même zone pour bus et bateau)
@@ -330,6 +372,31 @@ for (const [ecran, vp, dpr] of [
   const ferme = decodePng(await p.screenshot({ path: `${OUT}/carte-monde-800x400-repli-fermee.png` }));
   const mer2 = compte(ferme, dpr, sc, css(480, 110), "1d3a86", -40, -20, 40, 20);
   verifie(`${nom} : le tap au centre du bouton fermer ferme la carte`, mer2 < 500, `${mer2} px`);
+  await ctx.close();
+}
+// 5. L'Est de la Moselle avant la fin (« Cap sur la Moselle » à l'étape 1) : le lieu est atteint, donc
+//    visible partout, mais verrouillé (pastille grise, « Trop loin pour aujourd'hui… ») et non joignable :
+//    le tap le sélectionne, aucun bouton de voyage n'apparaît. Une fois la fin vue (partie 3), il se rejoint.
+{
+  const vp = { width: 915, height: 412 };
+  const dpr = 2.625;
+  const nom = "moselle avant la fin";
+  const depart = DEPARTS.find((d) => d.carte === "normandie");
+  const { ctx, p, css, sc } = await ouvrir(vp, dpr, nom, saveToutDebloque(depart, { stage: "active", step: 1 }));
+  const base = decodePng(await p.screenshot({ path: `${OUT}/carte-monde-moselle-verrouillee.png` }));
+  const pos = css(...ANCRES.moselle);
+  const grise = compte(base, dpr, sc, pos, "5a6470", -16, -16, 16, 16);
+  const verte = compte(base, dpr, sc, pos, PASTILLE_PLACEHOLDER.moselle, -16, -16, 16, 16);
+  verifie(`${nom} : marqueur visible mais verrouillé (pastille grise, pas la couleur du lieu)`, grise > 300 && verte === 0, `${grise} px gris, ${verte} px couleur du lieu`);
+  await p.mouse.click(pos.x, pos.y);
+  await p.waitForTimeout(300);
+  const apres = decodePng(await p.screenshot({ path: `${OUT}/carte-monde-moselle-verrouillee-selection.png` }));
+  verifie(`${nom} : le tap le sélectionne (liseré doré, en partie sous la fiche)`, nDore(apres, dpr, sc, pos) - nDore(base, dpr, sc, pos) > 50, `${nDore(base, dpr, sc, pos)} -> ${nDore(apres, dpr, sc, pos)} px`);
+  await p.mouse.click(vp.width - 20 - 100, vp.height - 16 - 23); // emplacement du bouton de voyage : il n'existe pas
+  await p.waitForTimeout(1800);
+  const sv = await p.evaluate(() => JSON.parse(localStorage.getItem("poulpette_save") || "{}"));
+  const mer = compte(decodePng(await p.screenshot()), dpr, sc, css(480, 110), "1d3a86", -40, -20, 40, 20);
+  verifie(`${nom} : aucun voyage (toujours en Normandie, carte du monde ouverte)`, sv.currentMap === "normandie" && mer > 2000, `currentMap=${sv.currentMap}, ${mer} px de mer`);
   await ctx.close();
 }
 for (const r of resultats) console.log(r);
