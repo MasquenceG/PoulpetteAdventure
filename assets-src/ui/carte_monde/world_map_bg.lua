@@ -72,14 +72,14 @@ local function readDestinations()
 end
 local DEST = readDestinations()
 local ANCHORS = {}
-for _, id in ipairs({ "guilis", "dodo", "normandie", "luxembourg", "dlr", "audun", "soller" }) do
+for _, id in ipairs({ "guilis", "dodo", "normandie", "luxembourg", "dlr", "audun", "soller", "moselle" }) do
   local d = DEST[id] or error("WorldMapPanel.ts : destination " .. id .. " absente", 0)
   ANCHORS[#ANCHORS + 1] = { id, d.x, d.y }
 end
 local A = {}
 for _, a in ipairs(ANCHORS) do A[a[1]] = { a[2], a[3] } end
 -- la Mer des Bulles et le continent : quelles ancres sont a terre
-local LAND = { "normandie", "luxembourg", "dlr", "audun" }
+local LAND = { "normandie", "luxembourg", "dlr", "audun", "moselle" }
 
 local BUS = {}
 do
@@ -125,6 +125,13 @@ end
 -- ROAD_E (Audun-le-Tiche -> bord est).
 local ROAD_W = smooth({ { -8, 286 }, { 90, 280 }, { 180, 272 }, { A.normandie[1], A.normandie[2] } }, 4)
 local ROAD_E = smooth({ { A.audun[1], A.audun[2] }, { 796, 248 }, { 870, 252 }, { 968, 262 } }, 4)
+-- Est de la Moselle frontaliere (09/10/2026) : chemin tout droit depuis
+-- Luxembourg-Ville, sous le trait droit du bus (busFrom : "luxembourg"), et
+-- la riviere (la Moselle) qui descend du sud a la mer a l'ouest de la
+-- clairiere ; deux ponts de planches la ou les routes la traversent.
+local LUX_MOSELLE = { { A.luxembourg[1], A.luxembourg[2] }, { A.moselle[1], A.moselle[2] } }
+local RIVER = smooth({ { 552, 440 }, { 546, 410 }, { 538, 384 }, { 541, 356 }, { 552, 330 }, { 560, 306 },
+  { 566, 284 }, { 561, 262 }, { 566, 240 }, { 570, 210 } }, 6)
 
 -- ------------------------------------------------------------------ palette
 -- Eau, sable, herbe, chemin : celles de guilis.lua / dodo.lua (les iles
@@ -622,7 +629,29 @@ local function roadLine(pts)
     end
   end
 end
-roadLine(ROAD_W); roadLine(BUS); roadLine(DLR_AUDUN); roadLine(ROAD_E)
+-- la riviere (sol), avant les routes : eau claire de 3 a 4 px, berge sombre
+-- d'1 px, quelques reflets ; elle traverse la plage jusqu'a la mer
+local river = {}
+do
+  local rx0, rx1 = 520, 590
+  for y = 200, H - 1 do
+    for x = rx0, rx1 do
+      local i = y * W + x
+      if (cls[i] == 3 or cls[i] == 2) and isl[i] == "c" then
+        local d = polyDist(x + 0.5, y + 0.5, RIVER)
+        local wd = 1.5 + (H - y) / 260
+        if d < wd then
+          river[i] = "w"
+          sol[i] = (hash(x, y, 140) < 0.05) and P.shWave or ((d < 0.7 and hash(x, y, 141) < 0.12) and P.foam2 or P.sh)
+        elseif d < wd + 1 and cls[i] == 3 then
+          river[i] = "b"
+          sol[i] = P.rim
+        end
+      end
+    end
+  end
+end
+roadLine(ROAD_W); roadLine(BUS); roadLine(DLR_AUDUN); roadLine(ROAD_E); roadLine(LUX_MOSELLE)
 -- controle : chaque point ambre du bus (memes pas que drawPixelDashes, de
 -- Normandie a DLR puis tout droit jusqu'a Audun-le-Tiche) tombe au centre
 -- de la route, c'est-a-dire sur une case de route dont les 4 voisines sont
@@ -642,15 +671,37 @@ do
       end
     end
   end
-  check(BUS); check(DLR_AUDUN)
+  check(BUS); check(DLR_AUDUN); check(LUX_MOSELLE)
   if bad > 0 then error("trait du bus hors du centre de la route peinte (" .. bad .. " points)", 0) end
-  print("[ok] trait du bus Normandie -> Luxembourg-Ville -> DLR -> Audun-le-Tiche au centre de la route")
+  print("[ok] trait du bus Normandie -> Luxembourg-Ville -> DLR -> Audun-le-Tiche (et Luxembourg-Ville -> Est de la Moselle) au centre de la route")
 end
 for key in pairs(road) do
   if cls[key] == 3 and isl[key] == "c" then
     local edge = not (road[key - 1] and road[key + 1] and road[key - W] and road[key + W])
     sol[key] = edge and P.pathDk2 or P.pathDk
   end
+end
+-- ponts de planches : la route sur la riviere, garde-corps sombres de part
+-- et d'autre (sur l'eau et la berge seulement)
+do
+  local PLANK, PLANK_LT, RAIL = C("a8703f"), C("c48a50"), C("3b2418")
+  local nb = 0
+  for key in pairs(road) do
+    if river[key] then
+      local x, y = key % W, key // W
+      sol[key] = ((x + y) % 3 == 0) and PLANK_LT or PLANK
+      nb = nb + 1
+    end
+  end
+  for key, v in pairs(river) do
+    if not road[key] then
+      for _, d in ipairs({ 1, -1, W, -W, W + 1, W - 1, -W + 1, -W - 1 }) do
+        if road[key + d] and river[key + d] then sol[key] = RAIL; break end
+      end
+    end
+  end
+  if nb == 0 then error("riviere : aucun pont (elle ne croise plus les routes ?)", 0) end
+  print("[ok] riviere de l'Est de la Moselle : " .. nb .. " px de ponts")
 end
 
 -- bulles et vaguelettes de la Mer des Bulles : semees a la main (cellules),
@@ -916,7 +967,8 @@ for gy = 0, H // 4 do
     if y > 8 and y < H - 1 and clsAt(x, y) == 3 and isl[y * W + x] == "c" and contD(x, y) > 12 then
       -- pied ET couronne (centre 5 px au-dessus) loin des routes et des traits
       local ok = not clearRect(x - 4, y - 10, x + 4, y + 1) and polyDist(x, y - 4, AUDUN_SOLLER) > 6
-      for _, r in ipairs({ BUS, ROAD_W, ROAD_E, DLR_AUDUN }) do
+      if ok and (polyDist(x, y, RIVER) <= 5 or polyDist(x, y - 5, RIVER) <= 5) then ok = false end
+      for _, r in ipairs({ BUS, ROAD_W, ROAD_E, DLR_AUDUN, LUX_MOSELLE }) do
         if ok and (polyDist(x, y, r) <= 5 or polyDist(x, y - 5, r) <= 6) then ok = false end
       end
       local inWood = woodAt(x, y)
@@ -955,6 +1007,7 @@ px.zoom(prev .. "/world_map_bg_dodo_x4.png", flat, 4, DO.ox - 10, DO.oy - 6, 128
 px.zoom(prev .. "/world_map_bg_ouest_x3.png", flat, 3, 150, 200, 300, 150)
 px.zoom(prev .. "/world_map_bg_est_x3.png", flat, 3, 470, 200, 340, 150)
 px.zoom(prev .. "/world_map_bg_majorque_x4.png", flat, 4, MA.cx - 70, MA.cy - 40, 140, 80)
+px.zoom(prev .. "/world_map_bg_moselle_x3.png", flat, 3, 470, 200, 200, 232)
 
 local counts, ncol = {}, 0
 for y = 0, H - 1 do for x = 0, W - 1 do local v = flat:getPixel(x, y); if not counts[v] then counts[v] = true; ncol = ncol + 1 end end end

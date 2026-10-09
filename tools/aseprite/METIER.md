@@ -206,6 +206,37 @@ côte, les deux sœurs ont le même grain. Bébé = dôme plus petit, mêmes yeu
 relevés + sourcils en biais + grand sourire = air narquois ; sourcils hauts
 et ronds, petits cils, sourire plus court. Un clin d'œil une frame sur quatre
 passe bien en attente à 4 images/s.
+ChatChoux et Choupisson (09/10/2026, portraits d'après une photo) : on garde
+deux ou trois traits qui identifient chacun (natte sur l'épaule, puces
+d'oreilles, grand sourire ; barbe courte, t-shirt rouge sombre à col en V),
+pas la ressemblance du visage, qui ne survit pas à 64×96. Deux PNJ posés sur
+des cases voisines (32 unités d'écart) peuvent se tenir la main : main
+intérieure de chacun vers le bord de son cadre (x 46 et x 17), les deux
+planches respirent en phase (même `frameAt`), la main du PNJ dessiné en second
+couvre l'autre. Des manches courtes en ellipses cernées font des épaulettes :
+polygone en `lineOuter = true` (pas de trait contre le torse) et un ourlet
+tracé à part. Une barbe qui déborde du menton fait « grande barbe » : la
+borner au contour de la mâchoire, joues dégagées au-dessus des favoris.
+Test « animé » : une capture d'écran prend près d'une seconde, autant que la
+boucle de 4 frames à 4 images/s : des pauses régulières retombent sur la même
+frame, varier les pauses (`smoke_pnj_moselle.mjs`).
+Redessinés le même jour d'après une 2e photo, l'utilisateur choisissant parmi
+plusieurs propositions (planches « actuelle | A | B » à 64×96 réel, zoom 3 et
+zoom 1 ×3, puis le couple posé sur le parquet du salon à côté de Poulpette).
+Il a choisi UNE frame par personnage : c'est l'expression de référence, gardée
+sur les 4 frames d'attente (le moteur les joue à égalité, `frameAt(t, 4, 4)`),
+la vie vient de la respiration et d'un détail (mèches, main qui se balance).
+Pièges vus : un bras posé le long du torse avec un pixel natif d'écart laisse
+une colonne transparente que `T:silhouette` cerne (un « 8 » noir sur la
+manche) : faire chevaucher le bras sur le corps d'au moins une demi-unité ;
+un point déjà décalé par `U(y)` (y + respiration) tracé avec le `xf` par
+défaut `up` est décalé deux fois : `xf = fix`. Un dip-dye se fait en bandes
+de palette selon la hauteur, transitions tramées (Bayer 2×2) sur 3 lignes
+natives seulement ; un dégradé crème→terracotta disparaît sur le parquet
+chaud. Un chignon bas est invisible de face : le décaler derrière la nuque,
+côté ombre. Quand un sprite perd la teinte du placeholder que les tests
+comptent, compter sa nouvelle teinte principale et la bannir des cartes où il
+se tient (`maison_moselle.lua`, `H.FORBID`).
 Icônes 68×68 : tout trait de moins de ~5 px natifs (tige, tuteur) est mangé
 par la silhouette de 2 px et devient une ligne noire ; des feuilles pointues
 et dentelées se lisent comme du cannabis : lobes ronds. Sur un fond de riz
@@ -363,6 +394,25 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   d'une liaison (`from_<pièce>` dans `dump_map.ts`) se contrôle comme le
   départ. `build.ps1 -Livrer` recopie TOUS les PNG Aseprite (ici un
   `map_airbnb_humide.png` périmé) : copier le seul PNG de la carte à la main.
+- **Fin de la Moselle** (09/10/2026, premier jet) : salle de bain, jardin et
+  extérieur 2304×1664. Le jardin réutilise `interieur.lua` : la haie de
+  bordure est traitée comme un mur (`Hedge` dans `WALLS`), la façade de la
+  maison et la porte-fenêtre sont peintes dans la bande ouest, les pixels
+  d'ouverture marqués dans `R.door`. Des clôtures fines passent le contrôle
+  « objet au centre de sa case » si un piquet tombe sur chaque centre. Les
+  teintes qu'un test compte (cultures du potager) se vérifient au build : sur
+  leur seul carré, pas ailleurs (une pancarte à pictogramme les réutilisait).
+  Un travertin en Voronoi de 11 px faisait mosaïque : 15 px et joints sobres.
+  Extérieur (`cartes/moselle/moselle.lua`, script autonome) : grille recalculée
+  avec les formules de `Moselle.ts` (`Math.round` = `floor(x + 0.5)`) et
+  comparée à `dump_map.ts moselle`. Rivière peu profonde : champ resserré, puis
+  tout pixel d'eau à plus de 6 px de ses cases repasse en berge (même test au
+  build). Toits en croupe : retrait plafonné à 10 px, sinon les coins hauts du
+  bloc restent vides. Un houppier peut couvrir le centre d'une case de façade
+  (vue 3/4), jamais une voiture ; il est réduit s'il approche à moins de 2
+  cases de la porte, des voitures ou de la case du bus. Dix maisons d'un même
+  peintre paramétré (matériau de façade, toit, volets, détails de base) restent
+  toutes différentes. Le PNG fait ~0,7 Mo pour 472 couleurs (plages calmes).
 - Du décor hors grille ne doit pas avoir l'air solide (un sentier, des
   coquillages : oui ; un buisson : non). Les entités que le jeu dessine
   lui-même (ressources, PNJ) ne vont pas sur la carte.

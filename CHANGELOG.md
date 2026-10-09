@@ -9,6 +9,46 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-09 — branche `claude/moselle-final-assets` : derniers assets de la Moselle (Aseprite)
+
+- **ChatChoux et Choupisson** (`npc_chatchoux`, `npc_choupisson`, natif
+  192×288 affiché 64×96) : portraits chibi d'après une photo d'été de
+  l'utilisateur et de sa compagne, variante choisie par l'utilisateur parmi
+  quatre propositions. Elle : chignon bas, mèches échappées, collier doré,
+  grand sourire et yeux rieurs, robe d'été à imprimé de feuilles-éventails, sac
+  rond rouge en bandoulière. Lui : épis bruns, barbe de trois jours très
+  légère, sourire en coin, t-shirt dip-dye orange→noir (bandes tramées), jean
+  sombre. Attente : respiration, expression de référence sur les 4 frames ; ils
+  se tiennent la main d'une case à l'autre du salon. Les tests comptent
+  désormais #c3d1db (robe) et #e89a32 (t-shirt) au lieu des teintes des
+  placeholders, bannies des cartes de la maison ; « ! » de ChatChoux abaissé à
+  45 (`Npc.ts`). Test : `scripts/smoke_pnj_moselle.mjs`.
+- **Carte du monde** : `map_marker_moselle` (la maison crème aux fenêtres
+  allumées, un cœur, la rivière ; vignette verte #8fbf6a de l'ancienne
+  pastille) ; `world_map_bg` gagne une clairière sous l'ancre (580, 372), le
+  chemin depuis Luxembourg-Ville sous le trait du bus et la Moselle avec deux
+  ponts. `smoke_carte_monde.mjs` vérifie le marqueur, sa frame verrouillée et
+  son nom entier à l'écran.
+- **Salle de bain** (`map_salle_de_bain` 384×288) : marbre crème à joints de
+  laiton, zellige turquoise, baignoire pleine de mousse (bateau en papier),
+  deux vasques et miroirs (un trait de doigt dans la buée), douche à galets et
+  étoile de mer.
+- **Jardin** (`map_jardin_moselle` 1024×768) : haie fleurie, façade arrière et
+  porte-fenêtre, terrasse de travertin, cuisine d'extérieur et four à pizza,
+  table et chaises dépareillées (et la place de Poulpette), potager (les quatre
+  teintes comptées par `smoke_moselle.mjs`, sur leurs seuls carrés), pommier à
+  pomme dorée, balançoire, cerf-volant, trampoline et sa chaussette.
+- **Extérieur** (`map_moselle` 2304×1664, la plus grande carte) : prairie
+  dorée, rivière claire et son pont, gués, canards, dix maisons voisines toutes
+  différentes (sans porte), LA maison crème à volets turquoise et cinq fenêtres
+  allumées, Captur et 208, 70 arbres fruitiers et saules, portillon fermé, rond
+  de gravier vide sur la case du bus. Grille recalculée comme `Moselle.ts`
+  (`dump_map.ts moselle`). Test : `scripts/smoke_carte_moselle.mjs`.
+- Outils : `interieur.lua` connaît les tuiles de la salle de bain et du jardin ;
+  `dump_map.ts` exporte `moselle`.
+- Code moteur : aucun changement (commentaires de `Sprites.ts` et de
+  `WorldMapPanel.ts` seulement).
+
 ### 2026-10-09 — branche `claude/moselle-interieurs-assets` : six pièces de la maison de la Moselle peintes avec Aseprite
 
 - **Cartes peintes** (d'après le brief de décor du narrative-designer) :

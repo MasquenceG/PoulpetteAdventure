@@ -298,12 +298,28 @@ Beta 1**.
   dès `capMajorque.step >= 5`. Carte du monde : destination `moselle`
   (`revealOnly`, ancre (580, 372), marqueur `map_marker_moselle`, `busFrom:
   "luxembourg"`), visible dès l'étape 1 (`WorldMapPanel.revealed`), joignable
-  dès l'étape 2, arrivée au pied de l'arrêt sans rejouer l'arrivée. Planches
-  déclarées dans `Sprites.ts` mais **non livrées** : trois cartes peintes
-  (`map_moselle` 2304×1664 est la plus grande carte du jeu : mémoire à vérifier
-  sur Android ; `map_jardin_moselle`, `map_salle_de_bain`), `npc_chatchoux`, `npc_choupisson` (à dessiner EN DERNIER, d'après
-  une photo de l'utilisateur), `map_marker_moselle` (+ retouche de
-  `world_map_bg`). Dialogues copiés de GAME_DESIGN.md (testés mot pour mot) ;
+  dès l'étape 2, arrivée au pied de l'arrêt sans rejouer l'arrivée. Toutes les
+  planches de la Moselle sont livrées (branche `claude/moselle-final-assets`,
+  avis de l'utilisateur attendu) : `map_moselle` 2304×1664 (`assets-src/cartes/
+  moselle/moselle.lua`, grille recalculée comme `Moselle.ts` et comparée à
+  `dump_map.ts moselle` ; PNG ~0,7 Mo mais ~15 Mo décodé : mémoire à vérifier
+  sur Android milieu de gamme ; test `scripts/smoke_carte_moselle.mjs`),
+  `map_jardin_moselle` et `map_salle_de_bain` (testées par
+  `smoke_interieurs_moselle.mjs`), `map_marker_moselle` et la retouche de
+  `world_map_bg` (chemin depuis Luxembourg-Ville, rivière, deux ponts).
+  `npc_chatchoux` et `npc_choupisson` sont
+  dessinés (branche `claude/moselle-final-assets`, redessinés le 09/10/2026
+  d'après une photo d'été choisie par l'utilisateur, avis en jeu attendu) :
+  portraits chibi, `assets-src/personnages/chatchoux/` et `choupisson/`, natif
+  192×288 → 64×96. Elle : chignon bas, robe d'été à imprimé de
+  feuilles-éventails (#c3d1db), sac rond rouge, yeux rieurs ; lui : épis,
+  t-shirt dip-dye orange→noir (#e89a32), sourire en coin. Les teintes des
+  placeholders (#c77dba, #4a8fb8) ont disparu des sprites : les tests comptent
+  #c3d1db et #e89a32, bannies des cartes de la maison (`maison_moselle.lua`).
+  Ils se tiennent la main d'une case à l'autre ; « ! » de ChatChoux à 45
+  (`Npc.ts::NPC_MARKER`, elle est plus petite). Les autres propositions sont
+  hors dépôt (`assets-src/personnages/.etude/`, ignoré). Test :
+  `scripts/smoke_pnj_moselle.mjs`. Dialogues copiés de GAME_DESIGN.md (testés mot pour mot) ;
   indice d'arrivée provisoire (`TODO(narrative)`). Test de fumée :
   `scripts/smoke_moselle.mjs` (`PARTIE1_SEULE=1` pour la seule partie Node).
 - **Six pièces peintes de la maison de la Moselle** (branche
@@ -321,7 +337,8 @@ Beta 1**.
   compris) ; teintes des PNJ et des tuiles de repli refusées au build ; le
   bureau garde ses aplats `#15171a`/`#8a9096` (contrôle au build). Aucun code
   moteur touché (`Sprites.ts` et `MAP_BACKGROUNDS` étaient déjà déclarés).
-  Jardin et salle de bain : pas encore peints. Test de fumée :
+  Jardin et salle de bain peints ensuite (branche
+  `claude/moselle-final-assets`). Test de fumée :
   `scripts/smoke_interieurs_moselle.mjs`.
 - **Cartes peintes de Port de Sóller** (branche
   `claude/monstres-audun-soller-assets`, en attente de l'avis de

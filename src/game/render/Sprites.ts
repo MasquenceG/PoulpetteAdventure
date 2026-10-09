@@ -139,8 +139,9 @@ export const SPRITES = {
   npc_serveuse: S("npc_serveuse.png", 4, 192, 288, 64, 96),
   npc_bebe_poulpette: S("npc_bebe_poulpette.png", 4, 192, 192, 64, 64),
   // ChatChoux et Choupisson (salon de la maison de la Moselle, dernière carte) :
-  // humains, gabarit de Christof ; PAS encore dessinés (repli placeholder). À
-  // dessiner EN DERNIER, d'après une photo fournie par l'utilisateur.
+  // humains, gabarit de Christof, dessinés avec Aseprite d'après la photo de
+  // l'utilisateur (assets-src/personnages/chatchoux/, choupisson/) : ils se
+  // tiennent la main d'une case à l'autre (chatchouxSpot / choupissonSpot).
   npc_chatchoux: S("npc_chatchoux.png", 4, 192, 288, 64, 96),
   npc_choupisson: S("npc_choupisson.png", 4, 192, 288, 64, 96),
   // Tuiles

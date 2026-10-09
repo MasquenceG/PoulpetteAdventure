@@ -884,8 +884,9 @@ console.log("D. Marche jusqu'à la maison");
   const s = await etat();
   verifie("D. arrivée dans le salon, une case au-dessus de la sortie", proche(s, salon.spawn, 24), JSON.stringify(s));
   const buf = await p.screenshot({ path: `${OUT}/moselle-salon.png` });
-  const chat = compte(buf, "c77dba"), chou = compte(buf, "4a8fb8");
-  verifie("D. ChatChoux et Choupisson sont dans le salon (deux placeholders de couleurs distinctes, yeux sombres)", chat > 300 && chou > 300, `${chat} px / ${chou} px`);
+  const chat = compte(buf, "c3d1db"), chou = compte(buf, "e89a32");
+  // Sprites livrés : #c3d1db = robe de ChatChoux, #e89a32 = bande orange du t-shirt de Choupisson (absentes de toutes les cartes de la maison)
+  verifie("D. ChatChoux et Choupisson sont dans le salon (robe #c3d1db et t-shirt #e89a32, teintes de base de leurs sprites)", chat > 150 && chou > 150, `${chat} px / ${chou} px`);
   verifie("D. aucune boîte de dialogue spontanée, quête toujours à l'étape 1", !(await dialogueOuvert()) && (await lireSave()).quests?.capMoselle?.step === 1);
 }
 
@@ -1123,7 +1124,8 @@ if (SEUL === "H") await ouvre(sauvegarde({ currentMap: "salonMoselle", player: {
   await majSC();
   const anc = { lux: ancre(510, 300), mos: ancre(580, 372) };
   let buf = await p.screenshot({ path: `${OUT}/moselle-carte-monde.png` });
-  verifie("H. la carte du monde montre la Moselle (marqueur placeholder vert, joignable) et Luxembourg-Ville", compte(buf, "8fbf6a") > 300 && compte(buf, "f7eecb") > 300, `${compte(buf, "8fbf6a")} px vert`);
+  // map_marker_moselle livré : sa vignette garde le vert #8fbf6a de l'ancienne pastille (absent de la frame verrouillée)
+  verifie("H. la carte du monde montre la Moselle (marqueur dessiné, vignette verte : joignable) et Luxembourg-Ville", compte(buf, "8fbf6a") > 100 && compte(buf, "f7eecb") > 300, `${compte(buf, "8fbf6a")} px vert`);
   await p.mouse.click(anc.lux.x, anc.lux.y);
   await pause(300);
   await p.mouse.click(BTN_VOYAGE.x, BTN_VOYAGE.y);
@@ -1138,7 +1140,7 @@ if (SEUL === "H") await ouvre(sauvegarde({ currentMap: "salonMoselle", player: {
   await oublieTextes();
   await majSC();
   buf = await p.screenshot({ path: `${OUT}/moselle-carte-monde-depuis-lux.png` });
-  verifie("H. depuis Luxembourg-Ville la carte du monde montre aussi la Moselle (visible de partout)", compte(buf, "8fbf6a") > 300);
+  verifie("H. depuis Luxembourg-Ville la carte du monde montre aussi la Moselle (visible de partout)", compte(buf, "8fbf6a") > 100);
   await p.mouse.click(anc.mos.x, anc.mos.y);
   await pause(300);
   await p.mouse.click(BTN_VOYAGE.x, BTN_VOYAGE.y);

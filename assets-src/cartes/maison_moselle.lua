@@ -61,6 +61,12 @@ H.FORBID = {
   -- PNJ (placeholders et sprites livres)
   c77dba = "placeholder ChatChoux", ["2a1a2e"] = "placeholder ChatChoux (yeux)",
   ["4a8fb8"] = "placeholder Choupisson", ["0f1f2a"] = "placeholder Choupisson (yeux)",
+  -- sprites livres de ChatChoux (robe, cheveux, peau, sac) et de Choupisson
+  -- (t-shirt, cheveux, peau), comptes a l'ecran par smoke_pnj_moselle.mjs
+  c3d1db = "ChatChoux (robe)", ["93a6b6"] = "ChatChoux (robe)", ["966038"] = "ChatChoux (cheveux)",
+  f3c8aa = "ChatChoux (peau)", dc3a30 = "ChatChoux (sac)",
+  e89a32 = "Choupisson (t-shirt)", f6bd55 = "Choupisson (t-shirt)", ["59392a"] = "Choupisson (cheveux)",
+  eebf9e = "Choupisson (peau)",
   f08a3c = "Bebe-Poulpette", ffb36e = "Bebe-Poulpette", d66c2c = "Bebe-Poulpette", b4501e = "Bebe-Poulpette",
   c47a78 = "Bebe-Poulpette", ["8a4650"] = "Bebe-Poulpette", ff8f9a = "Bebe-Poulpette",
   ["3fb3c4"] = "Bebe-Poulpette (noeud)", ["23808f"] = "Bebe-Poulpette (noeud)", ["9be3ea"] = "Bebe-Poulpette (noeud)",

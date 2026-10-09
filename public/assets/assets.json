@@ -185,7 +185,7 @@
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/ui/carte_monde/world_map_bg.lua",
       "construire": ".\\assets-src\\build.ps1 -Filtre carte_monde",
-      "note": "fond de la carte du monde « La Mer des Bulles », 1 pixel = 1 unite monde, dessine a 1:1 au zoom entier (WorldMapPanel) ; zone sure x 176-784, y 80-352 ; iles recalculees depuis la grille du jeu a 3 px par case ; Majorque (Port de Soller) dessinee d'apres la silhouette de la vraie ; ancres et route du bus lues dans WorldMapPanel.ts (routeVia au centre de la route peinte) ; creation originale",
+      "note": "fond de la carte du monde « La Mer des Bulles », 1 pixel = 1 unite monde, dessine a 1:1 au zoom entier (WorldMapPanel) ; zone sure x 176-784, y 80-352 ; iles recalculees depuis la grille du jeu a 3 px par case ; Majorque (Port de Soller) dessinee d'apres la silhouette de la vraie ; Est de la Moselle : clairiere sous l'ancre, chemin depuis Luxembourg-Ville et riviere a deux ponts de planches ; ancres et route du bus lues dans WorldMapPanel.ts (routeVia au centre de la route peinte) ; creation originale",
       "frames": 1,
       "frameWidth": 960,
       "frameHeight": 432
@@ -249,6 +249,15 @@
       "source": "assets-src/ui/carte_monde/map_marker_soller.pxs",
       "construire": ".\\assets-src\\build.ps1 -Filtre carte_monde",
       "note": "marqueur par destination : une maison ocre (#e0a94a, teinte de l'ancienne pastille) a volets verts et toit de tuiles, un palmier, la plage ; frames normal / selectionne / verrouille ; genere par marqueurs.lua only=map_marker_soller",
+      "frames": 3,
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "map_marker_moselle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/carte_monde/map_marker_moselle.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre carte_monde",
+      "note": "marqueur par destination : la maison de ChatChoux et Choupisson (facade creme, fenetres allumees, toit de tuiles brunes) sur une motte d'herbe (#8fbf6a, teinte de l'ancienne pastille), la riviere au pied, un coeur au-dessus du toit ; frames normal / selectionne / verrouille ; genere par marqueurs.lua only=map_marker_moselle",
       "frames": 3,
       "frameWidth": 32,
       "frameHeight": 32
@@ -412,6 +421,24 @@
       "source": "assets-src/personnages/serveuse/npc_serveuse.pxs",
       "construire": ".\\assets-src\\build.ps1 -Filtre serveuse",
       "note": "creation originale (aucune fiche modele), dessine natif 192x288 (3x) via serveuse.lua, affiche 64x96 en jeu : serveuse majorquine souriante, chignon a oeillet rouge, creoles, chemisier blanc casse (#d9d4c8) a manches bouffantes, jupe rouge et petit tablier blanc, carnet et crayon ; attente : respiration, elle note, clin d'oeil",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 288
+    },
+    "npc_chatchoux.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/chatchoux/npc_chatchoux.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre chatchoux",
+      "note": "portrait chibi d'apres une photo d'ete de l'utilisateur et de sa compagne (aucun pixel copie), choisi par l'utilisateur le 09/10/2026 (variante A, expression de la frame 2 : yeux rieurs), dessine natif 192x288 (3x) via chatchoux.lua, affiche 64x96 en jeu : cheveux chatain clair en chignon bas, meches echappees, puces d'oreilles, collier dore, joues rosies, grand sourire ; robe d'ete sans manches a imprime de feuilles-eventails (#c3d1db, comptee par les tests), sac rond rouge en bandouliere, sandales ; attente : respiration et meches, yeux rieurs sur les 4 frames, main gauche qui tient celle de Choupisson (case voisine)",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 288
+    },
+    "npc_choupisson.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/choupisson/npc_choupisson.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre choupisson",
+      "note": "portrait chibi d'apres une photo d'ete de l'utilisateur et de sa compagne (aucun pixel copie), choisi par l'utilisateur le 09/10/2026 (variante A, expression de la frame 1 : sourire en coin, regard calme), dessine natif 192x288 (3x) via choupisson.lua, affiche 64x96 en jeu : cheveux bruns en epis, barbe de trois jours tres legere ; t-shirt dip-dye jaune-orange vers noir en bandes de palette tramees (#e89a32, comptee par les tests), petit logo brode, jean sombre, baskets ; attente : respiration et main gauche qui se balance, main droite qui tient celle de ChatChoux (case voisine)",
       "frames": 4,
       "frameWidth": 192,
       "frameHeight": 288
@@ -882,6 +909,33 @@
       "frames": 1,
       "frameWidth": 768,
       "frameHeight": 512
+    },
+    "map_salle_de_bain.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/salle_de_bain/salle_de_bain.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre salle_de_bain",
+      "note": "1 pixel = 1 unite monde (12x9 cases). Creation originale (brief de decor n°2 du narrative-designer), briques interieur.lua + maison_moselle.lua : marbre creme a joints de laiton, zellige turquoise sombre, baignoire a mousse (bateau en papier), meuble a deux vasques, douche a l'italienne (galets, etoile de mer). Grille comparee a grille_salle_de_bain.json, controle au pixel, teintes des PNJ et des tuiles refusees.",
+      "frames": 1,
+      "frameWidth": 384,
+      "frameHeight": 288
+    },
+    "map_jardin_moselle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/jardin_moselle/jardin_moselle.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre jardin_moselle",
+      "note": "1 pixel = 1 unite monde (32x24 cases). Creation originale (brief de decor n°2 du narrative-designer), briques interieur.lua + maison_moselle.lua : haie fleurie, facade arriere et porte-fenetre, terrasse de travertin, cuisine d'exterieur et four a pizza, table et chaises depareillees, potager (tomates #d63a2e, salades #a6e06a, carottes #f08a3c, haricots #b9d65a, comptees par smoke_moselle.mjs, controle au build), pommier a pomme doree, balancoire, cerf-volant, trampoline. Grille comparee a grille_jardin_moselle.json, controle au pixel, teintes des PNJ et des tuiles refusees (#f08a3c permise sur les seules carottes).",
+      "frames": 1,
+      "frameWidth": 1024,
+      "frameHeight": 768
+    },
+    "map_moselle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/moselle/moselle.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cartes\\moselle\\moselle",
+      "note": "1 pixel = 1 unite monde (72x52 cases), la plus grande carte du jeu (PNG ~0,7 Mo ; ~15 Mo une fois decodee en RGBA). Creation originale (brief de decor n°2 du narrative-designer) : prairie doree, riviere claire peu profonde (jamais #4a90d9), pont de bois, dix maisons voisines toutes differentes sans porte ni ecriture, LA maison creme a volets turquoise et cinq fenetres allumees, Renault Captur grise et Peugeot 208 anthracite, 70 arbres fruitiers et saules, portillon ferme, case du bus (8, 42) laissee en simple rond de gravier (jamais #4a5a78). Grille recalculee comme Moselle.ts et comparee a grille_moselle.json, controle au pixel (cases solides, eau a 6 px de ses cases, points degages).",
+      "frames": 1,
+      "frameWidth": 2304,
+      "frameHeight": 1664
     },
     "map_couloir_moselle.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
