@@ -1124,7 +1124,8 @@ if (SEUL === "H") await ouvre(sauvegarde({ currentMap: "salonMoselle", player: {
   await majSC();
   const anc = { lux: ancre(510, 300), mos: ancre(580, 372) };
   let buf = await p.screenshot({ path: `${OUT}/moselle-carte-monde.png` });
-  verifie("H. la carte du monde montre la Moselle (marqueur placeholder vert, joignable) et Luxembourg-Ville", compte(buf, "8fbf6a") > 300 && compte(buf, "f7eecb") > 300, `${compte(buf, "8fbf6a")} px vert`);
+  // map_marker_moselle livré : sa vignette garde le vert #8fbf6a de l'ancienne pastille (absent de la frame verrouillée)
+  verifie("H. la carte du monde montre la Moselle (marqueur dessiné, vignette verte : joignable) et Luxembourg-Ville", compte(buf, "8fbf6a") > 100 && compte(buf, "f7eecb") > 300, `${compte(buf, "8fbf6a")} px vert`);
   await p.mouse.click(anc.lux.x, anc.lux.y);
   await pause(300);
   await p.mouse.click(BTN_VOYAGE.x, BTN_VOYAGE.y);
@@ -1139,7 +1140,7 @@ if (SEUL === "H") await ouvre(sauvegarde({ currentMap: "salonMoselle", player: {
   await oublieTextes();
   await majSC();
   buf = await p.screenshot({ path: `${OUT}/moselle-carte-monde-depuis-lux.png` });
-  verifie("H. depuis Luxembourg-Ville la carte du monde montre aussi la Moselle (visible de partout)", compte(buf, "8fbf6a") > 300);
+  verifie("H. depuis Luxembourg-Ville la carte du monde montre aussi la Moselle (visible de partout)", compte(buf, "8fbf6a") > 100);
   await p.mouse.click(anc.mos.x, anc.mos.y);
   await pause(300);
   await p.mouse.click(BTN_VOYAGE.x, BTN_VOYAGE.y);

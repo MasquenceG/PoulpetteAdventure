@@ -181,8 +181,8 @@ const DESTINATIONS: Destination[] = [
     transport: "bus",
     marker: "map_marker_moselle",
     color: "#8fbf6a",
-    // Trait de bus purement visuel, depuis Luxembourg-Ville (ligne droite : le
-    // fond peint n'a pas encore de route jusqu'ici, retouche à faire).
+    // Trait de bus purement visuel, depuis Luxembourg-Ville : ligne droite, au
+    // centre du chemin peint dans `world_map_bg` (world_map_bg.lua le contrôle).
     busFrom: "luxembourg"
   }
 ];

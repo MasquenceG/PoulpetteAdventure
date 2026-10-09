@@ -468,6 +468,79 @@ local function pictoSoller()
   return cv
 end
 
+-- Est de la Moselle frontaliere (ajoute le 09/10/2026) : la maison de
+-- ChatChoux et Choupisson, facade creme et fenetres allumees, sur une motte
+-- d'herbe verte (la teinte #8fbf6a de l'ancienne pastille), la riviere au
+-- pied, et un coeur au-dessus du toit : ici, on les retrouve enfin.
+local PALETTE_MOSELLE = PALETTE .. [[
+2 #b8e08f    # herbe : lumiere
+3 #8fbf6a    # herbe (ancienne pastille de l'Est de la Moselle)
+4 #5f9445    # herbe : ombre
+5 #b8774c    # tuiles brunes : lumiere
+0 #8e5236    # tuiles brunes
+Y #643624    # tuiles brunes : ombre
+z #4cb3dd    # riviere
+w #82d3ee    # riviere : reflet
+e #e04a5a    # coeur
+q #f6919a    # coeur : lumiere
+c #a8303e    # coeur : ombre
+v #ffd76a    # fenetres allumees
+]]
+local function pictoMoselle()
+  local cv = cv32()
+  local p = cv32()
+  -- la riviere, en bas, dans le disque du medaillon
+  local function inner(x, y)
+    local dx, dy = x + 0.5 - 16, y + 0.5 - FACE_CY
+    return dx * dx + dy * dy <= (FACE_R - 2.2) ^ 2
+  end
+  for y = 22, 25 do
+    for x = 4, 28 do
+      if inner(x, y) then p:set(x, y, "z") end
+    end
+  end
+  for _, q in ipairs({ { 9, 23 }, { 10, 23 }, { 18, 24 }, { 19, 24 }, { 23, 23 } }) do if inner(q[1], q[2]) then p:set(q[1], q[2], "w") end end
+  -- motte d'herbe
+  ellipse(p, 16, 20.6, 9.6, 2.2, { "4", "3", "3", "3" })
+  -- herbe surtout dans la teinte de l'ancienne pastille, ombre sur la seule rangee du bas
+  for y = 17, 22 do for x = 4, 28 do if p:get(x, y) == "4" and not (y == 22 and (x + 1) % 4 == 0) then p:set(x, y, "3") end end end
+  for _, q in ipairs({ { 8, 19 }, { 9, 19 }, { 7, 20 }, { 24, 19 } }) do if p:get(q[1], q[2]) == "3" then p:set(q[1], q[2], "2") end end
+  -- maison : toit de tuiles a deux pans, facade creme, fenetres allumees
+  local ROOF = {
+    "......550......",
+    "....5550000....",
+    "..55500000000..",
+    "5555000000000YY",
+  }
+  checkRows("ROOF", ROOF)
+  stamp(p, 9, 11, ROOF)
+  for y = 15, 21 do
+    for x = 10, 22 do p:set(x, y, (x == 10) and "I" or (x >= 21) and "o" or "I") end
+  end
+  for x = 10, 22 do p:set(x, 15, "o") end                  -- ombre sous l'avant-toit
+  for _, wx in ipairs({ 12, 19 }) do
+    p:set(wx, 17, "v"); p:set(wx + 1, 17, "v"); p:set(wx, 18, "v"); p:set(wx + 1, 18, "y")
+  end
+  for y = 18, 21 do p:set(16, y, "B"); p:set(17, y, "B") end
+  p:set(16, 18, "b")
+  -- deux fleurs sur la motte
+  p:set(8, 20, "n"); p:set(24, 21, "F")
+  -- coeur au-dessus du toit
+  local HEART = {
+    ".ee.ee.",
+    "eqeeeee",
+    "eqeeeec",
+    ".eeeec.",
+    "..eec..",
+    "...c...",
+  }
+  checkRows("HEART", HEART)
+  stamp(p, 13, 4, HEART)
+  outline(p, "O")
+  over(cv, p)
+  return cv
+end
+
 -- cadenas (frame verrouillee)
 local LOCK = {
   "..OOO..",
@@ -508,6 +581,7 @@ local MARKERS = {
   { "map_marker_dlr", pictoDlr, "DLR : le Laboratoire mecatronique et son engrenage", PALETTE_DLR },
   { "map_marker_audun", pictoAudun, "Audun-le-Tiche : un chevalement de mine rouille et des maisons grises", PALETTE_AUDUN },
   { "map_marker_soller", pictoSoller, "Port de Soller : une maison ocre a volets verts, un palmier, la plage", PALETTE_SOLLER },
+  { "map_marker_moselle", pictoMoselle, "Est de la Moselle frontaliere : la maison de ChatChoux et Choupisson, un coeur, la riviere", PALETTE_MOSELLE },
 }
 -- only=<nom> : n'ecrit que ce sprite (les autres .pxs, deja livres, ne sont
 -- pas reecrits). Ex. : ... marqueurs.lua --out assets-src\ui\carte_monde only=map_marker_dlr

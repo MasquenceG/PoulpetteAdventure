@@ -48,6 +48,10 @@ M.Tile = {
   -- Est de la Moselle : maison de ChatChoux et Choupisson (portes interieures,
   -- cuisine, tapis bleu mer de la chambre de Poulpette)
   DoorRoom = 85, KitchenUnit = 87, SeaRug = 90,
+  -- salle de bain et jardin de la maison de la Moselle (09/10/2026)
+  Bathtub = 88, Shower = 89, Grass = 2, Flower = 3, Tree = 18, Hedge = 19, WarmPavement = 74,
+  Trampoline = 91, DirtPath = 92, GardenFence = 95, VegTomato = 96, VegSalad = 97, VegCarrot = 98,
+  VegBeans = 99, Wheelbarrow = 100, WateringCan = 101,
 }
 -- Bed (9) n'est PAS solide dans le jeu (absent de SOLID_TILES : Poulpette
 -- marche sur les lits) ; il est compte ici comme un meuble pour que le
@@ -60,13 +64,15 @@ local SOLID = {
   [70] = true, [71] = true, [72] = true, [73] = true, [82] = true,
   [9] = true, [20] = true, [80] = true, [81] = true,
   [87] = true,
+  [88] = true, [89] = true, [18] = true, [19] = true, [91] = true, [95] = true, [96] = true, [97] = true,
+  [98] = true, [99] = true, [100] = true, [101] = true,
 }
 M.SOLID = SOLID
 -- tuiles de mur (bordure de la piece) ; les boites aux lettres et la porte
 -- d'ascenseur sont posees SUR la bordure (cases de mur tapables) : meme
 -- controle qu'un mur (aucun pixel de plancher), leur decor est un decor mural
 -- (de meme les portes decoratives fermees du hall de l'Hotel, Tile.DoorClosed)
-local WALLS = { [8] = true, [23] = true, [30] = true, [52] = true, [63] = true, [70] = true, [82] = true, [20] = true }
+local WALLS = { [8] = true, [23] = true, [30] = true, [52] = true, [63] = true, [70] = true, [82] = true, [20] = true, [19] = true }
 M.WALLS = WALLS
 
 -- lettres de pixels 3x5 (enseignes, tableau, ardoises) ----------------------

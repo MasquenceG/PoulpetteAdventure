@@ -69,6 +69,13 @@ async function ouvrir(vp, dpr, nom, sv = save) {
   await ctx.addInitScript((sv) => {
     localStorage.setItem("poulpette_save", JSON.stringify(sv));
     localStorage.setItem("poulpette_debug", JSON.stringify({ god: true, freezeMonsters: true }));
+    // positions des noms écrits (pixels CSS : les noms sont dessinés hors du repère du monde)
+    window.__labels = {};
+    const ft = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (t, x, y, w) {
+      if (typeof t === "string") window.__labels[t] = { x, y, align: this.textAlign };
+      return ft.call(this, t, x, y, w);
+    };
   }, sv);
   const p = await ctx.newPage();
   p.on("pageerror", (e) => erreurs.push(`${nom} pageerror: ${e.message}`));
@@ -173,10 +180,9 @@ const DEPARTS = [
   { carte: "moselle", x: 8.5 * T32, y: 42.5 * T32, via: "bus", vers: "luxembourg", cap: "bus" }
 ];
 const TOUTES = Object.keys(ANCRES);
-// L'Est de la Moselle n'a pas encore de marqueur dessiné (map_marker_moselle.png non livré) : pastille placeholder
-// (WorldMapPanel : roundRect 32×32 de la couleur de la destination, #8fbf6a une fois joignable, #5a6470 verrouillée).
-const SANS_SPRITE = ["moselle"];
-const PASTILLE_PLACEHOLDER = { moselle: "8fbf6a" };
+// Tous les marqueurs sont dessinés (map_marker_moselle livré le 09/10/2026, vignette à motte #8fbf6a).
+const SANS_SPRITE = [];
+const PASTILLE_PLACEHOLDER = {};
 const AVEC_SPRITE = TOUTES.filter((id) => !SANS_SPRITE.includes(id));
 // Les 7 marqueurs sont dessinés (médaillon crème). Audun-le-Tiche et Port de Sóller gardent la teinte de
 // leur ancienne pastille placeholder (#a8553a, #e0a94a) dans leur vignette : on compte ces pixels dans la
@@ -184,7 +190,7 @@ const AVEC_SPRITE = TOUTES.filter((id) => !SANS_SPRITE.includes(id));
 // 32×32 en mettrait ~15 fois plus), ni guère moins (vignette bien dessinée).
 const nMarqueur = (img, dpr, sc, pos) => compte(img, dpr, sc, pos, "f7eecb", -16, -16, 16, 16);
 const nDore = (img, dpr, sc, pos) => compte(img, dpr, sc, pos, "efc321", -17, -18, 17, 17) + compte(img, dpr, sc, pos, "ffd76a", -20, -20, 20, 20);
-const PASTILLE = { audun: "a8553a", soller: "e0a94a" };
+const PASTILLE = { audun: "a8553a", soller: "e0a94a", moselle: "8fbf6a" };
 const png = (nom) => decodePng(readFileSync(`public/assets/${nom}.png`));
 /** Pixels d'une couleur dans la frame `f` (32×32) d'une planche de marqueur. */
 function pixelsFrame(img, hex, f = 0) {
@@ -235,6 +241,9 @@ verifie(
   TOUTES.every((id) => ANCRES[id][0] >= 190 && ANCRES[id][0] <= 770),
   TOUTES.map((id) => `${id}=${ANCRES[id][0]}`).join(" ")
 );
+
+/** La fiche de l'Est de la Moselle est ouverte (son texte d'information, ou « Trop loin… » si verrouillée, a été écrit). */
+const ficheMoselle = (p) => p.evaluate(() => !!(window.__labels?.["La maison de ChatChoux et Choupisson, à l'est de la Moselle frontalière."] || window.__labels?.["Trop loin pour aujourd'hui…"]));
 
 /** Le marqueur n'est pas (en entier) à l'écran : seule l'Est de la Moselle, tout en bas du fond, peut l'être. */
 function horsEcran(ecran, id, pos, sc, vp) {
@@ -306,8 +315,8 @@ for (const [ecran, vp, dpr] of [
     }
     const charges = await p.evaluate(() => performance.getEntriesByType("resource").map((r) => r.name.split("/").pop()));
     verifie(
-      `${nom} : planches world_map_bg, map_marker_audun et map_marker_soller chargées`,
-      ["world_map_bg.png", "map_marker_audun.png", "map_marker_soller.png"].every((f) => charges.includes(f)),
+      `${nom} : planches world_map_bg, map_marker_audun, map_marker_soller et map_marker_moselle chargées`,
+      ["world_map_bg.png", "map_marker_audun.png", "map_marker_soller.png", "map_marker_moselle.png"].every((f) => charges.includes(f)),
       charges.filter((f) => f.startsWith("map_") || f.startsWith("world_")).join(",")
     );
     // Chaque marqueur est cliquable : le tap le sélectionne (plus de liseré doré qu'avant)
@@ -320,8 +329,13 @@ for (const [ecran, vp, dpr] of [
       const apres = decodePng(await p.screenshot());
       const dore0 = nDore(avant, dpr, sc, pos);
       const dore1 = nDore(apres, dpr, sc, pos);
-      // (l'Est de la Moselle, tout en bas du fond, est en partie recouvert par la fiche une fois sélectionné : seuil réduit)
-      verifie(`${nom} : tap sur ${id} le sélectionne (liseré doré)`, dore1 - dore0 > (id === "moselle" ? 50 : 100), `${dore0} -> ${dore1} px`);
+      if (id === "moselle" && pos.y + 16 * sc > vp.height - 86) {
+        // L'Est de la Moselle, tout en bas du fond : une fois sélectionné, la fiche (78 px CSS de haut, en
+        // bas de l'écran) recouvre son marqueur et son liseré doré. La sélection se lit à la fiche ouverte.
+        verifie(`${nom} : tap sur ${id} le sélectionne (sa fiche s'ouvre ; marqueur sous la fiche, point connu)`, await ficheMoselle(p), `${dore0} -> ${dore1} px`);
+      } else {
+        verifie(`${nom} : tap sur ${id} le sélectionne (liseré doré)`, dore1 - dore0 > 100, `${dore0} -> ${dore1} px`);
+      }
       avant = apres;
     }
     // Voyage : tap sur la destination choisie puis sur le bouton (même zone pour bus et bateau)
@@ -385,13 +399,20 @@ for (const [ecran, vp, dpr] of [
   const { ctx, p, css, sc } = await ouvrir(vp, dpr, nom, saveToutDebloque(depart, { stage: "active", step: 1 }));
   const base = decodePng(await p.screenshot({ path: `${OUT}/carte-monde-moselle-verrouillee.png` }));
   const pos = css(...ANCRES.moselle);
-  const grise = compte(base, dpr, sc, pos, "5a6470", -16, -16, 16, 16);
-  const verte = compte(base, dpr, sc, pos, PASTILLE_PLACEHOLDER.moselle, -16, -16, 16, 16);
-  verifie(`${nom} : marqueur visible mais verrouillé (pastille grise, pas la couleur du lieu)`, grise > 300 && verte === 0, `${grise} px gris, ${verte} px couleur du lieu`);
+  // frame « verrouillé » de map_marker_moselle : médaillon gris (#83847f) et cadenas, ni crème ni vignette
+  const grise = compte(base, dpr, sc, pos, "83847f", -16, -16, 16, 16);
+  const verte = compte(base, dpr, sc, pos, "8fbf6a", -16, -16, 16, 16);
+  const creme = nMarqueur(base, dpr, sc, pos);
+  verifie(`${nom} : marqueur visible mais verrouillé (médaillon gris, sans la vignette du lieu)`, grise > 300 && verte === 0 && creme === 0, `${grise} px gris, ${verte} px de la vignette, ${creme} px crème`);
+  // le nom est écrit à l'écran, entier (12 px monospace : ~7,2 px CSS par caractère), sans sortir de l'écran
+  const lab = await p.evaluate(() => window.__labels?.["Est de la Moselle frontalière"]);
+  const largeur = "Est de la Moselle frontalière".length * 7.3;
+  const x0 = lab ? (lab.align === "center" ? lab.x - largeur / 2 : lab.x) : -1;
+  verifie(`${nom} : nom « Est de la Moselle frontalière » écrit en entier dans l'écran`, !!lab && x0 >= 4 && x0 + largeur <= vp.width - 4 && lab.y - 12 >= 0 && lab.y + 3 <= vp.height, JSON.stringify(lab));
   await p.mouse.click(pos.x, pos.y);
   await p.waitForTimeout(300);
   const apres = decodePng(await p.screenshot({ path: `${OUT}/carte-monde-moselle-verrouillee-selection.png` }));
-  verifie(`${nom} : le tap le sélectionne (liseré doré, en partie sous la fiche)`, nDore(apres, dpr, sc, pos) - nDore(base, dpr, sc, pos) > 50, `${nDore(base, dpr, sc, pos)} -> ${nDore(apres, dpr, sc, pos)} px`);
+  verifie(`${nom} : le tap le sélectionne (sa fiche s'ouvre ; le marqueur passe sous la fiche, point connu)`, await ficheMoselle(p), `${nDore(base, dpr, sc, pos)} -> ${nDore(apres, dpr, sc, pos)} px`);
   await p.mouse.click(vp.width - 20 - 100, vp.height - 16 - 23); // emplacement du bouton de voyage : il n'existe pas
   await p.waitForTimeout(1800);
   const sv = await p.evaluate(() => JSON.parse(localStorage.getItem("poulpette_save") || "{}"));

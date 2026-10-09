@@ -910,6 +910,15 @@
       "frameWidth": 768,
       "frameHeight": 512
     },
+    "map_salle_de_bain.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/salle_de_bain/salle_de_bain.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre salle_de_bain",
+      "note": "1 pixel = 1 unite monde (12x9 cases). Creation originale (brief de decor n°2 du narrative-designer), briques interieur.lua + maison_moselle.lua : marbre creme a joints de laiton, zellige turquoise sombre, baignoire a mousse (bateau en papier), meuble a deux vasques, douche a l'italienne (galets, etoile de mer). Grille comparee a grille_salle_de_bain.json, controle au pixel, teintes des PNJ et des tuiles refusees.",
+      "frames": 1,
+      "frameWidth": 384,
+      "frameHeight": 288
+    },
     "map_couloir_moselle.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/cartes/couloir_moselle/couloir_moselle.lua",
