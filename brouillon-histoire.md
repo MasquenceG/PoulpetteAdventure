@@ -249,7 +249,7 @@ Bâtiments accessibles :
 Tailles (en cases de 32 px ; pour repère : Normandie 60×44, maison de Poulpette 14×9, Rotomagus 20×13) :
 - carte extérieure : 72×52 (rivière, maisons magnifiques, la maison de ChatChoux et Choupisson avec sa voiture devant)
 - grand salon (cuisine ouverte, table à manger, étagère à souvenirs, escalier vers l'étage) : 24×16
-- jardin (pommier, terrasse, cuisine d'extérieur, trampoline) : 32×24, accessible depuis le salon
+- jardin (pommier, terrasse, cuisine d'extérieur, trampoline, un potager) : 32×24, accessible depuis le salon
 - couloir de l'étage : 22×6
 - chambre de ChatChoux et Choupisson : 18×12
 - chambre de Poulpette : 14×10
@@ -265,7 +265,7 @@ Maison de ChatChoux et Choupisson :
 - chambre de Poulpette : c'est une chambre d'ami aux couleurs de la mer (vu que Poulpette est un animal de la mer).
 - bureau (pièce) : un grand bureau (meuble) au fond, avec le PC fixe noir de Choupisson et le PC portable gris de ChatChoux.
 - salle de bain super moderne avec douche et baignoire.
-- jardin magnifique avec un pommier, une belle terrasse avec une table, une cuisine d'extérieur, un trampoline.
+- jardin magnifique avec un pommier, une belle terrasse avec une table, une cuisine d'extérieur, un trampoline, un potager.
 
 Ne lésine pas sur la taille des maps.
 

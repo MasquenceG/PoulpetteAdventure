@@ -32,6 +32,33 @@ adapté à un projet solo : date, branche/PR, résumé.
 - **Test** : `scripts/smoke_interieurs_moselle.mjs` (tailles, mode peint, PNJ
   lisibles et tapables, collisions, lits praticables, escaliers, portes).
 - Code moteur : aucun changement (commentaire de `Sprites.ts` seulement).
+### 2026-10-08 — branche `claude/potager` : potager du jardin, pont sur la rivière, voitures tapables (Moselle, placeholders)
+
+- **Potager** dans le jardin de ChatChoux et Choupisson (`jardinMoselle`) :
+  enclos de 7×7 cases (x 16-22, y 5-11), clôture basse (22 tuiles) ouverte à
+  deux entrées (ouest (16, 8), sud (19, 11)), deux allées de terre battue en
+  croix, quatre carrés surélevés de 2×2 solides (tomates (17-18, 6-7),
+  salades (20-21, 6-7), carottes (17-18, 9-10), haricots (20-21, 9-10)),
+  brouette (15, 10) et arrosoir (21, 12). Décor d'ambiance : rien à ramasser,
+  pas de quête, rien en sauvegarde (pas de `SAVE_VERSION`). Sept tuiles
+  ajoutées en fin d'enum : `GardenFence` (95), `VegTomato`, `VegSalad`,
+  `VegCarrot`, `VegBeans`, `Wheelbarrow`, `WateringCan` (101), rendues par
+  `Game.drawPotagerTile` sans allocation. Le potager est à peindre dans
+  `map_jardin_moselle` (voir ROADMAP.md).
+- **Pont de bois** sur la rivière de la carte extérieure : `Tile.Bridge`
+  (102), 4×2 cases aux cases x 30-33, y 26-27, praticable et sans le
+  ralentissement de `Shallow`, avec rambardes dessinées (non solides). Le
+  reste de la rivière reste franchissable à gué, en ralentissant. `Moselle.ts`
+  exporte `MOSELLE_BRIDGE`.
+- **Voitures tapables** (la décision « décor non tapable » est levée) :
+  Renault Captur (46-47, 29) et Peugeot 208 (53-54, 29), toujours solides ;
+  zone de tap = voiture + 0,5 tuile, Poulpette à moins d'une tuile de la zone,
+  points d'appui (46, 28) et (53, 28), premier tap = texte complet, retap =
+  variante courte, suivi en mémoire (`MOSELLE_CAR_TAPS`,
+  `Game.tapMoselleCar`), rien en sauvegarde.
+- `scripts/smoke_moselle.mjs` étendu (potager, pont, gué hors pont, voitures,
+  sauvegarde inchangée, textes copiés de GAME_DESIGN.md). GAME_DESIGN.md et
+  ROADMAP.md mis à jour.
 
 ### 2026-10-03 — branche `claude/moselle` : la dernière carte, « Est de la Moselle frontalière » (fin du jeu), en placeholders
 
