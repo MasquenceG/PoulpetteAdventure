@@ -143,7 +143,7 @@ do
       else
         local r = hash(id, 1, 9114)
         cc = (r < 0.25) and TRAV[2] or ((r < 0.8) and TRAV[3] or TRAV[4])
-        if hash(x, y, 9115) < 0.05 then cc = TRAV[2] end
+        if hash(x, y, 9115) < 0.018 then cc = TRAV[2] end
         if hash(x, y, 9116) < 0.012 then cc = TRAV[1] end
       end
       -- bordure plus claire (4 px), lisiere d'herbe
@@ -362,17 +362,29 @@ do
   for y = 391, 407, 2 do for x = 39, 57, 2 do d.p(x, y, C("b08a50")) end end
   for x = 42, 54 do d.p(x, 400 + math.floor(2 * math.sin((x - 42) * 0.55) + 0.5), P.teal[2]); d.p(x, 401 + math.floor(2 * math.sin((x - 42) * 0.55) + 0.5), P.teal[3]) end
 end
--- talus fleuri au pied de la haie : petites fleurs 3x3 clairsemees (a plat)
-for y = 36, 731 do for x = 36, 987 do
-  local inner = math.min(x - 32, y - 32, 991 - x, 735 - y)
-  if inner < 10 and R.tiles[(y // T) * TW + (x // T)] == Tl.Grass and not (x < 48 and y > 180 and y < 620) then
-    if hash(x // 5, y // 5, 9290) < 0.22 and x % 5 == 2 and y % 5 == 2 then
-      local k = 1 + math.floor(hash(x, y, 9291) * 4)
-      local F = ({ FLOWERS.daisy, FLOWERS.poppy, FLOWERS.cornflower, FLOWERS.buttercup })[k]
-      d.p(x, y - 1, F[1]); d.p(x - 1, y, F[1]); d.p(x + 1, y, F[1]); d.p(x, y + 1, F[1]); d.p(x, y, F[2])
+-- talus fleuri au pied de la haie : bouquets de 4 a 6 fleurs 3x3 sur leurs
+-- feuilles, tous les ~26 px, a 4..14 px de la haie (a plat)
+do
+  local function bouquet(cx, cy, k)
+    local F = ({ FLOWERS.daisy, FLOWERS.poppy, FLOWERS.cornflower, FLOWERS.buttercup, FLOWERS.lavender })[1 + k % 5]
+    for j = 0, 7 do d.p(cx - 4 + math.floor(hash(j, k, 9292) * 9), cy - 2 + math.floor(hash(j, k, 9293) * 5), (j % 2 == 0) and LEAF[2] or LEAF[3]) end
+    for j = 0, 3 + k % 3 do
+      local fx, fy = cx - 4 + math.floor(hash(j, k, 9294) * 9), cy - 3 + math.floor(hash(j, k, 9295) * 6)
+      d.p(fx, fy - 1, F[1]); d.p(fx - 1, fy, F[1]); d.p(fx + 1, fy, F[1]); d.p(fx, fy + 1, F[1]); d.p(fx, fy, F[2])
     end
   end
-end end
+  local k = 0
+  for x = 50, 980, 26 do
+    k = k + 1
+    if hash(x, 1, 9290) < 0.7 then bouquet(x + math.floor(hash(x, 2, 9291) * 8), 41 + math.floor(hash(x, 3, 9291) * 6), k) end
+    if hash(x, 4, 9290) < 0.7 then bouquet(x + math.floor(hash(x, 5, 9291) * 8), 724 - math.floor(hash(x, 6, 9291) * 6), k + 2) end
+  end
+  for y = 50, 720, 26 do
+    k = k + 1
+    if hash(y, 7, 9290) < 0.7 then bouquet(980 - math.floor(hash(y, 8, 9291) * 6), y, k) end
+    if (y < 180 or y > 625) and hash(y, 9, 9290) < 0.7 then bouquet(42 + math.floor(hash(y, 10, 9291) * 6), y, k + 1) end
+  end
+end
 -- J27 massifs de fleurs sur les huit cases-fleur, bordes de pierres plates
 local MASSIFS = {
   { 14, 4, "lavender" }, { 20, 3, "daisy" }, { 15, 9, "poppy" }, { 28, 10, "cornflower" },

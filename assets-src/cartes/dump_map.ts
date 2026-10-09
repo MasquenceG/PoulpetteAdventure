@@ -27,7 +27,8 @@
 //   npx tsx assets-src/cartes/dump_map.ts chambre44 > chambre44.json
 //   npx tsx assets-src/cartes/dump_map.ts restaurantPaella > restaurant_paella.json
 //   npx tsx assets-src/cartes/dump_map.ts salonMoselle > salon_moselle.json
-//   (de même couloirMoselle, chambreCouple, chambrePoulpette, deuxiemeChambre, bureauMoselle)
+//   (de même couloirMoselle, chambreCouple, chambrePoulpette, deuxiemeChambre, bureauMoselle, jardinMoselle, salleDeBain)
+//   npx tsx assets-src/cartes/dump_map.ts moselle > moselle.json
 import { Tile, TILE } from "../../src/game/constants";
 import { AirbnbHumideInterior } from "../../src/game/world/AirbnbHumideInterior";
 import { Audun } from "../../src/game/world/Audun";
@@ -46,6 +47,7 @@ import { ClausenBarInterior } from "../../src/game/world/ClausenBarInterior";
 import { BoucherieInterior } from "../../src/game/world/BoucherieInterior";
 import { DevoirSurveilleInterior } from "../../src/game/world/DevoirSurveilleInterior";
 import { Dlr } from "../../src/game/world/Dlr";
+import { Moselle, MOSELLE_CAR_TAPS } from "../../src/game/world/Moselle";
 import { DodoIsland } from "../../src/game/world/DodoIsland";
 import { EsigelecHallInterior } from "../../src/game/world/EsigelecHallInterior";
 import type { GameMap } from "../../src/game/world/GameMap";
@@ -66,7 +68,7 @@ import {
 } from "../../src/game/world/MoselleInterieurs";
 
 const id = process.argv[2] ?? "guilis";
-/** Pièces peintes de la maison de la Moselle (jardin et salle de bain : pas encore). */
+/** Pièces peintes de la maison de la Moselle. */
 const MOSELLE_ROOMS: Record<string, () => GameMap & { id: string }> = {
   salonMoselle: () => new SalonMoselleInterior(),
   jardinMoselle: () => new JardinMoselleInterior(),
@@ -180,6 +182,11 @@ if (id === "normandie") {
   const r = new RestaurantPaellaInterior();
   map = r;
   points = { spawn: r.spawn, serveuseSpot: r.serveuseSpot, paellaTable: r.paellaTable, pan: r.pan, slate: r.slate };
+} else if (id === "moselle") {
+  // Arrêt de bus NON posé (état avant la fin : la case (8, 42) est un chemin)
+  const m = new Moselle();
+  map = m;
+  points = { spawn: m.spawn, busSpot: m.busSpot, house: m.house, trees: m.trees, carTaps: MOSELLE_CAR_TAPS };
 } else if (id in MOSELLE_ROOMS) {
   // Maison de la Moselle : points de la pièce, plus les points d'arrivée DANS
   // cette pièce déclarés par les liaisons des autres pièces (`from_<pièce>`),

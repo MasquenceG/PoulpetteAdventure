@@ -1,4 +1,6 @@
-// Test de fumée des six pièces peintes de la maison de ChatChoux et Choupisson
+// Test de fumée des huit pièces peintes de la maison de ChatChoux et Choupisson
+// (jardin et salle de bain ajoutés le 09/10/2026 : cultures du potager,
+// trampoline, clôture, baignoire, douche, porte-fenêtre, porte du couloir)
 // (Est de la Moselle frontalière) : salon, couloir de l'étage, chambre du
 // couple, chambre de Poulpette, deuxième chambre, bureau.
 //
@@ -64,7 +66,9 @@ const TOUTES = {
   chambreCouple: { map: new M.ChambreCoupleInterior(), png: "map_chambre_couple.png", sprite: "map_chambre_couple" },
   chambrePoulpette: { map: new M.ChambrePoulpetteInterior(), png: "map_chambre_poulpette.png", sprite: "map_chambre_poulpette" },
   deuxiemeChambre: { map: new M.DeuxiemeChambreInterior(), png: "map_deuxieme_chambre.png", sprite: "map_deuxieme_chambre" },
-  bureauMoselle: { map: new M.BureauMoselleInterior(), png: "map_bureau_moselle.png", sprite: "map_bureau_moselle" }
+  bureauMoselle: { map: new M.BureauMoselleInterior(), png: "map_bureau_moselle.png", sprite: "map_bureau_moselle" },
+  jardinMoselle: { map: new M.JardinMoselleInterior(), png: "map_jardin_moselle.png", sprite: "map_jardin_moselle" },
+  salleDeBain: { map: new M.SalleDeBainInterior(), png: "map_salle_de_bain.png", sprite: "map_salle_de_bain" }
 };
 const FILTRE = (process.env.CARTES || "").split(",").filter(Boolean);
 const CARTES = Object.fromEntries(Object.entries(TOUTES).filter(([id]) => !FILTRE.length || FILTRE.includes(id)));
@@ -85,14 +89,23 @@ for (const [id, c] of Object.entries(CARTES)) {
   const def = M.SPRITES[c.sprite];
   const w = c.map.width * T, h = c.map.height * T;
   verifie(`${c.png} : ${width}×${height} = pièce ${id} (${w}×${h}) = Sprites.ts`, width === w && height === h && def.frameWidth === w && def.drawWidth === w && def.frameHeight === h && def.drawHeight === h);
-  let n = 0;
+  let n = 0, carotteHors = 0;
   const parTeinte = new Map();
   for (let q = 0; q < pixels.length; q += 4) {
     const v = hexOf(pixels, q);
-    if (interditesCartes.has(v)) n++;
+    // jardin : #f08a3c (Bébé-Poulpette, absente du jardin) est permise sur les seules carottes du potager (compté par smoke_moselle.mjs)
+    if (interditesCartes.has(v) && !(id === "jardinMoselle" && v === 0xf08a3c)) n++;
+    if (id === "jardinMoselle" && v === 0xf08a3c) {
+      const x = (q / 4) % width, y = Math.floor(q / 4 / width);
+      if (x < 544 || x > 607 || y < 288 || y > 351) carotteHors++;
+    }
     parTeinte.set(v, (parTeinte.get(v) || 0) + 1);
   }
   verifie(`${c.png} : aucune teinte des PNJ (ils ressortent sur la carte)`, n === 0, `${n} px`);
+  if (id === "jardinMoselle") {
+    const cultures = ["d63a2e", "a6e06a", "f08a3c", "b9d65a"].map((h) => parTeinte.get(parseInt(h, 16)) || 0);
+    verifie("map_jardin_moselle : les quatre cultures du potager peintes (#d63a2e #a6e06a #f08a3c #b9d65a, > 40 px chacune), #f08a3c sur les seules carottes", cultures.every((k) => k > 40) && carotteHors === 0, `${cultures.join("/")} px, ${carotteHors} px de #f08a3c hors des carottes`);
+  }
   if (id === "bureauMoselle") {
     const noir = parTeinte.get(0x15171a) || 0, gris = parTeinte.get(0x8a9096) || 0;
     verifie("map_bureau_moselle : PC fixe #15171a et portable #8a9096 en aplats (> 100 px chacun)", noir > 100 && gris > 100, `${noir} / ${gris} px`);
@@ -189,7 +202,9 @@ const PLACEHOLDERS = {
   chambreCouple: TUILES_COMMUNES.concat([M.Tile.Bed, M.Tile.Shelf].map(hexTuile), ["f2e6c8", "c8d8e8"]),
   chambrePoulpette: TUILES_COMMUNES.concat([M.Tile.SeaRug, M.Tile.Bed, M.Tile.Shelf].map(hexTuile)),
   deuxiemeChambre: TUILES_COMMUNES.concat([M.Tile.Bed, M.Tile.StudyDesk].map(hexTuile)),
-  bureauMoselle: TUILES_COMMUNES.concat([M.Tile.StudyDesk].map(hexTuile), ["b6bcc2"])
+  bureauMoselle: TUILES_COMMUNES.concat([M.Tile.StudyDesk].map(hexTuile), ["b6bcc2"]),
+  jardinMoselle: TUILES_COMMUNES.concat([M.Tile.Grass, M.Tile.Flower, M.Tile.Hedge, M.Tile.Tree, M.Tile.WarmPavement, M.Tile.TableWhite, M.Tile.Chair, M.Tile.KitchenUnit, M.Tile.Trampoline, M.Tile.DirtPath, M.Tile.VegTomato].map(hexTuile)),
+  salleDeBain: TUILES_COMMUNES.concat([M.Tile.MarbleFloor, M.Tile.Bathtub, M.Tile.Shower, M.Tile.KitchenUnit].map(hexTuile))
 };
 const centre = (tx, ty) => ({ x: (tx + 0.5) * T, y: (ty + 0.5) * T });
 
@@ -202,7 +217,11 @@ const VUES = [
   ["chambreCouple", centre(9, 8), "chambre_couple", [["bebe", "bebeSpot", "Bébé-Poulpette"]]],
   ["chambrePoulpette", centre(7, 6), "chambre_poulpette"],
   ["deuxiemeChambre", centre(7, 7), "deuxieme_chambre", [["petit", "petitSpot", "Petit-Choupisson"]]],
-  ["bureauMoselle", centre(7, 6), "bureau"]
+  ["bureauMoselle", centre(7, 6), "bureau"],
+  ["jardinMoselle", centre(6, 13), "jardin_terrasse"],
+  ["jardinMoselle", centre(19, 13), "jardin_potager"],
+  ["jardinMoselle", centre(24, 11), "jardin_pommier"],
+  ["salleDeBain", centre(6, 6), "salle_de_bain"]
 ];
 for (const [id, pos, nom, pnjs = []] of VUES) {
   if (!actif(id)) continue;
@@ -237,7 +256,12 @@ const COLLISIONS = [
   { carte: "deuxiemeChambre", nom: "petit bureau, par le sud", x: 10.5 * T, y: 4.5 * T, dx: 0, dy: -80, axe: "y", attendu: 2 * T + R },
   { carte: "bureauMoselle", nom: "grand bureau, par le sud", x: 6.5 * T, y: 5.5 * T, dx: 0, dy: -80, axe: "y", attendu: 3 * T + R },
   // les lits ne sont pas solides (Tile.Bed hors de SOLID_TILES) : on monte jusqu'au mur du haut
-  { carte: "chambreCouple", nom: "lit king size praticable, jusqu'au mur", x: 13.5 * T, y: 4.5 * T, dx: 0, dy: -80, axe: "y", attendu: T + R }
+  { carte: "chambreCouple", nom: "lit king size praticable, jusqu'au mur", x: 13.5 * T, y: 4.5 * T, dx: 0, dy: -80, axe: "y", attendu: T + R },
+  { carte: "jardinMoselle", nom: "trampoline, par le sud", x: 22.5 * T, y: 18.5 * T, dx: 0, dy: -80, axe: "y", attendu: 17 * T + R },
+  { carte: "jardinMoselle", nom: "clôture du potager, par le sud", x: 17.5 * T, y: 13.5 * T, dx: 0, dy: -80, axe: "y", attendu: 12 * T + R },
+  { carte: "jardinMoselle", nom: "table, par l'est", x: 9.5 * T, y: 11.5 * T, dx: -80, dy: 0, axe: "x", attendu: 8 * T + R },
+  { carte: "salleDeBain", nom: "baignoire, par le sud", x: 2.5 * T, y: 4.5 * T, dx: 0, dy: -80, axe: "y", attendu: 2 * T + R },
+  { carte: "salleDeBain", nom: "douche, par l'ouest", x: 7.5 * T, y: 2.5 * T, dx: 80, dy: 0, axe: "x", attendu: 9 * T - R }
 ];
 for (const t of COLLISIONS) {
   if (!actif(t.carte)) continue;
@@ -256,10 +280,11 @@ const PORTES = [
   { carte: "salonMoselle", nom: "escalier -> couloir de l'étage", x: 20.5 * T, y: 1.6 * T, dx: 0, dy: -80, vers: "couloirMoselle" },
   { carte: "salonMoselle", nom: "porte-fenêtre -> jardin", x: 22.4 * T, y: 8.5 * T, dx: 80, dy: 0, vers: "jardinMoselle" },
   { carte: "salonMoselle", nom: "porte d'entrée -> dehors", x: 12.5 * T, y: 13.6 * T, dx: 0, dy: 80, vers: "moselle" },
-  { carte: "couloirMoselle", nom: "escalier -> salon", x: 2.5 * T, y: 4.4 * T, dx: 0, dy: 80, vers: "salonMoselle" }
+  { carte: "couloirMoselle", nom: "escalier -> salon", x: 2.5 * T, y: 4.4 * T, dx: 0, dy: 80, vers: "salonMoselle" },
+  { carte: "jardinMoselle", nom: "porte-fenêtre -> salon", x: 1.5 * T, y: 12.5 * T, dx: -80, dy: 0, vers: "salonMoselle" }
 ];
 for (const d of couloir.doors) {
-  if (d.id === "salleDeBain" || !actif(d.id)) continue;
+  if (!actif(d.id)) continue;
   PORTES.push({ carte: "couloirMoselle", nom: `porte (${d.tx}, 0) -> ${d.id}`, x: (d.tx + 0.5) * T, y: 1.6 * T, dx: 0, dy: -80, vers: d.id });
   const m = TOUTES[d.id].map;
   PORTES.push({ carte: d.id, nom: "sortie -> couloir", x: (Math.floor(m.width / 2) + 0.5) * T, y: (m.height - 1.6) * T, dx: 0, dy: 80, vers: "couloirMoselle" });

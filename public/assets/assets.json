@@ -919,6 +919,24 @@
       "frameWidth": 384,
       "frameHeight": 288
     },
+    "map_jardin_moselle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/jardin_moselle/jardin_moselle.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre jardin_moselle",
+      "note": "1 pixel = 1 unite monde (32x24 cases). Creation originale (brief de decor n°2 du narrative-designer), briques interieur.lua + maison_moselle.lua : haie fleurie, facade arriere et porte-fenetre, terrasse de travertin, cuisine d'exterieur et four a pizza, table et chaises depareillees, potager (tomates #d63a2e, salades #a6e06a, carottes #f08a3c, haricots #b9d65a, comptees par smoke_moselle.mjs, controle au build), pommier a pomme doree, balancoire, cerf-volant, trampoline. Grille comparee a grille_jardin_moselle.json, controle au pixel, teintes des PNJ et des tuiles refusees (#f08a3c permise sur les seules carottes).",
+      "frames": 1,
+      "frameWidth": 1024,
+      "frameHeight": 768
+    },
+    "map_moselle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/moselle/moselle.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cartes\moselle\moselle",
+      "note": "1 pixel = 1 unite monde (72x52 cases), la plus grande carte du jeu (PNG ~0,7 Mo ; ~15 Mo une fois decodee en RGBA). Creation originale (brief de decor n°2 du narrative-designer) : prairie doree, riviere claire peu profonde (jamais #4a90d9), pont de bois, dix maisons voisines toutes differentes sans porte ni ecriture, LA maison creme a volets turquoise et cinq fenetres allumees, Renault Captur grise et Peugeot 208 anthracite, 70 arbres fruitiers et saules, portillon ferme, case du bus (8, 42) laissee en simple rond de gravier (jamais #4a5a78). Grille recalculee comme Moselle.ts et comparee a grille_moselle.json, controle au pixel (cases solides, eau a 6 px de ses cases, points degages).",
+      "frames": 1,
+      "frameWidth": 2304,
+      "frameHeight": 1664
+    },
     "map_couloir_moselle.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/cartes/couloir_moselle/couloir_moselle.lua",
