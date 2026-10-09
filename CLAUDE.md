@@ -299,13 +299,30 @@ Beta 1**.
   (`revealOnly`, ancre (580, 372), marqueur `map_marker_moselle`, `busFrom:
   "luxembourg"`), visible dès l'étape 1 (`WorldMapPanel.revealed`), joignable
   dès l'étape 2, arrivée au pied de l'arrêt sans rejouer l'arrivée. Planches
-  déclarées dans `Sprites.ts` mais **non livrées** : neuf cartes peintes
+  déclarées dans `Sprites.ts` mais **non livrées** : trois cartes peintes
   (`map_moselle` 2304×1664 est la plus grande carte du jeu : mémoire à vérifier
-  sur Android), `npc_chatchoux`, `npc_choupisson` (à dessiner EN DERNIER, d'après
+  sur Android ; `map_jardin_moselle`, `map_salle_de_bain`), `npc_chatchoux`, `npc_choupisson` (à dessiner EN DERNIER, d'après
   une photo de l'utilisateur), `map_marker_moselle` (+ retouche de
   `world_map_bg`). Dialogues copiés de GAME_DESIGN.md (testés mot pour mot) ;
   indice d'arrivée provisoire (`TODO(narrative)`). Test de fumée :
   `scripts/smoke_moselle.mjs` (`PARTIE1_SEULE=1` pour la seule partie Node).
+- **Six pièces peintes de la maison de la Moselle** (branche
+  `claude/moselle-interieurs-assets`, en attente de l'avis de l'utilisateur) :
+  `map_salon_moselle` 768×512, `map_couloir_moselle` 704×192,
+  `map_chambre_couple` 576×384, `map_chambre_poulpette`, `map_deuxieme_chambre`
+  et `map_bureau_moselle` 448×320, dessinées avec Aseprite d'après le brief de
+  décor du narrative-designer (un script par pièce dans `assets-src/cartes/`,
+  briques génériques dans `interieur.lua` : parquet à lames, murs à cimaise,
+  fenêtres, cadres, guirlandes, plantes suspendues, portes du mur du haut,
+  escaliers, lumières colorées au sol ; palette et souvenirs de la maison dans
+  `assets-src/cartes/maison_moselle.lua`). Grilles contrôlées contre le jeu
+  (`dump_map.ts salonMoselle|couloirMoselle|chambreCouple|chambrePoulpette|
+  deuxiemeChambre|bureauMoselle`, points d'arrivée des liaisons `from_<pièce>`
+  compris) ; teintes des PNJ et des tuiles de repli refusées au build ; le
+  bureau garde ses aplats `#15171a`/`#8a9096` (contrôle au build). Aucun code
+  moteur touché (`Sprites.ts` et `MAP_BACKGROUNDS` étaient déjà déclarés).
+  Jardin et salle de bain : pas encore peints. Test de fumée :
+  `scripts/smoke_interieurs_moselle.mjs`.
 - **Cartes peintes de Port de Sóller** (branche
   `claude/monstres-audun-soller-assets`, en attente de l'avis de
   l'utilisateur ; touche `Sprites.ts` et `Game.ts`, revue tech-lead à faire) :

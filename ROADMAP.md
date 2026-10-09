@@ -1235,18 +1235,18 @@ repli placeholder ; **tout le reste avant ChatChoux et Choupisson**) :
       et le 60 fps sur Android milieu de gamme.
 - [ ] Les deux voitures devant la maison : **Renault Captur grise** et
       **Peugeot 208 anthracite** (peintes dans la carte, décor non tapable).
-- [ ] `map_salon_moselle` **768×512** : grande télé, beau canapé, beau fauteuil,
+- [x] `map_salon_moselle` (dessinée, branche `claude/moselle-interieurs-assets`, avis de l'utilisateur attendu) **768×512** : grande télé, beau canapé, beau fauteuil,
       belle cuisine ouverte, belle table à manger, belle étagère à souvenirs,
       escalier.
 - [ ] `map_jardin_moselle` **1024×768** : pommier, belle terrasse avec table,
       cuisine d'extérieur, trampoline.
-- [ ] `map_couloir_moselle` **704×192** (cinq portes, escalier).
-- [ ] `map_chambre_couple` **576×384** : lit king size, étagère à souvenirs
+- [x] `map_couloir_moselle` (dessinée, branche `claude/moselle-interieurs-assets`, avis de l'utilisateur attendu) **704×192** (cinq portes, escalier).
+- [x] `map_chambre_couple` (dessinée, branche `claude/moselle-interieurs-assets`, avis de l'utilisateur attendu) **576×384** : lit king size, étagère à souvenirs
       (autre que celle du salon), photos partout (des humains).
-- [ ] `map_chambre_poulpette` **448×320** : chambre d'ami aux couleurs de la mer.
-- [ ] `map_deuxieme_chambre` **448×320** : une deuxième chambre (aucun détail
+- [x] `map_chambre_poulpette` (dessinée, branche `claude/moselle-interieurs-assets`, avis de l'utilisateur attendu) **448×320** : chambre d'ami aux couleurs de la mer.
+- [x] `map_deuxieme_chambre` (dessinée, branche `claude/moselle-interieurs-assets`, avis de l'utilisateur attendu) **448×320** : une deuxième chambre (aucun détail
       dans le brouillon).
-- [ ] `map_bureau_moselle` **448×320** : grand bureau au fond, **PC fixe noir
+- [x] `map_bureau_moselle` (dessinée, branche `claude/moselle-interieurs-assets`, avis de l'utilisateur attendu) **448×320** : grand bureau au fond, **PC fixe noir
       de Choupisson** et **PC portable gris de ChatChoux** (peints dans la
       carte).
 - [ ] `map_salle_de_bain` **384×288** : super moderne, douche et baignoire.
