@@ -901,6 +901,15 @@
       "frameWidth": 576,
       "frameHeight": 384
     },
+    "map_chambre_poulpette.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/chambre_poulpette/chambre_poulpette.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre chambre_poulpette",
+      "note": "1 pixel = 1 unite monde (14x10 cases). Creation originale (brief du narrative-designer) : sol peint en mer calme et spirale de nautile, hublot, lit de bois flotte, cadeaux d'etape noues de turquoise. Grille comparee a grille_chambre_poulpette.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 448,
+      "frameHeight": 320
+    },
     "map_chambre44.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/cartes/chambre44/chambre44.lua",
