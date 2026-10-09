@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_MAISON } from "../text/guilis";
 
 /**
  * Taille de la pièce selon le niveau de la maison. Exporté : le Premier
@@ -19,7 +20,7 @@ export const ROOM_SIZE = [
  */
 export class HomeInterior extends GameMap {
   readonly id = "maison";
-  readonly displayName = "Maison de Poulpette";
+  readonly displayName = MAP_NAME_MAISON;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

@@ -1,6 +1,7 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
 import { ROOM_SIZE } from "./HomeInterior";
+import { MAP_NAME_APPARTEMENT } from "../text/normandie";
 
 /**
  * Intérieur du Premier appartement, en Normandie : l'ancien appartement de
@@ -12,7 +13,7 @@ import { ROOM_SIZE } from "./HomeInterior";
  */
 export class ApartmentInterior extends GameMap {
   readonly id = "appartement";
-  readonly displayName = "Premier appartement";
+  readonly displayName = MAP_NAME_APPARTEMENT;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

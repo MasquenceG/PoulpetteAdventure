@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_CHAMBRE_44 } from "../text/soller";
 
 /**
  * Chambre 44 de l'Hôtel 5 étoiles, à Port de Sóller : deuxième pièce en
@@ -10,7 +11,7 @@ import { GameMap } from "./GameMap";
  */
 export class Chambre44Interior extends GameMap {
   readonly id = "chambre44";
-  readonly displayName = "Chambre 44";
+  readonly displayName = MAP_NAME_CHAMBRE_44;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

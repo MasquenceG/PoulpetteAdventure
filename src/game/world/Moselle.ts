@@ -1,12 +1,13 @@
 import { Tile, TILE } from "../constants";
 import { GameMap, type Point } from "./GameMap";
+import { BUILDING_NAME_MAISON_MOSELLE, CAR_NAME_CAPTUR, CAR_NAME_P208, MAP_NAME_MOSELLE } from "../text/moselle";
 
 /**
  * Maison de ChatChoux et Choupisson (bornes de tuiles incluses). La porte
  * d'entrée est au centre du mur sud (convention `addDoor` des autres cartes) :
  * la case (50, 26). Partagée avec `MoselleInterieurs.ts` (sortie du salon).
  */
-export const MOSELLE_HOUSE = { name: "Maison de ChatChoux et Choupisson", x0: 44, y0: 16, x1: 56, y1: 26 } as const;
+export const MOSELLE_HOUSE = { name: BUILDING_NAME_MAISON_MOSELLE, x0: 44, y0: 16, x1: 56, y1: 26 } as const;
 
 /** Case de la porte d'entrée, au centre du mur sud de la maison. */
 export const MOSELLE_DOOR = { tx: Math.floor((MOSELLE_HOUSE.x0 + MOSELLE_HOUSE.x1) / 2), ty: MOSELLE_HOUSE.y1 } as const;
@@ -37,8 +38,8 @@ export type MoselleCarId = "captur" | "p208";
 
 /** Les deux voitures garées devant la maison (2 tuiles chacune) : solides, tapables (voir `MOSELLE_CAR_TAPS`). */
 export const MOSELLE_CARS: ReadonlyArray<{ id: MoselleCarId; name: string; tile: Tile; tx: number; ty: number; w: number }> = [
-  { id: "captur", name: "Renault Captur", tile: Tile.CarGrey, tx: 46, ty: 29, w: 2 },
-  { id: "p208", name: "Peugeot 208", tile: Tile.CarAnthracite, tx: 53, ty: 29, w: 2 }
+  { id: "captur", name: CAR_NAME_CAPTUR, tile: Tile.CarGrey, tx: 46, ty: 29, w: 2 },
+  { id: "p208", name: CAR_NAME_P208, tile: Tile.CarAnthracite, tx: 53, ty: 29, w: 2 }
 ];
 
 /**
@@ -92,7 +93,7 @@ const BUS_TILE = { x: 8, y: 42 };
  */
 export class Moselle extends GameMap {
   readonly id = "moselle";
-  readonly displayName = "Est de la Moselle frontalière";
+  readonly displayName = MAP_NAME_MOSELLE;
 
   /** Arrivée par le fondu de Bébé-Poulpette : sur le chemin, à l'ouest. */
   readonly spawn: Point = { x: 6.5 * TILE, y: 26.5 * TILE };

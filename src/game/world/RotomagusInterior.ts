@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_ROTOMAGUS } from "../text/normandie";
 
 /**
  * Intérieur du Rotomagus, en Normandie : un restaurant chaleureux, plus
@@ -14,7 +15,7 @@ import { GameMap } from "./GameMap";
  */
 export class RotomagusInterior extends GameMap {
   readonly id = "rotomagus";
-  readonly displayName = "Rotomagus";
+  readonly displayName = MAP_NAME_ROTOMAGUS;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

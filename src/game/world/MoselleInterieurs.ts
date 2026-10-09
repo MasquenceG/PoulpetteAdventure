@@ -1,6 +1,7 @@
 import { Tile, TILE } from "../constants";
 import { GameMap, type MapLink, type Point } from "./GameMap";
 import { MOSELLE_OUTSIDE_SPAWN } from "./Moselle";
+import { MAP_NAME_BUREAU_MOSELLE, MAP_NAME_CHAMBRE_COUPLE, MAP_NAME_CHAMBRE_POULPETTE, MAP_NAME_COULOIR_MOSELLE, MAP_NAME_DEUXIEME_CHAMBRE, MAP_NAME_JARDIN_MOSELLE, MAP_NAME_SALLE_DE_BAIN, MAP_NAME_SALON_MOSELLE } from "../text/moselle";
 
 /**
  * Les huit pièces de la maison de ChatChoux et Choupisson (voir GAME_DESIGN.md
@@ -97,7 +98,7 @@ abstract class MoselleRoom extends GameMap {
  */
 export class SalonMoselleInterior extends MoselleRoom {
   readonly id = "salonMoselle";
-  readonly displayName = "Grand salon";
+  readonly displayName = MAP_NAME_SALON_MOSELLE;
   readonly spawn: Point = centre(12, 13);
   readonly respawn: Point = centre(12, 13);
   readonly links: ReadonlyArray<MapLink>;
@@ -148,7 +149,7 @@ export class SalonMoselleInterior extends MoselleRoom {
  */
 export class JardinMoselleInterior extends MoselleRoom {
   readonly id = "jardinMoselle";
-  readonly displayName = "Jardin";
+  readonly displayName = MAP_NAME_JARDIN_MOSELLE;
   readonly spawn: Point = JARDIN_ARRIVEE;
   readonly respawn: Point = JARDIN_ARRIVEE;
   readonly links: ReadonlyArray<MapLink>;
@@ -221,7 +222,7 @@ export class JardinMoselleInterior extends MoselleRoom {
  */
 export class CouloirMoselleInterior extends MoselleRoom {
   readonly id = "couloirMoselle";
-  readonly displayName = "Couloir de l'étage";
+  readonly displayName = MAP_NAME_COULOIR_MOSELLE;
   readonly spawn: Point = COULOIR_ARRIVEE_ESCALIER;
   readonly respawn: Point = COULOIR_ARRIVEE_ESCALIER;
   readonly links: ReadonlyArray<MapLink>;
@@ -280,7 +281,7 @@ abstract class PieceEtage extends MoselleRoom {
  */
 export class ChambreCoupleInterior extends PieceEtage {
   readonly id = "chambreCouple";
-  readonly displayName = "Chambre de ChatChoux et Choupisson";
+  readonly displayName = MAP_NAME_CHAMBRE_COUPLE;
   readonly bebeSpot: Point = centre(8, 5);
   readonly bed: Point = { x: 13.5 * TILE, y: 2 * TILE };
   readonly shelf: Point = centre(3, 1);
@@ -296,7 +297,7 @@ export class ChambreCoupleInterior extends PieceEtage {
 /** Chambre de Poulpette (14×10) : chambre d'ami aux couleurs de la mer. Aucun PNJ. */
 export class ChambrePoulpetteInterior extends PieceEtage {
   readonly id = "chambrePoulpette";
-  readonly displayName = "Chambre de Poulpette";
+  readonly displayName = MAP_NAME_CHAMBRE_POULPETTE;
   readonly bed: Point = { x: 12 * TILE, y: 2 * TILE };
 
   constructor() {
@@ -310,7 +311,7 @@ export class ChambrePoulpetteInterior extends PieceEtage {
 /** Deuxième chambre (14×10) : un lit, un petit bureau. **Petit-Choupisson** s'y tient. */
 export class DeuxiemeChambreInterior extends PieceEtage {
   readonly id = "deuxiemeChambre";
-  readonly displayName = "Deuxième chambre";
+  readonly displayName = MAP_NAME_DEUXIEME_CHAMBRE;
   readonly petitSpot: Point = centre(7, 5);
   readonly bed: Point = { x: 3 * TILE, y: 2 * TILE };
 
@@ -329,7 +330,7 @@ export class DeuxiemeChambreInterior extends PieceEtage {
  */
 export class BureauMoselleInterior extends PieceEtage {
   readonly id = "bureauMoselle";
-  readonly displayName = "Bureau";
+  readonly displayName = MAP_NAME_BUREAU_MOSELLE;
   /** Poste de Choupisson (PC fixe noir) et de ChatChoux (PC portable gris), sur le grand bureau. */
   readonly towerPc: Point = { x: 4.5 * TILE, y: 1.5 * TILE };
   readonly laptop: Point = { x: 8.5 * TILE, y: 1.5 * TILE };
@@ -344,7 +345,7 @@ export class BureauMoselleInterior extends PieceEtage {
 /** Salle de bain (12×9) : super moderne, avec douche, baignoire et vasques. Aucun PNJ. */
 export class SalleDeBainInterior extends PieceEtage {
   readonly id = "salleDeBain";
-  readonly displayName = "Salle de bain";
+  readonly displayName = MAP_NAME_SALLE_DE_BAIN;
 
   constructor() {
     super("salleDeBain");

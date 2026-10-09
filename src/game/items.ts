@@ -1,4 +1,6 @@
-/** Objets de l'Alpha 1 (spec game-master). Piles max 99. */
+/** Objets de l'Alpha 1 (spec game-master). Piles max 99. Les noms affichés sont dans `text/objets.ts`. */
+
+import { ITEM_NAMES } from "./text/objets";
 
 export type ItemId =
   | "beignet"
@@ -38,25 +40,25 @@ export interface ItemDef {
 export const STACK_MAX = 99;
 
 export const ITEMS: Record<ItemId, ItemDef> = {
-  beignet: { id: "beignet", name: "Beignet de Guili", color: "#e8b04a", heal: -1 },
-  cassonade: { id: "cassonade", name: "Cassonade", color: "#f2a3c7", heal: 0 },
+  beignet: { id: "beignet", name: ITEM_NAMES.beignet, color: "#e8b04a", heal: -1 },
+  cassonade: { id: "cassonade", name: ITEM_NAMES.cassonade, color: "#f2a3c7", heal: 0 },
   dst_math: {
     id: "dst_math",
-    name: "DST de math de ChatChoux",
+    name: ITEM_NAMES.dst_math,
     color: "#f2d675",
     heal: 0,
     legendary: true
   },
   terrine: {
     id: "terrine",
-    name: "Terrine de Yoann",
+    name: ITEM_NAMES.terrine,
     color: "#a85a3a",
     heal: 0,
     legendary: true
   },
   veste_choupisson: {
     id: "veste_choupisson",
-    name: "Veste de Choupisson",
+    name: ITEM_NAMES.veste_choupisson,
     color: "#6b7d8f",
     heal: 0,
     legendary: true,
@@ -64,7 +66,7 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   },
   cle_appartement: {
     id: "cle_appartement",
-    name: "Clé de l'appartement miteux",
+    name: ITEM_NAMES.cle_appartement,
     color: "#c9c04a",
     heal: 0,
     unique: true
@@ -72,14 +74,14 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   // DLR (voir GAME_DESIGN.md section 3)
   cle_airbnb: {
     id: "cle_airbnb",
-    name: "Clé de l'AirBnb humide",
+    name: ITEM_NAMES.cle_airbnb,
     color: "#7fb3a4",
     heal: 0,
     unique: true
   },
   pc_minecraft: {
     id: "pc_minecraft",
-    name: "PC avec Minecraft",
+    name: ITEM_NAMES.pc_minecraft,
     color: "#5aa84e",
     heal: 0,
     legendary: true,
@@ -88,21 +90,21 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   // Audun-le-Tiche et Port de Sóller (voir GAME_DESIGN.md section 3)
   cle_boite_aux_lettres: {
     id: "cle_boite_aux_lettres",
-    name: "Clé de la boîte aux lettres",
+    name: ITEM_NAMES.cle_boite_aux_lettres,
     color: "#b9b2a0",
     heal: 0,
     unique: true
   },
   lettre_hotel_soller: {
     id: "lettre_hotel_soller",
-    name: "Lettre de l'hôtel de Port de Sóller",
+    name: ITEM_NAMES.lettre_hotel_soller,
     color: "#f2ead2",
     heal: 0,
     unique: true // relisible depuis le Sac (tap) : rejoue les répliques de la lettre
   },
   plant_tomate_cerise: {
     id: "plant_tomate_cerise",
-    name: "Plant de tomate cerise",
+    name: ITEM_NAMES.plant_tomate_cerise,
     color: "#d94a3a",
     heal: 0,
     legendary: true,
@@ -110,7 +112,7 @@ export const ITEMS: Record<ItemId, ItemDef> = {
   },
   paella_poulet: {
     id: "paella_poulet",
-    name: "Paëlla de poulet",
+    name: ITEM_NAMES.paella_poulet,
     color: "#e8b830",
     heal: 0,
     legendary: true,

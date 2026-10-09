@@ -1,6 +1,7 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
 import { ROOM_SIZE } from "./HomeInterior";
+import { MAP_NAME_BOUCHERIE } from "../text/normandie";
 
 /**
  * Intérieur de la Boucherie de Yoann, en Normandie. Même taille que la
@@ -13,7 +14,7 @@ import { ROOM_SIZE } from "./HomeInterior";
  */
 export class BoucherieInterior extends GameMap {
   readonly id = "boucherie";
-  readonly displayName = "Boucherie de Yoann";
+  readonly displayName = MAP_NAME_BOUCHERIE;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

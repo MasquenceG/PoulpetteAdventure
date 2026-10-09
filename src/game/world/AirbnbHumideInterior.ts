@@ -1,6 +1,7 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
 import { ROOM_SIZE } from "./HomeInterior";
+import { MAP_NAME_AIRBNB } from "../text/dlr";
 
 /**
  * Intérieur de l'AirBnb humide, à DLR : la location de ChatChoux pendant son
@@ -14,7 +15,7 @@ import { ROOM_SIZE } from "./HomeInterior";
  */
 export class AirbnbHumideInterior extends GameMap {
   readonly id = "airbnbHumide";
-  readonly displayName = "AirBnb humide";
+  readonly displayName = MAP_NAME_AIRBNB;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

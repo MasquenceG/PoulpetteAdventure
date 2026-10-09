@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_HALL_IMMEUBLE } from "../text/audun";
 
 /**
  * Entrée de l'immeuble du Dernier appartement, à Audun-le-Tiche (rez-de-chaussée,
@@ -12,7 +13,7 @@ import { GameMap } from "./GameMap";
  */
 export class ImmeubleAudunInterior extends GameMap {
   readonly id = "hallImmeuble";
-  readonly displayName = "Entrée de l'immeuble";
+  readonly displayName = MAP_NAME_HALL_IMMEUBLE;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

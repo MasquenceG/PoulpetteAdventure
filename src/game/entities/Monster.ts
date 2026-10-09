@@ -1,6 +1,20 @@
 import { GameMap } from "../world/GameMap";
 import { Player } from "./Player";
 import { SPRITES, frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
+import {
+  MONSTER_NAME_CHARIOT_FOU,
+  MONSTER_NAME_CHAT,
+  MONSTER_NAME_CHAT_SAUVAGE,
+  MONSTER_NAME_CRABE,
+  MONSTER_NAME_DROGUEE,
+  MONSTER_NAME_GUEPE_MIRABELLE,
+  MONSTER_NAME_KEHRBOT,
+  MONSTER_NAME_MEDUSE,
+  MONSTER_NAME_MOUETTE,
+  MONSTER_NAME_PIGEON,
+  MONSTER_NAME_RENERT,
+  MONSTER_NAME_TOURISTE
+} from "../text/monstres";
 
 export type MonsterKindId =
   | "chat"
@@ -53,7 +67,7 @@ const MONSTER_SPRITES: Record<MonsterKindId, SpriteId> = {
 export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
   chat: {
     id: "chat",
-    name: "Chat",
+    name: MONSTER_NAME_CHAT,
     color: "#e04a6a",
     width: 22,
     height: 22,
@@ -67,7 +81,7 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
   },
   crabe: {
     id: "crabe",
-    name: "Crabe",
+    name: MONSTER_NAME_CRABE,
     color: "#d9642a",
     width: 20,
     height: 20,
@@ -82,7 +96,7 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
   // Normandie (voir GAME_DESIGN.md, section 2)
   chat_sauvage: {
     id: "chat_sauvage",
-    name: "Chat sauvage",
+    name: MONSTER_NAME_CHAT_SAUVAGE,
     color: "#e04a6a", // même famille visuelle que le Chat
     width: 22,
     height: 22,
@@ -96,7 +110,7 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
   },
   mouette: {
     id: "mouette",
-    name: "Mouette",
+    name: MONSTER_NAME_MOUETTE,
     color: "#c9d6de",
     width: 20,
     height: 20,
@@ -111,7 +125,7 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
   // Luxembourg-Ville (voir GAME_DESIGN.md, section 2)
   pigeon: {
     id: "pigeon",
-    name: "Pigeon grand-ducal",
+    name: MONSTER_NAME_PIGEON,
     color: "#7d8fa6", // gris-bleu ; collier et pattes dessinés par le placeholder
     width: 20,
     height: 20,
@@ -125,7 +139,7 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
   },
   renert: {
     id: "renert",
-    name: "Renert",
+    name: MONSTER_NAME_RENERT,
     color: "#d9762b", // roux-orangé ; ventre et bout de queue crème dessinés par le placeholder
     width: 24,
     height: 22,
@@ -141,7 +155,7 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
   // avec le game-master.
   kehrbot: {
     id: "kehrbot",
-    name: "Kehrbot",
+    name: MONSTER_NAME_KEHRBOT,
     color: "#d5dadd", // gris clair ; voyant vert dessiné par le placeholder
     width: 22,
     height: 22,
@@ -155,7 +169,7 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
   },
   chariot_fou: {
     id: "chariot_fou",
-    name: "Chariot fou",
+    name: MONSTER_NAME_CHARIOT_FOU,
     color: "#e0a92b", // jaune de véhicule d'essai ; feux dessinés par le placeholder
     width: 26,
     height: 40, // rectangle vertical : il ne roule que le long de la route (nord-sud)
@@ -172,7 +186,7 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
   // à 1 : le ton « pas de danger réel » ne bouge pas.
   droguee: {
     id: "droguee",
-    name: "Droguée",
+    name: MONSTER_NAME_DROGUEE,
     color: "#e8dcc0", // beige ; yeux rouges et volutes vert-rose dessinés par le placeholder
     width: 22,
     height: 22,
@@ -186,7 +200,7 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
   },
   guepe_mirabelle: {
     id: "guepe_mirabelle",
-    name: "Guêpe de mirabelle",
+    name: MONSTER_NAME_GUEPE_MIRABELLE,
     color: "#e8b92b", // jaune mirabelle ; rayures dessinées par le placeholder
     width: 20,
     height: 20,
@@ -200,7 +214,7 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
   },
   meduse: {
     id: "meduse",
-    name: "Méduse",
+    name: MONSTER_NAME_MEDUSE,
     color: "#c8a8e8", // dôme mauve clair ; tentacules dessinés par le placeholder
     width: 24,
     height: 24,
@@ -215,7 +229,7 @@ export const MONSTER_KINDS: Record<MonsterKindId, MonsterKindDef> = {
   },
   touriste: {
     id: "touriste",
-    name: "Touriste",
+    name: MONSTER_NAME_TOURISTE,
     color: "#7fb4d9", // chemise bleu ciel ; chapeau de paille et appareil dessinés par le placeholder
     width: 22,
     height: 26,

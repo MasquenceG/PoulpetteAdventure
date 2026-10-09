@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_DEVOIR_SURVEILLE } from "../text/normandie";
 
 /**
  * Intérieur d'ESIGELEC : la salle de DST de math « Devoir surveillé », où se
@@ -11,7 +12,7 @@ import { GameMap } from "./GameMap";
  */
 export class DevoirSurveilleInterior extends GameMap {
   readonly id = "devoirSurveille";
-  readonly displayName = "Devoir surveillé";
+  readonly displayName = MAP_NAME_DEVOIR_SURVEILLE;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

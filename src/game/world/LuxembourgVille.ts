@@ -1,6 +1,7 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
 import type { MonsterKindId } from "../entities/Monster";
+import { BUILDING_NAME_APPARTEMENT_MITEUX, BUILDING_NAME_CLAUSEN, MAP_NAME_LUXEMBOURG } from "../text/luxembourg";
 
 /** Ce que la porte d'un bâtiment fait quand Poulpette marche dessus. */
 export type LuxembourgDoorKind = "clausen" | "appartementMiteux" | "closed";
@@ -33,8 +34,8 @@ const BUILDINGS: ReadonlyArray<{
   door: LuxembourgDoorKind;
   facade: Tile;
 }> = [
-  { name: "Clausen", x0: 24, y0: 6, x1: 29, y1: 9, door: "clausen", facade: Tile.House },
-  { name: "Appartement miteux", x0: 44, y0: 23, x1: 49, y1: 26, door: "appartementMiteux", facade: Tile.HouseMiteux }
+  { name: BUILDING_NAME_CLAUSEN, x0: 24, y0: 6, x1: 29, y1: 9, door: "clausen", facade: Tile.House },
+  { name: BUILDING_NAME_APPARTEMENT_MITEUX, x0: 44, y0: 23, x1: 49, y1: 26, door: "appartementMiteux", facade: Tile.HouseMiteux }
 ];
 
 /** Bâtiments purement décoratifs : aucune porte, aucune étiquette (juste de la densité urbaine). */
@@ -80,7 +81,7 @@ export const LUXEMBOURG_MONSTER_SPAWNS: ReadonlyArray<{ kind: MonsterKindId; tx:
  */
 export class LuxembourgVille extends GameMap {
   readonly id = "luxembourg";
-  readonly displayName = "Luxembourg-Ville";
+  readonly displayName = MAP_NAME_LUXEMBOURG;
 
   /** Gare centrale : point d'arrivée en bus, au sud-ouest de la carte. */
   readonly busSpot = { x: 11.5 * TILE, y: 38 * TILE };

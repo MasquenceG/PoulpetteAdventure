@@ -409,11 +409,13 @@ console.log("--- Partie 1 : grilles, liaisons, dialogues, sauvegarde (Node) ---"
 
 // 1f. Dialogues : copiés de GAME_DESIGN.md, ≤ 120 caractères
 {
-  const jeu = readFileSync(join(racine, "src/game/Game.ts"), "utf8");
+  // Les textes vivent dans src/game/text/moselle.ts (bloc MOSELLE_SCENE -> écran de fin)
+  const jeu = readFileSync(join(racine, "src/game/Game.ts"), "utf8") + readFileSync(join(racine, "src/game/text/moselle.ts"), "utf8");
+  const textes = readFileSync(join(racine, "src/game/text/moselle.ts"), "utf8");
   const doc = readFileSync(join(racine, "GAME_DESIGN.md"), "utf8");
-  const debut = jeu.indexOf("const MOSELLE_SCENE");
-  const fin = jeu.indexOf("/** Durée (s) avant laquelle l'écran");
-  const bloc = jeu.slice(debut, fin);
+  const debut = textes.indexOf("export const MOSELLE_SCENE");
+  const fin = textes.indexOf("// ÉCRAN DE FIN");
+  const bloc = textes.slice(debut, fin);
   const chaines = [...bloc.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => JSON.parse(`"${m[1]}"`));
   // Repères : 14 répliques de la scène, 2 de boucle du couple, 3 + 1 de Bébé-Poulpette, 4 + 1 de Petit-Choupisson
   verifie("Dialogues Moselle : 25 répliques trouvées (14 scène + 2 boucle + 3 + 1 Bébé + 4 + 1 Petit)", chaines.length === 25, String(chaines.length));
@@ -826,10 +828,10 @@ console.log("D. Marche jusqu'à la maison");
       p208: { titre: "La Peugeot 208", first: ["Petite, vive, anthracite : la Peugeot 208 adore les virages. Poulpette, beaucoup moins.", "Sur la route des vacances, radio à fond : tout le monde chantait faux, même la pieuvre.", "Un soir de pluie, tout le monde est rentré trempé en riant. Le siège avant sèche encore."], repeat: ["Poulpette fredonne le refrain du voyage. La 208 se tait, mais ses phares ont l'air de sourire."] }
     };
     // Les textes du jeu sont exactement ceux validés (même ponctuation, mêmes apostrophes)
-    const jeu = readFileSync(join(racine, "src/game/Game.ts"), "utf8");
+    const jeu = readFileSync(join(racine, "src/game/text/moselle.ts"), "utf8"); // les textes vivent dans src/game/text/
     const doc = readFileSync(join(racine, "GAME_DESIGN.md"), "utf8").replace(/\s+/g, " "); // la doc retourne à la ligne en cours de réplique
     const toutes = Object.values(TEXTES).flatMap((t) => [t.titre, ...t.first, ...t.repeat]);
-    verifie("D. voitures : titres et répliques présents tels quels dans Game.ts ET dans GAME_DESIGN.md", toutes.every((t) => jeu.includes(JSON.stringify(t)) && doc.includes(t)), JSON.stringify(toutes.filter((t) => !jeu.includes(JSON.stringify(t)) || !doc.includes(t))));
+    verifie("D. voitures : titres et répliques présents tels quels dans text/moselle.ts ET dans GAME_DESIGN.md", toutes.every((t) => jeu.includes(JSON.stringify(t)) && doc.includes(t)), JSON.stringify(toutes.filter((t) => !jeu.includes(JSON.stringify(t)) || !doc.includes(t))));
     verifie("D. voitures : chaque réplique ≤ 120 caractères", toutes.every((t) => t.length <= 120), String(Math.max(...toutes.map((t) => t.length))));
 
     // Trop loin : devant la porte (50, 27), la Captur est à plus d'une tuile de sa zone -> rien

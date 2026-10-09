@@ -1,6 +1,7 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
 import type { MonsterKindId } from "../entities/Monster";
+import { BUILDING_NAME_CARREFOUR, BUILDING_NAME_DERNIER_APPARTEMENT, MAP_NAME_AUDUN } from "../text/audun";
 
 /** Ce que la porte d'un bâtiment fait quand Poulpette marche dessus. */
 export type AudunDoorKind = "dernierAppartement" | "carrefour";
@@ -19,8 +20,8 @@ const BUILDINGS: ReadonlyArray<{
   y1: number;
   door: AudunDoorKind;
 }> = [
-  { name: "Dernier appartement", x0: 20, y0: 12, x1: 28, y1: 17, door: "dernierAppartement" },
-  { name: "Carrefour", x0: 36, y0: 5, x1: 45, y1: 10, door: "carrefour" }
+  { name: BUILDING_NAME_DERNIER_APPARTEMENT, x0: 20, y0: 12, x1: 28, y1: 17, door: "dernierAppartement" },
+  { name: BUILDING_NAME_CARREFOUR, x0: 36, y0: 5, x1: 45, y1: 10, door: "carrefour" }
 ];
 
 /** Bâtiments purement décoratifs : brique, aucune porte, aucune écriture. */
@@ -79,7 +80,7 @@ export const AUDUN_MONSTER_SPAWNS: ReadonlyArray<{ kind: MonsterKindId; tx: numb
  */
 export class Audun extends GameMap {
   readonly id = "audun";
-  readonly displayName = "Audun-le-Tiche";
+  readonly displayName = MAP_NAME_AUDUN;
 
   /** Arrêt de bus : point d'arrivée en bus, à l'est (`Tile.Bus`, permanent). */
   readonly busSpot = { x: 45.5 * TILE, y: 24.5 * TILE };

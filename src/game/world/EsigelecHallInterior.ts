@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_ESIGELEC_HALL } from "../text/normandie";
 
 /**
  * Hall d'entrée d'ESIGELEC : entre la porte de la rue (Normandie, mur sud —
@@ -11,7 +12,7 @@ import { GameMap } from "./GameMap";
  */
 export class EsigelecHallInterior extends GameMap {
   readonly id = "esigelecHall";
-  readonly displayName = "Hall d'entrée";
+  readonly displayName = MAP_NAME_ESIGELEC_HALL;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

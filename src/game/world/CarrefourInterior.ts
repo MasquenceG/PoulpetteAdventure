@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_CARREFOUR } from "../text/audun";
 
 /**
  * Intérieur du Carrefour (le magasin), à Audun-le-Tiche : rayons, caddies
@@ -9,7 +10,7 @@ import { GameMap } from "./GameMap";
  */
 export class CarrefourInterior extends GameMap {
   readonly id = "carrefour";
-  readonly displayName = "Carrefour";
+  readonly displayName = MAP_NAME_CARREFOUR;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

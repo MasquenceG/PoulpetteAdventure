@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_APPARTEMENT_MITEUX_CHAMBRE } from "../text/luxembourg";
 
 /**
  * Chambre de l'Appartement miteux, à Luxembourg-Ville : vide et minuscule
@@ -10,7 +11,7 @@ import { GameMap } from "./GameMap";
  */
 export class AppartementMiteuxChambreInterior extends GameMap {
   readonly id = "appartementMiteuxChambre";
-  readonly displayName = "Chambre";
+  readonly displayName = MAP_NAME_APPARTEMENT_MITEUX_CHAMBRE;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

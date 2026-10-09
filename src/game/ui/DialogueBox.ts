@@ -1,5 +1,6 @@
 import type { SpriteBank } from "../render/Sprites";
 import { UI_PX, UiSkinCache, toCss, uiBegin, uiBlit, uiEnd, uiFitFrame, uiLen, uiSlice } from "./UiPixels";
+import { DIALOGUE_CONTINUE } from "../text/interface";
 
 /** `ui_nameplate` : 24×19, bouts 8 ; intérieur bleu nuit centré sur la ligne 8,5. */
 const PLATE_CAP = 8;
@@ -12,7 +13,7 @@ const PICTO_ARROW = 4;
 const PICTO = 12;
 const FONT_SPEAKER = "bold 16px monospace";
 const FONT_CONTINUE = "12px monospace";
-const CONTINUE = "toucher pour continuer";
+const CONTINUE = DIALOGUE_CONTINUE;
 
 /**
  * Boîte de dialogue plein-écran bas. Le jeu est en pause tant qu'elle est ouverte.

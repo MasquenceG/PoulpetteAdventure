@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_LABO } from "../text/dlr";
 
 /** Élément tapable du labo : texte d'ambiance seulement (voir `Game.ts::handleTap`). */
 export type LaboPropId = "vitrine" | "cafetiere" | "tableau" | "imprimante";
@@ -15,7 +16,7 @@ export type LaboPropId = "vitrine" | "cafetiere" | "tableau" | "imprimante";
  */
 export class LaboMecatroniqueInterior extends GameMap {
   readonly id = "laboMecatronique";
-  readonly displayName = "Laboratoire mécatronique";
+  readonly displayName = MAP_NAME_LABO;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

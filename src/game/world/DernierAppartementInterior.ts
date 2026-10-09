@@ -1,6 +1,7 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
 import { ROOM_SIZE } from "./HomeInterior";
+import { MAP_NAME_DERNIER_APPARTEMENT } from "../text/audun";
 
 /**
  * Intérieur du Dernier appartement, à Audun-le-Tiche : la pièce à l'étage,
@@ -12,7 +13,7 @@ import { ROOM_SIZE } from "./HomeInterior";
  */
 export class DernierAppartementInterior extends GameMap {
   readonly id = "dernierAppartement";
-  readonly displayName = "Dernier appartement";
+  readonly displayName = MAP_NAME_DERNIER_APPARTEMENT;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };
