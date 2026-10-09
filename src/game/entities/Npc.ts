@@ -38,9 +38,10 @@ const NPC_MARKER: Record<string, number> = {
   christof: 47,
   proprietaire: 47,
   serveuse: 47,
-  // Couple de la Moselle : ChatChoux est dessinée 2 unités plus bas que
-  // Christof (plus petite que Choupisson), Choupisson a le gabarit de Christof
-  chatchoux: 45,
+  // Couple de la Moselle : tête de ChatChoux mesurée à 40-41 unités au-dessus du
+  // centre (environ 4-5 de moins que Christof : plus petite que Choupisson),
+  // Choupisson a le gabarit de Christof
+  chatchoux: 43,
   choupisson: 47,
   // Petite et ronde : tête à 19-21 unités au-dessus du centre (saute de joie)
   bebe_poulpette: 21
