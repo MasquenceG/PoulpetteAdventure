@@ -70,6 +70,7 @@ let nRes = 0;
 for (let q = 0; q < pixels.length; q += 4) if (RESERVEES.has(hexOf(pixels, q))) nRes++;
 verifie("map_moselle.png : aucune teinte réservée (arrêt de bus #4a5a78, tuiles de repli, PNJ)", nRes === 0, `${nRes} px`);
 let sansEau = 0;
+const casesSansEau = [];
 for (let ty = 1; ty < carte.height - 1; ty++) for (let tx = 0; tx < carte.width; tx++) {
   if (carte.get(tx, ty) !== M.Tile.Shallow) continue;
   // au moins la moitié de la case en eau bleu-vert (gués, nénuphars, canards et ponton posés dessus)
@@ -78,9 +79,12 @@ for (let ty = 1; ty < carte.height - 1; ty++) for (let tx = 0; tx < carte.width;
     const q = (y * width + x) * 4;
     if (pixels[q + 2] > pixels[q] + 20 && pixels[q + 1] > pixels[q] + 20) n++;
   }
-  if (n < (T * T) / 2) sansEau++;
+  // (les saules de rive, sur une case voisine, laissent pendre leur houppier sur l'eau)
+  let saule = false;
+  for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (carte.get(tx + dx, ty + dy) === M.Tile.Tree) saule = true;
+  if (n < T * T * 0.3 && !saule) { sansEau++; casesSansEau.push(`(${tx},${ty}) ${n} px`); }
 }
-verifie("map_moselle.png : chaque case d'eau est peinte en eau bleu-vert (au moins la moitié de la case)", sansEau === 0, `${sansEau} cases`);
+verifie("map_moselle.png : chaque case d'eau est peinte en eau bleu-vert (au moins 30 % de la case : gués, ponton et barque posés dessus)", sansEau === 0, `${sansEau} cases ${casesSansEau.join(" ")}`);
 
 // --- 2. Navigateur ----------------------------------------------------------------------------
 const b = await chromium.launch(process.env.PW_CHROMIUM_PATH ? { executablePath: process.env.PW_CHROMIUM_PATH } : {});

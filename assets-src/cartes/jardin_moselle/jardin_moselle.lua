@@ -801,7 +801,7 @@ obj(704, 466, 767, 543, function(o)
   -- Oe2 la chaussette rayee orpheline, sur le bord
   o.s(cx + 18, cy + 18, { "ab.", "ab.", "abab" }, { a = P.apple[3], b = P.cream[4] })
 end)
-R:castShadow(706, 488, 767, 541, 3)
+px.shadowEllipse(R.shadow, W, HH, 742, 520, 32, 27); px.shadowEllipse(R.shadow2, W, HH, 740, 516, 30, 25)
 
 -- ================================================================== LE POMMIER (25, 6)
 R.cur = "appletree"
@@ -858,7 +858,7 @@ end
 
 -- ------------------------------------------------------------------ sortie
 R:finish({
-  sunK = 1.06, shadeK = 0.84, shade2K = 0.74,
+  sunK = 1.04, shadeK = 0.84, shade2K = 0.74,
   furniture = {
     { name = "kitchen", kind = Tl.KitchenUnit, over = 16 },
     { name = "table", kind = Tl.TableWhite, over = 14 },
