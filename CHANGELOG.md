@@ -9,6 +9,30 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-09 — branche `claude/textes-par-carte` : tous les textes du jeu rangés par carte (refactor pur)
+
+- **Nouveau dossier `src/game/text/`** : un fichier par carte (`guilis`,
+  `dodo`, `normandie`, `luxembourg`, `dlr`, `audun`, `soller`, `moselle`) plus
+  `quetes`, `objets`, `monstres`, `carteMonde` et `interface`, réexportés par
+  `index.ts`. Chaque fichier : en-tête (carte concernée), sections par lieu et
+  par personnage, pensées de Poulpette distinguées des PNJ, un commentaire
+  « Quand : … » au-dessus de chaque texte, variantes côte à côte, dans l'ordre
+  de l'histoire. Les textes dynamiques (compteurs, noms) sont de petites
+  fonctions (`hintCatsKilled`, `christofReminder`…).
+- **Le code de jeu ne contient plus de phrase** : `Game.ts` perd ses ~470
+  lignes de constantes de dialogue et tous ses `showHint`/`dialogue.show` en
+  dur ; `InventoryPanel` (quêtes, Sac, fiche de Poulpette), `WorldMapPanel`
+  (fiches des destinations), `HousePanel`, `DialogueBox`, `items.ts`, `stats.ts`,
+  `Monster.ts` et les cartes (`displayName`, noms de bâtiments) importent
+  leurs textes. Refactor pur : mêmes textes (comparés chaîne à chaîne avant /
+  après), mêmes ids et clés de sauvegarde, `SAVE_VERSION` inchangé.
+- **`src/game/text/LISEZ-MOI.md`** : guide pour réécrire un dialogue sans
+  casser le jeu (où trouver quoi, règles, comment tester).
+- **`scripts/verif_textes.mjs`** : contrôle statique (aucune réplique de plus
+  de 120 caractères hors phrases anciennes connues, aucune phrase en dur hors
+  du dossier). `smoke_moselle.mjs` et `smoke_interface.mjs` lisent désormais
+  `src/game/text/` au lieu de `Game.ts`.
+
 ### 2026-10-09 — branche `claude/moselle-final-assets` : derniers assets de la Moselle (Aseprite)
 
 - **ChatChoux et Choupisson** (`npc_chatchoux`, `npc_choupisson`, natif

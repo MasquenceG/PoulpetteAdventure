@@ -14,6 +14,11 @@ l'historique consigné dans `CLAUDE.md`/`ROADMAP.md` : il ne fabule pas
 au-delà de ce que ces sources établissent déjà. Les zones encore ouvertes
 sont signalées explicitement comme telles plutôt que comblées d'office.
 
+Les textes affichés par le jeu (dialogues, pensées de Poulpette, indices,
+noms de lieux/objets/monstres, quêtes) sont tous rangés par carte dans
+`src/game/text/` (guide : `src/game/text/LISEZ-MOI.md`), jamais dans le code
+de jeu.
+
 État de référence : Alpha terminée et en production, itération en cours
 **Beta 1 — les vrais assets** (`GAME_VERSION` `0.4.0-beta1`). Voir
 `ROADMAP.md` pour le détail des itérations.
@@ -689,7 +694,7 @@ partout ailleurs (`addDoor`) : pour le Laboratoire c'est écrit par
 l'utilisateur, pour l'AirBnb humide c'est la convention du moteur.
 
 **Décors tapables** (zones de tap dans `Dlr.ts::DLR_DECORS`, textes dans
-`Game.ts::DLR_DECOR_TEXT`) : de simples boîtes de dialogue d'ambiance, sans
+`text/dlr.ts::DLR_DECOR_TEXT`) : de simples boîtes de dialogue d'ambiance, sans
 quête ni objet, qui ne bloquent aucun passage (aucune tuile ajoutée). Premier
 tap : texte complet ; taps suivants : variante courte (suivi en mémoire pour
 la session, rien dans la sauvegarde : un rechargement redonne le texte complet).

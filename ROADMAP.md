@@ -850,6 +850,7 @@ game-master (lisibilité), senior-developer (zoom entier), tech-lead (revue).
 - [ ] Plus de cartes, boss, météo/heure du jour, succès…
 - [ ] Monitoring léger (taille du bundle, Lighthouse PWA).
 - [ ] Polissage performance (Android milieu de gamme, 60 fps).
+- [x] **Textes rangés par carte** (`src/game/text/`, refactor pur) : un fichier par carte, guide `LISEZ-MOI.md`, contrôle `scripts/verif_textes.mjs`. À venir : réécriture des dialogues (l'utilisateur) et des textes provisoires `TODO(narrative)` (DLR, libellés de quêtes), uniquement dans ce dossier.
 
 ### Normandie — troisième carte (en cours)
 
