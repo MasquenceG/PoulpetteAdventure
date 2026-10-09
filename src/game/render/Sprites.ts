@@ -187,8 +187,10 @@ export const SPRITES = {
   map_chambre44: S("map_chambre44.png", 1, 320, 224, 320, 224), // 10×7
   map_restaurant_paella: S("map_restaurant_paella.png", 1, 512, 352, 512, 352), // 16×11
   // Est de la Moselle frontalière (dernière carte) et les huit pièces de la
-  // maison : PAS encore dessinées (planches non déclarées dans assets.json,
-  // repli sur le rendu par tuiles). Taille dessinée = taille de la carte en
+  // maison : salon, couloir, chambre du couple, chambre de Poulpette, deuxième
+  // chambre et bureau dessinés avec Aseprite (assets-src/cartes/<pièce>/) ;
+  // la carte extérieure, le jardin et la salle de bain PAS encore (repli sur
+  // le rendu par tuiles). Taille dessinée = taille de la carte en
   // unités monde (`Game.ts::MAP_BACKGROUNDS`). map_moselle est la plus grande
   // carte peinte du jeu (≈ 15 Mo décodée) : à vérifier sur Android milieu de gamme.
   map_moselle: S("map_moselle.png", 1, 2304, 1664, 2304, 1664), // 72×52

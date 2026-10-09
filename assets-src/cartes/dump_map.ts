@@ -26,6 +26,8 @@
 //   npx tsx assets-src/cartes/dump_map.ts hotelSoller > hotel_soller.json
 //   npx tsx assets-src/cartes/dump_map.ts chambre44 > chambre44.json
 //   npx tsx assets-src/cartes/dump_map.ts restaurantPaella > restaurant_paella.json
+//   npx tsx assets-src/cartes/dump_map.ts salonMoselle > salon_moselle.json
+//   (de même couloirMoselle, chambreCouple, chambrePoulpette, deuxiemeChambre, bureauMoselle)
 import { Tile, TILE } from "../../src/game/constants";
 import { AirbnbHumideInterior } from "../../src/game/world/AirbnbHumideInterior";
 import { Audun } from "../../src/game/world/Audun";
@@ -52,8 +54,29 @@ import { HomeInterior } from "../../src/game/world/HomeInterior";
 import { LuxembourgVille } from "../../src/game/world/LuxembourgVille";
 import { Normandie } from "../../src/game/world/Normandie";
 import { RotomagusInterior } from "../../src/game/world/RotomagusInterior";
+import {
+  BureauMoselleInterior,
+  ChambreCoupleInterior,
+  ChambrePoulpetteInterior,
+  CouloirMoselleInterior,
+  DeuxiemeChambreInterior,
+  JardinMoselleInterior,
+  SalleDeBainInterior,
+  SalonMoselleInterior
+} from "../../src/game/world/MoselleInterieurs";
 
 const id = process.argv[2] ?? "guilis";
+/** Pièces peintes de la maison de la Moselle (jardin et salle de bain : pas encore). */
+const MOSELLE_ROOMS: Record<string, () => GameMap & { id: string }> = {
+  salonMoselle: () => new SalonMoselleInterior(),
+  jardinMoselle: () => new JardinMoselleInterior(),
+  couloirMoselle: () => new CouloirMoselleInterior(),
+  chambreCouple: () => new ChambreCoupleInterior(),
+  chambrePoulpette: () => new ChambrePoulpetteInterior(),
+  deuxiemeChambre: () => new DeuxiemeChambreInterior(),
+  bureauMoselle: () => new BureauMoselleInterior(),
+  salleDeBain: () => new SalleDeBainInterior()
+};
 const names = Object.fromEntries(
   Object.entries(Tile).filter(([, v]) => typeof v === "number").map(([k, v]) => [v, k])
 );
@@ -157,6 +180,20 @@ if (id === "normandie") {
   const r = new RestaurantPaellaInterior();
   map = r;
   points = { spawn: r.spawn, serveuseSpot: r.serveuseSpot, paellaTable: r.paellaTable, pan: r.pan, slate: r.slate };
+} else if (id in MOSELLE_ROOMS) {
+  // Maison de la Moselle : points de la pièce, plus les points d'arrivée DANS
+  // cette pièce déclarés par les liaisons des autres pièces (`from_<pièce>`),
+  // qui doivent rester dégagés sur la carte peinte.
+  const all = Object.fromEntries(Object.entries(MOSELLE_ROOMS).map(([k, make]) => [k, make()]));
+  const m = all[id] as GameMap & { id: string } & Record<string, unknown>;
+  map = m;
+  points = { spawn: m.spawn };
+  for (const k of ["chatchouxSpot", "choupissonSpot", "tv", "sofa", "armchair", "kitchen", "diningTable", "shelf", "stairs", "gardenDoor", "bed", "bebeSpot", "petitSpot", "towerPc", "laptop"]) {
+    if (k in m) points[k] = m[k];
+  }
+  for (const [from, other] of Object.entries(all)) {
+    for (const l of other.links) if (l.to === id) points[`from_${from}`] = l.arrive;
+  }
 } else if (id === "dodo") {
   const dodo = new DodoIsland();
   map = dodo;

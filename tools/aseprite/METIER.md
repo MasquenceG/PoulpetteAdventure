@@ -345,6 +345,24 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   Lui donner une teinte propre, contrôlée au build (dans la zone, nulle part
   ailleurs) : le test de fumée peut alors la chercher. Relire les zones
   tapables du code avant de peindre une carte.
+- **Maison de la Moselle** (08/10/2026, six pièces d'après un brief de
+  décor) : les briques génériques sont dans `interieur.lua` (`I.pen`,
+  `I.objAt` = objet posé avec contour en coordonnées de la carte, `I.planks`,
+  `I.wallPainter`, `I.frame`, `I.couple`, `I.garland`, `I.hangingPlant`,
+  `I.windowTop`, `I.doorTop`, `I.stairsUp`/`stairsDown`, `I.rug`,
+  `R:tintMask`/`R:ellipseMask` pour une lumière colorée au sol). Les bandes
+  des murs latéraux représentent la face du mur couchée : le haut du mur est
+  au bord extérieur, le sol à la plinthe ; une porte-fenêtre y montre donc
+  terrasse près de la plinthe, ciel vers le bord. Un objet volumineux posé sur
+  une case libre (le vase de l'îlot) mord vite de plus de 14 px : baisser le
+  plateau plutôt que relever la tolérance. Des patchs à « + » sur une couette
+  se lisent comme des croix de pharmacie ; un tapis à anneaux concentriques
+  comme une cible ; un coussin de sol trop rond comme un ballon (aplatir
+  l'ellipse). Les silhouettes d'une photo doivent être bornées à la fenêtre du
+  cadre (`I.couple` coupe les épaules qui sortent). Un point d'arrivée
+  d'une liaison (`from_<pièce>` dans `dump_map.ts`) se contrôle comme le
+  départ. `build.ps1 -Livrer` recopie TOUS les PNG Aseprite (ici un
+  `map_airbnb_humide.png` périmé) : copier le seul PNG de la carte à la main.
 - Du décor hors grille ne doit pas avoir l'air solide (un sentier, des
   coquillages : oui ; un buisson : non). Les entités que le jeu dessine
   lui-même (ressources, PNJ) ne vont pas sur la carte.

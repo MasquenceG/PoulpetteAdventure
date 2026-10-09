@@ -9,6 +9,29 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-09 — branche `claude/moselle-interieurs-assets` : six pièces de la maison de la Moselle peintes avec Aseprite
+
+- **Cartes peintes** (d'après le brief de décor du narrative-designer) :
+  `map_salon_moselle` 768×512 (cuisine ouverte, étagère à souvenirs en trois
+  époques, photo sépia avec une petite pieuvre, paillasson « MOIEN »),
+  `map_couloir_moselle` 704×192 (frise de paysages du voyage, cinq portes
+  entrouvertes et leurs lueurs, sixième cadre vide), `map_chambre_couple`
+  576×384 (photos partout, lit king size bas, coin de Bébé-Poulpette et valise
+  « 44 »), `map_chambre_poulpette` 448×320 (sol en mer calme, nautile, hublot,
+  cadeaux d'étape), `map_deuxieme_chambre` 448×320 (lit-nid, trois réveils, sac
+  bouclé) et `map_bureau_moselle` 448×320 (tour noire à LED, portable gris,
+  mini Kehrbot en veille).
+- **Outillage** : `interieur.lua` reconnaît les tuiles de la maison
+  (`DoorRoom`, `KitchenUnit`, `SeaRug`) et gagne des briques réutilisables
+  (parquet à lames, murs à cimaise, fenêtres, cadres photo, silhouettes de
+  couple, guirlandes, plantes suspendues, portes du mur du haut, escaliers,
+  tapis, lumières colorées au sol) ; `maison_moselle.lua` (palette et
+  souvenirs communs) ; `dump_map.ts` exporte les pièces de la Moselle avec les
+  points d'arrivée de leurs liaisons. Les autres intérieurs se reconstruisent
+  à l'identique.
+- **Test** : `scripts/smoke_interieurs_moselle.mjs` (tailles, mode peint, PNJ
+  lisibles et tapables, collisions, lits praticables, escaliers, portes).
+- Code moteur : aucun changement (commentaire de `Sprites.ts` seulement).
 ### 2026-10-08 — branche `claude/potager` : potager du jardin, pont sur la rivière, voitures tapables (Moselle, placeholders)
 
 - **Potager** dans le jardin de ChatChoux et Choupisson (`jardinMoselle`) :
