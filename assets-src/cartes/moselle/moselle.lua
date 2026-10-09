@@ -304,6 +304,17 @@ for x = 64, 1407 do
   end
   if hash(x, 1, 7172) < 0.02 then S(x, 838 + math.floor(hash(x, 2, 7173) * 52), (hash(x, 3, 7174) < 0.5) and C("f2a8b8") or C("f6e6ea")) end
 end
+-- carte postale de l'arrivee (§3.10) : massif de coquelicots au premier plan
+-- nord, bleuets et marguerites au sud du chemin, a l'ecart de l'arrivee (6, 26)
+for _, m in ipairs({ { 300, 790, 70, 26, "poppy" }, { 470, 780, 50, 22, "daisy" }, { 120, 930, 46, 18, "cornflower" } }) do
+  for gy = m[2] - m[4], m[2] + m[4], 4 do for gx = m[1] - m[3], m[1] + m[3], 4 do
+    local x, y = gx + math.floor(hash(gx, gy, 7190) * 3), gy + math.floor(hash(gx, gy, 7191) * 3)
+    local r = ((x - m[1]) / m[3]) ^ 2 + ((y - m[2]) / m[4]) ^ 2
+    if r < 1 and hash(gx, gy, 7192) < 0.85 - r * 0.5 and tileAt(x, y) ~= Tile.DirtPath then
+      S(x + 1, y + 2, LEAF[2]); flower(x, y, (hash(gx, gy, 7193) < 0.15) and "daisy" or m[5], true)
+    end
+  end end
+end
 -- X18 rond de gravier clair, vide, autour de la case du bus (8, 42)
 for y = 1360 - 84, 1360 + 84 do for x = 272 - 84, 272 + 84 do
   local r = math.sqrt((x - 272) ^ 2 + (y - 1360) ^ 2) + (vnoise(x, y, 11, 7180) - 0.5) * 8
@@ -695,8 +706,9 @@ local function roofTex(kind, R4, x, y, u, v, rowH)
     if (x + y // 2) % 9 == 0 then cc = R4[1] end
     return cc
   elseif kind == "green" then
-    local cc = (vnoise(x, y, 7, 7403) > 0.55) and R4[3] or R4[2]
-    if hash(x, y, 7404) < 0.03 then cc = (hash(x, y, 7405) < 0.5) and C("e8d84a") or C("f2f0e8") end
+    local cc = (vnoise(x, y, 16, 7403) > 0.62) and R4[2] or R4[3]
+    if v % 6 == 0 and hash(x // 4, v, 7408) < 0.5 then cc = R4[2] end
+    if hash(x, y, 7404) < 0.012 then cc = (hash(x, y, 7405) < 0.5) and C("e8d84a") or C("f2f0e8") end
     if hash(x, y, 7406) < 0.012 then cc = C("d8402e") end
     return cc
   end

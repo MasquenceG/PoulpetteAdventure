@@ -377,6 +377,25 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   d'une liaison (`from_<pièce>` dans `dump_map.ts`) se contrôle comme le
   départ. `build.ps1 -Livrer` recopie TOUS les PNG Aseprite (ici un
   `map_airbnb_humide.png` périmé) : copier le seul PNG de la carte à la main.
+- **Fin de la Moselle** (09/10/2026, premier jet) : salle de bain, jardin et
+  extérieur 2304×1664. Le jardin réutilise `interieur.lua` : la haie de
+  bordure est traitée comme un mur (`Hedge` dans `WALLS`), la façade de la
+  maison et la porte-fenêtre sont peintes dans la bande ouest, les pixels
+  d'ouverture marqués dans `R.door`. Des clôtures fines passent le contrôle
+  « objet au centre de sa case » si un piquet tombe sur chaque centre. Les
+  teintes qu'un test compte (cultures du potager) se vérifient au build : sur
+  leur seul carré, pas ailleurs (une pancarte à pictogramme les réutilisait).
+  Un travertin en Voronoi de 11 px faisait mosaïque : 15 px et joints sobres.
+  Extérieur (`cartes/moselle/moselle.lua`, script autonome) : grille recalculée
+  avec les formules de `Moselle.ts` (`Math.round` = `floor(x + 0.5)`) et
+  comparée à `dump_map.ts moselle`. Rivière peu profonde : champ resserré, puis
+  tout pixel d'eau à plus de 6 px de ses cases repasse en berge (même test au
+  build). Toits en croupe : retrait plafonné à 10 px, sinon les coins hauts du
+  bloc restent vides. Un houppier peut couvrir le centre d'une case de façade
+  (vue 3/4), jamais une voiture ; il est réduit s'il approche à moins de 2
+  cases de la porte, des voitures ou de la case du bus. Dix maisons d'un même
+  peintre paramétré (matériau de façade, toit, volets, détails de base) restent
+  toutes différentes. Le PNG fait ~0,7 Mo pour 472 couleurs (plages calmes).
 - Du décor hors grille ne doit pas avoir l'air solide (un sentier, des
   coquillages : oui ; un buisson : non). Les entités que le jeu dessine
   lui-même (ressources, PNJ) ne vont pas sur la carte.

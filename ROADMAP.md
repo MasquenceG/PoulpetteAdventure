@@ -1236,62 +1236,13 @@ maintenant.
 
 **Assets** (agent `pixel-artist`, planches déclarées dans `Sprites.ts` avec
 repli placeholder ; **tout le reste avant ChatChoux et Choupisson**) :
-- [ ] `map_moselle` **2304×1664** (rivière, herbe, magnifiques maisons
-      inaccessibles, maison de ChatChoux et Choupisson, jardin d'Éden). ⚠️ La
-      plus grande carte peinte du jeu (≈ 15 Mo décodée) : vérifier la mémoire
-      et le 60 fps sur Android milieu de gamme.
-- [ ] Les deux voitures devant la maison : **Renault Captur grise** et
-      **Peugeot 208 anthracite** (peintes dans la carte, décor non tapable).
-- [x] `map_salon_moselle` (dessinée, branche `claude/moselle-interieurs-assets`, avis de l'utilisateur attendu) **768×512** : grande télé, beau canapé, beau fauteuil,
-      belle cuisine ouverte, belle table à manger, belle étagère à souvenirs,
-      escalier.
-- [ ] `map_jardin_moselle` **1024×768** : pommier, belle terrasse avec table,
-      cuisine d'extérieur, trampoline.
-- [x] `map_couloir_moselle` (dessinée, branche `claude/moselle-interieurs-assets`, avis de l'utilisateur attendu) **704×192** (cinq portes, escalier).
-- [x] `map_chambre_couple` (dessinée, branche `claude/moselle-interieurs-assets`, avis de l'utilisateur attendu) **576×384** : lit king size, étagère à souvenirs
-      et le 60 fps sur Android milieu de gamme. **Doit montrer le pont de
-      bois** : tablier de planches de 4×2 cases, **x 30-33, y 26-27** (toute
-      la largeur de l'eau du chemin), prolongé par le chemin de terre aux
-      colonnes 29 et 34, petites rambardes sur les bords nord (y 26) et sud
-      (y 27) ; le reste de la rivière reste de l'eau peu profonde (gué).
-- [ ] Les deux voitures devant la maison : **Renault Captur grise** (cases
-      (46-47, 29)) et **Peugeot 208 anthracite** (cases (53-54, 29)), peintes
-      dans la carte ; solides et **tapables** (zones de tap en code, rien à
-      livrer en plus).
-- [ ] `map_salon_moselle` **768×512** : grande télé, beau canapé, beau fauteuil,
-      belle cuisine ouverte, belle table à manger, belle étagère à souvenirs,
-      escalier.
-- [ ] `map_jardin_moselle` **1024×768** : pommier, belle terrasse avec table,
-      cuisine d'extérieur, trampoline, et le **potager** : enclos de 7×7
-      cases **x 16-22, y 5-11** (pixels 512-735, 160-383), clôture basse de
-      bois avec deux entrées (ouest (16, 8), sud (19, 11)), deux allées de
-      terre battue en croix (colonne 19, rangée 8), quatre carrés surélevés
-      de 2×2 en bois : **tomates** rouges sur tuteurs (17-18, 6-7),
-      **salades** vert clair (20-21, 6-7), **carottes** aux collets orange
-      (17-18, 9-10), **haricots** grimpants sur piquets (20-21, 9-10) ;
-      **brouette** (15, 10) et **arrosoir** (21, 12) hors de l'enclos. Les
-      carrés, la clôture, la brouette et l'arrosoir sont solides : la grille
-      du jeu fait foi (`dump_map.ts jardinMoselle`).
-- [ ] `map_couloir_moselle` **704×192** (cinq portes, escalier).
-- [ ] `map_chambre_couple` **576×384** : lit king size, étagère à souvenirs
-      (autre que celle du salon), photos partout (des humains).
-- [x] `map_chambre_poulpette` (dessinée, branche `claude/moselle-interieurs-assets`, avis de l'utilisateur attendu) **448×320** : chambre d'ami aux couleurs de la mer.
-- [x] `map_deuxieme_chambre` (dessinée, branche `claude/moselle-interieurs-assets`, avis de l'utilisateur attendu) **448×320** : une deuxième chambre (aucun détail
-      dans le brouillon).
-- [x] `map_bureau_moselle` (dessinée, branche `claude/moselle-interieurs-assets`, avis de l'utilisateur attendu) **448×320** : grand bureau au fond, **PC fixe noir
-      de Choupisson** et **PC portable gris de ChatChoux** (peints dans la
-      carte).
-- [ ] `map_salle_de_bain` **384×288** : super moderne, douche et baignoire.
-- [ ] Contrôle : grilles des cartes contre le jeu (`dump_map.ts`), taille
-      dessinée = taille de la carte en pixels, teintes des sprites bannies des
-      cartes (voir `assets-src/README.md`).
-- [ ] `npc_bebe_poulpette` et `npc_petit_choupisson` : **déjà dessinés**, à
-      vérifier dans leurs nouvelles pièces (fonds).
-- [x] **`npc_chatchoux` et `npc_choupisson`** (humains, en couple), dessinés
-      (branche `claude/moselle-final-assets`, avis de l'utilisateur attendu)
-      d'après la photo fournie (`public/assets/photo_cadre.jpg`) : portraits
-      chibi, tenues de maison, ils se tiennent la main d'une case à l'autre
-      et font coucou. Test : `scripts/smoke_pnj_moselle.mjs`.
-- [ ] `map_marker_moselle` 32×32 × 3 états (id retenu) et **retouche de
-      `world_map_bg`** (clairière et route sous l'ancre (580, 372),
+- [x] `map_moselle` **2304×1664** (dessinée, branche `claude/moselle-final-assets`, avis de l'utilisateur attendu) : prairie dorée, rivière claire, **pont de bois** (x 30-33, y 26-27), gués, dix maisons voisines sans porte, LA maison crème à volets turquoise et cinq fenêtres allumées, 70 arbres fruitiers et saules, portillon fermé, rond de gravier vide sur la case du bus. PNG ~0,7 Mo. ⚠️ La plus grande carte peinte du jeu (≈ 15 Mo décodée) : vérifier la mémoire et le 60 fps sur Android milieu de gamme. Test : `scripts/smoke_carte_moselle.mjs`.
+- [x] Les deux voitures devant la maison : **Renault Captur grise** (46-47, 29) et **Peugeot 208 anthracite** (53-54, 29), peintes dans la carte, solides et tapables (zones de tap en code).
+- [x] `map_salon_moselle` **768×512**, `map_couloir_moselle` **704×192**, `map_chambre_couple` **576×384**, `map_chambre_poulpette`, `map_deuxieme_chambre`, `map_bureau_moselle` **448×320** (branche `claude/moselle-interieurs-assets`, avis de l'utilisateur attendu).
+- [x] `map_jardin_moselle` **1024×768** (branche `claude/moselle-final-assets`, avis attendu) : pommier, terrasse, cuisine d'extérieur, trampoline, potager (les quatre cultures comptées par les tests, sur leurs seuls carrés), brouette, arrosoir.
+- [x] `map_salle_de_bain` **384×288** (même branche, avis attendu) : marbre, zellige, baignoire à mousse, deux vasques, douche à galets.
+- [x] Contrôle : grilles des cartes contre le jeu (`dump_map.ts`), taille dessinée = taille de la carte en pixels, teintes des sprites bannies des cartes.
+- [ ] `npc_bebe_poulpette` et `npc_petit_choupisson` : **déjà dessinés**, à vérifier dans leurs nouvelles pièces (fonds).
+- [x] **`npc_chatchoux` et `npc_choupisson`** (humains, en couple), dessinés (branche `claude/moselle-final-assets`, avis de l'utilisateur attendu) d'après la photo fournie (`public/assets/photo_cadre.jpg`) : portraits chibi, tenues de maison, ils se tiennent la main d'une case à l'autre et font coucou. Test : `scripts/smoke_pnj_moselle.mjs`.
+- [x] `map_marker_moselle` 32×32 × 3 états et **retouche de `world_map_bg`** (clairière sous l'ancre (580, 372), chemin depuis Luxembourg-Ville, rivière à deux ponts) ; `world_map_bg.lua` lit les ancres de `WorldMapPanel.ts`.
       `busFrom`) ; `world_map_bg.lua` lit les ancres de `WorldMapPanel.ts`.
