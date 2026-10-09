@@ -33,7 +33,7 @@ import { Soller, SOLLER_MONSTER_SPAWNS } from "./world/Soller";
 import { HotelSollerInterior } from "./world/HotelSollerInterior";
 import { Chambre44Interior } from "./world/Chambre44Interior";
 import { RestaurantPaellaInterior } from "./world/RestaurantPaellaInterior";
-import { Moselle, MOSELLE_CARS } from "./world/Moselle";
+import { Moselle, MOSELLE_CARS, MOSELLE_CAR_TAPS, type MoselleCarId } from "./world/Moselle";
 import {
   BureauMoselleInterior,
   ChambreCoupleInterior,
@@ -658,6 +658,32 @@ const BEBE_POULPETTE_LINES = [
   "Poulpette : Oui ! Allons les retrouver, toutes les deux !"
 ];
 
+/**
+ * Voitures tapables devant la maison de la Moselle (ambiance, aucune quête ni
+ * objet). Premier tap : texte complet ; retap (même session de jeu) : variante
+ * courte. Zones dans `Moselle.ts::MOSELLE_CAR_TAPS`.
+ */
+const MOSELLE_CAR_TEXT: Record<MoselleCarId, { title: string; first: string[]; repeat: string[] }> = {
+  captur: {
+    title: "Le Renault Captur",
+    first: [
+      "Le Captur gris : un coffre immense, des sièges moelleux. La voiture des grands déménagements.",
+      "Poulpette y a voyagé sur une pile de cartons, ventouses collées au pare-brise.",
+      "Choupisson y a oublié sa veste, évidemment. Le siège arrière en parle encore."
+    ],
+    repeat: ["Poulpette tapote la portière. Pour une fois, c'est elle qui est arrivée la première."]
+  },
+  p208: {
+    title: "La Peugeot 208",
+    first: [
+      "Petite, vive, anthracite : la Peugeot 208 adore les virages. Poulpette, beaucoup moins.",
+      "Sur la route des vacances, radio à fond : tout le monde chantait faux, même la pieuvre.",
+      "Un soir de pluie, tout le monde est rentré trempé en riant. Le siège avant sèche encore."
+    ],
+    repeat: ["Poulpette fredonne le refrain du voyage. La 208 se tait, mais ses phares ont l'air de sourire."]
+  }
+};
+
 // ---- Est de la Moselle frontalière (dernière carte, fin du jeu) ----------------
 // Dialogues FINAUX de GAME_DESIGN.md section 6 (validés par l'utilisateur, ≤120
 // caractères par réplique), sauf l'indice d'arrivée, provisoire.
@@ -834,6 +860,8 @@ export class Game {
    * textes d'ambiance se rejouent en version complète à chaque rechargement.
    */
   private dlrDecorSeen = new Set<DlrDecorId>();
+  /** Voitures de la Moselle déjà lues pendant cette session (mémoire seule, comme `dlrDecorSeen`). */
+  private moselleCarSeen = new Set<MoselleCarId>();
   private nodesTaken: Record<string, number> = {};
   private spawnsKilled: Record<string, number> = {};
   private settings = { sound: true, vibration: true };
@@ -1889,6 +1917,8 @@ export class Game {
       if (this.tapDlrDecor(wx, wy)) return;
     }
 
+    if (this.currentMapId === "moselle" && this.tapMoselleCar(wx, wy)) return;
+
     if (this.currentMapId === "laboMecatronique") {
       for (const prop of this.maps.laboMecatronique.props) {
         if (this.nearTap(wx, wy, prop)) {
@@ -2051,6 +2081,29 @@ export class Game {
       this.audio.play("dialogue");
       const first = !this.dlrDecorSeen.has(d.id);
       this.dlrDecorSeen.add(d.id);
+      this.dialogue.show(text.title, first ? text.first : text.repeat);
+      return true;
+    }
+    return false;
+  }
+
+  /**
+   * Tap sur une voiture devant la maison de la Moselle : même règle que
+   * `tapDlrDecor` (tap dans la zone, Poulpette à moins d'une tuile de la zone),
+   * premier tap = texte complet, retap = variante courte, rien dans la
+   * sauvegarde. Renvoie vrai si le tap est consommé.
+   */
+  private tapMoselleCar(wx: number, wy: number): boolean {
+    for (let i = 0; i < MOSELLE_CAR_TAPS.length; i++) {
+      const c = MOSELLE_CAR_TAPS[i];
+      if (wx < c.x0 || wx > c.x1 || wy < c.y0 || wy > c.y1) continue;
+      const dx = Math.max(c.x0 - this.player.x, 0, this.player.x - c.x1);
+      const dy = Math.max(c.y0 - this.player.y, 0, this.player.y - c.y1);
+      if (Math.hypot(dx, dy) > TILE) continue;
+      const text = MOSELLE_CAR_TEXT[c.id];
+      this.audio.play("dialogue");
+      const first = !this.moselleCarSeen.has(c.id);
+      this.moselleCarSeen.add(c.id);
       this.dialogue.show(text.title, first ? text.first : text.repeat);
       return true;
     }
@@ -3195,6 +3248,102 @@ export class Game {
     ctx.restore();
   }
 
+  /**
+   * Potager du jardin de la Moselle (placeholders) : clôture basse, quatre
+   * carrés surélevés (cadre de bois côté extérieur, cultures reconnaissables
+   * par la couleur), brouette et arrosoir. Dessiné sur le fond déjà rempli par
+   * `TILE_COLORS`. Aucune allocation (fillRect / lectures de tuiles seulement).
+   */
+  private drawPotagerTile(ctx: CanvasRenderingContext2D, tile: Tile, x: number, y: number): void {
+    const px = x * TILE;
+    const py = y * TILE;
+    if (tile === Tile.GardenFence) {
+      // Lisses vers les voisins qui sont aussi de la clôture, piquet au centre
+      const horiz = this.map.get(x - 1, y) === Tile.GardenFence || this.map.get(x + 1, y) === Tile.GardenFence;
+      const vert = this.map.get(x, y - 1) === Tile.GardenFence || this.map.get(x, y + 1) === Tile.GardenFence;
+      ctx.fillStyle = "#a8763e";
+      if (horiz) {
+        ctx.fillRect(px, py + 11, TILE + 1, 3);
+        ctx.fillRect(px, py + 19, TILE + 1, 3);
+      }
+      if (vert) ctx.fillRect(px + 14, py, 4, TILE + 1);
+      ctx.fillStyle = "#7c5528";
+      ctx.fillRect(px + 12, py + 8, 8, 16);
+      return;
+    }
+    if (tile === Tile.Wheelbarrow) {
+      ctx.fillStyle = "#7c5528"; // bras
+      ctx.fillRect(px + 20, py + 9, 10, 3);
+      ctx.fillStyle = "#8a6a3a"; // bac
+      ctx.fillRect(px + 4, py + 10, 20, 11);
+      ctx.fillStyle = "#5b3d27"; // terre dans le bac
+      ctx.fillRect(px + 6, py + 10, 16, 4);
+      ctx.fillStyle = "#2b2f36"; // roue
+      ctx.beginPath();
+      ctx.arc(px + 9, py + 24, 5, 0, Math.PI * 2);
+      ctx.fill();
+      return;
+    }
+    if (tile === Tile.WateringCan) {
+      ctx.fillStyle = "#3d6b70"; // anse
+      ctx.fillRect(px + 7, py + 8, 10, 3);
+      ctx.fillStyle = "#5f9ea0"; // corps
+      ctx.fillRect(px + 7, py + 12, 14, 12);
+      ctx.fillStyle = "#5f9ea0"; // bec
+      ctx.fillRect(px + 21, py + 14, 7, 3);
+      ctx.fillStyle = "#3d6b70"; // pomme
+      ctx.fillRect(px + 27, py + 12, 3, 7);
+      return;
+    }
+    // Carrés surélevés : cadre de bois là où le voisin n'est pas le même carré
+    ctx.fillStyle = "#a8763e";
+    if (this.map.get(x, y - 1) !== tile) ctx.fillRect(px, py, TILE + 1, 3);
+    if (this.map.get(x, y + 1) !== tile) ctx.fillRect(px, py + TILE - 3, TILE + 1, 4);
+    if (this.map.get(x - 1, y) !== tile) ctx.fillRect(px, py, 3, TILE + 1);
+    if (this.map.get(x + 1, y) !== tile) ctx.fillRect(px + TILE - 3, py, 4, TILE + 1);
+    if (tile === Tile.VegTomato) {
+      ctx.fillStyle = "#3f8a3c"; // feuillage
+      ctx.fillRect(px + 6, py + 7, 20, 18);
+      ctx.fillStyle = "#c9985a"; // tuteur
+      ctx.fillRect(px + 15, py + 3, 2, 26);
+      ctx.fillStyle = "#d63a2e"; // tomates
+      ctx.fillRect(px + 8, py + 10, 6, 6);
+      ctx.fillRect(px + 19, py + 16, 6, 6);
+      ctx.fillRect(px + 19, py + 8, 5, 5);
+    } else if (tile === Tile.VegSalad) {
+      ctx.fillStyle = "#6fbf4e";
+      ctx.beginPath();
+      ctx.arc(px + 10, py + 11, 7, 0, Math.PI * 2);
+      ctx.arc(px + 22, py + 21, 7, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#a6e06a"; // coeurs clairs
+      ctx.fillRect(px + 8, py + 9, 5, 5);
+      ctx.fillRect(px + 20, py + 19, 5, 5);
+    } else if (tile === Tile.VegCarrot) {
+      ctx.fillStyle = "#4f9a3a"; // fanes
+      ctx.fillRect(px + 7, py + 5, 4, 9);
+      ctx.fillRect(px + 14, py + 5, 4, 9);
+      ctx.fillRect(px + 21, py + 5, 4, 9);
+      ctx.fillStyle = "#f08a3c"; // collets orange
+      ctx.fillRect(px + 6, py + 14, 6, 6);
+      ctx.fillRect(px + 13, py + 14, 6, 6);
+      ctx.fillRect(px + 20, py + 14, 6, 6);
+      ctx.fillRect(px + 9, py + 23, 6, 5);
+      ctx.fillRect(px + 18, py + 23, 6, 5);
+    } else {
+      // VegBeans : deux piquets en V, haricots grimpants
+      ctx.fillStyle = "#c9985a";
+      ctx.fillRect(px + 8, py + 3, 2, 26);
+      ctx.fillRect(px + 22, py + 3, 2, 26);
+      ctx.fillStyle = "#4f9a3a";
+      ctx.fillRect(px + 6, py + 8, 6, 16);
+      ctx.fillRect(px + 20, py + 8, 6, 16);
+      ctx.fillStyle = "#b9d65a"; // gousses
+      ctx.fillRect(px + 12, py + 12, 3, 8);
+      ctx.fillRect(px + 17, py + 16, 3, 8);
+    }
+  }
+
   private drawMap(ctx: CanvasRenderingContext2D): void {
     const startX = Math.max(0, Math.floor(this.camera.x / TILE));
     const startY = Math.max(0, Math.floor(this.camera.y / TILE));
@@ -3349,6 +3498,25 @@ export class Game {
           // Toile bleue tendue dans un cadre sombre
           ctx.fillStyle = "#3f7fd0";
           ctx.fillRect(x * TILE + 3, y * TILE + 3, TILE - 6, TILE - 6);
+        } else if (tile >= Tile.GardenFence && tile <= Tile.WateringCan) {
+          this.drawPotagerTile(ctx, tile, x, y);
+        } else if (tile === Tile.Bridge) {
+          // Planches (joint à chaque case, une ligne de fil au milieu) et rambardes
+          // dessinées sur les bords nord/sud du tablier (non solides : on peut en descendre)
+          ctx.fillStyle = "#7c5528";
+          ctx.fillRect(x * TILE, y * TILE, 2, TILE + 1);
+          ctx.fillRect(x * TILE + 15, y * TILE, 1, TILE + 1);
+          if (this.map.get(x, y - 1) !== Tile.Bridge) {
+            ctx.fillRect(x * TILE, y * TILE, TILE + 1, 5);
+            ctx.fillStyle = "#c9985a";
+            ctx.fillRect(x * TILE, y * TILE + 1, TILE + 1, 2);
+          }
+          if (this.map.get(x, y + 1) !== Tile.Bridge) {
+            ctx.fillStyle = "#7c5528";
+            ctx.fillRect(x * TILE, y * TILE + TILE - 4, TILE + 1, 5);
+            ctx.fillStyle = "#c9985a";
+            ctx.fillRect(x * TILE, y * TILE + TILE - 3, TILE + 1, 2);
+          }
         } else if (tile === Tile.Bathtub) {
           // Cuve bleutée dans la porcelaine
           ctx.fillStyle = "#bfe0ea";
@@ -3703,6 +3871,7 @@ export class Game {
       this.drawOutlinedLabel(ctx, "table de la terrasse", r.table.x, r.table.y - 52);
       this.drawOutlinedLabel(ctx, "cuisine d'extérieur", r.outdoorKitchen.x, r.outdoorKitchen.y - 22);
       this.drawOutlinedLabel(ctx, "trampoline", r.trampoline.x, r.trampoline.y + 52);
+      this.drawOutlinedLabel(ctx, "potager", r.potagerLabel.x, r.potagerLabel.y);
       this.drawOutlinedLabel(ctx, "salon", TILE * 1.6, 12 * TILE - 22);
     } else if (id === "couloirMoselle") {
       const r = this.maps.couloirMoselle;

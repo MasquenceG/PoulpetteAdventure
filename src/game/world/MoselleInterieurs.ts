@@ -62,6 +62,12 @@ const SALON_SORTIE_X = 12;
 /** Sortie du jardin (mur ouest) et arrivée dans le jardin. */
 const JARDIN_SORTIE = { tx: 0, ty: 12 } as const;
 const JARDIN_ARRIVEE = centre(JARDIN_SORTIE.tx + 1, JARDIN_SORTIE.ty);
+/** Potager du jardin : enclos (cases, bornes incluses), entrées, brouette et arrosoir (voir `JardinMoselleInterior.buildPotager`). */
+export const POTAGER = { x0: 16, y0: 5, x1: 22, y1: 11 } as const;
+export const POTAGER_PORTE_OUEST = { tx: 16, ty: 8 } as const;
+export const POTAGER_PORTE_SUD = { tx: 19, ty: 11 } as const;
+export const POTAGER_BROUETTE = { tx: 15, ty: 10 } as const;
+export const POTAGER_ARROSOIR = { tx: 21, ty: 12 } as const;
 
 /** Socle commun : murs blancs, sol uniforme, remplissage de rectangle. */
 abstract class MoselleRoom extends GameMap {
@@ -137,7 +143,7 @@ export class SalonMoselleInterior extends MoselleRoom {
 /**
  * Jardin (32×24) : accessible **uniquement** depuis le salon, aucune liaison
  * avec l'extérieur de la carte. Pommier, belle terrasse avec une table,
- * cuisine d'extérieur, trampoline. Herbe, haie tout autour ; la sortie
+ * cuisine d'extérieur, trampoline, potager. Herbe, haie tout autour ; la sortie
  * (mur ouest) ramène au salon.
  */
 export class JardinMoselleInterior extends MoselleRoom {
@@ -151,6 +157,8 @@ export class JardinMoselleInterior extends MoselleRoom {
   readonly table: Point = { x: 7 * TILE, y: 11.5 * TILE };
   readonly outdoorKitchen: Point = { x: 5 * TILE, y: 8.5 * TILE };
   readonly trampoline: Point = { x: 23 * TILE, y: 16 * TILE };
+  /** Étiquette placeholder du potager, au-dessus de la clôture nord. */
+  readonly potagerLabel: Point = { x: ((POTAGER.x0 + POTAGER.x1 + 1) / 2) * TILE, y: POTAGER.y0 * TILE - 8 };
 
   constructor() {
     super(32, 24);
@@ -168,7 +176,41 @@ export class JardinMoselleInterior extends MoselleRoom {
     this.fillRect(22, 15, 23, 16, Tile.Trampoline);
     // Quelques fleurs
     for (const [x, y] of [[14, 4], [17, 19], [28, 10], [13, 14], [20, 3], [27, 20], [10, 20], [15, 9]]) this.set(x, y, Tile.Flower);
+    this.buildPotager();
     this.links = [{ tx: JARDIN_SORTIE.tx, ty: JARDIN_SORTIE.ty, to: "salonMoselle", arrive: SALON_ARRIVEE_JARDIN }];
+  }
+
+  /**
+   * Potager (décor d'ambiance) : enclos de 7×7 cases (x 16-22, y 5-11) fermé
+   * par une clôture basse, avec deux entrées (ouest (16, 8) et sud (19, 11))
+   * qui donnent sur deux allées de terre battue en croix. Quatre carrés
+   * surélevés de 2×2 : tomates (17-18, 6-7), salades (20-21, 6-7), carottes
+   * (17-18, 9-10), haricots (20-21, 9-10). Brouette en (15, 10), arrosoir en
+   * (21, 12). Rien à ramasser, rien de tapable.
+   */
+  private buildPotager(): void {
+    const { x0, y0, x1, y1 } = POTAGER;
+    // Allées (sol de l'enclos) puis clôture sur le pourtour
+    this.fillRect(x0 + 1, y0 + 1, x1 - 1, y1 - 1, Tile.DirtPath);
+    for (let x = x0; x <= x1; x++) {
+      this.set(x, y0, Tile.GardenFence);
+      this.set(x, y1, Tile.GardenFence);
+    }
+    for (let y = y0; y <= y1; y++) {
+      this.set(x0, y, Tile.GardenFence);
+      this.set(x1, y, Tile.GardenFence);
+    }
+    // Entrées : ouest sur l'allée horizontale, sud sur l'allée verticale
+    this.set(POTAGER_PORTE_OUEST.tx, POTAGER_PORTE_OUEST.ty, Tile.DirtPath);
+    this.set(POTAGER_PORTE_SUD.tx, POTAGER_PORTE_SUD.ty, Tile.DirtPath);
+    // Quatre carrés surélevés
+    this.fillRect(17, 6, 18, 7, Tile.VegTomato);
+    this.fillRect(20, 6, 21, 7, Tile.VegSalad);
+    this.fillRect(17, 9, 18, 10, Tile.VegCarrot);
+    this.fillRect(20, 9, 21, 10, Tile.VegBeans);
+    // Brouette et arrosoir, à l'extérieur de l'enclos
+    this.set(POTAGER_BROUETTE.tx, POTAGER_BROUETTE.ty, Tile.Wheelbarrow);
+    this.set(POTAGER_ARROSOIR.tx, POTAGER_ARROSOIR.ty, Tile.WateringCan);
   }
 }
 

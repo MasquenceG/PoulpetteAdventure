@@ -32,11 +32,49 @@ const DECOR_HOUSES: ReadonlyArray<{ x0: number; y0: number; x1: number; y1: numb
 ];
 const DECOR_WALLS: ReadonlyArray<Tile> = [Tile.House, Tile.OchreWall, Tile.BrickWall];
 
-/** Les deux voitures garées devant la maison (2 tuiles chacune) : décor non tapable. */
-export const MOSELLE_CARS: ReadonlyArray<{ name: string; tile: Tile; tx: number; ty: number; w: number }> = [
-  { name: "Renault Captur", tile: Tile.CarGrey, tx: 46, ty: 29, w: 2 },
-  { name: "Peugeot 208", tile: Tile.CarAnthracite, tx: 53, ty: 29, w: 2 }
+/** Identifiants des deux voitures tapables (texte d'ambiance dans `Game.ts::MOSELLE_CAR_TEXT`). */
+export type MoselleCarId = "captur" | "p208";
+
+/** Les deux voitures garées devant la maison (2 tuiles chacune) : solides, tapables (voir `MOSELLE_CAR_TAPS`). */
+export const MOSELLE_CARS: ReadonlyArray<{ id: MoselleCarId; name: string; tile: Tile; tx: number; ty: number; w: number }> = [
+  { id: "captur", name: "Renault Captur", tile: Tile.CarGrey, tx: 46, ty: 29, w: 2 },
+  { id: "p208", name: "Peugeot 208", tile: Tile.CarAnthracite, tx: 53, ty: 29, w: 2 }
 ];
+
+/**
+ * Zone de tap d'une voiture (pixels monde) et point d'appui à pied. Même
+ * logique que `DlrDecor` : le tap doit tomber dans la zone (la voiture élargie
+ * d'une demi-tuile) et Poulpette se trouver à moins d'une tuile de cette zone
+ * (`Game.ts::tapMoselleCar`). Les voitures restent solides ; le point d'appui
+ * est la case de la cour juste au nord de leur coin ouest (rangée y 28), libre
+ * et atteignable depuis la porte. Aucune tuile n'est modifiée.
+ */
+export interface MoselleCarTap {
+  readonly id: MoselleCarId;
+  readonly x0: number;
+  readonly y0: number;
+  readonly x1: number;
+  readonly y1: number;
+  readonly stand: { readonly x: number; readonly y: number };
+}
+
+const CAR_PAD = 0.5;
+export const MOSELLE_CAR_TAPS: ReadonlyArray<MoselleCarTap> = MOSELLE_CARS.map((c) => ({
+  id: c.id,
+  x0: (c.tx - CAR_PAD) * TILE,
+  y0: (c.ty - CAR_PAD) * TILE,
+  x1: (c.tx + c.w + CAR_PAD) * TILE,
+  y1: (c.ty + 1 + CAR_PAD) * TILE,
+  stand: { x: (c.tx + 0.5) * TILE, y: (c.ty - 0.5) * TILE }
+}));
+
+/**
+ * Pont de bois sur la rivière (bornes de tuiles incluses) : 4 cases de large
+ * (toute l'eau du sentier, x 30-33) sur 2 de haut (y 26-27, les deux rangées du
+ * sentier). Praticable, sans ralentissement. À l'ouest (x 29) et à l'est (x 34)
+ * le sentier de terre le prolonge.
+ */
+export const MOSELLE_BRIDGE = { x0: 30, y0: 26, x1: 33, y1: 27 } as const;
 
 /** Case de l'arrêt de bus, au sud-ouest, au bord du chemin d'arrivée. */
 const BUS_TILE = { x: 8, y: 42 };
@@ -105,19 +143,24 @@ export class Moselle extends GameMap {
     this.fillRect(0, 0, this.width - 1, this.height - 1, Tile.Grass);
 
     // Rivière peu profonde, du nord au sud, qui serpente autour de x = 35.
-    // Praticable partout (ralentit, ne bloque jamais) : le chemin de la maison
-    // la traverse à gué.
+    // Praticable partout (ralentit, ne bloque jamais) : seul le pont (y 26-27)
+    // évite de patauger ; ailleurs on la traverse à gué.
     for (let y = 1; y < this.height - 1; y++) {
       const cx = 35 + Math.round(3 * Math.sin(y / 5.5));
       this.fillRect(cx - 2, y, cx + 1, y, Tile.Shallow);
     }
 
     // Chemin d'arrivée (ouest -> maison) et cour devant la maison : posés sur l'herbe
-    // seulement, la rivière reste continue et le chemin la traverse à gué.
+    // seulement, la rivière reste continue ; le pont (ci-dessous) la franchit.
     this.fillGrass(2, 26, 43, 27, Tile.DirtPath);
     this.fillGrass(43, 27, 57, 30, Tile.DirtPath);
     // Sentier vers l'arrêt de bus, au sud-ouest
     this.fillGrass(7, 28, 8, BUS_TILE.y, Tile.DirtPath);
+    // Pont de bois : tablier posé sur toute la largeur de la rivière, sur les
+    // deux rangées du sentier (y 26-27). Le sentier le prolonge de chaque côté.
+    for (let y = MOSELLE_BRIDGE.y0; y <= MOSELLE_BRIDGE.y1; y++) {
+      for (let x = MOSELLE_BRIDGE.x0; x <= MOSELLE_BRIDGE.x1; x++) this.set(x, y, Tile.Bridge);
+    }
 
     // Maison de ChatChoux et Choupisson : façade crème, porte au centre du mur sud
     const h = MOSELLE_HOUSE;

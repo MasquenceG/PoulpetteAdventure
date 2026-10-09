@@ -850,10 +850,20 @@ le brouillon dit seulement « de magnifiques maisons »)*.
 contre 60×44 pour Normandie, la plus grande jusqu'ici). Contient la rivière,
 les maisons magnifiques et **la maison de ChatChoux et Choupisson avec ses
 deux voitures devant** : une **Renault Captur grise** et une **Peugeot 208
-anthracite** (décision de l'utilisateur ; **décor non tapable**, posé devant
-la porte ; le brouillon ne dit pas laquelle est à qui). **Rivière (décidé) :
+anthracite** (décision de l'utilisateur ; **solides et tapables**, posées
+devant la porte, voir « Décors tapables » plus bas ; le brouillon ne dit pas
+laquelle est à qui). **Rivière (décidé) :
 eau peu profonde qui ralentit Poulpette, jamais bloquante** (même principe
-que les haut-fonds de l'île du Dodo). **Positions (validées)** : arrivée de
+que les haut-fonds de l'île du Dodo). **Pont (décision de l'utilisateur)** :
+un **pont de bois** (`Tile.Bridge`) franchit la rivière là où le chemin
+d'arrivée la croise, pour aller jusqu'à la maison sans patauger : tablier de
+planches de **4 cases de large sur 2 de haut**, aux cases **x 30-33, y 26-27**
+(toute l'eau du chemin, les deux rangées du chemin), prolongé de chaque côté
+par le chemin de terre (x 29 et x 34). Praticable, **sans ralentissement**
+(contrairement à `Shallow`) ; de petites rambardes de bois bordent ses côtés
+nord et sud (dessinées, **non solides** : on peut en descendre dans l'eau). Le
+reste de la rivière reste franchissable à gué, en ralentissant, jamais
+bloquante. **Positions (validées)** : arrivée de
 Poulpette à l'ouest sur un chemin (vers la case (6, 26)), rivière au centre,
 maison de ChatChoux et Choupisson vers l'est, porte au centre du mur sud
 (convention `addDoor`, vers la case (50, 26)).
@@ -879,7 +889,7 @@ pièces sont visitables** (aucune pièce verrouillée : pas de clé, pas de
 | Pièce (id validé) | Taille (cases de 32 px / pixels) | Contenu | Portes et liaisons |
 | --- | --- | --- | --- |
 | **Grand salon** (`salonMoselle`) | 24×16 (768×512) | Grande télé, beau canapé, beau fauteuil, belle cuisine **ouverte sur le salon**, belle table à manger, belle étagère à souvenirs, escalier vers l'étage. **ChatChoux et Choupisson** s'y tiennent. | **Entrée de la maison (décidé)** : porte de la carte extérieure ; la **sortie de la maison est la porte d'entrée, mur sud du salon** (ramène devant la porte). **Escalier** vers le couloir de l'étage. **Accès au jardin** (porte-fenêtre *(proposition)*). |
-| **Jardin** (`jardinMoselle`) | 32×24 (1024×768) | Pommier, belle terrasse avec une table, cuisine d'extérieur, trampoline. | **Accessible uniquement depuis le salon** ; la sortie du jardin ramène au salon. **Aucune liaison avec l'extérieur de la carte (décidé).** |
+| **Jardin** (`jardinMoselle`) | 32×24 (1024×768) | Pommier, belle terrasse avec une table, cuisine d'extérieur, trampoline, **potager** (décor d'ambiance, voir ci-dessous). | **Accessible uniquement depuis le salon** ; la sortie du jardin ramène au salon. **Aucune liaison avec l'extérieur de la carte (décidé).** |
 | **Couloir de l'étage** (`couloirMoselle`) | 22×6 (704×192) | Sert de couloir. | Arrivée de l'escalier (retour au salon). **Cinq portes** : bureau, chambre de ChatChoux et Choupisson, chambre de Poulpette, deuxième chambre, salle de bain. Répartition des portes sur les murs : libre *(à fixer à l'implémentation et au dessin, aucune contrainte narrative)*. |
 | **Chambre de ChatChoux et Choupisson** (`chambreCouple`) | 18×12 (576×384) | Grande chambre : **étagère à souvenirs** (une autre que celle du salon), **grand lit king size**, **photos partout**. **Bébé-Poulpette** s'y tient. | Sortie vers le couloir. |
 | **Chambre de Poulpette** (`chambrePoulpette`) | 14×10 (448×320) | **Chambre d'ami aux couleurs de la mer** (Poulpette est un animal de la mer). Aucun PNJ. | Sortie vers le couloir. |
@@ -901,9 +911,48 @@ directement de la pièce la plus profonde vers la rue.
 **Décors tapables d'ambiance** *(proposition, optionnels, sans objet ni
 quête, suivi en mémoire comme les décors de DLR, rien en sauvegarde)* :
 pommier, trampoline, cuisine d'extérieur, étagères à souvenirs (salon et
-chambre du couple), télé, les deux PC du bureau (les voitures ne sont **pas**
-tapables, décision de l'utilisateur). Textes
+chambre du couple), télé, les deux PC du bureau. Textes
 non écrits ; à demander au `narrative-designer` si l'utilisateur les veut.
+
+**Potager du jardin (décor d'ambiance, décision de l'utilisateur)** : « un
+potager dans le jardin de ChatChoux et Choupisson ». Aucune quête, aucun objet
+ramassable, rien en sauvegarde, non tapable. Un enclos de **7×7 cases aux cases
+x 16-22, y 5-11** (au nord-est de la terrasse, entre elle et le pommier), fermé
+par une **clôture basse** (22 tuiles `GardenFence`) ouverte à deux entrées :
+**ouest (16, 8)** et **sud (19, 11)**. Dedans, deux **allées de terre battue**
+en croix (colonne 19, rangée 8) et **quatre carrés surélevés de 2×2** (bois,
+terre brune), solides : **tomates** rouges sur tuteurs (17-18, 6-7), **salades**
+vert clair (20-21, 6-7), **carottes** à collets orange et fanes vertes
+(17-18, 9-10), **haricots** grimpants sur deux piquets (20-21, 9-10). Hors de
+l'enclos : une **brouette** (15, 10) et un **arrosoir** (21, 12), solides. Tout
+le reste du jardin et toutes les allées restent atteignables à pied depuis la
+porte-fenêtre. Tuiles ajoutées : `GardenFence` (95), `VegTomato` (96),
+`VegSalad` (97), `VegCarrot` (98), `VegBeans` (99), `Wheelbarrow` (100),
+`WateringCan` (101).
+
+**Voitures tapables (décision de l'utilisateur, remplace « décor non
+tapable »)** : un tap sur le **Renault Captur gris** (cases (46-47, 29),
+`Tile.CarGrey`) ou la **Peugeot 208 anthracite** (cases (53-54, 29),
+`Tile.CarAnthracite`) ouvre une boîte d'ambiance, sans quête ni objet. Les
+voitures restent **solides**. Règle (celle des décors de DLR) : le tap doit
+tomber dans la zone de la voiture élargie d'une demi-tuile et Poulpette se
+trouver à moins d'une tuile de cette zone ; points d'appui à pied dans la
+cour : (46, 28) pour le Captur, (53, 28) pour la 208. Premier tap : texte
+complet ; retap : variante courte ; suivi en **mémoire** (un `Set`, rien en
+sauvegarde, tout se rejoue au rechargement). Textes (≤ 120 caractères) :
+
+- **Le Renault Captur** : « Le Captur gris : un coffre immense, des sièges
+  moelleux. La voiture des grands déménagements. » / « Poulpette y a voyagé
+  sur une pile de cartons, ventouses collées au pare-brise. » / « Choupisson
+  y a oublié sa veste, évidemment. Le siège arrière en parle encore. »
+  Retap : « Poulpette tapote la portière. Pour une fois, c'est elle qui est
+  arrivée la première. »
+- **La Peugeot 208** : « Petite, vive, anthracite : la Peugeot 208 adore les
+  virages. Poulpette, beaucoup moins. » / « Sur la route des vacances, radio
+  à fond : tout le monde chantait faux, même la pieuvre. » / « Un soir de
+  pluie, tout le monde est rentré trempé en riant. Le siège avant sèche
+  encore. » Retap : « Poulpette fredonne le refrain du voyage. La 208 se
+  tait, mais ses phares ont l'air de sourire. »
 
 **Les personnages de la carte** : ChatChoux et Choupisson (grand salon),
 Bébé-Poulpette (chambre de ChatChoux et Choupisson), Petit-Choupisson
@@ -1600,7 +1649,8 @@ l'hôtel, supprimé).
   portable gris de ChatChoux ; **veste de Choupisson non retirée du Sac**,
   aucune interaction particulière à la fin (les dialogues ci-dessous
   n'évoquent donc pas la veste) ; **voitures** : Renault Captur grise et
-  Peugeot 208 anthracite, décor non tapable ; **dialogues, nom de quête, ids
+  Peugeot 208 anthracite (solides, **tapables** depuis la décision du
+  08/10/2026, voir plus haut) ; **dialogues, nom de quête, ids
   de cartes et positions** (arrivée (6, 26), arrêt de bus (8, 42), ancre du
   marqueur (580, 372)) **validés**.
 - **Fin de ce tronçon / du jeu** : plus aucun « raté de peu ». Récompense :
@@ -1756,7 +1806,9 @@ avant) ; `npc_bebe_poulpette` et `npc_petit_choupisson` existent ;
 `map_marker_moselle` (32×32 × 3 états) et retouche de `world_map_bg` ; écran
 « Fin » (texte, sans asset obligatoire). Les deux
 voitures (**Renault Captur grise**, **Peugeot 208 anthracite**) : peintes dans
-la carte extérieure, décor non tapable. ⚠️ **Mémoire** : 2304×1664 est la plus grande carte
+la carte extérieure (solides, tapables par zone sans tuile propre). Le **pont**
+de bois (x 30-33, y 26-27) est peint dans cette carte, ainsi que le **potager**
+dans la carte du jardin (voir ROADMAP.md). ⚠️ **Mémoire** : 2304×1664 est la plus grande carte
 peinte (≈ 15 Mo décodée contre ≈ 10,8 Mo pour Normandie 1920×1408) : à
 vérifier sur Android milieu de gamme (cible 60 fps, `CLAUDE.md`, règle 4).
 Test de fumée : `scripts/smoke_moselle.mjs` (arrivée par le fondu,
@@ -1766,19 +1818,25 @@ Belval, écran de fin).
 **Choix d'implémentation (placeholders)** :
 - Classes `Moselle.ts` et `MoselleInterieurs.ts` ; onze nouvelles tuiles
   (`DoorMoselle`, `DoorRoom`, `HouseMoselle`, `KitchenUnit`, `Bathtub`,
-  `Shower`, `SeaRug`, `Trampoline`, `DirtPath`, `CarGrey`, `CarAnthracite`).
+  `Shower`, `SeaRug`, `Trampoline`, `DirtPath`, `CarGrey`, `CarAnthracite`),
+  puis huit tuiles ajoutées après coup : `GardenFence`, `VegTomato`,
+  `VegSalad`, `VegCarrot`, `VegBeans`, `Wheelbarrow`, `WateringCan` (potager,
+  95-101) et `Bridge` (102, pont de la rivière).
   Les liaisons sont déclarées par carte (`GameMap.links` : tuile -> carte et
   point d'arrivée) plutôt que codées en dur dans `checkPortals`.
 - Extérieur : porte (50, 26), cour devant (50, 27), arrivée (6, 26) sur un
   chemin de terre ; arrêt de bus (8, 42) au bout d'un sentier au sud-ouest ;
-  rivière en `Tile.Shallow` autour de x = 35 (le chemin la traverse à gué, la
-  rivière n'est jamais recouverte) ; voitures : Captur grise (46-47, 29) et
-  208 anthracite (53-54, 29), solides, de part et d'autre de l'allée de la
-  porte ; dix maisons décoratives (`HouseMoselle` est réservée à la maison du
+  rivière en `Tile.Shallow` autour de x = 35 (x 30-33 aux rangées du chemin ;
+  jamais bloquante) que le **pont** `Tile.Bridge` (x 30-33, y 26-27, 8 tuiles,
+  sans ralentissement) franchit sur le chemin ; voitures : Captur grise
+  (46-47, 29) et 208 anthracite (53-54, 29), solides et tapables
+  (`MOSELLE_CAR_TAPS`, appuis (46, 28) et (53, 28)), de part et d'autre de
+  l'allée de la porte ; dix maisons décoratives (`HouseMoselle` est réservée à la maison du
   couple) ; haie de bordure ; arbres fruitiers sur herbe dégagée.
 - Salon : sortie (12, 15), escalier (20, 0), porte-fenêtre (23, 8) ;
   ChatChoux (7,5 ; 11,5) et Choupisson (8,5 ; 11,5) côte à côte. Jardin :
-  sortie (0, 12) ; pommier (25, 6), terrasse, cuisine d'extérieur, trampoline.
+  sortie (0, 12) ; pommier (25, 6), terrasse, cuisine d'extérieur, trampoline,
+  potager (enclos x 16-22, y 5-11).
   Couloir : escalier (2, 5) au sud ; cinq portes au nord, colonnes 3 (chambre
   du couple), 7 (chambre de Poulpette), 11 (deuxième chambre), 15 (bureau),
   19 (salle de bain). Chaque pièce : sortie au centre du mur sud.
@@ -1888,7 +1946,7 @@ Décidées le 1er octobre 2026 : tout ce qui précède est figé. Reste ouvert :
   **Tout est tranché par l'utilisateur (03/10/2026)** : retour après la fin
   (arrêt de bus + marqueur de carte du monde), écran « Fin » (cinématique en
   v2, hors périmètre), sortie, jardin, rivière, PC, veste, voitures (Captur
-  grise, 208 anthracite, décor non tapable), dialogues, nom de quête, ids,
+  grise, 208 anthracite, solides et tapables), dialogues, nom de quête, ids,
   positions, déclenchement de la fin par la seule discussion du salon,
   anciennes sauvegardes sans importance. **Aucune question ouverte.** Seule
   réserve : une **passe de relecture des dialogues est possible après le
@@ -2017,7 +2075,7 @@ et à enrichir dès qu'un nom se fige.
   grande télé, canapé, fauteuil, cuisine ouverte, table à manger, étagère à
   souvenirs, escalier ; **ChatChoux et Choupisson** s'y tiennent.
 - **Jardin** (`jardinMoselle`, 32×24) — pommier, terrasse avec
-  table, cuisine d'extérieur, trampoline ; accessible depuis le salon.
+  table, cuisine d'extérieur, trampoline, potager ; accessible depuis le salon.
 - **Couloir de l'étage** (`couloirMoselle`, 22×6) — dessert le
   bureau, la chambre de ChatChoux et Choupisson, la chambre de Poulpette, la
   deuxième chambre et la salle de bain.

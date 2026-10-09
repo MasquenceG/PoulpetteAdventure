@@ -214,7 +214,25 @@ export enum Tile {
   /** Renault Captur grise, garée devant la maison : solide, décor non tapable. */
   CarGrey = 93,
   /** Peugeot 208 anthracite, garée devant la maison : solide, décor non tapable. */
-  CarAnthracite = 94
+  CarAnthracite = 94,
+  // Potager du jardin de la Moselle (décor d'ambiance, rien à ramasser)
+  /** Clôture basse du potager (piquets et lisses de bois sur herbe) : solide, décor. */
+  GardenFence = 95,
+  /** Carré surélevé de tomates (rouges, avec tuteurs) : solide, décor. */
+  VegTomato = 96,
+  /** Carré surélevé de salades (pommes vert clair) : solide, décor. */
+  VegSalad = 97,
+  /** Carré surélevé de carottes (fanes vertes, collets orange) : solide, décor. */
+  VegCarrot = 98,
+  /** Carré surélevé de haricots grimpants (piquets en tipi) : solide, décor. */
+  VegBeans = 99,
+  /** Brouette posée près du potager : solide, décor. */
+  Wheelbarrow = 100,
+  /** Arrosoir posé près du potager : solide, décor. */
+  WateringCan = 101,
+  // Est de la Moselle : pont sur la rivière
+  /** Tablier de planches du pont de la Moselle : non solide, sans ralentissement (contrairement à `Shallow`). */
+  Bridge = 102
 }
 
 export const TILE_COLORS: Record<Tile, string> = {
@@ -312,7 +330,15 @@ export const TILE_COLORS: Record<Tile, string> = {
   [Tile.Trampoline]: "#2b2f36",
   [Tile.DirtPath]: "#c9a878",
   [Tile.CarGrey]: "#8e9296",
-  [Tile.CarAnthracite]: "#3b3f44"
+  [Tile.CarAnthracite]: "#3b3f44",
+  [Tile.GardenFence]: "#5aa84e", // herbe ; piquets et lisses dessinés par Game.drawMap
+  [Tile.VegTomato]: "#5b3d27", // terre brune ; cadre de bois et cultures dessinés par Game.drawMap
+  [Tile.VegSalad]: "#5b3d27",
+  [Tile.VegCarrot]: "#5b3d27",
+  [Tile.VegBeans]: "#5b3d27",
+  [Tile.Wheelbarrow]: "#5aa84e", // herbe ; caisse et roue dessinées par Game.drawMap
+  [Tile.WateringCan]: "#5aa84e",
+  [Tile.Bridge]: "#a8763e" // planches ; joints et rambardes dessinés par Game.drawMap
 };
 
 export const SOLID_TILES: ReadonlySet<Tile> = new Set([
@@ -368,7 +394,14 @@ export const SOLID_TILES: ReadonlySet<Tile> = new Set([
   Tile.Shower,
   Tile.Trampoline,
   Tile.CarGrey,
-  Tile.CarAnthracite
+  Tile.CarAnthracite,
+  Tile.GardenFence,
+  Tile.VegTomato,
+  Tile.VegSalad,
+  Tile.VegCarrot,
+  Tile.VegBeans,
+  Tile.Wheelbarrow,
+  Tile.WateringCan
 ]);
 
 /** Tuiles qui déclenchent une transition quand Poulpette marche dessus. */
