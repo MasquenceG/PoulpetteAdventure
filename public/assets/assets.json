@@ -919,6 +919,15 @@
       "frameWidth": 448,
       "frameHeight": 320
     },
+    "map_bureau_moselle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/bureau_moselle/bureau_moselle.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre bureau_moselle",
+      "note": "1 pixel = 1 unite monde (14x10 cases). Creation originale (brief du narrative-designer) : bureau partage, tour noire a LED et post-its (Choupisson), portable gris et formules (ChatChoux), carte du voyage, mini Kehrbot en veille. Aplats #15171a et #8a9096 comptes par smoke_moselle.mjs (controle au build). Grille comparee a grille_bureau_moselle.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 448,
+      "frameHeight": 320
+    },
     "map_chambre44.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/cartes/chambre44/chambre44.lua",
