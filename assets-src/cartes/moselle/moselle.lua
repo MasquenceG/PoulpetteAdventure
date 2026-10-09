@@ -129,7 +129,7 @@ local FL = {
 }
 local FORBID = {}
 for _, h in ipairs({ "5aa84e", "6cb85e", "4a90d9", "c9a878", "eadfc2", "6a4a2e", "4a7a3a", "2f6b34", "8e9296", "3b3f44", "a8763e",
-  "8a5a33", "d9a24e", "9a4e3c", "4a5a78", "c77dba", "4a8fb8", "f08a3c", "ffb36e", "d66c2c", "3fb3c4", "d6a66c", "8a5c34", "f1d9b4" }) do FORBID[C(h)] = h end
+  "8a5a33", "d9a24e", "9a4e3c", "4a5a78", "c77dba", "4a8fb8", "f08a3c", "ffb36e", "d66c2c", "3fb3c4", "d6a66c", "8a5c34", "f1d9b4", "c3d1db", "e89a32" }) do FORBID[C(h)] = h end
 
 -- ------------------------------------------------------------------ toiles
 local sol = {}

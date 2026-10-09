@@ -220,6 +220,23 @@ borner au contour de la mâchoire, joues dégagées au-dessus des favoris.
 Test « animé » : une capture d'écran prend près d'une seconde, autant que la
 boucle de 4 frames à 4 images/s : des pauses régulières retombent sur la même
 frame, varier les pauses (`smoke_pnj_moselle.mjs`).
+Redessinés le même jour d'après une 2e photo, l'utilisateur choisissant parmi
+plusieurs propositions (planches « actuelle | A | B » à 64×96 réel, zoom 3 et
+zoom 1 ×3, puis le couple posé sur le parquet du salon à côté de Poulpette).
+Il a choisi UNE frame par personnage : c'est l'expression de référence, gardée
+sur les 4 frames d'attente (le moteur les joue à égalité, `frameAt(t, 4, 4)`),
+la vie vient de la respiration et d'un détail (mèches, main qui se balance).
+Pièges vus : un bras posé le long du torse avec un pixel natif d'écart laisse
+une colonne transparente que `T:silhouette` cerne (un « 8 » noir sur la
+manche) : faire chevaucher le bras sur le corps d'au moins une demi-unité ;
+un point déjà décalé par `U(y)` (y + respiration) tracé avec le `xf` par
+défaut `up` est décalé deux fois : `xf = fix`. Un dip-dye se fait en bandes
+de palette selon la hauteur, transitions tramées (Bayer 2×2) sur 3 lignes
+natives seulement ; un dégradé crème→terracotta disparaît sur le parquet
+chaud. Un chignon bas est invisible de face : le décaler derrière la nuque,
+côté ombre. Quand un sprite perd la teinte du placeholder que les tests
+comptent, compter sa nouvelle teinte principale et la bannir des cartes où il
+se tient (`maison_moselle.lua`, `H.FORBID`).
 Icônes 68×68 : tout trait de moins de ~5 px natifs (tige, tuteur) est mangé
 par la silhouette de 2 px et devient une ligne noire ; des feuilles pointues
 et dentelées se lisent comme du cannabis : lobes ronds. Sur un fond de riz

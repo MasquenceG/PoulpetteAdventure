@@ -38,8 +38,9 @@ const NPC_MARKER: Record<string, number> = {
   christof: 47,
   proprietaire: 47,
   serveuse: 47,
-  // Humains au gabarit de Christof (placeholder : à ajuster au dessin livré)
-  chatchoux: 47,
+  // Couple de la Moselle : ChatChoux est dessinée 2 unités plus bas que
+  // Christof (plus petite que Choupisson), Choupisson a le gabarit de Christof
+  chatchoux: 45,
   choupisson: 47,
   // Petite et ronde : tête à 19-21 unités au-dessus du centre (saute de joie)
   bebe_poulpette: 21

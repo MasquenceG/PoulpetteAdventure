@@ -12,14 +12,17 @@ adapté à un projet solo : date, branche/PR, résumé.
 ### 2026-10-09 — branche `claude/moselle-final-assets` : derniers assets de la Moselle (Aseprite)
 
 - **ChatChoux et Choupisson** (`npc_chatchoux`, `npc_choupisson`, natif
-  192×288 affiché 64×96) : portraits chibi d'après la photo de l'utilisateur et
-  de sa compagne. Elle : cheveux châtain, longue natte sur l'épaule, puces
-  d'oreilles, grand sourire, gilet mauve-rose sur t-shirt crème ; elle fait
-  coucou et rit. Lui : cheveux bruns courts, barbe courte, sourire tranquille,
-  t-shirt rouge sombre à col en V, jean ; petit coucou. Ils se tiennent la main
-  d'une case à l'autre du salon. Teintes de base des placeholders reprises
-  (#c77dba, #4a8fb8) : `smoke_moselle.mjs` et `smoke_interieurs_moselle.mjs`
-  les comptent toujours. Test : `scripts/smoke_pnj_moselle.mjs`.
+  192×288 affiché 64×96) : portraits chibi d'après une photo d'été de
+  l'utilisateur et de sa compagne, variante choisie par l'utilisateur parmi
+  quatre propositions. Elle : chignon bas, mèches échappées, collier doré,
+  grand sourire et yeux rieurs, robe d'été à imprimé de feuilles-éventails, sac
+  rond rouge en bandoulière. Lui : épis bruns, barbe de trois jours très
+  légère, sourire en coin, t-shirt dip-dye orange→noir (bandes tramées), jean
+  sombre. Attente : respiration, expression de référence sur les 4 frames ; ils
+  se tiennent la main d'une case à l'autre du salon. Les tests comptent
+  désormais #c3d1db (robe) et #e89a32 (t-shirt) au lieu des teintes des
+  placeholders, bannies des cartes de la maison ; « ! » de ChatChoux abaissé à
+  45 (`Npc.ts`). Test : `scripts/smoke_pnj_moselle.mjs`.
 - **Carte du monde** : `map_marker_moselle` (la maison crème aux fenêtres
   allumées, un cœur, la rivière ; vignette verte #8fbf6a de l'ancienne
   pastille) ; `world_map_bg` gagne une clairière sous l'ancre (580, 372), le

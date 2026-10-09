@@ -76,14 +76,16 @@ const actif = (id) => id in CARTES;
 
 // teintes des PNJ comptées par les tests de fumée (smoke_moselle.mjs et ici)
 const PNJ = {
-  chatchoux: ["c77dba"], choupisson: ["4a8fb8"],
+  // robe de ChatChoux et bande orange du t-shirt de Choupisson (sprites livrés), plus les teintes de leurs placeholders
+  chatchoux: ["c3d1db"], choupisson: ["e89a32"],
+  placeholders: ["c77dba", "4a8fb8"],
   bebe: ["f08a3c", "ffb36e", "d66c2c"],
   petit: ["d6a66c", "8a5c34", "f1d9b4", "fcefd8", "5a3820", "b98451"]
 };
 const hexOf = (px, q) => (px[q] << 16) | (px[q + 1] << 8) | px[q + 2];
 
 // --- 1. Planches livrées -------------------------------------------------------------------
-const interditesCartes = new Set([...PNJ.chatchoux, ...PNJ.choupisson, ...PNJ.bebe, ...PNJ.petit].map((h) => parseInt(h, 16)));
+const interditesCartes = new Set([...PNJ.chatchoux, ...PNJ.choupisson, ...PNJ.placeholders, ...PNJ.bebe, ...PNJ.petit].map((h) => parseInt(h, 16)));
 for (const [id, c] of Object.entries(CARTES)) {
   const { width, height, pixels } = decodePng(readFileSync(join(racine, "public/assets", c.png)));
   const def = M.SPRITES[c.sprite];

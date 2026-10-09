@@ -884,9 +884,9 @@ console.log("D. Marche jusqu'à la maison");
   const s = await etat();
   verifie("D. arrivée dans le salon, une case au-dessus de la sortie", proche(s, salon.spawn, 24), JSON.stringify(s));
   const buf = await p.screenshot({ path: `${OUT}/moselle-salon.png` });
-  const chat = compte(buf, "c77dba"), chou = compte(buf, "4a8fb8");
-  // Sprites livrés : #c77dba = gilet de ChatChoux, #4a8fb8 = jean de Choupisson (teintes des placeholders reprises)
-  verifie("D. ChatChoux et Choupisson sont dans le salon (gilet #c77dba et jean #4a8fb8, teintes de base de leurs sprites)", chat > 300 && chou > 300, `${chat} px / ${chou} px`);
+  const chat = compte(buf, "c3d1db"), chou = compte(buf, "e89a32");
+  // Sprites livrés : #c3d1db = robe de ChatChoux, #e89a32 = bande orange du t-shirt de Choupisson (absentes de toutes les cartes de la maison)
+  verifie("D. ChatChoux et Choupisson sont dans le salon (robe #c3d1db et t-shirt #e89a32, teintes de base de leurs sprites)", chat > 300 && chou > 300, `${chat} px / ${chou} px`);
   verifie("D. aucune boîte de dialogue spontanée, quête toujours à l'étape 1", !(await dialogueOuvert()) && (await lireSave()).quests?.capMoselle?.step === 1);
 }
 

@@ -429,7 +429,7 @@
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/personnages/chatchoux/npc_chatchoux.pxs",
       "construire": ".\\assets-src\\build.ps1 -Filtre chatchoux",
-      "note": "portrait chibi stylise d'apres la photo de l'utilisateur et de sa compagne (public/assets/photo_cadre.jpg, aucun pixel copie), dessine natif 192x288 (3x) via chatchoux.lua, affiche 64x96 en jeu : cheveux chatain tires en arriere, longue natte sur l'epaule, puces d'oreilles dorees, grand sourire ; tenue de maison : gilet en maille mauve-rose (#c77dba, teinte du placeholder) sur t-shirt creme, pantalon gris chine, chaussons ; attente : respiration, coucou de la main gauche, rire (yeux plisses) une frame sur quatre, main droite qui tient celle de Choupisson (case voisine)",
+      "note": "portrait chibi d'apres une photo d'ete de l'utilisateur et de sa compagne (aucun pixel copie), choisi par l'utilisateur le 09/10/2026 (variante A, expression de la frame 2 : yeux rieurs), dessine natif 192x288 (3x) via chatchoux.lua, affiche 64x96 en jeu : cheveux chatain clair en chignon bas, meches echappees, puces d'oreilles, collier dore, joues rosies, grand sourire ; robe d'ete sans manches a imprime de feuilles-eventails (#c3d1db, comptee par les tests), sac rond rouge en bandouliere, sandales ; attente : respiration et meches, yeux rieurs sur les 4 frames, main gauche qui tient celle de Choupisson (case voisine)",
       "frames": 4,
       "frameWidth": 192,
       "frameHeight": 288
@@ -438,7 +438,7 @@
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/personnages/choupisson/npc_choupisson.pxs",
       "construire": ".\\assets-src\\build.ps1 -Filtre choupisson",
-      "note": "portrait chibi stylise d'apres la photo de l'utilisateur et de sa compagne (public/assets/photo_cadre.jpg, aucun pixel copie), dessine natif 192x288 (3x) via choupisson.lua, affiche 64x96 en jeu : cheveux bruns courts, barbe courte et moustache, sourire tranquille, t-shirt rouge sombre a col en V et manches courtes, jean (#4a8fb8, teinte du placeholder), chaussons de cuir ; attente : respiration, petit coucou de la main droite, main gauche qui tient celle de ChatChoux (case voisine)",
+      "note": "portrait chibi d'apres une photo d'ete de l'utilisateur et de sa compagne (aucun pixel copie), choisi par l'utilisateur le 09/10/2026 (variante A, expression de la frame 1 : sourire en coin, regard calme), dessine natif 192x288 (3x) via choupisson.lua, affiche 64x96 en jeu : cheveux bruns en epis, barbe de trois jours tres legere ; t-shirt dip-dye jaune-orange vers noir en bandes de palette tramees (#e89a32, comptee par les tests), petit logo brode, jean sombre, baskets ; attente : respiration et main gauche qui se balance, main droite qui tient celle de ChatChoux (case voisine)",
       "frames": 4,
       "frameWidth": 192,
       "frameHeight": 288

@@ -1,13 +1,15 @@
 // Test de fumée des PNJ Aseprite de la maison de la Moselle : ChatChoux et
 // Choupisson, côte à côte dans le grand salon (salonMoselle), dessinés
-// d'après la photo de l'utilisateur (assets-src/personnages/chatchoux/,
-// assets-src/personnages/choupisson/).
+// d'après une photo d'été de l'utilisateur et de sa compagne
+// (assets-src/personnages/chatchoux/, assets-src/personnages/choupisson/).
 //
 // Partie 1 (Node) : planches livrées à la taille de Sprites.ts / assets.json,
 //   aucune transparence partielle, rien ne touche le bord d'une frame, teinte
-//   de base du placeholder présente (#c77dba gilet, #4a8fb8 jean :
-//   smoke_moselle.mjs et smoke_interieurs_moselle.mjs les comptent à
-//   l'écran), bas du dessin sur la ligne du cercle de collision (centre + 12),
+//   de base du sprite présente (#c3d1db robe de ChatChoux, #e89a32 t-shirt de
+//   Choupisson : smoke_moselle.mjs et smoke_interieurs_moselle.mjs les
+//   comptent à l'écran ; les teintes des placeholders, #c77dba et #4a8fb8,
+//   ont disparu avec les sprites d'été), bas du dessin sur la ligne du
+//   cercle de collision (centre + 12),
 //   teintes propres aux sprites (cherchées à l'écran ici) absentes de
 //   map_salon_moselle.png, couleurs d'yeux des placeholders absentes des
 //   planches.
@@ -16,12 +18,12 @@
 //   l'étape 1 (scène pas encore vue) :
 //   - les planches sont chargées ;
 //   - chacun est DESSINÉ à sa place (teintes propres autour de son point,
-//     teinte de base, plus aucune couleur d'œil du placeholder) ;
+//     teinte de base du sprite, plus aucune couleur du placeholder) ;
 //   - ils se tiennent la main (peau entre les deux cases) ;
 //   - ils sont ANIMÉS (4 images/s) ;
 //   - un tap sur l'un ou l'autre ouvre la scène (« Poulpette ?! C'est bien toi ? ») ;
 //   - aucune erreur console ni réseau.
-// Captures dans SHOTS_DIR : pnj_moselle_couple.png (et _zoom, _dialogue).
+// Captures dans SHOTS_DIR : pnj_moselle_couple_v2.png (et _zoom, _dialogue).
 //
 // Depuis la racine (build, preview et test dans le même conteneur, voir CLAUDE.md) :
 //   docker run --rm -v "${PWD}:/app" -v "${PWD}\scripts\shots:/out" -e SHOTS_DIR=/out -w /app mcr.microsoft.com/playwright:v1.50.0-noble sh -c "npm install --silent --no-save playwright-core@1.50.0 >/dev/null 2>&1; npm run build >/tmp/b.log 2>&1 || cat /tmp/b.log; npx vite preview --port 4173 --host 127.0.0.1 >/tmp/v.log 2>&1 & sleep 6; node scripts/smoke_pnj_moselle.mjs"
@@ -61,12 +63,14 @@ await build({ entryPoints: [join(tmp, "entry.ts")], bundle: true, format: "esm",
 const M = await import(pathToFileURL(join(tmp, "out.mjs")).href);
 const salon = new M.SalonMoselleInterior();
 
-// teintes propres (cheveux, peau, t-shirt...) ; base = teinte du placeholder reprise ; oeil = yeux du placeholder (Game.ts::populateSalonMoselle)
+// teintes propres (cheveux, peau, vêtement) ; base = teinte principale du sprite (comptée aussi par
+// smoke_moselle.mjs et smoke_interieurs_moselle.mjs) ; placeholder = corps et yeux du placeholder
+// (Game.ts::populateSalonMoselle), absents de la planche et de l'écran une fois le sprite chargé
 const PNJ = [
-  { id: "chatchoux", png: "npc_chatchoux.png", spot: salon.chatchouxSpot, base: "c77dba", oeil: "2a1a2e",
-    teintes: ["8a5530", "f3c8aa", "efe6d4", "e2a6d6"] },
-  { id: "choupisson", png: "npc_choupisson.png", spot: salon.choupissonSpot, base: "4a8fb8", oeil: "0f1f2a",
-    teintes: ["8a3240", "6b4630", "563624", "eebf9e"] }
+  { id: "chatchoux", png: "npc_chatchoux.png", spot: salon.chatchouxSpot, base: "c3d1db", placeholder: ["c77dba", "2a1a2e"],
+    teintes: ["966038", "f3c8aa", "93a6b6", "c3d1db"] },
+  { id: "choupisson", png: "npc_choupisson.png", spot: salon.choupissonSpot, base: "e89a32", placeholder: ["4a8fb8", "0f1f2a"],
+    teintes: ["59392a", "eebf9e", "f6bd55", "e89a32"] }
 ];
 const PEAU_MAINS = ["da9880", "f3c8aa", "eebf9e", "f9d9bd", "fde0c9"];
 const hexOf = (px, q) => (px[q] << 16) | (px[q + 1] << 8) | px[q + 2];
@@ -84,7 +88,7 @@ for (const n of PNJ) {
   verifie(`${n.png} : ${width}×${height} = ${def.frames} × ${def.frameWidth} × ${def.frameHeight}, natif x3 de ${def.drawWidth}×${def.drawHeight}`,
     width === def.frames * def.frameWidth && height === def.frameHeight && def.frameWidth === 3 * def.drawWidth && def.frameHeight === 3 * def.drawHeight);
   let partiel = 0, bord = 0, base = 0, bas = 0, oeil = 0;
-  const cible = parseInt(n.base, 16), yeux = parseInt(n.oeil, 16);
+  const cible = parseInt(n.base, 16), yeux = new Set(n.placeholder.map((h) => parseInt(h, 16)));
   const propres = new Map(n.teintes.map((h) => [parseInt(h, 16), 0]));
   for (let y = 0; y < height; y++) {
     for (let x = 0; x < width; x++) {
@@ -94,7 +98,7 @@ for (const n of PNJ) {
         const fx = x % def.frameWidth, v = hexOf(pixels, q);
         if (fx === 0 || fx === def.frameWidth - 1 || y === 0 || y === height - 1) bord++;
         if (v === cible) base++;
-        if (v === yeux) oeil++;
+        if (yeux.has(v)) oeil++;
         if (propres.has(v)) propres.set(v, propres.get(v) + 1);
         bas = Math.max(bas, y);
       }
@@ -103,11 +107,11 @@ for (const n of PNJ) {
   const ligne = (def.drawHeight / 2 + 12) * 3;
   verifie(`${n.png} : aucune transparence partielle`, partiel === 0, `${partiel} px`);
   verifie(`${n.png} : rien ne touche le bord d'une frame`, bord === 0, `${bord} px`);
-  verifie(`${n.png} : teinte de base du placeholder #${n.base} présente`, base > 300, `${base} px`);
-  verifie(`${n.png} : couleur d'œil du placeholder #${n.oeil} absente`, oeil === 0, `${oeil} px`);
+  verifie(`${n.png} : teinte de base du sprite #${n.base} présente`, base > 300, `${base} px`);
+  verifie(`${n.png} : couleurs du placeholder (#${n.placeholder.join(", #")}) absentes`, oeil === 0, `${oeil} px`);
   verifie(`${n.png} : bas du dessin sur la ligne ${ligne} (centre + rayon 12, x3) à 3 px près`, Math.abs(bas + 1 - ligne) <= 3, `bas ${bas + 1}`);
   verifie(`${n.png} : teintes propres présentes dans la planche`, [...propres.values()].every((c) => c > 50), [...propres.values()].join("/"));
-  const surCarte = [n.base, n.oeil, ...n.teintes].filter((h) => teintesCarte.has(parseInt(h, 16)));
+  const surCarte = [n.base, ...n.placeholder, ...n.teintes].filter((h) => teintesCarte.has(parseInt(h, 16)));
   verifie(`${n.png} : ses teintes cherchées à l'écran sont absentes de map_salon_moselle.png`, surCarte.length === 0, surCarte.join(","));
 }
 const peauCarte = PEAU_MAINS.filter((h) => teintesCarte.has(parseInt(h, 16)));
@@ -205,12 +209,12 @@ const milieu = ecran(cam, { x: (salon.chatchouxSpot.x + salon.choupissonSpot.x) 
 for (let k = 0; k < 8; k++) {
   const buf = await p.screenshot();
   if (k === 0) {
-    writeFileSync(join(OUT, "pnj_moselle_couple.png"), buf);
-    await p.screenshot({ path: join(OUT, "pnj_moselle_couple_zoom.png"), clip: { x: milieu.x - 110, y: milieu.y - 90, width: 220, height: 150 } });
+    writeFileSync(join(OUT, "pnj_moselle_couple_v2.png"), buf);
+    await p.screenshot({ path: join(OUT, "pnj_moselle_couple_v2_zoom.png"), clip: { x: milieu.x - 110, y: milieu.y - 90, width: 220, height: 150 } });
   }
   for (const n of PNJ) {
     const sc = ecran(cam, n.spot);
-    vues[n.id].push({ ...compte(buf, n.teintes, sc, R), base: compte(buf, [n.base], sc, R).n, oeil: compte(buf, [n.oeil]).n });
+    vues[n.id].push({ ...compte(buf, n.teintes, sc, R), base: compte(buf, [n.base], sc, R).n, oeil: compte(buf, n.placeholder).n });
   }
   mains.push(compte(buf, PEAU_MAINS, milieu, 4).n);
   // pauses irrégulières : une capture prend près d'une seconde, la boucle d'attente aussi (4 frames à 4 images/s)
@@ -220,7 +224,7 @@ for (const n of PNJ) {
   const v = vues[n.id];
   verifie(`${n.id} : sprite dessiné à sa place`, v.every((e) => e.n > 200), v.map((e) => e.n).join("/"));
   verifie(`${n.id} : teinte de base #${n.base} à l'écran`, v.every((e) => e.base > 150), v.map((e) => e.base).join("/"));
-  verifie(`${n.id} : plus de placeholder (yeux #${n.oeil})`, v.every((e) => e.oeil === 0), v.map((e) => e.oeil).join("/"));
+  verifie(`${n.id} : plus de placeholder (#${n.placeholder.join(", #")})`, v.every((e) => e.oeil === 0), v.map((e) => e.oeil).join("/"));
   verifie(`${n.id} : animé (attente)`, new Set(v.map((e) => e.h)).size >= 3, `${new Set(v.map((e) => e.h)).size} empreintes`);
 }
 verifie("ils se tiennent la main (peau à mi-chemin des deux cases, sur toutes les frames)", mains.every((m) => m > 20), mains.join("/"));
@@ -232,7 +236,7 @@ for (const n of PNJ) {
   const sc = ecran(cam, n.spot);
   await p.mouse.click(sc.x, sc.y - 10 * SC);
   await pause(600);
-  if (n.id === "chatchoux") await p.screenshot({ path: join(OUT, "pnj_moselle_couple_dialogue.png") });
+  if (n.id === "chatchoux") await p.screenshot({ path: join(OUT, "pnj_moselle_couple_v2_dialogue.png") });
   verifie(`${n.id} : un tap ouvre la scène (« Poulpette ?! C'est bien toi ? »)`, await texteVu("Poulpette ?! C'est bien toi ?"));
   await ctx.close();
 }

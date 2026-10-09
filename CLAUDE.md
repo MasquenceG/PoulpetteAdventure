@@ -308,11 +308,18 @@ Beta 1**.
   `smoke_interieurs_moselle.mjs`), `map_marker_moselle` et la retouche de
   `world_map_bg` (chemin depuis Luxembourg-Ville, rivière, deux ponts).
   `npc_chatchoux` et `npc_choupisson` sont
-  dessinés (branche `claude/moselle-final-assets`, avis de l'utilisateur
-  attendu) : portraits chibi d'après sa photo (`photo_cadre.jpg`),
-  `assets-src/personnages/chatchoux/` et `choupisson/`, natif 192×288 → 64×96,
-  teintes de base des placeholders reprises (gilet #c77dba, jean #4a8fb8), ils
-  se tiennent la main d'une case à l'autre. Test : `scripts/smoke_pnj_moselle.mjs`. Dialogues copiés de GAME_DESIGN.md (testés mot pour mot) ;
+  dessinés (branche `claude/moselle-final-assets`, redessinés le 09/10/2026
+  d'après une photo d'été choisie par l'utilisateur, avis en jeu attendu) :
+  portraits chibi, `assets-src/personnages/chatchoux/` et `choupisson/`, natif
+  192×288 → 64×96. Elle : chignon bas, robe d'été à imprimé de
+  feuilles-éventails (#c3d1db), sac rond rouge, yeux rieurs ; lui : épis,
+  t-shirt dip-dye orange→noir (#e89a32), sourire en coin. Les teintes des
+  placeholders (#c77dba, #4a8fb8) ont disparu des sprites : les tests comptent
+  #c3d1db et #e89a32, bannies des cartes de la maison (`maison_moselle.lua`).
+  Ils se tiennent la main d'une case à l'autre ; « ! » de ChatChoux à 45
+  (`Npc.ts::NPC_MARKER`, elle est plus petite). Les autres propositions sont
+  hors dépôt (`assets-src/personnages/.etude/`, ignoré). Test :
+  `scripts/smoke_pnj_moselle.mjs`. Dialogues copiés de GAME_DESIGN.md (testés mot pour mot) ;
   indice d'arrivée provisoire (`TODO(narrative)`). Test de fumée :
   `scripts/smoke_moselle.mjs` (`PARTIE1_SEULE=1` pour la seule partie Node).
 - **Six pièces peintes de la maison de la Moselle** (branche
