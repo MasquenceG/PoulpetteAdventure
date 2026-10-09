@@ -206,6 +206,20 @@ côte, les deux sœurs ont le même grain. Bébé = dôme plus petit, mêmes yeu
 relevés + sourcils en biais + grand sourire = air narquois ; sourcils hauts
 et ronds, petits cils, sourire plus court. Un clin d'œil une frame sur quatre
 passe bien en attente à 4 images/s.
+ChatChoux et Choupisson (09/10/2026, portraits d'après une photo) : on garde
+deux ou trois traits qui identifient chacun (natte sur l'épaule, puces
+d'oreilles, grand sourire ; barbe courte, t-shirt rouge sombre à col en V),
+pas la ressemblance du visage, qui ne survit pas à 64×96. Deux PNJ posés sur
+des cases voisines (32 unités d'écart) peuvent se tenir la main : main
+intérieure de chacun vers le bord de son cadre (x 46 et x 17), les deux
+planches respirent en phase (même `frameAt`), la main du PNJ dessiné en second
+couvre l'autre. Des manches courtes en ellipses cernées font des épaulettes :
+polygone en `lineOuter = true` (pas de trait contre le torse) et un ourlet
+tracé à part. Une barbe qui déborde du menton fait « grande barbe » : la
+borner au contour de la mâchoire, joues dégagées au-dessus des favoris.
+Test « animé » : une capture d'écran prend près d'une seconde, autant que la
+boucle de 4 frames à 4 images/s : des pauses régulières retombent sur la même
+frame, varier les pauses (`smoke_pnj_moselle.mjs`).
 Icônes 68×68 : tout trait de moins de ~5 px natifs (tige, tuteur) est mangé
 par la silhouette de 2 px et devient une ligne noire ; des feuilles pointues
 et dentelées se lisent comme du cannabis : lobes ronds. Sur un fond de riz

@@ -301,9 +301,13 @@ Beta 1**.
   dès l'étape 2, arrivée au pied de l'arrêt sans rejouer l'arrivée. Planches
   déclarées dans `Sprites.ts` mais **non livrées** : trois cartes peintes
   (`map_moselle` 2304×1664 est la plus grande carte du jeu : mémoire à vérifier
-  sur Android ; `map_jardin_moselle`, `map_salle_de_bain`), `npc_chatchoux`, `npc_choupisson` (à dessiner EN DERNIER, d'après
-  une photo de l'utilisateur), `map_marker_moselle` (+ retouche de
-  `world_map_bg`). Dialogues copiés de GAME_DESIGN.md (testés mot pour mot) ;
+  sur Android ; `map_jardin_moselle`, `map_salle_de_bain`), `map_marker_moselle`
+  (+ retouche de `world_map_bg`). `npc_chatchoux` et `npc_choupisson` sont
+  dessinés (branche `claude/moselle-final-assets`, avis de l'utilisateur
+  attendu) : portraits chibi d'après sa photo (`photo_cadre.jpg`),
+  `assets-src/personnages/chatchoux/` et `choupisson/`, natif 192×288 → 64×96,
+  teintes de base des placeholders reprises (gilet #c77dba, jean #4a8fb8), ils
+  se tiennent la main d'une case à l'autre. Test : `scripts/smoke_pnj_moselle.mjs`. Dialogues copiés de GAME_DESIGN.md (testés mot pour mot) ;
   indice d'arrivée provisoire (`TODO(narrative)`). Test de fumée :
   `scripts/smoke_moselle.mjs` (`PARTIE1_SEULE=1` pour la seule partie Node).
 - **Six pièces peintes de la maison de la Moselle** (branche

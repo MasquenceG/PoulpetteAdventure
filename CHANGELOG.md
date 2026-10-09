@@ -9,6 +9,19 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-09 — branche `claude/moselle-final-assets` : derniers assets de la Moselle (Aseprite)
+
+- **ChatChoux et Choupisson** (`npc_chatchoux`, `npc_choupisson`, natif
+  192×288 affiché 64×96) : portraits chibi d'après la photo de l'utilisateur et
+  de sa compagne. Elle : cheveux châtain, longue natte sur l'épaule, puces
+  d'oreilles, grand sourire, gilet mauve-rose sur t-shirt crème ; elle fait
+  coucou et rit. Lui : cheveux bruns courts, barbe courte, sourire tranquille,
+  t-shirt rouge sombre à col en V, jean ; petit coucou. Ils se tiennent la main
+  d'une case à l'autre du salon. Teintes de base des placeholders reprises
+  (#c77dba, #4a8fb8) : `smoke_moselle.mjs` et `smoke_interieurs_moselle.mjs`
+  les comptent toujours. Test : `scripts/smoke_pnj_moselle.mjs`.
+- Code moteur : aucun changement (commentaire de `Sprites.ts` seulement).
+
 ### 2026-10-09 — branche `claude/moselle-interieurs-assets` : six pièces de la maison de la Moselle peintes avec Aseprite
 
 - **Cartes peintes** (d'après le brief de décor du narrative-designer) :

@@ -1287,11 +1287,11 @@ repli placeholder ; **tout le reste avant ChatChoux et Choupisson**) :
       cartes (voir `assets-src/README.md`).
 - [ ] `npc_bebe_poulpette` et `npc_petit_choupisson` : **déjà dessinés**, à
       vérifier dans leurs nouvelles pièces (fonds).
-- [ ] **EN DERNIER : `npc_chatchoux` et `npc_choupisson`** (humains, en couple).
-      **Contrainte de l'utilisateur : l'agent `pixel-artist` doit d'abord
-      demander à l'utilisateur une photo d'eux**, pour les dessiner
-      parfaitement en pixel art, et ne les faire qu'**après tout le reste**
-      (cartes, voitures, props, décors). Pas de motif de chat ni de chouette.
+- [x] **`npc_chatchoux` et `npc_choupisson`** (humains, en couple), dessinés
+      (branche `claude/moselle-final-assets`, avis de l'utilisateur attendu)
+      d'après la photo fournie (`public/assets/photo_cadre.jpg`) : portraits
+      chibi, tenues de maison, ils se tiennent la main d'une case à l'autre
+      et font coucou. Test : `scripts/smoke_pnj_moselle.mjs`.
 - [ ] `map_marker_moselle` 32×32 × 3 états (id retenu) et **retouche de
       `world_map_bg`** (clairière et route sous l'ancre (580, 372),
       `busFrom`) ; `world_map_bg.lua` lit les ancres de `WorldMapPanel.ts`.
