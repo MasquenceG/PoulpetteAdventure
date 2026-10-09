@@ -227,6 +227,11 @@ I.stairsUp(R, 20, {
   wall = { C("b8a882"), C("cdbf9c") }, rail = { C("2a2a2e"), C("3e3e44") },
   glow = C("f6dca0"), glow2 = C("fbe8bc"),
 })
+-- lumiere chaude de l'etage qui descend l'escalier, sur le palier
+do
+  local warm = R:tintMask(function(p, c) return I.mix(p, c, "f7c46e", 0.2) end)
+  R:ellipseMask(warm, 656, 36, 24, 16)
+end
 
 -- ================================================================== PORTE-FENETRE DU JARDIN (23, 8), mur est
 -- Dans la bande du mur est, la hauteur du mur va de la plinthe (x 736) vers
@@ -449,10 +454,13 @@ do
     for x = 104, 120, 5 do o.p(x, 284, V[2]) end
   end)
   -- plaid tricote creme sur l'accoudoir gauche (mailles en V)
-  obj(93, 288, 103, 314, function(o)
-    o.r(93, 288, 103, 314, P.cream[3]); o.v(93, 288, 314, P.cream[4])
-    for y = 290, 312, 3 do for x = 95, 101, 3 do o.p(x, y, P.cream[2]); o.p(x + 1, y + 1, P.cream[2]) end end
-    for y = 289, 313, 2 do o.p(103, y, P.cream[1]) end
+  obj(94, 290, 104, 312, function(o)
+    -- plaid tricote rouge pomme et creme, plie sur l'accoudoir (torsades en V)
+    o.r(94, 290, 104, 312, P.apple[3]); o.v(94, 290, 312, P.apple[4])
+    for y = 291, 311, 4 do for x = 96, 102, 4 do o.p(x, y, P.apple[2]); o.p(x + 1, y + 1, P.apple[2]); o.p(x + 2, y, P.apple[2]) end end
+    o.h(94, 104, 297, P.cream[4]); o.h(94, 104, 305, P.cream[4])
+    for y = 291, 311, 2 do o.p(104, y, P.apple[1]) end
+    for x = 95, 103, 2 do o.p(x, 312, P.cream[3]) end
   end)
   -- livre ouvert pose a plat sur l'assise
   obj(106, 296, 119, 305, function(o)
