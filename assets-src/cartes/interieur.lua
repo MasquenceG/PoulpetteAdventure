@@ -739,7 +739,9 @@ end
 --- Deux silhouettes serrees (photo de couple, sans visage) dans (x0..x1,
 --- y0..y1) : tetes rondes de teintes chair differentes, epaules colorees.
 --- o = { skin1, skin2, shirt1, shirt2, hair1, hair2 (optionnels), lean }.
-function M.couple(d, x0, y0, x1, y1, o)
+function M.couple(d0, x0, y0, x1, y1, o)
+  -- crayon borne a la fenetre de la photo (les epaules sortent par le bas)
+  local d = M.pen({ set = function(_, x, y, c) if x >= x0 and x <= x1 and y >= y0 and y <= y1 then d0.p(x, y, c) end end })
   local w, h = x1 - x0 + 1, y1 - y0 + 1
   local r = math.max(1, math.floor(math.min(w / 5, h / 4.2)))
   local cx1, cx2 = x0 + math.floor(w * 0.34), x0 + math.floor(w * 0.66)
