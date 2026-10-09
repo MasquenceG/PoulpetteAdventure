@@ -883,6 +883,15 @@
       "frameWidth": 768,
       "frameHeight": 512
     },
+    "map_couloir_moselle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/couloir_moselle/couloir_moselle.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre couloir_moselle",
+      "note": "1 pixel = 1 unite monde (22x6 cases). Creation originale (brief du narrative-designer) : galerie de paysages du voyage, cinq portes entrouvertes et leurs lueurs, escalier qui descend. Grille comparee a grille_couloir_moselle.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 704,
+      "frameHeight": 192
+    },
     "map_chambre44.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/cartes/chambre44/chambre44.lua",

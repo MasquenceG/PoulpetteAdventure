@@ -165,7 +165,19 @@ function H.scenes.dlr(d, x0, y0, x1, y1)      -- DLR : beton gris, bras robotiqu
   local h = y1 - y0
   d.r(x0, y0, x1, y1, C("b9bcbc"))
   d.r(x0, y0 + math.floor(h * 0.7), x1, y1, C("8d9192"))
-  local bx = x0 + math.floor((x1 - x0) * 0.6)
+  -- halls de beton a fenetres en bandeau
+  local w = x1 - x0
+  if w > 24 then
+    for k = 0, 2 do
+      local hx0 = x0 + 2 + k * math.floor(w * 0.18)
+      local top = y0 + math.floor(h * (0.25 + 0.1 * k))
+      d.r(hx0, top, hx0 + math.floor(w * 0.15), y0 + math.floor(h * 0.7), C("a3a7a8"))
+      d.h(hx0 + 1, hx0 + math.floor(w * 0.15) - 1, top + 2, C("6f8ea0"))
+      d.h(hx0, hx0 + math.floor(w * 0.15), top, C("cfd2d2"))
+    end
+    d.h(x0, x1, y0 + math.floor(h * 0.7) + 1, C("e0c12a"))
+  end
+  local bx = x0 + math.floor((x1 - x0) * 0.75)
   d.r(bx - 2, y0 + math.floor(h * 0.55), bx + 2, y0 + math.floor(h * 0.7), C("5a5f63"))
   d.l(bx, y0 + math.floor(h * 0.55), bx - 4, y0 + 3, C("d9692b"))
   d.l(bx + 1, y0 + math.floor(h * 0.55), bx - 3, y0 + 3, C("d9692b"))
@@ -176,6 +188,19 @@ function H.scenes.chevalement(d, x0, y0, x1, y1)   -- Audun : chevalement rouill
   local h = y1 - y0
   d.r(x0, y0, x1, y1, C("c9cfd2"))
   d.r(x0, y0 + math.floor(h * 0.75), x1, y1, C("9a5a3e"))
+  local w = x1 - x0
+  if w > 24 then
+    -- terril au loin et rangee de maisons de brique
+    for x = x0, x0 + math.floor(w * 0.35) do
+      local hh = math.floor((math.floor(w * 0.35) - math.abs(x - x0 - math.floor(w * 0.17)) * 2) * 0.3)
+      if hh > 0 then d.v(x, y0 + math.floor(h * 0.75) - hh, y0 + math.floor(h * 0.75) - 1, C("6e6660")) end
+    end
+    for k = 0, 3 do
+      local hx = x0 + math.floor(w * 0.62) + k * 6
+      d.r(hx, y0 + math.floor(h * 0.55), hx + 4, y0 + math.floor(h * 0.75), C("a8503a"))
+      d.h(hx, hx + 4, y0 + math.floor(h * 0.55), C("6a3a2a")); d.p(hx + 2, y0 + math.floor(h * 0.62), C("f2d79a"))
+    end
+  end
   local cx = x0 + math.floor((x1 - x0) * 0.5)
   d.l(cx - 4, y0 + math.floor(h * 0.75), cx, y0 + 2, C("8a4a2e"))
   d.l(cx + 4, y0 + math.floor(h * 0.75), cx, y0 + 2, C("8a4a2e"))
