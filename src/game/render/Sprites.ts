@@ -145,8 +145,9 @@ export const SPRITES = {
   npc_chatchoux: S("npc_chatchoux.png", 4, 192, 288, 64, 96),
   npc_choupisson: S("npc_choupisson.png", 4, 192, 288, 64, 96),
   // Boulangère (« O PÉTRIN D'AUDUN », Audun-le-Tiche) et Glacier (stand
-  // « Gelats Sóller », Port de Sóller) : PAS ENCORE dessinés (repli placeholder),
-  // gabarit des PNJ humains : natif 192x288, AFFICHE 64x96, bas ligne 60.
+  // « Gelats Sóller », Port de Sóller) : dessinés avec Aseprite
+  // (assets-src/personnages/boulangere/, glacier/), gabarit des PNJ humains :
+  // natif 192x288, AFFICHE 64x96, bas ligne 60.
   npc_boulangere: S("npc_boulangere.png", 4, 192, 288, 64, 96),
   npc_glacier: S("npc_glacier.png", 4, 192, 288, 64, 96),
   // Tuiles
@@ -192,8 +193,8 @@ export const SPRITES = {
   map_hotel_soller: S("map_hotel_soller.png", 1, 512, 352, 512, 352), // 16×11
   map_chambre44: S("map_chambre44.png", 1, 320, 224, 320, 224), // 10×7
   map_restaurant_paella: S("map_restaurant_paella.png", 1, 512, 352, 512, 352), // 16×11
-  // Boulangerie d'Audun-le-Tiche (« O PÉTRIN D'AUDUN ») : pas encore dessinée,
-  // rendu par tuiles tant qu'elle n'est pas livrée.
+  // Boulangerie d'Audun-le-Tiche (« O PÉTRIN D'AUDUN ») : dessinée avec Aseprite
+  // (assets-src/cartes/boulangerie_audun/).
   map_boulangerie_audun: S("map_boulangerie_audun.png", 1, 448, 288, 448, 288), // 14×9
   // Est de la Moselle frontalière (dernière carte) et les huit pièces de la
   // maison : salon, couloir, chambre du couple, chambre de Poulpette, deuxième
@@ -257,8 +258,8 @@ export const SPRITES = {
   // paella/), 1 pixel = 1 unité. Posée par le moteur sur la carte peinte tant
   // que paella_poulet n'est pas dans le Sac (Game.ts::drawPaintedMapOverlays).
   prop_paella: S("prop_paella.png", 1, 32, 22, 32, 22),
-  // Stand de glace « Gelats Sóller » (Port de Sóller) : pas encore dessiné
-  // (repli placeholder). 1 pixel = 1 unité, emprise de 2 tuiles au sol
+  // Stand de glace « Gelats Sóller » (Port de Sóller) : dessiné avec Aseprite
+  // (assets-src/objets/stand_glace/). 1 pixel = 1 unité, emprise de 2 tuiles au sol
   // (64 de large) ; le bas du cadre tombe sur le bas des deux tuiles solides
   // (Soller.ts::stand), le haut (auvent) dépasse de 32 unités sur la rangée du
   // dessus (vue 3/4). Posé par le moteur sur la carte peinte, qui reste telle

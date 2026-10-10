@@ -106,6 +106,8 @@ Voir **[ROADMAP.md](ROADMAP.md)** pour le plan par itérations (pre-Alpha → Be
 Les assets (Beta) sont dessinés au pixel près avec **Aseprite**, dans Docker,
 par l'agent Claude Code `pixel-artist` (`.claude/agents/pixel-artist.md`) en
 dialogue avec l'utilisateur. Plan de remplacement : ROADMAP.md, Beta 1.
+Les deux commerces facultatifs (boulangerie « O PÉTRIN D'AUDUN » et stand
+« Gelats Sóller ») ont leurs assets dessinés eux aussi.
 
 ## Histoire et game design
 

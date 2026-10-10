@@ -329,8 +329,9 @@ Beta 1**.
   `scripts/smoke_pnj_moselle.mjs`. Dialogues copiés de GAME_DESIGN.md (testés mot pour mot) ;
   indice d'arrivée provisoire (`TODO(narrative)`). Test de fumée :
   `scripts/smoke_moselle.mjs` (`PARTIE1_SEULE=1` pour la seule partie Node).
-- **Commerces facultatifs** (branche `claude/commerces`, en **placeholders**,
-  `SAVE_VERSION` 14, en attente de l'avis de l'utilisateur) : la boulangerie
+- **Commerces facultatifs** (code : branche `claude/commerces`, mergée ;
+  assets : branche `claude/commerces-assets`, `SAVE_VERSION` 14, en attente
+  de l'avis de l'utilisateur) : la boulangerie
   « O PÉTRIN D'AUDUN » d'Audun-le-Tiche (maison (40,14)-(45,18), porte
   `Tile.DoorRoom` en (42,18) liée par `GameMap.links` à
   `BoulangerieAudunInterior` 14×9 ; Boulangère ; 3 `mirabelle` **lâchées à
@@ -339,14 +340,20 @@ Beta 1**.
   (extérieur, 2 `Tile.IceStand` en (19,22)-(20,22), Glacier derrière ; 2
   Touristes chassés après l'acceptation ; récompense `glace_orange`, soin +2 ;
   `SOLLER_MONSTER_SPAWNS` 8 et 9 ajoutés à la fin). Suivi : `quests.boulangerie`
-  et `quests.glacier` (`stage`, `step` 0/1/2, `touristes`). Sprites déclarés
-  dans `Sprites.ts` mais non livrés : `npc_boulangere`, `npc_glacier`
-  (192×288 → 64×96), `item_mirabelle`, `item_tarte_mirabelle`,
-  `item_glace_orange` (68×68), `prop_stand_glace` (64×64, bas du cadre sur le
-  bas des tuiles du stand, posé par `Game.ts::drawGlaceStand` sur la carte
-  peinte, qui ne le montre pas), `map_boulangerie_audun` (448×288). La carte
-  peinte `map_audun` doit recevoir la porte (tuile (42,18)) et l'enseigne.
-  Test de fumée : `scripts/smoke_commerces.mjs`.
+  et `quests.glacier` (`stage`, `step` 0/1/2, `touristes`). Tout est dessiné
+  avec Aseprite, créations originales : `map_audun` montre la porte (42,18)
+  et l'enseigne « O PÉTRIN D'AUDUN » (`audun.lua`, porte exclue de
+  l'avant-plan) ; `map_boulangerie_audun` 448×288
+  (`assets-src/cartes/boulangerie_audun/`, grille contrôlée contre
+  `dump_map.ts boulangerieAudun`) ; `npc_boulangere` et `npc_glacier`
+  (192×288 → 64×96, `assets-src/personnages/boulangere/`, `glacier/`) ;
+  `item_mirabelle`, `item_tarte_mirabelle`, `item_glace_orange` (68×68,
+  teintes de base des repères conservées) ; `prop_stand_glace` (64×64,
+  `assets-src/objets/stand_glace/`, bas du cadre sur le bas des tuiles du
+  stand, posé par `Game.ts::drawGlaceStand` AVANT les PNJ : le Glacier passe
+  par-dessus, le milieu au-dessus du comptoir est laissé vide). `map_soller`
+  ne peint pas le stand (cases `IceStand` déclarées et laissées libres dans
+  `soller.lua`). Test de fumée : `scripts/smoke_commerces.mjs`.
 - **Six pièces peintes de la maison de la Moselle** (branche
   `claude/moselle-interieurs-assets`, en attente de l'avis de l'utilisateur) :
   `map_salon_moselle` 768×512, `map_couloir_moselle` 704×192,
