@@ -5,6 +5,7 @@
 
 import { ITEMS, STACK_MAX, type Inventory, type ItemId } from "../items";
 import { HOUSE_MAX_LEVEL, LEVEL_CAP, statsForLevel } from "../stats";
+import { MAISON_OBJET_IDS } from "../world/MaisonObjets";
 
 export type QuestStage = "none" | "active" | "done";
 
@@ -166,6 +167,12 @@ export interface SaveData {
     capMajorque: MajorqueQuest;
     capMoselle: MoselleQuest;
   };
+  /**
+   * Objets légendaires déjà installés dans la maison de la Moselle (voir
+   * `world/MaisonObjets.ts`). Un objet posé a quitté le Sac : il n'y est
+   * jamais, y compris après chargement (voir `sanitize`).
+   */
+  maisonObjets: ItemId[];
   /** Clé « carte:index » -> date de cueillette (epoch ms) : une ressource prise ne repousse plus. */
   nodesTaken: Record<string, number>;
   /**
@@ -190,7 +197,7 @@ export const SAVE_STORAGE_KEY = "poulpette_save";
 const STORAGE_KEY = SAVE_STORAGE_KEY;
 
 /** Version courante du format de sauvegarde. */
-export const SAVE_VERSION = 12;
+export const SAVE_VERSION = 13;
 
 /**
  * Migrations : à chaque changement de format, ajouter une entrée
@@ -405,6 +412,14 @@ const MIGRATIONS: Record<number, Migration> = {
       ...((old.quests ?? {}) as Record<string, unknown>),
       capMoselle: { stage: "none", step: 0 }
     }
+  }),
+  // v12 -> v13 : les objets légendaires peuvent être installés dans la maison
+  // de la Moselle (`maisonObjets`, liste d'identifiants d'objets). Aucun objet
+  // posé pour les sauvegardes existantes : tout est encore dans le Sac.
+  12: (old) => ({
+    ...old,
+    version: 13,
+    maisonObjets: []
   })
 };
 
@@ -601,6 +616,16 @@ function sanitize(data: Record<string, unknown>): SaveData {
     const n = clampInt(rawInv[id], 0, ITEMS[id].unique ? 1 : STACK_MAX, 0);
     if (n > 0) inventory[id] = n;
   }
+  // Objets posés dans la maison : identifiants connus et posables, sans doublon.
+  // Un objet posé n'est plus dans le Sac (il ne peut pas être à deux endroits).
+  const rawPlaced = Array.isArray(data.maisonObjets) ? data.maisonObjets : [];
+  const maisonObjets: ItemId[] = [];
+  for (const id of MAISON_OBJET_IDS) {
+    if (rawPlaced.includes(id)) {
+      maisonObjets.push(id);
+      delete inventory[id];
+    }
+  }
 
   const quests = (data.quests ?? {}) as Record<string, unknown>;
   const w = (quests.welcome ?? {}) as Record<string, unknown>;
@@ -650,6 +675,7 @@ function sanitize(data: Record<string, unknown>): SaveData {
       capMajorque: sanitizeCapMajorque(cm),
       capMoselle: sanitizeCapMoselle(cmo)
     },
+    maisonObjets,
     nodesTaken: sanitizeTimestamps(data.nodesTaken),
     spawnsKilled: sanitizeTimestamps(data.spawnsKilled),
     flags: {

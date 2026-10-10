@@ -24,6 +24,7 @@
  */
 
 import type { MoselleCarId } from "../world/Moselle";
+import type { MaisonObjetId } from "../world/MaisonObjets";
 
 // ###########################################################################
 // NOMS DES LIEUX ET DES PERSONNAGES
@@ -78,6 +79,25 @@ export const MOSELLE_CAR_TEXT: Record<MoselleCarId, { title: string; first: stri
     ],
     repeat: ["Poulpette fredonne le refrain du voyage. La 208 se tait, mais ses phares ont l'air de sourire."]
   }
+};
+
+// === Les objets légendaires installés dans la maison ===
+// Chaque objet du Sac se pose sur son emplacement (silhouette noire + « ? »)
+// avec un fondu au noir. Une fois posé, un tap = une courte réplique.
+// TODO(narrative) : toutes ces répliques sont provisoires.
+
+/** Quand : tap sur une silhouette alors que l'objet n'est pas dans le Sac (bandeau, aucun blocage). */
+export const MAISON_OBJET_MANQUANT = "Il manque quelque chose, ici…";
+/** Quand : juste après le fondu qui installe un objet (bandeau). */
+export const MAISON_OBJET_POSE = "Voilà, ça a trouvé sa place !";
+/** Quand : tap sur un objet déjà posé (la boîte de dialogue porte le nom de l'objet). */
+export const MAISON_OBJET_REPLIQUES: Record<MaisonObjetId, string[]> = {
+  dst_math: ["Le DST de math, encadré comme un diplôme. Poulpette n'ose pas regarder la note."],
+  terrine: ["La terrine de Yoann, bien au frais. Toute la cuisine en embaume déjà."],
+  paella_poulet: ["La paëlla fume encore. Poulpette a bien fait de s'enfuir avec !"],
+  veste_choupisson: ["La veste de Choupisson, enfin à son crochet. Elle ne traînera plus dans la voiture."],
+  pc_minecraft: ["Le PC ronronne, Minecraft ouvert. Un monde à moitié bâti attend sagement."],
+  plant_tomate_cerise: ["Le plant de tomate cerise a trouvé sa terre. Bientôt, des tomates pour tout le monde !"]
 };
 
 // ###########################################################################
