@@ -49,6 +49,10 @@ export class AvantPlan {
   private count = 0;
   /** Jeton : une réponse tardive d'une carte quittée est ignorée. */
   private token = 0;
+  /** Noms de fichiers de la carte courante ; waiting : pas encore demandé. */
+  private pngName = "";
+  private jsonName = "";
+  private waiting = false;
 
   /** Nombre de pièces prêtes pour la carte courante (tests, debug). */
   get pieces(): number {
@@ -73,7 +77,13 @@ export class AvantPlan {
     viewW: number,
     viewH: number
   ): boolean {
-    if (mapId !== this.mapId) this.switchTo(mapId, delivered, worldW, worldH);
+    if (mapId !== this.mapId) this.switchTo(mapId);
+    // Le registre des assets arrive après le premier rendu : on attend qu'il
+    // déclare l'atlas (un Set.has par image, sans allocation).
+    if (this.waiting && delivered.has(this.pngName)) {
+      this.waiting = false;
+      void this.load(mapId, this.pngName, this.jsonName, this.token, worldW, worldH);
+    }
     if (!painted || !this.image || !this.data) return false;
 
     const d = this.data;
@@ -96,15 +106,15 @@ export class AvantPlan {
   }
 
   /** Change de carte : lâche l'atlas précédent et lance le chargement du nouveau. */
-  private switchTo(mapId: string, delivered: ReadonlySet<string>, worldW: number, worldH: number): void {
+  private switchTo(mapId: string): void {
     this.mapId = mapId;
     this.image = null;
     this.data = null;
     this.count = 0;
-    const token = ++this.token;
-    const png = `map_${mapId}_avant.png`;
-    if (!delivered.has(png)) return;
-    void this.load(mapId, png, `map_${mapId}_avant.json`, token, worldW, worldH);
+    this.token++;
+    this.pngName = `map_${mapId}_avant.png`;
+    this.jsonName = `map_${mapId}_avant.json`;
+    this.waiting = true;
   }
 
   private async load(
