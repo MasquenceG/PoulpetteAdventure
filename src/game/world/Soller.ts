@@ -25,8 +25,12 @@ const BUILDINGS: ReadonlyArray<{
   { name: BUILDING_NAME_RESTAURANT_PAELLA, x0: 19, y0: 28, x1: 26, y1: 33, door: "restaurant" }
 ];
 
-/** Largeur (en tuiles) de la bande d'eau peu profonde le long du sable. */
-const SHALLOW_DISTANCE = 3;
+/**
+ * Largeur (en tuiles) de la bande d'eau peu profonde le long du sable. 2 (et
+ * non 3) : les points d'apparition des Méduses, qui ne bougent pas, laissent
+ * ainsi leur cercle de patrouille entièrement en eau profonde.
+ */
+const SHALLOW_DISTANCE = 2;
 
 /** Façades ocre décoratives : aucune porte, aucune écriture. */
 const DECOR_BUILDINGS: ReadonlyArray<{ x0: number; y0: number; x1: number; y1: number }> = [
@@ -160,11 +164,11 @@ export class Soller extends GameMap {
     // Arrêt de bus : à demeure (zone de transport, comme à DLR)
     this.set(55, 38, Tile.Bus);
 
-    // Hauts-fonds : l'eau à 3 tuiles ou moins du sable devient `Tile.Shallow`
-    // (praticable, ralentit : comme les Guilis et le Dodo). Plus au large,
-    // l'eau reste `Tile.Water`, solide. Correspond à la bande claire de
-    // `map_soller` (turquoise puis bleu clair, à 3 tuiles du sable, voir
-    // `soller.lua`). À poser en dernier, une fois tout le reste en place.
+    // Hauts-fonds : l'eau à 2 tuiles ou moins d'une tuile non-eau (le sable,
+    // surtout) devient `Tile.Shallow` (praticable, ralentit : comme les Guilis
+    // et le Dodo). Plus au large, l'eau reste `Tile.Water`, solide. Correspond
+    // à la bande claire de `map_soller` (turquoise puis bleu clair, ~64 px du
+    // sable, voir `soller.lua`). À poser en dernier, une fois le reste en place.
     this.addShallowShoreline(SHALLOW_DISTANCE);
   }
 

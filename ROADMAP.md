@@ -1079,8 +1079,8 @@ asset) ; chaque entité garde son chemin sprite (planches déclarées dans
       (ramassage et chargement, donc aussi les sauvegardes existantes). Aucun
       changement de format de sauvegarde. Grille de `map_soller` régénérée
       (`soller.lua` : `DoorClosed`), scénarios `/debug` à jour.
-- [x] **Hauts-fonds à Port de Sóller** : `addShallowShoreline(3)` en fin de
-      `Soller.ts::generate` (~130 cases `Tile.Shallow` le long du sable, ×0,72) ;
+- [x] **Hauts-fonds à Port de Sóller** : `addShallowShoreline(2)` en fin de
+      `Soller.ts::generate` (~90 cases `Tile.Shallow` le long du sable, ×0,72) ;
       l'eau au large reste solide. La Méduse reste en eau profonde
       (`leavesWater` inchangé). `soller.lua` compare la grille en appliquant la
       même règle (PNG inchangé, le dégradé peint couvre déjà la bande).

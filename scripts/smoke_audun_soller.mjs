@@ -228,29 +228,29 @@ const compteTuiles = (m, t) => {
   verifie("Sóller : l'eau est solide pour Poulpette (elle reste sur la berge)", M.SOLID_TILES.has(Tile.Water));
   for (const s of M.SOLLER_MONSTER_SPAWNS.filter((q) => q.kind === "touriste")) verifie(`Sóller : touriste(${s.tx},${s.ty}) atteignable`, atteignable(soller, dep, centre(s.tx, s.ty)));
 
-  // Hauts-fonds : l'eau à 3 tuiles ou moins du sable est Tile.Shallow (praticable, ralentit) ;
+  // Hauts-fonds : l'eau à 2 tuiles ou moins du sable est Tile.Shallow (praticable, ralentit) ;
   // plus au large, Tile.Water reste solide. Sable, promenade et points utiles inchangés.
   let sansSable = 0, basHaut = 0, bandeKo = [], largeKo = [], nShallow = 0;
   for (let y = 1; y <= 42; y++) {
     let xs = 0;
     while (xs < 60 && soller.get(xs, y) !== Tile.Sand) xs++; // premier sable de la ligne
     if (xs >= 60) { sansSable++; continue; }
-    for (let k = 1; k <= 3; k++) if (soller.get(xs - k, y) !== Tile.Shallow) bandeKo.push(`(${xs - k},${y})`);
-    if (soller.get(xs - 4, y) !== Tile.Water || soller.get(0, y) !== Tile.Water) largeKo.push(`(${xs - 4},${y})`);
+    for (let k = 1; k <= 2; k++) if (soller.get(xs - k, y) !== Tile.Shallow) bandeKo.push(`(${xs - k},${y})`);
+    if (soller.get(xs - 3, y) !== Tile.Water || soller.get(0, y) !== Tile.Water) largeKo.push(`(${xs - 3},${y})`);
   }
   for (let y = 0; y < 44; y++) for (let x = 0; x < 60; x++) if (soller.get(x, y) === Tile.Shallow) nShallow++;
-  verifie("Sóller hauts-fonds : chaque ligne a 3 cases Shallow collées au sable", sansSable === 0 && bandeKo.length === 0, bandeKo.slice(0, 6).join(" "));
-  verifie("Sóller hauts-fonds : au large (4e case et colonne 0) l'eau profonde reste Water", largeKo.length === 0, largeKo.slice(0, 6).join(" "));
+  verifie("Sóller hauts-fonds : chaque ligne a 2 cases Shallow collées au sable", sansSable === 0 && bandeKo.length === 0, bandeKo.slice(0, 6).join(" "));
+  verifie("Sóller hauts-fonds : au large (3e case et colonne 0) l'eau profonde reste Water", largeKo.length === 0, largeKo.slice(0, 6).join(" "));
   verifie("Sóller hauts-fonds : Shallow n'est pas solide et ralentit comme ailleurs (TILE_SPEED 0,72)", !M.SOLID_TILES.has(Tile.Shallow) && M.TILE_SPEED[Tile.Shallow] > 0.5 && M.TILE_SPEED[Tile.Shallow] < 1 && M.SOLID_TILES.has(Tile.Water), `${nShallow} cases`);
-  verifie("Sóller hauts-fonds : bande de 100 à 140 cases le long de la plage", nShallow >= 100 && nShallow <= 140, String(nShallow));
+  verifie("Sóller hauts-fonds : bande de 60 à 120 cases le long de la plage", nShallow >= 60 && nShallow <= 120, String(nShallow));
   // Poulpette entre depuis la plage dans les hauts-fonds, en ressort, et s'arrête au large
   const yb = 22, xs0 = (() => { let x = 0; while (soller.get(x, yb) !== Tile.Sand) x++; return x; })();
-  verifie("Sóller hauts-fonds : de la plage on entre dans la bande (cercle libre sur la 1re et la 3e case)", !soller.collides((xs0 - 0.5) * T, (yb + 0.5) * T, R) && !soller.collides((xs0 - 2.5) * T, (yb + 0.5) * T, R));
-  verifie("Sóller hauts-fonds : l'eau profonde au-delà bloque (cercle collé à la 4e case)", soller.collides((xs0 - 3.9) * T, (yb + 0.5) * T, R + 4));
-  verifie("Sóller hauts-fonds : joignables depuis le bus et on en revient (aller-retour BFS)", atteignable(soller, dep, centre(xs0 - 3, yb)) && atteignable(soller, centre(xs0 - 3, yb), dep));
+  verifie("Sóller hauts-fonds : de la plage on entre dans la bande (cercle libre sur la 1re et la 2e case)", !soller.collides((xs0 - 0.5) * T, (yb + 0.5) * T, R) && !soller.collides((xs0 - 1.5) * T, (yb + 0.5) * T, R));
+  verifie("Sóller hauts-fonds : l'eau profonde au-delà bloque (cercle collé à la 3e case)", soller.collides((xs0 - 2.9) * T, (yb + 0.5) * T, R + 4));
+  verifie("Sóller hauts-fonds : joignables depuis le bus et on en revient (aller-retour BFS)", atteignable(soller, dep, centre(xs0 - 2, yb)) && atteignable(soller, centre(xs0 - 2, yb), dep));
   verifie("Sóller hauts-fonds : aucun point utile modifié (bus, portes, spawns Touristes en pavé)", soller.get(55, 38) === Tile.Bus && soller.get(22, 33) === Tile.DoorRestaurant && M.SOLLER_MONSTER_SPAWNS.filter((q) => q.kind === "touriste").every((q) => soller.get(q.tx, q.ty) === Tile.WarmPavement || soller.get(q.tx, q.ty) === Tile.Sand));
-  verifie("Sóller hauts-fonds : aucune Méduse n'apparaît dans les hauts-fonds, ni à moins de 3 cases", M.SOLLER_MONSTER_SPAWNS.filter((q) => q.kind === "meduse").every((q) => {
-    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (soller.get(q.tx + dx, q.ty + dy) === Tile.Shallow) return false;
+  verifie("Sóller hauts-fonds : aucune Méduse n'apparaît dans les hauts-fonds, ni à moins de 2 cases", M.SOLLER_MONSTER_SPAWNS.filter((q) => q.kind === "meduse").every((q) => {
+    for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (soller.get(q.tx + dx, q.ty + dy) === Tile.Shallow) return false;
     return soller.get(q.tx, q.ty) === Tile.Water;
   }));
 }

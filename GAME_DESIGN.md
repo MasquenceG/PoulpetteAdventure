@@ -789,13 +789,13 @@ pêcheurs, une façade de maisons ocre aux volets verts, des montagnes en fond.
 **Ton** : l'exact opposé d'Audun-le-Tiche — grand soleil, ciel bleu, couleurs
 vives. Poulpette trouve la baie « super belle ».
 
-**Hauts-fonds** : l'eau à **3 cases ou moins du sable** est de l'eau peu
+**Hauts-fonds** : l'eau à **2 cases ou moins du sable** est de l'eau peu
 profonde (`Tile.Shallow`, comme aux Guilis et au Dodo) : Poulpette peut y
 marcher et y est un peu ralentie (×0,72, `TILE_SPEED`) ; elle correspond à la
 bande turquoise puis bleu clair de `map_soller`. Plus au large, l'eau profonde
 (`Tile.Water`) reste solide. Les **Méduses** restent en eau profonde (elles ne
 franchissent pas les hauts-fonds, `GameMap.leavesWater`) mais peuvent longer la
-bande ; leurs points d'apparition sont à plus de 3 cases du sable. Les monstres
+bande ; leurs points d'apparition (inchangés) sont à plus de 2 cases des hauts-fonds. Les monstres
 terrestres (Touristes) ne sont pas bloqués par les hauts-fonds (non solides).
 
 **Monstres** (voir section 2) : **Méduse** (dans l'eau, à gauche) et

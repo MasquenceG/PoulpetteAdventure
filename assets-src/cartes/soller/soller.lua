@@ -94,16 +94,16 @@ local DECOR = {
 for _, b in ipairs(DECOR) do fillRect(b.x0, b.y0, b.x1, b.y1, OchreWall) end
 set(55, 38, Bus)
 
--- Hauts-fonds (Soller.ts : addShallowShoreline(3)) : l'eau a 3 cases ou moins
+-- Hauts-fonds (Soller.ts : addShallowShoreline(2)) : l'eau a 2 cases ou moins
 -- (distance euclidienne) d'une case non-eau devient Tile.Shallow (15) dans le
 -- jeu. Ici `tiles` reste en Water pour le dessin de la mer (le degrade peint
--- couvre deja ces cases : turquoise puis bleu clair jusqu'a ~96 px du sable) ;
+-- couvre deja ces cases : turquoise puis bleu clair jusqu'a ~64 px du sable) ;
 -- le controle 1 compare la grille du jeu avec Water -> Shallow applique.
 -- Hors carte = pas de terre (comme GameMap.get cote jeu).
 local Shallow = 15
 local SHALLOW = {}
 do
-  local R = 3
+  local R = 2
   for y = 0, TH - 1 do
     for x = 0, TW - 1 do
       if tiles[y * TW + x] == Water then

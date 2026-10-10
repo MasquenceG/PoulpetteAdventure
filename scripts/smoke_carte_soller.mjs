@@ -212,8 +212,8 @@ const resto = CARTES.restaurantPaella.map;
 const COLLISIONS = [
   { carte: "soller", nom: "Hôtel, par le sud (hors porte)", x: 32.5 * T, y: 21.5 * T, dx: 0, dy: -80, axe: "y", attendu: 20 * T + R },
   { carte: "soller", nom: "palmier en pot (19,10), par le sud", x: 19.5 * T, y: 12 * T, dx: 0, dy: -80, axe: "y", attendu: 11 * T + R },
-  // hauts-fonds : on y entre, l'eau profonde (colonne 10 à la ligne 22) bloque à 11 * T + R
-  { carte: "soller", nom: "la mer : hauts-fonds praticables, bloquée par l'eau profonde", x: 16.5 * T, y: 22.5 * T, dx: -80, dy: 0, axe: "x", attendu: 11 * T + R, ms: 5000 },
+  // hauts-fonds : on y entre, l'eau profonde (colonne 12 à la ligne 22) bloque à 13 * T + R
+  { carte: "soller", nom: "la mer : hauts-fonds praticables, bloquée par l'eau profonde", x: 16.5 * T, y: 22.5 * T, dx: -80, dy: 0, axe: "x", attendu: 13 * T + R, ms: 5000 },
   { carte: "soller", nom: "maison (34..42, 4..9), par le sud", x: 38.5 * T, y: 11.5 * T, dx: 0, dy: -80, axe: "y", attendu: 10 * T + R },
   { carte: "soller", nom: "mur d'enceinte est", x: 57 * T, y: 30.5 * T, dx: 80, dy: 0, axe: "x", attendu: 59 * T - R },
   { carte: "hotelSoller", nom: `porte fermée (colonne ${porteFermee})`, x: (porteFermee + 0.5) * T, y: 2.5 * T, dx: 0, dy: -80, axe: "y", attendu: 1 * T + R }

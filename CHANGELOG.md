@@ -28,8 +28,8 @@ adapté à un projet solo : date, branche/PR, résumé.
   `smoke_pnj_audun_soller` (porte fermée et muette sans paëlla, ouverte avec,
   au ramassage et au rechargement ; restaurant accessible sans paëlla).
 - **Hauts-fonds à Port de Sóller** : `Soller.ts` appelle
-  `addShallowShoreline(3)` en dernier : l'eau à 3 cases ou moins du sable
-  devient `Tile.Shallow` (praticable, ×0,72, ~130 cases), l'eau au large reste
+  `addShallowShoreline(2)` en dernier : l'eau à 2 cases ou moins du sable
+  devient `Tile.Shallow` (praticable, ×0,72, ~90 cases), l'eau au large reste
   `Tile.Water` solide. Les Méduses (`leavesWater`) restent en eau profonde ;
   `SOLLER_MONSTER_SPAWNS` inchangé. `soller.lua` applique la même règle dans
   son contrôle de grille (`grille_soller.json` régénérée), `map_soller.png`
