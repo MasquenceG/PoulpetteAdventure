@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Page /debug : outil de développement, pensé pour le téléphone.
  *
  * Travaille sur une copie de la sauvegarde (même localStorage que le jeu) :
@@ -369,7 +369,7 @@ const TELEPORTS: Teleport[] = [
   { label: "Audun — devant la boulangerie", map: "audun", point: () => audun.buildings.find((b) => b.door === "boulangerie")!.outsideSpawn },
   { label: "Boulangerie — devant le comptoir", map: "boulangerieAudun", point: () => ({ x: boulangerie.boulangereSpot.x, y: boulangerie.boulangereSpot.y + 2 * TILE }) },
   { label: "Sóller — arrêt de bus (arrivée)", map: "soller", point: () => soller.spawn },
-  { label: "Sóller — terrasse du Glacier (stand de glace)", map: "soller", point: () => ({ x: soller.stand.x, y: soller.stand.bottom + 1.5 * TILE }) },
+  { label: "Sóller — terrasse du Glacier (stand de glace)", map: "soller", point: () => ({ x: soller.stand.x, y: soller.stand.bottom + 0.6 * TILE }) },
   { label: "Sóller — devant l'Hôtel", map: "soller", point: () => soller.buildings.find((b) => b.door === "hotel")!.outsideSpawn, paella: true },
   { label: "Sóller — devant le Restaurant", map: "soller", point: () => soller.buildings.find((b) => b.door === "restaurant")!.outsideSpawn },
   { label: "Sóller — plage (près des Méduses)", map: "soller", point: () => ({ x: 16.5 * TILE, y: 22.5 * TILE }) },
@@ -1512,7 +1512,7 @@ const SCENARIOS: Scenario[] = [
       d.inventory.paella_poulet = 1;
       addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee");
       addUnique(d.flags.talkedTo, "proprietaire");
-      placeAt(d, "soller", { x: soller.stand.x, y: soller.stand.bottom + 1.5 * TILE });
+      placeAt(d, "soller", { x: soller.stand.x, y: soller.stand.bottom + 0.6 * TILE });
       return d;
     }
   },
