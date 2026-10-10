@@ -48,7 +48,7 @@ encore en production) et le jeu se termine sur un écran « Fin » (voir plus ba
   numéro de version en bas à gauche) : éditer la sauvegarde, scénarios de
   test, triches (invincible, noclip, hitbox…), supprimer la sauvegarde.
   Voir « Architecture ».
-- `node scripts/verif_textes.mjs` — contrôle statique des textes du jeu (aucune
+- `npm run verif:textes` (= `node scripts/verif_textes.mjs`) — contrôle statique des textes du jeu (aucune
   phrase hors de `src/game/text/`, aucune nouvelle réplique de plus de 120
   caractères) ; sans build ni navigateur, à lancer avant toute PR touchant
   des textes. Une seule ligne dans Docker :
