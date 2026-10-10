@@ -262,6 +262,8 @@ interface Teleport {
   label: string;
   map: MapId;
   point: () => { x: number; y: number };
+  /** Donne la paëlla : l'Hôtel et la chambre 44 ne s'ouvrent qu'avec elle (voir `Soller.ts::unlockHotel`). */
+  paella?: boolean;
 }
 
 const guilis = new GuilisIsland();
@@ -346,11 +348,11 @@ const TELEPORTS: Teleport[] = [
   { label: "Carrefour — entrée", map: "carrefour", point: () => carrefour.spawn },
   { label: "Carrefour — rayon jardinerie", map: "carrefour", point: () => ({ x: carrefour.garden.x, y: carrefour.garden.y + TILE }) },
   { label: "Sóller — arrêt de bus (arrivée)", map: "soller", point: () => soller.spawn },
-  { label: "Sóller — devant l'Hôtel", map: "soller", point: () => soller.buildings.find((b) => b.door === "hotel")!.outsideSpawn },
+  { label: "Sóller — devant l'Hôtel", map: "soller", point: () => soller.buildings.find((b) => b.door === "hotel")!.outsideSpawn, paella: true },
   { label: "Sóller — devant le Restaurant", map: "soller", point: () => soller.buildings.find((b) => b.door === "restaurant")!.outsideSpawn },
   { label: "Sóller — plage (près des Méduses)", map: "soller", point: () => ({ x: 16.5 * TILE, y: 22.5 * TILE }) },
-  { label: "Hôtel — hall (entrée)", map: "hotelSoller", point: () => hotelSoller.spawn },
-  { label: "Chambre 44 — entrée", map: "chambre44", point: () => chambre44.spawn },
+  { label: "Hôtel — hall (entrée)", map: "hotelSoller", point: () => hotelSoller.spawn, paella: true },
+  { label: "Chambre 44 — entrée", map: "chambre44", point: () => chambre44.spawn, paella: true },
   { label: "Restaurant — près de la paëlla", map: "restaurantPaella", point: () => ({ x: restaurantPaella.paellaTable.x, y: restaurantPaella.paellaTable.y + 2 * TILE }) },
   { label: "Moselle — arrivée (chemin de l'ouest)", map: "moselle", point: () => moselle.spawn },
   { label: "Moselle — devant la maison", map: "moselle", point: () => moselle.house.outsideSpawn },
@@ -675,6 +677,8 @@ function syncCapMajorque(): void {
   if (cm.stage === "none") cm.step = 0;
   else if (cm.stage === "done") cm.step = 5;
   else if (cm.step === 0) cm.step = 1;
+  // La paëlla ouvre l'Hôtel (Soller.ts::unlockHotel) : elle est dans le Sac dès l'étape 2.
+  if (cm.stage === "done" || cm.step >= 2) data.inventory.paella_poulet = 1;
 }
 
 /**
@@ -699,6 +703,7 @@ function teleport(t: Teleport): void {
   data.currentMap = t.map;
   data.player.x = p.x;
   data.player.y = p.y;
+  if (t.paella) data.inventory.paella_poulet = 1;
 }
 
 // ---------------------------------------------------------------- scénarios
@@ -1333,6 +1338,7 @@ const SCENARIOS: Scenario[] = [
       d.quests.capMajorque = { stage: "active", step: 3 };
       d.inventory.cle_boite_aux_lettres = 1;
       d.inventory.lettre_hotel_soller = 1;
+      d.inventory.paella_poulet = 1;
       addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee");
       addUnique(d.flags.talkedTo, "proprietaire");
       placeAt(d, "chambre44", chambre44.spawn);
@@ -1350,6 +1356,7 @@ const SCENARIOS: Scenario[] = [
       d.quests.capMoselle = { stage: "active", step: 1 };
       d.inventory.cle_boite_aux_lettres = 1;
       d.inventory.lettre_hotel_soller = 1;
+      d.inventory.paella_poulet = 1;
       addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee", "map:moselle");
       addUnique(d.flags.talkedTo, "proprietaire", "bebe_poulpette");
       placeAt(d, "moselle", moselle.spawn);
@@ -1367,6 +1374,7 @@ const SCENARIOS: Scenario[] = [
       d.quests.capMoselle = { stage: "active", step: 1 };
       d.inventory.cle_boite_aux_lettres = 1;
       d.inventory.lettre_hotel_soller = 1;
+      d.inventory.paella_poulet = 1;
       addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee", "map:moselle");
       addUnique(d.flags.talkedTo, "proprietaire", "bebe_poulpette");
       placeAt(d, "salonMoselle", { x: salonMoselle.chatchouxSpot.x + TILE / 2, y: salonMoselle.chatchouxSpot.y + TILE });
@@ -1384,6 +1392,7 @@ const SCENARIOS: Scenario[] = [
       d.quests.capMoselle = { stage: "done", step: 2 };
       d.inventory.cle_boite_aux_lettres = 1;
       d.inventory.lettre_hotel_soller = 1;
+      d.inventory.paella_poulet = 1;
       addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee", "map:moselle");
       addUnique(d.flags.talkedTo, "proprietaire", "bebe_poulpette");
       placeAt(d, "salonMoselle", salonMoselle.spawn);

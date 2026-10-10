@@ -26,6 +26,34 @@ adapté à un projet solo : date, branche/PR, résumé.
   `Game.hasItem` (Sac OU posé).
 - **/debug** : interrupteurs « Objets posés » et deux scénarios « Maison ».
 - Test de fumée : `scripts/smoke_maison_objets.mjs`.
+### 2026-10-10 — branche `claude/hotel-paella` : l'Hôtel de Port de Sóller s'ouvre avec la paëlla
+
+- `Soller.ts` : la porte de l'Hôtel est posée en `Tile.DoorClosed` (solide,
+  **aucun message**, pas de dialogue « Porte fermée ») ; `unlockHotel()`
+  (idempotente) la bascule en `Tile.DoorHotel`. `Game.ts` l'appelle dès que
+  `paella_poulet > 0`, au chargement de la sauvegarde et au ramassage de la
+  paëlla (comme la terrine pour le Rotomagus). Le Restaurant reste ouvert.
+- Ordre de « Cap sur Majorque » inchangé : restaurant (paëlla) → hôtel →
+  chambre 44 → Bébé-Poulpette. Une sauvegarde déjà dans l'hôtel ou la
+  chambre 44 sans paëlla n'est pas bloquée (la sortie est une tuile `Exit`).
+- `/debug` : les scénarios à l'hôtel, en chambre 44 ou après donnent la
+  paëlla ; les téléportations vers l'hôtel et la chambre 44 aussi ;
+  `syncCapMajorque` la donne dès l'étape 2.
+- Carte peinte : `soller.lua` pose `DoorClosed` (comme la Normandie pour le
+  Rotomagus), `grille_soller.json` régénérée ; PNG inchangés.
+- Tests : `smoke_audun_soller`, `smoke_carte_soller`, `smoke_moselle`,
+  `smoke_pnj_audun_soller` (porte fermée et muette sans paëlla, ouverte avec,
+  au ramassage et au rechargement ; restaurant accessible sans paëlla).
+- **Hauts-fonds à Port de Sóller** : `Soller.ts` appelle
+  `addShallowShoreline(2)` en dernier : l'eau à 2 cases ou moins du sable
+  devient `Tile.Shallow` (praticable, ×0,72, ~90 cases), l'eau au large reste
+  `Tile.Water` solide. Les Méduses (`leavesWater`) restent en eau profonde ;
+  `SOLLER_MONSTER_SPAWNS` inchangé. `soller.lua` applique la même règle dans
+  son contrôle de grille (`grille_soller.json` régénérée), `map_soller.png`
+  inchangé. Tests : `smoke_audun_soller` (bande, solidité, atteignabilité,
+  spawns), `smoke_carte_soller` (marche dans les hauts-fonds jusqu'à l'eau
+  profonde).
+- Aucun changement de format de sauvegarde (`SAVE_VERSION` inchangé).
 
 ### 2026-10-10 — branche `claude/avant-plan` : avant-plan 2.5D (moteur)
 

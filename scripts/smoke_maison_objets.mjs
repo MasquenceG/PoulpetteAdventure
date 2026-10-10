@@ -56,6 +56,7 @@ writeFileSync(
   join(tmp, "entry.ts"),
   `export { MAISON_OBJETS, MAISON_OBJET_IDS } from ${src("world/MaisonObjets.ts")};
 export { SalonMoselleInterior, JardinMoselleInterior, ChambreCoupleInterior, BureauMoselleInterior } from ${src("world/MoselleInterieurs.ts")};
+export { Soller } from ${src("world/Soller.ts")};
 export { SaveManager, SAVE_VERSION } from ${src("save/SaveManager.ts")};
 export { SOLID_TILES } from ${src("constants.ts")};
 export { ITEMS } from ${src("items.ts")};
@@ -370,6 +371,38 @@ for (const id of IDS) {
   await ctxCourant.close();
 }
 
+// ============================================================================
+// E. Paëlla posée : l'Hôtel de Port de Sóller reste ouvert (au rechargement)
+// ============================================================================
+{
+  const soller = new M.Soller();
+  const hotel = soller.buildings.find((x) => x.door === "hotel");
+  const pied = { x: hotel.outsideSpawn.x, y: hotel.outsideSpawn.y };
+  verifie("E. Sóller : case sous la porte de l'Hôtel libre", !soller.collides(pied.x, pied.y, R));
+  async function pousseVersLaPorte() {
+    await p.mouse.move(140, 300);
+    await p.mouse.down();
+    await p.mouse.move(140, 270, { steps: 6 });
+    await pause(1600);
+    await p.mouse.up();
+    await pause(500);
+  }
+  const base = { currentMap: "soller", player: { x: pied.x, y: pied.y, hp: 20, level: 5, xp: 200 } };
+  // Contrôle : sans paëlla (ni Sac ni posée), la porte reste fermée
+  const sansPaella = { ...INV_TOUT };
+  delete sansPaella.paella_poulet;
+  await ouvre(sauvegarde({ ...base, inventory: sansPaella }));
+  await pousseVersLaPorte();
+  verifie("E. sans paëlla : la porte de l'Hôtel reste fermée (contrôle)", (await etat())?.map === "soller", JSON.stringify(await etat()));
+  await ctxCourant.close();
+  // Paëlla posée dans la maison (hors du Sac), puis rechargement : la porte s'ouvre
+  await ouvre(sauvegarde({ ...base, inventory: sansPaella, maisonObjets: ["paella_poulet"] }));
+  await p.reload({ waitUntil: "networkidle" });
+  await pause(1500);
+  await pousseVersLaPorte();
+  verifie("E. paëlla posée + rechargement : la porte de l'Hôtel s'ouvre (Poulpette entre)", (await etat())?.map === "hotelSoller", JSON.stringify(await etat()));
+  await ctxCourant.close();
+}
 verifie("aucune erreur console ni réseau", erreurs.length === 0, erreurs.join(" | "));
 await b.close();
 console.log(`\n${nOk} OK, ${echecs} ECHEC`);

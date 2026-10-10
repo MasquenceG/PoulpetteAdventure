@@ -137,7 +137,7 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   poulpette orange). Joyeuses retrouvailles, puis Bébé-Poulpette apprend à
   Poulpette que chatChoux et Choupisson ont **quitté l'île avant elle**
   et sont rentrés dans l'est de la Moselle frontalière ! Tout (hôtel,
-  chambre 44, restaurant) est ouvert dès l'arrivée. Elle propose de rentrer ensemble ;
+  chambre 44, restaurant) est ouvert dès l'arrivée, sauf l'hôtel, qui ne s'ouvre qu'avec la paëlla (sans message). Elle propose de rentrer ensemble ;
   Poulpette dit oui, et les deux sœurs voyagent **directement (fondu)** vers
   la dernière carte. Bébé-Poulpette n'apparaît plus dans la chambre 44 si
   Poulpette y retourne.
@@ -328,7 +328,7 @@ invisibles pour le joueur jusqu'à la dernière carte.
 | **Chariot fou** (`chariot_fou`) — **implémenté (placeholders)** | DLR (route à l'ouest, **2 points** : l'un au nord, l'autre au sud) | Véhicule autonome de test, sans conducteur. **Chargeur télégraphié** (même machine à états que le Crabe, la Mouette et le Pigeon) : ses feux clignotent 0,5 s, puis il fonce **en ligne droite le long de la route** et freine au bout. Stats à fixer à l'implémentation avec le game-master. Façon de le « chatouiller » non précisée par l'utilisateur (voir points ouverts dans `ROADMAP.md`). |
 | **Droguées** (`droguee`, nom du brouillon, **figé**) — **implémentée (placeholders)** | Audun-le-Tiche (rues et placettes) | Version de l'utilisateur : « pixel art de femme qui fume du cannabis médicinal, yeux rouges ». **Nom et concept gardés tels quels** ; description finale dans l'encadré ci-dessous. |
 | **Guêpe de mirabelle** (`guepe_mirabelle`, id retenu) — **implémentée (placeholders)** | Audun-le-Tiche (autour des mirabelliers, 4 points) | Guêpe gourmande attirée par les mirabelles (clin d'œil lorrain). *(monstre aérien, même grammaire que la Mouette — vole en cercle près de son arbre, gonfle 0,5 s, pique en ligne droite, dégâts 1/2, PV 2 ; chatouillée, elle s'endort en faisant « bzzz… » et ne laisse rien, comme tous les monstres.)* Stats à fixer avec le game-master. |
-| **Méduse** (`meduse`, id retenu) — **implémentée (placeholders)** | Port de Sóller (dans l'eau, à gauche de la carte) | Monstre **aquatique** : « dans l'eau » (brouillon). *(Dérive lentement dans son plan d'eau et n'en sort jamais, poursuite très lente ; contact 1 dégât ; chatouillée, elle rosit et s'éloigne en flottant. Poulpette reste sur la berge : la Méduse ne sort jamais de son plan d'eau.)* |
+| **Méduse** (`meduse`, id retenu) — **implémentée (placeholders)** | Port de Sóller (dans l'eau, à gauche de la carte) | Monstre **aquatique** : « dans l'eau » (brouillon). *(Dérive lentement dans son plan d'eau et n'en sort jamais, poursuite très lente ; contact 1 dégât ; chatouillée, elle rosit et s'éloigne en flottant. Elle reste en eau profonde : elle ne franchit pas les hauts-fonds Tile.Shallow où Poulpette peut marcher, ni ne sort jamais de son plan d'eau.)* |
 | **Touriste** (`touriste`, id retenu) — **implémenté (placeholders)** | Port de Sóller (promenade pavée) | Un touriste en chapeau de paille, appareil photo en bandoulière. *(Chargeur télégraphié — il lève son appareil, « flash » de 0,5 s comme télégraphe, puis fonce pour le « meilleur angle » ; il adore la « petite pieuvre mignonne » et veut un selfie : contact = câlin-photo, 1 dégât, jamais méchant. Chatouillé, il éclate de rire et repart bronzer.)* Stats à fixer avec le game-master. |
 
 > **Les Droguées d'Audun-le-Tiche — description finale (nom et concept du
@@ -434,7 +434,7 @@ attendant sa réécriture.
 | **Veste de Choupisson** (`veste_choupisson`) | Sur la table du fond de **Clausen** (Luxembourg-Ville — voir section 4), avec la clé | Objet unique légendaire, **ramassé en même temps que la clé de l'appartement miteux** (même tap, une seule fois ; une sauvegarde qui a déjà la clé la reçoit au chargement). Pas encore de sprite (pastille de couleur). |
 | **PC avec Minecraft** (`pc_minecraft`, id retenu) — **implémenté (placeholders)** | Dans l'**AirBnb humide** (DLR — voir section 4), sur le bureau (tap pour le récupérer, une seule fois — mécanique déduite des autres objets légendaires) | Objet unique légendaire de la carte DLR : l'ordinateur de chatChoux pendant son stage. Aucun autre rôle précisé par l'utilisateur (il ne débloque pas de porte comme le DST et la terrine). |
 | **Plant de tomate cerise** (`plant_tomate_cerise`, id retenu) — **implémenté (placeholders)** | **Carrefour** (Audun-le-Tiche — voir section 4), au rayon jardinerie (tap pour le récupérer, une seule fois) | Objet unique légendaire de la carte Audun-le-Tiche. Aucun autre rôle précisé par l'utilisateur. |
-| **Paëlla de poulet** (`paella_poulet`, id retenu) — **implémentée (placeholders)** | Sur une table du **Restaurant de paëlla** (Port de Sóller — voir section 4) | Objet unique légendaire de la carte Port de Sóller. Poulpette la prend en tapant la table, **puis** la Serveuse s'écrie « Oh, mon prochain repas ! » et Poulpette s'enfuit, paëlla en main — ainsi le gag n'empêche pas de récupérer l'objet (validé). Aucun autre rôle précisé. |
+| **Paëlla de poulet** (`paella_poulet`, id retenu) — **implémentée (placeholders)** | Sur une table du **Restaurant de paëlla** (Port de Sóller — voir section 4) | Objet unique légendaire de la carte Port de Sóller. Poulpette la prend en tapant la table, **puis** la Serveuse s'écrie « Oh, mon prochain repas ! » et Poulpette s'enfuit, paëlla en main — ainsi le gag n'empêche pas de récupérer l'objet (validé). **Débloque la porte de l'Hôtel 5 étoiles** (sans message, comme la terrine pour le Rotomagus : Soller.ts::unlockHotel). |
 
 ✅ **Le DST de math et la Terrine de Yoann sont ramassables** (`dst_math`,
 `terrine` dans `items.ts`) et s'affichent dans une section dédiée
@@ -789,6 +789,15 @@ pêcheurs, une façade de maisons ocre aux volets verts, des montagnes en fond.
 **Ton** : l'exact opposé d'Audun-le-Tiche — grand soleil, ciel bleu, couleurs
 vives. Poulpette trouve la baie « super belle ».
 
+**Hauts-fonds** : l'eau à **2 cases ou moins du sable** est de l'eau peu
+profonde (`Tile.Shallow`, comme aux Guilis et au Dodo) : Poulpette peut y
+marcher et y est un peu ralentie (×0,72, `TILE_SPEED`) ; elle correspond à la
+bande turquoise puis bleu clair de `map_soller`. Plus au large, l'eau profonde
+(`Tile.Water`) reste solide. Les **Méduses** restent en eau profonde (elles ne
+franchissent pas les hauts-fonds, `GameMap.leavesWater`) mais peuvent longer la
+bande ; leurs points d'apparition (inchangés) sont à plus de 2 cases des hauts-fonds. Les monstres
+terrestres (Touristes) ne sont pas bloqués par les hauts-fonds (non solides).
+
 **Monstres** (voir section 2) : **Méduse** (dans l'eau, à gauche) et
 **Touriste** (sur le pavé de la promenade). Nombre de points à fixer avec le
 game-master.
@@ -797,16 +806,19 @@ game-master.
 
 | Nom | Position | Description |
 | --- | --- | --- |
-| **Hôtel 5 étoiles** | Face à la baie, centre-est | **Bâtiment accessible, ouvert dès l'arrivée.** **Entrée très belle** : une réception vide (pas de réceptionniste), un canapé, un bar, etc. **Une seule porte** donne sur la **chambre 44** (les autres portes du hall sont du décor). |
-| **Chambre 44** | Intérieur de l'Hôtel (deuxième pièce en enfilade, comme la chambre de l'Appartement miteux : l'entrée mène à la chambre, la sortie de la chambre remonte au hall) | **Ouverte dès l'arrivée.** **Bébé-Poulpette** s'y trouve, tant que `capMajorque.step < 4` : elle disparaît de la chambre une fois les retrouvailles faites (drapeau dans la sauvegarde, voir section 6). |
+| **Hôtel 5 étoiles** | Face à la baie, centre-est | **Bâtiment accessible, mais fermé tant que la paëlla n'est pas récupérée** : sa porte est posée en `Tile.DoorClosed` (solide, **aucun message**, même principe que le Rotomagus avec la terrine, `Soller.ts::unlockHotel`) et devient un vrai portail (`Tile.DoorHotel`) dès que la paëlla de poulet est dans le Sac. **Entrée très belle** : une réception vide (pas de réceptionniste), un canapé, un bar, etc. **Une seule porte** donne sur la **chambre 44** (les autres portes du hall sont du décor). |
+| **Chambre 44** | Intérieur de l'Hôtel (deuxième pièce en enfilade, comme la chambre de l'Appartement miteux : l'entrée mène à la chambre, la sortie de la chambre remonte au hall) | **Pas de verrou propre** (on n'y arrive que par l'Hôtel, donc avec la paëlla). **Bébé-Poulpette** s'y trouve, tant que `capMajorque.step < 4` : elle disparaît de la chambre une fois les retrouvailles faites (drapeau dans la sauvegarde, voir section 6). |
 | **Restaurant de paëlla** | Au bord de l'eau, côté plage | **Bâtiment accessible, ouvert dès l'arrivée.** Intérieur : nappes à carreaux, ardoise du jour, immense poêle à paëlla en cuisine ouverte. Une **paëlla de poulet** (objet légendaire) sur une table, et la **Serveuse**. Scène du gag : voir section 6. |
 | **Arrêt de bus** | Côté terre de la carte, à l'opposé de la mer | **Pas un bâtiment** : zone ouverte, où Poulpette arrive (bus présent en permanence). |
 
 **Décisions** :
 - **Transport** : le **bus** va à Majorque, pas de ferry (fondu simple).
-- **Accès** : hôtel, chambre 44 et restaurant sont **ouverts dès l'arrivée**,
-  sans nettoyer la carte (contrairement à DLR) : les monstres restent
-  facultatifs.
+- **Accès** : le restaurant est **ouvert dès l'arrivée**, sans nettoyer la
+  carte (contrairement à DLR) : les monstres restent facultatifs. **L'hôtel
+  (et donc la chambre 44, atteinte par lui) s'ouvre avec la paëlla de poulet**,
+  prise au restaurant : sa porte reste fermée et muette (aucun message, aucun
+  indice : le joueur comprend en explorant), comme le Rotomagus avec la terrine
+  de Yoann.
 - **chatChoux et Choupisson ont quitté l'île avant Bébé-Poulpette**, pour
   rentrer dans l'est de la Moselle frontalière ; d'où son « rentrons
   ensemble ».
@@ -1047,7 +1059,7 @@ flowchart LR
     HallImmeuble <-->|escalier| DernierApp
     Audun <-->|porte| Carrefour
     Audun <-->|bus, proposé après la lettre de la boîte aux lettres| Soller
-    Soller <-->|porte| Hotel
+    Soller <-->|porte, débloquée par la paëlla| Hotel
     Hotel <-->|porte| Chambre44
     Soller <-->|porte| Resto
     Chambre44 -->|fondu, avec Bébé-Poulpette, aller simple jusqu'à la fin| Final
@@ -1544,19 +1556,24 @@ Suite de « Cap sur Audun-le-Tiche ». ✅ **Implémentée avec des placeholders
   proposé). **Voyage** : le **bus** va à Majorque (pas de ferry, pas de
   complication) : tap sur le bus, carte du monde, **fondu simple** comme pour
   toutes les autres destinations en bus.
-- **Tout est ouvert dès l'arrivée** : Hôtel 5 étoiles, Chambre 44 et
-  Restaurant de paëlla n'ont aucune condition d'accès (aucune carte à
-  nettoyer, monstres facultatifs). Bébé-Poulpette est déjà dans la chambre 44.
+- **Ordre imposé, sans message** : le Restaurant de paëlla est ouvert dès
+  l'arrivée (aucune carte à nettoyer, monstres facultatifs) ; la porte de
+  l'**Hôtel 5 étoiles** reste fermée (`Tile.DoorClosed`, solide, aucun
+  dialogue, aucun indice) tant que la **paëlla** n'est pas dans le Sac, puis
+  s'ouvre (`Soller.ts::unlockHotel`, appelée au ramassage et au chargement,
+  donc aussi pour une sauvegarde qui a déjà la paëlla). La Chambre 44 n'a pas
+  de verrou propre : on n'y accède que par l'Hôtel. Bébé-Poulpette est déjà
+  dans la chambre 44.
 - **Étapes** :
   1. Poulpette arrive au Port de Sóller. Grand soleil, baie superbe.
   2. Elle explore (libre) : promenade, monstres facultatifs (**Méduse**,
      **Touriste**).
-  3. Optionnel, **Restaurant de paëlla** : elle prend la **paëlla de poulet**
+  3. **Restaurant de paëlla** (nécessaire : elle ouvre l'hôtel) : elle prend la **paëlla de poulet**
      en tapant la table ; la Serveuse s'écrie « Oh, mon prochain repas ! Viens
      là, dans mon assiette ! » ; Poulpette prend peur et s'enfuit (retour à la
-     promenade, paëlla gardée). Si elle revient, la Serveuse la rassure
-     (clin d'œil validé).
-  4. Dans l'**Hôtel 5 étoiles**, elle traverse le hall (réception, canapé,
+     promenade, paëlla gardée, porte de l'hôtel ouverte sans message). Si
+     elle revient, la Serveuse la rassure (clin d'œil validé).
+  4. Dans l'**Hôtel 5 étoiles** (dont la porte vient de s'ouvrir), elle traverse le hall (réception, canapé,
      bar) et ouvre l'unique porte menant à la **chambre 44**.
   5. Dans la chambre 44, elle retrouve **Bébé-Poulpette**, sa petite sœur.
      Retrouvailles ; Bébé-Poulpette dit que chatChoux et Choupisson ont
@@ -1928,8 +1945,9 @@ sanitisation comme les autres (`sanitizeCap…`) :
   panne tapable ; tuile d'escalier) puis Dernier appartement (14×9, à l'étage :
   le Propriétaire derrière son bureau, la sortie redescend au pied de l'escalier).
 - Port de Sóller : 60×44, bâtiments accessibles = Hôtel 5 étoiles (+ Chambre
-  44 en enfilade), Restaurant de paëlla, Arrêt de bus. Aucun verrou : pas de
-  `DoorClosed`.
+  44 en enfilade), Restaurant de paëlla, Arrêt de bus. Seule la porte de
+  l'Hôtel est posée en `DoorClosed` (solide, sans message) jusqu'à la paëlla
+  (`Soller.ts::unlockHotel`) ; le Restaurant est ouvert dès l'arrivée.
 - Dernière carte : fondu depuis la chambre 44 (`capMajorque.step` 5), voir
   « Spécification d'implémentation (Est de la Moselle frontalière) ».
 - Carte du monde : deux nouveaux marqueurs (`map_marker_audun`,
@@ -1951,7 +1969,7 @@ portes, du bus et de la boîte aux lettres.
 - « Cap sur DLR » passe à `done` à la première arrivée à Audun-le-Tiche.
 - **Droguées** : 1 dégât de contact, pas de « léger ralentissement » du joueur
   (valeur laissée à fixer). Stats des quatre monstres indicatives (ROADMAP.md).
-- **Méduse** : aquatique, ne quitte jamais l'eau. **Touriste** : 1 dégât de
+- **Méduse** : aquatique, ne quitte jamais l'eau profonde (hauts-fonds exclus). **Touriste** : 1 dégât de
   contact, y compris pendant la ruée.
 - **Gag de la Serveuse** : paëlla prise, la Serveuse s'écrie (3 répliques),
   fondu et retour devant le restaurant, paëlla gardée ; la Serveuse rassure

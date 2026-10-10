@@ -212,14 +212,15 @@ const resto = CARTES.restaurantPaella.map;
 const COLLISIONS = [
   { carte: "soller", nom: "Hôtel, par le sud (hors porte)", x: 32.5 * T, y: 21.5 * T, dx: 0, dy: -80, axe: "y", attendu: 20 * T + R },
   { carte: "soller", nom: "palmier en pot (19,10), par le sud", x: 19.5 * T, y: 12 * T, dx: 0, dy: -80, axe: "y", attendu: 11 * T + R },
-  { carte: "soller", nom: "la mer, depuis la plage", x: 16.5 * T, y: 22.5 * T, dx: -80, dy: 0, axe: "x", attendu: 15 * T + R },
+  // hauts-fonds : on y entre, l'eau profonde (colonne 12 à la ligne 22) bloque à 13 * T + R
+  { carte: "soller", nom: "la mer : hauts-fonds praticables, bloquée par l'eau profonde", x: 16.5 * T, y: 22.5 * T, dx: -80, dy: 0, axe: "x", attendu: 13 * T + R, ms: 5000 },
   { carte: "soller", nom: "maison (34..42, 4..9), par le sud", x: 38.5 * T, y: 11.5 * T, dx: 0, dy: -80, axe: "y", attendu: 10 * T + R },
   { carte: "soller", nom: "mur d'enceinte est", x: 57 * T, y: 30.5 * T, dx: 80, dy: 0, axe: "x", attendu: 59 * T - R },
   { carte: "hotelSoller", nom: `porte fermée (colonne ${porteFermee})`, x: (porteFermee + 0.5) * T, y: 2.5 * T, dx: 0, dy: -80, axe: "y", attendu: 1 * T + R }
 ];
 for (const t of COLLISIONS) {
   await ouvre(sauvegarde(t.carte, t.x, t.y), 1200);
-  await pousse(t.dx, t.dy, 2500);
+  await pousse(t.dx, t.dy, t.ms ?? 2500);
   await pause(6000); // sauvegarde auto toutes les 5 s
   const s = await etat();
   const pos = s.player;
@@ -229,15 +230,16 @@ for (const t of COLLISIONS) {
 const porteHotel = soller.buildings.find((x) => x.door === "hotel");
 const porteResto = soller.buildings.find((x) => x.door === "restaurant");
 const PORTES = [
-  { carte: "soller", nom: "porte de l'Hôtel -> hall", x: porteHotel.outsideSpawn.x, y: porteHotel.outsideSpawn.y, dx: 0, dy: -80, vers: "hotelSoller" },
-  { carte: "hotelSoller", nom: "porte 44 -> chambre 44", x: hall.returnFromChambre.x, y: hall.returnFromChambre.y, dx: 0, dy: -80, vers: "chambre44" },
+  { carte: "soller", nom: "porte de l'Hôtel -> hall", x: porteHotel.outsideSpawn.x, y: porteHotel.outsideSpawn.y, dx: 0, dy: -80, vers: "hotelSoller", inv: { paella_poulet: 1 } },
+  { carte: "soller", nom: "porte de l'Hôtel SANS la paëlla : reste fermée (aucun changement de carte)", x: porteHotel.outsideSpawn.x, y: porteHotel.outsideSpawn.y, dx: 0, dy: -80, vers: "soller" },
+  { carte: "hotelSoller", nom: "porte 44 -> chambre 44", x: hall.returnFromChambre.x, y: hall.returnFromChambre.y, dx: 0, dy: -80, vers: "chambre44", inv: { paella_poulet: 1 } },
   { carte: "chambre44", nom: "sortie -> hall", x: CARTES.chambre44.map.spawn.x, y: CARTES.chambre44.map.spawn.y, dx: 0, dy: 80, vers: "hotelSoller" },
   { carte: "hotelSoller", nom: "sortie -> Port de Sóller", x: hall.spawn.x, y: hall.spawn.y, dx: 0, dy: 80, vers: "soller" },
   { carte: "soller", nom: "porte du restaurant -> salle", x: porteResto.outsideSpawn.x, y: porteResto.outsideSpawn.y, dx: 0, dy: -80, vers: "restaurantPaella" },
   { carte: "restaurantPaella", nom: "sortie -> Port de Sóller", x: resto.spawn.x, y: resto.spawn.y, dx: 0, dy: 80, vers: "soller" }
 ];
 for (const t of PORTES) {
-  await ouvre(sauvegarde(t.carte, t.x, t.y), 1200);
+  await ouvre(sauvegarde(t.carte, t.x, t.y, t.inv ?? {}), 1200);
   await pousse(t.dx, t.dy, 1500);
   await pause(3000);
   const s = await etat();

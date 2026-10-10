@@ -171,7 +171,7 @@ export enum Tile {
   WarmPavement = 74,
   /** Façade ocre aux volets verts : bâtiments de Port de Sóller. */
   OchreWall = 75,
-  /** Portail (non solide) vers l'Hôtel 5 étoiles. Ouvert dès l'arrivée. */
+  /** Portail (non solide) vers l'Hôtel 5 étoiles. Posé à la place d'un `DoorClosed` une fois la paëlla récupérée (voir `Soller.ts::unlockHotel`). */
   DoorHotel = 76,
   /** Portail (non solide) vers le Restaurant de paëlla. Ouvert dès l'arrivée. */
   DoorRestaurant = 77,
