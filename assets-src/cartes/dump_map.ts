@@ -167,6 +167,8 @@ if (id === "normandie") {
   map = c;
   points = { spawn: c.spawn, garden: c.garden, checkout: c.checkout };
 } else if (id === "soller") {
+  // Porte de l'Hôtel posée fermée (Tile.DoorClosed) : état de la carte au
+  // chargement, avant unlockHotel()
   const s = new Soller();
   map = s;
   points = { spawn: s.spawn, busSpot: s.busSpot, buildings: s.buildings };

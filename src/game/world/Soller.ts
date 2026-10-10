@@ -8,7 +8,10 @@ export type SollerDoorKind = "hotel" | "restaurant";
 
 /**
  * Bâtiments accessibles, posés en dur (bornes de tuiles incluses). Porte au
- * centre du mur sud, ouverte dès l'arrivée (aucun verrou, aucun `DoorClosed`).
+ * centre du mur sud. Le Restaurant est ouvert dès l'arrivée ; la porte de
+ * l'Hôtel est posée en `Tile.DoorClosed` (solide, aucun message) et ne devient
+ * un vrai portail (`Tile.DoorHotel`) qu'une fois la paëlla en poche (voir
+ * `unlockHotel`), comme le Rotomagus avec la terrine de Yoann.
  */
 const BUILDINGS: ReadonlyArray<{
   name: string;
@@ -71,14 +74,22 @@ export const SOLLER_MONSTER_SPAWNS: ReadonlyArray<{ kind: MonsterKindId; tx: num
  * (60×44). Une crique : mer à gauche (terrain des Méduses), petite plage de
  * sable, promenade et pavé chaud partout ailleurs, palmiers, façades ocre.
  * Hôtel 5 étoiles face à la baie au centre-est, Restaurant de paëlla au bord
- * de l'eau côté plage, arrêt de bus côté terre (sud-est). Tout est ouvert dès
- * l'arrivée ; les monstres sont facultatifs. Atteinte en bus depuis Audun-le-
+ * de l'eau côté plage, arrêt de bus côté terre (sud-est). Le Restaurant est ouvert
+ * dès l'arrivée, l'Hôtel s'ouvre (sans message) quand la paëlla est en poche ;
+ * les monstres sont facultatifs. Atteinte en bus depuis Audun-le-
  * Tiche une fois la lettre de l'hôtel lue (voir GAME_DESIGN.md sections 4 et
  * 5). Rendu par tuiles (placeholders) tant que `map_soller.png` n'est pas livré.
  */
 export class Soller extends GameMap {
   readonly id = "soller";
   readonly displayName = MAP_NAME_SOLLER;
+
+  /** Vrai une fois la paëlla récupérée : la porte de l'Hôtel devient un vrai portail. */
+  private hotelOpen = false;
+
+  get hotelUnlocked(): boolean {
+    return this.hotelOpen;
+  }
 
   /** Arrêt de bus : point d'arrivée en bus, côté terre (sud-est, `Tile.Bus`, permanent). */
   readonly busSpot = { x: 55.5 * TILE, y: 38.5 * TILE };
@@ -132,10 +143,11 @@ export class Soller extends GameMap {
     // Palmiers en pots le long de la promenade (jamais sur un point d'apparition)
     for (let y = 5; y < this.height - 3; y += 5) this.set(shoreX(y) + 7, y, Tile.Tree);
 
-    // Bâtiments accessibles : ocre, porte au centre du mur sud (ouvertes)
+    // Bâtiments accessibles : ocre, porte au centre du mur sud (celle de
+    // l'Hôtel est posée fermée, sans message, jusqu'à unlockHotel())
     for (const b of BUILDINGS) {
       this.fillRect(b.x0, b.y0, b.x1, b.y1, Tile.OchreWall);
-      this.set(Math.floor((b.x0 + b.x1) / 2), b.y1, b.door === "hotel" ? Tile.DoorHotel : Tile.DoorRestaurant);
+      this.set(Math.floor((b.x0 + b.x1) / 2), b.y1, b.door === "hotel" ? Tile.DoorClosed : Tile.DoorRestaurant);
     }
 
     // Façades décoratives : ocre, aucune porte, aucune écriture
@@ -143,6 +155,19 @@ export class Soller extends GameMap {
 
     // Arrêt de bus : à demeure (zone de transport, comme à DLR)
     this.set(55, 38, Tile.Bus);
+  }
+
+  /**
+   * Débloque la porte de l'Hôtel (`Game.ts` l'appelle dès que
+   * `inventory.paella_poulet > 0`, au chargement comme au ramassage) : bascule
+   * sa tuile de `Tile.DoorClosed` (solide, sans message) vers `Tile.DoorHotel`
+   * (vrai portail). Idempotente. Même principe que `Normandie.ts::unlockRotomagus`.
+   */
+  unlockHotel(): void {
+    if (this.hotelOpen) return;
+    this.hotelOpen = true;
+    const b = BUILDINGS.find((x) => x.door === "hotel")!;
+    this.set(Math.floor((b.x0 + b.x1) / 2), b.y1, Tile.DoorHotel);
   }
 
   /** Remplit un rectangle de tuiles (bornes incluses). */

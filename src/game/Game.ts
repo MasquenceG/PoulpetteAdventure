@@ -685,6 +685,9 @@ export class Game {
     // d'avant cette fonctionnalité).
     if ((this.inventory.dst_math ?? 0) > 0) this.maps.normandie.unlockBoucherie();
     if ((this.inventory.terrine ?? 0) > 0) this.maps.normandie.unlockRotomagus();
+    // Même principe pour la porte de l'Hôtel de Port de Sóller : fermée, sans
+    // message, tant que la paëlla n'est pas dans le Sac.
+    if ((this.inventory.paella_poulet ?? 0) > 0) this.maps.soller.unlockHotel();
     // Le bus n'a pas d'objet associé : sa présence est dérivée du fait que
     // Poulpette a déjà rencontré Dédé (voir `talkToDede`), mémorisé dans
     // `talkedTo` comme n'importe quel autre PNJ, pas dans un nouveau champ.
@@ -1715,6 +1718,7 @@ export class Game {
           this.dialogue.show(TITLE_TABLE, PAELLA_FOUND);
           this.onDialogueEnd = () => {
             this.gainItem("paella_poulet", 1);
+            this.maps.soller.unlockHotel();
             this.dialogue.show(TITLE_RESTAURANT, SERVEUSE_FIRST);
             this.onDialogueEnd = () => this.fleeRestaurant();
           };

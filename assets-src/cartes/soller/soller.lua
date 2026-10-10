@@ -38,7 +38,9 @@ local TW, TH, T = 60, 44, 32
 local W, H = TW * T, TH * T
 
 -- ------------------------------------------------------------------ grille
-local Water, Sand, Tree, Bus, WarmPavement, OchreWall, DoorHotel, DoorRestaurant = 0, 1, 18, 38, 74, 75, 76, 77
+-- La porte de l'Hotel est posee fermee (DoorClosed = 20) : etat de la carte au
+-- chargement, avant Soller.ts::unlockHotel() (paella en poche -> DoorHotel = 76).
+local Water, Sand, Tree, Bus, WarmPavement, OchreWall, DoorClosed, DoorRestaurant = 0, 1, 18, 38, 74, 75, 20, 77
 local tiles = {}
 local function get(x, y)
   if x < 0 or y < 0 or x >= TW or y >= TH then return OchreWall end
@@ -69,7 +71,7 @@ for y = 0, TH - 1 do set(TW - 1, y, OchreWall) end
 local PALMS = {}
 for y = 5, TH - 4, 5 do set(shoreX(y) + 7, y, Tree); PALMS[#PALMS + 1] = { shoreX(y) + 7, y } end
 local BUILDINGS = {
-  { id = "hotel", x0 = 30, y0 = 12, x1 = 41, y1 = 19, door = DoorHotel },
+  { id = "hotel", x0 = 30, y0 = 12, x1 = 41, y1 = 19, door = DoorClosed },
   { id = "restaurant", x0 = 19, y0 = 28, x1 = 26, y1 = 33, door = DoorRestaurant },
 }
 for _, b in ipairs(BUILDINGS) do
