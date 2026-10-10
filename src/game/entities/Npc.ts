@@ -15,6 +15,8 @@ const NPC_SPRITES: Record<string, SpriteId> = {
   bebe_poulpette: "npc_bebe_poulpette",
   chatchoux: "npc_chatchoux",
   choupisson: "npc_choupisson",
+  boulangere: "npc_boulangere",
+  glacier: "npc_glacier",
   // Les trois Vaches de la pâture (Game.ts::populateNormandie) partagent un sprite
   vache0: "npc_vache",
   vache1: "npc_vache",
@@ -38,6 +40,8 @@ const NPC_MARKER: Record<string, number> = {
   christof: 47,
   proprietaire: 47,
   serveuse: 47,
+  boulangere: 47,
+  glacier: 47,
   // Couple de la Moselle : tête de chatChoux mesurée à 40-41 unités au-dessus du
   // centre (environ 4-5 de moins que Christof : plus petite que Choupisson),
   // Choupisson a le gabarit de Christof

@@ -144,6 +144,11 @@ export const SPRITES = {
   // tiennent la main d'une case à l'autre (chatchouxSpot / choupissonSpot).
   npc_chatchoux: S("npc_chatchoux.png", 4, 192, 288, 64, 96),
   npc_choupisson: S("npc_choupisson.png", 4, 192, 288, 64, 96),
+  // Boulangère (« O PÉTRIN D'AUDUN », Audun-le-Tiche) et Glacier (stand
+  // « Gelats Sóller », Port de Sóller) : PAS ENCORE dessinés (repli placeholder),
+  // gabarit des PNJ humains : natif 192x288, AFFICHE 64x96, bas ligne 60.
+  npc_boulangere: S("npc_boulangere.png", 4, 192, 288, 64, 96),
+  npc_glacier: S("npc_glacier.png", 4, 192, 288, 64, 96),
   // Tuiles
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
   // tuiles et dessinée à la taille de la carte en unités monde (deux derniers
@@ -187,6 +192,9 @@ export const SPRITES = {
   map_hotel_soller: S("map_hotel_soller.png", 1, 512, 352, 512, 352), // 16×11
   map_chambre44: S("map_chambre44.png", 1, 320, 224, 320, 224), // 10×7
   map_restaurant_paella: S("map_restaurant_paella.png", 1, 512, 352, 512, 352), // 16×11
+  // Boulangerie d'Audun-le-Tiche (« O PÉTRIN D'AUDUN ») : pas encore dessinée,
+  // rendu par tuiles tant qu'elle n'est pas livrée.
+  map_boulangerie_audun: S("map_boulangerie_audun.png", 1, 448, 288, 448, 288), // 14×9
   // Est de la Moselle frontalière (dernière carte) et les huit pièces de la
   // maison : salon, couloir, chambre du couple, chambre de Poulpette, deuxième
   // chambre et bureau dessinés avec Aseprite (assets-src/cartes/<pièce>/) ;
@@ -249,6 +257,13 @@ export const SPRITES = {
   // paella/), 1 pixel = 1 unité. Posée par le moteur sur la carte peinte tant
   // que paella_poulet n'est pas dans le Sac (Game.ts::drawPaintedMapOverlays).
   prop_paella: S("prop_paella.png", 1, 32, 22, 32, 22),
+  // Stand de glace « Gelats Sóller » (Port de Sóller) : pas encore dessiné
+  // (repli placeholder). 1 pixel = 1 unité, emprise de 2 tuiles au sol
+  // (64 de large) ; le bas du cadre tombe sur le bas des deux tuiles solides
+  // (Soller.ts::stand), le haut (auvent) dépasse de 32 unités sur la rangée du
+  // dessus (vue 3/4). Posé par le moteur sur la carte peinte, qui reste telle
+  // quelle (Game.ts::drawGlaceStand).
+  prop_stand_glace: S("prop_stand_glace.png", 1, 64, 64, 64, 64),
   prop_house: S("prop_house.png"),
   prop_door: S("prop_door.png"),
   // Ressources posées sur les cartes : résolution native, dessinées sur ~30 unités
@@ -278,6 +293,10 @@ export const SPRITES = {
   item_lettre_hotel_soller: S("item_lettre_hotel_soller.png", 1, 68, 68, 26, 26),
   item_plant_tomate_cerise: S("item_plant_tomate_cerise.png", 1, 68, 68, 26, 26),
   item_paella_poulet: S("item_paella_poulet.png", 1, 68, 68, 26, 26),
+  // Commerces facultatifs (Audun-le-Tiche, Port de Sóller) : pas encore dessinés (repli pastille de couleur)
+  item_mirabelle: S("item_mirabelle.png", 1, 68, 68, 26, 26),
+  item_tarte_mirabelle: S("item_tarte_mirabelle.png", 1, 68, 68, 26, 26),
+  item_glace_orange: S("item_glace_orange.png", 1, 68, 68, 26, 26),
   // Interface pixel art (assets-src/ui/interface/, règles : assets-src/ui/
   // README.md) : dessinée en « pixels d'interface », affichés à un nombre
   // ENTIER de pixels réels (`src/game/ui/UiPixels.ts`, 3 sur le téléphone

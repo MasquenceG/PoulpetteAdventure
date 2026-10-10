@@ -429,7 +429,7 @@ console.log("A. Marche jusqu'à chaque décor, premier tap, retap");
   const sv = await lireSave();
   verifie("A. flags.seen inchangé (le suivi est en mémoire, pas dans la sauvegarde)", JSON.stringify(sv.flags?.seen) === seenAvant, JSON.stringify(sv.flags?.seen));
   verifie("A. aucune clé de décor dans la sauvegarde", !/soufflerie|antenne|velos|borne/.test(JSON.stringify(sv)));
-  verifie("A. sauvegarde migrée en version 12, inventaire et quête intacts", sv.version === 12 && sv.inventory?.terrine === 1 && sv.quests?.capDlr?.step === 2 && !sv.inventory?.cle_airbnb, JSON.stringify(sv.inventory));
+  verifie("A. sauvegarde migrée (version >= 12), inventaire et quête intacts", sv.version >= 12 && sv.inventory?.terrine === 1 && sv.quests?.capDlr?.step === 2 && !sv.inventory?.cle_airbnb, JSON.stringify(sv.inventory));
   await ferme();
 }
 

@@ -13,8 +13,10 @@
 
 import { GAME_VERSION, TILE } from "../game/constants";
 import {
+  BOULANGERIE_MIRABELLES,
   DLR_CHARIOTS,
   DLR_KEHRBOTS,
+  GLACIER_TOURISTES,
   SAVE_STORAGE_KEY,
   SAVE_VERSION,
   SaveManager,
@@ -59,6 +61,7 @@ import { Dlr } from "../game/world/Dlr";
 import { LaboMecatroniqueInterior } from "../game/world/LaboMecatroniqueInterior";
 import { AirbnbHumideInterior } from "../game/world/AirbnbHumideInterior";
 import { Audun } from "../game/world/Audun";
+import { BoulangerieAudunInterior } from "../game/world/BoulangerieAudunInterior";
 import { ImmeubleAudunInterior } from "../game/world/ImmeubleAudunInterior";
 import { DernierAppartementInterior } from "../game/world/DernierAppartementInterior";
 import { CarrefourInterior } from "../game/world/CarrefourInterior";
@@ -121,6 +124,7 @@ const MAP_NAMES: Record<MapId, string> = {
   hotelSoller: "Hôtel 5 étoiles",
   chambre44: "Chambre 44",
   restaurantPaella: "Restaurant de paëlla",
+  boulangerieAudun: "Boulangerie « O PÉTRIN D'AUDUN »",
   moselle: "Est de la Moselle frontalière",
   salonMoselle: "Grand salon (Moselle)",
   jardinMoselle: "Jardin (Moselle)",
@@ -200,6 +204,20 @@ const CAP_MOSELLE_STEPS: Array<[number, string]> = [
   [0, "0 — pas commencée"],
   [1, "1 — arrivée dans l'Est de la Moselle frontalière"],
   [2, "2 — scène du salon vue, écran « Fin » : l'arrêt de bus est actif"]
+];
+
+/** Étapes de la quête facultative de la Boulangère (BoulangerieQuest.step), telles que Game.ts les lit. */
+const BOULANGERIE_STEPS: Array<[number, string]> = [
+  [0, "0 — pas commencée"],
+  [1, `1 — acceptée : rapporter ${BOULANGERIE_MIRABELLES} mirabelles (lâchées par les Guêpes)`],
+  [2, "2 — rendue : Tarte aux mirabelles reçue"]
+];
+
+/** Étapes de la quête facultative du Glacier (GlacierQuest.step), telles que Game.ts les lit. */
+const GLACIER_STEPS: Array<[number, string]> = [
+  [0, "0 — pas commencée"],
+  [1, `1 — acceptée : chasser ${GLACIER_TOURISTES} Touristes (compteur ci-dessous)`],
+  [2, "2 — rendue : Glace à l'orange reçue"]
 ];
 
 /** PNJ (et étapes de dialogue) mémorisés dans flags.talkedTo. */
@@ -285,6 +303,7 @@ const audun = new Audun();
 const hallImmeuble = new ImmeubleAudunInterior();
 const dernierAppartement = new DernierAppartementInterior();
 const carrefour = new CarrefourInterior();
+const boulangerie = new BoulangerieAudunInterior();
 const soller = new Soller();
 const hotelSoller = new HotelSollerInterior();
 const chambre44 = new Chambre44Interior();
@@ -347,7 +366,10 @@ const TELEPORTS: Teleport[] = [
   { label: "Dernier appartement — près du Propriétaire", map: "dernierAppartement", point: () => ({ x: dernierAppartement.proprietaireSpot.x, y: dernierAppartement.proprietaireSpot.y + 2 * TILE }) },
   { label: "Carrefour — entrée", map: "carrefour", point: () => carrefour.spawn },
   { label: "Carrefour — rayon jardinerie", map: "carrefour", point: () => ({ x: carrefour.garden.x, y: carrefour.garden.y + TILE }) },
+  { label: "Audun — devant la boulangerie", map: "audun", point: () => audun.buildings.find((b) => b.door === "boulangerie")!.outsideSpawn },
+  { label: "Boulangerie — devant le comptoir", map: "boulangerieAudun", point: () => ({ x: boulangerie.boulangereSpot.x, y: boulangerie.boulangereSpot.y + 2 * TILE }) },
   { label: "Sóller — arrêt de bus (arrivée)", map: "soller", point: () => soller.spawn },
+  { label: "Sóller — terrasse du Glacier (stand de glace)", map: "soller", point: () => ({ x: soller.stand.x, y: soller.stand.bottom + 0.6 * TILE }) },
   { label: "Sóller — devant l'Hôtel", map: "soller", point: () => soller.buildings.find((b) => b.door === "hotel")!.outsideSpawn, paella: true },
   { label: "Sóller — devant le Restaurant", map: "soller", point: () => soller.buildings.find((b) => b.door === "restaurant")!.outsideSpawn },
   { label: "Sóller — plage (près des Méduses)", map: "soller", point: () => ({ x: 16.5 * TILE, y: 22.5 * TILE }) },
@@ -692,6 +714,29 @@ function syncCapMoselle(): void {
   else if (cmo.stage === "done") cmo.step = 2;
   else if (cmo.step === 0) cmo.step = 1;
   else if (cmo.step === 2) cmo.stage = "done";
+}
+
+/** Cohérence de la quête de la Boulangère, comme `sanitizeBoulangerie` : rendue = terminée (étape 2). */
+function syncBoulangerie(): void {
+  const q = data.quests.boulangerie;
+  if (q.stage === "none") q.step = 0;
+  else if (q.stage === "done") q.step = 2;
+  else if (q.step === 0) q.step = 1;
+  else if (q.step === 2) q.stage = "done";
+}
+
+/** Cohérence de la quête du Glacier, comme `sanitizeGlacier` : rendue = terminée, compteur plein. */
+function syncGlacier(): void {
+  const q = data.quests.glacier;
+  if (q.stage === "none") {
+    q.step = 0;
+    q.touristes = 0;
+    return;
+  }
+  if (q.stage === "done") q.step = 2;
+  else if (q.step === 0) q.step = 1;
+  else if (q.step === 2) q.stage = "done";
+  if (q.step === 2) q.touristes = GLACIER_TOURISTES;
 }
 
 function addUnique(list: string[], ...keys: string[]): void {
@@ -1437,6 +1482,41 @@ const SCENARIOS: Scenario[] = [
     }
   },
   {
+    label: "🥧 Boulangerie : 3 mirabelles à rendre",
+    hint: "Quête facultative de la Boulangère acceptée, 3 mirabelles dans le Sac, devant son comptoir (« O PÉTRIN D'AUDUN »). Un tap la rend : Tarte aux mirabelles.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.boulangerie = { stage: "active", step: 1 };
+      d.inventory.mirabelle = BOULANGERIE_MIRABELLES;
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:boulangerieAudun");
+      addUnique(d.flags.talkedTo, "proprietaire");
+      placeAt(d, "boulangerieAudun", { x: boulangerie.boulangereSpot.x, y: boulangerie.boulangereSpot.y + 2 * TILE });
+      return d;
+    }
+  },
+  {
+    label: "🍨 Glacier : terrasse libérée",
+    hint: "Quête facultative du Glacier acceptée, 2 Touristes déjà chassés, devant le stand « Gelats Sóller ». Un tap la rend : Glace à l'orange.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.capMajorque = { stage: "active", step: 2 };
+      d.quests.glacier = { stage: "active", step: 1, touristes: GLACIER_TOURISTES };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      d.inventory.paella_poulet = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee");
+      addUnique(d.flags.talkedTo, "proprietaire");
+      placeAt(d, "soller", { x: soller.stand.x, y: soller.stand.bottom + 0.6 * TILE });
+      return d;
+    }
+  },
+  {
     label: "🏁 Fin de l'Alpha",
     hint: "Les deux quêtes terminées, niveau max, sac plein.",
     build: () => {
@@ -1587,6 +1667,8 @@ function questsCard(): HTMLElement {
   const ca = data.quests.capAudun;
   const cm = data.quests.capMajorque;
   const cmo = data.quests.capMoselle;
+  const qb = data.quests.boulangerie;
+  const qg = data.quests.glacier;
   const stages = Object.entries(STAGE_NAMES) as Array<[QuestStage, string]>;
   return card(
     "quetes",
@@ -1709,6 +1791,34 @@ function questsCard(): HTMLElement {
       syncCapMoselle();
       markDirty();
     }, "L'étape 2 pose l'arrêt de bus de la Moselle et le rend joignable depuis la carte du monde"),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Boulangère — O PÉTRIN D'AUDUN (facultatif)")),
+    selectRow("État", stages, qb.stage, (s) => {
+      qb.stage = s;
+      syncBoulangerie();
+      markDirty();
+    }, "Démarre en parlant à la Boulangère (Audun-le-Tiche) ; les Guêpes de mirabelle lâchent les mirabelles"),
+    selectRow("Étape", BOULANGERIE_STEPS, qb.step, (n) => {
+      qb.step = n as 0 | 1 | 2;
+      if (n > 0 && qb.stage === "none") qb.stage = "active";
+      syncBoulangerie();
+      markDirty();
+    }, `L'étape 1 attend ${BOULANGERIE_MIRABELLES} mirabelles dans le Sac (objet « Mirabelle »)`),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Glacier — Gelats Sóller (facultatif)")),
+    selectRow("État", stages, qg.stage, (s) => {
+      qg.stage = s;
+      syncGlacier();
+      markDirty();
+    }, "Démarre en parlant au Glacier (stand de glace, Port de Sóller)"),
+    selectRow("Étape", GLACIER_STEPS, qg.step, (n) => {
+      qg.step = n as 0 | 1 | 2;
+      if (n > 0 && qg.stage === "none") qg.stage = "active";
+      syncGlacier();
+      markDirty();
+    }),
+    numberRow("Touristes chassés", qg.touristes, 0, GLACIER_TOURISTES, (n) => {
+      qg.touristes = n;
+      markDirty();
+    }, { hint: `Compteur de quête, de 0 à ${GLACIER_TOURISTES} (compté seulement une fois la quête acceptée)` }),
     h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Objets posés dans la maison de la Moselle")),
     ...MAISON_OBJET_IDS.map((id) =>
       toggleRow(ITEMS[id].name, data.maisonObjets.includes(id), (on) => {

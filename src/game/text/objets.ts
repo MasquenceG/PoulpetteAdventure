@@ -33,5 +33,9 @@ export const ITEM_NAMES: Record<ItemId, string> = {
   lettre_hotel_soller: "Lettre de l'hôtel de Port de Sóller",
   plant_tomate_cerise: "Plant de tomate cerise",
   // Port de Sóller
-  paella_poulet: "Paëlla de poulet"
+  paella_poulet: "Paëlla de poulet",
+  // Commerces facultatifs (Audun-le-Tiche : boulangerie ; Port de Sóller : stand de glace)
+  mirabelle: "Mirabelle",
+  tarte_mirabelle: "Tarte aux mirabelles",
+  glace_orange: "Glace à l'orange"
 };

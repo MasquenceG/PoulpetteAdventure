@@ -320,7 +320,7 @@ const compteTuiles = (m, t) => {
   const zSoller = { "bus": [55, 38], "porte hôtel": [35, 19], "porte restaurant": [22, 33] };
   const sa = M.AUDUN_MONSTER_SPAWNS, ss = M.SOLLER_MONSTER_SPAWNS;
   verifie("Audun : 4 Guêpes de mirabelle (aux indices 0 à 3) et 4 Droguées (4 à 7)", sa.slice(0, 4).every((s) => s.kind === "guepe_mirabelle") && sa.slice(4).length === 4 && sa.slice(4).every((s) => s.kind === "droguee"));
-  verifie("Sóller : 4 Méduses (aux indices 0 à 3) et 4 Touristes (4 à 7)", ss.slice(0, 4).every((s) => s.kind === "meduse") && ss.slice(4).length === 4 && ss.slice(4).every((s) => s.kind === "touriste"));
+  verifie("Sóller : 4 Méduses (aux indices 0 à 3), 4 Touristes (4 à 7) et 2 Touristes de la terrasse du Glacier (8 et 9, ajoutés à la fin)", ss.slice(0, 4).every((s) => s.kind === "meduse") && ss.length === 10 && ss.slice(4).every((s) => s.kind === "touriste") && ss[4].tx === 21 && ss[7].tx === 13);
   for (const s of sa) verifPoint(audun, "Audun", s, zAudun, false);
   for (const s of ss) verifPoint(soller, "Sóller", s, zSoller, s.kind === "meduse");
   verifie("Guêpes de mirabelle : toutes dans le verger (nord-ouest)", sa.filter((s) => s.kind === "guepe_mirabelle").every((s) => s.tx < 15 && s.ty < 15));
@@ -462,11 +462,11 @@ const compteTuiles = (m, t) => {
   const sm = new M.SaveManager();
   stock.set("poulpette_save", JSON.stringify(base()));
   const v11 = sm.load();
-  verifie("SAVE_VERSION vaut 13 (v10 migrée jusqu'à v13 au chargement)", M.SAVE_VERSION === 13);
+  verifie("SAVE_VERSION vaut 14 (v10 migrée jusqu'à v14 au chargement)", M.SAVE_VERSION === 14);
   verifie("Migration v10 -> v12 : capAudun et capMajorque par défaut", JSON.stringify(v11?.quests.capAudun) === JSON.stringify({ stage: "none", step: 0 }) && JSON.stringify(v11?.quests.capMajorque) === JSON.stringify({ stage: "none", step: 0 }), JSON.stringify([v11?.quests.capAudun, v11?.quests.capMajorque]));
   verifie(
     "Migration v10 -> v12 : progression intacte (niveau, XP, sac, quêtes, DLR, monstre mort)",
-    v11?.version === 13 && v11.player.level === 6 && v11.player.xp === 320 && v11.inventory.terrine === 1 && v11.inventory.coquillage === undefined && v11.inventory.cle_airbnb === 1 && v11.inventory.pc_minecraft === 1 &&
+    v11?.version === 14 && v11.player.level === 6 && v11.player.xp === 320 && v11.inventory.terrine === 1 && v11.inventory.coquillage === undefined && v11.inventory.cle_airbnb === 1 && v11.inventory.pc_minecraft === 1 &&
       v11.quests.capLuxembourg.step === 5 && v11.quests.capDlr.step === 5 && v11.quests.capDlr.kehrbots === 4 && v11.quests.capNormandie.step === 4 && v11.currentMap === "dlr" &&
       v11.spawnsKilled["dlr:2"] === 2000 && v11.nodesTaken["guilis:huitre:0"] === 1000 && v11.flags.talkedTo.includes("christof:audun") && v11.flags.seen.includes("dlr:arrival")
   );
@@ -515,9 +515,9 @@ const compteTuiles = (m, t) => {
   );
   const spk = v11b({}, { spawnsKilled: { "audun:0": 5000, "soller:4": 6000 } });
   verifie("spawnsKilled « audun:<indice> » et « soller:<indice> » conservés", spk?.spawnsKilled["audun:0"] === 5000 && spk.spawnsKilled["soller:4"] === 6000);
-  // Une sauvegarde plus récente (v13) n'est jamais écrasée
-  stock.set("poulpette_save", JSON.stringify(base({ version: 14 })));
-  verifie("Sauvegarde v14 (plus récente) : non chargée et sauvée de côté", sm.load() === null && stock.has("poulpette_save_backup_v14"));
+  // Une sauvegarde plus récente (v15) n'est jamais écrasée
+  stock.set("poulpette_save", JSON.stringify(base({ version: 15 })));
+  verifie("Sauvegarde v15 (plus récente) : non chargée et sauvée de côté", sm.load() === null && stock.has("poulpette_save_backup_v15"));
 }
 
 // =============================================================================
@@ -747,7 +747,7 @@ console.log("A. Migration v10 -> v11");
   await ouvre(v10);
   await pause(6200); // autosave inconditionnelle (AUTOSAVE_INTERVAL = 5 s)
   const sv = await lireSave();
-  verifie("A. version 13 écrite", sv.version === 13, String(sv.version));
+  verifie("A. version 14 écrite", sv.version === 14, String(sv.version));
   verifie("A. capAudun et capMajorque par défaut", JSON.stringify(sv.quests?.capAudun) === JSON.stringify({ stage: "none", step: 0 }) && JSON.stringify(sv.quests?.capMajorque) === JSON.stringify({ stage: "none", step: 0 }), JSON.stringify([sv.quests?.capAudun, sv.quests?.capMajorque]));
   verifie(
     "A. progression intacte (niveau, XP, sac, quêtes, monstre mort)",

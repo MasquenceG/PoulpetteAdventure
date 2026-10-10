@@ -760,6 +760,7 @@ avec le game-master.
 | --- | --- | --- |
 | **Dernier appartement** | Centre de la carte, façade de brique | **Bâtiment accessible, ouvert dès le début, en deux cartes en enfilade.** La porte de la façade mène à l'**Entrée de l'immeuble** (`hallImmeuble`, rez-de-chaussée) : une rangée de **boîtes aux lettres** (zone tapable) dont l'une contient la **lettre de l'hôtel de Port de Sóller** (voir section 6), un **ascenseur en panne** (zone tapable, « Hors service ») et un **escalier** qui monte au **Dernier appartement** (étage, `dernierAppartement`) : une seule pièce, comme le Premier appartement de Normandie — vide, cartons empilés, un bureau pour le **Propriétaire**, une fenêtre sur la pluie. L'escalier fonctionne dans les deux sens. |
 | **Carrefour** (le magasin) | Bord de carte, côté route | **Bâtiment accessible** (grande enseigne, **nom gardé tel quel**, décision de l'utilisateur). Intérieur : rayons, caddies, caisse sans caissier ; le **Plant de tomate cerise** se prend au rayon jardinerie, tap, une seule fois (voir section 3). |
+| **O PÉTRIN D'AUDUN** (la boulangerie) | Est de la carte, maison de brique (tuiles (40,14)-(45,18), au sud du Carrefour), porte au centre du mur sud (42,18) | **Bâtiment accessible, facultatif, ouvert dès le début** (nom exact et casse de l'enseigne). Intérieur `boulangerieAudun` (14×9) : comptoir, présentoir de tartes aux mirabelles, four ; la **Boulangère** y tient la quête facultative des mirabelles (section 6). Liaison par `GameMap.links` (porte `Tile.DoorRoom`). |
 | **Arrêt de bus** | Bord de carte, côté opposé au verger | **Pas un bâtiment** : zone ouverte, comme à DLR. C'est là que Poulpette arrive et repart (bus présent en permanence). Une fois la lettre lue, **Majorque** y est proposé. |
 
 Chaque bâtiment accessible a sa porte au centre de son mur sud (`addDoor`),
@@ -809,6 +810,7 @@ game-master.
 | **Hôtel 5 étoiles** | Face à la baie, centre-est | **Bâtiment accessible, mais fermé tant que la paëlla n'est pas récupérée** : sa porte est posée en `Tile.DoorClosed` (solide, **aucun message**, même principe que le Rotomagus avec la terrine, `Soller.ts::unlockHotel`) et devient un vrai portail (`Tile.DoorHotel`) dès que la paëlla de poulet est dans le Sac. **Entrée très belle** : une réception vide (pas de réceptionniste), un canapé, un bar, etc. **Une seule porte** donne sur la **chambre 44** (les autres portes du hall sont du décor). |
 | **Chambre 44** | Intérieur de l'Hôtel (deuxième pièce en enfilade, comme la chambre de l'Appartement miteux : l'entrée mène à la chambre, la sortie de la chambre remonte au hall) | **Pas de verrou propre** (on n'y arrive que par l'Hôtel, donc avec la paëlla). **Bébé-Poulpette** s'y trouve, tant que `capMajorque.step < 4` : elle disparaît de la chambre une fois les retrouvailles faites (drapeau dans la sauvegarde, voir section 6). |
 | **Restaurant de paëlla** | Au bord de l'eau, côté plage | **Bâtiment accessible, ouvert dès l'arrivée.** Intérieur : nappes à carreaux, ardoise du jour, immense poêle à paëlla en cuisine ouverte. Une **paëlla de poulet** (objet légendaire) sur une table, et la **Serveuse**. Scène du gag : voir section 6. |
+| **Gelats Sóller** (stand de glace) | Promenade pavée, près du sable (tuiles solides (19,22) et (20,22)) | **Extérieur seulement : ni porte, ni intérieur.** Stand de 2 tuiles (sprite `prop_stand_glace`, posé par le moteur sur la carte peinte, qui ne le montre pas). Le **Glacier** se tient derrière (au nord) ; sa terrasse (le pavé au sud) est squattée par des Touristes (quête facultative, section 6). Deux Touristes de plus rôdent sur la terrasse (points 8 et 9 de `SOLLER_MONSTER_SPAWNS`, ajoutés à la fin). |
 | **Arrêt de bus** | Côté terre de la carte, à l'opposé de la mer | **Pas un bâtiment** : zone ouverte, où Poulpette arrive (bus présent en permanence). |
 
 **Décisions** :
@@ -1058,6 +1060,8 @@ flowchart LR
     Audun <-->|porte| HallImmeuble
     HallImmeuble <-->|escalier| DernierApp
     Audun <-->|porte| Carrefour
+    Boulangerie(["🥖 O PÉTRIN D'AUDUN<br/>intérieur, facultatif"])
+    Audun <-->|porte, facultative| Boulangerie
     Audun <-->|bus, proposé après la lettre de la boîte aux lettres| Soller
     Soller <-->|porte, débloquée par la paëlla| Hotel
     Hotel <-->|porte| Chambre44
@@ -1491,6 +1495,35 @@ courses, quartier tranquille — sont **rejetées** et supprimées).
   l'appartement, et leur courrier vient de Majorque.
 - **Récompense** : XP à fixer avec le game-master ; la vraie récompense
   narrative est la piste de Majorque. Pas de Beignet obligatoire.
+
+### Commerces facultatifs : « O PÉTRIN D'AUDUN » et « Gelats Sóller »
+
+Deux petits contenus **hors histoire** (aucune incidence sur les cinq quêtes
+« Cap sur… »), validés par l'utilisateur le 10 octobre 2026. ✅ **Implémentés
+en placeholders** (`BoulangerieAudunInterior.ts`, `Audun.ts`, `Soller.ts`,
+`Game.ts::talkToBoulangere` / `talkToGlacier` / `countCommerceKill`,
+`SAVE_VERSION` 14). Tous les textes sont provisoires (`TODO(narrative)`).
+
+**La boulangerie d'Audun-le-Tiche — « O PÉTRIN D'AUDUN »**
+- La **Boulangère** n'a plus de mirabelles à cause des Guêpes de mirabelle.
+  Première conversation : la quête démarre (3 répliques).
+- **Mirabelles** (`mirabelle`, empilable) : **lâchées à 100 % par les Guêpes de
+  mirabelle** chatouillées, tant que la quête n'est pas rendue et que le Sac
+  n'en contient pas déjà 3 (on peut donc chasser avant d'avoir parlé). Rien à
+  ramasser dans le verger.
+- **Remise** (3 mirabelles) : les mirabelles quittent le Sac, la **Tarte aux
+  mirabelles** (`tarte_mirabelle`, soin +3 PV au tap dans le Sac) y entre,
+  +10 XP. Avec 3 mirabelles à la première visite, remise enchaînée. Ensuite :
+  réplique de boucle.
+- Suivi : `quests.boulangerie` (`stage`, `step` 0/1/2).
+
+**Le stand de glace de Port de Sóller — « Gelats Sóller »**
+- Le **Glacier** (derrière son stand, extérieur) : des Touristes squattent sa
+  terrasse. Quête : chasser **2 Touristes**, comptés **après** l'acceptation.
+- **Remise** : **Glace à l'orange** (`glace_orange`, soin +2 PV), réplique sur
+  les oranges de Sóller, +10 XP. Ensuite : réplique de boucle.
+- Suivi : `quests.glacier` (`stage`, `step` 0/1/2, `touristes` 0 à 2).
+- Journal de quêtes : les deux entrées sont marquées « (facultatif) ».
 
 **Dialogues finaux (≤120 caractères par réplique, prêts à coller)** :
 
@@ -2092,6 +2125,20 @@ et à enrichir dès qu'un nom se fige.
 - **Carrefour** — le magasin d'Audun-le-Tiche, bâtiment accessible où se
   trouve le Plant de tomate cerise. **Nom gardé tel quel** (décision de
   l'utilisateur, malgré l'enseigne réelle). **Implémenté (placeholders).**
+- **O PÉTRIN D'AUDUN** — la boulangerie d'Audun-le-Tiche (nom exact, casse de
+  l'enseigne), bâtiment accessible facultatif. **Implémenté (placeholders).**
+- **Boulangère** *(nom du rôle)* — PNJ de O PÉTRIN D'AUDUN : quête facultative
+  des mirabelles. **Implémentée (placeholders).**
+- **Mirabelle** (`mirabelle`) — fruit lâché par les Guêpes de mirabelle,
+  empilable, à rapporter à la Boulangère (3).
+- **Tarte aux mirabelles** (`tarte_mirabelle`) — récompense de la Boulangère,
+  objet de soin (+3 PV).
+- **Gelats Sóller** — le stand de glace en extérieur de Port de Sóller (pas de
+  bâtiment). **Implémenté (placeholders).**
+- **Glacier** *(nom du rôle)* — PNJ de Gelats Sóller : quête facultative des
+  Touristes. **Implémenté (placeholders).**
+- **Glace à l'orange** (`glace_orange`) — récompense du Glacier, objet de soin
+  (+2 PV) ; les oranges de Sóller.
 - **Majorque** — nom de la destination révélée par la lettre de l'hôtel et
   proposée au bus d'Audun-le-Tiche ; la carte elle-même s'appelle
   **Port de Sóller**.

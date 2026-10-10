@@ -232,7 +232,10 @@ export enum Tile {
   WateringCan = 101,
   // Est de la Moselle : pont sur la rivière
   /** Tablier de planches du pont de la Moselle : non solide, sans ralentissement (contrairement à `Shallow`). */
-  Bridge = 102
+  Bridge = 102,
+  // Port de Sóller : stand de glace extérieur
+  /** Stand de glace « Gelats Sóller » (2 tuiles, sur la promenade) : solide, auvent et vitrine posés par le moteur (sprite ou placeholder). */
+  IceStand = 103
 }
 
 export const TILE_COLORS: Record<Tile, string> = {
@@ -338,7 +341,8 @@ export const TILE_COLORS: Record<Tile, string> = {
   [Tile.VegBeans]: "#5b3d27",
   [Tile.Wheelbarrow]: "#5aa84e", // herbe ; caisse et roue dessinées par Game.drawMap
   [Tile.WateringCan]: "#5aa84e",
-  [Tile.Bridge]: "#a8763e" // planches ; joints et rambardes dessinés par Game.drawMap
+  [Tile.Bridge]: "#a8763e", // planches ; joints et rambardes dessinés par Game.drawMap
+  [Tile.IceStand]: "#f3e2bd" // socle crème ; auvent et vitrine dessinés par Game.drawGlaceStand
 };
 
 export const SOLID_TILES: ReadonlySet<Tile> = new Set([
@@ -401,7 +405,8 @@ export const SOLID_TILES: ReadonlySet<Tile> = new Set([
   Tile.VegCarrot,
   Tile.VegBeans,
   Tile.Wheelbarrow,
-  Tile.WateringCan
+  Tile.WateringCan,
+  Tile.IceStand
 ]);
 
 /** Tuiles qui déclenchent une transition quand Poulpette marche dessus. */

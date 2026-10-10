@@ -112,6 +112,35 @@ export interface MoselleQuest {
   step: 0 | 1 | 2;
 }
 
+/** Quête facultative de la Boulangère d'Audun-le-Tiche (« O PÉTRIN D'AUDUN ») : 3 mirabelles lâchées par les Guêpes. */
+export interface BoulangerieQuest {
+  stage: QuestStage;
+  /**
+   * 0 = pas commencée
+   * 1 = acceptée : rapporter les mirabelles (leur nombre se lit dans le Sac)
+   * 2 = rendue : Tarte aux mirabelles reçue (`stage: "done"`)
+   */
+  step: 0 | 1 | 2;
+}
+
+/** Quête facultative du Glacier de Port de Sóller (stand « Gelats Sóller ») : chasser 2 Touristes de sa terrasse. */
+export interface GlacierQuest {
+  stage: QuestStage;
+  /**
+   * 0 = pas commencée
+   * 1 = acceptée : Touristes comptés APRÈS l'acceptation (`touristes`)
+   * 2 = rendue : Glace à l'orange reçue (`stage: "done"`)
+   */
+  step: 0 | 1 | 2;
+  /** Touristes chassés depuis l'acceptation, de 0 à `GLACIER_TOURISTES`. */
+  touristes: number;
+}
+
+/** Mirabelles à rapporter à la Boulangère. */
+export const BOULANGERIE_MIRABELLES = 3;
+/** Touristes à chasser de la terrasse du Glacier. */
+export const GLACIER_TOURISTES = 2;
+
 /** Nombre de Kehrbots et de Chariots fous à chatouiller pour « nettoyer » DLR (= points d'apparition de `Dlr.ts`). */
 export const DLR_KEHRBOTS = 4;
 export const DLR_CHARIOTS = 2;
@@ -149,7 +178,8 @@ export type MapId =
   | "chambrePoulpette"
   | "deuxiemeChambre"
   | "bureauMoselle"
-  | "salleDeBain";
+  | "salleDeBain"
+  | "boulangerieAudun";
 
 export interface SaveData {
   version: number;
@@ -166,6 +196,8 @@ export interface SaveData {
     capAudun: AudunQuest;
     capMajorque: MajorqueQuest;
     capMoselle: MoselleQuest;
+    boulangerie: BoulangerieQuest;
+    glacier: GlacierQuest;
   };
   /**
    * Objets légendaires déjà installés dans la maison de la Moselle (voir
@@ -197,7 +229,7 @@ export const SAVE_STORAGE_KEY = "poulpette_save";
 const STORAGE_KEY = SAVE_STORAGE_KEY;
 
 /** Version courante du format de sauvegarde. */
-export const SAVE_VERSION = 13;
+export const SAVE_VERSION = 14;
 
 /**
  * Migrations : à chaque changement de format, ajouter une entrée
@@ -420,6 +452,20 @@ const MIGRATIONS: Record<number, Migration> = {
     ...old,
     version: 13,
     maisonObjets: []
+  }),
+  // v13 -> v14 : deux quêtes facultatives (boulangerie d'Audun-le-Tiche,
+  // stand de glace de Port de Sóller). Les nouveaux objets (mirabelle,
+  // tarte_mirabelle, glace_orange) et la nouvelle carte (boulangerieAudun) sont
+  // des ajouts purs d'`ItemId`/`MapId`. Aucune quête commencée pour les
+  // sauvegardes existantes.
+  13: (old) => ({
+    ...old,
+    version: 14,
+    quests: {
+      ...((old.quests ?? {}) as Record<string, unknown>),
+      boulangerie: { stage: "none", step: 0 },
+      glacier: { stage: "none", step: 0, touristes: 0 }
+    }
   })
 };
 
@@ -545,6 +591,27 @@ function sanitizeCapMoselle(v: Record<string, unknown>): MoselleQuest {
   return { stage, step: step as 0 | 1 | 2 };
 }
 
+/** Quête de la Boulangère : étape et état cohérents (rendue = terminée). */
+function sanitizeBoulangerie(v: Record<string, unknown>): BoulangerieQuest {
+  const stage = sanitizeStage(v.stage);
+  let step = clampInt(v.step, 0, 2, 0);
+  if (stage === "none") step = 0;
+  else if (stage === "active" && step === 0) step = 1;
+  else if (stage === "done" || step === 2) return { stage: "done", step: 2 };
+  return { stage, step: step as 0 | 1 | 2 };
+}
+
+/** Quête du Glacier : étape, état et compteur de Touristes cohérents (rendue = terminée, compteur plein). */
+function sanitizeGlacier(v: Record<string, unknown>): GlacierQuest {
+  const stage = sanitizeStage(v.stage);
+  let step = clampInt(v.step, 0, 2, 0);
+  const touristes = clampInt(v.touristes, 0, GLACIER_TOURISTES, 0);
+  if (stage === "none") return { stage, step: 0, touristes: 0 };
+  if (stage === "done" || step === 2) return { stage: "done", step: 2, touristes: GLACIER_TOURISTES };
+  if (step === 0) step = 1;
+  return { stage, step: step as 0 | 1 | 2, touristes };
+}
+
 /** Cartes connues de la sauvegarde (hors « guilis », valeur de repli). */
 const KNOWN_MAPS: ReadonlySet<string> = new Set<MapId>([
   "dodo",
@@ -578,7 +645,8 @@ const KNOWN_MAPS: ReadonlySet<string> = new Set<MapId>([
   "chambrePoulpette",
   "deuxiemeChambre",
   "bureauMoselle",
-  "salleDeBain"
+  "salleDeBain",
+  "boulangerieAudun"
 ]);
 
 /**
@@ -636,6 +704,8 @@ function sanitize(data: Record<string, unknown>): SaveData {
   const ca = (quests.capAudun ?? {}) as Record<string, unknown>;
   const cm = (quests.capMajorque ?? {}) as Record<string, unknown>;
   const cmo = (quests.capMoselle ?? {}) as Record<string, unknown>;
+  const qb = (quests.boulangerie ?? {}) as Record<string, unknown>;
+  const qg = (quests.glacier ?? {}) as Record<string, unknown>;
 
   const f = (data.flags ?? {}) as Record<string, unknown>;
   const talkedTo = Array.isArray(f.talkedTo)
@@ -673,7 +743,9 @@ function sanitize(data: Record<string, unknown>): SaveData {
       capDlr: sanitizeCapDlr(cd),
       capAudun: sanitizeCapAudun(ca),
       capMajorque: sanitizeCapMajorque(cm),
-      capMoselle: sanitizeCapMoselle(cmo)
+      capMoselle: sanitizeCapMoselle(cmo),
+      boulangerie: sanitizeBoulangerie(qb),
+      glacier: sanitizeGlacier(qg)
     },
     maisonObjets,
     nodesTaken: sanitizeTimestamps(data.nodesTaken),

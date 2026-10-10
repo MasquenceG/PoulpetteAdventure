@@ -30,14 +30,20 @@ export const MAP_NAME_HALL_IMMEUBLE = "Entrée de l'immeuble";
 export const MAP_NAME_DERNIER_APPARTEMENT = "Dernier appartement";
 /** Nom de la carte intérieure (le supermarché). */
 export const MAP_NAME_CARREFOUR = "Carrefour";
+/** Nom de la carte intérieure (la boulangerie, facultative). Nom exact : casse de l'enseigne. */
+export const MAP_NAME_BOULANGERIE = "O PÉTRIN D'AUDUN";
 
 /** Étiquette du bâtiment sur la carte extérieure. */
 export const BUILDING_NAME_DERNIER_APPARTEMENT = "Dernier appartement";
 /** Étiquette du bâtiment sur la carte extérieure. */
 export const BUILDING_NAME_CARREFOUR = "Carrefour";
+/** Étiquette (et enseigne à peindre) de la boulangerie sur la carte extérieure. */
+export const BUILDING_NAME_BOULANGERIE = "O PÉTRIN D'AUDUN";
 
 /** Nom du PNJ (aussi le titre de sa boîte de dialogue). */
 export const NAME_PROPRIETAIRE = "Propriétaire";
+/** Nom du PNJ de la boulangerie (aussi le titre de sa boîte de dialogue). */
+export const NAME_BOULANGERE = "Boulangère";
 
 // ###########################################################################
 // PENSÉES DE POULPETTE (narration : personne ne lui répond)
@@ -121,8 +127,44 @@ export const PROPRIETAIRE_AFTER = [
 ];
 
 // ###########################################################################
+// BOULANGÈRE (« O PÉTRIN D'AUDUN », quête facultative des mirabelles)
+// ###########################################################################
+
+// TODO(narrative) : tous les textes de la boulangerie sont provisoires (contenu facultatif ajouté hors histoire).
+
+/** Quand : première conversation (quête pas commencée). La quête facultative démarre à la fin. */
+export const BOULANGERE_INTRO = [
+  "Boulangère : Bonjour, petite pieuvre ! Ici, c'est « O PÉTRIN D'AUDUN ».",
+  "Boulangère : Plus une seule tarte aux mirabelles ! Les Guêpes du verger ont tout pris.",
+  "Boulangère : Rapporte-moi 3 mirabelles et je te fais une tarte. Chatouille les Guêpes, elles en lâchent !"
+];
+/** Quand : quête en cours, moins de 3 mirabelles dans le Sac. */
+export const BOULANGERE_IN_PROGRESS = [
+  "Boulangère : Alors, ces mirabelles ? Les Guêpes volent autour du verger, au nord-ouest !"
+];
+/** Quand : quête en cours, 3 mirabelles dans le Sac. La Tarte aux mirabelles est donnée à la fin. La dernière réplique est celle de Poulpette. */
+export const BOULANGERE_TURN_IN = [
+  "Boulangère : Trois belles mirabelles ! Dorées, sucrées… Je file au four !",
+  "Boulangère : Et voilà, une tarte aux mirabelles toute chaude pour toi !",
+  "Poulpette : Miam ! Merci !"
+];
+/** Quand : quête rendue. Réplique de boucle. */
+export const BOULANGERE_DONE = [
+  "Boulangère : Ma tarte aux mirabelles, c'est le secret d'Audun. Reviens quand tu veux !"
+];
+
+// ###########################################################################
 // BANDEAUX D'INDICE
 // ###########################################################################
+
+/** Quand : fin de BOULANGERE_INTRO (la quête facultative démarre). */
+export const HINT_BOULANGERIE_START = "Quête facultative : rapporte 3 mirabelles à la Boulangère.";
+/** Quand : 3 mirabelles dans le Sac, quête en cours. */
+export const HINT_MIRABELLES_ENOUGH = "Trois mirabelles : retourne voir la Boulangère !";
+/** Quand : 3 mirabelles dans le Sac, quête pas encore commencée. */
+export const HINT_MIRABELLES_NUDGE = "Trois mirabelles… la boulangerie d'Audun en cherche !";
+/** Quand : fin de BOULANGERE_TURN_IN (l'objet part dans le Sac : mini-sac dessiné au bout du bandeau). */
+export const HINT_GOT_TARTE = "Tu as reçu : Tarte aux mirabelles.";
 
 /** Quand : fin de AUDUN_ARRIVAL. */
 export const HINT_AUDUN_GO_APARTMENT = "Direction : le Dernier appartement, au centre !";

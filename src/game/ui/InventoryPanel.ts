@@ -3,10 +3,14 @@ import { LEVEL_CAP, statsForLevel, xpForLevel } from "../stats";
 import type { Player } from "../entities/Player";
 import type { PanelPointerPhase } from "../input/TouchControls";
 import {
+  BOULANGERIE_MIRABELLES,
   DLR_CHARIOTS,
   DLR_KEHRBOTS,
+  GLACIER_TOURISTES,
   type AudunQuest,
+  type BoulangerieQuest,
   type DlrQuest,
+  type GlacierQuest,
   type LuxembourgQuest,
   type MajorqueQuest,
   type MoselleQuest,
@@ -95,7 +99,10 @@ const BAG_SECTIONS = [
       "cle_appartement",
       "cle_airbnb",
       "cle_boite_aux_lettres",
-      "lettre_hotel_soller"
+      "lettre_hotel_soller",
+      "mirabelle",
+      "tarte_mirabelle",
+      "glace_orange"
     ]
   },
   {
@@ -122,7 +129,10 @@ const ITEM_SPRITES: Record<ItemId, SpriteId> = {
   cle_boite_aux_lettres: "item_cle_boite_aux_lettres",
   lettre_hotel_soller: "item_lettre_hotel_soller",
   plant_tomate_cerise: "item_plant_tomate_cerise",
-  paella_poulet: "item_paella_poulet"
+  paella_poulet: "item_paella_poulet",
+  mirabelle: "item_mirabelle",
+  tarte_mirabelle: "item_tarte_mirabelle",
+  glace_orange: "item_glace_orange"
 };
 
 /** États de quêtes lus par les définitions (un objet unique muté à chaque image, sans allocation). */
@@ -135,6 +145,10 @@ interface QuestSources {
   capAudun: AudunQuest;
   capMajorque: MajorqueQuest;
   capMoselle: MoselleQuest;
+  boulangerie: BoulangerieQuest;
+  glacier: GlacierQuest;
+  /** Sac (les mirabelles se comptent dans le Sac) : référence, jamais copiée. */
+  inventory: Inventory;
 }
 
 /** Une étape d'une quête : libellé (fixe, ou calculé avec un compteur) et état. */
@@ -321,6 +335,36 @@ const QUEST_DEFS: QuestDef[] = [
     ],
     next: (s) => (s.capMoselle.step === 1 ? Q.QUEST_MOSELLE_NEXT_HOUSE : null),
     key: (s) => stageCode(s.capMoselle.stage) * 100 + s.capMoselle.step
+  },
+  {
+    // Quête facultative d'Audun-le-Tiche : 3 mirabelles lâchées par les Guêpes (voir text/quetes.ts).
+    title: Q.QUEST_BOULANGERIE_TITLE,
+    visible: (s) => s.boulangerie.stage !== "none",
+    finished: (s) => s.boulangerie.stage === "done",
+    shown: () => 1,
+    steps: [
+      {
+        label: (s) => Q.questBoulangerieStepMirabelles(Math.min(s.inventory.mirabelle ?? 0, BOULANGERIE_MIRABELLES), BOULANGERIE_MIRABELLES),
+        done: (s) => (s.inventory.mirabelle ?? 0) >= BOULANGERIE_MIRABELLES
+      }
+    ],
+    next: (s) => ((s.inventory.mirabelle ?? 0) >= BOULANGERIE_MIRABELLES ? Q.QUEST_BOULANGERIE_NEXT_TURN_IN : null),
+    key: (s) => stageCode(s.boulangerie.stage) * 1000 + Math.min(s.inventory.mirabelle ?? 0, 99)
+  },
+  {
+    // Quête facultative de Port de Sóller : 2 Touristes chassés de la terrasse du Glacier.
+    title: Q.QUEST_GLACIER_TITLE,
+    visible: (s) => s.glacier.stage !== "none",
+    finished: (s) => s.glacier.stage === "done",
+    shown: () => 1,
+    steps: [
+      {
+        label: (s) => Q.questGlacierStepTouristes(s.glacier.touristes, GLACIER_TOURISTES),
+        done: (s) => s.glacier.touristes >= GLACIER_TOURISTES
+      }
+    ],
+    next: (s) => (s.glacier.touristes >= GLACIER_TOURISTES ? Q.QUEST_GLACIER_NEXT_TURN_IN : null),
+    key: (s) => stageCode(s.glacier.stage) * 1000 + Math.min(s.glacier.touristes, 99)
   }
 ];
 
@@ -516,7 +560,10 @@ export class InventoryPanel {
     capDlr: { stage: "none", step: 0, kehrbots: 0, chariots: 0 },
     capAudun: { stage: "none", step: 0 },
     capMajorque: { stage: "none", step: 0 },
-    capMoselle: { stage: "none", step: 0 }
+    capMoselle: { stage: "none", step: 0 },
+    boulangerie: { stage: "none", step: 0 },
+    glacier: { stage: "none", step: 0, touristes: 0 },
+    inventory: {}
   };
   /** Retrait du texte après chaque marque (repli sans habillage : largeur du glyphe, mesurée à la construction). */
   private readonly markIndent = [0, 0, 0, 0];
@@ -756,6 +803,8 @@ export class InventoryPanel {
     capAudun: AudunQuest,
     capMajorque: MajorqueQuest,
     capMoselle: MoselleQuest,
+    boulangerie: BoulangerieQuest,
+    glacier: GlacierQuest,
     sprites?: SpriteBank
   ): void {
     if (!this.open) return;
@@ -811,7 +860,7 @@ export class InventoryPanel {
     // Fenêtre de contenu, puis contenu (mesuré/mis en cache si besoin)
     this.layoutWindow();
     if (this.tab !== "poulpette") {
-      this.ensureRows(ctx, inventory, welcome, voyage, capNormandie, capLuxembourg, capDlr, capAudun, capMajorque, capMoselle);
+      this.ensureRows(ctx, inventory, welcome, voyage, capNormandie, capLuxembourg, capDlr, capAudun, capMajorque, capMoselle, boulangerie, glacier);
       this.maxScroll = Math.max(0, this.contentH - this.winH);
       if (this.scroll > this.maxScroll) this.scroll = this.maxScroll;
       if (this.scroll < 0) this.scroll = 0;
@@ -1044,7 +1093,9 @@ export class InventoryPanel {
     capDlr: DlrQuest,
     capAudun: AudunQuest,
     capMajorque: MajorqueQuest,
-    capMoselle: MoselleQuest
+    capMoselle: MoselleQuest,
+    boulangerie: BoulangerieQuest,
+    glacier: GlacierQuest
   ): void {
     const q = this.qsrc;
     q.welcome = welcome;
@@ -1055,6 +1106,9 @@ export class InventoryPanel {
     q.capAudun = capAudun;
     q.capMajorque = capMajorque;
     q.capMoselle = capMoselle;
+    q.boulangerie = boulangerie;
+    q.glacier = glacier;
+    q.inventory = inventory;
 
     // Empreinte du contenu de l'onglet courant
     const now = this.sigNow;
