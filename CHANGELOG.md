@@ -9,6 +9,24 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-10 — branche `claude/maison-objets` : installer les six objets légendaires dans la maison de la Moselle
+
+- **Fonctionnalité** : DST de math (chambre du couple), terrine et paëlla
+  (îlot de la cuisine du salon), veste (mur d'entrée du salon), PC (PC portable
+  gris du bureau), plant de tomate cerise (carré de tomates du potager).
+  Silhouette noire + « ? » tant que non posé ; tap avec l'objet dans le Sac :
+  fondu au noir (jamais deux fondus) puis objet posé et retiré du Sac ; objet
+  posé tapable (réplique courte, `TODO(narrative)`). Placeholders, icônes `item_*`
+  utilisées comme sprite si livrées. Tous les emplacements sont des cases déjà
+  solides. `src/game/world/MaisonObjets.ts`, `Game.ts::tapMaisonObjet` /
+  `drawMaisonObjets`.
+- **Sauvegarde v13** : champ `maisonObjets` (migration v12 -> v13, sanitizer :
+  un objet posé n'est jamais dans le Sac). Les tests « a-t-il l'objet »
+  (déblocages de Normandie, tables et rayons repris, veste) passent par
+  `Game.hasItem` (Sac OU posé).
+- **/debug** : interrupteurs « Objets posés » et deux scénarios « Maison ».
+- Test de fumée : `scripts/smoke_maison_objets.mjs`.
+
 ### 2026-10-10 — branche `claude/avant-plan` : avant-plan 2.5D (moteur)
 
 - `src/game/render/AvantPlan.ts` : pièces d'avant-plan (haut des arbres, toits) lues dans `map_X_avant.png` + `map_X_avant.json`, dessinées après les entités, en coordonnées monde entières, culling par la caméra, tableaux à plat sans allocation par image. Atlas chargé à la demande à l'entrée de la carte et lâché à sa sortie ; absent, non déclaré dans `assets.json` ou invalide = rendu inchangé, aucune requête.

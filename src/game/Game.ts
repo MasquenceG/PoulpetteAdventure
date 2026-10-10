@@ -1879,7 +1879,10 @@ export class Game {
       }
       this.audio.play("ui");
       this.startFade(() => {
-        if (removeItem(this.inventory, o.id, 1)) this.maisonObjets.add(o.id);
+        if (removeItem(this.inventory, o.id, 1)) {
+          this.maisonObjets.add(o.id);
+          delete this.inventory[o.id]; // pas de « 0 » : l'objet n'est plus du tout dans le Sac
+        }
         this.audio.play("pickup");
         this.showHint(MAISON_OBJET_POSE, 3);
         this.saveNow();
