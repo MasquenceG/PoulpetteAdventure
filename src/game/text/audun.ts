@@ -104,20 +104,20 @@ export const MAJORQUE_DEPART = ["Poulpette remonte dans le bus, direction Majorq
 /** Quand : première conversation (étape 1). Il donne la clé de la boîte aux lettres. Première réplique : Poulpette. */
 export const PROPRIETAIRE_BEFORE = [
   "Poulpette : Bonjour ! Je cherche un couple, chatChoux et Choupisson.",
-  "Hmm, hmm. Un couple ? Oui, ils sont partis ce matin.",
-  "Hmm, hmm. Ils ont rendu l'appartement. Il est tout vide.",
+  "Un couple ? Oui, ils sont partis il y a un moment.",
+  "Ils ont rendu l'appartement.",
   "Mais leur courrier arrive toujours. Tiens, la clé de la boîte.",
   "Elle est en bas, dans l'entrée. Regarde dedans, petite pieuvre."
 ];
 /** Quand : Poulpette a la clé mais n'a pas encore ouvert la boîte (étape 2). */
 export const PROPRIETAIRE_DURING = [
-  "Hmm, hmm. La boîte aux lettres est en bas, dans l'entrée.",
+  "La boîte aux lettres est en bas, dans l'entrée.",
   "Tu as la clé. Il n'y a plus qu'à tourner !"
 ];
 /** Quand : la lettre est lue (étape 3 et suivantes). Réplique de boucle. */
 export const PROPRIETAIRE_AFTER = [
-  "Hmm, hmm. Une lettre de Majorque ? File vite, petite pieuvre !",
-  "Le bus t'attend. Bon voyage !"
+  "Je suis stupide",
+  "Hein quoi ?"
 ];
 
 // ###########################################################################
