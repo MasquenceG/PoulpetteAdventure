@@ -111,7 +111,7 @@ function sauvegarde(carte, pos) {
     version: M.SAVE_VERSION,
     currentMap: carte,
     player: { x: pos.x, y: pos.y, hp: 20, level: 5, xp: 200 },
-    inventory: { dst_math: 1, terrine: 1, cle_appartement: 1, veste_choupisson: 1, cle_airbnb: 1, pc_minecraft: 1 },
+    inventory: { dst_math: 1, terrine: 1, cle_appartement: 1, veste_choupisson: 1, cle_airbnb: 1, pc_minecraft: 1, paella_poulet: 1 },
     house: { level: 1 },
     quests: {
       welcome: { stage: "done", kills: 3, shells: 3 },

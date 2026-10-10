@@ -94,6 +94,34 @@ local DECOR = {
 for _, b in ipairs(DECOR) do fillRect(b.x0, b.y0, b.x1, b.y1, OchreWall) end
 set(55, 38, Bus)
 
+-- Hauts-fonds (Soller.ts : addShallowShoreline(3)) : l'eau a 3 cases ou moins
+-- (distance euclidienne) d'une case non-eau devient Tile.Shallow (15) dans le
+-- jeu. Ici `tiles` reste en Water pour le dessin de la mer (le degrade peint
+-- couvre deja ces cases : turquoise puis bleu clair jusqu'a ~96 px du sable) ;
+-- le controle 1 compare la grille du jeu avec Water -> Shallow applique.
+-- Hors carte = pas de terre (comme GameMap.get cote jeu).
+local Shallow = 15
+local SHALLOW = {}
+do
+  local R = 3
+  for y = 0, TH - 1 do
+    for x = 0, TW - 1 do
+      if tiles[y * TW + x] == Water then
+        local near = false
+        for dy = -R, R do
+          for dx = -R, R do
+            if dx * dx + dy * dy <= R * R then
+              local nx, ny = x + dx, y + dy
+              if nx >= 0 and ny >= 0 and nx < TW and ny < TH and tiles[ny * TW + nx] ~= Water then near = true end
+            end
+          end
+        end
+        if near then SHALLOW[y * TW + x] = true end
+      end
+    end
+  end
+end
+
 -- controle 1 : grille identique a celle du jeu (grille_soller.json, ou grille=<json>)
 do
   local path = app.params.grille
@@ -107,7 +135,8 @@ do
   local i, ecarts = 0, {}
   for v in list:gmatch("%d+") do
     local t = tonumber(v)
-    if tiles[i] ~= t then ecarts[#ecarts + 1] = string.format("(%d,%d) jeu=%d script=%d", i % TW, i // TW, t, tiles[i] or -1) end
+    local attendu = SHALLOW[i] and Shallow or tiles[i]
+    if attendu ~= t then ecarts[#ecarts + 1] = string.format("(%d,%d) jeu=%d script=%d", i % TW, i // TW, t, attendu or -1) end
     i = i + 1
   end
   if i ~= TW * TH then error("grille : " .. i .. " cases au lieu de " .. TW * TH, 0) end

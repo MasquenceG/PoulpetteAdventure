@@ -1073,7 +1073,17 @@ asset) ; chaque entité garde son chemin sprite (planches déclarées dans
       uniques ; la lettre se relit d'un tap dans le Sac), `plant_tomate_cerise`
       et `paella_poulet` (légendaires uniques, section « Objets légendaires »).
       Sauvegarde à `capAudun.step >= 2` / `>= 3` : clé / lettre redonnées au
-      chargement.
+      chargement.- [x] **Hôtel de Port de Sóller fermé sans la paëlla** (sans message, comme le
+      Rotomagus avec la terrine) : porte posée en `Tile.DoorClosed`, basculée en
+      `Tile.DoorHotel` par `Soller.ts::unlockHotel()` dès `paella_poulet > 0`
+      (ramassage et chargement, donc aussi les sauvegardes existantes). Aucun
+      changement de format de sauvegarde. Grille de `map_soller` régénérée
+      (`soller.lua` : `DoorClosed`), scénarios `/debug` à jour.
+- [x] **Hauts-fonds à Port de Sóller** : `addShallowShoreline(3)` en fin de
+      `Soller.ts::generate` (~130 cases `Tile.Shallow` le long du sable, ×0,72) ;
+      l'eau au large reste solide. La Méduse reste en eau profonde
+      (`leavesWater` inchangé). `soller.lua` compare la grille en appliquant la
+      même règle (PNG inchangé, le dégradé peint couvre déjà la bande).
 - [x] Quêtes suivies « Cap sur Audun-le-Tiche » (`capAudun`, 4 étapes) et
       « Cap sur Majorque » (`capMajorque`, 5 étapes), `SAVE_VERSION` 11 +
       migration 10 → 11 (`sanitizeCapAudun`, `sanitizeCapMajorque`), entrées

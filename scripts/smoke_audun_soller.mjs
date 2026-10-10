@@ -83,7 +83,7 @@ export { RestaurantPaellaInterior } from ${src("world/RestaurantPaellaInterior.t
 export { Dlr } from ${src("world/Dlr.ts")};
 export { Monster, MONSTER_KINDS } from ${src("entities/Monster.ts")};
 export { SaveManager, SAVE_VERSION } from ${src("save/SaveManager.ts")};
-export { Tile, SOLID_TILES, PORTAL_TILES } from ${src("constants.ts")};
+export { Tile, SOLID_TILES, PORTAL_TILES, TILE_SPEED } from ${src("constants.ts")};
 export { ITEMS } from ${src("items.ts")};`
 );
 await build({ entryPoints: [join(tmp, "entry.ts")], bundle: true, format: "esm", platform: "node", outfile: join(tmp, "out.mjs"), logLevel: "error", absWorkingDir: racine });
@@ -205,19 +205,54 @@ const compteTuiles = (m, t) => {
   verifie("Sóller : petite plage de sable le long de l'eau", sable > 60, String(sable));
   verifie("Sóller : pavé chaud sur la promenade", soller.get(20, 12) === Tile.WarmPavement || soller.get(16, 12) === Tile.WarmPavement);
   const dh = compteTuiles(soller, Tile.DoorHotel), dr = compteTuiles(soller, Tile.DoorRestaurant);
-  verifie("Sóller : une porte d'hôtel, au centre du mur sud (35,19)", dh.length === 1 && dh[0][0] === 35 && dh[0][1] === 19, JSON.stringify(dh));
-  verifie("Sóller : une porte de restaurant, au centre du mur sud (22,33)", dr.length === 1 && dr[0][0] === 22 && dr[0][1] === 33, JSON.stringify(dr));
-  verifie("Sóller : aucun verrou (aucune DoorClosed)", compteTuiles(soller, Tile.DoorClosed).length === 0);
+  // État au chargement : la porte de l'Hôtel est posée fermée (DoorClosed, solide, aucun message)
+  // jusqu'à unlockHotel() ; celle du Restaurant est ouverte d'emblée.
+  const dc0 = compteTuiles(soller, Tile.DoorClosed);
+  verifie("Sóller : porte de l'hôtel posée fermée (DoorClosed) au centre du mur sud (35,19), aucun DoorHotel", dh.length === 0 && dc0.length === 1 && dc0[0][0] === 35 && dc0[0][1] === 19, JSON.stringify({ dh, dc0 }));
+  verifie("Sóller : DoorClosed est solide (aucun portail sous les pieds)", M.SOLID_TILES.has(Tile.DoorClosed) && soller.hotelUnlocked === false);
+  verifie("Sóller : une porte de restaurant, au centre du mur sud (22,33), ouverte d'emblée", dr.length === 1 && dr[0][0] === 22 && dr[0][1] === 33 && !M.SOLID_TILES.has(Tile.DoorRestaurant), JSON.stringify(dr));
   const bus = compteTuiles(soller, Tile.Bus);
   verifie("Sóller : un seul arrêt de bus, côté terre (55,38)", bus.length === 1 && bus[0][0] === 55 && bus[0][1] === 38, JSON.stringify(bus));
   verifie("Sóller : arrivée libre au-dessus du bus", !soller.collides(soller.spawn.x, soller.spawn.y, R));
   const dep = soller.spawn;
   verifie("Sóller : pied de l'hôtel atteignable depuis le bus", atteignable(soller, dep, hotelB.outsideSpawn));
-  verifie("Sóller : porte de l'hôtel franchissable", atteignable(soller, dep, { x: hotelB.doorX, y: hotelB.doorY }));
+  verifie("Sóller : porte de l'hôtel infranchissable tant que la paëlla n'est pas prise", !atteignable(soller, dep, { x: hotelB.doorX, y: hotelB.doorY }));
+  // unlockHotel() : DoorClosed -> DoorHotel, idempotente (la carte reste ainsi ouverte pour la suite du script)
+  soller.unlockHotel();
+  soller.unlockHotel();
+  const dhApres = compteTuiles(soller, Tile.DoorHotel);
+  verifie("Sóller : unlockHotel() pose DoorHotel (35,19), plus aucune DoorClosed, idempotente", soller.hotelUnlocked === true && dhApres.length === 1 && dhApres[0][0] === 35 && dhApres[0][1] === 19 && compteTuiles(soller, Tile.DoorClosed).length === 0 && !M.SOLID_TILES.has(Tile.DoorHotel), JSON.stringify(dhApres));
+  verifie("Sóller : porte de l'hôtel franchissable une fois ouverte", atteignable(soller, dep, { x: hotelB.doorX, y: hotelB.doorY }));
   verifie("Sóller : pied du restaurant atteignable", atteignable(soller, dep, restoB.outsideSpawn));
   verifie("Sóller : porte du restaurant franchissable", atteignable(soller, dep, { x: restoB.doorX, y: restoB.doorY }));
   verifie("Sóller : l'eau est solide pour Poulpette (elle reste sur la berge)", M.SOLID_TILES.has(Tile.Water));
   for (const s of M.SOLLER_MONSTER_SPAWNS.filter((q) => q.kind === "touriste")) verifie(`Sóller : touriste(${s.tx},${s.ty}) atteignable`, atteignable(soller, dep, centre(s.tx, s.ty)));
+
+  // Hauts-fonds : l'eau à 3 tuiles ou moins du sable est Tile.Shallow (praticable, ralentit) ;
+  // plus au large, Tile.Water reste solide. Sable, promenade et points utiles inchangés.
+  let sansSable = 0, basHaut = 0, bandeKo = [], largeKo = [], nShallow = 0;
+  for (let y = 1; y <= 42; y++) {
+    let xs = 0;
+    while (xs < 60 && soller.get(xs, y) !== Tile.Sand) xs++; // premier sable de la ligne
+    if (xs >= 60) { sansSable++; continue; }
+    for (let k = 1; k <= 3; k++) if (soller.get(xs - k, y) !== Tile.Shallow) bandeKo.push(`(${xs - k},${y})`);
+    if (soller.get(xs - 4, y) !== Tile.Water || soller.get(0, y) !== Tile.Water) largeKo.push(`(${xs - 4},${y})`);
+  }
+  for (let y = 0; y < 44; y++) for (let x = 0; x < 60; x++) if (soller.get(x, y) === Tile.Shallow) nShallow++;
+  verifie("Sóller hauts-fonds : chaque ligne a 3 cases Shallow collées au sable", sansSable === 0 && bandeKo.length === 0, bandeKo.slice(0, 6).join(" "));
+  verifie("Sóller hauts-fonds : au large (4e case et colonne 0) l'eau profonde reste Water", largeKo.length === 0, largeKo.slice(0, 6).join(" "));
+  verifie("Sóller hauts-fonds : Shallow n'est pas solide et ralentit comme ailleurs (TILE_SPEED 0,72)", !M.SOLID_TILES.has(Tile.Shallow) && M.TILE_SPEED[Tile.Shallow] > 0.5 && M.TILE_SPEED[Tile.Shallow] < 1 && M.SOLID_TILES.has(Tile.Water), `${nShallow} cases`);
+  verifie("Sóller hauts-fonds : bande de 100 à 140 cases le long de la plage", nShallow >= 100 && nShallow <= 140, String(nShallow));
+  // Poulpette entre depuis la plage dans les hauts-fonds, en ressort, et s'arrête au large
+  const yb = 22, xs0 = (() => { let x = 0; while (soller.get(x, yb) !== Tile.Sand) x++; return x; })();
+  verifie("Sóller hauts-fonds : de la plage on entre dans la bande (cercle libre sur la 1re et la 3e case)", !soller.collides((xs0 - 0.5) * T, (yb + 0.5) * T, R) && !soller.collides((xs0 - 2.5) * T, (yb + 0.5) * T, R));
+  verifie("Sóller hauts-fonds : l'eau profonde au-delà bloque (cercle collé à la 4e case)", soller.collides((xs0 - 3.9) * T, (yb + 0.5) * T, R + 4));
+  verifie("Sóller hauts-fonds : joignables depuis le bus et on en revient (aller-retour BFS)", atteignable(soller, dep, centre(xs0 - 3, yb)) && atteignable(soller, centre(xs0 - 3, yb), dep));
+  verifie("Sóller hauts-fonds : aucun point utile modifié (bus, portes, spawns Touristes en pavé)", soller.get(55, 38) === Tile.Bus && soller.get(22, 33) === Tile.DoorRestaurant && M.SOLLER_MONSTER_SPAWNS.filter((q) => q.kind === "touriste").every((q) => soller.get(q.tx, q.ty) === Tile.WarmPavement || soller.get(q.tx, q.ty) === Tile.Sand));
+  verifie("Sóller hauts-fonds : aucune Méduse n'apparaît dans les hauts-fonds, ni à moins de 3 cases", M.SOLLER_MONSTER_SPAWNS.filter((q) => q.kind === "meduse").every((q) => {
+    for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) if (soller.get(q.tx + dx, q.ty + dy) === Tile.Shallow) return false;
+    return soller.get(q.tx, q.ty) === Tile.Water;
+  }));
 }
 
 // 1c. Intérieurs
@@ -875,7 +910,32 @@ console.log("B. Chaîne DLR -> Audun-le-Tiche -> Port de Sóller");
   const sS = await etat();
   verifie("B. Poulpette arrive à côté de l'arrêt de bus de Sóller", sS?.map === "soller" && Math.abs(sS.x - soller.spawn.x) < 40 && Math.abs(sS.y - soller.spawn.y) < 40, JSON.stringify(sS));
 
-  // 6. Hôtel -> chambre 44 -> Bébé-Poulpette
+  // 6a. L'Hôtel est fermé sans la paëlla : porte solide, aucun message, aucun changement de carte
+  await marcheVers({ x: hotelB.outsideSpawn.x, y: hotelB.outsideSpawn.y });
+  await joystick(0, -1, 1);
+  await pause(1800);
+  await lache();
+  await pause(500);
+  const sPorte = await etat();
+  sv = await lireSave();
+  verifie("B. sans la paëlla : pousser la porte de l'Hôtel ne change pas de carte (porte solide)", sPorte?.map === "soller" && sPorte.ty > hotelB.doorY / T, JSON.stringify(sPorte));
+  verifie("B. sans la paëlla : aucun dialogue ni message à la porte de l'Hôtel", !(await dialogueOuvert()) && sv.quests?.capMajorque?.step === 1 && !(await texteVu("Porte fermée")));
+  verifie("B. sans la paëlla : la tuile de porte reste DoorClosed (jamais DoorHotel sous les pieds)", sPorte?.tile !== "DoorHotel", JSON.stringify(sPorte));
+
+  // 6b. Le Restaurant, lui, est ouvert sans la paëlla : on y prend la paëlla, qui ouvre l'Hôtel
+  await marcheVers({ x: restoB.doorX, y: restoB.doorY - 4 });
+  verifie("B. le Restaurant est accessible sans la paëlla", await attendCarte("restaurantPaella", 4000), JSON.stringify(await etat()));
+  await pause(1200);
+  await marcheVers({ x: resto.paellaTable.x, y: resto.paellaTable.y + 2 * T });
+  await tapeMonde(resto.paellaTable);
+  const tapsB = await fermeDialogue();
+  await pause(1800);
+  sv = await lireSave();
+  verifie("B. la paëlla est prise (Sac) et Poulpette ressort devant le Restaurant", tapsB === 3 && sv.inventory?.paella_poulet === 1 && (await etat())?.map === "soller", `${tapsB} taps ; ${JSON.stringify(await etat())}`);
+  await pause(300);
+
+  // 6c. Avec la paëlla : la porte de l'Hôtel est ouverte (même session, sans rechargement)
+  // Hôtel -> chambre 44 -> Bébé-Poulpette
   await marcheVers({ x: hotelB.doorX, y: hotelB.doorY - 4 });
   verifie("B. marche jusqu'au portail : entrée dans l'Hôtel 5 étoiles", await attendCarte("hotelSoller", 4000), JSON.stringify(await etat()));
   await pause(1200);
@@ -989,6 +1049,30 @@ console.log("E. Rechargements");
   await ouvre(sauvegarde({ currentMap: "chambre44", player: { x: chambre44.spawn.x, y: chambre44.spawn.y, hp: 20, level: 5, xp: 200 }, quests: { capDlr: DLR_FINI, capAudun: { stage: "done", step: 4 }, capMajorque: { stage: "active", step: 4 } }, flags: flagsAudun(vuesSoller) }), DEBUG_FIGE, 1500);
   const buf = await p.screenshot({ path: `${OUT}/soller-chambre44-step4.png` });
   verifie("E. étape 4 au chargement : Bébé-Poulpette n'est plus dans la chambre 44", (await etat())?.map === "chambre44" && compte(buf, "f08a3c") === 0, `${compte(buf, "f08a3c")} px orange`);
+  // Sauvegarde incohérente (déjà dans la chambre 44 sans la paëlla) : on ressort normalement, sans téléportation
+  await marcheVers({ x: chambre44.spawn.x, y: (chambre44.height - 1 + 0.5) * T });
+  verifie("E. sauvegarde sans paëlla dans la chambre 44 : sortie vers le hall de l'Hôtel", await attendCarte("hotelSoller", 4000), JSON.stringify(await etat()));
+  await pause(800);
+  await marcheVers({ x: hotel.spawn.x, y: (hotel.height - 1 + 0.5) * T });
+  verifie("E. sauvegarde sans paëlla : sortie de l'Hôtel vers Port de Sóller (devant la porte)", await attendCarte("soller", 4000), JSON.stringify(await etat()));
+  await ferme();
+}
+{
+  // Rechargement avec la paëlla dans le Sac : la porte de l'Hôtel est déjà ouverte (sauvegarde existante comprise)
+  await ouvre(sauvegarde({ currentMap: "soller", player: { x: hotelB.outsideSpawn.x, y: hotelB.outsideSpawn.y, hp: 20, level: 5, xp: 200 }, inventory: { ...INV_BASE, paella_poulet: 1 }, quests: { capDlr: DLR_FINI, capAudun: { stage: "done", step: 4 }, capMajorque: { stage: "active", step: 2 } }, flags: flagsAudun(vuesSoller, ["proprietaire"]) }), DEBUG_FIGE, 1500);
+  await marcheVers({ x: hotelB.doorX, y: hotelB.doorY - 4 });
+  verifie("E. rechargement avec la paëlla dans le Sac : l'Hôtel est déjà ouvert", await attendCarte("hotelSoller", 4000), JSON.stringify(await etat()));
+  await ferme();
+}
+{
+  // Rechargement SANS la paëlla : la porte de l'Hôtel reste fermée (aucun changement de carte, aucun message)
+  await ouvre(sauvegarde({ currentMap: "soller", player: { x: hotelB.outsideSpawn.x, y: hotelB.outsideSpawn.y, hp: 20, level: 5, xp: 200 }, quests: { capDlr: DLR_FINI, capAudun: { stage: "done", step: 4 }, capMajorque: { stage: "active", step: 1 } }, flags: flagsAudun(vuesSoller, ["proprietaire"]) }), DEBUG_FIGE, 1500);
+  await joystick(0, -1, 1);
+  await pause(1800);
+  await lache();
+  await pause(500);
+  const s = await etat();
+  verifie("E. rechargement sans la paëlla : la porte de l'Hôtel reste fermée, sans dialogue", s?.map === "soller" && s.ty > hotelB.doorY / T && !(await dialogueOuvert()), JSON.stringify(s));
   await ferme();
 }
 {

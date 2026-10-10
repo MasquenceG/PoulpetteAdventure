@@ -25,6 +25,9 @@ const BUILDINGS: ReadonlyArray<{
   { name: BUILDING_NAME_RESTAURANT_PAELLA, x0: 19, y0: 28, x1: 26, y1: 33, door: "restaurant" }
 ];
 
+/** Largeur (en tuiles) de la bande d'eau peu profonde le long du sable. */
+const SHALLOW_DISTANCE = 3;
+
 /** Façades ocre décoratives : aucune porte, aucune écriture. */
 const DECOR_BUILDINGS: ReadonlyArray<{ x0: number; y0: number; x1: number; y1: number }> = [
   { x0: 24, y0: 4, x1: 31, y1: 9 },
@@ -52,7 +55,8 @@ function shoreX(y: number): number {
  * Points d'apparition des monstres (coordonnées de tuiles, centre de tuile
  * ajouté par `Game.ts`). **Ne jamais réordonner ni insérer au milieu** : les
  * morts sont sauvées sous `soller:<indice>` ; ajouter seulement à la fin.
- * Méduses dans l'eau (jamais hors de leur plan d'eau), Touristes sur la
+ * Méduses dans l'eau profonde (`Tile.Water` : elles ne franchissent pas les
+ * hauts-fonds `Tile.Shallow`, voir `GameMap.leavesWater`), Touristes sur la
  * promenade pavée, à 8 tuiles au moins des portes et du bus (vérifié par
  * `scripts/smoke_audun_soller.mjs`).
  */
@@ -155,6 +159,13 @@ export class Soller extends GameMap {
 
     // Arrêt de bus : à demeure (zone de transport, comme à DLR)
     this.set(55, 38, Tile.Bus);
+
+    // Hauts-fonds : l'eau à 3 tuiles ou moins du sable devient `Tile.Shallow`
+    // (praticable, ralentit : comme les Guilis et le Dodo). Plus au large,
+    // l'eau reste `Tile.Water`, solide. Correspond à la bande claire de
+    // `map_soller` (turquoise puis bleu clair, à 3 tuiles du sable, voir
+    // `soller.lua`). À poser en dernier, une fois tout le reste en place.
+    this.addShallowShoreline(SHALLOW_DISTANCE);
   }
 
   /**
