@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_HOTEL_SOLLER } from "../text/soller";
 
 /**
  * Hall de l'Hôtel 5 étoiles, à Port de Sóller : entrée très belle, marbre,
@@ -10,7 +11,7 @@ import { GameMap } from "./GameMap";
  */
 export class HotelSollerInterior extends GameMap {
   readonly id = "hotelSoller";
-  readonly displayName = "Hôtel 5 étoiles";
+  readonly displayName = MAP_NAME_HOTEL_SOLLER;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

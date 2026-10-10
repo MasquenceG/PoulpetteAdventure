@@ -1,5 +1,5 @@
 -- Geoffrey : PNJ du Hall d'entree d'ESIGELEC (Normandie). Humain, cheveux
--- fonces, assez grand, ami de ChatChoux et Choupisson (GAME_DESIGN.md,
+-- fonces, assez grand, ami de chatChoux et Choupisson (GAME_DESIGN.md,
 -- section 2). Premier humain dessine pour le jeu : creation originale, pas de
 -- fiche modele.
 --

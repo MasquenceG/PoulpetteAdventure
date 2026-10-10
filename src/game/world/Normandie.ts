@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { BUILDING_NAME_APPARTEMENT, BUILDING_NAME_BOUCHERIE, BUILDING_NAME_ESIGELEC, BUILDING_NAME_ROTOMAGUS, MAP_NAME_NORMANDIE } from "../text/normandie";
 
 /** Largeur de la bande de mer (eau profonde) au nord, avant la plage. */
 const SEA_ROWS = 8;
@@ -32,10 +33,10 @@ const DOOR_TILE: Record<DoorKind, Tile> = {
  * autre bâtiment ne reste fermé en permanence pour l'instant.
  */
 const BUILDINGS: ReadonlyArray<{ name: string; x0: number; y0: number; x1: number; y1: number; door: DoorKind }> = [
-  { name: "Premier appartement", x0: 27, y0: 23, x1: 31, y1: 26, door: "apartment" },
-  { name: "ESIGELEC", x0: 25, y0: 13, x1: 31, y1: 16, door: "esigelec" },
-  { name: "Rotomagus", x0: 46, y0: 12, x1: 51, y1: 15, door: "rotomagus" },
-  { name: "Boucherie de Yoann", x0: 6, y0: 33, x1: 10, y1: 36, door: "boucherie" }
+  { name: BUILDING_NAME_APPARTEMENT, x0: 27, y0: 23, x1: 31, y1: 26, door: "apartment" },
+  { name: BUILDING_NAME_ESIGELEC, x0: 25, y0: 13, x1: 31, y1: 16, door: "esigelec" },
+  { name: BUILDING_NAME_ROTOMAGUS, x0: 46, y0: 12, x1: 51, y1: 15, door: "rotomagus" },
+  { name: BUILDING_NAME_BOUCHERIE, x0: 6, y0: 33, x1: 10, y1: 36, door: "boucherie" }
 ];
 
 /**
@@ -52,7 +53,7 @@ const BUILDINGS: ReadonlyArray<{ name: string; x0: number; y0: number; x1: numbe
  */
 export class Normandie extends GameMap {
   readonly id = "normandie";
-  readonly displayName = "Normandie";
+  readonly displayName = MAP_NAME_NORMANDIE;
 
   /** Point d'apparition par défaut : prairie ouverte au nord-ouest. */
   readonly spawn = { x: 14 * TILE, y: 12 * TILE };

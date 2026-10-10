@@ -1,11 +1,11 @@
-// Test de fumée des PNJ Aseprite de la maison de la Moselle : ChatChoux et
+// Test de fumée des PNJ Aseprite de la maison de la Moselle : chatChoux et
 // Choupisson, côte à côte dans le grand salon (salonMoselle), dessinés
 // d'après une photo d'été de l'utilisateur et de sa compagne
 // (assets-src/personnages/chatchoux/, assets-src/personnages/choupisson/).
 //
 // Partie 1 (Node) : planches livrées à la taille de Sprites.ts / assets.json,
 //   aucune transparence partielle, rien ne touche le bord d'une frame, teinte
-//   de base du sprite présente (#c3d1db robe de ChatChoux, #e89a32 t-shirt de
+//   de base du sprite présente (#c3d1db robe de chatChoux, #e89a32 t-shirt de
 //   Choupisson : smoke_moselle.mjs et smoke_interieurs_moselle.mjs les
 //   comptent à l'écran ; les teintes des placeholders, #c77dba et #4a8fb8,
 //   ont disparu avec les sprites d'été), bas du dessin sur la ligne du

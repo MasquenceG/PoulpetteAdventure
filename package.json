@@ -9,6 +9,7 @@
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
+    "verif:textes": "node scripts/verif_textes.mjs",
     "assets:check": "node scripts/assets-check.mjs"
   },
   "devDependencies": {

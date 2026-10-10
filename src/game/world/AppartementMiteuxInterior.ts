@@ -1,6 +1,7 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
 import { ROOM_SIZE } from "./HomeInterior";
+import { MAP_NAME_APPARTEMENT_MITEUX } from "../text/luxembourg";
 
 /**
  * Intérieur de l'Appartement miteux, à Luxembourg-Ville : entrée/cuisine,
@@ -14,7 +15,7 @@ import { ROOM_SIZE } from "./HomeInterior";
  */
 export class AppartementMiteuxInterior extends GameMap {
   readonly id = "appartementMiteux";
-  readonly displayName = "Appartement miteux";
+  readonly displayName = MAP_NAME_APPARTEMENT_MITEUX;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_RESTAURANT_PAELLA } from "../text/soller";
 
 /**
  * Intérieur du Restaurant de paëlla, à Port de Sóller : nappes à carreaux,
@@ -10,7 +11,7 @@ import { GameMap } from "./GameMap";
  */
 export class RestaurantPaellaInterior extends GameMap {
   readonly id = "restaurantPaella";
-  readonly displayName = "Restaurant de paëlla";
+  readonly displayName = MAP_NAME_RESTAURANT_PAELLA;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

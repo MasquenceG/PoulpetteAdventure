@@ -29,7 +29,7 @@ manque que les PNG (voir « Les assets » plus bas).
 
 **Toutes les cartes de l'histoire sont jouables** (en placeholders pour les
 dernières) : la dernière, « Est de la Moselle frontalière » (la maison de
-ChatChoux et Choupisson), est implémentée sur la branche `claude/moselle` (pas
+chatChoux et Choupisson), est implémentée sur la branche `claude/moselle` (pas
 encore en production) et le jeu se termine sur un écran « Fin » (voir plus bas).
 
 ## Commandes
@@ -48,6 +48,11 @@ encore en production) et le jeu se termine sur un écran « Fin » (voir plus ba
   numéro de version en bas à gauche) : éditer la sauvegarde, scénarios de
   test, triches (invincible, noclip, hitbox…), supprimer la sauvegarde.
   Voir « Architecture ».
+- `npm run verif:textes` (= `node scripts/verif_textes.mjs`) — contrôle statique des textes du jeu (aucune
+  phrase hors de `src/game/text/`, aucune nouvelle réplique de plus de 120
+  caractères) ; sans build ni navigateur, à lancer avant toute PR touchant
+  des textes. Une seule ligne dans Docker :
+  `docker run --rm -v "${PWD}:/app" -w /app node:20-slim node scripts/verif_textes.mjs`
 - `npm run assets:check` — valide les sprites contre `assets-manifest.json`,
   l'ancienne liste de courses pixel art 32×32. **Obsolète** : elle décrit des
   sprites abandonnés et ignore les cartes peintes.
@@ -74,7 +79,9 @@ dans un conteneur (`docker run --rm -v "${PWD}:/app" -w /app node:20-slim sh -c 
 5. **Déploiement** : branche `staging` → environnement staging de la SWA
    `swa-poulpetteadventure` ; branche `main` → production, uniquement sur demande
    explicite de l'utilisateur. Toujours staging d'abord.
-6. Textes du jeu et docs en français ; identifiants de code en anglais.
+6. Textes du jeu et docs en français ; identifiants de code en anglais. Les
+   textes affichés vivent dans `src/game/text/` (voir « Architecture »), jamais
+   en dur dans le code.
 
 ## Déroulé d'une session
 
@@ -275,7 +282,7 @@ Beta 1**.
   (branche `claude/moselle`, en attente de l'avis de l'utilisateur), en
   **placeholders** (aucun asset). `Moselle.ts` (72×52 : herbe, rivière en eau
   peu profonde `Tile.Shallow` qui ralentit sans bloquer, dix maisons décoratives,
-  la maison de ChatChoux et Choupisson, porte (50, 26), Renault Captur grise et
+  la maison de chatChoux et Choupisson, porte (50, 26), Renault Captur grise et
   Peugeot 208 anthracite solides et non tapables, arrivée (6, 26), arrêt de bus
   (8, 42) posé par `unlockBus()` seulement une fois la fin vue) et
   `MoselleInterieurs.ts` (huit classes : `SalonMoselleInterior` 24×16,
@@ -289,7 +296,7 @@ Beta 1**.
   l'extérieur. Quête « Cap sur la Moselle » (`capMoselle`, étapes 0/1/2,
   `SAVE_VERSION` 12) : démarrée par le fondu de `talkToBebePoulpette`
   (`capMajorque` close dans la même écriture), terminée par la scène du salon
-  (`talkToChatChoux` : trois échanges chaînés, `finishGame()` : étape 2, arrêt
+  (`talkTochatChoux` : trois échanges chaînés, `finishGame()` : étape 2, arrêt
   de bus, `endScreen` plein écran « Fin », `saveNow()`, tap accepté après 3 s,
   jamais rejoué à la reprise). Seule cette scène déclenche la fin ; Bébé-Poulpette
   (chambre du couple) et Petit-Choupisson (deuxième chambre) sont facultatifs
@@ -316,7 +323,7 @@ Beta 1**.
   t-shirt dip-dye orange→noir (#e89a32), sourire en coin. Les teintes des
   placeholders (#c77dba, #4a8fb8) ont disparu des sprites : les tests comptent
   #c3d1db et #e89a32, bannies des cartes de la maison (`maison_moselle.lua`).
-  Ils se tiennent la main d'une case à l'autre ; « ! » de ChatChoux à 45
+  Ils se tiennent la main d'une case à l'autre ; « ! » de chatChoux à 45
   (`Npc.ts::NPC_MARKER`, elle est plus petite). Les autres propositions sont
   hors dépôt (`assets-src/personnages/.etude/`, ignoré). Test :
   `scripts/smoke_pnj_moselle.mjs`. Dialogues copiés de GAME_DESIGN.md (testés mot pour mot) ;
@@ -563,6 +570,20 @@ l'écran « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1
   + réglages son/vibration), WorldMapPanel (carte du monde), HousePanel
   (améliorations de la maison — code conservé mais son déclencheur est
   désactivé, voir « Contenu retiré »). Tous mettent le jeu en pause.
+- `src/game/text/` — **tous les textes affichés par le jeu**, un fichier par
+  carte (`guilis.ts`, `dodo.ts`, `normandie.ts`, `luxembourg.ts`, `dlr.ts`,
+  `audun.ts`, `soller.ts`, `moselle.ts`) plus `quetes.ts`, `objets.ts`,
+  `monstres.ts`, `carteMonde.ts` et `interface.ts` ; `index.ts` les
+  réexporte. Le code de jeu (`Game.ts`, `ui/`, `world/`, `items.ts`…) importe
+  ces constantes et **ne contient plus aucune phrase** : tout nouveau
+  dialogue, indice, nom de lieu/objet/monstre s'écrit dans `src/game/text/`
+  (même organisation : noms -> pensées de Poulpette -> PNJ -> bandeaux, un
+  commentaire « Quand : … » par texte, ≤ 120 caractères par réplique).
+  Guide pour l'auteur des textes : `src/game/text/LISEZ-MOI.md`. Contrôle
+  statique : `scripts/verif_textes.mjs` (voir « Commandes » : longueur des
+  répliques, aucune phrase en dur hors du dossier ; tolère les libellés de
+  repère des décors placeholder et les outils de debug, marqués
+  `// texte-technique`).
 - `src/game/save/SaveManager.ts` — localStorage versionné + migrations.
 - `src/game/debug.ts` — triches de développement (`DEBUG`), lues une fois au
   démarrage depuis la clé `poulpette_debug`, **hors** de `SaveData`. Tout

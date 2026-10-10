@@ -23,7 +23,7 @@ import { ClausenBarInterior } from "./world/ClausenBarInterior";
 import { AppartementMiteuxInterior } from "./world/AppartementMiteuxInterior";
 import { AppartementMiteuxChambreInterior } from "./world/AppartementMiteuxChambreInterior";
 import { Dlr, DLR_DECORS, DLR_MONSTER_SPAWNS, type DlrDecorId } from "./world/Dlr";
-import { LaboMecatroniqueInterior, type LaboPropId } from "./world/LaboMecatroniqueInterior";
+import { LaboMecatroniqueInterior } from "./world/LaboMecatroniqueInterior";
 import { AirbnbHumideInterior } from "./world/AirbnbHumideInterior";
 import { Audun, AUDUN_MONSTER_SPAWNS } from "./world/Audun";
 import { DernierAppartementInterior } from "./world/DernierAppartementInterior";
@@ -89,6 +89,196 @@ import {
 } from "./save/SaveManager";
 import { ITEMS, addItem, removeItem, type Inventory, type ItemId } from "./items";
 import { HOUSE_MAX_LEVEL, HOUSE_UPGRADES } from "./stats";
+// Tous les textes affichés vivent dans ./text (un fichier par carte, voir LISEZ-MOI.md)
+import {
+  // guilis.ts
+  BOAT_DEPART,
+  BOAT_LOCKED,
+  HINT_ASK_MARMOTTE,
+  HINT_NAP_DONE,
+  HINT_NORMANDIE_UNLOCKED,
+  HINT_QUEST_VOYAGE_REWARD,
+  HINT_QUEST_VOYAGE_START,
+  HINT_QUEST_WELCOME_REWARD,
+  HINT_QUEST_WELCOME_START,
+  HINT_WORKBENCH_PAUSED,
+  HOME_AMBIANCE,
+  HOME_AMBIANCE_UPGRADED,
+  MARMOTTE_DONE,
+  MARMOTTE_ESIGELEC_REMINDER,
+  MARMOTTE_INTRO,
+  MARMOTTE_IN_PROGRESS,
+  MARMOTTE_MISSING_SUGAR,
+  MARMOTTE_NORMANDIE_REMINDER,
+  MARMOTTE_PHOTO_HINT,
+  MARMOTTE_PHOTO_REMINDER,
+  MARMOTTE_TURN_IN,
+  MARMOTTE_VOYAGE_PROGRESS,
+  MARMOTTE_VOYAGE_START,
+  MARMOTTE_VOYAGE_TURN_IN,
+  MARMOTTE_WHEREABOUTS,
+  NAME_MARMOTTE,
+  PHOTO_ACTIVE_LOOP,
+  PHOTO_FLAVOR,
+  PHOTO_MEMORY,
+  TITLE_BATO,
+  TITLE_MAISON,
+  TITLE_PHOTO,
+  hintCatsKilled,
+  // dodo.ts
+  CHOUETTE_DONE,
+  CHOUETTE_INTRO,
+  CHOUETTE_PROGRESS,
+  CHOUETTE_TURN_IN,
+  HINT_BRING_SUGAR_HOME,
+  HINT_DEFEAT_DODO,
+  HINT_FIND_CHOUETTE,
+  HINT_SUGAR_GARDEN,
+  NAME_CHOUETTE,
+  hintSugarCount,
+  // normandie.ts
+  BUILDING_DOOR_LOCKED,
+  BUS_DEPART,
+  DEDE_INTRO,
+  DEDE_REPEAT,
+  DST_MATH_FOUND,
+  DST_MATH_REPEAT,
+  GEOFFREY_INTRO,
+  GEOFFREY_REPEAT,
+  HINT_NORMANDIE_BUS_APPEARED,
+  HINT_NORMANDIE_GO_APARTMENT,
+  HINT_NORMANDIE_GO_ESIGELEC,
+  MAP_NAME_NORMANDIE,
+  NAME_DEDE,
+  NAME_GEOFFREY,
+  NAME_VACHE,
+  NAME_YOANN,
+  NORMANDIE_ARRIVAL,
+  NOTE_ESIGELEC,
+  NOTE_ESIGELEC_REPEAT,
+  TITLE_BUREAU_PROF,
+  TITLE_NOTE_APPARTEMENT,
+  VACHE_LINES,
+  VACHE_MAIS_LINES,
+  YOANN_INTRO,
+  YOANN_REPEAT,
+  // luxembourg.ts
+  ALAMBIC_LINES,
+  APPARTEMENT_LOCKED,
+  CHAREL_LINES,
+  DLR_HINT,
+  HINT_BACK_TO_STATION,
+  HINT_FIND_PETIT_CHOUPISSON,
+  HINT_KEY_AND_JACKET_IN_BAG,
+  HINT_LUXEMBOURG_GO_CLAUSEN,
+  KEY_TABLE_FOUND,
+  KEY_TABLE_REPEAT,
+  KITCHEN_FLAVOR,
+  LUXEMBOURG_ARRIVAL,
+  MAP_NAME_LUXEMBOURG,
+  NAME_CHAREL,
+  NAME_PETIT_CHOUPISSON,
+  PETIT_CHOUPISSON_INTRO,
+  PETIT_CHOUPISSON_REPEAT,
+  STUDY_NOTE_FOUND,
+  STUDY_NOTE_REPEAT,
+  TITLE_ALAMBIC,
+  TITLE_CUISINE,
+  TITLE_NOTE_CHAMBRE,
+  TITLE_PANNEAU_DEPARTS,
+  TITLE_TABLE_DU_FOND,
+  // dlr.ts
+  AIRBNB_DOOR_HINT,
+  AIRBNB_LOCKED,
+  AUDUN_DEPART,
+  CHRISTOF_INTRO,
+  CHRISTOF_REPEAT,
+  CHRISTOF_TURN_IN,
+  DLR_ARRIVAL,
+  DLR_DECOR_TEXT,
+  HINT_AIRBNB_KEY_IN_BAG,
+  HINT_DLR_ALREADY_CLEAN,
+  HINT_DLR_CLEANED,
+  HINT_DLR_CLEAN_UP,
+  HINT_DLR_GO_LABO,
+  HINT_DLR_GO_TO_BUS,
+  LABO_PROP_TEXT,
+  MAP_NAME_DLR,
+  NAME_CHRISTOF,
+  PC_FOUND,
+  PC_REPEAT,
+  PICNIC_FOUND,
+  PICNIC_REPEAT,
+  TITLE_BUREAU_AIRBNB,
+  TITLE_TABLE_PIQUE_NIQUE,
+  christofReminder,
+  hintChariots,
+  hintKehrbots,
+  // audun.ts
+  AUDUN_ARRIVAL,
+  CARREFOUR_CASH,
+  CARREFOUR_FOUND,
+  CARREFOUR_REPEAT,
+  ELEVATOR_BROKEN,
+  HINT_AUDUN_GO_APARTMENT,
+  HINT_GOT_HOTEL_LETTER,
+  HINT_GOT_MAILBOX_KEY,
+  LETTER_LINES,
+  MAILBOX_EMPTY,
+  MAILBOX_LOCKED,
+  MAILBOX_OPEN,
+  MAJORQUE_DEPART,
+  MAP_NAME_AUDUN,
+  NAME_PROPRIETAIRE,
+  PROPRIETAIRE_AFTER,
+  PROPRIETAIRE_BEFORE,
+  PROPRIETAIRE_DURING,
+  TITLE_ASCENSEUR,
+  TITLE_BOITE_AUX_LETTRES,
+  TITLE_CAISSE,
+  TITLE_LETTRE_HOTEL,
+  TITLE_RAYON_JARDINERIE,
+  // soller.ts
+  BEBE_POULPETTE_LINES,
+  HINT_SOLLER_GO_HOTEL,
+  MAP_NAME_SOLLER,
+  NAME_BEBE_POULPETTE,
+  NAME_SERVEUSE,
+  PAELLA_FOUND,
+  PAELLA_REPEAT,
+  SERVEUSE_BACK,
+  SERVEUSE_FIRST,
+  SERVEUSE_HELLO,
+  SOLLER_ARRIVAL,
+  TITLE_RESTAURANT,
+  TITLE_TABLE,
+  // moselle.ts
+  FIN_TAP_HINT,
+  FIN_WORD,
+  MOSELLE_ARRIVEE_INDICE,
+  MOSELLE_BEBE_BOUCLE,
+  MOSELLE_BEBE_LINES,
+  MOSELLE_BOUCLE_COUPLE,
+  MOSELLE_CAR_TEXT,
+  MOSELLE_PETIT_BOUCLE,
+  MOSELLE_PETIT_LINES,
+  MOSELLE_SCENE,
+  MOSELLE_TITRE_SCENE,
+  NAME_CHATCHOUX,
+  NAME_CHOUPISSON,
+  // monstres.ts
+  DEFEAT_TEXT,
+  // interface.ts
+  HINT_DEFEAT,
+  HINT_SKILL_UNLOCKED,
+  TITLE_BUS,
+  TITLE_DOOR_LOCKED,
+  bannerLevelUp,
+  floatXp,
+  hintApproachNpc,
+  hintHouseUpgraded,
+  hintItemGained
+} from "./text";
 
 const FIXED_DT = 1 / 60;
 /** Durée totale d'un fondu de transition (s), moitié pour assombrir, moitié pour éclaircir. */
@@ -303,475 +493,10 @@ interface FloatingText {
   ttl: number;
 }
 
-// ------------------------------------------------------------------ dialogues
-
-const MARMOTTE_INTRO = [
-  "Bonjour Poulpette ! Les Chats embêtent toute la plage…",
-  "Tapote le bouton épée pour les chatouiller. Élimine-en 3, veux-tu ?",
-  "Si tu as bobo, va faire une sieste dans ton lit : ça soigne tout !"
-];
-const MARMOTTE_IN_PROGRESS = ["Alors, ces Chats ? Il t'en reste à chatouiller sur la plage !"];
-const MARMOTTE_TURN_IN = [
-  "Bravo Poulpette, tu es la fierté de l'île des Guilis !",
-  "Tiens : deux beignets tout chauds, et plein d'expérience !"
-];
-const MARMOTTE_VOYAGE_START = [
-  "Poulpette ! Grande nouvelle : la Fête des Bulles, c'est bientôt !",
-  "Mais mon four fait la tête : je n'ai plus une miette de cassonade.",
-  "Ça pousse en face, sur l'île du Dodo. Prends Le Bato au ponton !",
-  "Demande à la Petite chouette qui chante, elle en a tout un jardin !"
-];
-const MARMOTTE_VOYAGE_PROGRESS = [
-  "Alors, cette cassonade ? Mon four ronronne déjà d'impatience !",
-  "Le Bato t'attend au ponton. Il adore la traversée !"
-];
-const MARMOTTE_MISSING_SUGAR = [
-  "Il me faut trois cassonades pour lancer la pâte, Poulpette !",
-  "Retourne en cueillir dans le jardin de la Petite chouette."
-];
-const MARMOTTE_VOYAGE_TURN_IN = [
-  "Oooh, de la cassonade toute fraîche ! Elle sent encore les embruns.",
-  "Je lance la pâte tout de suite. La Fête des Bulles est sauvée !",
-  "Tiens, voilà de quoi te remercier, Poulpette !"
-];
-const MARMOTTE_DONE = [
-  "Ça sent le beignet chaud dans toute l'île. Merci Poulpette !",
-  "Repasse quand tu veux, la marmite est toujours pleine."
-];
-
-const MARMOTTE_PHOTO_HINT = [
-  "Dis, Poulpette... j'ai toujours aimé cette photo chez toi.",
-  "Celle sur ton mur, avec deux visages qu'on ne voit plus par ici.",
-  "Ça ne te dirait pas d'aller la regarder, à l'occasion ?"
-];
-const MARMOTTE_PHOTO_REMINDER = [
-  "Tu es repassée devant ta photo, Poulpette ? Vas-y, ça te fera du bien."
-];
-const MARMOTTE_WHEREABOUTS = [
-  "Ah, cette photo ! Je me souviens bien de ces deux-là, tiens.",
-  "La dernière fois que je les ai vus, c'était en Normandie.",
-  "Ils avaient un appartement là-bas, tous les deux, à l'autre bout de la mer.",
-  "Le Bato peut t'y mener, Poulpette. Il connaît la route !",
-  "Va donc voir si tu les retrouves. Et dis-leur bonjour de ma part !"
-];
-const MARMOTTE_NORMANDIE_REMINDER = [
-  "Le Bato t'attend, Poulpette. La Normandie, c'est par là !"
-];
-const MARMOTTE_ESIGELEC_REMINDER = [
-  "Alors, cette ESIGELEC ? Je croise les doigts pour toi, Poulpette !"
-];
-
-const PHOTO_FLAVOR = [
-  "Une photo sur le mur : ChatChoux et Choupisson, tout sourire.",
-  "Ça, c'était le bon temps..."
-];
-const PHOTO_MEMORY = [
-  "Poulpette s'arrête devant la photo, plus longtemps que d'habitude.",
-  "Ça fait un sacré bail qu'elle n'a pas vu ChatChoux et Choupisson...",
-  "Elle devrait peut-être demander à la Grosse Marmotte si elle sait où ils sont."
-];
-const PHOTO_ACTIVE_LOOP = [
-  "La photo, encore. Poulpette sourit, un peu nostalgique.",
-  "Elle les retrouvera. Elle en est sûre."
-];
-
-const NORMANDIE_ARRIVAL = [
-  "Poulpette pose une tentacule sur la plage. L'air a un goût différent, ici.",
-  "Pas d'îles rondes ni de Guilis à l'horizon : juste un bocage à perte de vue.",
-  "Leur appartement doit être par là. Direction le centre de la carte."
-];
-const NOTE_ESIGELEC = [
-  "Poulpette pousse la porte de l'appartement. Personne ne répond.",
-  "Le canapé est là, la télé aussi... mais plus une seule affaire à eux.",
-  "Sur la table blanche, une note : « Diplôme ESIGELEC — à récupérer ! »",
-  "L'ESIGELEC... Poulpette n'a jamais entendu ce mot. Une piste, peut-être.",
-  "Direction l'école, alors. Ce n'est pas si loin d'ici."
-];
-const NOTE_ESIGELEC_REPEAT = [
-  "« Diplôme ESIGELEC — à récupérer ! » Poulpette la connaît par cœur, maintenant."
-];
-/** Vaches du champ : pur décor, aucune quête ni marchandise derrière. */
-const VACHE_LINES = ["Meuuuh."];
-/** Une seule des trois Vaches (`vache1`) n'aime pas le maïs. */
-const VACHE_MAIS_LINES = ["Je n'aime pas le maïs... Euh, Meuuuh !"];
-/** Portes décoratives des bâtiments de Normandie : aucune n'a d'intérieur pour l'instant. */
-const BUILDING_DOOR_LOCKED = "C'est fermé pour l'instant. Reviens plus tard !";
-/** Porte de l'Appartement miteux sans la clé : dialogue à l'approche (voir `checkLockedDoor`). */
-const APPARTEMENT_LOCKED = [
-  "La porte est fermée à clé. Poulpette tire, pousse, tourne la poignée dans tous les sens… rien à faire.",
-  "Pas de clé dans le sac. Elle doit bien traîner quelque part, du côté de Clausen, là où les jeunes se retrouvent !"
-];
-const DST_MATH_FOUND = [
-  "Sur le bureau du prof, une copie oubliée : le nom « ChatChoux » en haut, souligné deux fois.",
-  "Un DST de maths, presque impeccable. Poulpette reconnaît cette écriture entre mille.",
-  "Elle la glisse précieusement dans son sac. Un petit bout de ChatChoux, retrouvé."
-];
-const DST_MATH_REPEAT = ["La copie de ChatChoux est bien à l'abri dans le sac de Poulpette."];
-const GEOFFREY_INTRO = [
-  "Un grand jeune homme aux cheveux foncés lève les yeux de son téléphone. « Oh, une petite pieuvre ! Tu cherches quelqu'un ? »",
-  "Poulpette décrit ChatChoux et Choupisson du mieux qu'elle peut. Le visage de Geoffrey s'éclaire aussitôt.",
-  "« Ah, ces deux-là ! Bien sûr que je les connais, on a fait toute la promo ensemble. »",
-  "« Mais ils ne sont plus à l'ESIGELEC, tu sais. Ils viennent tout juste de finir leurs études ! »",
-  "Poulpette sent son cœur se serrer un peu. Encore raté de peu."
-];
-const GEOFFREY_REPEAT = ["« Toujours pas de nouvelles de plus, désolé, petite pieuvre. »"];
-const YOANN_INTRO = [
-  "Un homme jovial, chapeau melon noir, un peu enrobé, essuie ses mains sur son tablier. « Tiens, une petite pieuvre ! »",
-  "Poulpette lui décrit ChatChoux et Choupisson du mieux qu'elle peut.",
-  "« Ah, ces deux-là... Ça fait un sacré bout de temps que je ne les ai pas vus, dis donc. »",
-  "« Tiens, prends ça — une terrine maison. C'est cadeau, pour la route ! »"
-];
-const YOANN_REPEAT = ["« Désolé, j'ai des clients maintenant. Bonne chance, petite pieuvre ! »"];
-
-const DEDE_INTRO = [
-  "Un serveur slalome entre les tables, plateau en équilibre. « Une pieuvre, ici ? On sert de la viande, pas du poisson… »",
-  "Poulpette bafouille qu'elle ne vient pas manger. Elle décrit ChatChoux et Choupisson du mieux qu'elle peut.",
-  "« Ah, ceux-là ! » Le visage de Dédé s'éclaire. Il pose son plateau sur la table la plus proche.",
-  "« Je les ai entendus, un soir. Leur dernier repas ici, en tant qu'étudiants, qu'ils disaient. »",
-  "« Après ça, direction l'étranger. Fini les études, place à autre chose. »",
-  "Le cœur de Poulpette se serre un peu. Encore raté de peu. Elle demande si Dédé se souvient d'autre chose.",
-  "« Attends… oui ! Choupisson parlait du Luxembourg. Un tout petit pays, pas bien loin d'ici. »",
-  "« ChatChoux, aucune idée où elle file. Mais avec un pays aussi petit, tu retrouveras vite Choupisson ! »",
-  "Le Luxembourg… Poulpette n'y est jamais allée. Mais elle sait maintenant où chercher. Direction le bus !"
-];
-const DEDE_REPEAT = ["« Le Luxembourg, pour Choupisson… Bon courage, petite pieuvre ! »"];
-const BUS_DEPART = [
-  "Poulpette grimpe dans le bus. Ça n'a pas l'odeur du sel, ni le roulis du Bato…",
-  "De longues heures de route s'annoncent. Poulpette s'installe et ferme les yeux."
-];
-
-const CHAREL_LINES = [
-  "Un jeune barman aux cheveux noirs bien coiffés essuie un verre derrière le comptoir. « Moien ! Wéi geet et ? »",
-  "Poulpette ne comprend pas un mot. Elle sourit poliment et le laisse à son service.",
-  "Charel hausse les épaules, sourire aux lèvres, et retourne tranquillement à ses verres."
-];
-const KEY_TABLE_FOUND = [
-  "Sur une table au fond, une veste oubliée… Poulpette la reconnaît aussitôt : celle de Choupisson !",
-  "Une clé dépasse d'une poche. Quelle tête en l'air, ce Choupisson !",
-  "Poulpette emporte la veste et la clé, le cœur battant. Elle sait maintenant où chercher : leur appartement."
-];
-const KEY_TABLE_REPEAT = ["La table du fond est vide : Poulpette a déjà pris la veste de Choupisson et la clé."];
-
-const KITCHEN_FLAVOR = [
-  "La cuisine est minuscule, et pas très nette : un évier plein, une plaque poussiéreuse.",
-  "Pas franchement le genre d'endroit où l'on a envie de s'attarder…"
-];
-
-const STUDY_NOTE_FOUND = [
-  "Dans la chambre, un bureau et un lit sans drap. Personne n'habite plus vraiment ici.",
-  "Sur le bureau, un mot griffonné à la va-vite : « Stage terminé ! »",
-  "Poulpette reconnaît l'écriture pressée de Choupisson. Encore raté de peu…",
-  "Il doit bien rester une trace de lui, quelque part en ville. Poulpette continue de chercher."
-];
-const STUDY_NOTE_REPEAT = ["« Stage terminé ! » Poulpette connaît ce mot par cœur, maintenant."];
-
-const PETIT_CHOUPISSON_INTRO = [
-  "Un petit hérisson trapu trottine sur la place de Belval. Poulpette le reconnaît tout de suite : Petit-Choupisson !",
-  "« Poulpette ?! Ça alors ! Je reviens tout juste de DLR — c'est là-bas que ChatChoux était, tu sais… »",
-  "Poulpette ne le laisse pas finir : « L'Allemagne ! J'y vais tout de suite, merci Petit-Choupisson ! »",
-  "Petit-Choupisson cligne des yeux, sa phrase encore à moitié dite. Il abandonne et lui sourit.",
-  "« Bon courage, alors ! » lance-t-il derrière elle, tandis que Poulpette repart déjà vers la Gare centrale."
-];
-const PETIT_CHOUPISSON_REPEAT = ["« Ça alors, toujours en route pour l'Allemagne ? Bon vent, Poulpette ! »"];
-
-const LUXEMBOURG_ARRIVAL = [
-  "Après un très long trajet, le bus s'arrête enfin. Gare centrale, Luxembourg-Ville.",
-  "Des rues pavées à perte de vue, et bien plus de monde que sur n'importe quelle île…",
-  "Poulpette n'a aucune piste précise. Juste l'idée qu'un petit pays ne cache pas grand-chose bien longtemps."
-];
-const DLR_HINT = [
-  "Sur le grand panneau des départs de la Gare centrale, une nouvelle ligne vient de s'allumer : « DLR ».",
-  "Poulpette se souvient : c'est là-bas que ChatChoux était. Une prochaine destination, pour bientôt."
-];
-
-// ---- DLR (Allemagne) --------------------------------------------------------
-// TODO(narrative) : l'utilisateur n'a écrit AUCUN dialogue pour DLR (retirés du
-// brouillon). Toutes les répliques ci-dessous, jusqu'à `AUDUN_NOT_YET`, sont
-// des textes minimaux FONCTIONNELS, à réécrire par le narrative-designer.
-// Christof parle anglais : le jeu reste en français, ses répliques portent le
-// marqueur discret « (en anglais) ». Le « Dou you no ife chatChoux ize ici ? »
-// de Poulpette est un gag voulu par l'utilisateur : à garder tel quel.
-const DLR_ARRIVAL = [
-  "Le bus s'arrête. DLR, Allemagne : du béton, des pelouses bien tondues et une grande route à l'ouest.",
-  "Poulpette s'empresse d'explorer ce site de recherche. ChatChoux doit bien être quelque part par ici !"
-];
-const CHRISTOF_INTRO = [
-  "Un homme en blouse blanche lève le nez d'un grand bras robotique. Il a l'air de bonne humeur.",
-  "Poulpette se lance, dans son anglais à elle : « Dou you no ife chatChoux ize ici ? »",
-  "Christof éclate de rire. « (en anglais) Ha ha ! Votre anglais est très créatif. Je veux bien vous aider, petite pieuvre. »",
-  "« (en anglais) Mais d'abord, un service : les Kehrbots et les Chariots fous sont partout sur le site. Réglez-moi ça ! »",
-  "Il faut chatouiller 4 Kehrbots et 2 Chariots fous. Ensuite, retour auprès de Christof."
-];
-const CHRISTOF_TURN_IN = [
-  "Christof regarde par la baie vitrée : plus un Kehrbot, plus un Chariot fou. Le site est enfin calme.",
-  "« (en anglais) Parfait, petite pieuvre ! Un marché est un marché. Vous cherchez Anaelle, n'est-ce pas ? »",
-  "« (en anglais) C'était ma stagiaire. Super compétente, et elle aimait bien travailler ici. »",
-  "« (en anglais) Son stage est fini. Elle est partie avec Choupisson... à Audun-le-Tiche. »",
-  "Anaelle, c'est ChatChoux ! Poulpette se dit que c'est sans doute ce que Petit-Choupisson voulait lui dire. Encore raté de peu !"
-];
-const CHRISTOF_REPEAT = ["« (en anglais) Bonne route vers Audun-le-Tiche, petite pieuvre ! »"];
-/** Rappel de Christof tant que la carte n'est pas nettoyée (compteurs de la quête). */
-function christofReminder(kehrbots: number, chariots: number): string[] {
-  return [
-    `« (en anglais) Pas encore terminé ! Kehrbots : ${kehrbots}/${DLR_KEHRBOTS}. Chariots fous : ${chariots}/${DLR_CHARIOTS}. »`
-  ];
-}
-const LABO_PROP_TEXT: Record<LaboPropId, { title: string; lines: string[] }> = {
-  vitrine: {
-    title: "La vitrine",
-    lines: ["Dans la vitrine, un Kehrbot démonté. Ses petites pièces sont bien rangées : il a l'air moins méchant comme ça."]
-  },
-  cafetiere: {
-    title: "La cafetière",
-    lines: ["Une énorme cafetière allemande, encore tiède. Poulpette préfère le sucre des beignets."]
-  },
-  tableau: {
-    title: "Le tableau blanc",
-    lines: ["Un tableau blanc plein de formules et de petits dessins de robots. Poulpette n'y comprend rien, mais les robots sont mignons."]
-  },
-  imprimante: {
-    title: "L'imprimante 3D",
-    lines: ["Une imprimante 3D fabrique tranquillement un petit robot, couche après couche."]
-  }
-};
-const PICNIC_FOUND = [
-  "Sur la table de pique-nique, à côté du labo, une clé traîne, avec une étiquette : « AirBnb ».",
-  "Poulpette la glisse dans son sac. Elle doit ouvrir une porte, quelque part sur le site."
-];
-const PICNIC_REPEAT = ["La table de pique-nique est vide : Poulpette a déjà pris la clé de l'AirBnb."];
-/**
- * Décors tapables de DLR « pour l'immersion » : aucune quête, aucun objet.
- * Premier tap : texte complet ; taps suivants (même session de jeu) : variante
- * courte. Zones dans `Dlr.ts::DLR_DECORS`.
- */
-const DLR_DECOR_TEXT: Record<DlrDecorId, { title: string; first: string[]; repeat: string[] }> = {
-  soufflerie: {
-    title: "La soufflerie",
-    first: [
-      "Un énorme tube de béton, sans une seule fenêtre.",
-      "Ça souffle là-dedans, paraît-il. Mais pas assez pour décoiffer une pieuvre."
-    ],
-    repeat: ["Poulpette colle l'oreille au béton : ça ronronne. Comme un gros chat de pierre."]
-  },
-  antenne: {
-    title: "L'antenne-relais",
-    first: [
-      "Une grande parabole grise, tournée vers le ciel.",
-      "Elle écoute l'espace. Poulpette lui dit bonjour.",
-      "Pas de réponse. Elle est sûrement très concentrée."
-    ],
-    repeat: ["Poulpette chuchote « coucou » encore une fois. L'espace ne dit toujours rien."]
-  },
-  velos: {
-    title: "L'abri à vélos",
-    first: [
-      "Des vélos tous identiques, rangés au millimètre.",
-      "Un petit lecteur clignote : il attend un badge.",
-      "Poulpette n'a pas de badge. Pas même une poche pour le ranger."
-    ],
-    repeat: ["Le lecteur clignote toujours. Poulpette lui fait un petit salut poli."]
-  },
-  borne: {
-    title: "La borne de recharge",
-    first: [
-      "Une borne pour chariots autonomes. Un gros câble pend au bout.",
-      "Il est tout seul. Le dernier chariot a dû filer sans le débrancher."
-    ],
-    repeat: ["Le câble attend toujours son chariot. Il va falloir être patient."]
-  }
-};
-const AIRBNB_LOCKED = [
-  "La porte est fermée à clé. Poulpette a beau tirer, pousser, tourner la poignée…",
-  "Une clé traîne peut-être du côté du labo, sur la table de pique-nique."
-];
-const AIRBNB_DOOR_HINT = "La porte est fermée à clé.";
-const PC_FOUND = [
-  "Sur le bureau humide, un vieux PC. À l'écran, un monde de cubes en pause : Minecraft !",
-  "C'est l'ordinateur de ChatChoux pendant son stage. Poulpette l'emporte précieusement dans son sac."
-];
-const PC_REPEAT = ["Le bureau est vide : Poulpette a déjà pris le PC de ChatChoux."];
-const AUDUN_DEPART = ["Poulpette remonte dans le bus, direction Audun-le-Tiche."];
-/** Défaite des monstres (DLR, Audun-le-Tiche, Port de Sóller) : petit texte flottant. */
-const DEFEAT_TEXT: Partial<Record<MonsterKindId, string>> = {
-  kehrbot: "Mise en veille…",
-  chariot_fou: "Arrêt d'urgence !",
-  droguee: "Ech sinn e Stéck Dreck !",
-  guepe_mirabelle: "Bzzz… zzz…",
-  meduse: "Elle rosit et s'éloigne…",
-  touriste: "Ha ha ha !"
-};
-
-// ---- Audun-le-Tiche et Port de Sóller ----------------------------------------
-// Dialogues FINAUX de GAME_DESIGN.md section 6 (≤120 caractères par réplique),
-// sauf les textes marqués TODO(narrative), provisoires.
-const AUDUN_ARRIVAL = ["Brrr… Je n'aime pas du tout cet endroit. Mais je suis courageuse !"];
-const PROPRIETAIRE_BEFORE = [
-  "Poulpette : Bonjour ! Je cherche un couple, ChatChoux et Choupisson.",
-  "Hmm, hmm. Un couple ? Oui, ils sont partis ce matin.",
-  "Hmm, hmm. Ils ont rendu l'appartement. Il est tout vide.",
-  "Mais leur courrier arrive toujours. Tiens, la clé de la boîte.",
-  "Elle est en bas, dans l'entrée. Regarde dedans, petite pieuvre."
-];
-const PROPRIETAIRE_DURING = [
-  "Hmm, hmm. La boîte aux lettres est en bas, dans l'entrée.",
-  "Tu as la clé. Il n'y a plus qu'à tourner !"
-];
-const PROPRIETAIRE_AFTER = [
-  "Hmm, hmm. Une lettre de Majorque ? File vite, petite pieuvre !",
-  "Le bus t'attend. Bon voyage !"
-];
-const MAILBOX_LOCKED = ["Une rangée de boîtes aux lettres. Elles sont fermées à clé."];
-const ELEVATOR_BROKEN = ["Un panneau est scotché sur l'ascenseur : « HORS SERVICE ». Il faudra prendre l'escalier."];
-const MAILBOX_EMPTY = ["La boîte aux lettres est vide, maintenant."];
-const LETTER_LINES = [
-  "Hôtel 5 étoiles, Port de Sóller (Majorque).",
-  "À l'attention de ChatChoux et Choupisson.",
-  "Objet : demande de satisfaction. Votre séjour vous a-t-il plu ?",
-  "Dites-nous si vous avez aimé la chambre et le petit-déjeuner.",
-  "Poulpette : Majorque ! C'est là qu'ils étaient ! Vite, le bus !"
-];
-const MAILBOX_OPEN = ["La clé tourne ! Il y a une grande enveloppe dans la boîte.", ...LETTER_LINES];
-// TODO(narrative) : texte provisoire (la doc ne l'écrit pas), calqué sur AUDUN_DEPART.
-const MAJORQUE_DEPART = ["Poulpette remonte dans le bus, direction Majorque."];
-const CARREFOUR_FOUND = [
-  "Au rayon jardinerie, un petit plant de tomate cerise tend ses grappes rouges. Il a l'air de bien se plaire.",
-  "Poulpette le prend délicatement. Il fera très bien dans son sac."
-];
-const CARREFOUR_REPEAT = ["Le rayon jardinerie est vide : Poulpette a déjà pris le plant de tomate cerise."];
-const CARREFOUR_CASH = ["La caisse est vide : pas un caissier à l'horizon. Poulpette repart les mains vides… ou presque."];
-const SOLLER_ARRIVAL = ["Oh ! Quelle belle baie ! Ici, je me sens bien."];
-const SERVEUSE_FIRST = [
-  "Serveuse : Oh, mon prochain repas ! Viens là, dans mon assiette !",
-  "Poulpette : Aaah ! Je m'en vais !"
-];
-const SERVEUSE_BACK = ["Serveuse : Je plaisantais, petite pieuvre ! C'était pour la paëlla !"];
-// TODO(narrative) : textes provisoires (la doc ne les écrit pas).
-const SERVEUSE_HELLO = ["Serveuse : Bienvenue ! La paëlla de poulet du jour est sur la table."];
-const PAELLA_FOUND = ["Sur la table, une énorme paëlla de poulet fume encore. Poulpette la prend, tout doucement."];
-const PAELLA_REPEAT = ["La table est vide : Poulpette a déjà pris la paëlla de poulet."];
-const BEBE_POULPETTE_LINES = [
-  "Grande sœur ! C'est vraiment toi ? Bloup !",
-  "Poulpette : Bébé-Poulpette ! Tu m'as tellement manqué !",
-  "Les deux amis sont partis juste avant moi. Bloup !",
-  "Ils sont rentrés, à l'est de la Moselle, à la frontière.",
-  "On rentre ensemble ? Dis oui, dis oui !",
-  "Poulpette : Oui ! Allons les retrouver, toutes les deux !"
-];
-
-/**
- * Voitures tapables devant la maison de la Moselle (ambiance, aucune quête ni
- * objet). Premier tap : texte complet ; retap (même session de jeu) : variante
- * courte. Zones dans `Moselle.ts::MOSELLE_CAR_TAPS`.
- */
-const MOSELLE_CAR_TEXT: Record<MoselleCarId, { title: string; first: string[]; repeat: string[] }> = {
-  captur: {
-    title: "Le Renault Captur",
-    first: [
-      "Le Captur gris : un coffre immense, des sièges moelleux. La voiture des grands déménagements.",
-      "Poulpette y a voyagé sur une pile de cartons, ventouses collées au pare-brise.",
-      "Choupisson y a oublié sa veste, évidemment. Le siège arrière en parle encore."
-    ],
-    repeat: ["Poulpette tapote la portière. Pour une fois, c'est elle qui est arrivée la première."]
-  },
-  p208: {
-    title: "La Peugeot 208",
-    first: [
-      "Petite, vive, anthracite : la Peugeot 208 adore les virages. Poulpette, beaucoup moins.",
-      "Sur la route des vacances, radio à fond : tout le monde chantait faux, même la pieuvre.",
-      "Un soir de pluie, tout le monde est rentré trempé en riant. Le siège avant sèche encore."
-    ],
-    repeat: ["Poulpette fredonne le refrain du voyage. La 208 se tait, mais ses phares ont l'air de sourire."]
-  }
-};
-
-// ---- Est de la Moselle frontalière (dernière carte, fin du jeu) ----------------
-// Dialogues FINAUX de GAME_DESIGN.md section 6 (validés par l'utilisateur, ≤120
-// caractères par réplique), sauf l'indice d'arrivée, provisoire.
-// TODO(narrative) : indice d'arrivée, la doc n'écrit aucun texte pour l'arrivée.
-const MOSELLE_ARRIVEE_INDICE = "Direction : la maison de ChatChoux et Choupisson, à l'est !";
-const MOSELLE_TITRE_SCENE = "ChatChoux et Choupisson";
-/** Les trois échanges courts de la scène du salon, qui s'enchaînent. */
-const MOSELLE_SCENE: ReadonlyArray<string[]> = [
-  // échange 1 (retrouvailles)
-  [
-    "ChatChoux : Poulpette ?! C'est bien toi ?",
-    "Choupisson : Ma petite pieuvre ! Tu nous as retrouvés !",
-    "Poulpette : Je vous ai cherchés partout ! Même à Majorque !",
-    "ChatChoux : Quel voyage ! Viens, assieds-toi avec nous."
-  ],
-  // échange 2 (aventures de jeunesse)
-  [
-    "ChatChoux : On a fini nos études en Normandie, tu sais.",
-    "Choupisson : Puis un stage au Luxembourg. Un tout petit pays !",
-    "ChatChoux : Et moi, un stage en Allemagne, avec plein de robots.",
-    "Choupisson : Audun, bof. Mais Majorque, quel soleil !",
-    "ChatChoux : Quelle belle jeunesse, tous ces voyages !"
-  ],
-  // échange 3 (le foyer), puis fondu vers l'écran « Fin »
-  [
-    "Choupisson : Maintenant, on est rentrés. Enfin chez nous.",
-    "ChatChoux : Une maison, un jardin, un pommier, un trampoline !",
-    "Choupisson : Et une chambre aux couleurs de la mer, pour toi !",
-    "Poulpette : Je suis tellement contente de vous voir !",
-    "ChatChoux : Nous aussi. On est enfin heureux, ici."
-  ]
-];
-/** Répliques de boucle, une fois la fin vue (`capMoselle.step >= 2`). */
-const MOSELLE_BOUCLE_COUPLE = [
-  "ChatChoux : Reste autant que tu veux, petite pieuvre.",
-  "Choupisson : On est bien, ici. Pas besoin de partir !"
-];
-const MOSELLE_BEBE_LINES = [
-  "Bloup ! Regarde, il y a des photos partout !",
-  "Ils sont si contents que tu sois là, grande sœur.",
-  "J'espère que tu vas rester longtemps. Bloup !"
-];
-const MOSELLE_BEBE_BOUCLE = ["Bloup ! Reste encore un peu, grande sœur."];
-const MOSELLE_PETIT_LINES = [
-  "Ça alors ! Poulpette ! Cette fois, je finis ma phrase !",
-  "À Belval, je voulais dire : ils sont partis à Audun !",
-  "Mais tu les as trouvés quand même. Bravo !",
-  "Moi, j'ai une chambre ici. Je ne bouge plus. Enfin... presque."
-];
-const MOSELLE_PETIT_BOUCLE = ["Ça alors ! Toujours là, Poulpette ? Moi aussi !"];
 /** Durée (s) avant laquelle l'écran « Fin » ignore les taps (le mot a le temps d'apparaître). */
 const FIN_TAP_DELAY = 3;
 /** Durée (s) du fondu au noir de l'écran « Fin ». */
 const FIN_FADE = 1.4;
-
-const CHOUETTE_INTRO = [
-  "Hou-hou… ? Oh, une petite bulle toute blanche. Bienvenue, bienvenue.",
-  "Je chante pour endormir l'île. C'est pour ça qu'on l'appelle le Dodo.",
-  "De la cassonade ? J'en ai un jardin entier, au nord-est. Sers-toi !",
-  "Elle ne pousse qu'une fois par plant, alors cueille-la bien."
-];
-const CHOUETTE_PROGRESS = [
-  "La cassonade rose est la meilleure. Elle sent la barbe à papa… hou-hou.",
-  "Le jardin est au nord-est, sur la mousse. Continue, petite bulle !"
-];
-const CHOUETTE_TURN_IN = [
-  "Ton panier déborde, petite bulle ! La Marmotte va en pleurer de joie.",
-  "Tiens, prends aussi ces beignets pour la route.",
-  "Reviens quand tu veux. Je serai là, à chanter pour les endormis."
-];
-const CHOUETTE_DONE = [
-  "Ah, ma petite bulle voyageuse ! Repasse me voir quand tu veux.",
-  "Zzzzz... …Hou-houuuu ?"
-];
-
-const BOAT_LOCKED = ["Le Bato dort au ponton. Il attend une bonne raison de partir."];
-const BOAT_DEPART = [
-  "Poulpette grimpe dans Le Bato. Le vent sent le sucre chaud !",
-  "Cap sur la Mer des Bulles ! Les Guilis agitent leurs petites nageoires."
-];
-const HOME_AMBIANCE = [
-  "Un lit d'algues, une lampe-coquillage, et ça sent bon le sel.",
-  "C'est encore un peu vide… mais c'est déjà chez elle."
-];
-const HOME_AMBIANCE_UPGRADED = [
-  "Un lit d'algues, une lampe-coquillage, et ça sent bon le sel.",
-  "Poulpette range son butin : la maison a l'air toute contente."
-];
 
 export class Game {
   private ctx: CanvasRenderingContext2D;
@@ -1228,7 +953,7 @@ export class Game {
   private populateGuilis(): void {
     // Placeholder marron en attendant le sprite de marmotte
     this.npcs.push(
-      new Npc("marmotte", 22 * TILE, 9 * TILE, "Grosse Marmotte", MARMOTTE_INTRO, "#8a6242", "#3a2617")
+      new Npc("marmotte", 22 * TILE, 9 * TILE, NAME_MARMOTTE, MARMOTTE_INTRO, "#8a6242", "#3a2617")
     );
     const points: Array<[MonsterKindId, number, number]> = [
       ["chat", 13 * TILE, 16 * TILE],
@@ -1249,7 +974,7 @@ export class Game {
         "chouette",
         5.5 * TILE,
         20.5 * TILE,
-        "Petite chouette qui chante",
+        NAME_CHOUETTE,
         CHOUETTE_INTRO,
         "#e8a0c4",
         "#5a2a44"
@@ -1276,7 +1001,7 @@ export class Game {
     const m = this.maps.normandie;
     m.cowPasture.spots.forEach((s, i) => {
       this.npcs.push(
-        new Npc(`vache${i}`, s.x, s.y, "Vache", i === 1 ? VACHE_MAIS_LINES : VACHE_LINES, "#f5f0e6", "#2c2c2c", false, m.cowPasture.wander)
+        new Npc(`vache${i}`, s.x, s.y, NAME_VACHE, i === 1 ? VACHE_MAIS_LINES : VACHE_LINES, "#f5f0e6", "#2c2c2c", false, m.cowPasture.wander)
       );
     });
     const points: Array<[MonsterKindId, number, number]> = [
@@ -1301,7 +1026,7 @@ export class Game {
   private populateEsigelecHall(): void {
     if (this.capNormandie.step < 3) return;
     const spot = this.maps.esigelecHall.geoffreySpot;
-    this.npcs.push(new Npc("geoffrey", spot.x, spot.y, "Geoffrey", GEOFFREY_INTRO, "#3a2e28", "#e0b48c"));
+    this.npcs.push(new Npc("geoffrey", spot.x, spot.y, NAME_GEOFFREY, GEOFFREY_INTRO, "#3a2e28", "#e0b48c"));
   }
 
   /**
@@ -1311,7 +1036,7 @@ export class Game {
    */
   private populateBoucherie(): void {
     const spot = this.maps.boucherie.yoannSpot;
-    this.npcs.push(new Npc("yoann", spot.x, spot.y, "Yoann", YOANN_INTRO, "#2a2a2a", "#e8c49a"));
+    this.npcs.push(new Npc("yoann", spot.x, spot.y, NAME_YOANN, YOANN_INTRO, "#2a2a2a", "#e8c49a"));
   }
 
   /**
@@ -1321,7 +1046,7 @@ export class Game {
    */
   private populateRotomagus(): void {
     const spot = this.maps.rotomagus.dedeSpot;
-    this.npcs.push(new Npc("dede", spot.x, spot.y, "Dédé", DEDE_INTRO, "#3a3a3a", "#e8c49a"));
+    this.npcs.push(new Npc("dede", spot.x, spot.y, NAME_DEDE, DEDE_INTRO, "#3a3a3a", "#e8c49a"));
   }
 
   /**
@@ -1349,7 +1074,7 @@ export class Game {
     if (this.capMajorque.step >= 5) return;
     const spot = this.maps.luxembourg.belvalSpot;
     this.npcs.push(
-      new Npc("petit_choupisson", spot.x, spot.y, "Petit-Choupisson", PETIT_CHOUPISSON_INTRO, "#c9915a", "#3a2617")
+      new Npc("petit_choupisson", spot.x, spot.y, NAME_PETIT_CHOUPISSON, PETIT_CHOUPISSON_INTRO, "#c9915a", "#3a2617")
     );
   }
 
@@ -1358,7 +1083,7 @@ export class Game {
    */
   private populateClausenBar(): void {
     const spot = this.maps.clausenBar.charelSpot;
-    this.npcs.push(new Npc("charel", spot.x, spot.y, "Charel", CHAREL_LINES, "#2a2a2a", "#e8c49a"));
+    this.npcs.push(new Npc("charel", spot.x, spot.y, NAME_CHAREL, CHAREL_LINES, "#2a2a2a", "#e8c49a"));
   }
 
   /**
@@ -1385,51 +1110,51 @@ export class Game {
   /** Dernier appartement : ouvert dès le début, le Propriétaire est donc toujours là. */
   private populateDernierAppartement(): void {
     const spot = this.maps.dernierAppartement.proprietaireSpot;
-    this.npcs.push(new Npc("proprietaire", spot.x, spot.y, "Propriétaire", PROPRIETAIRE_BEFORE, "#6e5a46", "#e8c49a"));
+    this.npcs.push(new Npc("proprietaire", spot.x, spot.y, NAME_PROPRIETAIRE, PROPRIETAIRE_BEFORE, "#6e5a46", "#e8c49a"));
   }
 
   /** Chambre 44 : Bébé-Poulpette y est tant que les retrouvailles n'ont pas eu lieu (`capMajorque.step < 4`). */
   private populateChambre44(): void {
     if (this.capMajorque.step >= 4) return;
     const spot = this.maps.chambre44.bebeSpot;
-    this.npcs.push(new Npc("bebe_poulpette", spot.x, spot.y, "Bébé-Poulpette", BEBE_POULPETTE_LINES, "#f08a3c", "#4a2a14"));
+    this.npcs.push(new Npc("bebe_poulpette", spot.x, spot.y, NAME_BEBE_POULPETTE, BEBE_POULPETTE_LINES, "#f08a3c", "#4a2a14"));
   }
 
   /** Restaurant de paëlla : ouvert dès l'arrivée, la Serveuse est toujours là. */
   private populateRestaurant(): void {
     const spot = this.maps.restaurantPaella.serveuseSpot;
-    this.npcs.push(new Npc("serveuse", spot.x, spot.y, "Serveuse", SERVEUSE_HELLO, "#d9d4c8", "#3a2a1a"));
+    this.npcs.push(new Npc("serveuse", spot.x, spot.y, NAME_SERVEUSE, SERVEUSE_HELLO, "#d9d4c8", "#3a2a1a"));
   }
 
   /**
-   * Salon de la maison de la Moselle : ChatChoux et Choupisson, côte à côte,
+   * Salon de la maison de la Moselle : chatChoux et Choupisson, côte à côte,
    * toujours là (aucune condition d'apparition). Couleurs placeholder : yeux
    * sombres, lisibles sur le corps. Un tap sur l'un ou l'autre lance la même scène.
    */
   private populateSalonMoselle(): void {
     const m = this.maps.salonMoselle;
     this.npcs.push(
-      new Npc("chatchoux", m.chatchouxSpot.x, m.chatchouxSpot.y, "ChatChoux", MOSELLE_SCENE[0], "#c77dba", "#2a1a2e"),
-      new Npc("choupisson", m.choupissonSpot.x, m.choupissonSpot.y, "Choupisson", MOSELLE_SCENE[0], "#4a8fb8", "#0f1f2a")
+      new Npc("chatchoux", m.chatchouxSpot.x, m.chatchouxSpot.y, NAME_CHATCHOUX, MOSELLE_SCENE[0], "#c77dba", "#2a1a2e"),
+      new Npc("choupisson", m.choupissonSpot.x, m.choupissonSpot.y, NAME_CHOUPISSON, MOSELLE_SCENE[0], "#4a8fb8", "#0f1f2a")
     );
   }
 
-  /** Chambre de ChatChoux et Choupisson : Bébé-Poulpette y est (aucune condition d'apparition). */
+  /** Chambre de chatChoux et Choupisson : Bébé-Poulpette y est (aucune condition d'apparition). */
   private populateChambreCouple(): void {
     const spot = this.maps.chambreCouple.bebeSpot;
-    this.npcs.push(new Npc("bebe_poulpette", spot.x, spot.y, "Bébé-Poulpette", MOSELLE_BEBE_LINES, "#f08a3c", "#4a2a14"));
+    this.npcs.push(new Npc("bebe_poulpette", spot.x, spot.y, NAME_BEBE_POULPETTE, MOSELLE_BEBE_LINES, "#f08a3c", "#4a2a14"));
   }
 
   /** Deuxième chambre : Petit-Choupisson y est (il a quitté Belval, voir `populateBelval`). */
   private populateDeuxiemeChambre(): void {
     const spot = this.maps.deuxiemeChambre.petitSpot;
-    this.npcs.push(new Npc("petit_choupisson", spot.x, spot.y, "Petit-Choupisson", MOSELLE_PETIT_LINES, "#c9915a", "#3a2617"));
+    this.npcs.push(new Npc("petit_choupisson", spot.x, spot.y, NAME_PETIT_CHOUPISSON, MOSELLE_PETIT_LINES, "#c9915a", "#3a2617"));
   }
 
   /** Laboratoire mécatronique : ouvert dès le début, Christof est donc toujours là. */
   private populateLabo(): void {
     const spot = this.maps.laboMecatronique.christofSpot;
-    this.npcs.push(new Npc("christof", spot.x, spot.y, "Christof", CHRISTOF_INTRO, "#f2f2ee", "#2a2a2a"));
+    this.npcs.push(new Npc("christof", spot.x, spot.y, NAME_CHRISTOF, CHRISTOF_INTRO, "#f2f2ee", "#2a2a2a"));
   }
 
   /** Crée les points d'apparition en tenant compte des morts déjà enregistrées. */
@@ -1518,38 +1243,37 @@ export class Game {
       // Étape 2 : première arrivée chez les Ronrons
       if (to === "dodo" && this.voyage.stage === "active" && this.voyage.step === 1) {
         this.voyage.step = 2;
-        this.showHint("Trouve la Petite chouette sur le ponton !", 4);
+        this.showHint(HINT_FIND_CHOUETTE, 4);
       }
       if (to === "normandie" && this.firstTime("normandie:arrival")) {
-        this.dialogue.show("Normandie", NORMANDIE_ARRIVAL);
-        this.onDialogueEnd = () =>
-          this.showHint("Direction : l'appartement de ChatChoux et Choupisson, au centre !", 4);
+        this.dialogue.show(MAP_NAME_NORMANDIE, NORMANDIE_ARRIVAL);
+        this.onDialogueEnd = () => this.showHint(HINT_NORMANDIE_GO_APARTMENT, 4);
       }
       if (to === "luxembourg" && this.firstTime("luxembourg:arrival")) {
         this.capLuxembourg = { stage: "active", step: 1 };
-        this.dialogue.show("Luxembourg-Ville", LUXEMBOURG_ARRIVAL);
-        this.onDialogueEnd = () => this.showHint("Direction : Clausen, là où traînent les jeunes !", 4);
+        this.dialogue.show(MAP_NAME_LUXEMBOURG, LUXEMBOURG_ARRIVAL);
+        this.onDialogueEnd = () => this.showHint(HINT_LUXEMBOURG_GO_CLAUSEN, 4);
       }
       // Arrivée à DLR : la quête « Cap sur DLR » se lance toute seule, comme
       // « Cap sur le Luxembourg » à Luxembourg-Ville.
       if (to === "dlr" && this.firstTime("dlr:arrival")) {
         if (this.capDlr.stage === "none") this.capDlr = { stage: "active", step: 1, kehrbots: 0, chariots: 0 };
-        this.dialogue.show("DLR (Allemagne)", DLR_ARRIVAL);
-        this.onDialogueEnd = () => this.showHint("Direction : le Laboratoire mécatronique, au centre-nord !", 4);
+        this.dialogue.show(MAP_NAME_DLR, DLR_ARRIVAL);
+        this.onDialogueEnd = () => this.showHint(HINT_DLR_GO_LABO, 4);
       }
       // Arrivée à Audun-le-Tiche : « Cap sur Audun-le-Tiche » se lance toute seule
       // et « Cap sur DLR » est terminée (message d'arrivée à usage unique).
       if (to === "audun" && this.firstTime("audun_arrivee")) {
         if (this.capAudun.stage === "none") this.capAudun = { stage: "active", step: 1 };
         if (this.capDlr.stage === "active" && this.capDlr.step >= 5) this.capDlr.stage = "done";
-        this.dialogue.show("Audun-le-Tiche", AUDUN_ARRIVAL);
-        this.onDialogueEnd = () => this.showHint("Direction : le Dernier appartement, au centre !", 4);
+        this.dialogue.show(MAP_NAME_AUDUN, AUDUN_ARRIVAL);
+        this.onDialogueEnd = () => this.showHint(HINT_AUDUN_GO_APARTMENT, 4);
       }
       // Arrivée à Port de Sóller : « Cap sur Majorque » se lance toute seule.
       if (to === "soller" && this.firstTime("soller_arrivee")) {
         if (this.capMajorque.stage === "none") this.capMajorque = { stage: "active", step: 1 };
-        this.dialogue.show("Port de Sóller", SOLLER_ARRIVAL);
-        this.onDialogueEnd = () => this.showHint("Direction : l'Hôtel 5 étoiles, face à la baie !", 4);
+        this.dialogue.show(MAP_NAME_SOLLER, SOLLER_ARRIVAL);
+        this.onDialogueEnd = () => this.showHint(HINT_SOLLER_GO_HOTEL, 4);
       }
       this.saveNow();
     });
@@ -1597,12 +1321,12 @@ export class Game {
     const m = spawn.monster;
     if (!m) return;
     const def = MONSTER_KINDS[spawn.kind];
-    this.addFloatingText(m.x, m.y - 18, `+${def.xp} XP`);
+    this.addFloatingText(m.x, m.y - 18, floatXp(def.xp));
     const gained = this.player.addXp(def.xp);
 
     if (this.welcome.stage === "active" && spawn.kind === "chat" && this.welcome.kills < QUEST_TARGET) {
       this.welcome.kills++;
-      this.showHint(`Chats ${this.welcome.kills}/${QUEST_TARGET}`, 4);
+      this.showHint(hintCatsKilled(this.welcome.kills, QUEST_TARGET), 4);
       this.controls.inventoryBadge = true;
     }
     const defeatText = DEFEAT_TEXT[spawn.kind];
@@ -1630,10 +1354,10 @@ export class Game {
     if (q.stage !== "active" || q.step < 1 || q.step > 2) return;
     if (kind === "kehrbot" && q.kehrbots < DLR_KEHRBOTS) {
       q.kehrbots++;
-      this.showHint(`Kehrbots ${q.kehrbots}/${DLR_KEHRBOTS}`, 4);
+      this.showHint(hintKehrbots(q.kehrbots, DLR_KEHRBOTS), 4);
     } else if (kind === "chariot_fou" && q.chariots < DLR_CHARIOTS) {
       q.chariots++;
-      this.showHint(`Chariots fous ${q.chariots}/${DLR_CHARIOTS}`, 4);
+      this.showHint(hintChariots(q.chariots, DLR_CHARIOTS), 4);
     } else {
       return;
     }
@@ -1641,7 +1365,7 @@ export class Game {
     if (q.step === 2 && q.kehrbots >= DLR_KEHRBOTS && q.chariots >= DLR_CHARIOTS) {
       q.step = 3;
       this.audio.play("quest");
-      this.showHint("DLR est nettoyée : retourne voir Christof !", 4);
+      this.showHint(HINT_DLR_CLEANED, 4);
     }
   }
 
@@ -1654,13 +1378,13 @@ export class Game {
   }
 
   private onLevelUp(): void {
-    this.banner = { text: `Niveau ${this.player.level} !`, until: this.elapsed + 1.5 };
+    this.banner = { text: bannerLevelUp(this.player.level), until: this.elapsed + 1.5 };
     this.controls.inventoryBadge = true;
     this.audio.play("levelUp");
     this.requestSave();
     if (this.player.skillUnlocked && !this.seenSkillToast) {
       this.seenSkillToast = true;
-      this.showHint("Nouvelle capacité : Propulsion ! Maintiens l'épée puis relâche.", 5);
+      this.showHint(HINT_SKILL_UNLOCKED, 5);
     }
   }
 
@@ -1670,10 +1394,10 @@ export class Game {
     this.audio.play("pickup");
     if (this.voyage.stage === "active" && this.voyage.step === 2 && id === "cassonade" && this.voyage.cassonade < VOYAGE_CASSONADE) {
       this.voyage.cassonade = Math.min(VOYAGE_CASSONADE, this.voyage.cassonade + n);
-      this.showHint(`Cassonade ${this.voyage.cassonade}/${VOYAGE_CASSONADE}`, 4);
+      this.showHint(hintSugarCount(this.voyage.cassonade, VOYAGE_CASSONADE), 4);
     } else {
       // Mini-sac dessiné au bout du bandeau (les émojis dépendent de la police)
-      this.showHint(`${ITEMS[id].name} +${n}`, 2.5, true);
+      this.showHint(hintItemGained(ITEMS[id].name, n), 2.5, true);
     }
   }
 
@@ -1681,7 +1405,7 @@ export class Game {
     // La lettre de l'hôtel se relit depuis le Sac : rejoue ses répliques
     if (id === "lettre_hotel_soller") {
       this.audio.play("dialogue");
-      this.dialogue.show("Lettre de l'hôtel", LETTER_LINES);
+      this.dialogue.show(TITLE_LETTRE_HOTEL, LETTER_LINES);
       return true;
     }
     const def = ITEMS[id];
@@ -1784,7 +1508,7 @@ export class Game {
       if (this.nearTap(wx, wy, home.workbench)) {
         // Amélioration de la maison désactivée pour l'instant : elle reviendra
         // avec de nouvelles cartes et de nouveaux objets.
-        this.showHint("L'établi est en pause. Reviens avec de nouvelles cartes explorées !", 3);
+        this.showHint(HINT_WORKBENCH_PAUSED, 3);
         this.audio.play("ui");
         return;
       }
@@ -1792,15 +1516,15 @@ export class Game {
         this.audio.play("dialogue");
         const photo = this.getPhoto();
         if (!this.seen.has("marmotte:photo_hint")) {
-          this.dialogue.show("La photo", PHOTO_FLAVOR, photo);
+          this.dialogue.show(TITLE_PHOTO, PHOTO_FLAVOR, photo);
         } else if (this.capNormandie.stage === "none") {
-          this.dialogue.show("La photo", PHOTO_MEMORY, photo);
+          this.dialogue.show(TITLE_PHOTO, PHOTO_MEMORY, photo);
           this.onDialogueEnd = () => {
             this.capNormandie = { stage: "active", step: 1 };
-            this.showHint("Va demander à la Grosse Marmotte si elle sait où ils sont !", 4);
+            this.showHint(HINT_ASK_MARMOTTE, 4);
           };
         } else {
-          this.dialogue.show("La photo", PHOTO_ACTIVE_LOOP, photo);
+          this.dialogue.show(TITLE_PHOTO, PHOTO_ACTIVE_LOOP, photo);
         }
         return;
       }
@@ -1838,16 +1562,16 @@ export class Game {
     if (this.currentMapId === "clausenBar") {
       if (this.nearTap(wx, wy, this.maps.clausenBar.still)) {
         this.audio.play("dialogue");
-        this.dialogue.show("L'alambic", ["Très bel alambic. Je ne devrais pas y toucher."]);
+        this.dialogue.show(TITLE_ALAMBIC, ALAMBIC_LINES);
         return;
       }
       const table = this.maps.clausenBar.keyTable;
       if (this.nearTap(wx, wy, table)) {
         this.audio.play("dialogue");
         if ((this.inventory.cle_appartement ?? 0) > 0) {
-          this.dialogue.show("Table du fond", KEY_TABLE_REPEAT);
+          this.dialogue.show(TITLE_TABLE_DU_FOND, KEY_TABLE_REPEAT);
         } else {
-          this.dialogue.show("Table du fond", KEY_TABLE_FOUND);
+          this.dialogue.show(TITLE_TABLE_DU_FOND, KEY_TABLE_FOUND);
           this.onDialogueEnd = () => {
             this.gainItem("veste_choupisson", 1);
             this.gainItem("cle_appartement", 1);
@@ -1855,7 +1579,7 @@ export class Game {
             if (this.capLuxembourg.stage === "active" && this.capLuxembourg.step < 2) {
               this.capLuxembourg.step = 2;
             }
-            this.showHint("La veste de Choupisson et la clé de l'appartement miteux sont dans le sac !", 4);
+            this.showHint(HINT_KEY_AND_JACKET_IN_BAG, 4);
           };
         }
         return;
@@ -1866,7 +1590,7 @@ export class Game {
       const kitchen = this.maps.appartementMiteux.kitchen;
       if (this.nearTap(wx, wy, kitchen)) {
         this.audio.play("dialogue");
-        this.dialogue.show("La cuisine", KITCHEN_FLAVOR);
+        this.dialogue.show(TITLE_CUISINE, KITCHEN_FLAVOR);
         return;
       }
     }
@@ -1876,14 +1600,14 @@ export class Game {
       if (this.nearTap(wx, wy, desk)) {
         this.audio.play("dialogue");
         if (this.capLuxembourg.step >= 3) {
-          this.dialogue.show("La note", STUDY_NOTE_REPEAT);
+          this.dialogue.show(TITLE_NOTE_CHAMBRE, STUDY_NOTE_REPEAT);
         } else {
-          this.dialogue.show("La note", STUDY_NOTE_FOUND);
+          this.dialogue.show(TITLE_NOTE_CHAMBRE, STUDY_NOTE_FOUND);
           this.onDialogueEnd = () => {
             if (this.capLuxembourg.stage === "active" && this.capLuxembourg.step < 3) {
               this.capLuxembourg.step = 3;
             }
-            this.showHint("Petit-Choupisson est peut-être quelque part en ville...", 4);
+            this.showHint(HINT_FIND_PETIT_CHOUPISSON, 4);
           };
         }
         return;
@@ -1903,13 +1627,13 @@ export class Game {
       if (this.nearTap(wx, wy, dlr.picnicTable)) {
         this.audio.play("dialogue");
         if ((this.inventory.cle_airbnb ?? 0) > 0) {
-          this.dialogue.show("Table de pique-nique", PICNIC_REPEAT);
+          this.dialogue.show(TITLE_TABLE_PIQUE_NIQUE, PICNIC_REPEAT);
         } else {
-          this.dialogue.show("Table de pique-nique", PICNIC_FOUND);
+          this.dialogue.show(TITLE_TABLE_PIQUE_NIQUE, PICNIC_FOUND);
           this.onDialogueEnd = () => {
             this.gainItem("cle_airbnb", 1);
             this.maps.dlr.unlockAirbnbHumide();
-            this.showHint("La clé de l'AirBnb humide est dans le sac !", 4);
+            this.showHint(HINT_AIRBNB_KEY_IN_BAG, 4);
           };
         }
         return;
@@ -1935,9 +1659,9 @@ export class Game {
       if (this.nearTap(wx, wy, desk)) {
         this.audio.play("dialogue");
         if ((this.inventory.pc_minecraft ?? 0) > 0) {
-          this.dialogue.show("Le bureau", PC_REPEAT);
+          this.dialogue.show(TITLE_BUREAU_AIRBNB, PC_REPEAT);
         } else {
-          this.dialogue.show("Le bureau", PC_FOUND);
+          this.dialogue.show(TITLE_BUREAU_AIRBNB, PC_FOUND);
           this.onDialogueEnd = () => {
             this.gainItem("pc_minecraft", 1);
           };
@@ -1954,7 +1678,7 @@ export class Game {
       }
       if (this.nearTap(wx, wy, this.maps.hallImmeuble.elevator)) {
         this.audio.play("dialogue");
-        this.dialogue.show("Ascenseur", ELEVATOR_BROKEN);
+        this.dialogue.show(TITLE_ASCENSEUR, ELEVATOR_BROKEN);
         return;
       }
     }
@@ -1964,16 +1688,16 @@ export class Game {
       if (this.nearTap(wx, wy, carrefour.garden)) {
         this.audio.play("dialogue");
         if ((this.inventory.plant_tomate_cerise ?? 0) > 0) {
-          this.dialogue.show("Rayon jardinerie", CARREFOUR_REPEAT);
+          this.dialogue.show(TITLE_RAYON_JARDINERIE, CARREFOUR_REPEAT);
         } else {
-          this.dialogue.show("Rayon jardinerie", CARREFOUR_FOUND);
+          this.dialogue.show(TITLE_RAYON_JARDINERIE, CARREFOUR_FOUND);
           this.onDialogueEnd = () => this.gainItem("plant_tomate_cerise", 1);
         }
         return;
       }
       if (this.nearTap(wx, wy, carrefour.checkout)) {
         this.audio.play("dialogue");
-        this.dialogue.show("La caisse", CARREFOUR_CASH);
+        this.dialogue.show(TITLE_CAISSE, CARREFOUR_CASH);
         return;
       }
     }
@@ -1983,14 +1707,14 @@ export class Game {
       if (this.nearTap(wx, wy, table)) {
         this.audio.play("dialogue");
         if ((this.inventory.paella_poulet ?? 0) > 0) {
-          this.dialogue.show("La table", PAELLA_REPEAT);
+          this.dialogue.show(TITLE_TABLE, PAELLA_REPEAT);
         } else {
           // Poulpette prend la paëlla, PUIS la Serveuse s'écrie et Poulpette s'enfuit,
           // paëlla en main (le gag n'empêche pas de récupérer l'objet).
-          this.dialogue.show("La table", PAELLA_FOUND);
+          this.dialogue.show(TITLE_TABLE, PAELLA_FOUND);
           this.onDialogueEnd = () => {
             this.gainItem("paella_poulet", 1);
-            this.dialogue.show("Restaurant de paëlla", SERVEUSE_FIRST);
+            this.dialogue.show(TITLE_RESTAURANT, SERVEUSE_FIRST);
             this.onDialogueEnd = () => this.fleeRestaurant();
           };
         }
@@ -2003,13 +1727,13 @@ export class Game {
       if (this.nearTap(wx, wy, table)) {
         this.audio.play("dialogue");
         if (this.capNormandie.step < 3) {
-          this.dialogue.show("La note", NOTE_ESIGELEC);
+          this.dialogue.show(TITLE_NOTE_APPARTEMENT, NOTE_ESIGELEC);
           this.onDialogueEnd = () => {
             this.capNormandie.step = 3;
-            this.showHint("Direction : ESIGELEC !", 4);
+            this.showHint(HINT_NORMANDIE_GO_ESIGELEC, 4);
           };
         } else {
-          this.dialogue.show("La note", NOTE_ESIGELEC_REPEAT);
+          this.dialogue.show(TITLE_NOTE_APPARTEMENT, NOTE_ESIGELEC_REPEAT);
         }
         return;
       }
@@ -2020,9 +1744,9 @@ export class Game {
       if (this.nearTap(wx, wy, desk)) {
         this.audio.play("dialogue");
         if ((this.inventory.dst_math ?? 0) > 0) {
-          this.dialogue.show("Bureau du prof", DST_MATH_REPEAT);
+          this.dialogue.show(TITLE_BUREAU_PROF, DST_MATH_REPEAT);
         } else {
-          this.dialogue.show("Bureau du prof", DST_MATH_FOUND);
+          this.dialogue.show(TITLE_BUREAU_PROF, DST_MATH_FOUND);
           this.onDialogueEnd = () => {
             this.gainItem("dst_math", 1);
             this.maps.normandie.unlockBoucherie();
@@ -2042,7 +1766,7 @@ export class Game {
           else if (npc.id === "yoann") this.talkToYoann(npc);
           else if (npc.id === "dede") this.talkToDede(npc);
           else if (npc.id === "charel") this.talkToCharel(npc);
-          else if (npc.id === "chatchoux" || npc.id === "choupisson") this.talkToChatChoux();
+          else if (npc.id === "chatchoux" || npc.id === "choupisson") this.talkTochatChoux();
           else if (npc.id === "petit_choupisson") {
             // Même PNJ à Belval (piste DLR) et dans la deuxième chambre de la Moselle (fin)
             if (this.currentMapId === "deuxiemeChambre") this.talkToPetitChoupissonMoselle(npc);
@@ -2057,7 +1781,7 @@ export class Game {
             else this.talkToBebePoulpette(npc);
           } else this.talkToVache(npc);
         } else {
-          this.showHint(`Approche-toi de ${npc.name} pour lui parler`, 2.5);
+          this.showHint(hintApproachNpc(npc.name), 2.5);
         }
         return;
       }
@@ -2132,7 +1856,7 @@ export class Game {
           QUEST_TARGET
         );
         this.controls.inventoryBadge = true;
-        this.showHint("Nouvelle quête : Bienvenue chez les Guilis (voir le Sac)", 4);
+        this.showHint(HINT_QUEST_WELCOME_START, 4);
       };
       return;
     }
@@ -2142,7 +1866,7 @@ export class Game {
         this.onDialogueEnd = () => {
           this.welcome.stage = "done";
           addItem(this.inventory, "beignet", 2);
-          this.showHint("Récompense : 2 Beignets de Guili + 20 XP !", 4);
+          this.showHint(HINT_QUEST_WELCOME_REWARD, 4);
           this.controls.inventoryBadge = true;
           this.audio.play("quest");
           if (this.player.addXp(20) > 0) this.onLevelUp();
@@ -2163,7 +1887,7 @@ export class Game {
         this.worldMap.unlocked = new Set<MapId>(["guilis", "dodo"]);
         this.controls.inventoryBadge = true;
         this.audio.play("quest");
-        this.showHint("Nouvelle quête : Cap sur l'île des Ronrons (voir le Sac)", 4);
+        this.showHint(HINT_QUEST_VOYAGE_START, 4);
         if (this.player.addXp(5) > 0) this.onLevelUp();
       };
       return;
@@ -2183,7 +1907,7 @@ export class Game {
           removeItem(this.inventory, "cassonade", VOYAGE_CASSONADE);
           this.controls.inventoryBadge = true;
           this.audio.play("quest");
-          this.showHint("Récompense : 10 XP !", 4);
+          this.showHint(HINT_QUEST_VOYAGE_REWARD, 4);
           if (this.player.addXp(10) > 0) this.onLevelUp();
         };
       } else {
@@ -2208,7 +1932,7 @@ export class Game {
           this.capNormandie.step = 2;
           this.worldMap.unlocked.add("normandie");
           this.audio.play("quest");
-          this.showHint("Nouvelle destination : Normandie ! (voir la carte du monde)", 4);
+          this.showHint(HINT_NORMANDIE_UNLOCKED, 4);
           if (this.player.addXp(5) > 0) this.onLevelUp();
         };
         return;
@@ -2236,7 +1960,7 @@ export class Game {
       this.voyage.step = 2;
       this.dialogue.show(npc.name, CHOUETTE_INTRO);
       this.onDialogueEnd = () => {
-        this.showHint("Le jardin de cassonade est au nord-est !", 4);
+        this.showHint(HINT_SUGAR_GARDEN, 4);
         this.controls.inventoryBadge = true;
       };
       return;
@@ -2249,7 +1973,7 @@ export class Game {
           addItem(this.inventory, "beignet", 2);
           this.controls.inventoryBadge = true;
           this.audio.play("quest");
-          this.showHint("Rentre voir Guili avec la cassonade !", 4);
+          this.showHint(HINT_BRING_SUGAR_HOME, 4);
           if (this.player.addXp(5) > 0) this.onLevelUp();
         };
       } else {
@@ -2306,7 +2030,7 @@ export class Game {
         this.talkedTo.add("dede:bus_unlocked");
         this.maps.normandie.unlockBus();
         this.worldMap.unlocked.add("luxembourg");
-        this.showHint("Un bus est apparu près du Rotomagus !", 4);
+        this.showHint(HINT_NORMANDIE_BUS_APPEARED, 4);
       };
     }
   }
@@ -2325,7 +2049,7 @@ export class Game {
         if (this.capLuxembourg.stage === "active" && this.capLuxembourg.step < 4) {
           this.capLuxembourg.step = 4;
         }
-        this.showHint("Retourne à la Gare centrale !", 4);
+        this.showHint(HINT_BACK_TO_STATION, 4);
       };
     } else {
       this.dialogue.show(npc.name, PETIT_CHOUPISSON_REPEAT);
@@ -2335,7 +2059,7 @@ export class Game {
   /**
    * Christof, au Laboratoire mécatronique (DLR) : pose sa condition (nettoyer
    * la carte des Kehrbots et des Chariots fous), la rappelle avec les
-   * compteurs, puis révèle qu'Anaelle (ChatChoux) est partie avec Choupisson à
+   * compteurs, puis révèle qu'Anaelle (chatChoux) est partie avec Choupisson à
    * Audun-le-Tiche (étapes 2 à 4 de « Cap sur DLR »). Ni commerce ni quête annexe.
    */
   private talkToChristof(npc: Npc): void {
@@ -2350,11 +2074,11 @@ export class Game {
         this.capDlr.step = 4;
         this.controls.inventoryBadge = true;
         this.audio.play("quest");
-        this.showHint("Retourne au bus, direction Audun-le-Tiche !", 4);
+        this.showHint(HINT_DLR_GO_TO_BUS, 4);
         if (this.player.addXp(15) > 0) this.onLevelUp();
       };
     } else if (q.step === 2) {
-      this.dialogue.show(npc.name, christofReminder(q.kehrbots, q.chariots));
+      this.dialogue.show(npc.name, christofReminder(q.kehrbots, q.chariots, DLR_KEHRBOTS, DLR_CHARIOTS));
     } else {
       this.dialogue.show(npc.name, CHRISTOF_INTRO);
       this.onDialogueEnd = () => {
@@ -2368,7 +2092,7 @@ export class Game {
         dq.step = cleaned ? 3 : 2;
         this.controls.inventoryBadge = true;
         this.showHint(
-          cleaned ? "DLR est déjà nettoyée : reparle à Christof !" : "Chatouille les Kehrbots et les Chariots fous (voir le Sac)",
+          cleaned ? HINT_DLR_ALREADY_CLEAN : HINT_DLR_CLEAN_UP,
           4
         );
       };
@@ -2377,7 +2101,7 @@ export class Game {
 
   /**
    * Propriétaire, au Dernier appartement (Audun-le-Tiche) : avant, il apprend
-   * à Poulpette que ChatChoux et Choupisson ont rendu l'appartement et lui
+   * à Poulpette que chatChoux et Choupisson ont rendu l'appartement et lui
    * donne la clé de la boîte aux lettres (étape 1 -> 2) ; pendant, il rappelle
    * où est la boîte ; après la lettre, une réplique d'encouragement en boucle.
    * Ni commerce ni quête annexe.
@@ -2397,7 +2121,7 @@ export class Game {
         if (this.capAudun.stage === "none") this.capAudun = { stage: "active", step: 1 };
         this.capAudun.step = 2;
         this.gainItem("cle_boite_aux_lettres", 1);
-        this.showHint("Tu as reçu : Clé de la boîte aux lettres.", 4, true);
+        this.showHint(HINT_GOT_MAILBOX_KEY, 4, true);
         this.audio.play("quest");
       };
     }
@@ -2411,14 +2135,14 @@ export class Game {
    */
   private openMailbox(): void {
     if (this.capAudun.step >= 3) {
-      this.dialogue.show("Boîte aux lettres", MAILBOX_EMPTY);
+      this.dialogue.show(TITLE_BOITE_AUX_LETTRES, MAILBOX_EMPTY);
     } else if ((this.inventory.cle_boite_aux_lettres ?? 0) === 0) {
-      this.dialogue.show("Boîte aux lettres", MAILBOX_LOCKED);
+      this.dialogue.show(TITLE_BOITE_AUX_LETTRES, MAILBOX_LOCKED);
     } else {
-      this.dialogue.show("Boîte aux lettres", MAILBOX_OPEN);
+      this.dialogue.show(TITLE_BOITE_AUX_LETTRES, MAILBOX_OPEN);
       this.onDialogueEnd = () => {
         this.gainItem("lettre_hotel_soller", 1);
-        this.showHint("Tu as reçu : Lettre de l'hôtel de Port de Sóller.", 4, true);
+        this.showHint(HINT_GOT_HOTEL_LETTER, 4, true);
         if (this.capAudun.stage === "active" && this.capAudun.step < 3) this.capAudun.step = 3;
         this.worldMap.unlocked.add("soller");
         this.audio.play("quest");
@@ -2474,11 +2198,11 @@ export class Game {
   }
 
   /**
-   * ChatChoux et Choupisson, dans le salon : la scène finale, trois échanges
+   * chatChoux et Choupisson, dans le salon : la scène finale, trois échanges
    * courts qui s'enchaînent, puis la fin du jeu. Un tap sur l'un ou l'autre
    * lance la même scène. Une fois la fin vue, une réplique de boucle.
    */
-  private talkToChatChoux(): void {
+  private talkTochatChoux(): void {
     this.audio.play("dialogue");
     if (this.capMoselle.step >= 2) {
       this.dialogue.show(MOSELLE_TITRE_SCENE, MOSELLE_BOUCLE_COUPLE);
@@ -2511,7 +2235,7 @@ export class Game {
     this.saveNow();
   }
 
-  /** Bébé-Poulpette, chambre de ChatChoux et Choupisson : elle espère que Poulpette restera longtemps (facultatif, ne déclenche rien). */
+  /** Bébé-Poulpette, chambre de chatChoux et Choupisson : elle espère que Poulpette restera longtemps (facultatif, ne déclenche rien). */
   private talkToBebePoulpetteMoselle(npc: Npc): void {
     this.audio.play("dialogue");
     this.dialogue.show(npc.name, this.capMoselle.step >= 2 ? MOSELLE_BEBE_BOUCLE : MOSELLE_BEBE_LINES);
@@ -2540,7 +2264,7 @@ export class Game {
     this.audio.play("upgrade");
     this.startFade(() => {
       this.enterMap("maison", this.maps.maison.spawn, false);
-      this.showHint(`Maison améliorée : ${next.name} !`, 4);
+      this.showHint(hintHouseUpgraded(next.name), 4);
       this.saveNow();
     });
     return true;
@@ -2659,7 +2383,7 @@ export class Game {
     // Sieste en cours : Poulpette ne bouge pas, seul l'effet visuel avance
     if (this.sleep > 0) {
       this.sleep = Math.max(0, this.sleep - dt);
-      if (this.sleep === 0) this.showHint("Poulpette a fait une bonne sieste !", 2.5);
+      if (this.sleep === 0) this.showHint(HINT_NAP_DONE, 2.5);
       this.updateCamera();
       return;
     }
@@ -2695,9 +2419,7 @@ export class Game {
       this.player.invulnTimer = 2;
       this.audio.play("defeat");
       this.showHint(
-        this.currentMapId === "dodo"
-          ? "Poulpette reprend son souffle au ponton…"
-          : "Poulpette se réveille chez elle…",
+        this.currentMapId === "dodo" ? HINT_DEFEAT_DODO : HINT_DEFEAT,
         3
       );
       this.requestSave();
@@ -2772,7 +2494,7 @@ export class Game {
     if (this.fade > 0 || this.sleep > 0) return;
     this.lockedDoorNear = true;
     this.audio.play("dialogue");
-    this.dialogue.show("Porte fermée", lines);
+    this.dialogue.show(TITLE_DOOR_LOCKED, lines);
   }
 
   /** Portails : portes (maison, Premier appartement, ESIGELEC), sorties, bateau. */
@@ -2829,7 +2551,7 @@ export class Game {
     }
 
     if (tile === Tile.DoorMoselle) {
-      // Porte d'entrée de la maison de ChatChoux et Choupisson : on entre par le grand salon
+      // Porte d'entrée de la maison de chatChoux et Choupisson : on entre par le grand salon
       this.audio.play("portal");
       this.startFade(() => {
         this.enterMap("salonMoselle", this.maps.salonMoselle.spawn);
@@ -2844,7 +2566,7 @@ export class Game {
         const key = this.houseLevel > 1 ? "home:upgraded" : "home:first";
         if (this.firstTime(key)) {
           this.dialogue.show(
-            "Maison",
+            TITLE_MAISON,
             this.houseLevel > 1 ? HOME_AMBIANCE_UPGRADED : HOME_AMBIANCE
           );
         }
@@ -2993,12 +2715,12 @@ export class Game {
       this.portalLock = PORTAL_LOCK * 3;
       this.pushBackFromTravelSpot();
       if (!this.boatUnlocked) {
-        this.dialogue.show("Le Bato", BOAT_LOCKED);
+        this.dialogue.show(TITLE_BATO, BOAT_LOCKED);
         return;
       }
       this.audio.play("portal");
       if (this.firstTime("boat:depart")) {
-        this.dialogue.show("Le Bato", BOAT_DEPART);
+        this.dialogue.show(TITLE_BATO, BOAT_DEPART);
         this.onDialogueEnd = () => this.worldMap.show(this.currentMapId);
       } else {
         // Ensuite, on va droit à la carte du monde
@@ -3009,7 +2731,7 @@ export class Game {
       this.pushBackFromTravelSpot();
       this.audio.play("portal");
       if (this.firstTime("bus:depart")) {
-        this.dialogue.show("Le Bus", BUS_DEPART);
+        this.dialogue.show(TITLE_BUS, BUS_DEPART);
         this.onDialogueEnd = () => this.worldMap.show(this.currentMapId);
       } else if (
         this.currentMapId === "luxembourg" &&
@@ -3019,7 +2741,7 @@ export class Game {
         // Panneau des départs de la Gare centrale : indice DLR (voir
         // GAME_DESIGN.md section 6). DLR lui-même n'est pas implémenté —
         // juste le hint que la destination est désormais envisageable.
-        this.dialogue.show("Panneau des départs", DLR_HINT);
+        this.dialogue.show(TITLE_PANNEAU_DEPARTS, DLR_HINT);
         this.onDialogueEnd = () => {
           if (this.capLuxembourg.stage === "active" && this.capLuxembourg.step < 5) {
             this.capLuxembourg.step = 5;
@@ -3032,7 +2754,7 @@ export class Game {
         // Bus de DLR, Christof a révélé qu'Anaelle est partie à Audun-le-Tiche :
         // étape 5. Audun-le-Tiche apparaît sur la carte du monde (dérivé de
         // l'étape 5, recalculé à chaque entrée de carte).
-        this.dialogue.show("Le Bus", AUDUN_DEPART);
+        this.dialogue.show(TITLE_BUS, AUDUN_DEPART);
         this.onDialogueEnd = () => {
           if (this.capDlr.step < 5) this.capDlr.step = 5;
           this.worldMap.unlocked.add("audun");
@@ -3042,7 +2764,7 @@ export class Game {
       } else if (this.currentMapId === "audun" && this.capAudun.stage === "active" && this.capAudun.step === 3) {
         // Bus d'Audun-le-Tiche, lettre de l'hôtel lue : Majorque est proposé
         // (étape 4, fin de « Cap sur Audun-le-Tiche »).
-        this.dialogue.show("Le Bus", MAJORQUE_DEPART);
+        this.dialogue.show(TITLE_BUS, MAJORQUE_DEPART);
         this.onDialogueEnd = () => {
           this.capAudun.step = 4;
           this.capAudun.stage = "done";
@@ -3213,11 +2935,11 @@ export class Game {
     ctx.textAlign = "center";
     ctx.font = "bold 56px monospace";
     ctx.fillStyle = `rgba(255,215,106,${word})`;
-    ctx.fillText("Fin", this.width / 2, this.height / 2 + 14);
+    ctx.fillText(FIN_WORD, this.width / 2, this.height / 2 + 14);
     if (t >= FIN_TAP_DELAY) {
       ctx.font = "13px monospace";
       ctx.fillStyle = `rgba(255,255,255,${0.55 + 0.25 * Math.sin(t * 3)})`;
-      ctx.fillText("toucher pour fermer", this.width / 2, this.height / 2 + 56);
+      ctx.fillText(FIN_TAP_HINT, this.width / 2, this.height / 2 + 56);
     }
   }
 
@@ -3769,7 +3491,7 @@ export class Game {
     this.drawOutlinedLabel(ctx, "lit", (this.maps.chambre44.width - 2) * TILE, 2 * TILE - 6);
   }
 
-  /** Une des huit pièces de la maison de ChatChoux et Choupisson (le jardin compris) ? */
+  /** Une des huit pièces de la maison de chatChoux et Choupisson (le jardin compris) ? */
   private isMoselleInterior(id: MapId): boolean {
     return (
       id === "salonMoselle" ||
@@ -3910,7 +3632,7 @@ export class Game {
       this.drawOutlinedLabel(ctx, "bureau", 11 * TILE, 2 * TILE + 12);
     } else if (id === "bureauMoselle") {
       const r = this.maps.bureauMoselle;
-      // PC fixe noir de Choupisson (tour + écran) et PC portable gris de ChatChoux
+      // PC fixe noir de Choupisson (tour + écran) et PC portable gris de chatChoux
       ctx.fillStyle = "#15171a";
       ctx.fillRect(r.towerPc.x - 22, r.towerPc.y - 14, 26, 18); // écran
       ctx.fillRect(r.towerPc.x + 8, r.towerPc.y - 16, 12, 24); // tour
@@ -4128,7 +3850,7 @@ export class Game {
         this.sprites.draw(ctx, "prop_pique_nique_cle", 0, table.x, table.y + PICNIC_KEY_PROP_DY);
       }
     } else if (this.currentMapId === "airbnbHumide") {
-      // Le bureau est peint vide : le moteur pose le PC de ChatChoux dessus
+      // Le bureau est peint vide : le moteur pose le PC de chatChoux dessus
       // tant qu'il n'est pas dans le Sac (même condition que le tap, déduite
       // de l'inventaire : rien à sauvegarder). Sans le sprite, rien de plus.
       if ((this.inventory.pc_minecraft ?? 0) === 0) {
@@ -4326,10 +4048,10 @@ export class Game {
       let alive = 0;
       for (const s of this.spawns) if (s.monster) alive++;
       this.debugText =
-        `${Math.round(1000 / this.frameMsAvg)} fps · ${this.currentMapId} · ` +
-        `tuile ${tx},${ty} (${Tile[this.map.get(tx, ty)]}) · ` +
+        `${Math.round(1000 / this.frameMsAvg)} fps · ${this.currentMapId} · ` + // texte-technique : surimpression de debug
+        `tuile ${tx},${ty} (${Tile[this.map.get(tx, ty)]}) · ` + // texte-technique
         `${Math.round(this.player.x)},${Math.round(this.player.y)} · ` +
-        `monstres ${alive}/${this.spawns.length} · dpr ${Math.min(window.devicePixelRatio || 1, this.dprCap)}`;
+        `monstres ${alive}/${this.spawns.length} · dpr ${Math.min(window.devicePixelRatio || 1, this.dprCap)}`; // texte-technique
       ctx.font = "11px monospace";
       this.debugTextWidth = ctx.measureText(this.debugText).width + 12;
     }

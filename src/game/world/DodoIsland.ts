@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_DODO } from "../text/dodo";
 
 /**
  * L'île du Dodo — deuxième carte, plus vaste. Lagune de haut-fonds
@@ -8,7 +9,7 @@ import { GameMap } from "./GameMap";
  */
 export class DodoIsland extends GameMap {
   readonly id = "dodo";
-  readonly displayName = "Île du Dodo";
+  readonly displayName = MAP_NAME_DODO;
 
   /** Arrivée sur le ponton, au sud-ouest. */
   readonly spawn = { x: 4.5 * TILE, y: 20.5 * TILE };

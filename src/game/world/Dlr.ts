@@ -1,6 +1,7 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
 import type { MonsterKindId } from "../entities/Monster";
+import { BUILDING_NAME_AIRBNB, BUILDING_NAME_LABO, MAP_NAME_DLR } from "../text/dlr";
 
 /** Ce que la porte d'un bâtiment fait quand Poulpette marche dessus. */
 export type DlrDoorKind = "labo" | "airbnb";
@@ -23,8 +24,8 @@ const BUILDINGS: ReadonlyArray<{
   /** Vrai : seul bâtiment du site à porter une enseigne (le Laboratoire). */
   sign: boolean;
 }> = [
-  { name: "Laboratoire mécatronique", x0: 24, y0: 6, x1: 35, y1: 12, door: "labo", sign: true },
-  { name: "AirBnb humide", x0: 46, y0: 6, x1: 52, y1: 10, door: "airbnb", sign: false }
+  { name: BUILDING_NAME_LABO, x0: 24, y0: 6, x1: 35, y1: 12, door: "labo", sign: true },
+  { name: BUILDING_NAME_AIRBNB, x0: 46, y0: 6, x1: 52, y1: 10, door: "airbnb", sign: false }
 ];
 
 /** Bâtiments purement décoratifs : béton brut, aucune porte, aucune écriture. */
@@ -121,7 +122,7 @@ const ROAD_X1 = 4;
  */
 export class Dlr extends GameMap {
   readonly id = "dlr";
-  readonly displayName = "DLR (Allemagne)";
+  readonly displayName = MAP_NAME_DLR;
 
   /** Arrêt de bus : point d'arrivée en bus, au sud-est de la carte (`Tile.Bus`, permanent). */
   readonly busSpot = { x: 54.5 * TILE, y: 38.5 * TILE };

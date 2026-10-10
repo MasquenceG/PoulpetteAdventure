@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_GUILIS } from "../text/guilis";
 
 /**
  * L'île des Guilis — carte tutoriel puis hub du jeu.
@@ -7,7 +8,7 @@ import { GameMap } from "./GameMap";
  */
 export class GuilisIsland extends GameMap {
   readonly id = "guilis";
-  readonly displayName = "Île des Guilis";
+  readonly displayName = MAP_NAME_GUILIS;
 
   /** Point d'apparition de Poulpette (en unités monde). */
   readonly spawn = { x: 20 * TILE, y: 14 * TILE };

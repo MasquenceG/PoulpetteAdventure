@@ -1,6 +1,7 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
 import type { MonsterKindId } from "../entities/Monster";
+import { BUILDING_NAME_HOTEL_SOLLER, BUILDING_NAME_RESTAURANT_PAELLA, MAP_NAME_SOLLER } from "../text/soller";
 
 /** Ce que la porte d'un bâtiment fait quand Poulpette marche dessus. */
 export type SollerDoorKind = "hotel" | "restaurant";
@@ -17,8 +18,8 @@ const BUILDINGS: ReadonlyArray<{
   y1: number;
   door: SollerDoorKind;
 }> = [
-  { name: "Hôtel 5 étoiles", x0: 30, y0: 12, x1: 41, y1: 19, door: "hotel" },
-  { name: "Restaurant de paëlla", x0: 19, y0: 28, x1: 26, y1: 33, door: "restaurant" }
+  { name: BUILDING_NAME_HOTEL_SOLLER, x0: 30, y0: 12, x1: 41, y1: 19, door: "hotel" },
+  { name: BUILDING_NAME_RESTAURANT_PAELLA, x0: 19, y0: 28, x1: 26, y1: 33, door: "restaurant" }
 ];
 
 /** Façades ocre décoratives : aucune porte, aucune écriture. */
@@ -77,7 +78,7 @@ export const SOLLER_MONSTER_SPAWNS: ReadonlyArray<{ kind: MonsterKindId; tx: num
  */
 export class Soller extends GameMap {
   readonly id = "soller";
-  readonly displayName = "Port de Sóller";
+  readonly displayName = MAP_NAME_SOLLER;
 
   /** Arrêt de bus : point d'arrivée en bus, côté terre (sud-est, `Tile.Bus`, permanent). */
   readonly busSpot = { x: 55.5 * TILE, y: 38.5 * TILE };

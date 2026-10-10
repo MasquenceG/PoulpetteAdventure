@@ -21,7 +21,7 @@
 // jamais deux conteneurs séparés — voir CLAUDE.md) :
 //   docker run --rm -v "${PWD}:/app" -v "${PWD}\scripts\shots:/out" -e SHOTS_DIR=/out -w /app mcr.microsoft.com/playwright:v1.48.0-jammy sh -c "npm install --silent --no-save playwright-core@1.48.0 >/dev/null 2>&1; npm run build >/tmp/b.log 2>&1 || cat /tmp/b.log; npx vite preview --port 4173 --host 127.0.0.1 >/tmp/v.log 2>&1 & sleep 6; node scripts/smoke_interface.mjs"
 import { chromium } from "playwright-core";
-import { mkdirSync, readFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync } from "node:fs";
 
 const T = 32;
 const OUT = process.env.SHOTS_DIR || "/tmp/shots";
@@ -296,8 +296,13 @@ for (const [nom, map, x, y] of [
   await ctx.close();
 }
 {
+  // Les indices sont écrits dans src/game/text/ (constantes HINT_… et fonctions hint…), appelés par Game.ts
   const src = readFileSync("src/game/Game.ts", "utf8");
   const emojis = (src.match(/showHint\([^;]*[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}][^;]*;/gu) || []).filter((l) => !l.includes("Debug"));
+  for (const f of readdirSync("src/game/text")) {
+    const t = readFileSync(`src/game/text/${f}`, "utf8");
+    for (const l of t.split("\n")) if (/(?:HINT_|function hint)/.test(l) && /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(l)) emojis.push(`${f} : ${l.trim()}`);
+  }
   verifie("Aucun émoji dans les indices du jeu (hors triches)", emojis.length === 0, emojis.join(" | "));
 }
 

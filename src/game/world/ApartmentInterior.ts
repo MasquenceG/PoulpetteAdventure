@@ -1,10 +1,11 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
 import { ROOM_SIZE } from "./HomeInterior";
+import { MAP_NAME_APPARTEMENT } from "../text/normandie";
 
 /**
  * Intérieur du Premier appartement, en Normandie : l'ancien appartement de
- * ChatChoux et Choupisson (pas celui de Poulpette), désormais vide. Même
+ * chatChoux et Choupisson (pas celui de Poulpette), désormais vide. Même
  * taille que la maison de Poulpette au niveau 1 (demande utilisateur).
  * Murs blancs, canapé anthracite, meuble télé gris avec petite télé noire,
  * table blanche — décor donné explicitement par l'utilisateur. La note
@@ -12,7 +13,7 @@ import { ROOM_SIZE } from "./HomeInterior";
  */
 export class ApartmentInterior extends GameMap {
   readonly id = "appartement";
-  readonly displayName = "Premier appartement";
+  readonly displayName = MAP_NAME_APPARTEMENT;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

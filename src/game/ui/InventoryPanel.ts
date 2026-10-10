@@ -27,14 +27,35 @@ import {
   uiLen,
   uiSlice
 } from "./UiPixels";
+// Tous les textes affichés vivent dans ../text (voir LISEZ-MOI.md) ; les libellés
+// de quêtes sont dans ../text/quetes.ts
+import {
+  BAG_CLOSE_AFTER_ICON,
+  BAG_CLOSE_BEFORE_ICON,
+  BAG_CLOSE_FALLBACK,
+  BAG_EMPTY,
+  BAG_HEAL_ALL,
+  BAG_SECTION_LEGENDARY,
+  SETTING_OFF,
+  SETTING_ON,
+  SETTING_SOUND,
+  SETTING_VIBRATION,
+  STATS_LEVEL_MAX,
+  TAB_LABELS,
+  bagHealAmount,
+  bagItemLine,
+  statsForce,
+  statsHouseBonus,
+  statsLevel,
+  statsMaxHpLabel,
+  statsMaxHpLabelFallback,
+  statsSpeed,
+  statsXp
+} from "../text/interface";
+import * as Q from "../text/quetes";
 
 type Tab = "sac" | "poulpette" | "quetes";
 
-const TAB_LABELS: Record<Tab, string> = {
-  sac: "Sac",
-  poulpette: "Poulpette",
-  quetes: "Quêtes"
-};
 const TABS: Tab[] = ["sac", "poulpette", "quetes"];
 
 // ---------------------------------------------------------------------------
@@ -78,7 +99,7 @@ const BAG_SECTIONS = [
     ]
   },
   {
-    title: "Objets légendaires",
+    title: BAG_SECTION_LEGENDARY,
     legendary: true,
     items: ["dst_math", "terrine", "veste_choupisson", "pc_minecraft", "plant_tomate_cerise", "paella_poulet"]
   }
@@ -168,44 +189,44 @@ function stageCode(stage: QuestStage): number {
 
 const QUEST_DEFS: QuestDef[] = [
   {
-    title: "Bienvenue chez les Guilis",
+    title: Q.QUEST_WELCOME_TITLE,
     visible: (s) => s.welcome.stage !== "none",
     finished: (s) => s.welcome.stage === "done",
     shown: () => 1,
-    steps: [{ label: (s) => `Chatouiller 3 Chats (${s.welcome.kills}/3)`, done: (s) => s.welcome.kills >= 3 }],
-    next: (s) => (s.welcome.kills >= 3 ? "Retourne voir Guili !" : null),
+    steps: [{ label: (s) => Q.questWelcomeStepKills(s.welcome.kills), done: (s) => s.welcome.kills >= 3 }],
+    next: (s) => (s.welcome.kills >= 3 ? Q.QUEST_WELCOME_NEXT_TURN_IN : null),
     key: (s) => stageCode(s.welcome.stage) * 10000 + Math.min(s.welcome.kills, 99) * 100
   },
   {
-    title: "Cap sur l'île du Dodo",
+    title: Q.QUEST_VOYAGE_TITLE,
     visible: (s) => s.welcome.stage === "done" && s.voyage.stage !== "none",
     finished: (s) => s.voyage.stage === "done",
     shown: (s) => s.voyage.step + 1,
     steps: [
-      { label: "Aider Guili à préparer Le Bato", done: (s) => s.voyage.step > 1 },
-      { label: "Saluer la Petite chouette qui chante", done: (s) => s.voyage.step > 2 },
-      { label: (s) => `Récolter de la cassonade (${s.voyage.cassonade}/3)`, done: (s) => s.voyage.cassonade >= 3 },
-      { label: "Rapporter la cassonade à Guili", done: () => false }
+      { label: Q.QUEST_VOYAGE_STEP_1, done: (s) => s.voyage.step > 1 },
+      { label: Q.QUEST_VOYAGE_STEP_2, done: (s) => s.voyage.step > 2 },
+      { label: (s) => Q.questVoyageStepSugar(s.voyage.cassonade), done: (s) => s.voyage.cassonade >= 3 },
+      { label: Q.QUEST_VOYAGE_STEP_4, done: () => false }
     ],
-    next: (s) => (s.voyage.step >= 4 ? "Rentre voir Guili !" : null),
+    next: (s) => (s.voyage.step >= 4 ? Q.QUEST_VOYAGE_NEXT_TURN_IN : null),
     key: (s) => stageCode(s.voyage.stage) * 10000 + Math.min(s.voyage.step, 99) * 100 + Math.min(s.voyage.cassonade, 99)
   },
   {
-    title: "Cap sur la Normandie",
+    title: Q.QUEST_NORMANDIE_TITLE,
     visible: (s) => s.welcome.stage === "done" && s.voyage.stage === "done" && s.capNormandie.stage !== "none",
     finished: (s) => s.capNormandie.step >= 4,
     shown: (s) => s.capNormandie.step + 1,
     steps: [
-      { label: "Repenser à ChatChoux et Choupisson (revoir la photo)", done: (s) => s.capNormandie.step >= 1 },
-      { label: "Demander à la Grosse Marmotte si elle sait où ils sont", done: (s) => s.capNormandie.step >= 2 },
-      { label: "Trouver leur appartement en Normandie", done: (s) => s.capNormandie.step >= 3 },
-      { label: "Trouver quelqu'un qui les a connus à l'ESIGELEC", done: () => false }
+      { label: Q.QUEST_NORMANDIE_STEP_1, done: (s) => s.capNormandie.step >= 1 },
+      { label: Q.QUEST_NORMANDIE_STEP_2, done: (s) => s.capNormandie.step >= 2 },
+      { label: Q.QUEST_NORMANDIE_STEP_3, done: (s) => s.capNormandie.step >= 3 },
+      { label: Q.QUEST_NORMANDIE_STEP_4, done: () => false }
     ],
-    next: (s) => (s.capNormandie.step === 3 ? "Direction : ESIGELEC !" : null),
+    next: (s) => (s.capNormandie.step === 3 ? Q.QUEST_NORMANDIE_NEXT_ESIGELEC : null),
     key: (s) => stageCode(s.capNormandie.stage) * 100 + s.capNormandie.step
   },
   {
-    title: "Cap sur le Luxembourg",
+    title: Q.QUEST_LUXEMBOURG_TITLE,
     visible: (s) =>
       s.welcome.stage === "done" && s.voyage.stage === "done" && s.capNormandie.stage !== "none" && s.capLuxembourg.stage !== "none",
     // Le jeu n'écrit pas encore le stage "done" de cette quête. Quand ce sera le cas, l'entrée
@@ -213,93 +234,92 @@ const QUEST_DEFS: QuestDef[] = [
     finished: (s) => s.capLuxembourg.stage === "done",
     shown: (s) => s.capLuxembourg.step + 1,
     steps: [
-      { label: "Prendre le bus à Normandie", done: (s) => s.capLuxembourg.step >= 1 },
-      { label: "Trouver la clé de l'appartement, à Clausen", done: (s) => s.capLuxembourg.step >= 2 },
-      { label: "Trouver l'Appartement miteux et la note de Choupisson", done: (s) => s.capLuxembourg.step >= 3 },
-      { label: "Retrouver Petit-Choupisson à Belval", done: (s) => s.capLuxembourg.step >= 4 },
-      { label: "Retourner à la Gare centrale", done: (s) => s.capLuxembourg.step >= 5 }
+      { label: Q.QUEST_LUXEMBOURG_STEP_1, done: (s) => s.capLuxembourg.step >= 1 },
+      { label: Q.QUEST_LUXEMBOURG_STEP_2, done: (s) => s.capLuxembourg.step >= 2 },
+      { label: Q.QUEST_LUXEMBOURG_STEP_3, done: (s) => s.capLuxembourg.step >= 3 },
+      { label: Q.QUEST_LUXEMBOURG_STEP_4, done: (s) => s.capLuxembourg.step >= 4 },
+      { label: Q.QUEST_LUXEMBOURG_STEP_5, done: (s) => s.capLuxembourg.step >= 5 }
     ],
-    next: (s) => (s.capLuxembourg.step === 5 ? "Direction : DLR ?" : null),
+    next: (s) => (s.capLuxembourg.step === 5 ? Q.QUEST_LUXEMBOURG_NEXT_DLR : null),
     key: (s) => stageCode(s.capLuxembourg.stage) * 100 + s.capLuxembourg.step
   },
   {
-    // TODO(narrative) : titre et libellés des étapes provisoires, à réécrire.
-    title: "Cap sur DLR",
+    // TODO(narrative) : titre et libellés des étapes provisoires, à réécrire (dans text/quetes.ts).
+    title: Q.QUEST_DLR_TITLE,
     visible: (s) => s.capDlr.stage !== "none",
     // Le jeu passe le stage à "done" à la première arrivée à Audun-le-Tiche.
     finished: (s) => s.capDlr.stage === "done",
     shown: (s) => s.capDlr.step + 1,
     steps: [
-      { label: "Arriver à DLR en bus", done: (s) => s.capDlr.step >= 1 },
-      { label: "Trouver Christof, au Laboratoire mécatronique", done: (s) => s.capDlr.step >= 2 },
+      { label: Q.QUEST_DLR_STEP_1, done: (s) => s.capDlr.step >= 1 },
+      { label: Q.QUEST_DLR_STEP_2, done: (s) => s.capDlr.step >= 2 },
       {
-        label: (s) =>
-          `Nettoyer DLR : Kehrbots ${s.capDlr.kehrbots}/${DLR_KEHRBOTS}, Chariots fous ${s.capDlr.chariots}/${DLR_CHARIOTS}`,
+        label: (s) => Q.questDlrStepCleanUp(s.capDlr.kehrbots, s.capDlr.chariots, DLR_KEHRBOTS, DLR_CHARIOTS),
         done: (s) => s.capDlr.step >= 3
       },
-      { label: "Retourner voir Christof", done: (s) => s.capDlr.step >= 4 },
-      { label: "Reprendre le bus vers Audun-le-Tiche", done: (s) => s.capDlr.step >= 5 }
+      { label: Q.QUEST_DLR_STEP_4, done: (s) => s.capDlr.step >= 4 },
+      { label: Q.QUEST_DLR_STEP_5, done: (s) => s.capDlr.step >= 5 }
     ],
     next: (s) =>
       s.capDlr.step === 3
-        ? "Retourne voir Christof !"
+        ? Q.QUEST_DLR_NEXT_CHRISTOF
         : s.capDlr.step === 4
-          ? "Direction : le bus, vers Audun-le-Tiche !"
+          ? Q.QUEST_DLR_NEXT_BUS
           : null,
     key: (s) => stageCode(s.capDlr.stage) * 10000 + s.capDlr.step * 100 + s.capDlr.kehrbots * 10 + s.capDlr.chariots
   },
   {
-    // TODO(narrative) : libellés des étapes provisoires, à relire.
-    title: "Cap sur Audun-le-Tiche",
+    // TODO(narrative) : libellés des étapes provisoires, à relire (dans text/quetes.ts).
+    title: Q.QUEST_AUDUN_TITLE,
     visible: (s) => s.capAudun.stage !== "none",
     finished: (s) => s.capAudun.stage === "done",
     shown: (s) => s.capAudun.step + 1,
     steps: [
-      { label: "Arriver à Audun-le-Tiche en bus", done: (s) => s.capAudun.step >= 1 },
-      { label: "Parler au Propriétaire, au Dernier appartement", done: (s) => s.capAudun.step >= 2 },
-      { label: "Ouvrir la boîte aux lettres avec la clé", done: (s) => s.capAudun.step >= 3 },
-      { label: "Reprendre le bus, direction Majorque", done: (s) => s.capAudun.step >= 4 }
+      { label: Q.QUEST_AUDUN_STEP_1, done: (s) => s.capAudun.step >= 1 },
+      { label: Q.QUEST_AUDUN_STEP_2, done: (s) => s.capAudun.step >= 2 },
+      { label: Q.QUEST_AUDUN_STEP_3, done: (s) => s.capAudun.step >= 3 },
+      { label: Q.QUEST_AUDUN_STEP_4, done: (s) => s.capAudun.step >= 4 }
     ],
     next: (s) =>
       s.capAudun.step === 2
-        ? "La boîte aux lettres est dans l'entrée du Dernier appartement !"
+        ? Q.QUEST_AUDUN_NEXT_MAILBOX
         : s.capAudun.step === 3
-          ? "Direction : le bus, vers Majorque !"
+          ? Q.QUEST_AUDUN_NEXT_BUS
           : null,
     key: (s) => stageCode(s.capAudun.stage) * 100 + s.capAudun.step
   },
   {
-    // TODO(narrative) : libellés des étapes provisoires, à relire.
-    title: "Cap sur Majorque",
+    // TODO(narrative) : libellés des étapes provisoires, à relire (dans text/quetes.ts).
+    title: Q.QUEST_MAJORQUE_TITLE,
     visible: (s) => s.capMajorque.stage !== "none",
     finished: (s) => s.capMajorque.stage === "done",
     shown: (s) => s.capMajorque.step + 1,
     steps: [
-      { label: "Arriver à Port de Sóller", done: (s) => s.capMajorque.step >= 1 },
-      { label: "Explorer le port (la paëlla du restaurant, facultatif)", done: (s) => s.capMajorque.step >= 2 },
-      { label: "Trouver la chambre 44, à l'Hôtel 5 étoiles", done: (s) => s.capMajorque.step >= 3 },
-      { label: "Retrouver Bébé-Poulpette", done: (s) => s.capMajorque.step >= 4 },
-      { label: "Rentrer ensemble", done: (s) => s.capMajorque.step >= 5 }
+      { label: Q.QUEST_MAJORQUE_STEP_1, done: (s) => s.capMajorque.step >= 1 },
+      { label: Q.QUEST_MAJORQUE_STEP_2, done: (s) => s.capMajorque.step >= 2 },
+      { label: Q.QUEST_MAJORQUE_STEP_3, done: (s) => s.capMajorque.step >= 3 },
+      { label: Q.QUEST_MAJORQUE_STEP_4, done: (s) => s.capMajorque.step >= 4 },
+      { label: Q.QUEST_MAJORQUE_STEP_5, done: (s) => s.capMajorque.step >= 5 }
     ],
     next: (s) =>
       s.capMajorque.step >= 1 && s.capMajorque.step < 3
-        ? "Direction : l'Hôtel 5 étoiles, chambre 44 !"
+        ? Q.QUEST_MAJORQUE_NEXT_HOTEL
         : s.capMajorque.step === 3
-          ? "Parle à la petite poulpette !"
+          ? Q.QUEST_MAJORQUE_NEXT_BEBE
           : null,
     key: (s) => stageCode(s.capMajorque.stage) * 100 + s.capMajorque.step
   },
   {
     // Dernière quête du jeu : « Cap sur la Moselle » (voir GAME_DESIGN.md section 6).
-    title: "Cap sur la Moselle",
+    title: Q.QUEST_MOSELLE_TITLE,
     visible: (s) => s.capMoselle.stage !== "none",
     finished: (s) => s.capMoselle.stage === "done",
     shown: (s) => s.capMoselle.step + 1,
     steps: [
-      { label: "Arriver dans l'Est de la Moselle frontalière", done: (s) => s.capMoselle.step >= 1 },
-      { label: "Retrouver ChatChoux et Choupisson, dans le salon de leur maison", done: (s) => s.capMoselle.step >= 2 }
+      { label: Q.QUEST_MOSELLE_STEP_1, done: (s) => s.capMoselle.step >= 1 },
+      { label: Q.QUEST_MOSELLE_STEP_2, done: (s) => s.capMoselle.step >= 2 }
     ],
-    next: (s) => (s.capMoselle.step === 1 ? "Entre dans la maison, au bout du chemin : le salon t'attend !" : null),
+    next: (s) => (s.capMoselle.step === 1 ? Q.QUEST_MOSELLE_NEXT_HOUSE : null),
     key: (s) => stageCode(s.capMoselle.stage) * 100 + s.capMoselle.step
   }
 ];
@@ -422,8 +442,8 @@ const FONT_TITLE = "bold 15px monospace";
 const FONT_STEP = "13px monospace";
 const FONT_HEADER = "bold 13px monospace";
 const FONT_BODY = "15px monospace";
-const HINT_A = "toucher";
-const HINT_B = "pour fermer";
+const HINT_A = BAG_CLOSE_BEFORE_ICON;
+const HINT_B = BAG_CLOSE_AFTER_ICON;
 
 /**
  * Panneau du sac : 3 onglets (Sac / Poulpette / Quêtes).
@@ -985,7 +1005,7 @@ export class InventoryPanel {
     ctx.font = FONT_HINT;
     if (!this.skinned || !sprites?.image("ui_tab_icons")) {
       ctx.textAlign = "center";
-      ctx.fillText("toucher le sac pour fermer", x + w / 2, y + h - 10);
+      ctx.fillText(BAG_CLOSE_FALLBACK, x + w / 2, y + h - 10);
       return;
     }
     if (this.hintWA === 0) {
@@ -1114,21 +1134,21 @@ export class InventoryPanel {
           h: ITEM_STEP - 4,
           base: 19,
           x: 0,
-          text: `${def.name} × ${qty}`,
+          text: bagItemLine(def.name, qty),
           fallback: "",
           mark: -1,
           font: FONT_BODY,
           color: TEXT_WHITE,
           id,
           legendary: sec.legendary,
-          extra: def.heal === 0 ? "" : def.heal === -1 ? "soigne tout" : `+${def.heal} PV`
+          extra: def.heal === 0 ? "" : def.heal === -1 ? BAG_HEAL_ALL : bagHealAmount(def.heal)
         });
         y += ITEM_STEP;
       }
     }
     if (!any) {
       // Sac vide : un simple message
-      this.pushText(27, "(vide pour l'instant…)", FONT_BODY, TEXT_DIM, -1, TEXT_LEFT);
+      this.pushText(27, BAG_EMPTY, FONT_BODY, TEXT_DIM, -1, TEXT_LEFT);
       this.contentH = 0;
       return;
     }
@@ -1181,8 +1201,8 @@ export class InventoryPanel {
       b += Q_GAP;
     }
     if (!any) {
-      this.pushText(Q_FIRST_BASE, "(aucune quête en cours)", FONT_BODY, TEXT_DIM, -1, TEXT_LEFT);
-      this.pushText(Q_FIRST_BASE + 26, "Va donc saluer Guili !", FONT_BODY, TEXT_DIM, -1, TEXT_LEFT);
+      this.pushText(Q_FIRST_BASE, Q.QUESTS_NONE, FONT_BODY, TEXT_DIM, -1, TEXT_LEFT);
+      this.pushText(Q_FIRST_BASE + 26, Q.QUESTS_START_HINT, FONT_BODY, TEXT_DIM, -1, TEXT_LEFT);
       last = Q_FIRST_BASE + 26;
     }
     this.contentH = last + PAD_BOTTOM + 4;
@@ -1349,7 +1369,7 @@ export class InventoryPanel {
     ctx.textAlign = "left";
     ctx.fillStyle = TEXT_GOLD;
     ctx.font = "bold 17px monospace";
-    ctx.fillText(`Niveau ${player.level}`, x + 24, ly);
+    ctx.fillText(statsLevel(player.level), x + 24, ly);
 
     // Barre d'XP
     ly += 16;
@@ -1357,7 +1377,7 @@ export class InventoryPanel {
     if (player.level >= LEVEL_CAP) {
       ctx.fillStyle = "rgba(255,255,255,0.7)";
       ctx.font = "13px monospace";
-      ctx.fillText("Niveau max (Alpha)", x + 24, ly + 12);
+      ctx.fillText(STATS_LEVEL_MAX, x + 24, ly + 12);
     } else {
       const prev = xpForLevel(player.level);
       const next = xpForLevel(player.level + 1);
@@ -1385,17 +1405,17 @@ export class InventoryPanel {
       }
       ctx.fillStyle = "rgba(255,255,255,0.8)";
       ctx.font = "12px monospace";
-      ctx.fillText(`${player.xp} / ${next} XP`, x + 24, ly + 26);
+      ctx.fillText(statsXp(player.xp, next), x + 24, ly + 26);
     }
 
     ly += 46;
     ctx.fillStyle = "#ffffff";
     ctx.font = "15px monospace";
     const bonus = player.maxHp - s.maxHp;
-    const bonusText = bonus > 0 ? ` (+${bonus} maison)` : "";
+    const bonusText = bonus > 0 ? statsHouseBonus(bonus) : "";
     if (this.skinned && sprites?.image("ui_heart")) {
       // Petit cœur pixel art (`ui_heart`, 15×14) à la place du glyphe ♥
-      const head = `PV max  : ${player.maxHp} `;
+      const head = statsMaxHpLabel(player.maxHp);
       const hx = x + 24 + ctx.measureText(head).width;
       ctx.fillText(head, x + 24, ly);
       const col = this.colOf(hx);
@@ -1405,10 +1425,10 @@ export class InventoryPanel {
       uiEnd(ctx);
       if (bonusText) ctx.fillText(bonusText, (this.gx + (col + 15) * UI_PX.k) / UI_PX.dpr, ly);
     } else {
-      ctx.fillText(`PV max  : ${player.maxHp} ♥${bonusText}`, x + 24, ly);
+      ctx.fillText(statsMaxHpLabelFallback(player.maxHp, bonusText), x + 24, ly);
     }
-    ctx.fillText(`Force   : ${s.force}`, x + 24, ly + 24);
-    ctx.fillText(`Vitesse : ${s.speed}`, x + 24, ly + 48);
+    ctx.fillText(statsForce(s.force), x + 24, ly + 24);
+    ctx.fillText(statsSpeed(s.speed), x + 24, ly + 48);
 
     // Réglages son / vibrations (tapables, aucun bouton permanent ajouté)
     const rowH = 30;
@@ -1416,7 +1436,7 @@ export class InventoryPanel {
     const toggles = this.skinned && !!sprites?.image("ui_toggle");
     ctx.font = "14px monospace";
     for (let i = 0; i < 2; i++) {
-      const label = i === 0 ? "Sons" : "Vibrations";
+      const label = i === 0 ? SETTING_SOUND : SETTING_VIBRATION;
       const on = i === 0 ? this.settings.sound : this.settings.vibration;
       const ry = y0 + i * rowH;
       ctx.fillStyle = "rgba(255,255,255,0.85)";
@@ -1433,7 +1453,7 @@ export class InventoryPanel {
       } else {
         ctx.fillStyle = on ? "rgba(140,230,150,0.95)" : "rgba(255,255,255,0.4)";
         ctx.textAlign = "right";
-        ctx.fillText(on ? "activé" : "coupé", x + w - 24, ry + 20);
+        ctx.fillText(on ? SETTING_ON : SETTING_OFF, x + w - 24, ry + 20);
       }
     }
   }

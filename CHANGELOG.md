@@ -9,9 +9,33 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-09 — branche `claude/textes-par-carte` : tous les textes du jeu rangés par carte (refactor pur)
+
+- **Nouveau dossier `src/game/text/`** : un fichier par carte (`guilis`,
+  `dodo`, `normandie`, `luxembourg`, `dlr`, `audun`, `soller`, `moselle`) plus
+  `quetes`, `objets`, `monstres`, `carteMonde` et `interface`, réexportés par
+  `index.ts`. Chaque fichier : en-tête (carte concernée), sections par lieu et
+  par personnage, pensées de Poulpette distinguées des PNJ, un commentaire
+  « Quand : … » au-dessus de chaque texte, variantes côte à côte, dans l'ordre
+  de l'histoire. Les textes dynamiques (compteurs, noms) sont de petites
+  fonctions (`hintCatsKilled`, `christofReminder`…).
+- **Le code de jeu ne contient plus de phrase** : `Game.ts` perd ses ~470
+  lignes de constantes de dialogue et tous ses `showHint`/`dialogue.show` en
+  dur ; `InventoryPanel` (quêtes, Sac, fiche de Poulpette), `WorldMapPanel`
+  (fiches des destinations), `HousePanel`, `DialogueBox`, `items.ts`, `stats.ts`,
+  `Monster.ts` et les cartes (`displayName`, noms de bâtiments) importent
+  leurs textes. Refactor pur : mêmes textes (comparés chaîne à chaîne avant /
+  après), mêmes ids et clés de sauvegarde, `SAVE_VERSION` inchangé.
+- **`src/game/text/LISEZ-MOI.md`** : guide pour réécrire un dialogue sans
+  casser le jeu (où trouver quoi, règles, comment tester).
+- **`scripts/verif_textes.mjs`** : contrôle statique (aucune réplique de plus
+  de 120 caractères hors phrases anciennes connues, aucune phrase en dur hors
+  du dossier). `smoke_moselle.mjs` et `smoke_interface.mjs` lisent désormais
+  `src/game/text/` au lieu de `Game.ts`.
+
 ### 2026-10-09 — branche `claude/moselle-final-assets` : derniers assets de la Moselle (Aseprite)
 
-- **ChatChoux et Choupisson** (`npc_chatchoux`, `npc_choupisson`, natif
+- **chatChoux et Choupisson** (`npc_chatchoux`, `npc_choupisson`, natif
   192×288 affiché 64×96) : portraits chibi d'après une photo d'été de
   l'utilisateur et de sa compagne, variante choisie par l'utilisateur parmi
   quatre propositions. Elle : chignon bas, mèches échappées, collier doré,
@@ -21,7 +45,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   sombre. Attente : respiration, expression de référence sur les 4 frames ; ils
   se tiennent la main d'une case à l'autre du salon. Les tests comptent
   désormais #c3d1db (robe) et #e89a32 (t-shirt) au lieu des teintes des
-  placeholders, bannies des cartes de la maison ; « ! » de ChatChoux abaissé à
+  placeholders, bannies des cartes de la maison ; « ! » de chatChoux abaissé à
   45 (`Npc.ts`). Test : `scripts/smoke_pnj_moselle.mjs`.
 - **Carte du monde** : `map_marker_moselle` (la maison crème aux fenêtres
   allumées, un cœur, la rivière ; vignette verte #8fbf6a de l'ancienne
@@ -74,7 +98,7 @@ adapté à un projet solo : date, branche/PR, résumé.
 - Code moteur : aucun changement (commentaire de `Sprites.ts` seulement).
 ### 2026-10-08 — branche `claude/potager` : potager du jardin, pont sur la rivière, voitures tapables (Moselle, placeholders)
 
-- **Potager** dans le jardin de ChatChoux et Choupisson (`jardinMoselle`) :
+- **Potager** dans le jardin de chatChoux et Choupisson (`jardinMoselle`) :
   enclos de 7×7 cases (x 16-22, y 5-11), clôture basse (22 tuiles) ouverte à
   deux entrées (ouest (16, 8), sud (19, 11)), deux allées de terre battue en
   croix, quatre carrés surélevés de 2×2 solides (tomates (17-18, 6-7),
@@ -104,7 +128,7 @@ adapté à un projet solo : date, branche/PR, résumé.
 
 - **Neuf cartes** : `moselle` (72×52 : herbe, fleurs, arbres fruitiers, rivière
   peu profonde qui ralentit sans jamais bloquer, dix maisons décoratives sans
-  porte, la maison de ChatChoux et Choupisson avec sa porte au centre du mur sud
+  porte, la maison de chatChoux et Choupisson avec sa porte au centre du mur sud
   (50, 26), Renault Captur grise et Peugeot 208 anthracite devant, décor non
   tapable), `salonMoselle` 24×16, `jardinMoselle` 32×24, `couloirMoselle` 22×6,
   `chambreCouple` 18×12, `chambrePoulpette`, `deuxiemeChambre`, `bureauMoselle`
@@ -120,7 +144,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   (case (6, 26)) au lieu de l'écran « À suivre… » provisoire (`FIN_PROVISOIRE`
   supprimé) ; il pose « Cap sur Majorque » terminée et démarre « Cap sur la
   Moselle » dans la même sauvegarde.
-- **PNJ** : ChatChoux et Choupisson (salon, côte à côte, la même scène pour l'un
+- **PNJ** : chatChoux et Choupisson (salon, côte à côte, la même scène pour l'un
   ou l'autre), Bébé-Poulpette (chambre du couple), Petit-Choupisson (deuxième
   chambre) ; Petit-Choupisson disparaît de Belval dès `capMajorque.step >= 5`.
   Dialogues copiés tels quels de GAME_DESIGN.md.
@@ -139,7 +163,7 @@ adapté à un projet solo : date, branche/PR, résumé.
 - **Sauvegarde** : `SAVE_VERSION` 11 -> 12, `capMoselle: { stage, step: 0 | 1 | 2 }`
   (migration par défaut, `sanitizeCapMoselle`) ; validation de `currentMap` par
   un ensemble de cartes connues. Quête « Cap sur la Moselle » dans le Sac ;
-  page `/debug` (quête, scénarios « Arrivée en Moselle », « Devant ChatChoux et
+  page `/debug` (quête, scénarios « Arrivée en Moselle », « Devant chatChoux et
   Choupisson », « Fin vue », téléports, cartes).
 - **Assets** : planches déclarées dans `Sprites.ts` mais non livrées (9 cartes
   peintes, `npc_chatchoux`, `npc_choupisson`, `map_marker_moselle`), repli
@@ -154,7 +178,7 @@ adapté à un projet solo : date, branche/PR, résumé.
 
 - **Docs uniquement, aucun code, aucun asset, aucune sauvegarde touchés.**
   `GAME_DESIGN.md` intègre la section du brouillon « Est de la Moselle
-  frontalière » : histoire (fin du jeu), fiches de ChatChoux et Choupisson (PNJ
+  frontalière » : histoire (fin du jeu), fiches de chatChoux et Choupisson (PNJ
   du grand salon, humains), Bébé-Poulpette (chambre du couple) et
   Petit-Choupisson (deuxième chambre, disparaît de Belval), carte extérieure
   72×52 et maison à huit pièces (salon 24×16, jardin 32×24, couloir 22×6,
@@ -178,7 +202,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   aucune question ouverte.
 - `ROADMAP.md` : section « Est de la Moselle frontalière » (checklist de
   développement et d'assets). Contrainte : l'agent `pixel-artist` demande
-  d'abord une photo de ChatChoux et Choupisson à l'utilisateur et les dessine
+  d'abord une photo de chatChoux et Choupisson à l'utilisateur et les dessine
   **en dernier**.
 - `brouillon-histoire.md` : le curseur `> curseur narrative-designer` est
   déplacé (fin du fichier) et la ligne de fin devient « un écran « Fin ».
@@ -188,14 +212,14 @@ adapté à un projet solo : date, branche/PR, résumé.
 ### 2026-10-03 — branche `claude/airbnb-sans-chats` : plus de chats dans l'AirBnb humide
 
 - **`map_airbnb_humide.png`** (Aseprite, `assets-src/cartes/airbnb_humide/airbnb_humide.lua`) :
-  les motifs de chat sont retirés (ChatChoux n'est plus une chouette) : affiche
+  les motifs de chat sont retirés (chatChoux n'est plus une chouette) : affiche
   de chat → affiche de montagne, tête de chat dans la buée → smiley, chaussons
   à oreilles de chat → mules de feutre bleu, tasse au chat → tasse à pois
   rouges. Composition, grille et collisions inchangées (448×288).
 
-### 2026-10-03 — branche `claude/chatchoux-humains` : ChatChoux et Choupisson sont des humains
+### 2026-10-03 — branche `claude/chatchoux-humains` : chatChoux et Choupisson sont des humains
 
-- Décision de l'utilisateur : ChatChoux (une femme, prénom « Anaelle » cité par Christof) et Choupisson (un homme) sont des humains en couple, plus une chouette et un hérisson. `GAME_DESIGN.md` corrigé (histoire, fiches, noms figés) ; dialogue du Propriétaire d'Audun-le-Tiche reformulé (`Game.ts`) ; `smoke_audun_soller.mjs` et `smoke_pnj_audun_soller.mjs` mis à jour. Aucun id, asset ni format de sauvegarde touché. Inchangés : Petite chouette qui chante, Petit-Choupisson (reste un petit hérisson, ami de Poulpette et de Choupisson : la comparaison « plus petit que Choupisson » est retirée de `GAME_DESIGN.md` et du commentaire de `petit_choupisson.lua`).
+- Décision de l'utilisateur : chatChoux (une femme, prénom « Anaelle » cité par Christof) et Choupisson (un homme) sont des humains en couple, plus une chouette et un hérisson. `GAME_DESIGN.md` corrigé (histoire, fiches, noms figés) ; dialogue du Propriétaire d'Audun-le-Tiche reformulé (`Game.ts`) ; `smoke_audun_soller.mjs` et `smoke_pnj_audun_soller.mjs` mis à jour. Aucun id, asset ni format de sauvegarde touché. Inchangés : Petite chouette qui chante, Petit-Choupisson (reste un petit hérisson, ami de Poulpette et de Choupisson : la comparaison « plus petit que Choupisson » est retirée de `GAME_DESIGN.md` et du commentaire de `petit_choupisson.lua`).
 
 ### 2026-10-03 — branche `feature/est-moselle-maison` : retrait de l'objet Coquillage
 
@@ -458,7 +482,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   de bus et AirBnb humide (4), liaisons Luxembourg-Ville ↔ DLR → Audun-le-Tiche
   (5, avec le diagramme), quête **Cap sur DLR** (6, nom proposé), noms figés (7).
   Lecture retenue : **Anaelle** est le prénom sous lequel Christof connaît
-  ChatChoux. Les dialogues ne sont pas écrits (retirés par l'utilisateur).
+  chatChoux. Les dialogues ne sont pas écrits (retirés par l'utilisateur).
 - `ROADMAP.md` : section « DLR — cinquième carte » (checklist, stats
   indicatives des monstres, points ouverts). `README.md` : renvoi vers
   `GAME_DESIGN.md`.
@@ -731,9 +755,9 @@ adapté à un projet solo : date, branche/PR, résumé.
   le Sac), aucune erreur.
 - **Objets légendaires du Sac** dessinés avec Aseprite, créations originales
   (aucune fiche modèle), natif 68×68 affiché sur 26 px CSS comme les autres
-  icônes du Sac. Le **DST de math de ChatChoux**
+  icônes du Sac. Le **DST de math de chatChoux**
   (`assets-src/objets/dst_math/dst_math.lua`) : copie double à carreaux
-  Seyès, marge rouge, « ChatChoux » à l'encre bleue souligné deux fois en
+  Seyès, marge rouge, « chatChoux » à l'encre bleue souligné deux fois en
   rouge, note entourée, lignes manuscrites, coin corné, gommette étoile dorée.
   La **Terrine de Yoann** (`assets-src/objets/terrine/terrine.lua`) : pot en
   grès vernissé brun-roux coiffé d'un tissu vichy rouge noué d'une ficelle,
@@ -802,7 +826,7 @@ adapté à un projet solo : date, branche/PR, résumé.
     deux coins salon (table basse ronde, quatre fauteuils bleu-gris).
   - `map_devoir_surveille.png` (384×288) : tableau vert (sujet du DST à la
     craie), estrade et bureau du prof (pile de copies, pomme), huit pupitres
-    et leur chaise, sol en lino. Le DST de ChatChoux n'est pas peint à part.
+    et leur chaise, sol en lino. Le DST de chatChoux n'est pas peint à part.
   - `map_boucherie.png` (448×288) : faïence blanche et frise rouge, sol à
     cabochons, étale réfrigérée sur toute la largeur (barquettes de viande,
     balance, caisse) ; arrière-boutique avec jambons et saucissons, chambre
@@ -839,7 +863,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   au ramassage comme au chargement d'une sauvegarde qui l'aurait déjà). Pas
   de nouveau champ de sauvegarde, donc pas de bump de `SAVE_VERSION`.
 - **Pas encore de serveur** : c'est au Rotomagus que Poulpette doit
-  retrouver la piste de ChatChoux et Choupisson, mais le contenu de cette
+  retrouver la piste de chatChoux et Choupisson, mais le contenu de cette
   scène (dialogue du serveur, ce qu'il révèle) est encore à écrire par
   l'utilisateur — même consigne que pour Geoffrey et Yoann en leur temps,
   ne pas l'inventer par avance.
@@ -869,7 +893,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   `SAVE_VERSION` (purement additif, comme `esigelecHall`/`devoirSurveille`
   en leur temps).
 - **Yoann rejoint le jeu** (`Game.ts::populateBoucherie`/`talkToYoann`) :
-  même discours que Geoffrey (Poulpette décrit ChatChoux et Choupisson,
+  même discours que Geoffrey (Poulpette décrit chatChoux et Choupisson,
   Yoann répond que ça fait longtemps qu'il ne les a pas vus), puis lui offre
   une **terrine** — nouvel objet légendaire (`terrine` dans `items.ts`),
   affiché dans la section « Objets légendaires » du Sac aux côtés du DST de
@@ -895,7 +919,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   (`capNormandie.step >= 3`) — `Game.ts::populateEsigelecHall()`, premier
   PNJ du jeu dont la présence même est conditionnelle (les autres PNJ sont
   toujours là, seul leur dialogue varie). Sa réplique (5 lignes) explique
-  que ChatChoux et Choupisson viennent tout juste de finir leurs études à
+  que chatChoux et Choupisson viennent tout juste de finir leurs études à
   l'ESIGELEC et ne sont donc plus là — encore un « raté de peu ». Ça fait
   passer `capNormandie.step` à 4 et clôt ce tronçon de la quête ; en
   reparlant à Geoffrey ensuite, il n'a plus qu'une réplique de regret.
@@ -928,7 +952,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   Normandie), jamais directement de la salle de classe à la rue.
   `checkPortals()` généralisé en conséquence (dispatch de `Tile.Exit` par
   carte d'origine).
-- **Le DST de math de ChatChoux est maintenant ramassable** : nouvel objet
+- **Le DST de math de chatChoux est maintenant ramassable** : nouvel objet
   `dst_math` (`items.ts`), posé sur le bureau du prof dans Devoir surveillé
   (tap pour le récupérer, une seule fois — texte narratif dédié). Nouveau
   champ `ItemDef.legendary` : les objets légendaires (pour l'instant, seul
@@ -1134,19 +1158,19 @@ adapté à un projet solo : date, branche/PR, résumé.
   « Poulpette part pour l'ESIGELEC » — la suite sera écrite par
   l'utilisateur dans une prochaine session) :
   - Nouveau déclencheur : une **photo** dans la maison de Poulpette
-    (Poulpette avec ChatChoux et Choupisson, réutilise le cadre doré déjà
+    (Poulpette avec chatChoux et Choupisson, réutilise le cadre doré déjà
     peint dans `map_maison.png`). La Grosse Marmotte, une fois « Cap sur
     l'île du Dodo » terminée, pousse Poulpette vers cette photo sans rien
     révéler elle-même ; c'est en la retapant que Poulpette se souvient de
     ses deux ami·es et lance la quête.
-  - La Grosse Marmotte révèle ensuite que ChatChoux et Choupisson ont été
+  - La Grosse Marmotte révèle ensuite que chatChoux et Choupisson ont été
     vus pour la dernière fois en Normandie, dans leur appartement, et
     débloque Le Bato vers cette destination (+5 XP).
   - **Ajout du ponton et du Bato en Normandie** (`Normandie.ts`) :
     n'existaient pas du tout jusqu'ici, rendant le voyage physiquement
     impossible. Nouveau point `appartementNote`, sur l'herbe au sud du
     Premier appartement.
-  - En Normandie, Poulpette trouve l'appartement de ChatChoux et Choupisson
+  - En Normandie, Poulpette trouve l'appartement de chatChoux et Choupisson
     vide (déménagé) : une note sur la table (« Diplôme ESIGELEC — à
     récupérer ! ») la pousse vers l'ESIGELEC.
   - `travelTo()` et `enterMap()` généralisés pour gérer une 3e destination
@@ -1157,7 +1181,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   `6 → 7` qui l'ajoute par défaut (`{ stage: "none", step: 0 }`) aux
   sauvegardes existantes.
 - `GAME_DESIGN.md` mis à jour (sections 1, 4, 6, 7) avec le nouveau
-  déclencheur et la description de l'appartement de ChatChoux et
+  déclencheur et la description de l'appartement de chatChoux et
   Choupisson (murs blancs, canapé anthracite, meuble télé gris, petite télé
   noire — pour le pixel-artist).
 - Testé sous Chromium (6 scénarios, sans erreur console) : migration d'une
@@ -1562,7 +1586,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   cartes, liaisons entre cartes, quêtes, noms figés) est extrait de
   `CLAUDE.md` vers ce nouveau fichier, référence canonique que tout agent
   doit lire avant de nommer/écrire du contenu de jeu.
-- **Fil narratif ChatChoux et Choupisson** : le but ultime de Poulpette
+- **Fil narratif chatChoux et Choupisson** : le but ultime de Poulpette
   (retrouver une chouette et un hérisson perdus de vue), révélé par la Grosse
   Marmotte une fois les quêtes actuelles terminées, avec un mécanisme façon
   Mario (« raté de peu ») pour enchaîner les futures cartes. Design

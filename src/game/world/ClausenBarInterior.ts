@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_CLAUSEN } from "../text/luxembourg";
 
 /**
  * Intérieur de Clausen, à Luxembourg-Ville : un bar moderne, ouvert dès le
@@ -12,7 +13,7 @@ import { GameMap } from "./GameMap";
  */
 export class ClausenBarInterior extends GameMap {
   readonly id = "clausenBar";
-  readonly displayName = "Clausen";
+  readonly displayName = MAP_NAME_CLAUSEN;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

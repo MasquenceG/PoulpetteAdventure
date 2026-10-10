@@ -1,5 +1,5 @@
 -- @livrable
--- Chambre de Poulpette (maison de ChatChoux et Choupisson, Est de la Moselle
+-- Chambre de Poulpette (maison de chatChoux et Choupisson, Est de la Moselle
 -- frontaliere). Vrai pixel art, 1 pixel = 1 unite.
 --
 --   .\assets-src\build.ps1 -Filtre chambre_poulpette

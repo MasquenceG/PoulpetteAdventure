@@ -138,7 +138,7 @@ export const SPRITES = {
   npc_proprietaire: S("npc_proprietaire.png", 4, 192, 288, 64, 96),
   npc_serveuse: S("npc_serveuse.png", 4, 192, 288, 64, 96),
   npc_bebe_poulpette: S("npc_bebe_poulpette.png", 4, 192, 192, 64, 64),
-  // ChatChoux et Choupisson (salon de la maison de la Moselle, dernière carte) :
+  // chatChoux et Choupisson (salon de la maison de la Moselle, dernière carte) :
   // humains, gabarit de Christof, dessinés avec Aseprite d'après la photo de
   // l'utilisateur (assets-src/personnages/chatchoux/, choupisson/) : ils se
   // tiennent la main d'une case à l'autre (chatchouxSpot / choupissonSpot).
@@ -230,7 +230,7 @@ export const SPRITES = {
   // miteux, frame 1 sans (clé dans le Sac). Posée par le moteur sur la carte
   // peinte (Game.ts::drawPaintedMapOverlays).
   prop_table_cle: S("prop_table_cle.png", 2, 40, 32, 40, 32),
-  // PC de ChatChoux (Minecraft à l'écran) sur le bureau de l'AirBnb humide
+  // PC de chatChoux (Minecraft à l'écran) sur le bureau de l'AirBnb humide
   // (assets-src/objets/bureau_pc/), 1 pixel = 1 unité. Posé par le moteur sur
   // la carte peinte tant que pc_minecraft n'est pas dans le Sac
   // (Game.ts::drawPaintedMapOverlays).

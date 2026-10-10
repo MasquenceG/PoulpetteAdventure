@@ -13,6 +13,32 @@ import {
   uiSlice,
   uiSpriteCentered
 } from "./UiPixels";
+// Tous les textes affichés vivent dans ../text (voir LISEZ-MOI.md)
+import {
+  MAP_NAME_AUDUN,
+  MAP_NAME_DLR,
+  MAP_NAME_DODO,
+  MAP_NAME_GUILIS,
+  MAP_NAME_LUXEMBOURG,
+  MAP_NAME_MOSELLE,
+  MAP_NAME_NORMANDIE,
+  MAP_NAME_SOLLER,
+  WORLD_MAP_GO_BOAT,
+  WORLD_MAP_GO_BUS,
+  WORLD_MAP_INFO_AUDUN,
+  WORLD_MAP_INFO_DLR,
+  WORLD_MAP_INFO_DODO,
+  WORLD_MAP_INFO_GUILIS,
+  WORLD_MAP_INFO_LUXEMBOURG,
+  WORLD_MAP_INFO_MOSELLE,
+  WORLD_MAP_INFO_NORMANDIE,
+  WORLD_MAP_INFO_SOLLER,
+  WORLD_MAP_SUBTITLE,
+  WORLD_MAP_TITLE,
+  WORLD_MAP_TOO_FAR,
+  WORLD_MAP_TRIP_BOAT,
+  WORLD_MAP_TRIP_BUS
+} from "../text";
 
 // Habillage pixel art des éléments d'interface (assets-src/ui/hud/, pixels
 // d'interface) : fond, routes et marqueurs gardent leur rendu au zoom du monde.
@@ -73,33 +99,33 @@ const BG_H = 432;
 const DESTINATIONS: Destination[] = [
   {
     id: "guilis",
-    name: "Île des Guilis",
+    name: MAP_NAME_GUILIS,
     ax: 360,
     ay: 184,
     stars: 1,
-    info: "Ta maison, Guili et la plage.",
+    info: WORLD_MAP_INFO_GUILIS,
     transport: "boat",
     marker: "map_marker_guilis",
     color: "#5aa84e"
   },
   {
     id: "dodo",
-    name: "Île du Dodo",
+    name: MAP_NAME_DODO,
     ax: 608,
     ay: 128,
     stars: 1,
-    info: "Le jardin de cassonade de la Petite chouette.",
+    info: WORLD_MAP_INFO_DODO,
     transport: "boat",
     marker: "map_marker_dodo",
     color: "#d9a3b8"
   },
   {
     id: "normandie",
-    name: "Normandie",
+    name: MAP_NAME_NORMANDIE,
     ax: 256,
     ay: 262,
     stars: 2,
-    info: "Un bocage inconnu, et la piste de ChatChoux et Choupisson.",
+    info: WORLD_MAP_INFO_NORMANDIE,
     revealOnly: true,
     transport: "boat",
     marker: "map_marker_normandie",
@@ -107,11 +133,11 @@ const DESTINATIONS: Destination[] = [
   },
   {
     id: "luxembourg",
-    name: "Luxembourg-Ville",
+    name: MAP_NAME_LUXEMBOURG,
     ax: 510,
     ay: 300,
     stars: 3,
-    info: "Un long trajet en bus depuis Normandie, sur la piste de Choupisson.",
+    info: WORLD_MAP_INFO_LUXEMBOURG,
     revealOnly: true,
     transport: "bus",
     marker: "map_marker_luxembourg",
@@ -127,11 +153,11 @@ const DESTINATIONS: Destination[] = [
   },
   {
     id: "dlr",
-    name: "DLR (Allemagne)",
+    name: MAP_NAME_DLR,
     ax: 637,
     ay: 288,
     stars: 3,
-    info: "Un centre de recherche allemand : ChatChoux y a fait son stage.",
+    info: WORLD_MAP_INFO_DLR,
     revealOnly: true,
     transport: "bus",
     marker: "map_marker_dlr",
@@ -142,11 +168,11 @@ const DESTINATIONS: Destination[] = [
   },
   {
     id: "audun",
-    name: "Audun-le-Tiche",
+    name: MAP_NAME_AUDUN,
     ax: 740,
     ay: 254,
     stars: 3,
-    info: "Une ville-village grise de Lorraine : ChatChoux et Choupisson y ont logé.",
+    info: WORLD_MAP_INFO_AUDUN,
     revealOnly: true,
     transport: "bus",
     marker: "map_marker_audun",
@@ -157,11 +183,11 @@ const DESTINATIONS: Destination[] = [
   },
   {
     id: "soller",
-    name: "Port de Sóller",
+    name: MAP_NAME_SOLLER,
     ax: 720,
     ay: 95,
     stars: 3,
-    info: "Majorque : une baie au grand soleil, et une chambre 44.",
+    info: WORLD_MAP_INFO_SOLLER,
     revealOnly: true,
     transport: "bus",
     marker: "map_marker_soller",
@@ -170,13 +196,13 @@ const DESTINATIONS: Destination[] = [
   },
   {
     id: "moselle",
-    name: "Est de la Moselle frontalière",
+    name: MAP_NAME_MOSELLE,
     // Ancre validée (GAME_DESIGN.md section 6) : à plus de 100 unités de Luxembourg-Ville
     // (510, 300) et de DLR (637, 288), nom sous le marqueur avant le bord bas (432).
     ax: 580,
     ay: 372,
     stars: 1,
-    info: "La maison de ChatChoux et Choupisson, à l'est de la Moselle frontalière.",
+    info: WORLD_MAP_INFO_MOSELLE,
     revealOnly: true,
     transport: "bus",
     marker: "map_marker_moselle",
@@ -344,10 +370,10 @@ export class WorldMapPanel {
     ctx.fillStyle = "#ffd76a";
     ctx.font = "bold 20px monospace";
     ctx.textAlign = "left";
-    ctx.fillText("La Mer des Bulles", 20, 36);
+    ctx.fillText(WORLD_MAP_TITLE, 20, 36);
     ctx.fillStyle = "rgba(255,255,255,0.75)";
     ctx.font = "13px monospace";
-    ctx.fillText("Où va-t-on aujourd'hui ?", 20, 56);
+    ctx.fillText(WORLD_MAP_SUBTITLE, 20, 56);
 
     for (const d of visible) this.drawMarkerLabel(ctx, d);
 
@@ -387,10 +413,10 @@ export class WorldMapPanel {
       } else {
         ctx.fillText("★".repeat(d.stars) + "☆".repeat(3 - d.stars), 32, y + 48);
       }
-      ctx.fillText(locked ? "Trop loin pour aujourd'hui…" : d.info, 90, y + 48);
+      ctx.fillText(locked ? WORLD_MAP_TOO_FAR : d.info, 90, y + 48);
       ctx.fillStyle = "rgba(255,255,255,0.6)";
       ctx.font = "11px monospace";
-      ctx.fillText(d.transport === "bus" ? "Voyage gratuit — en bus" : "Voyage gratuit — Le Bato", 32, y + 66);
+      ctx.fillText(d.transport === "bus" ? WORLD_MAP_TRIP_BUS : WORLD_MAP_TRIP_BOAT, 32, y + 66);
 
       // Bouton d'appareillage
       if (!locked && d.id !== this.currentMap) {
@@ -398,7 +424,7 @@ export class WorldMapPanel {
         const bh = 46;
         const bx = width - bw - 20;
         const by = height - bh - 16;
-        const label = d.transport === "bus" ? "Monter dans le bus" : "Larguer les amarres";
+        const label = d.transport === "bus" ? WORLD_MAP_GO_BUS : WORLD_MAP_GO_BOAT;
         ctx.font = "bold 15px monospace";
         ctx.textAlign = "center";
         if (sprites?.image("ui_button")) {

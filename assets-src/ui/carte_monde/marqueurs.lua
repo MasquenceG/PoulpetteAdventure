@@ -469,7 +469,7 @@ local function pictoSoller()
 end
 
 -- Est de la Moselle frontaliere (ajoute le 09/10/2026) : la maison de
--- ChatChoux et Choupisson, facade creme et fenetres allumees, sur une motte
+-- chatChoux et Choupisson, facade creme et fenetres allumees, sur une motte
 -- d'herbe verte (la teinte #8fbf6a de l'ancienne pastille), la riviere au
 -- pied, et un coeur au-dessus du toit : ici, on les retrouve enfin.
 local PALETTE_MOSELLE = PALETTE .. [[
@@ -581,7 +581,7 @@ local MARKERS = {
   { "map_marker_dlr", pictoDlr, "DLR : le Laboratoire mecatronique et son engrenage", PALETTE_DLR },
   { "map_marker_audun", pictoAudun, "Audun-le-Tiche : un chevalement de mine rouille et des maisons grises", PALETTE_AUDUN },
   { "map_marker_soller", pictoSoller, "Port de Soller : une maison ocre a volets verts, un palmier, la plage", PALETTE_SOLLER },
-  { "map_marker_moselle", pictoMoselle, "Est de la Moselle frontaliere : la maison de ChatChoux et Choupisson, un coeur, la riviere", PALETTE_MOSELLE },
+  { "map_marker_moselle", pictoMoselle, "Est de la Moselle frontaliere : la maison de chatChoux et Choupisson, un coeur, la riviere", PALETTE_MOSELLE },
 }
 -- only=<nom> : n'ecrit que ce sprite (les autres .pxs, deja livres, ne sont
 -- pas reecrits). Ex. : ... marqueurs.lua --out assets-src\ui\carte_monde only=map_marker_dlr

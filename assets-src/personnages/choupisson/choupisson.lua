@@ -1,5 +1,5 @@
 -- Choupisson : PNJ du grand salon de la maison de la Moselle (derniere
--- carte). Un humain, en couple avec ChatChoux : les deux amis que Poulpette
+-- carte). Un humain, en couple avec chatChoux : les deux amis que Poulpette
 -- cherche depuis le debut du jeu (GAME_DESIGN.md, sections 1 et 2).
 -- Portrait chibi d'apres une photo d'ete de l'utilisateur et de sa compagne
 -- (jardin a la francaise, coucher de soleil) : on en garde les traits
@@ -20,7 +20,7 @@
 -- logo brode sur la poitrine ; jean sombre, baskets a semelle blanche.
 -- Attente : 4 frames a 4 images/s (Npc.draw : frameAt(t, 4, 4)), toutes avec
 -- l'expression de reference : respiration et main gauche (cote exterieur)
--- qui se balance doucement ; sa main droite tient celle de ChatChoux (posee
+-- qui se balance doucement ; sa main droite tient celle de chatChoux (posee
 -- une case a gauche : SalonMoselleInterior.chatchouxSpot / choupissonSpot,
 -- 32 unites d'ecart), main fixe, les deux planches respirent en phase.
 -- Le code de la variante B (« A la maison » : sweat au degrade coucher de
@@ -29,7 +29,7 @@
 -- Unites monde du cadre 64x96, natif x3 (192x288, px.tracer k = 3).
 -- Sprites.ts : S("npc_choupisson.png", 4, 192, 288, 64, 96). Cercle de
 -- collision Npc (rayon 12) centre sur le cadre (32, 48) : bas des pieds
--- ligne 60. Il est plus grand que ChatChoux (LIFT : haut du corps monte d'une
+-- ligne 60. Il est plus grand que chatChoux (LIFT : haut du corps monte d'une
 -- unite).
 -- Lecons : les bras chevauchent le torse ; points en U(y) traces en xf = fix.
 local px = dofile("/app/lib/pixel.lua")
@@ -306,7 +306,7 @@ pal[#pal + 1] = ""
 px.writePxs(app.params.out .. "/npc_choupisson.pxs", {
   w = FW, h = FH, scale = 2,
   comment = {
-    "Choupisson (salon de la maison de la Moselle) : attente (respiration, main qui se balance, main dans celle de ChatChoux), genere par choupisson.lua -- ne pas relancer apres retouche manuelle.",
+    "Choupisson (salon de la maison de la Moselle) : attente (respiration, main qui se balance, main dans celle de chatChoux), genere par choupisson.lua -- ne pas relancer apres retouche manuelle.",
     "Natif 192x288, affiche 64x96 (Sprites.ts drawWidth/drawHeight), bas des pieds ligne 60 (centre 48 + rayon 12).",
   },
   palette = table.concat(pal, "\n"),

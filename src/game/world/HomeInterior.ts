@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_MAISON } from "../text/guilis";
 
 /**
  * Taille de la pièce selon le niveau de la maison. Exporté : le Premier
@@ -19,7 +20,7 @@ export const ROOM_SIZE = [
  */
 export class HomeInterior extends GameMap {
   readonly id = "maison";
-  readonly displayName = "Maison de Poulpette";
+  readonly displayName = MAP_NAME_MAISON;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };
@@ -29,7 +30,7 @@ export class HomeInterior extends GameMap {
   /** Centre de l'établi (tap pour ouvrir le panneau Maison). */
   readonly workbench: { x: number; y: number };
   /**
-   * Centre du cadre photo (tap : Poulpette et la photo de ChatChoux et
+   * Centre du cadre photo (tap : Poulpette et la photo de chatChoux et
    * Choupisson). Position calée sur le cadre doré peint dans
    * `map_maison.png` — valide seulement au niveau 1 de la maison, seule
    * taille de pièce ayant un fond peint (l'amélioration est désactivée,

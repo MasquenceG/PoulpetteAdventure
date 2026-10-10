@@ -1,4 +1,4 @@
-# Choupisson (salon de la maison de la Moselle) : attente (respiration, main qui se balance, main dans celle de ChatChoux), genere par choupisson.lua -- ne pas relancer apres retouche manuelle.
+# Choupisson (salon de la maison de la Moselle) : attente (respiration, main qui se balance, main dans celle de chatChoux), genere par choupisson.lua -- ne pas relancer apres retouche manuelle.
 # Natif 192x288, affiche 64x96 (Sprites.ts drawWidth/drawHeight), bas des pieds ligne 60 (centre 48 + rayon 12).
 size 192 288
 scale 2

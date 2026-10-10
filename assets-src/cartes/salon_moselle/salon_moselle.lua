@@ -1,5 +1,5 @@
 -- @livrable
--- Grand salon de la maison de ChatChoux et Choupisson (Est de la Moselle
+-- Grand salon de la maison de chatChoux et Choupisson (Est de la Moselle
 -- frontaliere, derniere carte du jeu). Vrai pixel art, 1 pixel = 1 unite.
 --
 --   .\assets-src\build.ps1 -Filtre salon_moselle
@@ -18,7 +18,7 @@
 --   * escalier (20, 0) qui monte, porte-fenetre du jardin (23, 8) au mur est,
 --     porte d'entree (12, 15) au mur sud (portails, ouverture controlee).
 -- Restent degages : depart (12, 13), arrivees (20, 1) et (22, 8), et la zone
--- de ChatChoux et Choupisson (7..8, 11) : sol calme.
+-- de chatChoux et Choupisson (7..8, 11) : sol calme.
 --
 -- Teintes reservees (tests de fumee) : celles des PNJ et des tuiles de repli
 -- (maison_moselle.lua, H.FORBID), refusees au build.

@@ -1,4 +1,4 @@
-# PC de ChatChoux (Minecraft a l'ecran) pose sur le bureau de l'AirBnb humide (prop_bureau_pc).
+# PC de chatChoux (Minecraft a l'ecran) pose sur le bureau de l'AirBnb humide (prop_bureau_pc).
 # 1 frame 38x32, 1 pixel = 1 unite monde. Dessine tant que pc_minecraft n'est pas dans le Sac.
 # Genere par bureau_pc.lua, puis retouchable a la main (ne plus relancer le script ensuite).
 # Pose par le moteur en (368, 66) sur map_airbnb_humide (Game.ts::drawPaintedMapOverlays).

@@ -243,7 +243,7 @@ verifie(
 );
 
 /** La fiche de l'Est de la Moselle est ouverte (son texte d'information, ou « Trop loin… » si verrouillée, a été écrit). */
-const ficheMoselle = (p) => p.evaluate(() => !!(window.__labels?.["La maison de ChatChoux et Choupisson, à l'est de la Moselle frontalière."] || window.__labels?.["Trop loin pour aujourd'hui…"]));
+const ficheMoselle = (p) => p.evaluate(() => !!(window.__labels?.["La maison de chatChoux et Choupisson, à l'est de la Moselle frontalière."] || window.__labels?.["Trop loin pour aujourd'hui…"]));
 
 /** Le marqueur n'est pas (en entier) à l'écran : seule l'Est de la Moselle, tout en bas du fond, peut l'être. */
 function horsEcran(ecran, id, pos, sc, vp) {

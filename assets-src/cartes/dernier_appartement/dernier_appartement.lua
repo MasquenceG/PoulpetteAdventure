@@ -1,5 +1,5 @@
 -- @livrable
--- Dernier appartement (Audun-le-Tiche) : la piece a l'etage, que ChatChoux et
+-- Dernier appartement (Audun-le-Tiche) : la piece a l'etage, que chatChoux et
 -- Choupisson viennent de rendre. Vrai pixel art, 1 pixel = 1 unite.
 --
 --   .\assets-src\build.ps1 -Filtre dernier_appartement

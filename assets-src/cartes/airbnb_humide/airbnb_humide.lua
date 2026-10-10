@@ -1,5 +1,5 @@
 -- @livrable
--- AirBnb humide (DLR) : la location de ChatChoux pendant son stage. Vrai
+-- AirBnb humide (DLR) : la location de chatChoux pendant son stage. Vrai
 -- pixel art, 1 pixel = 1 unite.
 --
 --   .\assets-src\build.ps1 -Filtre airbnb_humide
@@ -17,7 +17,7 @@
 -- Minecraft est un sprite du moteur (prop_bureau_pc, assets-src/objets/
 -- bureau_pc/), dessine tant qu'il n'est pas dans le Sac. Valise ouverte,
 -- chaussons, champignons dans un coin. Aucun motif de chat (retires le
--- 03/10/2026 : ChatChoux n'est plus une chouette, l'utilisateur ne veut plus
+-- 03/10/2026 : chatChoux n'est plus une chouette, l'utilisateur ne veut plus
 -- de chats dans cette piece).
 --
 -- Grille recalculee comme AirbnbHumideInterior.ts, comparee a
@@ -251,7 +251,7 @@ do
   end
   R:dput(cx - 1, cy - 3, WATER[4]); R:dput(cx + 2, cy - 5, WATER[4])   -- eclaboussure
 end
--- valise ouverte : couvercle a plat derriere, vetements de ChatChoux
+-- valise ouverte : couvercle a plat derriere, vetements de chatChoux
 do
   local SK = { C("5d3346"), C("7e4a62"), C("a06684"), C("bf86a3") }
   -- couvercle

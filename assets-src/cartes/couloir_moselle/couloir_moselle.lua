@@ -1,5 +1,5 @@
 -- @livrable
--- Couloir de l'etage de la maison de ChatChoux et Choupisson (Est de la
+-- Couloir de l'etage de la maison de chatChoux et Choupisson (Est de la
 -- Moselle frontaliere). Vrai pixel art, 1 pixel = 1 unite.
 --
 --   .\assets-src\build.ps1 -Filtre couloir_moselle

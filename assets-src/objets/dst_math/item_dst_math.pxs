@@ -1,4 +1,4 @@
-# DST de math de ChatChoux : icone du Sac (objet legendaire), genere par dst_math.lua -- ne pas relancer apres retouche manuelle.
+# DST de math de chatChoux : icone du Sac (objet legendaire), genere par dst_math.lua -- ne pas relancer apres retouche manuelle.
 # Natif 68x68, affiche 26x26 px CSS (Sprites.ts drawWidth/drawHeight) = 68 pixels reels a densite 2,625.
 # Palette locale : a..p redefinis ici (papier, encres, or), le reste vient de palette.pxs.
 size 68 68

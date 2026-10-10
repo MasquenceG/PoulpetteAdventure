@@ -45,7 +45,7 @@ M.Tile = {
   Mailboxes = 70, Cardboard = 71, Shelf = 72, GardenRack = 73, ElevatorDoor = 82, DoorStairs = 83,
   -- Port de Soller : hall de l'Hotel, chambre 44, Restaurant de paella
   Bed = 9, Rug = 11, DoorClosed = 20, DoorChambre44 = 78, MarbleFloor = 79, PaellaTable = 80, PaellaPan = 81,
-  -- Est de la Moselle : maison de ChatChoux et Choupisson (portes interieures,
+  -- Est de la Moselle : maison de chatChoux et Choupisson (portes interieures,
   -- cuisine, tapis bleu mer de la chambre de Poulpette)
   DoorRoom = 85, KitchenUnit = 87, SeaRug = 90,
   -- salle de bain et jardin de la maison de la Moselle (09/10/2026)

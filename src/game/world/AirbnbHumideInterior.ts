@@ -1,20 +1,21 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
 import { ROOM_SIZE } from "./HomeInterior";
+import { MAP_NAME_AIRBNB } from "../text/dlr";
 
 /**
- * Intérieur de l'AirBnb humide, à DLR : la location de ChatChoux pendant son
+ * Intérieur de l'AirBnb humide, à DLR : la location de chatChoux pendant son
  * stage. Une seule pièce, même taille que la maison de Poulpette au niveau 1
  * (comme le Premier appartement), au décor « humide » : sol détrempé, murs
  * moisis, flaques (dessinées par le jeu). Sur le bureau, l'ordinateur de
- * ChatChoux : le **PC avec Minecraft**, objet unique légendaire (voir
+ * chatChoux : le **PC avec Minecraft**, objet unique légendaire (voir
  * `Game.ts::handleTap`, GAME_DESIGN.md sections 3 et 4). Accessible seulement
  * une fois la clé récupérée sur la table de pique-nique (voir
  * `Dlr.ts::unlockAirbnbHumide`).
  */
 export class AirbnbHumideInterior extends GameMap {
   readonly id = "airbnbHumide";
-  readonly displayName = "AirBnb humide";
+  readonly displayName = MAP_NAME_AIRBNB;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };

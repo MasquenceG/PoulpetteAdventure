@@ -1,5 +1,5 @@
 -- @livrable
--- Premier appartement (Normandie) : l'ancien appartement de ChatChoux et
+-- Premier appartement (Normandie) : l'ancien appartement de chatChoux et
 -- Choupisson, vide depuis leur demenagement. Vrai pixel art, 1 pixel = 1 unite.
 --
 --   .\assets-src\build.ps1 -Filtre appartement

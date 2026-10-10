@@ -124,7 +124,7 @@ const MAP_NAMES: Record<MapId, string> = {
   salonMoselle: "Grand salon (Moselle)",
   jardinMoselle: "Jardin (Moselle)",
   couloirMoselle: "Couloir de l'étage (Moselle)",
-  chambreCouple: "Chambre de ChatChoux et Choupisson",
+  chambreCouple: "Chambre de chatChoux et Choupisson",
   chambrePoulpette: "Chambre de Poulpette",
   deuxiemeChambre: "Deuxième chambre",
   bureauMoselle: "Bureau (Moselle)",
@@ -152,7 +152,7 @@ const CAP_NORMANDIE_STEPS: Array<[number, string]> = [
   [1, "1 — souvenir déclenché par la photo, retour voir la Marmotte"],
   [2, "2 — Marmotte a révélé la Normandie, Bato débloqué"],
   [3, "3 — note lue à l'appartement, en route pour l'ESIGELEC"],
-  [4, "4 — Geoffrey rencontré, ChatChoux et Choupisson viennent de partir"]
+  [4, "4 — Geoffrey rencontré, chatChoux et Choupisson viennent de partir"]
 ];
 
 /** Étapes de « Cap sur le Luxembourg » (LuxembourgQuest.step), telles que Game.ts les lit. */
@@ -355,7 +355,7 @@ const TELEPORTS: Teleport[] = [
   { label: "Moselle — devant la maison", map: "moselle", point: () => moselle.house.outsideSpawn },
   { label: "Moselle — arrêt de bus", map: "moselle", point: () => ({ x: moselle.busSpot.x, y: moselle.busSpot.y - TILE }) },
   { label: "Salon — entrée", map: "salonMoselle", point: () => salonMoselle.spawn },
-  { label: "Salon — près de ChatChoux et Choupisson", map: "salonMoselle", point: () => ({ x: salonMoselle.chatchouxSpot.x + TILE / 2, y: salonMoselle.chatchouxSpot.y + TILE }) },
+  { label: "Salon — près de chatChoux et Choupisson", map: "salonMoselle", point: () => ({ x: salonMoselle.chatchouxSpot.x + TILE / 2, y: salonMoselle.chatchouxSpot.y + TILE }) },
   { label: "Jardin — entrée", map: "jardinMoselle", point: () => jardinMoselle.spawn },
   { label: "Couloir de l'étage — escalier", map: "couloirMoselle", point: () => couloirMoselle.spawn },
   { label: "Chambre du couple — près de Bébé-Poulpette", map: "chambreCouple", point: () => ({ x: chambreCouple.bebeSpot.x, y: chambreCouple.bebeSpot.y + 2 * TILE }) },
@@ -867,7 +867,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     label: "🌍 Cap sur la Normandie",
-    hint: "Normandie débloquée sur la carte du monde, Poulpette au pied de l'appartement de ChatChoux et Choupisson.",
+    hint: "Normandie débloquée sur la carte du monde, Poulpette au pied de l'appartement de chatChoux et Choupisson.",
     build: () => {
       const d = fresh();
       tutorialDone(d);
@@ -948,7 +948,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     label: "🧑‍🎓 Geoffrey déjà rencontré",
-    hint: "Poulpette a déjà parlé à Geoffrey : ChatChoux et Choupisson viennent de finir leurs études.",
+    hint: "Poulpette a déjà parlé à Geoffrey : chatChoux et Choupisson viennent de finir leurs études.",
     build: () => {
       const d = fresh();
       tutorialDone(d);
@@ -1356,7 +1356,7 @@ const SCENARIOS: Scenario[] = [
     }
   },
   {
-    label: "🛋️ Devant ChatChoux et Choupisson",
+    label: "🛋️ Devant chatChoux et Choupisson",
     hint: "« Cap sur la Moselle » étape 1, dans le salon : un tap sur l'un des deux lance la scène finale puis l'écran « Fin ».",
     build: () => {
       const d = fresh();

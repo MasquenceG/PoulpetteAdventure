@@ -1,4 +1,4 @@
--- PC de ChatChoux pose sur le bureau de l'AirBnb humide (prop_bureau_pc) :
+-- PC de chatChoux pose sur le bureau de l'AirBnb humide (prop_bureau_pc) :
 -- genere prop_bureau_pc.pxs, 1 frame de 38x32, 1 pixel = 1 unite monde.
 --
 --   .\ase.ps1 lua assets-src\objets\bureau_pc\bureau_pc.lua --out assets-src\objets\bureau_pc map=assets-src\cartes\airbnb_humide\build\map_airbnb_humide.png
@@ -145,7 +145,7 @@ for _, e in ipairs(PAL) do pal[#pal + 1] = string.format("%s %s    # %s", e[1], 
 px.writePxs(app.params.out .. "/prop_bureau_pc.pxs", {
   w = W, h = H, scale = 8,
   comment = {
-    "PC de ChatChoux (Minecraft a l'ecran) pose sur le bureau de l'AirBnb humide (prop_bureau_pc).",
+    "PC de chatChoux (Minecraft a l'ecran) pose sur le bureau de l'AirBnb humide (prop_bureau_pc).",
     "1 frame 38x32, 1 pixel = 1 unite monde. Dessine tant que pc_minecraft n'est pas dans le Sac.",
     "Genere par bureau_pc.lua, puis retouchable a la main (ne plus relancer le script ensuite).",
     "Pose par le moteur en (368, 66) sur map_airbnb_humide (Game.ts::drawPaintedMapOverlays).",
