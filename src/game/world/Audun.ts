@@ -1,10 +1,10 @@
 import { Tile, TILE } from "../constants";
-import { GameMap } from "./GameMap";
+import { GameMap, type MapLink } from "./GameMap";
 import type { MonsterKindId } from "../entities/Monster";
-import { BUILDING_NAME_CARREFOUR, BUILDING_NAME_DERNIER_APPARTEMENT, MAP_NAME_AUDUN } from "../text/audun";
+import { BUILDING_NAME_BOULANGERIE, BUILDING_NAME_CARREFOUR, BUILDING_NAME_DERNIER_APPARTEMENT, MAP_NAME_AUDUN } from "../text/audun";
 
 /** Ce que la porte d'un bâtiment fait quand Poulpette marche dessus. */
-export type AudunDoorKind = "dernierAppartement" | "carrefour";
+export type AudunDoorKind = "dernierAppartement" | "carrefour" | "boulangerie";
 
 /**
  * Bâtiments accessibles, posés en dur (bornes de tuiles incluses). Même
@@ -21,20 +21,44 @@ const BUILDINGS: ReadonlyArray<{
   door: AudunDoorKind;
 }> = [
   { name: BUILDING_NAME_DERNIER_APPARTEMENT, x0: 20, y0: 12, x1: 28, y1: 17, door: "dernierAppartement" },
-  { name: BUILDING_NAME_CARREFOUR, x0: 36, y0: 5, x1: 45, y1: 10, door: "carrefour" }
+  { name: BUILDING_NAME_CARREFOUR, x0: 36, y0: 5, x1: 45, y1: 10, door: "carrefour" },
+  // Boulangerie (facultative) : ancienne maison décorative (40,14)-(45,18). Sa porte est
+  // une `Tile.DoorRoom` dont la destination est lue dans `links` (voir plus bas) ; la
+  // carte peinte ne montre pas encore cette porte (retouche à prévoir).
+  { name: BUILDING_NAME_BOULANGERIE, x0: 40, y0: 14, x1: 45, y1: 18, door: "boulangerie" }
 ];
+
+/** Tuile-portail de chaque type de porte. */
+const DOOR_TILES: Record<AudunDoorKind, Tile> = {
+  dernierAppartement: Tile.DoorDernierApp,
+  carrefour: Tile.DoorCarrefour,
+  boulangerie: Tile.DoorRoom
+};
+
+/** Taille (tuiles) de la pièce de la boulangerie, et point où Poulpette y arrive (une tuile au-dessus de la sortie). */
+export const BOULANGERIE_ROOM = { width: 14, height: 9 } as const;
+export const BOULANGERIE_ARRIVE = {
+  x: (Math.floor(BOULANGERIE_ROOM.width / 2) + 0.5) * TILE,
+  y: (BOULANGERIE_ROOM.height - 2 + 0.5) * TILE
+} as const;
 
 /** Bâtiments purement décoratifs : brique, aucune porte, aucune écriture. */
 const DECOR_BUILDINGS: ReadonlyArray<{ x0: number; y0: number; x1: number; y1: number }> = [
   { x0: 4, y0: 16, x1: 10, y1: 19 },
   { x0: 13, y0: 16, x1: 17, y1: 19 },
   { x0: 31, y0: 15, x1: 36, y1: 19 },
-  { x0: 40, y0: 14, x1: 45, y1: 18 },
   { x0: 20, y0: 24, x1: 27, y1: 28 },
   { x0: 31, y0: 25, x1: 38, y1: 28 },
   { x0: 20, y0: 31, x1: 27, y1: 34 },
   { x0: 33, y0: 31, x1: 38, y1: 34 }
 ];
+
+/** Pied de la porte de la boulangerie, côté rue : où Poulpette réapparaît en sortant (une tuile sous la porte). */
+const BOULANGERIE_BUILDING = BUILDINGS.find((b) => b.door === "boulangerie")!;
+export const BOULANGERIE_OUTSIDE = {
+  x: (Math.floor((BOULANGERIE_BUILDING.x0 + BOULANGERIE_BUILDING.x1) / 2) + 0.5) * TILE,
+  y: (BOULANGERIE_BUILDING.y1 + 1.5) * TILE
+} as const;
 
 /** Mirabelliers du verger (tuiles) : seul le tronc est solide. */
 const MIRABELLIERS: ReadonlyArray<readonly [number, number]> = [
@@ -74,7 +98,9 @@ export const AUDUN_MONSTER_SPAWNS: ReadonlyArray<{ kind: MonsterKindId; tx: numb
  * rougeâtre (la « minette »), verger de mirabelliers au nord-ouest (terrain
  * des Guêpes), maisons de brique, route au nord. Dernier appartement au
  * centre, Carrefour au nord-est côté route, arrêt de bus à l'est (à
- * l'opposé du verger). Tous les autres bâtiments sont décoratifs. Atteinte
+ * l'opposé du verger). La boulangerie « O PÉTRIN D'AUDUN » (facultative, à
+ * l'est, au sud du Carrefour) est le troisième bâtiment visitable ; tous les
+ * autres sont décoratifs. Atteinte
  * en bus depuis l'arrêt de DLR (voir GAME_DESIGN.md sections 4 et 5). Rendu
  * par tuiles (placeholders) tant que `map_audun.png` n'est pas livré.
  */
@@ -110,6 +136,19 @@ export class Audun extends GameMap {
       outsideSpawn: { x: doorX, y: doorY + TILE }
     };
   });
+
+  /**
+   * Liaison de la porte de la boulangerie (`Tile.DoorRoom`) vers son intérieur ;
+   * la sortie du retour est déclarée par `BoulangerieAudunInterior.links`. Les
+   * deux autres bâtiments gardent leur logique propre à `Game.ts` (une tuile-porte
+   * par destination).
+   */
+  readonly links: ReadonlyArray<MapLink> = BUILDINGS.filter((b) => b.door === "boulangerie").map((b) => ({
+    tx: Math.floor((b.x0 + b.x1) / 2),
+    ty: b.y1,
+    to: "boulangerieAudun" as const,
+    arrive: { x: BOULANGERIE_ARRIVE.x, y: BOULANGERIE_ARRIVE.y }
+  }));
 
   /** Mirabelliers (centre de la tuile du tronc), pour dessiner le feuillage. */
   readonly mirabelliers: ReadonlyArray<{ x: number; y: number }> = MIRABELLIERS.map(([tx, ty]) => ({
@@ -148,7 +187,7 @@ export class Audun extends GameMap {
     // Bâtiments accessibles : brique, porte au centre du mur sud (ouvertes)
     for (const b of BUILDINGS) {
       this.fillRect(b.x0, b.y0, b.x1, b.y1, Tile.BrickWall);
-      this.set(Math.floor((b.x0 + b.x1) / 2), b.y1, b.door === "dernierAppartement" ? Tile.DoorDernierApp : Tile.DoorCarrefour);
+      this.set(Math.floor((b.x0 + b.x1) / 2), b.y1, DOOR_TILES[b.door]);
     }
 
     // Bâtiments décoratifs : brique, aucune porte, aucune écriture

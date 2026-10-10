@@ -34,9 +34,13 @@ export const MAP_NAME_RESTAURANT_PAELLA = "Restaurant de paëlla";
 export const BUILDING_NAME_HOTEL_SOLLER = "Hôtel 5 étoiles";
 /** Étiquette du bâtiment sur la carte extérieure. */
 export const BUILDING_NAME_RESTAURANT_PAELLA = "Restaurant de paëlla";
+/** Étiquette (et enseigne à peindre) du stand de glace, en extérieur : pas de bâtiment, pas d'intérieur. */
+export const STAND_NAME_GELATS = "Gelats Sóller";
 
 /** Noms des PNJ (aussi le titre de leur boîte de dialogue). */
 export const NAME_SERVEUSE = "Serveuse";
+/** Nom du PNJ du stand de glace (aussi le titre de sa boîte de dialogue). */
+export const NAME_GLACIER = "Glacier";
 export const NAME_BEBE_POULPETTE = "Bébé-Poulpette";
 
 // ###########################################################################
@@ -87,9 +91,43 @@ export const BEBE_POULPETTE_LINES = [
   "Poulpette : Oui ! Allons les retrouver, toutes les deux !"
 ];
 
+// === Glacier (stand « Gelats Sóller », quête facultative des Touristes) ===
+
+// TODO(narrative) : tous les textes du Glacier sont provisoires (contenu facultatif ajouté hors histoire).
+
+/** Quand : première conversation (quête pas commencée). La quête facultative démarre à la fin. */
+export const GLACIER_INTRO = [
+  "Glacier : Ay ay ay ! Mes clients ont fui : des Touristes squattent ma terrasse !",
+  "Glacier : Chatouille-m'en deux et je t'offre une glace. Une vraie, à l'orange !"
+];
+/** Quand : quête en cours, moins de 2 Touristes chassés. */
+export const GLACIER_IN_PROGRESS = [
+  "Glacier : Alors, ces Touristes ? Ils traînent devant mon stand, côté plage !"
+];
+/** Quand : quête en cours, 2 Touristes chassés. La Glace à l'orange est donnée à la fin. */
+export const GLACIER_TURN_IN = [
+  "Glacier : Ma terrasse est libre ! Merci, petite pieuvre !",
+  "Glacier : Tiens, une glace à l'orange. Les oranges de Sóller, il n'y a pas meilleur !"
+];
+/** Quand : quête rendue. Réplique de boucle. */
+export const GLACIER_DONE = [
+  "Glacier : Les oranges de Sóller poussent dans la vallée, derrière les montagnes. Reviens quand tu veux !"
+];
+
 // ###########################################################################
 // BANDEAUX D'INDICE
 // ###########################################################################
+
+/** Quand : fin de GLACIER_INTRO (la quête facultative démarre). */
+export const HINT_GLACIER_START = "Quête facultative : chasse 2 Touristes de la terrasse du Glacier.";
+/** Quand : un Touriste est chassé pendant la quête. `n` = déjà chassés, `target` = à chasser. */
+export function hintTouristes(n: number, target: number): string {
+  return `Touristes chassés : ${n}/${target}`;
+}
+/** Quand : le compteur de Touristes est plein, quête en cours. */
+export const HINT_GLACIER_DONE = "La terrasse est libre : retourne voir le Glacier !";
+/** Quand : fin de GLACIER_TURN_IN (l'objet part dans le Sac : mini-sac dessiné au bout du bandeau). */
+export const HINT_GOT_GLACE = "Tu as reçu : Glace à l'orange.";
 
 /** Quand : fin de SOLLER_ARRIVAL. */
 export const HINT_SOLLER_GO_HOTEL = "Direction : l'Hôtel 5 étoiles, face à la baie !";

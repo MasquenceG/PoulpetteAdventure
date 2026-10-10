@@ -29,6 +29,7 @@ import { Audun, AUDUN_MONSTER_SPAWNS } from "./world/Audun";
 import { DernierAppartementInterior } from "./world/DernierAppartementInterior";
 import { ImmeubleAudunInterior } from "./world/ImmeubleAudunInterior";
 import { CarrefourInterior } from "./world/CarrefourInterior";
+import { BoulangerieAudunInterior } from "./world/BoulangerieAudunInterior";
 import { Soller, SOLLER_MONSTER_SPAWNS } from "./world/Soller";
 import { HotelSollerInterior } from "./world/HotelSollerInterior";
 import { Chambre44Interior } from "./world/Chambre44Interior";
@@ -75,11 +76,15 @@ import { CutoutBank } from "./render/CutoutBank";
 import { CUTOUT_RIGS } from "./render/rigs/poulpette";
 import { DEBUG, DEBUG_SIGNAL_KEY, DEBUG_STORAGE_KEY, cheatsActive } from "./debug";
 import {
+  BOULANGERIE_MIRABELLES,
   DLR_CHARIOTS,
   DLR_KEHRBOTS,
+  GLACIER_TOURISTES,
   SaveManager,
   type AudunQuest,
+  type BoulangerieQuest,
   type DlrQuest,
+  type GlacierQuest,
   type LuxembourgQuest,
   type MajorqueQuest,
   type MapId,
@@ -218,6 +223,15 @@ import {
   hintKehrbots,
   // audun.ts
   AUDUN_ARRIVAL,
+  BOULANGERE_DONE,
+  BOULANGERE_IN_PROGRESS,
+  BOULANGERE_INTRO,
+  BOULANGERE_TURN_IN,
+  HINT_BOULANGERIE_START,
+  HINT_GOT_TARTE,
+  HINT_MIRABELLES_ENOUGH,
+  HINT_MIRABELLES_NUDGE,
+  NAME_BOULANGERE,
   CARREFOUR_CASH,
   CARREFOUR_FOUND,
   CARREFOUR_REPEAT,
@@ -242,6 +256,16 @@ import {
   TITLE_RAYON_JARDINERIE,
   // soller.ts
   BEBE_POULPETTE_LINES,
+  GLACIER_DONE,
+  GLACIER_IN_PROGRESS,
+  GLACIER_INTRO,
+  GLACIER_TURN_IN,
+  HINT_GLACIER_DONE,
+  HINT_GLACIER_START,
+  HINT_GOT_GLACE,
+  NAME_GLACIER,
+  STAND_NAME_GELATS,
+  hintTouristes,
   HINT_SOLLER_GO_HOTEL,
   MAP_NAME_SOLLER,
   NAME_BEBE_POULPETTE,
@@ -436,6 +460,7 @@ const MAP_BACKGROUNDS: Partial<Record<MapId, SpriteId>> = {
   hotelSoller: "map_hotel_soller",
   chambre44: "map_chambre44",
   restaurantPaella: "map_restaurant_paella",
+  boulangerieAudun: "map_boulangerie_audun",
   moselle: "map_moselle",
   salonMoselle: "map_salon_moselle",
   jardinMoselle: "map_jardin_moselle",
@@ -460,6 +485,7 @@ const DARK_BACKDROP_MAPS: ReadonlySet<MapId> = new Set<MapId>([
   "hotelSoller",
   "chambre44",
   "restaurantPaella",
+  "boulangerieAudun",
   "salonMoselle",
   "jardinMoselle",
   "couloirMoselle",
@@ -535,6 +561,7 @@ export class Game {
     hotelSoller: HotelSollerInterior;
     chambre44: Chambre44Interior;
     restaurantPaella: RestaurantPaellaInterior;
+    boulangerieAudun: BoulangerieAudunInterior;
     moselle: Moselle;
     salonMoselle: SalonMoselleInterior;
     jardinMoselle: JardinMoselleInterior;
@@ -572,6 +599,9 @@ export class Game {
   private capAudun: AudunQuest = { stage: "none", step: 0 };
   private capMajorque: MajorqueQuest = { stage: "none", step: 0 };
   private capMoselle: MoselleQuest = { stage: "none", step: 0 };
+  /** Quêtes facultatives : mirabelles de la Boulangère (Audun-le-Tiche) et terrasse du Glacier (Port de Sóller). */
+  private boulangerie: BoulangerieQuest = { stage: "none", step: 0 };
+  private glacier: GlacierQuest = { stage: "none", step: 0, touristes: 0 };
   /**
    * Écran « Fin » plein écran (fin du jeu) : ouvert à la fin de la scène du
    * salon, fermé par un tap. En mémoire seulement : jamais rejoué à la reprise
@@ -671,6 +701,7 @@ export class Game {
       hotelSoller: new HotelSollerInterior(),
       chambre44: new Chambre44Interior(),
       restaurantPaella: new RestaurantPaellaInterior(),
+      boulangerieAudun: new BoulangerieAudunInterior(),
       moselle: new Moselle(),
       salonMoselle: new SalonMoselleInterior(),
       jardinMoselle: new JardinMoselleInterior(),
@@ -823,6 +854,8 @@ export class Game {
     this.capAudun = save.quests.capAudun;
     this.capMajorque = save.quests.capMajorque;
     this.capMoselle = save.quests.capMoselle;
+    this.boulangerie = save.quests.boulangerie;
+    this.glacier = save.quests.glacier;
     this.talkedTo = new Set(save.flags.talkedTo);
     this.seenSkillToast = save.flags.seenSkillToast;
     this.boatUnlocked = save.flags.boatUnlocked;
@@ -868,7 +901,9 @@ export class Game {
         capDlr: this.capDlr,
         capAudun: this.capAudun,
         capMajorque: this.capMajorque,
-        capMoselle: this.capMoselle
+        capMoselle: this.capMoselle,
+        boulangerie: this.boulangerie,
+        glacier: this.glacier
       },
       maisonObjets: [...this.maisonObjets],
       nodesTaken: this.nodesTaken,
@@ -932,8 +967,11 @@ export class Game {
     else if (id === "laboMecatronique") this.populateLabo();
     else if (id === "audun") this.addSpawns("audun", this.spawnPoints(AUDUN_MONSTER_SPAWNS));
     else if (id === "dernierAppartement") this.populateDernierAppartement();
-    else if (id === "soller") this.addSpawns("soller", this.spawnPoints(SOLLER_MONSTER_SPAWNS));
-    else if (id === "chambre44") this.populateChambre44();
+    else if (id === "boulangerieAudun") this.populateBoulangerie();
+    else if (id === "soller") {
+      this.addSpawns("soller", this.spawnPoints(SOLLER_MONSTER_SPAWNS));
+      this.populateGlacier();
+    } else if (id === "chambre44") this.populateChambre44();
     else if (id === "restaurantPaella") this.populateRestaurant();
     else if (id === "salonMoselle") this.populateSalonMoselle();
     else if (id === "chambreCouple") this.populateChambreCouple();
@@ -1138,6 +1176,18 @@ export class Game {
     this.npcs.push(new Npc("serveuse", spot.x, spot.y, NAME_SERVEUSE, SERVEUSE_HELLO, "#d9d4c8", "#3a2a1a"));
   }
 
+  /** Boulangerie « O PÉTRIN D'AUDUN » : ouverte dès le début, la Boulangère est toujours là, derrière son comptoir. */
+  private populateBoulangerie(): void {
+    const spot = this.maps.boulangerieAudun.boulangereSpot;
+    this.npcs.push(new Npc("boulangere", spot.x, spot.y, NAME_BOULANGERE, BOULANGERE_INTRO, "#f2ead2", "#3a2a1a"));
+  }
+
+  /** Port de Sóller : le Glacier se tient derrière son stand « Gelats Sóller », toujours là (quête facultative). */
+  private populateGlacier(): void {
+    const spot = this.maps.soller.glacierSpot;
+    this.npcs.push(new Npc("glacier", spot.x, spot.y, NAME_GLACIER, GLACIER_INTRO, "#8fd4e0", "#1f3a44"));
+  }
+
   /**
    * Salon de la maison de la Moselle : chatChoux et Choupisson, côte à côte,
    * toujours là (aucune condition d'apparition). Couleurs placeholder : yeux
@@ -1241,6 +1291,7 @@ export class Game {
         hotelSoller: this.maps.hotelSoller.spawn,
         chambre44: this.maps.chambre44.spawn,
         restaurantPaella: this.maps.restaurantPaella.spawn,
+        boulangerieAudun: this.maps.boulangerieAudun.spawn,
         salonMoselle: this.maps.salonMoselle.spawn,
         jardinMoselle: this.maps.jardinMoselle.spawn,
         couloirMoselle: this.maps.couloirMoselle.spawn,
@@ -1344,6 +1395,7 @@ export class Game {
     const defeatText = DEFEAT_TEXT[spawn.kind];
     if (defeatText) this.addFloatingText(m.x, m.y - 32, defeatText);
     this.countDlrKill(spawn.kind);
+    this.countCommerceKill(spawn.kind);
     if (gained > 0) this.onLevelUp();
     spawn.monster = null;
     // L'île des Guilis (tutoriel) ne réarme plus ses monstres une fois tués.
@@ -1378,6 +1430,30 @@ export class Game {
       q.step = 3;
       this.audio.play("quest");
       this.showHint(HINT_DLR_CLEANED, 4);
+    }
+  }
+
+  /**
+   * Quêtes facultatives des commerces. Une Guêpe de mirabelle lâche TOUJOURS une
+   * mirabelle (100 %), tant que la quête de la Boulangère n'est pas rendue et
+   * que le Sac n'en tient pas déjà `BOULANGERIE_MIRABELLES` : on peut donc
+   * chasser les Guêpes avant d'avoir rencontré la Boulangère. Un Touriste
+   * chassé compte pour le Glacier seulement APRÈS l'acceptation de sa quête.
+   */
+  private countCommerceKill(kind: MonsterKindId): void {
+    if (kind === "guepe_mirabelle") {
+      const have = this.inventory.mirabelle ?? 0;
+      if (this.boulangerie.stage === "done" || have >= BOULANGERIE_MIRABELLES) return;
+      this.gainItem("mirabelle", 1);
+      if (have + 1 >= BOULANGERIE_MIRABELLES) {
+        this.showHint(this.boulangerie.stage === "active" ? HINT_MIRABELLES_ENOUGH : HINT_MIRABELLES_NUDGE, 4, true);
+      }
+    } else if (kind === "touriste") {
+      const q = this.glacier;
+      if (q.stage !== "active" || q.touristes >= GLACIER_TOURISTES) return;
+      q.touristes++;
+      this.controls.inventoryBadge = true;
+      this.showHint(q.touristes >= GLACIER_TOURISTES ? HINT_GLACIER_DONE : hintTouristes(q.touristes, GLACIER_TOURISTES), 4);
     }
   }
 
@@ -1789,6 +1865,8 @@ export class Game {
           else if (npc.id === "christof") this.talkToChristof(npc);
           else if (npc.id === "proprietaire") this.talkToProprietaire(npc);
           else if (npc.id === "serveuse") this.talkToServeuse(npc);
+          else if (npc.id === "boulangere") this.talkToBoulangere(npc);
+          else if (npc.id === "glacier") this.talkToGlacier(npc);
           else if (npc.id === "bebe_poulpette") {
             // Même PNJ dans la chambre 44 (retrouvailles) et dans la chambre de la Moselle (fin)
             if (this.currentMapId === "chambreCouple") this.talkToBebePoulpetteMoselle(npc);
@@ -2227,6 +2305,93 @@ export class Game {
   private talkToServeuse(npc: Npc): void {
     this.audio.play("dialogue");
     this.dialogue.show(npc.name, this.hasItem("paella_poulet") ? SERVEUSE_BACK : SERVEUSE_HELLO);
+  }
+
+  /**
+   * Boulangère (« O PÉTRIN D'AUDUN ») : quête facultative. Première fois : elle
+   * raconte que les Guêpes ont pris ses mirabelles et la quête démarre ; avec 3
+   * mirabelles dans le Sac, la remise donne la Tarte aux mirabelles (les
+   * mirabelles quittent le Sac) ; ensuite, une réplique de boucle. Si Poulpette
+   * a déjà les 3 mirabelles à la première visite, la remise suit tout de suite.
+   */
+  private talkToBoulangere(npc: Npc): void {
+    this.audio.play("dialogue");
+    const q = this.boulangerie;
+    const enough = (this.inventory.mirabelle ?? 0) >= BOULANGERIE_MIRABELLES;
+    if (q.stage === "done") {
+      this.dialogue.show(npc.name, BOULANGERE_DONE);
+    } else if (q.stage === "active") {
+      if (enough) {
+        this.dialogue.show(npc.name, BOULANGERE_TURN_IN);
+        this.onDialogueEnd = () => this.finishBoulangerie();
+      } else {
+        this.dialogue.show(npc.name, BOULANGERE_IN_PROGRESS);
+      }
+    } else {
+      this.dialogue.show(npc.name, BOULANGERE_INTRO);
+      this.onDialogueEnd = () => {
+        this.boulangerie = { stage: "active", step: 1 };
+        this.controls.inventoryBadge = true;
+        this.audio.play("quest");
+        this.showHint(HINT_BOULANGERIE_START, 4);
+        if ((this.inventory.mirabelle ?? 0) >= BOULANGERIE_MIRABELLES) {
+          this.dialogue.show(npc.name, BOULANGERE_TURN_IN);
+          this.onDialogueEnd = () => this.finishBoulangerie();
+        }
+      };
+    }
+  }
+
+  /** Remise des mirabelles : elles quittent le Sac, la Tarte aux mirabelles y entre, la quête est rendue. */
+  private finishBoulangerie(): void {
+    if (this.boulangerie.stage === "done" || (this.inventory.mirabelle ?? 0) < BOULANGERIE_MIRABELLES) return;
+    delete this.inventory.mirabelle; // pas de « 0 » : les mirabelles ne sont plus du tout dans le Sac
+    this.boulangerie = { stage: "done", step: 2 };
+    this.gainItem("tarte_mirabelle", 1);
+    this.showHint(HINT_GOT_TARTE, 4, true);
+    this.audio.play("quest");
+    if (this.player.addXp(10) > 0) this.onLevelUp();
+    this.requestSave();
+  }
+
+  /**
+   * Glacier (stand « Gelats Sóller », Port de Sóller) : quête facultative.
+   * Première fois : ses clients ont fui à cause des Touristes et la quête
+   * démarre ; les Touristes chassés ensuite sont comptés (`countCommerceKill`) ;
+   * la remise donne la Glace à l'orange ; ensuite, une réplique de boucle.
+   */
+  private talkToGlacier(npc: Npc): void {
+    this.audio.play("dialogue");
+    const q = this.glacier;
+    if (q.stage === "done") {
+      this.dialogue.show(npc.name, GLACIER_DONE);
+    } else if (q.stage === "active") {
+      if (q.touristes >= GLACIER_TOURISTES) {
+        this.dialogue.show(npc.name, GLACIER_TURN_IN);
+        this.onDialogueEnd = () => this.finishGlacier();
+      } else {
+        this.dialogue.show(npc.name, GLACIER_IN_PROGRESS);
+      }
+    } else {
+      this.dialogue.show(npc.name, GLACIER_INTRO);
+      this.onDialogueEnd = () => {
+        this.glacier = { stage: "active", step: 1, touristes: 0 };
+        this.controls.inventoryBadge = true;
+        this.audio.play("quest");
+        this.showHint(HINT_GLACIER_START, 4);
+      };
+    }
+  }
+
+  /** Remise de la terrasse libérée : la Glace à l'orange entre dans le Sac, la quête est rendue. */
+  private finishGlacier(): void {
+    if (this.glacier.stage === "done" || this.glacier.touristes < GLACIER_TOURISTES) return;
+    this.glacier = { stage: "done", step: 2, touristes: GLACIER_TOURISTES };
+    this.gainItem("glace_orange", 1);
+    this.showHint(HINT_GOT_GLACE, 4, true);
+    this.audio.play("quest");
+    if (this.player.addXp(10) > 0) this.onLevelUp();
+    this.requestSave();
   }
 
   /**
@@ -2978,6 +3143,8 @@ export class Game {
       this.capAudun,
       this.capMajorque,
       this.capMoselle,
+      this.boulangerie,
+      this.glacier,
       this.sprites
     );
     this.housePanel.draw(ctx, this.width, this.height, this.houseLevel, this.inventory, this.sprites);
@@ -3403,6 +3570,8 @@ export class Game {
       this.drawChambre44Decor(ctx);
     } else if (this.currentMapId === "restaurantPaella") {
       this.drawRestaurantDecor(ctx);
+    } else if (this.currentMapId === "boulangerieAudun") {
+      this.drawBoulangerieDecor(ctx);
     } else if (this.currentMapId === "moselle") {
       this.drawMoselleDecor(ctx);
     } else if (this.isMoselleInterior(this.currentMapId)) {
@@ -3561,6 +3730,61 @@ export class Game {
     ctx.font = "10px monospace";
     ctx.textAlign = "center";
     for (const b of this.maps.soller.buildings) this.drawOutlinedLabel(ctx, b.name, b.labelX, b.labelY - 8);
+    this.drawGlaceStand(ctx);
+  }
+
+  /**
+   * Stand « Gelats Sóller » (extérieur, deux tuiles solides) : `prop_stand_glace`
+   * posé par le moteur par-dessus la carte peinte comme par-dessus les tuiles
+   * (la carte peinte ne le montre pas), sinon un placeholder (comptoir crème,
+   * auvent rayé orange et blanc, deux boules) avec son enseigne. Le bas du
+   * cadre tombe sur le bas des deux tuiles ; l'auvent dépasse sur la rangée du dessus.
+   */
+  private drawGlaceStand(ctx: CanvasRenderingContext2D): void {
+    const s = this.maps.soller.stand;
+    const sprite = SPRITES.prop_stand_glace;
+    if (this.sprites.draw(ctx, "prop_stand_glace", 0, s.x, s.bottom - sprite.drawHeight / 2)) return;
+    ctx.fillStyle = "#f3e2bd"; // comptoir
+    ctx.fillRect(s.x0, s.bottom - 24, s.x1 - s.x0, 24);
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = i % 2 === 0 ? "#f08a3c" : "#ffffff"; // auvent rayé
+      ctx.fillRect(s.x0 + i * 8, s.bottom - 54, 8, 14);
+    }
+    ctx.fillStyle = "#7c5528"; // montants
+    ctx.fillRect(s.x0 + 2, s.bottom - 40, 3, 16);
+    ctx.fillRect(s.x1 - 5, s.bottom - 40, 3, 16);
+    ctx.fillStyle = "#f2a23a"; // boules : orange, fraise
+    ctx.beginPath();
+    ctx.arc(s.x - 10, s.bottom - 14, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#f6a8c0";
+    ctx.beginPath();
+    ctx.arc(s.x + 10, s.bottom - 14, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    this.drawOutlinedLabel(ctx, STAND_NAME_GELATS, s.x, s.labelY);
+    this.drawOutlinedLabel(ctx, "terrasse", s.x, s.bottom + 2 * TILE); // texte-technique
+  }
+
+  /** Boulangerie : tartes sur le présentoir, bouche du four, étiquettes du comptoir, du présentoir et du four. */
+  private drawBoulangerieDecor(ctx: CanvasRenderingContext2D): void {
+    const room = this.maps.boulangerieAudun;
+    ctx.fillStyle = "#e8b92b"; // tartes aux mirabelles
+    for (let i = 0; i < 4; i++) {
+      ctx.beginPath();
+      ctx.arc((2 + i + 0.5) * TILE, 1.5 * TILE, 9, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = "#2a1a12"; // bouche du four et braise
+    ctx.fillRect(10 * TILE + 6, TILE + 8, 3 * TILE - 12, 16);
+    ctx.fillStyle = "#f08a3c";
+    ctx.fillRect(10 * TILE + 14, TILE + 16, 3 * TILE - 28, 6);
+    ctx.font = "10px monospace";
+    ctx.textAlign = "center";
+    this.drawOutlinedLabel(ctx, "tartes aux mirabelles", room.display.x, room.display.y - 24);
+    this.drawOutlinedLabel(ctx, "comptoir", room.counter.x, room.counter.y + 28);
+    this.drawOutlinedLabel(ctx, "four", room.oven.x, room.oven.y - 24);
   }
 
   /** Hall de l'hôtel : étiquettes de la réception vide, du bar et de la porte de la chambre 44. */
@@ -4003,6 +4227,10 @@ export class Game {
         const table = this.maps.restaurantPaella.paellaTable;
         this.sprites.draw(ctx, "prop_paella", 0, table.x, table.y + PAELLA_PROP_DY);
       }
+    } else if (this.currentMapId === "soller") {
+      // Le stand de glace n'est pas dans map_soller (carte livrée avant lui) :
+      // le moteur le pose (sprite ou placeholder) tant que la carte ne le peint pas.
+      this.drawGlaceStand(ctx);
     }
   }
 

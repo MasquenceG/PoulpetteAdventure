@@ -74,8 +74,21 @@ export const SOLLER_MONSTER_SPAWNS: ReadonlyArray<{ kind: MonsterKindId; tx: num
   { kind: "touriste", tx: 21, ty: 8 },
   { kind: "touriste", tx: 24, ty: 22 },
   { kind: "touriste", tx: 35, ty: 31 },
-  { kind: "touriste", tx: 13, ty: 40 }
+  { kind: "touriste", tx: 13, ty: 40 },
+  // Touristes de la terrasse du Glacier (stand « Gelats Sóller », voir `STAND`) :
+  // ajoutés À LA FIN (indices 8 et 9), jamais avant
+  { kind: "touriste", tx: 18, ty: 25 },
+  { kind: "touriste", tx: 23, ty: 23 }
 ];
+
+/**
+ * Stand de glace « Gelats Sóller » (extérieur : ni porte, ni intérieur) : deux
+ * tuiles solides côte à côte sur la promenade pavée, à une tuile du sable et à
+ * 5 de l'eau, avec la terrasse (quelques tuiles de pavé) au sud. Le Glacier se
+ * tient juste derrière (au nord). Hors de tout point d'apparition, du chemin du
+ * bus et des portes (vérifié par `scripts/smoke_commerces.mjs`).
+ */
+const STAND = { tx: 19, ty: 22, w: 2 } as const;
 
 /**
  * Port de Sóller (Majorque) — septième carte, aussi grande que Normandie
@@ -128,6 +141,21 @@ export class Soller extends GameMap {
     };
   });
 
+  /**
+   * Stand « Gelats Sóller » : `x` = milieu des deux tuiles, `bottom` = bas des
+   * tuiles (là où tombe le bas du sprite `prop_stand_glace`, 64×64), `labelY` =
+   * ordonnée de l'étiquette (au-dessus de l'auvent).
+   */
+  readonly stand = {
+    x: (STAND.tx + STAND.w / 2) * TILE,
+    bottom: (STAND.ty + 1) * TILE,
+    x0: STAND.tx * TILE,
+    x1: (STAND.tx + STAND.w) * TILE,
+    labelY: (STAND.ty - 1) * TILE - 6
+  };
+  /** Où se tient le Glacier : derrière le stand (au nord), à portée de tap depuis la terrasse. */
+  readonly glacierSpot = { x: (STAND.tx + STAND.w / 2) * TILE, y: (STAND.ty - 0.5) * TILE };
+
   constructor() {
     super(60, 44);
     this.generate();
@@ -160,6 +188,9 @@ export class Soller extends GameMap {
 
     // Façades décoratives : ocre, aucune porte, aucune écriture
     for (const b of DECOR_BUILDINGS) this.fillRect(b.x0, b.y0, b.x1, b.y1, Tile.OchreWall);
+
+    // Stand de glace extérieur : deux tuiles solides sur la promenade
+    for (let i = 0; i < STAND.w; i++) this.set(STAND.tx + i, STAND.ty, Tile.IceStand);
 
     // Arrêt de bus : à demeure (zone de transport, comme à DLR)
     this.set(55, 38, Tile.Bus);

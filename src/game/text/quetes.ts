@@ -143,3 +143,25 @@ export const QUEST_MOSELLE_STEP_1 = "Arriver dans l'Est de la Moselle frontaliè
 export const QUEST_MOSELLE_STEP_2 = "Retrouver chatChoux et Choupisson, dans le salon de leur maison";
 /** Indice : Poulpette est arrivée en Moselle. */
 export const QUEST_MOSELLE_NEXT_HOUSE = "Entre dans la maison, au bout du chemin : le salon t'attend !";
+
+// ###########################################################################
+// QUÊTES FACULTATIVES — commerces d'Audun-le-Tiche et de Port de Sóller
+// ###########################################################################
+
+// TODO(narrative) : titres et libellés provisoires, à relire.
+
+export const QUEST_BOULANGERIE_TITLE = "Les mirabelles de la Boulangère (facultatif)";
+/** Étape : rapporter les mirabelles. `have` = dans le Sac, `target` = à rapporter. */
+export function questBoulangerieStepMirabelles(have: number, target: number): string {
+  return `Rapporter ${target} mirabelles à la Boulangère (${have}/${target})`;
+}
+/** Indice : les mirabelles sont dans le Sac. */
+export const QUEST_BOULANGERIE_NEXT_TURN_IN = "Retourne voir la Boulangère, à O PÉTRIN D'AUDUN !";
+
+export const QUEST_GLACIER_TITLE = "La terrasse du Glacier (facultatif)";
+/** Étape : chasser les Touristes. `n` = déjà chassés, `target` = à chasser. */
+export function questGlacierStepTouristes(n: number, target: number): string {
+  return `Chasser ${target} Touristes de la terrasse (${n}/${target})`;
+}
+/** Indice : les Touristes sont chassés. */
+export const QUEST_GLACIER_NEXT_TURN_IN = "Retourne voir le Glacier, à Gelats Sóller !";

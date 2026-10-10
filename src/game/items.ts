@@ -14,7 +14,10 @@ export type ItemId =
   | "cle_boite_aux_lettres"
   | "lettre_hotel_soller"
   | "plant_tomate_cerise"
-  | "paella_poulet";
+  | "paella_poulet"
+  | "mirabelle"
+  | "tarte_mirabelle"
+  | "glace_orange";
 
 export interface ItemDef {
   id: ItemId;
@@ -117,6 +120,25 @@ export const ITEMS: Record<ItemId, ItemDef> = {
     heal: 0,
     legendary: true,
     unique: true
+  },
+  // Commerces facultatifs : boulangerie d'Audun-le-Tiche et stand de glace de Port de Sóller
+  mirabelle: {
+    id: "mirabelle",
+    name: ITEM_NAMES.mirabelle,
+    color: "#e8b92b", // lâchée par les Guêpes de mirabelle, rendue à la Boulangère (empilable, 99 max)
+    heal: 0
+  },
+  tarte_mirabelle: {
+    id: "tarte_mirabelle",
+    name: ITEM_NAMES.tarte_mirabelle,
+    color: "#d9a441",
+    heal: 3 // récompense de la Boulangère : soin au tap dans le Sac
+  },
+  glace_orange: {
+    id: "glace_orange",
+    name: ITEM_NAMES.glace_orange,
+    color: "#f2a23a",
+    heal: 2 // récompense du Glacier : soin au tap dans le Sac
   }
 };
 
