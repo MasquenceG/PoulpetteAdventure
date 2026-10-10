@@ -67,6 +67,7 @@ import { HotelSollerInterior } from "../game/world/HotelSollerInterior";
 import { Chambre44Interior } from "../game/world/Chambre44Interior";
 import { RestaurantPaellaInterior } from "../game/world/RestaurantPaellaInterior";
 import { Moselle } from "../game/world/Moselle";
+import { MAISON_OBJET_IDS } from "../game/world/MaisonObjets";
 import {
   BureauMoselleInterior,
   ChambreCoupleInterior,
@@ -1399,6 +1400,43 @@ const SCENARIOS: Scenario[] = [
     }
   },
   {
+    label: "🏠 Maison : objets à installer",
+    hint: "Fin vue, dans le salon, les six objets légendaires dans le Sac : silhouettes + « ? » (salon, chambre du couple, bureau, jardin) à toucher.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.capMajorque = { stage: "done", step: 5 };
+      d.quests.capMoselle = { stage: "done", step: 2 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      for (const id of MAISON_OBJET_IDS) d.inventory[id] = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee", "map:moselle");
+      addUnique(d.flags.talkedTo, "proprietaire", "bebe_poulpette");
+      placeAt(d, "salonMoselle", salonMoselle.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🏠 Maison : objets déjà posés",
+    hint: "Fin vue, dans le salon, les six objets déjà installés (absents du Sac) : à toucher pour entendre leur réplique.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.capMajorque = { stage: "done", step: 5 };
+      d.quests.capMoselle = { stage: "done", step: 2 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      for (const id of MAISON_OBJET_IDS) delete d.inventory[id];
+      d.maisonObjets = [...MAISON_OBJET_IDS];
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee", "map:moselle");
+      addUnique(d.flags.talkedTo, "proprietaire", "bebe_poulpette");
+      placeAt(d, "salonMoselle", salonMoselle.spawn);
+      return d;
+    }
+  },
+  {
     label: "🏁 Fin de l'Alpha",
     hint: "Les deux quêtes terminées, niveau max, sac plein.",
     build: () => {
@@ -1671,6 +1709,20 @@ function questsCard(): HTMLElement {
       syncCapMoselle();
       markDirty();
     }, "L'étape 2 pose l'arrêt de bus de la Moselle et le rend joignable depuis la carte du monde"),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Objets posés dans la maison de la Moselle")),
+    ...MAISON_OBJET_IDS.map((id) =>
+      toggleRow(ITEMS[id].name, data.maisonObjets.includes(id), (on) => {
+        // Posé = hors du Sac ; retiré = de nouveau dans le Sac (jamais aux deux endroits).
+        data.maisonObjets = data.maisonObjets.filter((k) => k !== id);
+        if (on) {
+          data.maisonObjets.push(id);
+          delete data.inventory[id];
+        } else {
+          data.inventory[id] = 1;
+        }
+        markDirty();
+      }, "Posé : visible dans la pièce, absent du Sac. Retiré : l'objet retourne dans le Sac")
+    ),
     h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Déjà rencontrés")),
     ...TALKED_TO.map(([key, label]) =>
       toggleRow(label, data.flags.talkedTo.includes(key), (on) => {

@@ -34,6 +34,7 @@ import { HotelSollerInterior } from "./world/HotelSollerInterior";
 import { Chambre44Interior } from "./world/Chambre44Interior";
 import { RestaurantPaellaInterior } from "./world/RestaurantPaellaInterior";
 import { Moselle, MOSELLE_CARS, MOSELLE_CAR_TAPS, type MoselleCarId } from "./world/Moselle";
+import { MAISON_OBJETS } from "./world/MaisonObjets";
 import {
   BureauMoselleInterior,
   ChambreCoupleInterior,
@@ -257,6 +258,9 @@ import {
   FIN_TAP_HINT,
   FIN_WORD,
   MOSELLE_ARRIVEE_INDICE,
+  MAISON_OBJET_MANQUANT,
+  MAISON_OBJET_POSE,
+  MAISON_OBJET_REPLIQUES,
   MOSELLE_BEBE_BOUCLE,
   MOSELLE_BEBE_LINES,
   MOSELLE_BOUCLE_COUPLE,
@@ -588,6 +592,8 @@ export class Game {
   private dlrDecorSeen = new Set<DlrDecorId>();
   /** Voitures de la Moselle déjà lues pendant cette session (mémoire seule, comme `dlrDecorSeen`). */
   private moselleCarSeen = new Set<MoselleCarId>();
+  /** Objets légendaires installés dans la maison de la Moselle (sauvegardés ; ils ne sont plus dans le Sac). */
+  private maisonObjets = new Set<ItemId>();
   private nodesTaken: Record<string, number> = {};
   private spawnsKilled: Record<string, number> = {};
   private settings = { sound: true, vibration: true };
@@ -683,11 +689,11 @@ export class Game {
     // Les portes de la Boucherie et du Rotomagus sont de vrais portails dès
     // que leur objet légendaire est en poche (y compris pour une sauvegarde
     // d'avant cette fonctionnalité).
-    if ((this.inventory.dst_math ?? 0) > 0) this.maps.normandie.unlockBoucherie();
-    if ((this.inventory.terrine ?? 0) > 0) this.maps.normandie.unlockRotomagus();
+    if (this.hasItem("dst_math")) this.maps.normandie.unlockBoucherie();
+    if (this.hasItem("terrine")) this.maps.normandie.unlockRotomagus();
     // Même principe pour la porte de l'Hôtel de Port de Sóller : fermée, sans
-    // message, tant que la paëlla n'est pas dans le Sac.
-    if ((this.inventory.paella_poulet ?? 0) > 0) this.maps.soller.unlockHotel();
+    // message, tant que la paëlla n'est pas dans le Sac (ou posée dans la maison).
+    if (this.hasItem("paella_poulet")) this.maps.soller.unlockHotel();
     // Le bus n'a pas d'objet associé : sa présence est dérivée du fait que
     // Poulpette a déjà rencontré Dédé (voir `talkToDede`), mémorisé dans
     // `talkedTo` comme n'importe quel autre PNJ, pas dans un nouveau champ.
@@ -697,7 +703,7 @@ export class Game {
     if ((this.inventory.cle_appartement ?? 0) > 0) this.maps.luxembourg.unlockAppartementMiteux();
     // La veste se ramasse avec la clé : une sauvegarde d'avant l'objet, qui a
     // déjà la clé, la reçoit sans repasser à Clausen.
-    if ((this.inventory.cle_appartement ?? 0) > 0 && (this.inventory.veste_choupisson ?? 0) === 0) {
+    if ((this.inventory.cle_appartement ?? 0) > 0 && !this.hasItem("veste_choupisson")) {
       addItem(this.inventory, "veste_choupisson", 1);
     }
     // Même principe pour la porte de l'AirBnb humide, à DLR (clé de la table de pique-nique).
@@ -808,6 +814,7 @@ export class Game {
     this.player.houseLevel = this.houseLevel;
     this.player.hp = Math.max(1, Math.min(save.player.hp, this.player.maxHp));
     this.inventory = save.inventory;
+    this.maisonObjets = new Set(save.maisonObjets);
     this.welcome = save.quests.welcome;
     this.voyage = save.quests.voyage;
     this.capNormandie = save.quests.capNormandie;
@@ -863,6 +870,7 @@ export class Game {
         capMajorque: this.capMajorque,
         capMoselle: this.capMoselle
       },
+      maisonObjets: [...this.maisonObjets],
       nodesTaken: this.nodesTaken,
       spawnsKilled: this.spawnsKilled,
       flags: {
@@ -1646,6 +1654,7 @@ export class Game {
     }
 
     if (this.currentMapId === "moselle" && this.tapMoselleCar(wx, wy)) return;
+    if (this.isMoselleInterior(this.currentMapId) && this.tapMaisonObjet(wx, wy)) return;
 
     if (this.currentMapId === "laboMecatronique") {
       for (const prop of this.maps.laboMecatronique.props) {
@@ -1662,7 +1671,7 @@ export class Game {
       const desk = this.maps.airbnbHumide.deskPickup;
       if (this.nearTap(wx, wy, desk)) {
         this.audio.play("dialogue");
-        if ((this.inventory.pc_minecraft ?? 0) > 0) {
+        if (this.hasItem("pc_minecraft")) {
           this.dialogue.show(TITLE_BUREAU_AIRBNB, PC_REPEAT);
         } else {
           this.dialogue.show(TITLE_BUREAU_AIRBNB, PC_FOUND);
@@ -1691,7 +1700,7 @@ export class Game {
       const carrefour = this.maps.carrefour;
       if (this.nearTap(wx, wy, carrefour.garden)) {
         this.audio.play("dialogue");
-        if ((this.inventory.plant_tomate_cerise ?? 0) > 0) {
+        if (this.hasItem("plant_tomate_cerise")) {
           this.dialogue.show(TITLE_RAYON_JARDINERIE, CARREFOUR_REPEAT);
         } else {
           this.dialogue.show(TITLE_RAYON_JARDINERIE, CARREFOUR_FOUND);
@@ -1710,7 +1719,7 @@ export class Game {
       const table = this.maps.restaurantPaella.paellaTable;
       if (this.nearTap(wx, wy, table)) {
         this.audio.play("dialogue");
-        if ((this.inventory.paella_poulet ?? 0) > 0) {
+        if (this.hasItem("paella_poulet")) {
           this.dialogue.show(TITLE_TABLE, PAELLA_REPEAT);
         } else {
           // Poulpette prend la paëlla, PUIS la Serveuse s'écrie et Poulpette s'enfuit,
@@ -1748,7 +1757,7 @@ export class Game {
       const desk = this.maps.devoirSurveille.deskPickup;
       if (this.nearTap(wx, wy, desk)) {
         this.audio.play("dialogue");
-        if ((this.inventory.dst_math ?? 0) > 0) {
+        if (this.hasItem("dst_math")) {
           this.dialogue.show(TITLE_BUREAU_PROF, DST_MATH_REPEAT);
         } else {
           this.dialogue.show(TITLE_BUREAU_PROF, DST_MATH_FOUND);
@@ -1834,6 +1843,54 @@ export class Game {
       const first = !this.moselleCarSeen.has(c.id);
       this.moselleCarSeen.add(c.id);
       this.dialogue.show(text.title, first ? text.first : text.repeat);
+      return true;
+    }
+    return false;
+  }
+
+  /** L'objet est-il en la possession de Poulpette : dans le Sac, ou déjà posé dans la maison de la Moselle ? */
+  private hasItem(id: ItemId): boolean {
+    return (this.inventory[id] ?? 0) > 0 || this.maisonObjets.has(id);
+  }
+
+  /**
+   * Tap sur un emplacement de la maison de la Moselle (silhouette, « ? » ou
+   * objet posé), Poulpette à moins de trois tuiles. Objet posé : sa réplique.
+   * Silhouette et objet dans le Sac : fondu au noir (même modèle que le fondu
+   * de transition, jamais deux à la fois : `handleTap` ignore les taps pendant
+   * un fondu), l'objet quitte le Sac et se pose au milieu du fondu. Silhouette
+   * sans l'objet : un petit bandeau, rien de bloquant. Renvoie vrai si le tap
+   * est consommé.
+   */
+  private tapMaisonObjet(wx: number, wy: number): boolean {
+    for (let i = 0; i < MAISON_OBJETS.length; i++) {
+      const o = MAISON_OBJETS[i];
+      if (o.map !== this.currentMapId) continue;
+      const posed = this.maisonObjets.has(o.id);
+      const onObject = Math.hypot(wx - o.x, wy - o.y) <= TILE * 0.9;
+      const onMark = !posed && Math.hypot(wx - o.x, wy - (o.y + o.qy)) <= TILE * 0.7;
+      if (!onObject && !onMark) continue;
+      if (Math.hypot(this.player.x - o.x, this.player.y - o.y) >= TILE * 3) continue;
+      if (posed) {
+        this.audio.play("dialogue");
+        this.dialogue.show(ITEMS[o.id].name, MAISON_OBJET_REPLIQUES[o.id]);
+        return true;
+      }
+      if ((this.inventory[o.id] ?? 0) <= 0) {
+        this.audio.play("ui");
+        this.showHint(MAISON_OBJET_MANQUANT, 2.5);
+        return true;
+      }
+      this.audio.play("ui");
+      this.startFade(() => {
+        if (removeItem(this.inventory, o.id, 1)) {
+          this.maisonObjets.add(o.id);
+          delete this.inventory[o.id]; // pas de « 0 » : l'objet n'est plus du tout dans le Sac
+        }
+        this.audio.play("pickup");
+        this.showHint(MAISON_OBJET_POSE, 3);
+        this.saveNow();
+      });
       return true;
     }
     return false;
@@ -2009,7 +2066,7 @@ export class Game {
 
   private talkToYoann(npc: Npc): void {
     this.audio.play("dialogue");
-    if ((this.inventory.terrine ?? 0) > 0) {
+    if (this.hasItem("terrine")) {
       this.dialogue.show(npc.name, YOANN_REPEAT);
     } else {
       this.dialogue.show(npc.name, YOANN_INTRO);
@@ -2169,7 +2226,7 @@ export class Game {
   /** Serveuse : la blague de serveuse gourmande, puis un clin d'œil rassurant si Poulpette revient. */
   private talkToServeuse(npc: Npc): void {
     this.audio.play("dialogue");
-    this.dialogue.show(npc.name, (this.inventory.paella_poulet ?? 0) > 0 ? SERVEUSE_BACK : SERVEUSE_HELLO);
+    this.dialogue.show(npc.name, this.hasItem("paella_poulet") ? SERVEUSE_BACK : SERVEUSE_HELLO);
   }
 
   /**
@@ -3539,6 +3596,37 @@ export class Game {
     );
   }
 
+  /**
+   * Objets légendaires de la maison de la Moselle (pièce courante) : posé =
+   * icône du Sac (repli : forme colorée + nom), pas posé = silhouette noire
+   * et « ? » qui flotte. Appelé avec le fond peint comme sans lui. Aucune
+   * allocation : on lit `MAISON_OBJETS` sans le copier.
+   */
+  private drawMaisonObjets(ctx: CanvasRenderingContext2D): void {
+    for (let i = 0; i < MAISON_OBJETS.length; i++) {
+      const o = MAISON_OBJETS[i];
+      if (o.map !== this.currentMapId) continue;
+      if (this.maisonObjets.has(o.id)) {
+        if (this.sprites.draw(ctx, o.sprite, 0, o.x, o.y)) continue;
+        ctx.fillStyle = o.color;
+        ctx.beginPath();
+        ctx.roundRect(o.x - o.w / 2, o.y - o.h / 2, o.w, o.h, 5);
+        ctx.fill();
+        ctx.font = "10px monospace";
+        ctx.textAlign = "center";
+        this.drawOutlinedLabel(ctx, ITEMS[o.id].name, o.x, o.y + o.h / 2 + 12);
+      } else {
+        ctx.fillStyle = "#000000";
+        ctx.beginPath();
+        ctx.roundRect(o.x - o.w / 2, o.y - o.h / 2, o.w, o.h, 5);
+        ctx.fill();
+        ctx.font = "bold 16px monospace";
+        ctx.textAlign = "center";
+        this.drawOutlinedLabel(ctx, "?", o.x, o.y + o.qy + Math.sin(this.elapsed * 3 + i) * 2); // texte-technique
+      }
+    }
+  }
+
   /** Houppier et fruits d'un arbre fruitier (le tronc est la tuile `Tile.Tree`) : placeholder. */
   private drawFruitTree(ctx: CanvasRenderingContext2D, cx: number, cy: number, apples: boolean): void {
     ctx.fillStyle = "#3f8a3c";
@@ -3670,10 +3758,14 @@ export class Game {
       ctx.fillStyle = "#15171a";
       ctx.fillRect(r.towerPc.x - 22, r.towerPc.y - 14, 26, 18); // écran
       ctx.fillRect(r.towerPc.x + 8, r.towerPc.y - 16, 12, 24); // tour
-      ctx.fillStyle = "#8a9096";
-      ctx.fillRect(r.laptop.x - 16, r.laptop.y - 12, 32, 12); // écran du portable
-      ctx.fillStyle = "#b6bcc2";
-      ctx.fillRect(r.laptop.x - 18, r.laptop.y, 36, 6); // clavier
+      // Le PC portable gris est l'emplacement du PC de Poulpette (`MaisonObjets`) :
+      // une fois posé, il prend sa place (aucun doublon).
+      if (!this.maisonObjets.has("pc_minecraft")) {
+        ctx.fillStyle = "#8a9096";
+        ctx.fillRect(r.laptop.x - 16, r.laptop.y - 12, 32, 12); // écran du portable
+        ctx.fillStyle = "#b6bcc2";
+        ctx.fillRect(r.laptop.x - 18, r.laptop.y, 36, 6); // clavier
+      }
       this.drawOutlinedLabel(ctx, "PC fixe noir", r.towerPc.x, 3 * TILE + 12);
       this.drawOutlinedLabel(ctx, "PC portable gris", r.laptop.x, 3 * TILE + 12);
     } else if (id === "salleDeBain") {
@@ -3681,6 +3773,7 @@ export class Game {
       this.drawOutlinedLabel(ctx, "vasques", 6.5 * TILE, 2 * TILE + 12);
       this.drawOutlinedLabel(ctx, "douche", 10 * TILE, 3 * TILE + 12);
     }
+    this.drawMaisonObjets(ctx);
   }
 
   /** Restaurant : ardoise du jour et étiquettes de la poêle et de la table à la paëlla. */
@@ -3823,6 +3916,7 @@ export class Game {
     endX: number,
     endY: number
   ): void {
+    if (this.isMoselleInterior(this.currentMapId)) this.drawMaisonObjets(ctx);
     ctx.fillStyle = "#ffffff";
     ctx.textAlign = "center";
     for (let y = startY; y < endY; y++) {
@@ -3887,7 +3981,7 @@ export class Game {
       // Le bureau est peint vide : le moteur pose le PC de chatChoux dessus
       // tant qu'il n'est pas dans le Sac (même condition que le tap, déduite
       // de l'inventaire : rien à sauvegarder). Sans le sprite, rien de plus.
-      if ((this.inventory.pc_minecraft ?? 0) === 0) {
+      if (!this.hasItem("pc_minecraft")) {
         const desk = this.maps.airbnbHumide.deskPickup;
         this.sprites.draw(ctx, "prop_bureau_pc", 0, desk.x, desk.y + PC_DESK_PROP_DY);
       }
@@ -3896,7 +3990,7 @@ export class Game {
       // moteur y pose le Plant de tomate cerise tant qu'il n'est pas dans le
       // Sac (même condition que le tap, déduite de l'inventaire : rien à
       // sauvegarder). Sans le sprite, rien de plus.
-      if ((this.inventory.plant_tomate_cerise ?? 0) === 0) {
+      if (!this.hasItem("plant_tomate_cerise")) {
         const garden = this.maps.carrefour.garden;
         this.sprites.draw(ctx, "prop_plant_tomate", 0, garden.x, garden.y + PLANT_TOMATE_PROP_DY);
       }
@@ -3905,7 +3999,7 @@ export class Game {
       // la paëlla de poulet tant qu'elle n'est pas dans le Sac (même
       // condition que le tap, déduite de l'inventaire : rien à sauvegarder).
       // Sans le sprite, rien de plus.
-      if ((this.inventory.paella_poulet ?? 0) === 0) {
+      if (!this.hasItem("paella_poulet")) {
         const table = this.maps.restaurantPaella.paellaTable;
         this.sprites.draw(ctx, "prop_paella", 0, table.x, table.y + PAELLA_PROP_DY);
       }

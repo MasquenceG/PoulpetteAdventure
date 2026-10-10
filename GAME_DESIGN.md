@@ -1610,6 +1610,25 @@ Suite de « Cap sur Audun-le-Tiche ». ✅ **Implémentée avec des placeholders
 (Bébé-Poulpette : très enjouée, appelle Poulpette « grande sœur », ponctue
 d'un « bloup ! ». Voix validée.)
 
+### Objets légendaires installés dans la maison (Moselle)
+
+Les six objets légendaires de Poulpette s'installent dans la maison de
+chatChoux et Choupisson (demande de l'utilisateur, 10/10/2026, répliques
+provisoires `TODO(narrative)`). Tant qu'un objet n'est pas posé, son
+emplacement montre une silhouette noire et un « ? » ; objet dans le Sac, un tap
+lance un fondu au noir puis l'objet prend sa place (il quitte le Sac). Posé, un
+tap donne une courte réplique de Poulpette. Aucune pièce nouvelle : la cuisine
+est le coin cuisine ouvert du salon, l'entrée est le mur de la porte d'entrée.
+
+| Objet | Emplacement |
+| --- | --- |
+| DST de math | accroché au mur du haut, chambre du couple |
+| Terrine de Yoann | îlot de la cuisine ouverte (salon) |
+| Paëlla de poulet | îlot de la cuisine ouverte (salon) |
+| Veste de Choupisson | mur de l'entrée, à gauche de la porte (salon) |
+| PC avec Minecraft | PC portable gris du grand bureau (bureau) |
+| Plant de tomate cerise | carré de tomates du potager (jardin) |
+
 ### Fin du jeu — « Est de la Moselle frontalière »
 
 Suite de « Cap sur Majorque » : la dernière carte, où le fil rouge se

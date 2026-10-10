@@ -458,11 +458,11 @@ console.log("--- Partie 1 : grilles, liaisons, dialogues, sauvegarde (Node) ---"
   const sm = new M.SaveManager();
   stock.set("poulpette_save", JSON.stringify(base()));
   const v12 = sm.load();
-  verifie("SAVE_VERSION vaut 12", M.SAVE_VERSION === 12);
+  verifie("SAVE_VERSION vaut 13", M.SAVE_VERSION === 13);
   verifie("Migration v11 -> v12 : capMoselle par défaut", JSON.stringify(v12?.quests.capMoselle) === JSON.stringify({ stage: "none", step: 0 }), JSON.stringify(v12?.quests.capMoselle));
   verifie(
     "Migration v11 -> v12 : progression intacte (niveau, XP, sac, quêtes, monstre mort, position)",
-    v12?.version === 12 && v12.player.level === 6 && v12.player.xp === 320 && v12.inventory.terrine === 1 && v12.inventory.coquillage === undefined && v12.inventory.paella_poulet === 1 && v12.inventory.plant_tomate_cerise === 1 &&
+    v12?.version === 13 && v12.player.level === 6 && v12.player.xp === 320 && v12.inventory.terrine === 1 && v12.inventory.coquillage === undefined && v12.inventory.paella_poulet === 1 && v12.inventory.plant_tomate_cerise === 1 &&
       v12.quests.capDlr.step === 5 && v12.quests.capAudun.step === 4 && v12.quests.capMajorque.step === 3 && v12.quests.capMajorque.stage === "active" && v12.currentMap === "soller" &&
       v12.spawnsKilled["soller:2"] === 2000 && v12.nodesTaken["guilis:huitre:0"] === 1000 && v12.flags.talkedTo.includes("proprietaire") && v12.flags.seen.includes("soller_arrivee")
   );
@@ -494,8 +494,8 @@ console.log("--- Partie 1 : grilles, liaisons, dialogues, sauvegarde (Node) ---"
   }
   verifie("currentMap inconnue ramenée à guilis", v12b({ stage: "none", step: 0 }, { currentMap: "carte_inconnue" })?.currentMap === "guilis");
   verifie("currentMap « guilis » acceptée", v12b({ stage: "none", step: 0 }, { currentMap: "guilis" })?.currentMap === "guilis");
-  stock.set("poulpette_save", JSON.stringify(base({ version: 13 })));
-  verifie("Sauvegarde v13 (plus récente) : non chargée et sauvée de côté", sm.load() === null && stock.has("poulpette_save_backup_v13"));
+  stock.set("poulpette_save", JSON.stringify(base({ version: 14 })));
+  verifie("Sauvegarde v14 (plus récente) : non chargée et sauvée de côté", sm.load() === null && stock.has("poulpette_save_backup_v14"));
 }
 
 // =============================================================================
@@ -737,7 +737,7 @@ console.log("A. Migration v11 -> v12");
   await ouvre(v11);
   await pause(6200); // autosave inconditionnelle (AUTOSAVE_INTERVAL = 5 s)
   const sv = await lireSave();
-  verifie("A. version 12 écrite", sv.version === 12, String(sv.version));
+  verifie("A. version 13 écrite", sv.version === 13, String(sv.version));
   verifie("A. capMoselle par défaut", JSON.stringify(sv.quests?.capMoselle) === JSON.stringify({ stage: "none", step: 0 }), JSON.stringify(sv.quests?.capMoselle));
   verifie(
     "A. progression intacte (niveau, XP, sac, quêtes, monstre mort)",
@@ -968,7 +968,9 @@ console.log("E. Visite de la maison");
     }
     if (piece === "bureauMoselle") {
       const buf = await p.screenshot();
-      verifie("E. bureau : PC fixe noir et PC portable gris dessinés sur le grand bureau", compte(buf, "15171a") > 100 && compte(buf, "8a9096") > 100, `${compte(buf, "15171a")} / ${compte(buf, "8a9096")} px`);
+      // Le PC portable gris est l'emplacement du PC de Poulpette : sa silhouette
+      // noire le recouvre tant que le PC n'est pas posé (smoke_maison_objets.mjs).
+      verifie("E. bureau : PC fixe noir dessiné sur le grand bureau", compte(buf, "15171a") > 100, `${compte(buf, "15171a")} px (gris : ${compte(buf, "8a9096")} px)`);
     }
     await marcheVers(centre(Math.floor(m.width / 2), m.height - 1));
     verifie(`E. sortie de ${piece} : retour dans le couloir, juste sous sa porte`, await attendCarte("couloirMoselle", 4000), JSON.stringify(await etat()));
