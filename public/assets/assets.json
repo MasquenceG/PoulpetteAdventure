@@ -1,6 +1,11 @@
 {
   "$comment": "Registre de provenance des sprites. Une entrée par fichier livré dans public/assets/. Voir README.md de ce dossier.",
   "assets": {
+    "map_audun_avant.png": {
+      "outil": "Aseprite (ase.ps1)",
+      "source": "assets-src/cartes/audun/audun.lua",
+      "note": "avant-plan 2.5D d'Audun-le-Tiche : atlas des cimes et toits (voir src/game/render/AvantPlan.ts) ; accompagne map_audun_avant.json, charge a la demande a l'entree de la carte"
+    },
     "ui_bag_button.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/ui/interface/ui_bag_button.pxs",

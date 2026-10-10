@@ -1,21 +1,21 @@
-// Test de fumÃ©e de l'avant-plan 2.5D (src/game/render/AvantPlan.ts).
+// Test de fumée de l'avant-plan 2.5D (src/game/render/AvantPlan.ts).
 //
-// DonnÃ©es : `map_X_avant.png` + `map_X_avant.json` (voir l'en-tÃªte d'AvantPlan.ts).
-// Le test fonctionne en deux modes, sans rien Ã©crire dans public/ :
-//   - SYNTHÃ‰TIQUE (toujours) : un atlas fabriquÃ© ici (un aplat magenta) est
-//     servi par page.route, dÃ©clarÃ© dans un assets.json patchÃ©, pour Audun
+// Données : `map_X_avant.png` + `map_X_avant.json` (voir l'en-tête d'AvantPlan.ts).
+// Le test fonctionne en deux modes, sans rien écrire dans public/ :
+//   - SYNTHÉTIQUE (toujours) : un atlas fabriqué ici (un aplat magenta) est
+//     servi par page.route, déclaré dans un assets.json patché, pour Audun
 //     (au-dessus d'un mirabellier) et les Guilis (au-dessus de Marmotte, pour
-//     le Â« ! Â»). Mesure : couleur de l'aplat Ã  l'Ã©cran.
-//   - RÃ‰EL (si public/assets/map_audun_avant.{png,json} existent et sont
-//     dÃ©clarÃ©s dans assets.json) : les vraies piÃ¨ces d'Audun. Mesure : la
-//     fenÃªtre autour de Poulpette Ã©gale le fond peint quand elle est cachÃ©e
-//     (au nord d'un houppier), et en diffÃ¨re quand elle est devant (au sud).
-// VÃ©rifie aussi : atlas bloquÃ© / JSON absent / piÃ¨ces hors atlas = rendu
-// actuel sans erreur, console propre, aucun appel rÃ©seau pour une carte dont
-// l'atlas n'est pas dÃ©clarÃ©.
+//     le « ! »). Mesure : couleur de l'aplat à l'écran.
+//   - RÉEL (si public/assets/map_audun_avant.{png,json} existent et sont
+//     déclarés dans assets.json) : les vraies pièces d'Audun. Mesure : la
+//     fenêtre autour de Poulpette égale le fond peint quand elle est cachée
+//     (au nord d'un houppier), et en diffère quand elle est devant (au sud).
+// Vérifie aussi : atlas bloqué / JSON absent / pièces hors atlas = rendu
+// actuel sans erreur, console propre, aucun appel réseau pour une carte dont
+// l'atlas n'est pas déclaré.
 // Captures dans SHOTS_DIR : avant_*.png.
 //
-// Depuis la racine (build, preview et test dans le mÃªme conteneur, voir CLAUDE.md) :
+// Depuis la racine (build, preview et test dans le même conteneur, voir CLAUDE.md) :
 //   docker run --rm -v "${PWD}:/app" -v "${PWD}\scripts\shots:/out" -e SHOTS_DIR=/out -w /app mcr.microsoft.com/playwright:v1.50.0-noble sh -c "npm install --silent --no-save playwright-core@1.50.0 >/dev/null 2>&1; npm run build >/tmp/b.log 2>&1 || cat /tmp/b.log; npx vite preview --port 4173 --host 127.0.0.1 >/tmp/v.log 2>&1 & sleep 6; node scripts/smoke_avant_plan.mjs"
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
@@ -31,7 +31,7 @@ const R = 12; // Player.radius
 const DPR = 2.625;
 const VP = { width: 915, height: 412 };
 const SC = Math.max(1, Math.round((VP.height * DPR) / 320)) / DPR;
-const K = SC * DPR; // pixels rÃ©els par unitÃ© monde (entier)
+const K = SC * DPR; // pixels réels par unité monde (entier)
 const OUT = process.env.SHOTS_DIR || "/tmp/shots";
 mkdirSync(OUT, { recursive: true });
 
@@ -87,7 +87,7 @@ function aplat(w, h) {
   return encodePng(w, h, px);
 }
 
-// --- donnÃ©es du jeu ---------------------------------------------------------------------------
+// --- données du jeu ---------------------------------------------------------------------------
 const racine = resolve(import.meta.dirname, "..");
 const tmp = mkdtempSync(join(tmpdir(), "avant-plan-"));
 const src = (p) => JSON.stringify(join(racine, "src/game", p));
@@ -136,8 +136,8 @@ let p, ctx;
 
 /**
  * Ouvre le jeu. `donnees` : { carte: { png: Buffer|null, json: Buffer|string|null, pngStatus?: number } } ;
- * chaque carte listÃ©e est dÃ©clarÃ©e dans assets.json (patchÃ© au vol) et servie
- * par route. Une carte absente de `donnees` n'est pas dÃ©clarÃ©e.
+ * chaque carte listée est déclarée dans assets.json (patché au vol) et servie
+ * par route. Une carte absente de `donnees` n'est pas déclarée.
  */
 async function ouvre(save, donnees = {}, attente = 1800) {
   erreurs = [];
@@ -149,7 +149,7 @@ async function ouvre(save, donnees = {}, attente = 1800) {
       localStorage.setItem("poulpette_debug", JSON.stringify({ god: true, freezeMonsters: true }));
       sessionStorage.setItem("injecte", "1");
     }
-    // Journal d'ordre des appels : avant-plan (drawImage de l'atlas) et Â« ! Â»
+    // Journal d'ordre des appels : avant-plan (drawImage de l'atlas) et « ! »
     window.__ordre = [];
     const di = CanvasRenderingContext2D.prototype.drawImage;
     CanvasRenderingContext2D.prototype.drawImage = function (img, ...a) {
@@ -162,7 +162,7 @@ async function ouvre(save, donnees = {}, attente = 1800) {
       return ft.call(this, t, x, y, w);
     };
   }, [save]);
-  // Service worker : on veut passer par le rÃ©seau (et nos routes), pas le prÃ©cache
+  // Service worker : on veut passer par le réseau (et nos routes), pas le précache
   await ctx.route("**/*", async (route) => {
     const url = route.request().url();
     const nom = url.split("/").pop().split("?")[0];
@@ -170,7 +170,9 @@ async function ouvre(save, donnees = {}, attente = 1800) {
     if (nom === "assets.json") {
       const res = await route.fetch();
       const reg = await res.json();
-      for (const carte of Object.keys(donnees)) reg.assets[`map_${carte}_avant.png`] = { note: "test" };
+      // `retirer` : cartes dont la d�claration r�elle est �t�e du registre
+      for (const carte of donnees.retirer ?? []) delete reg.assets[`map_${carte}_avant.png`];
+      for (const carte of Object.keys(donnees)) if (carte !== "retirer") reg.assets[`map_${carte}_avant.png`] = { note: "test" };
       return route.fulfill({ response: res, json: reg });
     }
     const m = /^map_(\w+)_avant\.(png|json)$/.exec(nom);
@@ -201,14 +203,14 @@ function camera(carte, pos) {
     y: H < viewH ? (H - viewH) / 2 : Math.max(0, Math.min(pos.y - viewH / 2, H - viewH))
   };
 }
-/** Pixel rÃ©el (capture) du point monde w. */
+/** Pixel réel (capture) du point monde w. */
 const px = (cam, w) => ({ x: Math.round((w.x - cam.x) * K), y: Math.round((w.y - cam.y) * K) });
 function lit(img, x, y) {
   if (x < 0 || y < 0 || x >= img.width || y >= img.height) return -1;
   const q = (y * img.width + x) * 4;
   return (img.pixels[q] << 16) | (img.pixels[q + 1] << 8) | img.pixels[q + 2];
 }
-/** Pourcentage de pixels rÃ©els de la fenÃªtre (centre c, demi-taille h/v en unitÃ©s monde) Ã©gaux Ã  `hex`. */
+/** Pourcentage de pixels réels de la fenêtre (centre c, demi-taille h/v en unités monde) égaux à `hex`. */
 function partCouleur(img, c, hx, hy, hex) {
   const cible = parseInt(hex, 16);
   let n = 0, tot = 0;
@@ -219,9 +221,9 @@ function partCouleur(img, c, hx, hy, hex) {
 const ordre = () => p.evaluate(() => window.__ordre.slice());
 function marcheOk(carte, x, y) { return !carte.collides(x, y, R); }
 
-// --- 1. Audun, synthÃ©tique : au nord d'un mirabellier, puis devant le tronc --------------------
-// Mirabellier (9,9) : tronc sur la tuile, houppier au-dessus. PiÃ¨ce factice : aplat 96x64
-// posÃ© juste au-dessus du tronc (bas de la piÃ¨ce = haut du tronc), yb = bas de la tuile.
+// --- 1. Audun, synthétique : au nord d'un mirabellier, puis devant le tronc --------------------
+// Mirabellier (9,9) : tronc sur la tuile, houppier au-dessus. Pièce factice : aplat 96x64
+// posé juste au-dessus du tronc (bas de la pièce = haut du tronc), yb = bas de la tuile.
 const cx = 9.5 * T, cyT = 9.5 * T;
 const PIECE = { w: 96, h: 64, dx: cx - 48, dy: cyT - 64, yb: 10 * T };
 const donneesAudun = {
@@ -241,12 +243,12 @@ await ouvre(sauvegarde("audun", nord.x, nord.y), donneesAudun);
   const img = decodePng(buf);
   const c = px(cam, nord);
   const r = partCouleur(img, c, 20, 20, MAGENTA);
-  verifie("synthÃ©tique : Poulpette au nord du tronc, recouverte par la piÃ¨ce", r.part > 0.97, `${(r.part * 100).toFixed(1)} % de magenta`);
+  verifie("synthétique : Poulpette au nord du tronc, recouverte par la pièce", r.part > 0.97, `${(r.part * 100).toFixed(1)} % de magenta`);
   const o = await ordre();
-  verifie("avant-plan dessinÃ© (drawImage de l'atlas)", o.includes("A"));
+  verifie("avant-plan dessiné (drawImage de l'atlas)", o.includes("A"));
   verifie("aucune erreur console", erreurs.length === 0, erreurs.join(" | "));
   const reqs = requetes.filter((n) => /_avant\./.test(n));
-  verifie("seule la carte dÃ©clarÃ©e est demandÃ©e (png + json d'Audun)", reqs.sort().join() === "map_audun_avant.json,map_audun_avant.png", reqs.join());
+  verifie("seule la carte déclarée est demandée (png + json d'Audun)", reqs.sort().join() === "map_audun_avant.json,map_audun_avant.png", reqs.join());
 }
 await fermer();
 
@@ -256,20 +258,20 @@ await ouvre(sauvegarde("audun", sud.x, sud.y), donneesAudun);
   const img = decodePng(await p.screenshot({ path: join(OUT, "avant_synth_sud.png") }));
   const c = px(cam, sud);
   const r = partCouleur(img, c, 20, 20, MAGENTA);
-  verifie("synthÃ©tique : Poulpette devant le tronc, jamais recouverte (aucun magenta)", r.n === 0, `${r.n} px magenta`);
-  // Poulpette (blanche) bien lÃ  : le centre n'est pas la couleur du fond autour
+  verifie("synthétique : Poulpette devant le tronc, jamais recouverte (aucun magenta)", r.n === 0, `${r.n} px magenta`);
+  // Poulpette (blanche) bien là : le centre n'est pas la couleur du fond autour
   const centre = lit(img, c.x, c.y);
   const coin = lit(img, c.x - Math.round(40 * K), c.y);
-  verifie("Poulpette visible au centre (pixel diffÃ©rent du sol voisin)", centre !== coin, `centre #${centre.toString(16)} sol #${coin.toString(16)}`);
+  verifie("Poulpette visible au centre (pixel différent du sol voisin)", centre !== coin, `centre #${centre.toString(16)} sol #${coin.toString(16)}`);
   const pieceVisible = await ordre();
-  verifie("la piÃ¨ce est tout de mÃªme dessinÃ©e (elle est dans la vue)", pieceVisible.includes("A"));
+  verifie("la pièce est tout de même dessinée (elle est dans la vue)", pieceVisible.includes("A"));
   verifie("aucune erreur console", erreurs.length === 0, erreurs.join(" | "));
 }
 await fermer();
 
-// --- 2. Guilis, synthÃ©tique : le Â« ! Â» reste visible au-dessus de la piÃ¨ce ----------------------
+// --- 2. Guilis, synthétique : le « ! » reste visible au-dessus de la pièce ----------------------
 {
-  // Marmotte Ã  (22T, 9T) ; la piÃ¨ce couvre le haut de son sprite et le Â« ! Â»
+  // Marmotte à (22T, 9T) ; la pièce couvre le haut de son sprite et le « ! »
   const mx = 22 * T, my = 9 * T;
   const dxp = mx - 32, dyp = my - 56;
   let pj = null;
@@ -281,22 +283,22 @@ await fermer();
   await ouvre(sauvegarde("guilis", pj.x, pj.y), donnees);
   const cam = camera(guilis, pj);
   const img = decodePng(await p.screenshot({ path: join(OUT, "avant_synth_point_exclamation.png") }));
-  // fenÃªtre Ã  l'intÃ©rieur de la piÃ¨ce, autour de la tÃªte de Marmotte
+  // fenêtre à l'intérieur de la pièce, autour de la tête de Marmotte
   const c = px(cam, { x: mx, y: my - 30 });
   const r = partCouleur(img, c, 12, 14, MAGENTA);
   const o = await ordre();
   const bangs = o.filter((v) => v === "!").length;
-  verifie("guilis : le Â« ! Â» de Marmotte est dessinÃ©", bangs > 0, `${bangs} appels`);
-  verifie("guilis : la piÃ¨ce recouvre bien Marmotte (fenÃªtre quasi toute magenta)", r.part > 0.6, `${(r.part * 100).toFixed(1)} %`);
-  // Le Â« ! Â» est blanc : il doit rester des pixels blancs dans la fenÃªtre malgrÃ© l'aplat
+  verifie("guilis : le « ! » de Marmotte est dessiné", bangs > 0, `${bangs} appels`);
+  verifie("guilis : la pièce recouvre bien Marmotte (fenêtre quasi toute magenta)", r.part > 0.6, `${(r.part * 100).toFixed(1)} %`);
+  // Le « ! » est blanc : il doit rester des pixels blancs dans la fenêtre malgré l'aplat
   const blancs = partCouleur(img, px(cam, { x: mx, y: my - 56 + 22 }), 14, 22, "ffffff");
-  verifie("guilis : pixels blancs du Â« ! Â» visibles par-dessus l'avant-plan", blancs.n >= 4, `${blancs.n} px blancs`);
-  // Ordre : dans le journal, chaque Â« ! Â» suit un dessin de l'atlas de sa propre image
-  // (les images d'avant le chargement de l'atlas n'ont pas encore de pièce : on commence au premier A)
+  verifie("guilis : pixels blancs du « ! » visibles par-dessus l'avant-plan", blancs.n >= 4, `${blancs.n} px blancs`);
+  // Ordre : dans le journal, chaque « ! » suit un dessin de l'atlas de sa propre image
+  // (les images d'avant le chargement de l'atlas n'ont pas encore de pi�ce : on commence au premier A)
   const debut = o.indexOf("A");
   let ok = debut >= 0, vuA = true;
   for (const v of o.slice(debut)) { if (v === "A") vuA = true; else if (v === "!" && !vuA) ok = false; if (v === "!") vuA = false; }
-  verifie("ordre de rendu : piÃ¨ces puis Â« ! Â» Ã  chaque image", ok);
+  verifie("ordre de rendu : pièces puis « ! » à chaque image", ok);
   verifie("aucune erreur console", erreurs.length === 0, erreurs.join(" | "));
   await fermer();
 }
@@ -308,19 +310,19 @@ async function sansAvant(nom, donnees, tolereReseau = false) {
   const img = decodePng(await p.screenshot({ path: join(OUT, `avant_repli_${nom}.png`) }));
   const r = partCouleur(img, px(cam, nord), 20, 20, MAGENTA);
   const o = await ordre();
-  verifie(`repli Â« ${nom} Â» : rendu actuel (aucun magenta, aucune piÃ¨ce dessinÃ©e)`, r.n === 0 && !o.includes("A"));
+  verifie(`repli « ${nom} » : rendu actuel (aucun magenta, aucune pièce dessinée)`, r.n === 0 && !o.includes("A"), `magenta ${r.n}, A ${o.includes("A")}, requetes ${requetes.filter((n) => /avant/.test(n)).join()}`);
   const e = tolereReseau ? erreurs.filter((m) => !/Failed to load resource|ERR_/.test(m)) : erreurs;
-  verifie(`repli Â« ${nom} Â» : aucune erreur JS/console${tolereReseau ? " (hors ressource volontairement refusÃ©e)" : ""}`, e.length === 0, e.join(" | "));
+  verifie(`repli « ${nom} » : aucune erreur JS/console${tolereReseau ? " (hors ressource volontairement refusée)" : ""}`, e.length === 0, e.join(" | "));
   await fermer();
 }
-await sansAvant("non dÃ©clarÃ©", {});
+await sansAvant("non déclaré", { retirer: ["audun"] });
 await sansAvant("atlas 404", { audun: { png: null, json: donneesAudun.audun.json } }, true);
 await sansAvant("json 404", { audun: { png: donneesAudun.audun.png, json: null } }, true);
 await sansAvant("json illisible", { audun: { png: donneesAudun.audun.png, json: "{pas du json" } });
 await sansAvant("autre carte", { audun: { png: donneesAudun.audun.png, json: JSON.stringify({ map: "dlr", pieces: [[0, 0, 96, 64, 100, 100, 200]] }) } });
-await sansAvant("piÃ¨ce hors atlas", { audun: { png: aplat(32, 32), json: JSON.stringify({ map: "audun", width: 32, height: 32, pieces: [[0, 0, 96, 64, PIECE.dx, PIECE.dy, PIECE.yb]] }) } });
+await sansAvant("pièce hors atlas", { audun: { png: aplat(32, 32), json: JSON.stringify({ map: "audun", width: 32, height: 32, pieces: [[0, 0, 96, 64, PIECE.dx, PIECE.dy, PIECE.yb]] }) } });
 
-// --- 4. DonnÃ©es rÃ©elles (si livrÃ©es) -------------------------------------------------------------
+// --- 4. Données réelles (si livrées) -------------------------------------------------------------
 const dirAssets = join(racine, "public/assets");
 const reelPng = join(dirAssets, "map_audun_avant.png");
 const reelJson = join(dirAssets, "map_audun_avant.json");
@@ -329,12 +331,12 @@ if (existsSync(reelPng) && existsSync(reelJson) && registre.assets["map_audun_av
   const atlas = decodePng(readFileSync(reelPng));
   const data = JSON.parse(readFileSync(reelJson, "utf8"));
   const fond = decodePng(readFileSync(join(dirAssets, "map_audun.png")));
-  console.log(`-- donnÃ©es rÃ©elles : atlas ${atlas.width}x${atlas.height}, ${data.pieces.length} piÃ¨ces`);
-  verifie("rÃ©el : JSON cohÃ©rent (carte audun, piÃ¨ces dans l'atlas et triÃ©es par yb)",
+  console.log(`-- données réelles : atlas ${atlas.width}x${atlas.height}, ${data.pieces.length} pièces`);
+  verifie("réel : JSON cohérent (carte audun, pièces dans l'atlas et triées par yb)",
     data.map === "audun" && data.pieces.every(([sx, sy, w, h]) => sx + w <= atlas.width && sy + h <= atlas.height) &&
       data.pieces.every((q, i) => i === 0 || data.pieces[i - 1][6] <= q[6]));
-  verifie("rÃ©el : transparence binaire (alpha 0 ou 255)", (() => { for (let q = 3; q < atlas.pixels.length; q += 4) if (atlas.pixels[q] !== 0 && atlas.pixels[q] !== 255) return false; return true; })());
-  verifie("rÃ©el : chaque piÃ¨ce reprend exactement les pixels du fond peint", (() => {
+  verifie("réel : transparence binaire (alpha 0 ou 255)", (() => { for (let q = 3; q < atlas.pixels.length; q += 4) if (atlas.pixels[q] !== 0 && atlas.pixels[q] !== 255) return false; return true; })());
+  verifie("réel : chaque pièce reprend exactement les pixels du fond peint", (() => {
     for (const [sx, sy, w, h, dx, dy] of data.pieces)
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const a = ((sy + y) * atlas.width + sx + x) * 4;
@@ -344,7 +346,7 @@ if (existsSync(reelPng) && existsSync(reelJson) && registre.assets["map_audun_av
       }
     return true;
   })());
-  // Cherche une fenÃªtre 9x9 opaque dont le centre est praticable, puis un point devant la piÃ¨ce
+  // Cherche une fenêtre 9x9 opaque dont le centre est praticable, puis un point devant la pièce
   const opaque = (px0, py0) => { const a = (py0 * atlas.width + px0) * 4; return atlas.pixels[a + 3] === 255; };
   let cible = null;
   const triees = [...data.pieces].sort((a, c) => c[2] * c[3] - a[2] * a[3]);
@@ -358,7 +360,7 @@ if (existsSync(reelPng) && existsSync(reelJson) && registre.assets["map_audun_av
       }
     if (cible) break;
   }
-  verifie("rÃ©el : un point praticable sous un houppier trouvÃ©", cible !== null);
+  verifie("réel : un point praticable sous un houppier trouvé", cible !== null);
   if (cible) {
     const ecart = (img, cam, w) => {
       const c = px(cam, w);
@@ -374,39 +376,39 @@ if (existsSync(reelPng) && existsSync(reelJson) && registre.assets["map_audun_av
       return { diff, tot };
     };
     const pn = { x: cible.wx, y: cible.wy };
-    await ouvre(sauvegarde("audun", pn.x, pn.y), {}, 1800); // atlas rÃ©el dÃ©clarÃ© dans assets.json public
-    // (dÃ©clarÃ© dans public : pas de route de donnÃ©es ; le patch d'assets.json est neutre)
+    await ouvre(sauvegarde("audun", pn.x, pn.y), {}, 1800); // atlas réel déclaré dans assets.json public
+    // (déclaré dans public : pas de route de données ; le patch d'assets.json est neutre)
     let cam = camera(audun, pn);
     let img = decodePng(await p.screenshot({ path: join(OUT, "avant_reel_nord.png") }));
     let e = ecart(img, cam, pn);
-    verifie("rÃ©el : au nord (sous le houppier), la fenÃªtre autour de Poulpette Ã©gale le fond peint", e.diff === 0, `${e.diff}/${e.tot} px diffÃ©rents`);
-    verifie("rÃ©el : aucune erreur console", erreurs.length === 0, erreurs.join(" | "));
+    verifie("réel : au nord (sous le houppier), la fenêtre autour de Poulpette égale le fond peint", e.diff === 0, `${e.diff}/${e.tot} px différents`);
+    verifie("réel : aucune erreur console", erreurs.length === 0, erreurs.join(" | "));
     await fermer();
-    // MÃªme point, atlas refusÃ© : Poulpette est visible (la fenÃªtre diffÃ¨re du fond)
+    // Même point, atlas refusé : Poulpette est visible (la fenêtre diffère du fond)
     await ouvre(sauvegarde("audun", pn.x, pn.y), { audun: { png: null, json: null } }, 1800);
     cam = camera(audun, pn);
     img = decodePng(await p.screenshot({ path: join(OUT, "avant_reel_nord_sans.png") }));
     e = ecart(img, cam, pn);
-    verifie("rÃ©el : sans l'atlas, Poulpette est visible au mÃªme point (contre-Ã©preuve)", e.diff > 100, `${e.diff}/${e.tot} px diffÃ©rents`);
+    verifie("réel : sans l'atlas, Poulpette est visible au même point (contre-épreuve)", e.diff > 100, `${e.diff}/${e.tot} px différents`);
     await fermer();
-    // Devant : sous le bas de l'emprise, la piÃ¨ce ne recouvre pas Poulpette
+    // Devant : sous le bas de l'emprise, la pièce ne recouvre pas Poulpette
     let ps = null;
     for (let y = cible.yb + R; y <= cible.yb + 4 * T; y += 4) if (marcheOk(audun, cible.wx, y)) { ps = { x: cible.wx, y }; break; }
-    verifie("rÃ©el : un point praticable devant la piÃ¨ce trouvÃ©", ps !== null);
+    verifie("réel : un point praticable devant la pièce trouvé", ps !== null);
     if (ps) {
       await ouvre(sauvegarde("audun", ps.x, ps.y), {}, 1800);
       cam = camera(audun, ps);
       img = decodePng(await p.screenshot({ path: join(OUT, "avant_reel_sud.png") }));
       e = ecart(img, cam, ps);
-      verifie("rÃ©el : au sud (devant le tronc), Poulpette n'est jamais recouverte", e.diff > 100, `${e.diff}/${e.tot} px diffÃ©rents du fond`);
-      verifie("rÃ©el : aucune erreur console", erreurs.length === 0, erreurs.join(" | "));
+      verifie("réel : au sud (devant le tronc), Poulpette n'est jamais recouverte", e.diff > 100, `${e.diff}/${e.tot} px différents du fond`);
+      verifie("réel : aucune erreur console", erreurs.length === 0, erreurs.join(" | "));
       await fermer();
     }
   }
 } else {
-  console.log("-- donnÃ©es rÃ©elles non livrÃ©es : section ignorÃ©e");
+  console.log("-- données réelles non livrées : section ignorée");
 }
 
 await b.close();
-console.log(`${nOk} vÃ©rifications OK, ${echecs.length} Ã©chec(s)`);
+console.log(`${nOk} vérifications OK, ${echecs.length} échec(s)`);
 if (echecs.length) process.exit(1);

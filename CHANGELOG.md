@@ -9,6 +9,12 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-10 — branche `claude/avant-plan` : avant-plan 2.5D (moteur)
+
+- `src/game/render/AvantPlan.ts` : pièces d'avant-plan (haut des arbres, toits) lues dans `map_X_avant.png` + `map_X_avant.json`, dessinées après les entités, en coordonnées monde entières, culling par la caméra, tableaux à plat sans allocation par image. Atlas chargé à la demande à l'entrée de la carte et lâché à sa sortie ; absent, non déclaré dans `assets.json` ou invalide = rendu inchangé, aucune requête.
+- Les « ! » des PNJ, barres de vie des monstres et zone d'attaque sont différés derrière l'avant-plan (`drawOverlay`) pour rester visibles.
+- Audun-le-Tiche : `map_audun_avant` déclaré dans `public/assets/assets.json`. Test : `scripts/smoke_avant_plan.mjs`.
+
 ### 2026-10-09 — branche `claude/textes-par-carte` : tous les textes du jeu rangés par carte (refactor pur)
 
 - **Nouveau dossier `src/game/text/`** : un fichier par carte (`guilis`,
