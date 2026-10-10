@@ -37,8 +37,8 @@ local TW, TH, T = 48, 36, 32
 local W, H = TW * T, TH * T
 
 -- ------------------------------------------------------------------ grille
-local Grass, Bus, Pavement, Road, RedEarth, Mirabellier, BrickWall, DoorDernierApp, DoorCarrefour =
-  2, 38, 39, 50, 65, 66, 67, 68, 69
+local Grass, Bus, Pavement, Road, RedEarth, Mirabellier, BrickWall, DoorDernierApp, DoorCarrefour, DoorRoom =
+  2, 38, 39, 50, 65, 66, 67, 68, 69, 85
 local tiles = {}
 local function get(x, y)
   if x < 0 or y < 0 or x >= TW or y >= TH then return BrickWall end
@@ -61,6 +61,8 @@ fillRect(16, 2, 46, 3, Road)
 local BUILDINGS = {
   { id = "dernier", x0 = 20, y0 = 12, x1 = 28, y1 = 17, door = DoorDernierApp },
   { id = "carrefour", x0 = 36, y0 = 5, x1 = 45, y1 = 10, door = DoorCarrefour },
+  -- boulangerie « O PÉTRIN D'AUDUN » (facultative) : porte Tile.DoorRoom (42,18)
+  { id = "boulangerie", x0 = 40, y0 = 14, x1 = 45, y1 = 18, door = DoorRoom },
 }
 for _, b in ipairs(BUILDINGS) do
   fillRect(b.x0, b.y0, b.x1, b.y1, BrickWall)
@@ -71,7 +73,6 @@ local DECOR = {
   { x0 = 4, y0 = 16, x1 = 10, y1 = 19 },
   { x0 = 13, y0 = 16, x1 = 17, y1 = 19 },
   { x0 = 31, y0 = 15, x1 = 36, y1 = 19 },
-  { x0 = 40, y0 = 14, x1 = 45, y1 = 18 },
   { x0 = 20, y0 = 24, x1 = 27, y1 = 28 },
   { x0 = 31, y0 = 25, x1 = 38, y1 = 28 },
   { x0 = 20, y0 = 31, x1 = 27, y1 = 34 },
@@ -427,7 +428,14 @@ local GLYPH = {
   R = { "##.", "#.#", "##.", "#.#", "#.#" }, U = { "#.#", "#.#", "#.#", "#.#", "###" },
   ["1"] = { ".#.", "##.", ".#.", ".#.", "###" }, ["2"] = { "##.", "..#", ".#.", "#..", "###" },
   [" "] = { "..", "..", "..", "..", ".." },
+  -- enseigne de la boulangerie (« O PÉTRIN D'AUDUN ») ; l'accent de É est
+  -- pose a part (writeText : ACCENT), au-dessus de la lettre
+  P = { "##.", "#.#", "##.", "#..", "#.." }, T = { "###", ".#.", ".#.", ".#.", ".#." },
+  I = { "###", ".#.", ".#.", ".#.", "###" }, N = { "#..#", "##.#", "#.##", "#..#", "#..#" },
+  D = { "##.", "#.#", "#.#", "#.#", "##." }, ["'"] = { "#", "#", ".", ".", "." },
+  ["\1"] = { "###", "#..", "##.", "#..", "###" },   -- E accent aigu (É)
 }
+local ACCENT = { ["\1"] = true }
 local function textWidth(text, k)
   local w = 0
   for i = 1, #text do w = w + (#GLYPH[text:sub(i, i)][1] + 1) * k end
@@ -447,6 +455,13 @@ local function writeText(x0, y0, text, k, col, shCol)
               if pass == 1 and shCol then dput(xx + 1, yy + 1, shCol) elseif pass == 2 then dput(xx, yy, col) end
             end end
           end
+        end
+      end
+      if ACCENT[text:sub(i, i)] then
+        -- accent aigu : trait de biais de 3 rangees au-dessus de la lettre
+        -- (pixels fins, quelle que soit l'echelle k)
+        for _, a in ipairs({ { 2 * k - 2, -2 }, { 2 * k - 1, -2 }, { 2 * k - 1, -3 }, { 2 * k, -3 }, { 2 * k, -4 }, { 2 * k + 1, -4 } }) do
+          if pass == 1 and shCol then dput(gx + a[1] + 1, y0 + a[2] + 1, shCol) elseif pass == 2 then dput(gx + a[1], y0 + a[2], col) end
         end
       end
       gx = gx + (#gph[1] + 1) * k
@@ -797,6 +812,168 @@ local function carrefour(b)
   return g
 end
 
+-- Boulangerie « O PÉTRIN D'AUDUN » : maison de brique a etage (l'ancienne
+-- maison decorative 40,14-45,18), devanture de bois vert bouteille au
+-- rez-de-chaussee, enseigne en lettres dorees sur le bandeau, deux vitrines
+-- eclairees (pains, baguettes, tartes aux mirabelles), porte vitree au
+-- centre de la case (42,18), ardoise du jour ; la cheminee du four fume.
+local SF = { C("1c3428"), C("284a3a"), C("36604b"), C("4f8466") }       -- bois vert bouteille
+local GOLD, GOLD_LT, GOLD_SH = C("e3bf62"), C("f4dc96"), C("6e5020")
+local BREAD = { C("7e4a22"), C("a4682c"), C("c98d44"), C("e6b872") }
+local function boulangerie(b)
+  local g = geom(b, 92)
+  buildingShadow(g, g.Y0 - 20)
+  brickFace(g, BRICK)
+  -- etage : trois fenetres a volets lie-de-vin, une eclairee (on vit au-dessus du fournil)
+  local usable = g.wx1 - g.wx0 + 1
+  for k = 0, 2 do
+    local cx = math.floor(g.wx0 + usable * (k + 0.5) / 3)
+    window(cx, g.top + 8, 12, 20, { shutters = SHUT[4], lit = (k == 1) })
+  end
+  -- devanture : du bandeau d'enseigne au soubassement
+  local fx0, fx1 = g.wx0 + 5, g.wx1 - 5
+  local sy0, sy1 = g.top + 31, g.top + 47          -- bandeau d'enseigne (17 rangees)
+  local gy0 = sy1 + 1
+  rect(fx0 - 1, sy0 - 1, fx1 + 1, g.ground, BOUT)
+  for y = sy0, g.ground - 1 do for x = fx0, fx1 do dput(x, y, SF[3]) end end
+  -- corniche du bandeau (lumiere en haut), filet dore
+  for x = fx0, fx1 do dput(x, sy0, SF[4]); dput(x, sy0 + 1, SF[4]); dput(x, sy1, SF[1]); dput(x, sy1 - 1, SF[2]) end
+  for x = fx0 + 3, fx1 - 3 do dput(x, sy0 + 3, GOLD_SH); dput(x, sy1 - 3, GOLD_SH) end
+  for y = sy0 + 3, sy1 - 3 do dput(fx0 + 3, y, GOLD_SH); dput(fx1 - 3, y, GOLD_SH) end
+  for y = sy0, g.ground - 1 do dput(fx0, y, SF[4]); dput(fx1, y, SF[1]) end
+  -- enseigne : nom exact, casse exacte (É = "\1", accent pose au-dessus)
+  local str = "O P\1TRIN D'AUDUN"
+  local tw = textWidth(str, 2)
+  writeText((fx0 + fx1 + 1) // 2 - tw // 2, sy0 + 6, str, 2, GOLD, SF[1])
+  -- pilastres de la devanture
+  for _, px0 in ipairs({ fx0 + 1, fx1 - 5 }) do
+    for y = gy0, g.ground - 1 do for x = px0, px0 + 4 do
+      local c = SF[3]
+      if x == px0 then c = SF[4] elseif x == px0 + 4 then c = SF[2] end
+      if (y - gy0) % 12 == 0 then c = SF[2] end
+      dput(x, y, c)
+    end end
+  end
+  -- vitrine : verre chaud, deux etageres de pains, allege de bois a panneau
+  local function vitrine(x0, x1, seed)
+    local y0, y1 = gy0 + 5, g.ground - 12
+    rect(x0 - 1, y0 - 1, x1 + 1, y1 + 1, SF[1])
+    for y = y0, y1 do for x = x0, x1 do
+      local c = WARM
+      if y < y0 + 2 then c = WARM_LT elseif y > y1 - 4 then c = WARM_DK end
+      dput(x, y, c)
+    end end
+    -- etageres
+    local s1, s2 = y0 + 11, y1 - 3
+    for x = x0, x1 do dput(x, s1, WOOD[2]); dput(x, s1 + 1, WOOD[1]); dput(x, s2, WOOD[2]); dput(x, s2 + 1, WOOD[1]) end
+    -- haut : pains ronds et baguettes en corbeille
+    local x = x0 + 2
+    local k = 0
+    while x + 9 <= x1 - 1 do
+      if (k + seed) % 3 == 2 then
+        -- baguettes dressees (trois, de biais)
+        for j = 0, 2 do
+          for t = 0, 8 do
+            local bx, by = x + j * 3 + t // 3, s1 - 1 - t
+            dput(bx, by, (t > 6) and BREAD[4] or BREAD[3]); dput(bx + 1, by, BREAD[2])
+          end
+        end
+        x = x + 11
+      else
+        -- pain rond (miche), grigne claire
+        for yy = 0, 5 do for xx = 0, 8 do
+          local dx, dy = (xx - 4) / 4.5, (yy - 5) / 5.5
+          if dx * dx + dy * dy <= 1 then
+            local c = BREAD[3]
+            if dy < -0.6 or dx < -0.6 then c = BREAD[4] elseif dx > 0.55 then c = BREAD[2] end
+            dput(x + xx, s1 - 6 + yy, c)
+          end
+        end end
+        dput(x + 3, s1 - 4, BREAD[1]); dput(x + 4, s1 - 3, BREAD[1]); dput(x + 5, s1 - 4, BREAD[1])
+        x = x + 11
+      end
+      k = k + 1
+    end
+    -- bas : tartes aux mirabelles (vues de biais), croissants
+    x = x0 + 2
+    k = 0
+    while x + 10 <= x1 - 1 do
+      if (k + seed) % 2 == 0 then
+        -- tarte : croute doree, garniture de mirabelles
+        for xx = 0, 10 do dput(x + xx, s2 - 1, BREAD[2]) end
+        for xx = 1, 9 do dput(x + xx, s2 - 2, BREAD[3]); dput(x + xx, s2 - 3, (xx % 2 == 0) and C("e9b43c") or C("f3d36a")) end
+        for xx = 2, 8 do dput(x + xx, s2 - 4, BREAD[4]) end
+        x = x + 13
+      else
+        -- croissant
+        for _, p in ipairs({ { 0, -2 }, { 1, -3 }, { 2, -3 }, { 3, -4 }, { 4, -4 }, { 5, -3 }, { 6, -3 }, { 7, -2 } }) do
+          dput(x + p[1], s2 + p[2] + 1, BREAD[3]); dput(x + p[1], s2 + p[2], (p[1] > 2 and p[1] < 5) and BREAD[4] or BREAD[3])
+        end
+        dput(x + 3, s2 - 1, BREAD[2]); dput(x + 4, s2 - 1, BREAD[2])
+        x = x + 11
+      end
+      k = k + 1
+    end
+    -- reflet sur la vitre
+    for t = 0, 5 do dput(x0 + 3 + t, y0 + 8 - t, WARM_LT) end
+    -- allege
+    for y = y1 + 2, g.ground - 2 do for xx = x0, x1 do
+      local c = SF[3]
+      if y == y1 + 3 or xx == x0 + 2 then c = SF[2] elseif y == g.ground - 3 or xx == x1 - 2 then c = SF[4] end
+      dput(xx, y, c)
+    end end
+  end
+  vitrine(g.dcx - 66, g.dcx - 12, 0)
+  vitrine(g.dcx + 11, g.dcx + 62, 1)
+  -- ardoise du jour (au pied du pilastre droit)
+  do
+    local x0, x1, y0, y1 = g.dcx + 70, g.dcx + 93, gy0 + 8, g.ground - 3
+    rect(x0 - 1, y0 - 1, x1 + 1, y1, BOUT)
+    rect(x0, y0, x1, y1 - 1, WOOD[3]); for y = y0, y1 - 1 do dput(x0, y, WOOD[4]) end
+    rect(x0 + 2, y0 + 2, x1 - 2, y1 - 6, C("33383a"))
+    for _, l in ipairs({ { 4, 5, 15 }, { 7, 4, 12 }, { 13, 4, 16 }, { 16, 5, 11 } }) do
+      for xx = x0 + l[2], x0 + l[2] + l[3] - 1 do if hash(xx, l[1], 1235) < 0.8 then dput(xx, y0 + l[1], C("d8dad4")) end end
+    end
+    -- petite tarte dessinee a la craie
+    for xx = x0 + 8, x0 + 15 do dput(xx, y0 + 10, C("e9b43c")) end
+    dput(x0 + 7, y0 + 9, C("d8dad4")); dput(x0 + 16, y0 + 9, C("d8dad4"))
+    -- pieds
+    for y = y1 - 5, y1 do dput(x0 + 2, y, WOOD[1]); dput(x1 - 2, y, WOOD[1]) end
+  end
+  -- porte vitree : bois vert, imposte, verre chaud en haut, panneau en bas
+  do
+    local cx = g.dcx
+    local x0, x1, y0, y1 = cx - 10, cx + 9, g.ground - 34, g.ground - 1
+    rect(x0 - 2, y0 - 6, x1 + 2, y1, BOUT)
+    rect(x0 - 1, y0 - 5, x1 + 1, y1, SF[2])
+    -- imposte
+    rect(x0, y0 - 4, x1, y0 - 1, WARM_LT); for x = x0 + 4, x1 - 2, 5 do for y = y0 - 4, y0 - 1 do dput(x, y, SF[1]) end end
+    for y = y0, y1 do for x = x0, x1 do
+      local c = SF[3]
+      local rel = y - y0
+      if x == x0 then c = SF[4] elseif x == x1 then c = SF[1] end
+      if rel >= 2 and rel <= 18 and x >= x0 + 3 and x <= x1 - 3 then
+        c = (rel <= 4) and WARM_LT or WARM
+        if (x - x0 + rel) % 9 == 0 and rel > 6 then c = WARM_DK end
+      end
+      if rel >= 22 and rel <= 30 and x >= x0 + 3 and x <= x1 - 3 then
+        c = (x == x0 + 3 or rel == 22) and SF[2] or ((x == x1 - 3 or rel == 30) and SF[4] or SF[3])
+      end
+      dput(x, y, c)
+    end end
+    -- petit ecriteau OUVERT pendu derriere la vitre
+    rect(cx - 6, y0 + 7, cx + 5, y0 + 12, BOUT); rect(cx - 5, y0 + 8, cx + 4, y0 + 11, C("f4f0e2"))
+    for x = cx - 4, cx + 3 do if x % 2 == 0 then dput(x, y0 + 9, C("3c6a52")); dput(x, y0 + 10, C("3c6a52")) end end
+    -- poignee de laiton
+    dput(x1 - 4, y0 + 20, GOLD_LT); dput(x1 - 4, y0 + 21, GOLD); dput(x1 - 3, y0 + 21, GOLD_SH)
+    -- marche de pierre
+    rect(x0 - 5, y1 + 1, x1 + 5, y1 + 2, STONE[3]); for x = x0 - 5, x1 + 5 do dput(x, y1 + 2, STONE[1]) end
+  end
+  outlineWalls(g)
+  roof(g, ROOFS.rouge, { stacks = { g.X0 + 150 }, smoke = true })
+  return g
+end
+
 -- batiment du carreau de mine : salle des machines en brique, et chevalement
 -- de fer rouille avec sa molette, qui depasse du toit (le repere de la ville)
 local function mineBuilding(b)
@@ -987,7 +1164,6 @@ local DSTYLE = {
   { mat = "ocre", roof = "rouge", shutters = true, stacks = { 4 * T + 40 }, lantern = true },
   { mat = "brick", roof = "brun", stacks = { 15 * T + 16 }, smoke = true },
   { mat = "gris", roof = "ardoise", shutters = true, hip = true, velux = { 32 * T + 20 } },
-  { mat = "brick", roof = "rouge", stacks = { 43 * T }, lantern = true, smoke = true },
   { mat = "rose", roof = "rouge", shutters = true, stacks = { 21 * T + 10, 26 * T + 10 }, lantern = true },
   { mat = "brick", br = BRICK2, roof = "brun", hip = true, moss = true },
   "mine",
@@ -1000,6 +1176,7 @@ for k, b in ipairs(DECOR) do
 end
 addBuilding(BUILDINGS[1], dernier)
 addBuilding(BUILDINGS[2], carrefour)
+addBuilding(BUILDINGS[3], boulangerie)
 for k, m in ipairs(MIRABELLIERS) do add(m[2] * T + 29, function() AV.obj("mirabellier" .. k, (m[2] + 1) * T, function() mirabellier(m[1], m[2], k) end) end) end
 add(31, function() wallH(0, 0, W - 1) end)
 add(H - 1, function() wallH(35 * T, 0, W - 1) end)
@@ -1093,7 +1270,7 @@ do
 end
 
 -- avant-plan : portes et case du bus (prop_bus 32x56, bas sur le bas de la case) jamais couvertes
-local DOOR_H = { dernier = 44, carrefour = 63 }   -- haut de la porte peinte (encadrement, lanterne, plaque) au-dessus de yb
+local DOOR_H = { dernier = 44, carrefour = 63, boulangerie = 43 }   -- haut de la porte peinte (encadrement, lanterne, plaque) au-dessus de yb
 for _, b in ipairs(BUILDINGS) do local yb, cx = (b.y1 + 1) * T, boxes[b.id].g.dcx; AV.exclude("porte " .. b.id, cx - 28, yb - DOOR_H[b.id], cx + 28, yb - 1) end
 AV.exclude("bus", 45 * T, 25 * T - 56, 46 * T - 1, 25 * T - 1)
 AV.export(out, "map_audun_avant", { map = "audun", fond = out .. "/map_audun.png", forbid = forbid })
@@ -1106,4 +1283,5 @@ px.zoom(prev .. "/map_audun_carrefour_x3.png", flat, 3, 1120, 100, 400, 300)
 px.zoom(prev .. "/map_audun_mine_x3.png", flat, 3, 560, 860, 360, 280)
 px.zoom(prev .. "/map_audun_terre_x3.png", flat, 3, 0, 640, 600, 380)
 px.zoom(prev .. "/map_audun_bus_x3.png", flat, 3, 1240, 620, 296, 260)
+px.zoom(prev .. "/map_audun_boulangerie_x3.png", flat, 3, 1250, 400, 260, 240)
 end)

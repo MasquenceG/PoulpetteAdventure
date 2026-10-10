@@ -24,7 +24,7 @@ const BUILDINGS: ReadonlyArray<{
   { name: BUILDING_NAME_CARREFOUR, x0: 36, y0: 5, x1: 45, y1: 10, door: "carrefour" },
   // Boulangerie (facultative) : ancienne maison décorative (40,14)-(45,18). Sa porte est
   // une `Tile.DoorRoom` dont la destination est lue dans `links` (voir plus bas) ; la
-  // carte peinte ne montre pas encore cette porte (retouche à prévoir).
+  // carte peinte montre la porte et l'enseigne (assets-src/cartes/audun/audun.lua).
   { name: BUILDING_NAME_BOULANGERIE, x0: 40, y0: 14, x1: 45, y1: 18, door: "boulangerie" }
 ];
 
