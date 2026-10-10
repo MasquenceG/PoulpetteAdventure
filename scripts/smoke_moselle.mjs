@@ -737,7 +737,7 @@ console.log("A. Migration v11 -> v12");
   await ouvre(v11);
   await pause(6200); // autosave inconditionnelle (AUTOSAVE_INTERVAL = 5 s)
   const sv = await lireSave();
-  verifie("A. version 12 écrite", sv.version === 12, String(sv.version));
+  verifie("A. version 13 écrite", sv.version === 13, String(sv.version));
   verifie("A. capMoselle par défaut", JSON.stringify(sv.quests?.capMoselle) === JSON.stringify({ stage: "none", step: 0 }), JSON.stringify(sv.quests?.capMoselle));
   verifie(
     "A. progression intacte (niveau, XP, sac, quêtes, monstre mort)",
@@ -968,7 +968,9 @@ console.log("E. Visite de la maison");
     }
     if (piece === "bureauMoselle") {
       const buf = await p.screenshot();
-      verifie("E. bureau : PC fixe noir et PC portable gris dessinés sur le grand bureau", compte(buf, "15171a") > 100 && compte(buf, "8a9096") > 100, `${compte(buf, "15171a")} / ${compte(buf, "8a9096")} px`);
+      // Le PC portable gris est l'emplacement du PC de Poulpette : sa silhouette
+      // noire le recouvre tant que le PC n'est pas posé (smoke_maison_objets.mjs).
+      verifie("E. bureau : PC fixe noir dessiné sur le grand bureau", compte(buf, "15171a") > 100, `${compte(buf, "15171a")} px (gris : ${compte(buf, "8a9096")} px)`);
     }
     await marcheVers(centre(Math.floor(m.width / 2), m.height - 1));
     verifie(`E. sortie de ${piece} : retour dans le couloir, juste sous sa porte`, await attendCarte("couloirMoselle", 4000), JSON.stringify(await etat()));
