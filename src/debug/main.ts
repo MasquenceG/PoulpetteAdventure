@@ -1,4 +1,4 @@
-﻿/**
+/**
  * Page /debug : outil de développement, pensé pour le téléphone.
  *
  * Travaille sur une copie de la sauvegarde (même localStorage que le jeu) :
