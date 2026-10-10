@@ -109,7 +109,14 @@ export class Npc {
     this.moving = this.x !== px || this.y !== py;
   }
 
-  draw(ctx: CanvasRenderingContext2D, time: number, sprites?: SpriteBank): void {
+  /** Rayon du « ! » mémorisé quand il est différé (avant-plan 2.5D). */
+  private markerR = 0;
+
+  /**
+   * `deferMarker` : le « ! » n'est pas dessiné ici mais par `drawOverlay`,
+   * appelé après l'avant-plan pour qu'un houppier ne le recouvre pas.
+   */
+  draw(ctx: CanvasRenderingContext2D, time: number, sprites?: SpriteBank, deferMarker = false): void {
     const id = NPC_SPRITES[this.id];
     if (sprites && id && sprites.has(id)) {
       const def = SPRITES[id];
@@ -117,7 +124,8 @@ export class Npc {
       const still = this.wander !== undefined && !this.moving;
       sprites.draw(ctx, id, still ? 0 : frameAt(time, def.frames, 4), this.x, this.y, this.facingLeft);
       // Le « ! » au-dessus de la tête : le sprite dépasse le cercle du PNJ
-      this.drawMarker(ctx, NPC_MARKER[this.id] ?? def.drawHeight / 4 + 12);
+      this.markerR = NPC_MARKER[this.id] ?? def.drawHeight / 4 + 12;
+      if (!deferMarker) this.drawMarker(ctx, this.markerR);
       return;
     }
     // Corps : cercle vert qui "respire" légèrement
@@ -131,7 +139,13 @@ export class Npc {
     ctx.arc(this.x - 3, this.y - 3, 1.8, 0, Math.PI * 2);
     ctx.arc(this.x + 3, this.y - 3, 1.8, 0, Math.PI * 2);
     ctx.fill();
-    this.drawMarker(ctx, r);
+    this.markerR = r;
+    if (!deferMarker) this.drawMarker(ctx, r);
+  }
+
+  /** Le « ! » différé : à dessiner après l'avant-plan (voir `draw`). */
+  drawOverlay(ctx: CanvasRenderingContext2D): void {
+    this.drawMarker(ctx, this.markerR);
   }
 
   /** Le « ! » qui signale qu'on peut parler : commun aux deux rendus. */

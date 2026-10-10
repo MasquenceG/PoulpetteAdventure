@@ -68,6 +68,7 @@ import {
   uiLen
 } from "./ui/UiPixels";
 import { Audio } from "./audio";
+import { AvantPlan } from "./render/AvantPlan";
 import { SPRITES, SpriteBank, type SpriteId } from "./render/Sprites";
 import { CutoutBank } from "./render/CutoutBank";
 import { CUTOUT_RIGS } from "./render/rigs/poulpette";
@@ -2845,6 +2846,11 @@ export class Game {
 
   // ------------------------------------------------------------------ rendu
 
+  /** Avant-plan 2.5D de la carte courante (atlas chargé à la demande). */
+  private readonly avantPlan = new AvantPlan();
+  /** Le fond peint de la carte courante a été dessiné à cette image. */
+  private paintedDrawn = false;
+
   private render(): void {
     const ctx = this.ctx;
     // Fond uni seulement si la carte peinte ne couvre pas tout l'écran : une
@@ -2863,10 +2869,32 @@ export class Game {
 
     this.drawMap(ctx);
     this.drawNodes(ctx);
-    for (const npc of this.npcs) npc.draw(ctx, this.elapsed, this.sprites);
-    for (const spawn of this.spawns) spawn.monster?.draw(ctx, this.sprites, this.elapsed);
+    // Avant-plan 2.5D : si la carte en a un de prêt, les « ! », barres de vie
+    // et zone d'attaque sont différés derrière lui (dessinés juste après).
+    const avant = this.paintedDrawn && this.avantPlan.pieces > 0;
+    for (const npc of this.npcs) npc.draw(ctx, this.elapsed, this.sprites, avant);
+    for (const spawn of this.spawns) spawn.monster?.draw(ctx, this.sprites, this.elapsed, avant);
     this.bubbles.draw(ctx, this.elapsed, this.sprites);
-    this.player.draw(ctx, this.sprites);
+    this.player.draw(ctx, this.sprites, avant);
+    // Pièces d'avant-plan (haut des arbres, toits) par-dessus les entités :
+    // appelé à chaque image, c'est lui qui suit les changements de carte.
+    this.avantPlan.draw(
+      ctx,
+      this.currentMapId,
+      this.paintedDrawn,
+      this.sprites.delivered,
+      this.map.width * TILE,
+      this.map.height * TILE,
+      this.camera.x,
+      this.camera.y,
+      this.width / this.scale,
+      this.height / this.scale
+    );
+    if (avant) {
+      for (const npc of this.npcs) npc.drawOverlay(ctx);
+      for (const spawn of this.spawns) spawn.monster?.drawOverlay(ctx);
+      this.player.drawOverlay(ctx);
+    }
     this.drawFloatingTexts(ctx);
     if (this.sleep > 0) this.drawSleepFx(ctx);
     if (DEBUG.hitboxes) this.drawHitboxes(ctx);
@@ -3073,6 +3101,7 @@ export class Game {
     const endY = Math.min(this.map.height, Math.ceil((this.camera.y + this.height / this.scale) / TILE) + 1);
 
     const background = MAP_BACKGROUNDS[this.currentMapId];
+    this.paintedDrawn = false;
     if (
       background !== undefined &&
       this.sprites.drawBackground(
@@ -3086,6 +3115,7 @@ export class Game {
         this.height / this.scale
       )
     ) {
+      this.paintedDrawn = true;
       this.drawPaintedMapOverlays(ctx, startX, startY, endX, endY);
       return;
     }

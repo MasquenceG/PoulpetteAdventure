@@ -109,7 +109,7 @@ servent de fiches modèles.
 - [x] Cartes peintes (`MAP_BACKGROUNDS`, tuile `Tree`), personnages, objets et
       icône PWA livrés… en version IA, **à remplacer** (plan ci-dessous).
 - [x] Outillage Aseprite opérationnel, agent `pixel-artist` (Aseprite).
-- [ ] Effet 2.5D : passer derrière un toit ou un feuillage (calque de premier plan, tri en Y).
+- [x] Effet 2.5D, moteur + Audun-le-Tiche : pièces d'avant-plan (cimes, toits) dessinées après les entités (`AvantPlan.ts`, `map_X_avant.png/.json`). Reste : produire les atlas des autres cartes extérieures (Guilis, Dodo, Normandie, Luxembourg, DLR, Sóller, Moselle), tri en Y si un cas le demande.
 - [ ] Écran titre + écran « installe-moi » PWA.
 - [x] Passer `GAME_VERSION` à `0.4.0-beta1`.
 

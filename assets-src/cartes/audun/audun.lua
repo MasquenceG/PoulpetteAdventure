@@ -20,6 +20,10 @@
 --   docker run --rm -v "${PWD}:/app" -w /app node:20-slim sh -c "npx --yes tsx assets-src/cartes/dump_map.ts audun > assets-src/cartes/audun/grille_audun.json"
 -- (a refaire si Audun.ts change). Au moindre ecart, le build echoue.
 --
+-- Sorties : map_audun.png (le fond) et l'avant-plan 2.5D map_audun_avant.png
+-- + .json (cartes/avant.lua : cimes et toits au-dessus de yb - 32), copies a
+-- la main dans public/assets/.
+--
 -- Ce qui n'est PAS peint (le moteur le pose) : l'arret de bus (prop_bus, case
 -- 45,24 laissee libre), les monstres. Les teintes des sprites que les tests
 -- de fumee comptent a l'ecran (Guepe #e8b92b, Droguee #d62828 / #e8dcc0...)
@@ -373,6 +377,8 @@ end
 
 -- ------------------------------------------------------------------ decor
 local decorCv = px.canvas(W, H)
+-- avant-plan 2.5D (cartes/avant.lua) : chaque arbre et batiment est peint sous AV.obj
+local AV = dofile(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)/[^/]*$") .. "/../avant.lua").new(px, decorCv)
 local shadow = {}
 local track
 local function dput(x, y, col)
@@ -972,7 +978,7 @@ local boxes = {}
 local function addBuilding(b, fn)
   add((b.y1 + 1) * T, function()
     track = { 1e9, 1e9, -1e9, -1e9 }
-    local g = fn(b)
+    local g = AV.obj(b.id, (b.y1 + 1) * T, function() return fn(b) end)
     boxes[b.id] = { g = g, box = track, b = b }
     track = nil
   end)
@@ -994,7 +1000,7 @@ for k, b in ipairs(DECOR) do
 end
 addBuilding(BUILDINGS[1], dernier)
 addBuilding(BUILDINGS[2], carrefour)
-for k, m in ipairs(MIRABELLIERS) do add(m[2] * T + 29, function() mirabellier(m[1], m[2], k) end) end
+for k, m in ipairs(MIRABELLIERS) do add(m[2] * T + 29, function() AV.obj("mirabellier" .. k, (m[2] + 1) * T, function() mirabellier(m[1], m[2], k) end) end) end
 add(31, function() wallH(0, 0, W - 1) end)
 add(H - 1, function() wallH(35 * T, 0, W - 1) end)
 add(H - 33, function() wallV(0, 32, 35 * T - 1); wallV(47 * T, 32, 35 * T - 1) end)
@@ -1070,8 +1076,9 @@ local flat = px.save(out .. "/map_audun", W, H, {
 })
 
 -- teintes reservees par les tests de fumee (sprites des monstres d'Audun)
+local forbid
 do
-  local forbid = {
+  forbid = {
     [C("e8b92b")] = "Guepe (base)", [C("f8e08a")] = "Guepe", [C("c48f1c")] = "Guepe", [C("cfe1f2")] = "Guepe (ailes)", [C("f0a23a")] = "Guepe (mirabelle)",
     [C("d62828")] = "Droguee (yeux)", [C("e8dcc0")] = "Droguee (peau)", [C("d39a3a")] = "Droguee (manteau)", [C("7c9c66")] = "Droguee (bonnet)", [C("a3552e")] = "Droguee (cheveux)",
   }
@@ -1084,6 +1091,12 @@ do
   if #errs > 0 then error(table.concat(errs, " ; "), 0) end
   print(string.format("[ok] map_audun : %dx%d, %d couleurs, 2 calques (sol, decor), teintes des tests respectees", W, H, ncol))
 end
+
+-- avant-plan : portes et case du bus (prop_bus 32x56, bas sur le bas de la case) jamais couvertes
+local DOOR_H = { dernier = 44, carrefour = 63 }   -- haut de la porte peinte (encadrement, lanterne, plaque) au-dessus de yb
+for _, b in ipairs(BUILDINGS) do local yb, cx = (b.y1 + 1) * T, boxes[b.id].g.dcx; AV.exclude("porte " .. b.id, cx - 28, yb - DOOR_H[b.id], cx + 28, yb - 1) end
+AV.exclude("bus", 45 * T, 25 * T - 56, 46 * T - 1, 25 * T - 1)
+AV.export(out, "map_audun_avant", { map = "audun", fond = out .. "/map_audun.png", forbid = forbid })
 
 local prev = app.params.preview or out
 px.zoom(prev .. "/map_audun_x1.png", flat, 1, 0, 0, W, H)

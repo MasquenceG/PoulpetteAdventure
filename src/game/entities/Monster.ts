@@ -455,14 +455,30 @@ export class Monster {
     if (this.hp <= 0) this.alive = false;
   }
 
-  draw(ctx: CanvasRenderingContext2D, sprites?: SpriteBank, time = 0): void {
+  /** Dimensions de la barre de vie mémorisées quand elle est différée. */
+  private barW = 0;
+  private barH = 0;
+  private deferBar = false;
+
+  /**
+   * `deferBar` : la barre de vie n'est pas dessinée ici mais par
+   * `drawOverlay`, appelé après l'avant-plan 2.5D.
+   */
+  draw(ctx: CanvasRenderingContext2D, sprites?: SpriteBank, time = 0, deferBar = false): void {
     if (!this.alive) return;
+    this.deferBar = deferBar;
     if (sprites && this.drawSprite(ctx, sprites, time)) {
       // Au-dessus du cadre du sprite, plus haut que le carré placeholder
       this.drawHealthBar(ctx, this.def.width, SPRITES[MONSTER_SPRITES[this.kind]].drawHeight - 12);
       return;
     }
     this.drawPlaceholder(ctx, time);
+  }
+
+  /** La barre de vie différée : à dessiner après l'avant-plan (voir `draw`). */
+  drawOverlay(ctx: CanvasRenderingContext2D): void {
+    if (!this.alive) return;
+    this.paintHealthBar(ctx, this.barW, this.barH);
   }
 
   /** Le télégraphe (gonflement) est rejoué à l'identique avec les sprites. */
@@ -493,6 +509,15 @@ export class Monster {
   }
 
   private drawHealthBar(ctx: CanvasRenderingContext2D, w: number, h: number): void {
+    if (this.deferBar) {
+      this.barW = w;
+      this.barH = h;
+      return;
+    }
+    this.paintHealthBar(ctx, w, h);
+  }
+
+  private paintHealthBar(ctx: CanvasRenderingContext2D, w: number, h: number): void {
     if (this.hp >= this.def.hp) return;
     ctx.fillStyle = "#00000088";
     ctx.fillRect(this.x - w / 2, this.y - h / 2 - 8, w, 4);
