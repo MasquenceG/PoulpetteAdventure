@@ -110,6 +110,12 @@ servent de fiches modèles.
       icône PWA livrés… en version IA, **à remplacer** (plan ci-dessous).
 - [x] Outillage Aseprite opérationnel, agent `pixel-artist` (Aseprite).
 - [x] Effet 2.5D, moteur + Audun-le-Tiche : pièces d'avant-plan (cimes, toits) dessinées après les entités (`AvantPlan.ts`, `map_X_avant.png/.json`). Reste : produire les atlas des autres cartes extérieures (Guilis, Dodo, Normandie, Luxembourg, DLR, Sóller, Moselle), tri en Y si un cas le demande.
+- [x] Commerces facultatifs dessinés avec Aseprite (branche
+      `claude/commerces-assets`, avis de l'utilisateur attendu) : porte et
+      enseigne « O PÉTRIN D'AUDUN » sur `map_audun` (avant-plan régénéré),
+      intérieur `map_boulangerie_audun`, `npc_boulangere`, `npc_glacier`,
+      `prop_stand_glace` (cases `IceStand` déclarées dans `soller.lua`),
+      icônes `item_mirabelle`, `item_tarte_mirabelle`, `item_glace_orange`.
 - [ ] Écran titre + écran « installe-moi » PWA.
 - [x] Passer `GAME_VERSION` à `0.4.0-beta1`.
 

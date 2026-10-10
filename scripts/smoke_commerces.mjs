@@ -38,6 +38,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
+import { decodePng } from "./png.mjs";
 
 const T = 32;
 const R = 12; // Player.radius
@@ -492,7 +493,12 @@ console.log("B. Porte de la boulangerie");
   const s1 = await etat();
   verifie("B. arrivée au point prévu (une tuile au-dessus de la sortie)", s1?.map === "boulangerieAudun" && Math.abs(s1.x - boulangerie.spawn.x) < 40 && s1.y <= boulangerie.spawn.y + 4, JSON.stringify(s1));
   await p.screenshot({ path: `${OUT}/commerces-boulangerie-interieur.png` });
-  verifie("B. nom du lieu et étiquettes de repère affichés", (await texteVu("O PÉTRIN D'AUDUN")) && (await texteVu("comptoir")) && (await texteVu("four")));
+  // Carte peinte livrée (map_boulangerie_audun) : plus d'étiquettes de repère du
+  // placeholder une fois la planche chargée (on oublie les premières images)
+  const titre = await texteVu("O PÉTRIN D'AUDUN");
+  await oublie();
+  await pause(600);
+  verifie("B. nom du lieu affiché, carte peinte (plus d'étiquettes « comptoir » / « four » du placeholder)", titre && !(await texteVu("comptoir")) && !(await texteVu("four")));
   await ferme();
 
   // Sortie : depuis l'arrivée de la pièce, vers le bas
@@ -616,8 +622,15 @@ console.log("E. Glacier : acceptation et décompte");
   const sauve = sauvegarde({ currentMap: "soller", player: { x: dep.x, y: dep.y, hp: 20, level: 5, xp: 200 } });
   await ouvre(sauve);
   verifie("E. départ à Port de Sóller, devant le stand", (await etat())?.map === "soller");
-  await p.screenshot({ path: `${OUT}/commerces-stand-glace.png` });
-  verifie("E. étiquette « Gelats Sóller » et repère de la terrasse (placeholder)", (await texteVu("Gelats Sóller")) && (await texteVu("terrasse")));
+  const bufStand = await p.screenshot({ path: `${OUT}/commerces-stand-glace.png` });
+  // Sprite prop_stand_glace livré : plus d'étiquette du placeholder ; ses lettres
+  // bleu méditerranée (#2c4c7a, « GELATS SÓLLER ») sont à l'écran
+  const { pixels: pxStand } = decodePng(bufStand);
+  let nLettres = 0;
+  for (let q = 0; q < pxStand.length; q += 4) if (((pxStand[q] << 16) | (pxStand[q + 1] << 8) | pxStand[q + 2]) === 0x2c4c7a) nLettres++;
+  await oublie();
+  await pause(600);
+  verifie("E. stand dessiné (sprite) : lettres GELATS SÓLLER à l'écran, plus d'étiquette du placeholder", nLettres > 200 && !(await texteVu("terrasse")), `${nLettres} px #2c4c7a`);
 
   // 1. Touriste (indice 8) chassé AVANT l'acceptation : pas compté
   const avant = await chatouille("soller", S, 9); // (tue aussi celui de (24,22), à côté)

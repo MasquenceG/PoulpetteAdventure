@@ -9,6 +9,29 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-10 — branche `claude/commerces-assets` : les commerces dessinés avec Aseprite
+
+- **Audun-le-Tiche** : la maison (40,14)-(45,18) devient la boulangerie peinte
+  (devanture vert bouteille, enseigne dorée « O PÉTRIN D'AUDUN », vitrines de
+  pains, porte vitrée sur la case `DoorRoom` (42,18), cheminée qui fume) ;
+  `audun.lua` reprend la porte dans sa grille, `grille_audun.json` régénérée,
+  avant-plan régénéré avec la porte exclue (`AV.exclude`).
+- **Intérieur** `map_boulangerie_audun` 448×288 (`assets-src/cartes/boulangerie_audun/`) :
+  présentoir des tartes presque vide, four à pain qui rougeoie, comptoir à
+  vitrine, tables de marbre ; grille contrôlée contre `dump_map.ts
+  boulangerieAudun` (cas ajouté au script).
+- **Port de Sóller** : cases `IceStand` déclarées dans `soller.lua` (stand non
+  peint), le banc de la rangée 22 retiré ; `prop_stand_glace` 64×64
+  (`assets-src/objets/stand_glace/`, plaque « GELATS SÓLLER », vitrine de
+  parfums, ardoise et grand cornet derrière le Glacier).
+- **PNJ** `npc_boulangere` et `npc_glacier` (192×288 → 64×96), **icônes**
+  `item_mirabelle`, `item_tarte_mirabelle`, `item_glace_orange` (68×68),
+  teintes de base des repères conservées.
+- Code : commentaires seulement (`Sprites.ts`, `Audun.ts`) ; `Npc.ts`
+  inchangé (« ! » à 47 comme la Serveuse). Test `smoke_commerces.mjs` adapté :
+  les étiquettes du placeholder disparaissent avec les planches livrées
+  (vérifie maintenant les lettres du stand à l'écran).
+
 ### 2026-10-10 — branche `claude/commerces` : boulangerie d'Audun-le-Tiche et stand de glace de Port de Sóller (facultatifs, placeholders)
 
 - **Boulangerie « O PÉTRIN D'AUDUN »** : la maison de brique (40,14)-(45,18)

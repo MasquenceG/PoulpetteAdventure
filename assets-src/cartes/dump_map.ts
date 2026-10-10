@@ -22,6 +22,7 @@
 //   npx tsx assets-src/cartes/dump_map.ts hallImmeuble > hall_immeuble.json
 //   npx tsx assets-src/cartes/dump_map.ts dernierAppartement > dernier_appartement.json
 //   npx tsx assets-src/cartes/dump_map.ts carrefour > carrefour.json
+//   npx tsx assets-src/cartes/dump_map.ts boulangerieAudun > boulangerie_audun.json
 //   npx tsx assets-src/cartes/dump_map.ts soller > soller.json
 //   npx tsx assets-src/cartes/dump_map.ts hotelSoller > hotel_soller.json
 //   npx tsx assets-src/cartes/dump_map.ts chambre44 > chambre44.json
@@ -32,6 +33,7 @@
 import { Tile, TILE } from "../../src/game/constants";
 import { AirbnbHumideInterior } from "../../src/game/world/AirbnbHumideInterior";
 import { Audun } from "../../src/game/world/Audun";
+import { BoulangerieAudunInterior } from "../../src/game/world/BoulangerieAudunInterior";
 import { CarrefourInterior } from "../../src/game/world/CarrefourInterior";
 import { Chambre44Interior } from "../../src/game/world/Chambre44Interior";
 import { HotelSollerInterior } from "../../src/game/world/HotelSollerInterior";
@@ -166,12 +168,18 @@ if (id === "normandie") {
   const c = new CarrefourInterior();
   map = c;
   points = { spawn: c.spawn, garden: c.garden, checkout: c.checkout };
+} else if (id === "boulangerieAudun") {
+  // Point d'arrivée de la porte d'Audun (`Audun.links`) compris : à garder dégagé
+  const b = new BoulangerieAudunInterior();
+  map = b;
+  const fromAudun = new Audun().links.find((l) => l.to === "boulangerieAudun")?.arrive;
+  points = { spawn: b.spawn, boulangereSpot: b.boulangereSpot, counter: b.counter, display: b.display, oven: b.oven, from_audun: fromAudun };
 } else if (id === "soller") {
   // Porte de l'Hôtel posée fermée (Tile.DoorClosed) : état de la carte au
   // chargement, avant unlockHotel()
   const s = new Soller();
   map = s;
-  points = { spawn: s.spawn, busSpot: s.busSpot, buildings: s.buildings };
+  points = { spawn: s.spawn, busSpot: s.busSpot, buildings: s.buildings, stand: s.stand, glacierSpot: s.glacierSpot };
 } else if (id === "hotelSoller") {
   const h = new HotelSollerInterior();
   map = h;

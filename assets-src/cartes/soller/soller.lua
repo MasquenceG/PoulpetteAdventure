@@ -93,6 +93,14 @@ local DECOR = {
 }
 for _, b in ipairs(DECOR) do fillRect(b.x0, b.y0, b.x1, b.y1, OchreWall) end
 set(55, 38, Bus)
+-- Stand de glace « Gelats Sóller » (Soller.ts::STAND) : deux cases solides
+-- Tile.IceStand sur la promenade. NON peint : le moteur y pose
+-- prop_stand_glace (Game.ts::drawGlaceStand) ; le Glacier se tient derriere,
+-- sur la case du dessus. Cases et emplacement du Glacier laisses libres
+-- (controle plus bas).
+local IceStand = 103
+local STAND = { tx = 19, ty = 22, w = 2 }
+for i = 0, STAND.w - 1 do set(STAND.tx + i, STAND.ty, IceStand) end
 
 -- Hauts-fonds (Soller.ts : addShallowShoreline(2)) : l'eau a 2 cases ou moins
 -- (distance euclidienne) d'une case non-eau devient Tile.Shallow (15) dans le
@@ -1055,7 +1063,8 @@ for _, bt in ipairs(BOATS) do add(bt[2] * T + 6, function() boat(bt[1] * T, bt[2
 for _, p in ipairs({ { 31, 29 }, { 34, 29 }, { 37, 29 }, { 48, 18 }, { 51, 18 }, { 54, 18 }, { 46, 34 }, { 49, 34 } }) do
   add(p[2] * T + 22, function() bistro(p[1] * T + 16, p[2] * T + 20) end)
 end
-for _, ty in ipairs({ 2, 7, 12, 17, 22, 37, 41 }) do
+-- (plus de banc en rangee 22 : c'est la case du stand de glace)
+for _, ty in ipairs({ 2, 7, 12, 17, 37, 41 }) do
   local cy = ty * T + 16
   add(cy + 12, function() bench(promRight(cy) - 14, cy) end)
 end
@@ -1129,6 +1138,14 @@ do
     end
     if #errs > 0 then break end
   end
+  -- stand de glace (prop_stand_glace 64x64, auvent sur la rangee du dessus) et
+  -- Glacier (64x96 centre sur la rangee du dessus) : rien de peint dessous
+  for y = (STAND.ty - 2) * T, (STAND.ty + 1) * T - 1 do
+    for x = STAND.tx * T, (STAND.tx + STAND.w) * T - 1 do
+      if decorCv:get(x, y) then errs[#errs + 1] = string.format("stand de glace / Glacier encombre en (%d,%d)", x, y); break end
+    end
+    if #errs > 0 then break end
+  end
   -- la mer reste lisible comme de la mer : au centre de chaque case d'eau,
   -- une teinte de la mer (le decor n'y pose que les barques)
   local SEA = { [P.deep] = true, [P.deep2] = true, [P.mid] = true, [P.shallow] = true, [P.turq] = true, [P.turq2] = true, [P.ripple] = true, [P.spark] = true, [P.foam] = true, [P.foamSh] = true }
@@ -1182,4 +1199,5 @@ px.zoom(prev .. "/map_soller_hotel_x3.png", flat, 3, 900, 330, 480, 330)
 px.zoom(prev .. "/map_soller_restaurant_x3.png", flat, 3, 560, 840, 380, 300)
 px.zoom(prev .. "/map_soller_nord_x3.png", flat, 3, 700, 0, 560, 340)
 px.zoom(prev .. "/map_soller_bus_x3.png", flat, 3, 1600, 1100, 320, 308)
+px.zoom(prev .. "/map_soller_stand_x3.png", flat, 3, 480, 560, 320, 260)
 end)

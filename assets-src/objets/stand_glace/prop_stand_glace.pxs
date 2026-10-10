@@ -1,0 +1,108 @@
+# Stand de glace Gelats Soller : genere par stand_glace.lua -- ne pas relancer apres retouche manuelle.
+# 64x64, 1 pixel = 1 unite ; bas du cadre sur le bas des cases (19,22)-(20,22), pose par le moteur.
+size 64 64
+scale 6
+
+palette
+. transparent
+o #2e2426    # contour (celui des meubles des cartes)
+1 #fbf3dc    # bois creme : lumiere
+2 #eedcb0    # bois creme : base
+3 #cdb486    # bois creme : ombre
+4 #8a7048    # bois : ombre profonde (plinthe, pieds)
+R #e8742a    # orange de Soller
+r #f59a4c    # orange : lumiere
+5 #b04e18    # orange : ombre, cadre de la plaque
+w #fbfaf5    # blanc
+T #d8d2c2    # blanc : ombre
+n #2c4c7a    # lettres bleu mediterranee
+N #3e6494    # lettres : petite ligne
+G #a8d2dc    # vitrine (verre)
+g #e6f4f6    # reflet du verre
+s #a9b0b8    # bacs inox
+S #6e757e    # inox : ombre
+W #ffffff    # reflets
+a #f7b25a    # glace a l'orange
+A #e07e2a    # orange : ombre
+J #fcd892    # orange : lumiere
+f #f4a0b4    # fraise
+F #d8708a    # fraise : ombre
+v #b6d68a    # pistache
+V #84a85a    # pistache : ombre
+l #f6e27a    # citron
+L #d9c04a    # citron : ombre
+c #8a5a3a    # chocolat
+C #5e3a24    # chocolat : ombre
+k #33383a    # ardoise
+h #d8dad4    # craie
+y #c98a3e    # cornet gaufre
+Y #e8b86a    # cornet : lumiere
+z #8a5220    # cornet : quadrillage
+
+frame prop_stand_glace 100
+layer main
+................................................................
+....................................................ooooooo.....
+..................................................ooaaaaaAAoo...
+.................................................oaaaaJaaAAAAo..
+................................................oaaaWWJaaaaAAAo.
+..oooooooooooooooo..............................oaaaWJJaaaaaAAo.
+.o2222222222222222o............................oaaaaaJJaaaaaaAAo
+.o2333333333333333o............................oaaaaaaJaaaaaaAAo
+.o23kkkkkkkkkkkk33o............................oaaaaaaaaaaaaaAAo
+.o23kaakhkhhhhkk33o............................oaaaaaaaaaaaaaAAo
+.o23kkkkkkkkkkkk33o............................oaaaaaaaaaaaaaAAo
+.o23kkkkkkkkkkkk33o.............................oaaaaaaaaaaaAAo.
+.o23kffkkhhhhkkk33o.............................oAAAaaaaaaaAAAo.
+.o23kkkkkkkkkkkk33o............................oYyAAAAAaAAAAAyyo
+.o23kkkkkkkkkkkk33o.............................oYzyAAAAAAAyzyo.
+.o23kvvkhhhhkhhk33o.............................ozyayzyyyzAyyzo.
+.o23kkkkkkkkkaak33o..............................ozazyzyzyAyzo..
+.o23kkkkkkkkkkkk33o..............................oYAyyyzyyyzyo..
+.o2333333333333333o..............................ozyzyzyzyzyzo..
+.o2333333333333333o...............................oYyzyyyzyyo...
+..oo43ooooooooo43o................................oYzyzyzyzyo...
+...o43o.......o43o.................................oYyyzyyyo....
+...o43o.......o43o.................................ozyzyzyzo....
+...o43o.......o43o.................................oYzyyyzyo....
+...o43o.......o43o..................................oYzyzyo.....
+...o43o.......o43o..................................oYyzyyo.....
+...o43o.......o43o..................................oYzyzyo.....
+...o43o.......o43o...................................oYyyo......
+...o43o.......o43o...................................ozyzo......
+...o43o.......o43o....................................ozo.......
+.ooo43ooooooooo43ooooooooooooooooooooooooooooooooooooooYooooooo.
+o11111111111111111111111111111111111111111111111111111111111113o
+o11111111111111111111111111111111111111111111111111111111111113o
+o122GGGGGGGGGgGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGG223o
+o122GssaaaaagssGssfffffsssGssvvvvvsssGsslllglsssGsscccccsssG223o
+o122GsaWWaagaaSGsfWWfffffSGsvWWvvvvvSGslWWgllllSGscWWcccccSG223o
+o122GsaaaagaaaSGsffffffffSGsvvvvvvvvSGsllglllllSGsccccccccSG223o
+o122GsaaaaaaaaSGsffffffffSGsvvvvvvvvSGslgllllllSGsccccccccSG223o
+o122GsAAAAAAAASGsFFFFFFFFSGsVVVVVVVVSGsLLLLLLLLSGsCCCCCCCCSG223o
+o13333333333333333333333333333333333333333333333333333333333333o
+o33333333333333333333333333333333333333333333333333333333333333o
+orRRRwww555555555555555555555555555555555555555555555555wRRR5TTo
+orRRRwww511111111111111111111111111111111111111111111115wRRR5TTo
+orRRRwww511nnnn11nnnnnn11nn11111111nn1111nnnnnn1111nnnn5wRRR5TTo
+orRRRwww511nnnn11nnnnnn11nn11111111nn1111nnnnnn1111nnnn5wRRR5TTo
+orRRRwww5nn111111nn111111nn111111nn11nn1111nn1111nn11115wRRR5TTo
+orRRRwww5nn111111nn111111nn111111nn11nn1111nn1111nn11115wRRR5TTo
+orRRRwww5nn11nn11nnnn1111nn111111nnnnnn1111nn111111nn115wRRR5TTo
+orRRRwww5nn11nn11nnnn1111nn111111nnnnnn1111nn111111nn115wRRR5TTo
+orRRRwww5nn11nn11nn111111nn111111nn11nn1111nn11111111nn5wRRR5TTo
+orRRRwww5nn11nn11nn111111nn111111nn11nn1111nn11111111nn5wRRR5TTo
+orRRRwww511nnnn11nnnnnn11nnnnnn11nn11nn1111nn1111nnnn115wRRR5TTo
+orRRRwww511nnnn11nnnnnn11nnnnnn11nn11nn1111nn1111nnnn115wRRR5TTo
+orRRRwww511111111111111111111111111111111111111111111115wRRR5TTo
+orRRRwww5111111111111111111N1111111111111111111111111115wRRR5TTo
+orRRRwww511111111111111111N11111111111111111111111111115wRRR5TTo
+orRRRwww51111111111111NN11N11N111N111NNN1NN1111111111115wRRR5TTo
+orRRRwww5111111111111N111N1N1N111N111N111N1N111111111115wRRR5TTo
+orRRRwww51111111111111N11N1N1N111N111NN11NN1111111111115wRRR5TTo
+orRRRwww511111111111111N1N1N1N111N111N111N1N111111111115wRRR5TTo
+orRRRwww5111111111111NN111N11NNN1NNN1NNN1N1N111111111115wRRR5TTo
+orRRRwww522222222222222222222222222222222222222222222225wRRR5TTo
+orRRRwww555555555555555555555555555555555555555555555555wRRR5TTo
+o44344444344444344444344444344444344444344444344444344444344444o
+

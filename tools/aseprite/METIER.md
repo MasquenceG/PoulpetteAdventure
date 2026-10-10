@@ -437,6 +437,18 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   Revue : `assets-src/cartes/avant_revue.lua` (avant seul sur damier, masque,
   Poulpette sans/avec avant-plan aux positions réelles, ×3). Livraison à la
   main (`build.ps1 -Livrer` ne copie que les PNG déclarés dans `assets.json`).
+- **Commerces** (10/10/2026, premier jet) : une enseigne de façade en lettres
+  3×5 à k = 2 se lit bien au zoom 3 ; un N de 3 colonnes (`#.# / ### / ###`)
+  se lit M : N sur 4 colonnes ; l'accent de É/Ó se pose en biais de 2-3 px au
+  pixel fin au-dessus de la lettre. Un prop posé par le moteur AVANT les PNJ
+  (`prop_stand_glace`) avec un PNJ derrière lui : comptoir sous ses pieds, rien
+  au milieu au-dessus (il passe par-dessus), seulement ce qui est derrière lui
+  sur les côtés (ardoise, cornet d'enseigne) ; contrôle au build. Une
+  étiquette du placeholder peut s'afficher aux premières images, avant le
+  chargement de la planche : un test d'absence oublie d'abord les textes vus.
+  `git worktree` : `.\ase.ps1` marche depuis le worktree (outputs dans son
+  `assets-src\.apercu\`) ; en PowerShell, `[IO.File]` lit relativement au
+  dossier du PROCESSUS, pas à `cd` : toujours un chemin absolu.
 - Du décor hors grille ne doit pas avoir l'air solide (un sentier, des
   coquillages : oui ; un buisson : non). Les entités que le jeu dessine
   lui-même (ressources, PNJ) ne vont pas sur la carte.
