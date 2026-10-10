@@ -208,13 +208,23 @@ export class Player {
    * Dessine Poulpette : sprite si la planche est livrée, sinon le placeholder
    * géométrique. Les deux rendus partagent exactement la même position.
    */
-  draw(ctx: CanvasRenderingContext2D, sprites?: SpriteBank): void {
+  draw(ctx: CanvasRenderingContext2D, sprites?: SpriteBank, deferAttackZone = false): void {
     this.drawEffects(ctx);
     // Clignote pendant l'invulnérabilité
     if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 10) % 2 === 0) return;
     if (!this.drawCutout(ctx) && !(sprites && this.drawSprite(ctx, sprites))) {
       this.drawPlaceholder(ctx);
     }
+    if (!deferAttackZone) this.drawAttackZone(ctx);
+  }
+
+  /**
+   * Zone d'attaque différée : à dessiner après l'avant-plan 2.5D (elle reste
+   * un indice de jeu, un houppier ne doit pas la cacher). Pendant
+   * l'invulnérabilité clignotante elle n'est pas dessinée, comme avant.
+   */
+  drawOverlay(ctx: CanvasRenderingContext2D): void {
+    if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 10) % 2 === 0) return;
     this.drawAttackZone(ctx);
   }
 
