@@ -293,7 +293,7 @@ export const SPRITES = {
   item_lettre_hotel_soller: S("item_lettre_hotel_soller.png", 1, 68, 68, 26, 26),
   item_plant_tomate_cerise: S("item_plant_tomate_cerise.png", 1, 68, 68, 26, 26),
   item_paella_poulet: S("item_paella_poulet.png", 1, 68, 68, 26, 26),
-  // Commerces facultatifs (Audun-le-Tiche, Port de Sóller) : pas encore dessinés (repli pastille de couleur)
+  // Commerces facultatifs (Audun-le-Tiche, Port de Sóller) : dessinés avec Aseprite (assets-src/objets/)
   item_mirabelle: S("item_mirabelle.png", 1, 68, 68, 26, 26),
   item_tarte_mirabelle: S("item_tarte_mirabelle.png", 1, 68, 68, 26, 26),
   item_glace_orange: S("item_glace_orange.png", 1, 68, 68, 26, 26),
