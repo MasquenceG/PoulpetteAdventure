@@ -4,7 +4,7 @@
 // Partie 1 (Node, vrai code du jeu bundlé avec esbuild) :
 //   - six emplacements, un par objet, chacun dans la bonne pièce, sur une case
 //     DÉJÀ solide (poser un objet ne change aucune collision) ;
-//   - SAVE_VERSION 13 ; migration v12 -> v13 (progression intacte, aucun objet
+//   - SAVE_VERSION 14 ; migration v12 -> v14 (v13 = objets posés, v14 = commerces) (progression intacte, aucun objet
 //     posé) ; sanitizer : identifiants inconnus et doublons écartés, un objet
 //     posé n'est jamais aussi dans le Sac ;
 //   - répliques : une par objet, <= 120 caractères.
@@ -146,14 +146,14 @@ function sauvegarde(over = {}) {
 }
 {
   const sm = new M.SaveManager();
-  verifie("SAVE_VERSION vaut 13", M.SAVE_VERSION === 13);
+  verifie("SAVE_VERSION vaut 14", M.SAVE_VERSION === 14);
   const v12 = sauvegarde({ version: 12 });
   delete v12.maisonObjets;
   stock.set("poulpette_save", JSON.stringify(v12));
   const s = sm.load();
   verifie(
-    "migration v12 -> v13 : aucun objet posé, progression intacte (niveau, XP, sac, quêtes, position)",
-    s?.version === 13 && Array.isArray(s.maisonObjets) && s.maisonObjets.length === 0 && s.player.level === 5 && s.player.xp === 200 && s.inventory.terrine === 1 && s.inventory.paella_poulet === 1 && s.quests.capMoselle.step === 2 && s.currentMap === "salonMoselle" && s.spawnsKilled["soller:2"] === 2000,
+    "migration v12 -> v14 : aucun objet posé, progression intacte (niveau, XP, sac, quêtes, position)",
+    s?.version === 14 && Array.isArray(s.maisonObjets) && s.maisonObjets.length === 0 && s.player.level === 5 && s.player.xp === 200 && s.inventory.terrine === 1 && s.inventory.paella_poulet === 1 && s.quests.capMoselle.step === 2 && s.currentMap === "salonMoselle" && s.spawnsKilled["soller:2"] === 2000,
     JSON.stringify(s?.maisonObjets)
   );
   stock.set("poulpette_save", JSON.stringify(sauvegarde({ maisonObjets: ["dst_math", "bidon", "dst_math", "terrine", 7, "cle_airbnb"] })));
@@ -162,8 +162,8 @@ function sauvegarde(over = {}) {
   verifie("sanitizer : un objet posé n'est plus dans le Sac, les autres y restent", t?.inventory.dst_math === undefined && t?.inventory.terrine === undefined && t?.inventory.paella_poulet === 1 && t?.inventory.cle_airbnb === 1);
   stock.set("poulpette_save", JSON.stringify(sauvegarde({ maisonObjets: "n'importe quoi" })));
   verifie("sanitizer : champ illisible -> aucun objet posé", sm.load()?.maisonObjets.length === 0);
-  stock.set("poulpette_save", JSON.stringify(sauvegarde({ version: 14 })));
-  verifie("sauvegarde plus récente (v14) : non chargée et sauvée de côté", sm.load() === null && stock.has("poulpette_save_backup_v14"));
+  stock.set("poulpette_save", JSON.stringify(sauvegarde({ version: 15 })));
+  verifie("sauvegarde plus récente (v15) : non chargée et sauvée de côté", sm.load() === null && stock.has("poulpette_save_backup_v15"));
 }
 
 if (process.env.PARTIE1_SEULE) {
@@ -278,7 +278,7 @@ const objet = (id) => M.MAISON_OBJETS.find((o) => o.id === id);
   await tape(salon, t.x, t.y);
   await pause(1500);
   sv = await lireSave();
-  verifie("A. après le fondu : la veste est posée et a quitté le Sac", sv.version === 13 && sv.maisonObjets.includes("veste_choupisson") && sv.inventory.veste_choupisson === undefined, JSON.stringify(sv.maisonObjets));
+  verifie("A. après le fondu : la veste est posée et a quitté le Sac", sv.version === 14 && sv.maisonObjets.includes("veste_choupisson") && sv.inventory.veste_choupisson === undefined, JSON.stringify(sv.maisonObjets));
   verifie("A. le tap pendant le fondu a été ignoré (terrine pas posée, encore dans le Sac)", !sv.maisonObjets.includes("terrine") && sv.inventory.terrine === 1);
   verifie("A. migration : le reste du Sac et la progression sont intacts", sv.inventory.dst_math === 1 && sv.inventory.paella_poulet === 1 && sv.inventory.pc_minecraft === 1 && sv.inventory.cle_appartement === 1 && sv.quests.capMoselle.step === 2 && sv.player.level === 5 && sv.spawnsKilled["soller:2"] === 2000);
   verifie("A. bandeau de pose affiché", await texteVu(M.MAISON_OBJET_POSE));

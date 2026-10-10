@@ -9,6 +9,30 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-10 — branche `claude/commerces` : boulangerie d'Audun-le-Tiche et stand de glace de Port de Sóller (facultatifs, placeholders)
+
+- **Boulangerie « O PÉTRIN D'AUDUN »** : la maison de brique (40,14)-(45,18)
+  d'Audun devient visitable (porte `Tile.DoorRoom` en (42,18), liaison par
+  `GameMap.links`, intérieur `BoulangerieAudunInterior` 14×9). La Boulangère :
+  quête facultative de 3 mirabelles, **lâchées à 100 % par les Guêpes de
+  mirabelle** (nouveau butin, `Game.countCommerceKill`) ; récompense : Tarte aux
+  mirabelles (soin +3).
+- **Stand « Gelats Sóller »** (extérieur, 2 tuiles `Tile.IceStand`, (19,22)-(20,22)) :
+  le Glacier demande de chasser 2 Touristes (comptés après l'acceptation) ;
+  récompense : Glace à l'orange (soin +2). Deux Touristes de plus
+  (`SOLLER_MONSTER_SPAWNS` indices 8 et 9, ajoutés à la fin).
+- **Objets** `mirabelle`, `tarte_mirabelle`, `glace_orange` (Sac, journal de
+  quêtes). **Sprites déclarés mais non livrés** (repli placeholder) :
+  `npc_boulangere`, `npc_glacier` (192×288 → 64×96), `item_mirabelle`,
+  `item_tarte_mirabelle`, `item_glace_orange` (68×68 → 26), `prop_stand_glace`
+  (64×64), `map_boulangerie_audun` (448×288).
+- **Sauvegarde v14** : `quests.boulangerie` et `quests.glacier` (migration
+  additive v13 -> v14, sanitizer). /debug : deux sections de quête, deux
+  scénarios, téléportations.
+- Tests : `scripts/smoke_commerces.mjs` ; `smoke_audun_soller`,
+  `smoke_maison_objets`, `smoke_moselle` mis à jour (version 14, 10 points
+  d'apparition à Sóller).
+
 ### 2026-10-10 — branche `claude/maison-objets` : installer les six objets légendaires dans la maison de la Moselle
 
 - **Fonctionnalité** : DST de math (chambre du couple), terrine et paëlla
