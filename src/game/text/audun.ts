@@ -46,7 +46,7 @@ export const NAME_PROPRIETAIRE = "Propriétaire";
 // === L'arrivée en bus ===
 
 /** Quand : toute première arrivée à Audun-le-Tiche (le titre de la boîte est MAP_NAME_AUDUN). Lance « Cap sur Audun-le-Tiche ». */
-export const AUDUN_ARRIVAL = ["Brrr… Je n'aime pas du tout cet endroit. Mais je suis courageuse !"];
+export const AUDUN_ARRIVAL = ["Brrr… Je n'aime pas du tout cet endroit. Mais je doit rester courageuse ! Je dois retrouver chatChoux et Choupisson."];
 
 // === L'entrée de l'immeuble : boîtes aux lettres, ascenseur, lettre ===
 
@@ -65,7 +65,7 @@ export const TITLE_LETTRE_HOTEL = "Lettre de l'hôtel";
 /** Quand : la lettre de l'hôtel (première ouverture de la boîte, puis relecture depuis le Sac). Dernière ligne : Poulpette. */
 export const LETTER_LINES = [
   "Hôtel 5 étoiles, Port de Sóller (Majorque).",
-  "À l'attention de ChatChoux et Choupisson.",
+  "À l'attention de chatChoux et Choupisson.",
   "Objet : demande de satisfaction. Votre séjour vous a-t-il plu ?",
   "Dites-nous si vous avez aimé la chambre et le petit-déjeuner.",
   "Poulpette : Majorque ! C'est là qu'ils étaient ! Vite, le bus !"
@@ -103,7 +103,7 @@ export const MAJORQUE_DEPART = ["Poulpette remonte dans le bus, direction Majorq
 
 /** Quand : première conversation (étape 1). Il donne la clé de la boîte aux lettres. Première réplique : Poulpette. */
 export const PROPRIETAIRE_BEFORE = [
-  "Poulpette : Bonjour ! Je cherche un couple, ChatChoux et Choupisson.",
+  "Poulpette : Bonjour ! Je cherche un couple, chatChoux et Choupisson.",
   "Hmm, hmm. Un couple ? Oui, ils sont partis ce matin.",
   "Hmm, hmm. Ils ont rendu l'appartement. Il est tout vide.",
   "Mais leur courrier arrive toujours. Tiens, la clé de la boîte.",

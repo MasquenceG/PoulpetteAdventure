@@ -100,7 +100,7 @@ export const TITLE_PANNEAU_DEPARTS = "Panneau des départs";
 /** Quand : Poulpette monte dans le bus de la Gare centrale après avoir vu Petit-Choupisson (étape 4). Fait apparaître DLR. */
 export const DLR_HINT = [
   "Sur le grand panneau des départs de la Gare centrale, une nouvelle ligne vient de s'allumer : « DLR ».",
-  "Poulpette se souvient : c'est là-bas que ChatChoux était. Une prochaine destination, pour bientôt."
+  "Poulpette se souvient : c'est là-bas que chatChoux était. Une prochaine destination, pour bientôt."
 ];
 
 // ###########################################################################
@@ -121,7 +121,7 @@ export const CHAREL_LINES = [
 /** Quand : première conversation (étape 4 de « Cap sur le Luxembourg »). */
 export const PETIT_CHOUPISSON_INTRO = [
   "Un petit hérisson trapu trottine sur la place de Belval. Poulpette le reconnaît tout de suite : Petit-Choupisson !",
-  "« Poulpette ?! Ça alors ! Je reviens tout juste de DLR — c'est là-bas que ChatChoux était, tu sais… »",
+  "« Poulpette ?! Ça alors ! Je reviens tout juste de DLR — c'est là-bas que chatChoux était, tu sais… »",
   "Poulpette ne le laisse pas finir : « L'Allemagne ! J'y vais tout de suite, merci Petit-Choupisson ! »",
   "Petit-Choupisson cligne des yeux, sa phrase encore à moitié dite. Il abandonne et lui sourit.",
   "« Bon courage, alors ! » lance-t-il derrière elle, tandis que Poulpette repart déjà vers la Gare centrale."

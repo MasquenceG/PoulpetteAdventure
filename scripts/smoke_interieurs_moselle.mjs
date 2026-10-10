@@ -1,4 +1,4 @@
-// Test de fumée des huit pièces peintes de la maison de ChatChoux et Choupisson
+// Test de fumée des huit pièces peintes de la maison de chatChoux et Choupisson
 // (jardin et salle de bain ajoutés le 09/10/2026 : cultures du potager,
 // trampoline, clôture, baignoire, douche, porte-fenêtre, porte du couloir)
 // (Est de la Moselle frontalière) : salon, couloir de l'étage, chambre du
@@ -6,7 +6,7 @@
 //
 // Partie 1 (Node) : chaque PNG livré a exactement la taille de sa pièce en
 // unités monde (classe du jeu × 32) et celle déclarée dans Sprites.ts ; les
-// teintes des PNJ que les tests comptent à l'écran (placeholders de ChatChoux
+// teintes des PNJ que les tests comptent à l'écran (placeholders de chatChoux
 // et Choupisson, Bébé-Poulpette, Petit-Choupisson) n'apparaissent sur aucune
 // carte ; le bureau garde ses aplats #15171a (PC fixe) et #8a9096 (portable).
 // Partie 2 (Chromium, émulation téléphone 915×412, densité 2,625) :
@@ -76,7 +76,7 @@ const actif = (id) => id in CARTES;
 
 // teintes des PNJ comptées par les tests de fumée (smoke_moselle.mjs et ici)
 const PNJ = {
-  // robe de ChatChoux et bande orange du t-shirt de Choupisson (sprites livrés), plus les teintes de leurs placeholders
+  // robe de chatChoux et bande orange du t-shirt de Choupisson (sprites livrés), plus les teintes de leurs placeholders
   chatchoux: ["c3d1db"], choupisson: ["e89a32"],
   placeholders: ["c77dba", "4a8fb8"],
   bebe: ["f08a3c", "ffb36e", "d66c2c"],
@@ -213,7 +213,7 @@ const centre = (tx, ty) => ({ x: (tx + 0.5) * T, y: (ty + 0.5) * T });
 // --- 2a. Chaque pièce en mode peint, PNJ lisibles, tap sur les PNJ ---------------------------------
 const VUES = [
   ["salonMoselle", centre(9, 3), "salon_haut"],
-  ["salonMoselle", centre(12, 13), "salon_bas", [["chatchoux", "chatchouxSpot", "ChatChoux"], ["choupisson", "choupissonSpot", "Choupisson"]]],
+  ["salonMoselle", centre(12, 13), "salon_bas", [["chatchoux", "chatchouxSpot", "chatChoux"], ["choupisson", "choupissonSpot", "Choupisson"]]],
   ["couloirMoselle", centre(6, 3), "couloir_ouest"],
   ["couloirMoselle", centre(16, 3), "couloir_est"],
   ["chambreCouple", centre(9, 8), "chambre_couple", [["bebe", "bebeSpot", "Bébé-Poulpette"]]],

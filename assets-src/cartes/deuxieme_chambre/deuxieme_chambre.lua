@@ -1,5 +1,5 @@
 -- @livrable
--- Deuxieme chambre de la maison de ChatChoux et Choupisson : celle de
+-- Deuxieme chambre de la maison de chatChoux et Choupisson : celle de
 -- Petit-Choupisson (Est de la Moselle frontaliere). Vrai pixel art, 1 pixel =
 -- 1 unite.
 --

@@ -37,15 +37,15 @@ puis prend Le Bato pour découvrir les îles voisines et aider leurs habitants
 à leur tour.
 
 Le but ultime de Poulpette, sous ce quotidien, est de retrouver
-**ChatChoux** et **Choupisson** — deux humains, un couple, ses ami·es qu'elle a perdu·es de vue. Ce
+**chatChoux** et **Choupisson** — deux humains, un couple, ses ami·es qu'elle a perdu·es de vue. Ce
 n'est volontairement pas appuyé dans les quêtes actuelles (c'est un fil de
 fond, pas un objectif affiché dès le départ) : la Grosse Marmotte le révèle
 seulement une fois les quêtes de l'île des Guilis et de l'île du Dodo
 terminées. À partir de là, le principe de design pour la suite du jeu est
 à la façon d'un Mario (Peach toujours « dans un autre château ») : à la fin
-de chaque nouvelle carte, un PNJ annonce à Poulpette qu'elle a raté ChatChoux
+de chaque nouvelle carte, un PNJ annonce à Poulpette qu'elle a raté chatChoux
 et Choupisson de peu, repartis vers une autre île — le prétexte narratif qui
-motive chaque nouvelle traversée. ChatChoux et Choupisson eux-mêmes ne sont
+motive chaque nouvelle traversée. chatChoux et Choupisson eux-mêmes ne sont
 vus par le joueur qu'à la toute fin du jeu, jamais avant.
 
 ### Ton
@@ -74,10 +74,10 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 - Le monde s'appelle **la Mer des Bulles** et se parcourt via une carte du
   monde (marqueurs d'îles tapables) et Le Bato, qui fait la traversée
   gratuitement dans les deux sens.
-- Le but ultime de Poulpette est de retrouver **ChatChoux** (une femme) et
+- Le but ultime de Poulpette est de retrouver **chatChoux** (une femme) et
   **Choupisson** (un homme), deux **humains** en couple. Le déclic ne vient pas d'un aveu spontané de
   la Grosse Marmotte, mais d'un objet très simple : une photo, déjà accrochée
-  au mur de la maison de Poulpette, où on la voit avec ChatChoux et
+  au mur de la maison de Poulpette, où on la voit avec chatChoux et
   Choupisson. Une fois les quêtes actuelles terminées (« Bienvenue chez les
   Guilis » puis « Cap sur l'île du Dodo »), la Grosse Marmotte dit
   simplement qu'elle aime bien cette photo et que Poulpette devrait aller la
@@ -88,7 +88,7 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   les a vus pour la dernière fois en Normandie, dans leur appartement, et
   débloque Le Bato vers cette destination.
 - Le mécanisme narratif prévu pour enchaîner les futures cartes : à chaque
-  fin d'île, un PNJ annonce à Poulpette qu'elle a raté ChatChoux et
+  fin d'île, un PNJ annonce à Poulpette qu'elle a raté chatChoux et
   Choupisson de peu — ils viennent de repartir vers une autre île. On ne les
   voit jamais avant la toute fin du jeu.
 - **DLR (Allemagne)**, cinquième carte — **écrite et implémentée (placeholders)** (version
@@ -97,17 +97,17 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   Petit-Choupisson. C'est un grand centre de recherche allemand (béton,
   espaces verts, une route pour les voitures à l'ouest) dont un seul
   bâtiment est ouvert : le **Laboratoire mécatronique**, où travaille
-  **Christof**, l'ancien chef de stage de ChatChoux. Il parle anglais (des
+  **Christof**, l'ancien chef de stage de chatChoux. Il parle anglais (des
   phrases courtes et claires : la barrière de langue vient de Poulpette,
   pas de lui) et n'aide Poulpette qu'à condition qu'elle règle « le souci
   de Kehrbot et de Chariot fou », deux petits robots de labo qui
   s'emballent. Une fois le site nettoyé, il lui apprend que
-  **Anaelle** — le nom sous lequel il connaît ChatChoux, sa stagiaire — a
+  **Anaelle** — le nom sous lequel il connaît chatChoux, sa stagiaire — a
   fini son stage et est repartie avec Choupisson à **Audun-le-Tiche**, tout
   près du Luxembourg : c'était donc ça, la fin de phrase que Poulpette
   avait coupée à Petit-Choupisson. Encore un « raté de peu », et le bus
   repart, direction Audun-le-Tiche. À côté, un **AirBnb humide** (la
-  location de ChatChoux pendant son stage) garde un objet légendaire : un
+  location de chatChoux pendant son stage) garde un objet légendaire : un
   **PC avec Minecraft**.
 - **Audun-le-Tiche**, sixième carte — **écrite et implémentée
   (placeholders)** (version de l'utilisateur dans `brouillon-histoire.md`).
@@ -115,11 +115,11 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   d'après l'ère minière, où il ne fait pas beau : **Poulpette ne s'y sent
   pas bien du tout**, mais garde son courage et cherche. Elle entre dans le
   **Dernier appartement** pour y trouver le **Propriétaire**. Elle lui décrit
-  ChatChoux et Choupisson ; il répond qu'ils viennent de rendre
+  chatChoux et Choupisson ; il répond qu'ils viennent de rendre
   l'appartement et ne sont plus là — encore un « raté de peu ». Il lui
   donne alors la **clé de la boîte aux lettres** de l'immeuble. Dans la
   boîte, Poulpette trouve une **lettre de demande de satisfaction de l'hôtel
-  5 étoiles de Port de Sóller, à Majorque**, adressée à ChatChoux et
+  5 étoiles de Port de Sóller, à Majorque**, adressée à chatChoux et
   Choupisson : elle comprend qu'elle doit aller à **Majorque** (voir
   section 6). Elle retourne au bus, où **Majorque est directement proposé**
   (le bus va à Majorque, fondu simple). À côté, un
@@ -135,7 +135,7 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   entrée avec réception, canapé, bar…), une porte mène à la **chambre 44** :
   Poulpette y retrouve **Bébé-Poulpette**, sa **petite sœur** (une petite
   poulpette orange). Joyeuses retrouvailles, puis Bébé-Poulpette apprend à
-  Poulpette que ChatChoux et Choupisson ont **quitté l'île avant elle**
+  Poulpette que chatChoux et Choupisson ont **quitté l'île avant elle**
   et sont rentrés dans l'est de la Moselle frontalière ! Tout (hôtel,
   chambre 44, restaurant) est ouvert dès l'arrivée. Elle propose de rentrer ensemble ;
   Poulpette dit oui, et les deux sœurs voyagent **directement (fondu)** vers
@@ -147,14 +147,14 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   le mécanisme « raté de peu » se referme. Poulpette et Bébé-Poulpette
   arrivent par fondu dans un pays **beau et verdoyant** (herbe, rivière qui
   passe, magnifiques maisons, ambiance « jardin d'Éden »), sans aucun
-  monstre. Elles vont à la **maison de ChatChoux et Choupisson**, une très
+  monstre. Elles vont à la **maison de chatChoux et Choupisson**, une très
   grande maison dont chaque pièce est visitable (salon, jardin, couloir de
   l'étage, chambre des deux, chambre de Poulpette, deuxième chambre, bureau,
   salle de bain). Devant la maison, deux voitures : une **Renault Captur
   grise** et une **Peugeot 208 anthracite**. **Bébé-Poulpette** attend dans la chambre de
-  ChatChoux et Choupisson et dit à Poulpette qu'elle espère qu'elle va rester
+  chatChoux et Choupisson et dit à Poulpette qu'elle espère qu'elle va rester
   longtemps. **Petit-Choupisson** est dans la deuxième chambre : il a donc
-  disparu de Belval. **ChatChoux et Choupisson** sont dans le salon, super
+  disparu de Belval. **chatChoux et Choupisson** sont dans le salon, super
   contents de voir Poulpette ; ils racontent leurs aventures de jeunesse et
   disent qu'ils sont **enfin heureux dans leur foyer**. Après cette
   discussion, le jeu se termine sur un écran **« Fin »** (détail en
@@ -168,7 +168,7 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   encore un raté (ils ont rendu l'appartement), à Port de Sóller c'est un
   raté **qui s'inverse** — ils sont rentrés, et c'est Bébé-Poulpette qui
   ouvre la route vers le final. Le mécanisme se referme sur la dernière
-  carte : pour la première fois, ChatChoux et Choupisson sont là, dans le
+  carte : pour la première fois, chatChoux et Choupisson sont là, dans le
   salon, et ne repartent pas.
 
 ### Ce qui reste à inventer
@@ -183,10 +183,10 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 - Le déroulement et la signification de la Fête des Bulles elle-même (qui y
   participe, ce qui s'y passe) — seule sa préparation (la cassonade) est
   jouée pour l'instant.
-- L'enjeu à long terme est désormais établi (retrouver ChatChoux et
+- L'enjeu à long terme est désormais établi (retrouver chatChoux et
   Choupisson, voir ci-dessus), mais il n'y a toujours ni méchant ni menace
   globale : les Chats et Crabes restent des nuisances locales, pas des
-  ennemis narratifs, et rien n'indique que ChatChoux ou Choupisson soient en
+  ennemis narratifs, et rien n'indique que chatChoux ou Choupisson soient en
   danger — juste que Poulpette les cherche.
 - Le reste de la Mer des Bulles au-delà des deux îles actuelles : la carte du
   monde est prête à accueillir de nouvelles destinations (voir Itération 4
@@ -196,21 +196,21 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   Normandie en est une destination comme une autre, atteignable au Bato.
 - Ce qu'il y a « après » l'île du Dodo dans l'histoire de Poulpette : la
   destination est désormais posée — **Normandie** (voir section 4) est la
-  troisième carte, où Poulpette arrive en suivant la piste de ChatChoux et
+  troisième carte, où Poulpette arrive en suivant la piste de chatChoux et
   Choupisson, au Bato comme pour l'île du Dodo. Le déroulé jusqu'à son
-  arrivée au **Premier appartement** — l'ancien appartement de ChatChoux et
+  arrivée au **Premier appartement** — l'ancien appartement de chatChoux et
   Choupisson, désormais vide, avec une note qui pousse Poulpette vers
   l'ESIGELEC — est écrit en section 6. **Implémenté** : dans le Hall d'entrée
-  d'ESIGELEC, Poulpette rencontre **Geoffrey**, qui lui apprend que ChatChoux
+  d'ESIGELEC, Poulpette rencontre **Geoffrey**, qui lui apprend que chatChoux
   et Choupisson viennent tout juste de finir leurs études et ne sont donc
   plus là — encore un « raté de peu ». Ce tronçon de la quête se termine sur
   cette révélation. **Implémenté** aussi : la Boucherie de Yoann, débloquée
   par ce même DST de math, avec une scène similaire chez **Yoann** (voir
   section 6). La suite se passe au **Rotomagus** : c'est là que Poulpette
-  retrouve la piste de ChatChoux et Choupisson, une fois la terrine de Yoann
+  retrouve la piste de chatChoux et Choupisson, une fois la terrine de Yoann
   en poche. **Implémenté** : **Dédé**, le serveur, apprend à Poulpette que
   **Choupisson** est parti pour le Luxembourg — Dédé, lui, n'a aucune idée
-  d'où est partie ChatChoux, qui reste un mystère total tant que
+  d'où est partie chatChoux, qui reste un mystère total tant que
   Petit-Choupisson ne le révèle pas à Belval (voir ci-dessous) — un bus
   apparaît alors entre le Rotomagus et l'enclos des Vaches (voir section 6).
   **Implémenté** aussi : toute la quatrième carte, **Luxembourg-Ville** (voir
@@ -221,7 +221,7 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   l'utilisateur (`brouillon-histoire.md`, à la racine du dépôt) ; les
   dialogues ont depuis été relus et polis par le `narrative-designer` et sont
   désormais figés, au même titre que ceux de Geoffrey/Yoann.
-- L'origine de ChatChoux et Choupisson (qui ils sont pour Poulpette, comment
+- L'origine de chatChoux et Choupisson (qui ils sont pour Poulpette, comment
   elle les a perdus de vue) — non traitée, à inventer le moment venu. Le
   **dénouement** de fin de jeu, lui, est écrit : on les retrouve enfin chez
   eux, dans l'Est de la Moselle frontalière (voir ci-dessus et sections 4 et
@@ -230,7 +230,7 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   possible après le déploiement en staging).
 - La suite du jeu : toutes les cartes jusqu'à **Port de Sóller** sont écrites
   **et implémentées (placeholders)**. L'**Est de la Moselle frontalière** (la
-  maison de ChatChoux et Choupisson, fin du jeu) est **écrit et implémenté
+  maison de chatChoux et Choupisson, fin du jeu) est **écrit et implémenté
   (placeholders)** : l'ancien écran provisoire (`FIN_PROVISOIRE`) a laissé la
   place à la vraie fin (écran « Fin », section 6). Après l'écran,
   Poulpette reste dans le salon, libre de ses mouvements, et peut reprendre
@@ -247,29 +247,29 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
 | --- | --- | --- | --- |
 | **Grosse Marmotte** | Île des Guilis (devant/près de la maison de Poulpette) | Donneuse de quêtes du hub ; boulangère de l'île | Placeholder marron. Voix de boulangère enjouée. Lance la quête tutoriel (chatouiller 3 Chats) puis la quête du voyage vers l'île du Dodo (chercher de la cassonade pour la Fête des Bulles). Reste la donneuse/receveuse de quête même une fois toutes ses quêtes terminées (dialogue de remerciement en boucle). |
 | **Petite chouette qui chante** | Île du Dodo | PNJ de destination ; jardinière | Placeholder rose. Chante pour endormir l'île (« hou-hou »). Accueille Poulpette à son arrivée, indique le jardin de cassonade au nord-est, puis réceptionne la cassonade récoltée et donne des beignets pour la route. |
-| **Geoffrey** | Normandie (Hall d'entrée d'ESIGELEC, `esigelecHall`) | PNJ de l'arc d'arrivée en Normandie ; ami de ChatChoux et Choupisson | Un humain, cheveux foncés, assez grand. **Ami de ChatChoux et Choupisson** — ce qui explique qu'il soit en mesure de confirmer à Poulpette qu'ils sont passés par l'ESIGELEC et repartis (encore un « raté de peu », voir section 1). **Implémenté** (`Game.ts::populateEsigelecHall`/`talkToGeoffrey`) : posé dans le coin salon du Hall d'entrée, mais seulement une fois que Poulpette a lu la note sur la table du Premier appartement (`capNormandie.step >= 3`) — avant ça, personne dans la pièce. Son dialogue (5 répliques) révèle que ChatChoux et Choupisson viennent tout juste de finir leurs études à l'ESIGELEC et ne sont donc plus là ; ça passe `capNormandie.step` à 4 et clôt ce tronçon de la quête. Répété ensuite, il n'a plus qu'une réplique de regret. Placeholder marron foncé, yeux beige clair. Aucune autre fonction : ne pas lui inventer de quête ou de commerce sans que l'utilisateur ne le précise. |
-| **Yoann** | Normandie (Boucherie de Yoann, sud-ouest, intérieur `boucherie`) | Tenancier de la Boucherie de Yoann ; ami de ChatChoux et Choupisson | Un humain, chapeau melon noir, un peu enrobé. Un homme vraiment adorable. **Implémenté** (`Game.ts::populateBoucherie`/`talkToYoann`) : posé derrière l'étale, dans l'arrière-boutique (jamais accessible, Poulpette lui parle par-dessus le comptoir). La Boucherie n'est accessible qu'une fois le DST de math de ChatChoux récupéré (voir section 4 et 6). Même discours que Geoffrey : Poulpette lui décrit ChatChoux et Choupisson, il répond que ça fait longtemps qu'il ne les a pas vus, puis offre à Poulpette une **terrine** — objet légendaire (voir section 3). Reparlé ensuite, il s'excuse d'avoir des clients. Placeholder noir (chapeau), yeux beige clair. Aucune autre fonction : ne pas lui inventer de commerce ou de quête sans que l'utilisateur ne le précise. |
+| **Geoffrey** | Normandie (Hall d'entrée d'ESIGELEC, `esigelecHall`) | PNJ de l'arc d'arrivée en Normandie ; ami de chatChoux et Choupisson | Un humain, cheveux foncés, assez grand. **Ami de chatChoux et Choupisson** — ce qui explique qu'il soit en mesure de confirmer à Poulpette qu'ils sont passés par l'ESIGELEC et repartis (encore un « raté de peu », voir section 1). **Implémenté** (`Game.ts::populateEsigelecHall`/`talkToGeoffrey`) : posé dans le coin salon du Hall d'entrée, mais seulement une fois que Poulpette a lu la note sur la table du Premier appartement (`capNormandie.step >= 3`) — avant ça, personne dans la pièce. Son dialogue (5 répliques) révèle que chatChoux et Choupisson viennent tout juste de finir leurs études à l'ESIGELEC et ne sont donc plus là ; ça passe `capNormandie.step` à 4 et clôt ce tronçon de la quête. Répété ensuite, il n'a plus qu'une réplique de regret. Placeholder marron foncé, yeux beige clair. Aucune autre fonction : ne pas lui inventer de quête ou de commerce sans que l'utilisateur ne le précise. |
+| **Yoann** | Normandie (Boucherie de Yoann, sud-ouest, intérieur `boucherie`) | Tenancier de la Boucherie de Yoann ; ami de chatChoux et Choupisson | Un humain, chapeau melon noir, un peu enrobé. Un homme vraiment adorable. **Implémenté** (`Game.ts::populateBoucherie`/`talkToYoann`) : posé derrière l'étale, dans l'arrière-boutique (jamais accessible, Poulpette lui parle par-dessus le comptoir). La Boucherie n'est accessible qu'une fois le DST de math de chatChoux récupéré (voir section 4 et 6). Même discours que Geoffrey : Poulpette lui décrit chatChoux et Choupisson, il répond que ça fait longtemps qu'il ne les a pas vus, puis offre à Poulpette une **terrine** — objet légendaire (voir section 3). Reparlé ensuite, il s'excuse d'avoir des clients. Placeholder noir (chapeau), yeux beige clair. Aucune autre fonction : ne pas lui inventer de commerce ou de quête sans que l'utilisateur ne le précise. |
 | **Vaches** | Normandie (champ au sud-est) | PNJ animaux d'ambiance, collectifs | **Implémentées** (3, `Game.ts::populateNormandie`) : errent dans leur enclos sans jamais en sortir, ne font que meuh — aucune quête, pur décor vivant. Symbole d'ambiance normande explicitement voulu par l'utilisateur. |
-| **Dédé** | Normandie (Rotomagus, intérieur `rotomagus`) | Serveur du Rotomagus ; révèle la piste du Luxembourg | Un humain, serveur grand et dégingandé, gilet gris anthracite. **Implémenté** (`Game.ts::populateRotomagus`/`talkToDede`) : posé dans la salle, toujours présent une fois la porte débloquée (comme Yoann). Poulpette lui décrit ChatChoux et Choupisson ; il se souvient les avoir entendus dire que c'était leur dernier repas ici en tant qu'étudiants, avant de partir à l'étranger — et qu'il a entendu **Choupisson** (et lui seul) parler du Luxembourg ; de ChatChoux, aucune nouvelle, elle reste un mystère total jusqu'à Petit-Choupisson (voir plus bas). Une fois son dialogue terminé (9 répliques), un bus apparaît entre le Rotomagus et l'enclos des Vaches (`Normandie.ts::unlockBus`). Reparlé ensuite, une seule réplique de regret. Placeholder gris foncé (le gilet), yeux beige clair (mêmes teintes que Yoann). |
+| **Dédé** | Normandie (Rotomagus, intérieur `rotomagus`) | Serveur du Rotomagus ; révèle la piste du Luxembourg | Un humain, serveur grand et dégingandé, gilet gris anthracite. **Implémenté** (`Game.ts::populateRotomagus`/`talkToDede`) : posé dans la salle, toujours présent une fois la porte débloquée (comme Yoann). Poulpette lui décrit chatChoux et Choupisson ; il se souvient les avoir entendus dire que c'était leur dernier repas ici en tant qu'étudiants, avant de partir à l'étranger — et qu'il a entendu **Choupisson** (et lui seul) parler du Luxembourg ; de chatChoux, aucune nouvelle, elle reste un mystère total jusqu'à Petit-Choupisson (voir plus bas). Une fois son dialogue terminé (9 répliques), un bus apparaît entre le Rotomagus et l'enclos des Vaches (`Normandie.ts::unlockBus`). Reparlé ensuite, une seule réplique de regret. Placeholder gris foncé (le gilet), yeux beige clair (mêmes teintes que Yoann). |
 | **Charel** | Luxembourg-Ville (Clausen, intérieur `clausenBar`) | Barman de Clausen | Un humain, jeune barman, cheveux noirs bien coiffés. **Implémenté** (`Game.ts::populateClausenBar`/`talkToCharel`) : posé derrière le comptoir (arrière-comptoir jamais accessible, même principe que Yoann/Dédé), toujours là (Clausen est ouvert dès le début). Parle en luxembourgeois ; Poulpette ne comprend rien et le laisse tranquille — pur décor, aucune quête ni objet donné en dialogue. C'est sur une table au fond de la salle, pas par Charel, que Poulpette trouve la veste de Choupisson et la clé de l'appartement miteux (voir section 3 et 6). Placeholder noir (les cheveux), yeux beige clair. |
-| **Petit-Choupisson** | Luxembourg-Ville (Belval) | Ami de Poulpette et de Choupisson, croisé en chemin | Un jeune hérisson trapu (un animal, comme la Petite chouette), ami de Poulpette et de Choupisson, piquants brun clair ébouriffés, toujours un peu pressé. **Implémenté** (`Game.ts::populateBelval`/`talkToPetitChoupisson`) : n'apparaît qu'une fois la note « Stage terminé ! » lue dans la chambre de l'Appartement miteux (`capLuxembourg.step >= 3`). Il revient de DLR (là où était ChatChoux — première fois que sa destination est révélée dans le jeu) et commence à en dire plus, mais Poulpette l'interrompt, déjà décidée à partir pour l'Allemagne, et repart sans le laisser finir. Reparlé ensuite, une seule réplique amusée. Placeholder brun clair (les piquants), yeux marron foncé. **Dernière carte (à implémenter)** : on le retrouve aussi dans la **deuxième chambre** de la maison de ChatChoux et Choupisson (Est de la Moselle frontalière, voir section 4) et il **disparaît de Belval** (voir section 6 pour la condition). Dialogues de la dernière carte : absents du brouillon, **écrits et validés par l'utilisateur** (section 6). |
-| **Christof** | DLR (Laboratoire mécatronique, intérieur) — **implémenté (placeholders)** | Ancien chef de stage de ChatChoux ; n'aide Poulpette qu'en échange d'un coup de main, puis révèle la piste d'Audun-le-Tiche | Un humain allemand, rigolo. Parle anglais, en phrases courtes et claires : la barrière de langue vient du côté de Poulpette (qui « baragouine un peu l'anglais »), jamais de lui. Posé dans le labo, près du grand bras robotique (*proposition, pas validée par l'utilisateur*). **Enchaînement (version de l'utilisateur, répliques non écrites)** : Poulpette lui demande dans un anglais approximatif (« Dou you no ife chatChoux ize ici ? ») ; il rigole — elle ne parle pas très bien anglais — et veut bien l'aider à condition qu'elle règle le souci de **Kehrbot** et de **Chariot fou**. Une fois la carte nettoyée de ces monstres, il dit qu'**Anaelle** (ChatChoux, voir plus bas) était sa stagiaire, super compétente, qu'elle l'aimait bien, et qu'elle a fini son stage et est partie avec Choupisson à **Audun-le-Tiche**. Poulpette se dit que c'est sans doute ce que Petit-Choupisson voulait dire avant qu'elle le coupe. Aucune autre fonction : pas de commerce, pas de quête annexe. |
-| **Propriétaire** | Audun-le-Tiche (Dernier appartement, intérieur) — **implémenté (placeholders)** | Propriétaire du Dernier appartement ; donne la clé de la boîte aux lettres, d'où vient la piste de Majorque | Un humain, un homme d'un certain âge, bourru mais attachant, gilet de laine et trousseau de clés à la ceinture. **Nom figé : « Propriétaire », sans prénom** (décision de l'utilisateur). Tic de langage : « Hmm, hmm. » en début de réplique. Poulpette lui décrit ChatChoux et Choupisson ; il répond qu'ils ont rendu l'appartement, puis lui **donne la clé de la boîte aux lettres** (directement, en fin de dialogue). Il ne révèle pas lui-même Majorque : c'est la lettre de l'hôtel qui s'en charge (section 6). Après la lettre, une réplique d'encouragement en boucle. Aucune autre fonction : pas de commerce. |
-| **Bébé-Poulpette** | Port de Sóller (Hôtel 5 étoiles, chambre 44) — **implémentée (placeholders)** | Petite sœur de Poulpette ; annonce la destination finale et accompagne Poulpette | Une petite poulpette **orange** (Poulpette est blanche), la **petite sœur** de Poulpette. Elles sont super contentes de se retrouver. Elle apprend à Poulpette que ChatChoux et Choupisson sont rentrés un peu avant elle dans l'est de la Moselle frontalière, et propose de rentrer ensemble : fondu vers la dernière carte. N'apparaît plus dans la chambre 44 si Poulpette y retourne. Voix (validée) : très enjouée, appelle Poulpette « grande sœur », ponctue d'un « bloup ! ». Dit que ChatChoux et Choupisson ont **quitté l'île avant elle**. Présente dès l'arrivée (hôtel et chambre 44 sont ouverts dès le début). **Dernière carte (à implémenter)** : elle se tient dans la **chambre de ChatChoux et Choupisson** (Est de la Moselle frontalière) et dit à Poulpette, quand celle-ci lui parle, qu'elle **espère que Poulpette va rester longtemps**. Répliques absentes du brouillon, **écrites et validées par l'utilisateur** (section 6). |
+| **Petit-Choupisson** | Luxembourg-Ville (Belval) | Ami de Poulpette et de Choupisson, croisé en chemin | Un jeune hérisson trapu (un animal, comme la Petite chouette), ami de Poulpette et de Choupisson, piquants brun clair ébouriffés, toujours un peu pressé. **Implémenté** (`Game.ts::populateBelval`/`talkToPetitChoupisson`) : n'apparaît qu'une fois la note « Stage terminé ! » lue dans la chambre de l'Appartement miteux (`capLuxembourg.step >= 3`). Il revient de DLR (là où était chatChoux — première fois que sa destination est révélée dans le jeu) et commence à en dire plus, mais Poulpette l'interrompt, déjà décidée à partir pour l'Allemagne, et repart sans le laisser finir. Reparlé ensuite, une seule réplique amusée. Placeholder brun clair (les piquants), yeux marron foncé. **Dernière carte (à implémenter)** : on le retrouve aussi dans la **deuxième chambre** de la maison de chatChoux et Choupisson (Est de la Moselle frontalière, voir section 4) et il **disparaît de Belval** (voir section 6 pour la condition). Dialogues de la dernière carte : absents du brouillon, **écrits et validés par l'utilisateur** (section 6). |
+| **Christof** | DLR (Laboratoire mécatronique, intérieur) — **implémenté (placeholders)** | Ancien chef de stage de chatChoux ; n'aide Poulpette qu'en échange d'un coup de main, puis révèle la piste d'Audun-le-Tiche | Un humain allemand, rigolo. Parle anglais, en phrases courtes et claires : la barrière de langue vient du côté de Poulpette (qui « baragouine un peu l'anglais »), jamais de lui. Posé dans le labo, près du grand bras robotique (*proposition, pas validée par l'utilisateur*). **Enchaînement (version de l'utilisateur, répliques non écrites)** : Poulpette lui demande dans un anglais approximatif (« Dou you no ife chatChoux ize ici ? ») ; il rigole — elle ne parle pas très bien anglais — et veut bien l'aider à condition qu'elle règle le souci de **Kehrbot** et de **Chariot fou**. Une fois la carte nettoyée de ces monstres, il dit qu'**Anaelle** (chatChoux, voir plus bas) était sa stagiaire, super compétente, qu'elle l'aimait bien, et qu'elle a fini son stage et est partie avec Choupisson à **Audun-le-Tiche**. Poulpette se dit que c'est sans doute ce que Petit-Choupisson voulait dire avant qu'elle le coupe. Aucune autre fonction : pas de commerce, pas de quête annexe. |
+| **Propriétaire** | Audun-le-Tiche (Dernier appartement, intérieur) — **implémenté (placeholders)** | Propriétaire du Dernier appartement ; donne la clé de la boîte aux lettres, d'où vient la piste de Majorque | Un humain, un homme d'un certain âge, bourru mais attachant, gilet de laine et trousseau de clés à la ceinture. **Nom figé : « Propriétaire », sans prénom** (décision de l'utilisateur). Tic de langage : « Hmm, hmm. » en début de réplique. Poulpette lui décrit chatChoux et Choupisson ; il répond qu'ils ont rendu l'appartement, puis lui **donne la clé de la boîte aux lettres** (directement, en fin de dialogue). Il ne révèle pas lui-même Majorque : c'est la lettre de l'hôtel qui s'en charge (section 6). Après la lettre, une réplique d'encouragement en boucle. Aucune autre fonction : pas de commerce. |
+| **Bébé-Poulpette** | Port de Sóller (Hôtel 5 étoiles, chambre 44) — **implémentée (placeholders)** | Petite sœur de Poulpette ; annonce la destination finale et accompagne Poulpette | Une petite poulpette **orange** (Poulpette est blanche), la **petite sœur** de Poulpette. Elles sont super contentes de se retrouver. Elle apprend à Poulpette que chatChoux et Choupisson sont rentrés un peu avant elle dans l'est de la Moselle frontalière, et propose de rentrer ensemble : fondu vers la dernière carte. N'apparaît plus dans la chambre 44 si Poulpette y retourne. Voix (validée) : très enjouée, appelle Poulpette « grande sœur », ponctue d'un « bloup ! ». Dit que chatChoux et Choupisson ont **quitté l'île avant elle**. Présente dès l'arrivée (hôtel et chambre 44 sont ouverts dès le début). **Dernière carte (à implémenter)** : elle se tient dans la **chambre de chatChoux et Choupisson** (Est de la Moselle frontalière) et dit à Poulpette, quand celle-ci lui parle, qu'elle **espère que Poulpette va rester longtemps**. Répliques absentes du brouillon, **écrites et validées par l'utilisateur** (section 6). |
 | **Serveuse** *(nom du rôle)* | Port de Sóller (Restaurant de paëlla, intérieur) — **implémentée (placeholders)** | Gag du restaurant : fait fuir Poulpette | Une serveuse humaine. Devant la paëlla de poulet posée sur la table, elle s'exclame : « Oh, mon prochain repas ! Viens là, dans mon assiette ! » ; Poulpette prend peur et s'enfuit. Aucune autre fonction. Ton validé : blague de serveuse gourmande, pas une menace ; clin d'œil rassurant si Poulpette revient (section 6). |
-| **ChatChoux** | Est de la Moselle frontalière (maison de ChatChoux et Choupisson, **grand salon**) — **à implémenter, en dernier** | Le but ultime du jeu, enfin retrouvée ; fin du jeu | Une **humaine** (une femme), en couple avec Choupisson ; Christof l'appelle « Anaelle » (voir plus bas). Dans le salon avec Choupisson, **super contente** de voir Poulpette. Avec lui, elle raconte ses aventures de jeunesse et dit qu'ils sont **enfin heureux dans leur foyer** ; la discussion se termine sur l'écran « Fin » (section 6) ; après quoi ils ont une réplique de boucle. Apparence : à dessiner d'après une **photo fournie par l'utilisateur** (voir section 4 et ROADMAP.md). Dialogues absents du brouillon, **écrits et validés par l'utilisateur** (section 6). Placeholder à choisir (couleur à définir). |
-| **Choupisson** | Est de la Moselle frontalière (maison de ChatChoux et Choupisson, **grand salon**) — **à implémenter, en dernier** | Le but ultime du jeu, enfin retrouvé ; fin du jeu | Un **humain** (un homme), en couple avec ChatChoux. **Tête en l'air** : il a oublié sa veste et sa clé dans un bar de Clausen (voir section 3). Même scène que ChatChoux (un seul échange avec le couple, les deux se tiennent côte à côte dans le salon). Apparence : à dessiner d'après la **photo de l'utilisateur**, comme ChatChoux. Dialogues absents du brouillon, **écrits et validés par l'utilisateur** (section 6). |
+| **chatChoux** | Est de la Moselle frontalière (maison de chatChoux et Choupisson, **grand salon**) — **à implémenter, en dernier** | Le but ultime du jeu, enfin retrouvée ; fin du jeu | Une **humaine** (une femme), en couple avec Choupisson ; Christof l'appelle « Anaelle » (voir plus bas). Dans le salon avec Choupisson, **super contente** de voir Poulpette. Avec lui, elle raconte ses aventures de jeunesse et dit qu'ils sont **enfin heureux dans leur foyer** ; la discussion se termine sur l'écran « Fin » (section 6) ; après quoi ils ont une réplique de boucle. Apparence : à dessiner d'après une **photo fournie par l'utilisateur** (voir section 4 et ROADMAP.md). Dialogues absents du brouillon, **écrits et validés par l'utilisateur** (section 6). Placeholder à choisir (couleur à définir). |
+| **Choupisson** | Est de la Moselle frontalière (maison de chatChoux et Choupisson, **grand salon**) — **à implémenter, en dernier** | Le but ultime du jeu, enfin retrouvé ; fin du jeu | Un **humain** (un homme), en couple avec chatChoux. **Tête en l'air** : il a oublié sa veste et sa clé dans un bar de Clausen (voir section 3). Même scène que chatChoux (un seul échange avec le couple, les deux se tiennent côte à côte dans le salon). Apparence : à dessiner d'après la **photo de l'utilisateur**, comme chatChoux. Dialogues absents du brouillon, **écrits et validés par l'utilisateur** (section 6). |
 
-Geoffrey, Yoann, Dédé, Charel, Christof, le Propriétaire, la Serveuse, ChatChoux et Choupisson sont les PNJ **humains** du jeu — jusqu'ici les
+Geoffrey, Yoann, Dédé, Charel, Christof, le Propriétaire, la Serveuse, chatChoux et Choupisson sont les PNJ **humains** du jeu — jusqu'ici les
 PNJ étaient des espèces animales (Guilis, chouette, hérisson de Belval) sans lien
 affiché avec le monde réel. Normandie, Luxembourg-Ville et DLR introduisent
 délibérément des humains, cohérent avec leur cadre « ailleurs » plus
 terre-à-terre que la Mer des Bulles (voir section 4).
 
-### ChatChoux et Choupisson
+### chatChoux et Choupisson
 
 Les deux ami·es que Poulpette cherche à retrouver — le but ultime de toute
-son aventure (voir section 1). **ChatChoux** est une humaine (une femme), **Choupisson**
+son aventure (voir section 1). **chatChoux** est une humaine (une femme), **Choupisson**
 est un humain (un homme), et ils forment un couple. Ils ne sont pas des PNJ
 de carte avant la dernière : **le joueur ne les voit qu'à la toute fin du
 jeu**, jamais avant. D'ici là, ils n'existent que par leur absence :
@@ -286,24 +286,24 @@ leur seule scène : ils sont PNJ de la dernière carte uniquement, et leur
 discussion avec Poulpette déclenche l'écran de fin « Fin ». Ils ont
 une chambre avec un lit king size, des photos partout et une étagère à
 souvenirs (celle du couple), un **bureau** où trônent le **PC fixe noir de
-Choupisson** et le **PC portable gris de ChatChoux**, et une **chambre
+Choupisson** et le **PC portable gris de chatChoux**, et une **chambre
 d'ami aux couleurs de la mer** pour Poulpette. Devant la maison : une
 **Renault Captur grise** et une **Peugeot 208 anthracite**, décor non
 tapable (voir section 4 ; le brouillon ne
 dit pas laquelle est à qui). Leur **apparence** sera
 dessinée **en dernier**, d'après une **photo de l'utilisateur** (consigne du
 brouillon : l'agent la lui demande avant de dessiner, voir ROADMAP.md).
-**Contrainte de continuité** : ChatChoux et Choupisson étant des humains, ne
+**Contrainte de continuité** : chatChoux et Choupisson étant des humains, ne
 pas remettre de motifs de chat ou de chouette dans leur maison (les photos
 de l'étagère à souvenirs et des murs montrent des humains).
 
-**Ce que DLR ajoute (implémenté, voir section 4 et 6)** : ChatChoux y a
+**Ce que DLR ajoute (implémenté, voir section 4 et 6)** : chatChoux y a
 fait son stage, sous la direction de **Christof**, qui la connaît sous le
 prénom **Anaelle** (sa stagiaire, super compétente, qui l'aimait bien).
 Elle a logé dans l'**AirBnb humide** pendant ce
 stage, puis est repartie avec Choupisson pour Audun-le-Tiche. **Anaelle**
-est le prénom de ChatChoux, tel que Christof le dit : dans le jeu
-et pour Poulpette, elle reste **ChatChoux** (interprétation de la
+est le prénom de chatChoux, tel que Christof le dit : dans le jeu
+et pour Poulpette, elle reste **chatChoux** (interprétation de la
 version de l'utilisateur, à lui faire confirmer). Ils restent invisibles
 pour le joueur.
 
@@ -429,10 +429,10 @@ attendant sa réécriture.
 
 | Nom (id) | Où le trouver | Rôle |
 | --- | --- | --- |
-| **DST de math de ChatChoux** (`dst_math`) | Sur le bureau du prof, dans **Devoir surveillé** (ESIGELEC, Normandie — voir section 4) | 1 des 3 objets uniques légendaires de la première amélioration de la maison. **Implémenté** : tap sur le bureau pour le récupérer (une seule fois). Débloque aussi la porte de la Boucherie de Yoann (voir section 4). |
+| **DST de math de chatChoux** (`dst_math`) | Sur le bureau du prof, dans **Devoir surveillé** (ESIGELEC, Normandie — voir section 4) | 1 des 3 objets uniques légendaires de la première amélioration de la maison. **Implémenté** : tap sur le bureau pour le récupérer (une seule fois). Débloque aussi la porte de la Boucherie de Yoann (voir section 4). |
 | **Terrine de Yoann** (`terrine`) | Offerte par **Yoann**, dans la **Boucherie de Yoann** (Normandie — voir section 4) | 1 des 3 objets uniques légendaires de la première amélioration de la maison. **Implémenté** : Yoann l'offre la première fois qu'on lui parle (une seule fois). |
 | **Veste de Choupisson** (`veste_choupisson`) | Sur la table du fond de **Clausen** (Luxembourg-Ville — voir section 4), avec la clé | Objet unique légendaire, **ramassé en même temps que la clé de l'appartement miteux** (même tap, une seule fois ; une sauvegarde qui a déjà la clé la reçoit au chargement). Pas encore de sprite (pastille de couleur). |
-| **PC avec Minecraft** (`pc_minecraft`, id retenu) — **implémenté (placeholders)** | Dans l'**AirBnb humide** (DLR — voir section 4), sur le bureau (tap pour le récupérer, une seule fois — mécanique déduite des autres objets légendaires) | Objet unique légendaire de la carte DLR : l'ordinateur de ChatChoux pendant son stage. Aucun autre rôle précisé par l'utilisateur (il ne débloque pas de porte comme le DST et la terrine). |
+| **PC avec Minecraft** (`pc_minecraft`, id retenu) — **implémenté (placeholders)** | Dans l'**AirBnb humide** (DLR — voir section 4), sur le bureau (tap pour le récupérer, une seule fois — mécanique déduite des autres objets légendaires) | Objet unique légendaire de la carte DLR : l'ordinateur de chatChoux pendant son stage. Aucun autre rôle précisé par l'utilisateur (il ne débloque pas de porte comme le DST et la terrine). |
 | **Plant de tomate cerise** (`plant_tomate_cerise`, id retenu) — **implémenté (placeholders)** | **Carrefour** (Audun-le-Tiche — voir section 4), au rayon jardinerie (tap pour le récupérer, une seule fois) | Objet unique légendaire de la carte Audun-le-Tiche. Aucun autre rôle précisé par l'utilisateur. |
 | **Paëlla de poulet** (`paella_poulet`, id retenu) — **implémentée (placeholders)** | Sur une table du **Restaurant de paëlla** (Port de Sóller — voir section 4) | Objet unique légendaire de la carte Port de Sóller. Poulpette la prend en tapant la table, **puis** la Serveuse s'écrie « Oh, mon prochain repas ! » et Poulpette s'enfuit, paëlla en main — ainsi le gag n'empêche pas de récupérer l'objet (validé). Aucun autre rôle précisé. |
 
@@ -453,10 +453,10 @@ par palier de 3).
 **Est de la Moselle frontalière (dernière carte) : aucun nouvel objet, aucun
 objet légendaire** (décision de l'utilisateur). Rien à ramasser dans la
 maison ni le jardin : le mobilier, les PC (celui de Choupisson, noir, fixe ;
-celui de ChatChoux, gris, portable), les étagères à souvenirs, le pommier et
+celui de chatChoux, gris, portable), les étagères à souvenirs, le pommier et
 le reste sont du **décor** (éventuellement tapable, section 4). Le total des
 légendaires reste à 6. **Décision de l'utilisateur (03/10/2026)** : le **PC avec Minecraft** de
-DLR (« l'ordinateur de ChatChoux pendant son stage ») n'est **pas lié** au PC
+DLR (« l'ordinateur de chatChoux pendant son stage ») n'est **pas lié** au PC
 portable gris du bureau : ne jamais établir de lien entre les deux dans les
 textes ni les assets.
 
@@ -505,7 +505,7 @@ sent bon le sel » — encore un peu vide, mais déjà chez elle.
 Un troisième objet mural, tapable comme le lit et l'établi : **la photo**
 (le cadre doré déjà peint sur `map_maison.png`, à repeindre par le
 pixel-artist en portrait plutôt qu'en trèfle). C'est une photo de Poulpette
-avec ChatChoux et Choupisson (deux humains, un couple). Avant que la Grosse Marmotte n'y fasse
+avec chatChoux et Choupisson (deux humains, un couple). Avant que la Grosse Marmotte n'y fasse
 allusion (fin de « Cap sur l'île du Dodo »), la taper affiche un texte
 neutre qui nomme simplement les deux ami·es. Une fois l'indice de la
 Marmotte donné, le tap suivant déclenche le souvenir qui lance la quête
@@ -515,7 +515,7 @@ Marmotte donné, le tap suivant déclenche le souvenir qui lance la quête
 
 Troisième carte du jeu, et la première fois que le mécanisme « raté de peu »
 (voir section 1) se concrétise pour de vrai : Poulpette y arrive en suivant
-la piste de ChatChoux et Choupisson, après la révélation de la Grosse
+la piste de chatChoux et Choupisson, après la révélation de la Grosse
 Marmotte à la fin de l'île du Dodo. Une carte volontairement **très grande**
 (60×44 tuiles, contre 40×24 pour l'île des Guilis), au style « Normandie
 côtière ».
@@ -553,12 +553,12 @@ carte, volontairement très grande, se sente divisée en zones distinctes.
 
 | Nom | Position | Description |
 | --- | --- | --- |
-| **Premier appartement** | Centre de la carte | **L'ancien appartement de ChatChoux et Choupisson** (pas celui de Poulpette), désormais vide — c'est là qu'elle pense d'abord les trouver en arrivant. **Intérieur jouable** (`ApartmentInterior.ts`, carte `appartement`) : même taille que la maison de Poulpette au niveau 1 (demande utilisateur). Murs blancs, canapé anthracite, meuble télé gris avec une petite télé noire, table blanche. Sur la table, une note tapable (« Diplôme ESIGELEC — à récupérer ! ») qui pousse Poulpette vers l'ESIGELEC. |
+| **Premier appartement** | Centre de la carte | **L'ancien appartement de chatChoux et Choupisson** (pas celui de Poulpette), désormais vide — c'est là qu'elle pense d'abord les trouver en arrivant. **Intérieur jouable** (`ApartmentInterior.ts`, carte `appartement`) : même taille que la maison de Poulpette au niveau 1 (demande utilisateur). Murs blancs, canapé anthracite, meuble télé gris avec une petite télé noire, table blanche. Sur la table, une note tapable (« Diplôme ESIGELEC — à récupérer ! ») qui pousse Poulpette vers l'ESIGELEC. |
 | **ESIGELEC** | Nord, entre la mer et l'appartement | École d'ingénieurs. On y entre par un **Hall d'entrée** (`EsigelecHallInterior.ts`, carte `esigelecHall`) avant d'atteindre la salle de DST de math **Devoir surveillé**. Poulpette y croise **Geoffrey** (voir section 2), une fois la note de l'appartement lue. |
 | **Hall d'entrée** | Intérieur d'ESIGELEC, entre la porte de la rue et Devoir surveillé | **Intérieur jouable** (carte `esigelecHall`, 16×10 tuiles). Le mur sud (côté porte de la rue) est **vitré** (`Tile.GlassWall`) — un hall d'école qui laisse entrer la lumière. Un coin salon de chaque côté : petite table entourée de 4 chaises (`Tile.LoungeTable`/`Tile.Chair`), « style école d'ingénieurs en 2015 ». Porte au mur nord vers Devoir surveillé, sortie au mur sud vers Normandie. **Geoffrey** s'y tient, entre les deux coins salon, une fois que Poulpette a lu la note de l'appartement (voir section 2 et 6). |
-| **Devoir surveillé** | Intérieur d'ESIGELEC, au-delà du Hall d'entrée | **Intérieur jouable** (`DevoirSurveilleInterior.ts`, carte `devoirSurveille`) : la salle de DST de math où se déroulent les contrôles, pupitres en rangées, bureau du prof à l'avant. Sur le bureau, Poulpette récupère le **DST de math de ChatChoux** (objet légendaire, voir section 3). |
-| **Rotomagus** | Nord-est | **Intérieur jouable** (`RotomagusInterior.ts`, carte `rotomagus`, 20×13 tuiles — plus grand que la maison de Poulpette). Un restaurant chaleureux : de grands frigos à viande contre le mur gauche (`Tile.MeatFridge`), plusieurs tables doubles pour les clients au centre (`Tile.DinerTable`/`Tile.Chair`). **N'est accessible qu'une fois la terrine de Yoann récupérée** (voir section 3 et 6) — avant ça, sa porte reste fermée comme le reste. C'est là que Poulpette retrouve la piste de ChatChoux et Choupisson (voir section 1 et 6) : **Dédé**, le serveur, révèle la piste du Luxembourg, et un bus apparaît ensuite entre le Rotomagus et l'enclos des Vaches (`Normandie.ts::unlockBus`). |
-| **Boucherie de Yoann** | Sud-ouest | **Intérieur jouable** (`BoucherieInterior.ts`, carte `boucherie`, même taille que la maison de Poulpette au niveau 1), tenue par **Yoann** (voir section 2). Un étale (présentoir) barre toute la largeur de la pièce en horizontal : l'arrière-boutique (où se tient Yoann) n'est jamais accessible, Poulpette lui parle par-dessus le comptoir. **N'est accessible qu'une fois le DST de math de ChatChoux récupéré** (voir section 3 et 6). |
+| **Devoir surveillé** | Intérieur d'ESIGELEC, au-delà du Hall d'entrée | **Intérieur jouable** (`DevoirSurveilleInterior.ts`, carte `devoirSurveille`) : la salle de DST de math où se déroulent les contrôles, pupitres en rangées, bureau du prof à l'avant. Sur le bureau, Poulpette récupère le **DST de math de chatChoux** (objet légendaire, voir section 3). |
+| **Rotomagus** | Nord-est | **Intérieur jouable** (`RotomagusInterior.ts`, carte `rotomagus`, 20×13 tuiles — plus grand que la maison de Poulpette). Un restaurant chaleureux : de grands frigos à viande contre le mur gauche (`Tile.MeatFridge`), plusieurs tables doubles pour les clients au centre (`Tile.DinerTable`/`Tile.Chair`). **N'est accessible qu'une fois la terrine de Yoann récupérée** (voir section 3 et 6) — avant ça, sa porte reste fermée comme le reste. C'est là que Poulpette retrouve la piste de chatChoux et Choupisson (voir section 1 et 6) : **Dédé**, le serveur, révèle la piste du Luxembourg, et un bus apparaît ensuite entre le Rotomagus et l'enclos des Vaches (`Normandie.ts::unlockBus`). |
+| **Boucherie de Yoann** | Sud-ouest | **Intérieur jouable** (`BoucherieInterior.ts`, carte `boucherie`, même taille que la maison de Poulpette au niveau 1), tenue par **Yoann** (voir section 2). Un étale (présentoir) barre toute la largeur de la pièce en horizontal : l'arrière-boutique (où se tient Yoann) n'est jamais accessible, Poulpette lui parle par-dessus le comptoir. **N'est accessible qu'une fois le DST de math de chatChoux récupéré** (voir section 3 et 6). |
 
 Le Premier appartement, ESIGELEC, la Boucherie de Yoann et le Rotomagus ont
 tous les quatre un intérieur jouable (demande explicite de l'utilisateur :
@@ -657,7 +657,7 @@ de la chambre remonte à l'entrée (pas directement à Luxembourg-Ville).
 
 Cinquième carte du jeu, suite du point de choix ouvert à la Gare centrale de
 Luxembourg-Ville (voir section 6). Poulpette y arrive en bus, à la recherche
-de ChatChoux. Aussi grande que Normandie (60×44 tuiles).
+de chatChoux. Aussi grande que Normandie (60×44 tuiles).
 
 ✅ **Implémenté avec des placeholders (aucun sprite, dialogues provisoires marqués `TODO(narrative)` dans le code).** Tout ce qui
 suit est écrit d'après la version de l'utilisateur (`brouillon-histoire.md`,
@@ -686,7 +686,7 @@ d'Audun-le-Tiche.
 | --- | --- | --- |
 | **Laboratoire mécatronique** | Centre-nord (choix par défaut, l'utilisateur n'a pas précisé) | **Ouvert dès le début.** Façade en béton brut, grandes baies vitrées, **porte au milieu de la façade sud**, seul bâtiment du site avec une enseigne. **Intérieur jouable (laboMecatronique, 20×13)** : sol de béton lisse avec des bandes jaunes de sécurité, un grand bras robotique au milieu, une imprimante 3D, un tableau blanc plein de formules et de petits dessins de robots, une vitrine où traîne un Kehrbot démonté, une cafetière allemande. **Christof** s'y tient, près du bras robotique *(proposition)*. |
 | **Arrêt de bus** *(proposition)* | Sud-est de la carte, à l'opposé de la route | **Pas un bâtiment** : une zone ouverte, comme la Gare centrale de Luxembourg-Ville. C'est là que Poulpette arrive et repart (bus présent en permanence, comme à la Gare centrale). |
-| **AirBnb humide** | Non précisée par l'utilisateur | Bâtiment accessible : la **location de ChatChoux pendant son stage**. Sa **clé** se trouve sur la table de pique-nique, dehors, à côté du Laboratoire mécatronique — la porte reste donc fermée tant que la clé n'est pas en poche (même principe que l'Appartement miteux, déduit de cette clé ; à confirmer). Intérieur non décrit par l'utilisateur, hormis l'objet légendaire qu'on y trouve : le **PC avec Minecraft** (voir section 3). |
+| **AirBnb humide** | Non précisée par l'utilisateur | Bâtiment accessible : la **location de chatChoux pendant son stage**. Sa **clé** se trouve sur la table de pique-nique, dehors, à côté du Laboratoire mécatronique — la porte reste donc fermée tant que la clé n'est pas en poche (même principe que l'Appartement miteux, déduit de cette clé ; à confirmer). Intérieur non décrit par l'utilisateur, hormis l'objet légendaire qu'on y trouve : le **PC avec Minecraft** (voir section 3). |
 | **Table de pique-nique** | Dehors, à côté du Laboratoire mécatronique | **Pas un bâtiment** : un élément de décor tapable, où Poulpette trouve la **clé de l'AirBnb humide** (voir section 3). |
 
 Chaque bâtiment accessible a sa porte au centre de son mur sud, comme
@@ -807,14 +807,14 @@ game-master.
 - **Accès** : hôtel, chambre 44 et restaurant sont **ouverts dès l'arrivée**,
   sans nettoyer la carte (contrairement à DLR) : les monstres restent
   facultatifs.
-- **ChatChoux et Choupisson ont quitté l'île avant Bébé-Poulpette**, pour
+- **chatChoux et Choupisson ont quitté l'île avant Bébé-Poulpette**, pour
   rentrer dans l'est de la Moselle frontalière ; d'où son « rentrons
   ensemble ».
 - **Le gag de la Serveuse** : « mon prochain repas » est une blague de
   serveuse gourmande, pas une menace. Clin d'œil rassurant si Poulpette
   revient (section 6).
 - **« Rentrer »** vers l'est de la Moselle frontalière : c'est la « nouvelle
-  maison » de ChatChoux et Choupisson, pas la maison de Poulpette (sur l'île
+  maison » de chatChoux et Choupisson, pas la maison de Poulpette (sur l'île
   des Guilis). Éviter « chez nous » dans les dialogues avant la dernière
   carte.
 - **Dernier trajet** : fondu direct vers la dernière carte, sans bus ni Bato.
@@ -826,7 +826,7 @@ game-master.
 
 ### Est de la Moselle frontalière
 
-Huitième et **dernière carte** du jeu : la maison de ChatChoux et
+Huitième et **dernière carte** du jeu : la maison de chatChoux et
 Choupisson, où le fil rouge se referme (voir section 1). Poulpette y arrive
 **par fondu direct depuis la chambre 44**, avec Bébé-Poulpette (voir
 section 5 et 6). **Très grande** : l'utilisateur demande de ne pas lésiner
@@ -853,7 +853,7 @@ le brouillon dit seulement « de magnifiques maisons »)*.
 
 **Taille de la carte extérieure : 72×52 cases de 32 px** (2304×1664 px,
 contre 60×44 pour Normandie, la plus grande jusqu'ici). Contient la rivière,
-les maisons magnifiques et **la maison de ChatChoux et Choupisson avec ses
+les maisons magnifiques et **la maison de chatChoux et Choupisson avec ses
 deux voitures devant** : une **Renault Captur grise** et une **Peugeot 208
 anthracite** (décision de l'utilisateur ; **solides et tapables**, posées
 devant la porte, voir « Décors tapables » plus bas ; le brouillon ne dit pas
@@ -870,7 +870,7 @@ nord et sud (dessinées, **non solides** : on peut en descendre dans l'eau). Le
 reste de la rivière reste franchissable à gué, en ralentissant, jamais
 bloquante. **Positions (validées)** : arrivée de
 Poulpette à l'ouest sur un chemin (vers la case (6, 26)), rivière au centre,
-maison de ChatChoux et Choupisson vers l'est, porte au centre du mur sud
+maison de chatChoux et Choupisson vers l'est, porte au centre du mur sud
 (convention `addDoor`, vers la case (50, 26)).
 
 **Arrêt de bus (décidé : il existe, actif seulement après la fin)** : un
@@ -886,20 +886,20 @@ porte) pour ne pas gâcher la scène du salon. Conséquence : une fois la fin
 vue, Petit-Choupisson reste **absent de Belval** (`capMajorque.step >= 5`),
 ce qui est cohérent : il est dans la deuxième chambre.
 
-**Maison de ChatChoux et Choupisson** : une très grande maison, **toutes les
+**Maison de chatChoux et Choupisson** : une très grande maison, **toutes les
 pièces sont visitables** (aucune pièce verrouillée : pas de clé, pas de
 `DoorClosed`). Elle a **un seul bâtiment accessible sur la carte**. On entre
 **par le grand salon**.
 
 | Pièce (id validé) | Taille (cases de 32 px / pixels) | Contenu | Portes et liaisons |
 | --- | --- | --- | --- |
-| **Grand salon** (`salonMoselle`) | 24×16 (768×512) | Grande télé, beau canapé, beau fauteuil, belle cuisine **ouverte sur le salon**, belle table à manger, belle étagère à souvenirs, escalier vers l'étage. **ChatChoux et Choupisson** s'y tiennent. | **Entrée de la maison (décidé)** : porte de la carte extérieure ; la **sortie de la maison est la porte d'entrée, mur sud du salon** (ramène devant la porte). **Escalier** vers le couloir de l'étage. **Accès au jardin** (porte-fenêtre *(proposition)*). |
+| **Grand salon** (`salonMoselle`) | 24×16 (768×512) | Grande télé, beau canapé, beau fauteuil, belle cuisine **ouverte sur le salon**, belle table à manger, belle étagère à souvenirs, escalier vers l'étage. **chatChoux et Choupisson** s'y tiennent. | **Entrée de la maison (décidé)** : porte de la carte extérieure ; la **sortie de la maison est la porte d'entrée, mur sud du salon** (ramène devant la porte). **Escalier** vers le couloir de l'étage. **Accès au jardin** (porte-fenêtre *(proposition)*). |
 | **Jardin** (`jardinMoselle`) | 32×24 (1024×768) | Pommier, belle terrasse avec une table, cuisine d'extérieur, trampoline, **potager** (décor d'ambiance, voir ci-dessous). | **Accessible uniquement depuis le salon** ; la sortie du jardin ramène au salon. **Aucune liaison avec l'extérieur de la carte (décidé).** |
-| **Couloir de l'étage** (`couloirMoselle`) | 22×6 (704×192) | Sert de couloir. | Arrivée de l'escalier (retour au salon). **Cinq portes** : bureau, chambre de ChatChoux et Choupisson, chambre de Poulpette, deuxième chambre, salle de bain. Répartition des portes sur les murs : libre *(à fixer à l'implémentation et au dessin, aucune contrainte narrative)*. |
-| **Chambre de ChatChoux et Choupisson** (`chambreCouple`) | 18×12 (576×384) | Grande chambre : **étagère à souvenirs** (une autre que celle du salon), **grand lit king size**, **photos partout**. **Bébé-Poulpette** s'y tient. | Sortie vers le couloir. |
+| **Couloir de l'étage** (`couloirMoselle`) | 22×6 (704×192) | Sert de couloir. | Arrivée de l'escalier (retour au salon). **Cinq portes** : bureau, chambre de chatChoux et Choupisson, chambre de Poulpette, deuxième chambre, salle de bain. Répartition des portes sur les murs : libre *(à fixer à l'implémentation et au dessin, aucune contrainte narrative)*. |
+| **Chambre de chatChoux et Choupisson** (`chambreCouple`) | 18×12 (576×384) | Grande chambre : **étagère à souvenirs** (une autre que celle du salon), **grand lit king size**, **photos partout**. **Bébé-Poulpette** s'y tient. | Sortie vers le couloir. |
 | **Chambre de Poulpette** (`chambrePoulpette`) | 14×10 (448×320) | **Chambre d'ami aux couleurs de la mer** (Poulpette est un animal de la mer). Aucun PNJ. | Sortie vers le couloir. |
 | **Deuxième chambre** (`deuxiemeChambre`) | 14×10 (448×320) | « C'est une deuxième chambre » (brouillon : aucun détail). **Petit-Choupisson** s'y tient. | Sortie vers le couloir. |
-| **Bureau** (`bureauMoselle`) | 14×10 (448×320) | **Grand bureau au fond**, avec le **PC fixe noir de Choupisson** et le **PC portable gris de ChatChoux**. Aucun PNJ. | Sortie vers le couloir. |
+| **Bureau** (`bureauMoselle`) | 14×10 (448×320) | **Grand bureau au fond**, avec le **PC fixe noir de Choupisson** et le **PC portable gris de chatChoux**. Aucun PNJ. | Sortie vers le couloir. |
 | **Salle de bain** (`salleDeBain`) | 12×9 (384×288) | **Super moderne**, avec **douche** et **baignoire**. Aucun PNJ. | Sortie vers le couloir. |
 
 Les tailles de pièces sont celles du brouillon (pour repère : maison de
@@ -920,7 +920,7 @@ chambre du couple), télé, les deux PC du bureau. Textes
 non écrits ; à demander au `narrative-designer` si l'utilisateur les veut.
 
 **Potager du jardin (décor d'ambiance, décision de l'utilisateur)** : « un
-potager dans le jardin de ChatChoux et Choupisson ». Aucune quête, aucun objet
+potager dans le jardin de chatChoux et Choupisson ». Aucune quête, aucun objet
 ramassable, rien en sauvegarde, non tapable. Un enclos de **7×7 cases aux cases
 x 16-22, y 5-11** (au nord-est de la terrasse, entre elle et le pommier), fermé
 par une **clôture basse** (22 tuiles `GardenFence`) ouverte à deux entrées :
@@ -959,8 +959,8 @@ sauvegarde, tout se rejoue au rechargement). Textes (≤ 120 caractères) :
   encore. » Retap : « Poulpette fredonne le refrain du voyage. La 208 se
   tait, mais ses phares ont l'air de sourire. »
 
-**Les personnages de la carte** : ChatChoux et Choupisson (grand salon),
-Bébé-Poulpette (chambre de ChatChoux et Choupisson), Petit-Choupisson
+**Les personnages de la carte** : chatChoux et Choupisson (grand salon),
+Bébé-Poulpette (chambre de chatChoux et Choupisson), Petit-Choupisson
 (deuxième chambre). Fiches en section 2. **Ils sont dessinés en dernier**,
 après tout le reste de la carte (voir ROADMAP.md).
 
@@ -1021,7 +1021,7 @@ flowchart LR
     Salon(["🛋️ Grand salon<br/>intérieur, entrée de la maison"])
     Jardin(["🌳 Jardin<br/>intérieur"])
     Couloir(["🚪 Couloir de l'étage<br/>intérieur"])
-    ChambreCouple(["🛏️ Chambre de ChatChoux et Choupisson<br/>intérieur"])
+    ChambreCouple(["🛏️ Chambre de chatChoux et Choupisson<br/>intérieur"])
     ChambrePoulpette(["🌊 Chambre de Poulpette<br/>intérieur"])
     DeuxiemeChambre(["🛏️ Deuxième chambre<br/>intérieur"])
     Bureau(["💻 Bureau<br/>intérieur"])
@@ -1065,7 +1065,7 @@ flowchart LR
 
 Toutes les liaisons du diagramme sont **implémentées** (placeholders), y
 compris la dernière carte et ses huit pièces (« Est de la Moselle
-frontalière » : extérieur, maison de ChatChoux et Choupisson ; liaisons
+frontalière » : extérieur, maison de chatChoux et Choupisson ; liaisons
 déclarées dans `GameMap.links`). Le retour
 Port de Sóller → Audun-le-Tiche en bus est prévu par symétrie avec les
 cartes précédentes ; la dernière carte est atteinte par fondu depuis la
@@ -1105,7 +1105,7 @@ Ordre de découverte du joueur :
    tout moment pour rentrer aux Guilis, et inversement — aucune île ne se
    « referme » après une première visite.
 5. **Normandie**, la troisième carte, s'ouvre après la révélation de la
-   Grosse Marmotte (voir section 1) : Poulpette y suit la piste de ChatChoux
+   Grosse Marmotte (voir section 1) : Poulpette y suit la piste de chatChoux
    et Choupisson. Sa côte nord donne sur la Mer des Bulles (voir section 4),
    donc on s'y rend **au Bato**, comme pour l'île du Dodo, débarquement au
    ponton nord de Normandie (`Normandie.ts::boatSpot`). Une fois débarquée,
@@ -1257,7 +1257,7 @@ Ordre de découverte du joueur :
 
 ### Cap sur la Normandie
 
-Suite directe du fil ChatChoux/Choupisson (voir section 1) : la première
+Suite directe du fil chatChoux/Choupisson (voir section 1) : la première
 concrétisation du mécanisme « raté de peu » façon Mario.
 
 - **Donnée par** : Grosse Marmotte, sur l'île des Guilis (disponible une
@@ -1270,7 +1270,7 @@ concrétisation du mécanisme « raté de peu » façon Mario.
      dit à Poulpette qu'elle aime bien la photo accrochée chez elle et
      qu'elle devrait aller la revoir (indice donné une seule fois).
   2. De retour chez elle, Poulpette tape sur la photo : elle se souvient que
-     ça fait longtemps qu'elle n'a pas vu ChatChoux et Choupisson. C'est ce
+     ça fait longtemps qu'elle n'a pas vu chatChoux et Choupisson. C'est ce
      souvenir qui lance la quête pour de bon.
   3. Poulpette retourne voir la Grosse Marmotte lui demander si elle sait où
      ils sont. La Marmotte répond qu'elle les a vus pour la dernière fois en
@@ -1278,11 +1278,11 @@ concrétisation du mécanisme « raté de peu » façon Mario.
      destination (+5 XP).
   4. Poulpette prend Le Bato, débarque en Normandie (voir section 5) et
      entre dans le **Premier appartement** — l'ancien appartement de
-     ChatChoux et Choupisson (voir section 4) : ils ont déménagé. Une note
+     chatChoux et Choupisson (voir section 4) : ils ont déménagé. Une note
      sur la table blanche (« Diplôme ESIGELEC — à récupérer ! ») pousse
      Poulpette vers l'ESIGELEC.
   5. Poulpette entre dans le **Hall d'entrée** d'ESIGELEC et y trouve
-     **Geoffrey** (voir section 2), un ami de ChatChoux et Choupisson. Il lui
+     **Geoffrey** (voir section 2), un ami de chatChoux et Choupisson. Il lui
      apprend qu'ils viennent tout juste de finir leurs études et ne sont donc
      plus là — encore un « raté de peu ».
 - **Fin de ce tronçon** : la quête reste **active** une fois Geoffrey
@@ -1297,13 +1297,13 @@ de quête dédiée) : une scène optionnelle, débloquée par un objet plutôt q
 par une étape de quête — même mécanique de « raté de peu » que Geoffrey,
 sans allonger « Cap sur la Normandie ».
 
-- **Déclencheur** : le DST de math de ChatChoux en poche (`inventory.dst_math`,
+- **Déclencheur** : le DST de math de chatChoux en poche (`inventory.dst_math`,
   récupéré dans « Devoir surveillé », voir section 3). Dès que Poulpette
   l'a, la porte de la **Boucherie de Yoann** (voir section 4) devient un vrai
   portail — avant ça, elle reste fermée.
 - **Scène** : Poulpette entre, s'approche de l'étale ; **Yoann** (voir
   section 2) est de l'autre côté, dans l'arrière-boutique. Poulpette lui
-  décrit ChatChoux et Choupisson ; il répond que ça fait longtemps qu'il ne
+  décrit chatChoux et Choupisson ; il répond que ça fait longtemps qu'il ne
   les a pas vus, puis lui offre une **terrine** (objet légendaire, voir
   section 3) — cadeau pour la route, la première fois seulement.
 - **Ensuite** : reparler à Yoann, il s'excuse d'avoir des clients et lui
@@ -1313,7 +1313,7 @@ sans allonger « Cap sur la Normandie ».
 
 ### Le Rotomagus
 
-C'est là que Poulpette retrouve la piste de ChatChoux et Choupisson (voir
+C'est là que Poulpette retrouve la piste de chatChoux et Choupisson (voir
 section 1) — la suite directe de la scène chez Yoann. Comme pour la
 Boucherie, pas une quête suivie dans le Sac : débloqué par un objet, pas par
 une étape de `capNormandie`.
@@ -1326,13 +1326,13 @@ une étape de `capNormandie`.
   le serveur, toujours présent une fois la porte débloquée (même principe
   que Yoann derrière l'étale).
 - **Scène** (`Game.ts::talkToDede`, 9 répliques) : Dédé s'étonne qu'une
-  pieuvre vienne dans un restaurant de viande ; Poulpette décrit ChatChoux et
+  pieuvre vienne dans un restaurant de viande ; Poulpette décrit chatChoux et
   Choupisson. Dédé les reconnaît aussitôt et se souvient les avoir entendus
   dire que c'était leur dernier repas ici en tant qu'étudiants, avant de
   partir à l'étranger. Poulpette, triste, demande s'il se souvient d'autre
   chose : il a entendu **Choupisson** — et lui seul — parler du
   **Luxembourg**, un petit pays pas bien loin, pas difficile d'y retrouver
-  quelqu'un vu comme c'est petit. De ChatChoux, Dédé n'a en revanche aucune
+  quelqu'un vu comme c'est petit. De chatChoux, Dédé n'a en revanche aucune
   idée où elle est partie : sa destination reste un mystère total jusqu'à ce
   que Petit-Choupisson la révèle à Belval (voir « Cap sur le Luxembourg »
   ci-dessous).
@@ -1365,7 +1365,7 @@ au Rotomagus, c'est une **quête suivie dans le Sac**
      drap, un bureau). Sur le bureau, une note griffonnée : « Stage
      terminé ! », de l'écriture pressée de Choupisson. Encore raté de peu.
   4. Une fois la note lue, **Petit-Choupisson** (un ami commun) apparaît à
-     **Belval**. Il revient de DLR — là où était ChatChoux — et commence à
+     **Belval**. Il revient de DLR — là où était chatChoux — et commence à
      en dire plus, mais Poulpette ne le laisse pas finir : décidée, elle
      part pour l'Allemagne. Il abandonne, amusé, et lui souhaite bonne
      chance.
@@ -1381,7 +1381,7 @@ au Rotomagus, c'est une **quête suivie dans le Sac**
 ### Cap sur DLR
 
 Suite directe de « Cap sur le Luxembourg » : Poulpette part pour
-l'Allemagne, sur la piste de ChatChoux. ✅ **Implémentée avec des placeholders** (`SaveData.quests.capDlr`, dialogues provisoires marqués `TODO(narrative)` dans `Game.ts`) ; Enchaînement d'après la version de l'utilisateur
+l'Allemagne, sur la piste de chatChoux. ✅ **Implémentée avec des placeholders** (`SaveData.quests.capDlr`, dialogues provisoires marqués `TODO(narrative)` dans `Game.ts`) ; Enchaînement d'après la version de l'utilisateur
 (`brouillon-histoire.md`) ; **dialogues non écrits** (retirés par
 l'utilisateur), à demander au `narrative-designer` le moment venu. Le **nom
 de la quête** (« Cap sur DLR », dans la lignée de « Cap sur le
@@ -1400,11 +1400,11 @@ Luxembourg ») et le découpage en étapes sont **proposés** par le
      « s'empresse d'explorer ce site de recherche ».
   2. Dans le **Laboratoire mécatronique** (ouvert dès le début), elle croise
      **Christof** (voir section 2). Elle lui demande dans un anglais
-     approximatif si ChatChoux est ici ; il rigole et veut bien l'aider, à
+     approximatif si chatChoux est ici ; il rigole et veut bien l'aider, à
      condition qu'elle règle le souci de **Kehrbot** et de **Chariot fou**.
   3. Poulpette **nettoie la carte** : chatouiller les 4 Kehrbots et les 2
      Chariots fous (6 monstres au total).
-  4. Christof, une fois la carte nettoyée, dit qu'**Anaelle** (ChatChoux) était
+  4. Christof, une fois la carte nettoyée, dit qu'**Anaelle** (chatChoux) était
      sa stagiaire, super compétente, qu'elle l'aimait bien, et qu'elle a
      fini son stage et est partie avec Choupisson à **Audun-le-Tiche**.
      Poulpette se dit que c'est sans doute ce que Petit-Choupisson voulait
@@ -1417,7 +1417,7 @@ Luxembourg ») et le découpage en étapes sont **proposés** par le
   l'AirBnb humide et y trouve le **PC avec Minecraft** (objet légendaire, voir
   section 3). Rien dans la version de l'utilisateur n'en fait une étape de
   la quête ni un prérequis du départ pour Audun-le-Tiche (point ouvert).
-- **Fin de ce tronçon** : encore un « raté de peu » — ChatChoux et Choupisson
+- **Fin de ce tronçon** : encore un « raté de peu » — chatChoux et Choupisson
   viennent de repartir pour Audun-le-Tiche.
 - **Récompense** : non précisée par l'utilisateur (XP à fixer avec le
   game-master ; les objets légendaires sont ramassés en jeu, pas remis en
@@ -1458,12 +1458,12 @@ courses, quartier tranquille — sont **rejetées** et supprimées).
   1. Poulpette arrive à Audun-le-Tiche. Elle ne s'y sent pas bien du tout,
      mais garde son courage (message d'arrivée à usage unique, `firstTime`).
   2. Elle entre dans le **Dernier appartement** et parle au **Propriétaire**.
-     Il lui apprend que ChatChoux et Choupisson ont rendu l'appartement, et
+     Il lui apprend que chatChoux et Choupisson ont rendu l'appartement, et
      lui **donne la clé de la boîte aux lettres**.
   3. Elle redescend l'escalier jusqu'à l'**entrée de l'immeuble** (rez-de-chaussée,
      intérieur `hallImmeuble`), où elle ouvre la **boîte aux lettres** avec la clé : elle y trouve
      la **lettre de demande de satisfaction de l'hôtel 5 étoiles de Port de
-     Sóller (Majorque)**, adressée à ChatChoux et Choupisson. Elle comprend
+     Sóller (Majorque)**, adressée à chatChoux et Choupisson. Elle comprend
      qu'elle doit aller à Majorque.
   4. Elle retourne au bus : **Majorque est directement proposé** (Port de
      Sóller devient disponible sur la carte du monde dès la lettre lue).
@@ -1485,7 +1485,7 @@ courses, quartier tranquille — sont **rejetées** et supprimées).
 Propriétaire, **avant** (première visite, 5 répliques, la clé est remise à la
 fin) :
 ```ts
-["Poulpette : Bonjour ! Je cherche un couple, ChatChoux et Choupisson.",
+["Poulpette : Bonjour ! Je cherche un couple, chatChoux et Choupisson.",
  "Hmm, hmm. Un couple ? Oui, ils sont partis ce matin.",
  "Hmm, hmm. Ils ont rendu l'appartement. Il est tout vide.",
  "Mais leur courrier arrive toujours. Tiens, la clé de la boîte.",
@@ -1518,7 +1518,7 @@ Boîte aux lettres (tap, objet de décor interactif de l'entrée) :
 Lettre (s'affiche à l'ouverture, puis se relit depuis le Sac ; 5 répliques) :
 ```ts
 ["Hôtel 5 étoiles, Port de Sóller (Majorque).",
- "À l'attention de ChatChoux et Choupisson.",
+ "À l'attention de chatChoux et Choupisson.",
  "Objet : demande de satisfaction. Votre séjour vous a-t-il plu ?",
  "Dites-nous si vous avez aimé la chambre et le petit-déjeuner.",
  "Poulpette : Majorque ! C'est là qu'ils étaient ! Vite, le bus !"]
@@ -1559,7 +1559,7 @@ Suite de « Cap sur Audun-le-Tiche ». ✅ **Implémentée avec des placeholders
   4. Dans l'**Hôtel 5 étoiles**, elle traverse le hall (réception, canapé,
      bar) et ouvre l'unique porte menant à la **chambre 44**.
   5. Dans la chambre 44, elle retrouve **Bébé-Poulpette**, sa petite sœur.
-     Retrouvailles ; Bébé-Poulpette dit que ChatChoux et Choupisson ont
+     Retrouvailles ; Bébé-Poulpette dit que chatChoux et Choupisson ont
      **quitté l'île avant elle** et sont rentrés dans l'est de la Moselle
      frontalière, et propose de rentrer ensemble.
   6. Poulpette dit oui : **fondu** direct vers la dernière carte (« Est de
@@ -1568,7 +1568,7 @@ Suite de « Cap sur Audun-le-Tiche ». ✅ **Implémentée avec des placeholders
 - **Note de design** : Bébé-Poulpette n'apparaît plus dans la chambre 44 si
   Poulpette y retourne (drapeau mémorisé dans la sauvegarde ; le fondu étant
   sans retour, le cas ne se présente qu'à la reprise d'une sauvegarde).
-- **Fin de ce tronçon** : plus de « raté de peu » — ChatChoux et Choupisson
+- **Fin de ce tronçon** : plus de « raté de peu » — chatChoux et Choupisson
   sont chez eux, la dernière carte les attend. La suite est la scène finale
   (section suivante).
 - **Récompense** : XP à fixer avec le game-master.
@@ -1598,7 +1598,7 @@ d'un « bloup ! ». Voix validée.)
 Suite de « Cap sur Majorque » : la dernière carte, où le fil rouge se
 referme. ✅ **Implémentée en placeholders** (branche `claude/moselle` :
 cartes, quête, scène du salon, écran « Fin », retour par l'arrêt de bus ;
-reste à dessiner : les cartes peintes et ChatChoux et Choupisson, dessinés en
+reste à dessiner : les cartes peintes et chatChoux et Choupisson, dessinés en
 dernier). Enchaînement d'après la version de l'utilisateur
 (`brouillon-histoire.md`) et décisions de l'utilisateur du 03/10/2026. Ce qui
 reste marqué *(proposition)* n'est pas validé. Cette fin **a remplacé l'écran
@@ -1609,22 +1609,22 @@ l'hôtel, supprimé).
   autres « Cap sur… ». **Donnée par**
   personne : se déclenche à l'arrivée, comme « Cap sur DLR ».
 - **Carte(s)** : Est de la Moselle frontalière (extérieur), puis la maison de
-  ChatChoux et Choupisson (voir section 4 pour les huit pièces).
+  chatChoux et Choupisson (voir section 4 pour les huit pièces).
 - **Prérequis** : « Cap sur Majorque » à l'étape 5 (proposition acceptée,
   fondu lancé).
 - **Étapes** :
   1. **Arrivée par fondu** depuis la chambre 44, avec Bébé-Poulpette : une
      carte belle, verdoyante, une rivière, de magnifiques maisons. Poulpette
-     et Bébé-Poulpette vont à la maison de ChatChoux et Choupisson ; devant,
+     et Bébé-Poulpette vont à la maison de chatChoux et Choupisson ; devant,
      une Renault Captur grise et une Peugeot 208 anthracite.
   2. Poulpette **entre par le grand salon**. Elle peut visiter librement toute
      la maison et le jardin (rien n'est verrouillé, rien à ramasser).
-  3. **Bébé-Poulpette**, dans la chambre de ChatChoux et Choupisson : quand
+  3. **Bébé-Poulpette**, dans la chambre de chatChoux et Choupisson : quand
      Poulpette lui parle, elle dit qu'elle espère que Poulpette va **rester
      longtemps**.
   4. **Petit-Choupisson**, dans la deuxième chambre : Poulpette le retrouve
      là (il a donc disparu de Belval, voir spécification).
-  5. **ChatChoux et Choupisson**, dans le salon, sont **super contents** de
+  5. **chatChoux et Choupisson**, dans le salon, sont **super contents** de
      voir Poulpette. Ils lui racontent leurs **aventures de jeunesse** et
      disent qu'ils sont **enfin heureux dans leur foyer**.
   6. **Après cette discussion**, le jeu se termine sur un écran **« Fin »**
@@ -1632,14 +1632,14 @@ l'hôtel, supprimé).
      « À suivre... »). Une **cinématique de fin est prévue dans une v2**
      (**hors périmètre actuel**, voir ROADMAP.md).
   7. **Après l'écran « Fin »** (décidé) : un tap le ferme et Poulpette **reste
-     dans le salon, libre de ses mouvements**. ChatChoux, Choupisson et les
+     dans le salon, libre de ses mouvements**. chatChoux, Choupisson et les
      autres personnages ont une **réplique de boucle**. L'**arrêt de bus**
      de la carte extérieure devient actif : elle peut repartir par la carte
      du monde pour finir légendaires et monstres.
 - **Ordre des étapes 3 et 4** : le brouillon ne dit pas s'il faut voir
   Bébé-Poulpette et Petit-Choupisson avant la discussion du salon.
   **Décision confirmée par l'utilisateur** : seule la discussion avec
-  ChatChoux et Choupisson déclenche la fin ; voir Bébé-Poulpette et
+  chatChoux et Choupisson déclenche la fin ; voir Bébé-Poulpette et
   Petit-Choupisson avant est facultatif, dans l'ordre que le joueur veut.
 - **Écran de fin** : un écran **« Fin »** après la discussion. Forme
   *(proposition)* : fondu au noir, le mot « Fin » centré, petit son doux,
@@ -1651,7 +1651,7 @@ l'hôtel, supprimé).
   = porte d'entrée, mur sud du salon ; jardin accessible **uniquement** par
   le salon, sans sortie vers l'extérieur ; rivière en eau peu profonde qui
   ralentit sans bloquer ; **PC avec Minecraft de DLR non lié** au PC
-  portable gris de ChatChoux ; **veste de Choupisson non retirée du Sac**,
+  portable gris de chatChoux ; **veste de Choupisson non retirée du Sac**,
   aucune interaction particulière à la fin (les dialogues ci-dessous
   n'évoquent donc pas la veste) ; **voitures** : Renault Captur grise et
   Peugeot 208 anthracite (solides, **tapables** depuis la décision du
@@ -1669,10 +1669,10 @@ possible après le déploiement en staging.* Ils respectent la règle des
 découpée en **trois échanges courts** (retrouvailles, aventures, foyer) qui
 s'enchaînent, plutôt qu'un seul pavé. Les aventures citées ne reprennent
 que des faits déjà établis (études en Normandie, stage de Choupisson au
-Luxembourg, stage de ChatChoux à DLR, Audun-le-Tiche, Majorque).
+Luxembourg, stage de chatChoux à DLR, Audun-le-Tiche, Majorque).
 
 ```ts
-// Bébé-Poulpette, chambre de ChatChoux et Choupisson
+// Bébé-Poulpette, chambre de chatChoux et Choupisson
 ["Bloup ! Regarde, il y a des photos partout !",
  "Ils sont si contents que tu sois là, grande sœur.",
  "J'espère que tu vas rester longtemps. Bloup !"]
@@ -1685,28 +1685,28 @@ Luxembourg, stage de ChatChoux à DLR, Audun-le-Tiche, Majorque).
  "Mais tu les as trouvés quand même. Bravo !",
  "Moi, j'ai une chambre ici. Je ne bouge plus. Enfin... presque."]
 
-// ChatChoux et Choupisson, salon, échange 1 (retrouvailles)
-["ChatChoux : Poulpette ?! C'est bien toi ?",
+// chatChoux et Choupisson, salon, échange 1 (retrouvailles)
+["chatChoux : Poulpette ?! C'est bien toi ?",
  "Choupisson : Ma petite pieuvre ! Tu nous as retrouvés !",
  "Poulpette : Je vous ai cherchés partout ! Même à Majorque !",
- "ChatChoux : Quel voyage ! Viens, assieds-toi avec nous."]
+ "chatChoux : Quel voyage ! Viens, assieds-toi avec nous."]
 // échange 2 (aventures de jeunesse)
-["ChatChoux : On a fini nos études en Normandie, tu sais.",
+["chatChoux : On a fini nos études en Normandie, tu sais.",
  "Choupisson : Puis un stage au Luxembourg. Un tout petit pays !",
- "ChatChoux : Et moi, un stage en Allemagne, avec plein de robots.",
+ "chatChoux : Et moi, un stage en Allemagne, avec plein de robots.",
  "Choupisson : Audun, bof. Mais Majorque, quel soleil !",
- "ChatChoux : Quelle belle jeunesse, tous ces voyages !"]
+ "chatChoux : Quelle belle jeunesse, tous ces voyages !"]
 // échange 3 (le foyer), puis fondu vers l'écran « Fin »
 ["Choupisson : Maintenant, on est rentrés. Enfin chez nous.",
- "ChatChoux : Une maison, un jardin, un pommier, un trampoline !",
+ "chatChoux : Une maison, un jardin, un pommier, un trampoline !",
  "Choupisson : Et une chambre aux couleurs de la mer, pour toi !",
  "Poulpette : Je suis tellement contente de vous voir !",
- "ChatChoux : Nous aussi. On est enfin heureux, ici."]
+ "chatChoux : Nous aussi. On est enfin heureux, ici."]
 ```
 ```ts
 // Répliques de boucle, une fois la fin vue
-// ChatChoux et Choupisson (salon)
-["ChatChoux : Reste autant que tu veux, petite pieuvre.",
+// chatChoux et Choupisson (salon)
+["chatChoux : Reste autant que tu veux, petite pieuvre.",
  "Choupisson : On est bien, ici. Pas besoin de partir !"]
 // Petit-Choupisson (deuxième chambre)
 ["Ça alors ! Toujours là, Poulpette ? Moi aussi !"]
@@ -1779,7 +1779,7 @@ Moselle »), page `/debug` (formulaire et scénarios « Arrivée en Moselle »,
 écran **« Fin »**, `saveNow()` (même modèle que le fondu de
 Bébé-Poulpette). L'écran de fin est un nouvel affichage plein écran (et non
 plus une boîte de dialogue). **Après l'écran (décidé)** : un tap le ferme,
-Poulpette reste dans le salon, libre de ses mouvements ; ChatChoux,
+Poulpette reste dans le salon, libre de ses mouvements ; chatChoux,
 Choupisson, Bébé-Poulpette et Petit-Choupisson ont une réplique de boucle
 (`capMoselle.step >= 2`) ; l'arrêt de bus apparaît (`unlockBus`).
 **Reprise de sauvegarde après la fin** : `currentMap` reste dans la maison (ou
@@ -1839,7 +1839,7 @@ Belval, écran de fin).
   l'allée de la porte ; dix maisons décoratives (`HouseMoselle` est réservée à la maison du
   couple) ; haie de bordure ; arbres fruitiers sur herbe dégagée.
 - Salon : sortie (12, 15), escalier (20, 0), porte-fenêtre (23, 8) ;
-  ChatChoux (7,5 ; 11,5) et Choupisson (8,5 ; 11,5) côte à côte. Jardin :
+  chatChoux (7,5 ; 11,5) et Choupisson (8,5 ; 11,5) côte à côte. Jardin :
   sortie (0, 12) ; pommier (25, 6), terrasse, cuisine d'extérieur, trampoline,
   potager (enclos x 16-22, y 5-11).
   Couloir : escalier (2, 5) au sud ; cinq portes au nord, colonnes 3 (chambre
@@ -1963,8 +1963,8 @@ Décidées le 1er octobre 2026 : tout ce qui précède est figé. Reste ouvert :
 - **Stats des monstres** et **positions exactes** des bâtiments des deux
   cartes : à fixer avec le game-master et le senior-developer.
 - Vocabulaire : ne pas dire « chez nous » avant la dernière carte (la maison
-  de ChatChoux et Choupisson n'est pas celle de Poulpette). Dans la dernière
-  carte, « chez nous » ne vaut que dans la bouche de ChatChoux et
+  de chatChoux et Choupisson n'est pas celle de Poulpette). Dans la dernière
+  carte, « chez nous » ne vaut que dans la bouche de chatChoux et
   Choupisson ; la maison de Poulpette reste sur l'île des Guilis.
 
 ### Quêtes reportées (non implémentées)
@@ -2045,7 +2045,7 @@ et à enrichir dès qu'un nom se fige.
   minière, plus petite que Normandie, où il ne fait pas beau. Atteignable en
   bus depuis DLR (voir section 5). **Implémenté (placeholders).**
 - **Dernier appartement** — bâtiment accessible d'Audun-le-Tiche où se tient
-  le Propriétaire, à l'étage ; ChatChoux et Choupisson viennent de le rendre.
+  le Propriétaire, à l'étage ; chatChoux et Choupisson viennent de le rendre.
   Sa **boîte aux lettres** (au rez-de-chaussée, dans l'**Entrée de
   l'immeuble**) contient la lettre de l'hôtel de Port de Sóller.
   **Implémenté (placeholders).**
@@ -2072,19 +2072,19 @@ et à enrichir dès qu'un nom se fige.
   avec Bébé-Poulpette (voir section 5) ; arrêt de bus et marqueur de carte
   du monde actifs seulement après la fin. **Implémentée (placeholders)**
   (section 4).
-- **Maison de ChatChoux et Choupisson** — la très grande maison du couple,
+- **Maison de chatChoux et Choupisson** — la très grande maison du couple,
   seul bâtiment accessible de la dernière carte, devant laquelle sont garées
   une **Renault Captur grise** et une **Peugeot 208 anthracite** (décor non
   tapable). On y entre par le grand salon. **À implémenter.**
 - **Grand salon** (`salonMoselle`, 24×16) — entrée de la maison :
   grande télé, canapé, fauteuil, cuisine ouverte, table à manger, étagère à
-  souvenirs, escalier ; **ChatChoux et Choupisson** s'y tiennent.
+  souvenirs, escalier ; **chatChoux et Choupisson** s'y tiennent.
 - **Jardin** (`jardinMoselle`, 32×24) — pommier, terrasse avec
   table, cuisine d'extérieur, trampoline, potager ; accessible depuis le salon.
 - **Couloir de l'étage** (`couloirMoselle`, 22×6) — dessert le
-  bureau, la chambre de ChatChoux et Choupisson, la chambre de Poulpette, la
+  bureau, la chambre de chatChoux et Choupisson, la chambre de Poulpette, la
   deuxième chambre et la salle de bain.
-- **Chambre de ChatChoux et Choupisson** (`chambreCouple`, 18×12) —
+- **Chambre de chatChoux et Choupisson** (`chambreCouple`, 18×12) —
   étagère à souvenirs, lit king size, photos partout ; **Bébé-Poulpette**
   s'y tient.
 - **Chambre de Poulpette** (`chambrePoulpette`, 14×10) — chambre
@@ -2092,16 +2092,16 @@ et à enrichir dès qu'un nom se fige.
 - **Deuxième chambre** (`deuxiemeChambre`, 14×10) — **Petit-Choupisson**
   s'y tient.
 - **Bureau** (`bureauMoselle`, 14×10) — grand bureau avec le PC
-  fixe noir de Choupisson et le PC portable gris de ChatChoux.
+  fixe noir de Choupisson et le PC portable gris de chatChoux.
 - **Salle de bain** (`salleDeBain`, 12×9) — moderne, douche et
   baignoire.
 - **Arrêt de bus (DLR)** — zone (pas un bâtiment) au sud-est de DLR :
   point d'arrivée et de départ du bus (*nom retenu par défaut*). **Implémenté (placeholders).**
-- **AirBnb humide** — bâtiment de DLR, la location de ChatChoux pendant son
+- **AirBnb humide** — bâtiment de DLR, la location de chatChoux pendant son
   stage. Débloqué par la clé de la table de pique-nique ; on y trouve le PC
   avec Minecraft. **Implémenté (placeholders).**
 - **Premier appartement** — bâtiment au centre de Normandie, l'ancien
-  appartement de ChatChoux et Choupisson (désormais vide). **Intérieur
+  appartement de chatChoux et Choupisson (désormais vide). **Intérieur
   jouable** (carte `appartement`, même taille que la maison de Poulpette au
   niveau 1) : contient la note « Diplôme ESIGELEC » sur la table, qui lance
   la suite de la quête « Cap sur la Normandie » (voir section 6).
@@ -2115,7 +2115,7 @@ et à enrichir dès qu'un nom se fige.
   note de l'appartement lue.
 - **Devoir surveillé** — la salle de DST de math (contrôles), **intérieur
   jouable** d'ESIGELEC (carte `devoirSurveille`), au-delà du Hall d'entrée.
-  Le **DST de math de ChatChoux** (`dst_math`) s'y ramasse sur le bureau du
+  Le **DST de math de chatChoux** (`dst_math`) s'y ramasse sur le bureau du
   prof.
 - **Rotomagus** — restaurant, au nord-est de Normandie. **Intérieur jouable**
   (carte `rotomagus`, 20×13 tuiles, plus grand que la maison de Poulpette) :
@@ -2134,19 +2134,19 @@ et à enrichir dès qu'un nom se fige.
 - **Petite chouette qui chante** — PNJ de l'île du Dodo, placeholder rose
   (id `chouette`). Chante pour endormir l'île, d'où son nom (« hou-hou »).
 - **Geoffrey** — PNJ du Hall d'entrée d'ESIGELEC (Normandie), humain,
-  cheveux foncés, assez grand. Ami de ChatChoux et Choupisson. Posé une fois
+  cheveux foncés, assez grand. Ami de chatChoux et Choupisson. Posé une fois
   la note de l'appartement lue ; confirme à Poulpette qu'ils viennent de
   finir leurs études et ne sont plus là, lors de l'arc d'arrivée en
   Normandie (voir section 6).
 - **Yoann** — PNJ de la Boucherie de Yoann (Normandie), humain, chapeau
-  melon noir, un peu enrobé. Un homme vraiment adorable. Ami de ChatChoux
+  melon noir, un peu enrobé. Un homme vraiment adorable. Ami de chatChoux
   et Choupisson ; offre la Terrine de Yoann la première fois qu'on lui parle
   (voir section 6).
 - **Vaches** — PNJ animaux collectifs, champ au sud-est de Normandie. Ne
   font que meuh, aucune autre fonction.
 - **Dédé** — PNJ du Rotomagus (Normandie), humain, serveur grand et
   dégingandé, gilet gris anthracite. Révèle que **Choupisson** (et lui seul)
-  est parti pour le Luxembourg — de ChatChoux, il n'a aucune nouvelle — et
+  est parti pour le Luxembourg — de chatChoux, il n'a aucune nouvelle — et
   déclenche l'apparition du bus (voir section 6).
 - **Charel** — PNJ de Clausen (Luxembourg-Ville), humain, jeune barman aux
   cheveux noirs bien coiffés. Parle luxembourgeois, pur décor : la clé de
@@ -2154,13 +2154,13 @@ et à enrichir dès qu'un nom se fige.
   section 6).
 - **Petit-Choupisson** — PNJ de Belval (Luxembourg-Ville), un jeune hérisson
   trapu (un animal), ami de Poulpette et de Choupisson, piquants brun clair
-  ébouriffés, qui connaît déjà Poulpette. Revient de DLR (là où était ChatChoux — première
+  ébouriffés, qui connaît déjà Poulpette. Revient de DLR (là où était chatChoux — première
   révélation de sa destination dans le jeu), interrompu par Poulpette avant
   d'en dire plus (voir section 6). **Dernière carte (implémentée)** : on le
-  retrouve dans la deuxième chambre de la maison de ChatChoux et Choupisson ;
+  retrouve dans la deuxième chambre de la maison de chatChoux et Choupisson ;
   il disparaît de Belval.
 - **Christof** — PNJ du Laboratoire mécatronique (DLR), humain allemand
-  rigolo, ancien chef de stage de ChatChoux. Parle anglais (phrases courtes
+  rigolo, ancien chef de stage de chatChoux. Parle anglais (phrases courtes
   et claires ; la barrière de langue vient de Poulpette). N'aide Poulpette
   qu'en échange du nettoyage de la carte (Kehrbot, Chariot fou), puis
   révèle qu'**Anaelle** est partie avec Choupisson à Audun-le-Tiche (voir
@@ -2172,24 +2172,24 @@ et à enrichir dès qu'un nom se fige.
 - **Bébé-Poulpette** — PNJ de la Chambre 44 (Port de Sóller), petite
   poulpette orange, la petite sœur de Poulpette. N'apparaît plus une fois
   partie avec Poulpette. **Implémenté (placeholders).** **Dernière carte (à
-  implémenter)** : dans la chambre de ChatChoux et Choupisson, elle espère que
+  implémenter)** : dans la chambre de chatChoux et Choupisson, elle espère que
   Poulpette va rester longtemps.
 - **Serveuse** *(nom du rôle)* — PNJ du Restaurant de paëlla (Port de
   Sóller), humaine ; son « Oh, mon prochain repas ! » fait fuir Poulpette, mais
   son clin d'œil rassurant la rend gourmande, pas méchante. **Implémenté (placeholders).**
 
 **Personnages du fil rouge (vus seulement en fin de jeu : PNJ du grand salon
-de la maison de ChatChoux et Choupisson, Est de la Moselle frontalière — à
+de la maison de chatChoux et Choupisson, Est de la Moselle frontalière — à
 implémenter, dessinés en dernier d'après une photo de l'utilisateur)**
-- **ChatChoux** — une humaine (une femme), en couple avec Choupisson. Avec lui, le but ultime que Poulpette
+- **chatChoux** — une humaine (une femme), en couple avec Choupisson. Avec lui, le but ultime que Poulpette
   poursuit tout au long du jeu (voir section 1). **Anaelle** est le prénom
-  de ChatChoux, tel que Christof (DLR) le dit : lui seul l'emploie, ChatChoux
+  de chatChoux, tel que Christof (DLR) le dit : lui seul l'emploie, chatChoux
   reste son nom dans le jeu (voir section 2). **Décision de l'utilisateur
-  (03/10/2026) : ChatChoux et Choupisson sont des humains** (un couple), et non
+  (03/10/2026) : chatChoux et Choupisson sont des humains** (un couple), et non
   plus une chouette et un hérisson ; pas d'apparence détaillée pour l'instant
   (l'utilisateur fournira une photo pour dessiner leurs personnages en fin de
   projet).
-- **Choupisson** — un humain (un homme), en couple avec ChatChoux. Avec elle, le but ultime que Poulpette
+- **Choupisson** — un humain (un homme), en couple avec chatChoux. Avec elle, le but ultime que Poulpette
   poursuit tout au long du jeu (voir section 1).
 
 **Monstres** (id de code entre parenthèses)
@@ -2229,7 +2229,7 @@ implémenter, dessinés en dernier d'après une photo de l'utilisateur)**
   voir section 3).
 
 **Objets uniques légendaires** (voir section 3)
-- **DST de math de ChatChoux** (`dst_math`) — ramassé sur le bureau du prof,
+- **DST de math de chatChoux** (`dst_math`) — ramassé sur le bureau du prof,
   dans Devoir surveillé (ESIGELEC, Normandie). 1 des 3 objets uniques
   légendaires de la première amélioration de la maison. **Implémenté** :
   affiché dans sa propre section « Objets légendaires » du Sac
@@ -2258,7 +2258,7 @@ implémenter, dessinés en dernier d'après une photo de l'utilisateur)**
   appartement. **Implémenté (placeholders).**
 - **Lettre de l'hôtel de Port de Sóller** (`lettre_hotel_soller`, id retenu) —
   trouvée dans la boîte aux lettres : demande de satisfaction de l'hôtel
-  5 étoiles, adressée à ChatChoux et Choupisson. **Implémenté (placeholders).**
+  5 étoiles, adressée à chatChoux et Choupisson. **Implémenté (placeholders).**
 - **Clé de l'AirBnb humide** (`cle_airbnb`, id retenu) — trouvée sur la
   table de pique-nique, à côté du Laboratoire mécatronique (DLR).
   Débloque la porte de l'AirBnb humide. **Implémenté (placeholders).**
@@ -2283,12 +2283,12 @@ implémenter, dessinés en dernier d'après une photo de l'utilisateur)**
   carte. **Implémenté (placeholders).**
 - **Cap sur la Moselle** *(nom validé par l'utilisateur)* — quête de la dernière
   carte (Est de la Moselle frontalière) : arrivée par fondu, visite de la
-  maison, discussion avec ChatChoux et Choupisson, écran « Fin ».
+  maison, discussion avec chatChoux et Choupisson, écran « Fin ».
   **Implémentée (placeholders)** (section 6).
 
 **Écran de fin**
 - **« Fin »** — texte de l'écran de fin du jeu, affiché après la discussion
-  avec ChatChoux et Choupisson (décision de l'utilisateur du 03/10/2026 ; un
+  avec chatChoux et Choupisson (décision de l'utilisateur du 03/10/2026 ; un
   tap le ferme, Poulpette reste dans le salon). Une cinématique de fin est
   prévue en **v2** (hors périmètre). A remplacé l'écran provisoire
   « À suivre… » (`FIN_PROVISOIRE`) de Port de Sóller (supprimé).

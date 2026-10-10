@@ -1,5 +1,5 @@
 // Test de fumée de la dernière carte, « Est de la Moselle frontalière » (maison
-// de ChatChoux et Choupisson, fin du jeu) : neuf cartes, quête « Cap sur la
+// de chatChoux et Choupisson, fin du jeu) : neuf cartes, quête « Cap sur la
 // Moselle », sauvegarde v12, scène finale, écran « Fin », arrêt de bus et
 // retour par la carte du monde.
 //
@@ -206,7 +206,7 @@ console.log("--- Partie 1 : grilles, liaisons, dialogues, sauvegarde (Node) ---"
   verifie("moselle : porte = portail non solide", M.PORTAL_TILES.has(Tile.DoorMoselle) && !M.SOLID_TILES.has(Tile.DoorMoselle));
   verifie("moselle : aucune autre porte (maisons décoratives sans porte)", [Tile.Door, Tile.DoorRoom, Tile.DoorStairs, Tile.Exit, Tile.DoorClosed].every((t) => compteTuiles(moselle, t).length === 0));
   const facade = compteTuiles(moselle, Tile.HouseMoselle);
-  verifie("moselle : maison de ChatChoux et Choupisson (façade solide) vers l'est, x 44-56, y 16-26", facade.length > 100 && facade.every(([x, y]) => x >= 44 && x <= 56 && y >= 16 && y <= 26) && M.SOLID_TILES.has(Tile.HouseMoselle), String(facade.length));
+  verifie("moselle : maison de chatChoux et Choupisson (façade solide) vers l'est, x 44-56, y 16-26", facade.length > 100 && facade.every(([x, y]) => x >= 44 && x <= 56 && y >= 16 && y <= 26) && M.SOLID_TILES.has(Tile.HouseMoselle), String(facade.length));
   verifie("moselle : sortie de la maison devant la porte (50, 27), libre", tuileDe(h.outsideSpawn).tx === 50 && tuileDe(h.outsideSpawn).ty === 27 && !moselle.collides(h.outsideSpawn.x, h.outsideSpawn.y, R));
   verifie("moselle : arrivée à l'ouest, case (6, 26), sur le chemin", tuileDe(moselle.spawn).tx === 6 && tuileDe(moselle.spawn).ty === 26 && moselle.get(6, 26) === Tile.DirtPath);
   // Rivière : eau peu profonde, jamais d'eau profonde
@@ -334,9 +334,9 @@ console.log("--- Partie 1 : grilles, liaisons, dialogues, sauvegarde (Node) ---"
   // Salon
   const l = [Tile.TvStand, Tile.Sofa, Tile.Chair, Tile.Shelf, Tile.KitchenUnit, Tile.DinerTable].map((t) => compteTuiles(salon, t).length);
   verifie("salonMoselle : télé, canapé, fauteuil, étagère à souvenirs, cuisine ouverte, table à manger (meubles solides)", l.every((n) => n > 0) && [Tile.TvStand, Tile.Sofa, Tile.Chair, Tile.Shelf, Tile.KitchenUnit, Tile.DinerTable].every((t) => M.SOLID_TILES.has(t)), l.join(","));
-  verifie("salonMoselle : ChatChoux et Choupisson côte à côte (même rangée, une case d'écart), sur tuiles libres", salon.chatchouxSpot.y === salon.choupissonSpot.y && salon.choupissonSpot.x - salon.chatchouxSpot.x === T && !salon.collides(salon.chatchouxSpot.x, salon.chatchouxSpot.y, R) && !salon.collides(salon.choupissonSpot.x, salon.choupissonSpot.y, R));
+  verifie("salonMoselle : chatChoux et Choupisson côte à côte (même rangée, une case d'écart), sur tuiles libres", salon.chatchouxSpot.y === salon.choupissonSpot.y && salon.choupissonSpot.x - salon.chatchouxSpot.x === T && !salon.collides(salon.chatchouxSpot.x, salon.chatchouxSpot.y, R) && !salon.collides(salon.choupissonSpot.x, salon.choupissonSpot.y, R));
   const stand = (s) => ({ x: s.x, y: s.y + T });
-  verifie("salonMoselle : ChatChoux et Choupisson joignables à moins de 2,5 cases pour leur parler", [salon.chatchouxSpot, salon.choupissonSpot].every((s) => atteignable(salon, salon.spawn, stand(s)) && T < 2.5 * T));
+  verifie("salonMoselle : chatChoux et Choupisson joignables à moins de 2,5 cases pour leur parler", [salon.chatchouxSpot, salon.choupissonSpot].every((s) => atteignable(salon, salon.spawn, stand(s)) && T < 2.5 * T));
   // Couloir
   verifie("couloirMoselle : couloir de 4 rangées de sol, cinq portes et l'escalier, tous franchissables depuis l'arrivée", couloir.links.every((lk) => atteignable(couloir, couloir.spawn, centre(lk.tx, lk.ty))));
   // Pièces
@@ -769,7 +769,7 @@ await ouvre(sauvegarde());
   verifie("B. Poulpette arrive sur le chemin de l'ouest, case (6, 26)", s && s.tx === 6 && s.ty === 26 && proche(s, moselle.spawn, 20), JSON.stringify(s));
   verifie("B. « Cap sur Majorque » terminée (étape 5) ET « Cap sur la Moselle » démarrée (étape 1) dans la même sauvegarde", sv.quests?.capMajorque?.stage === "done" && sv.quests.capMajorque.step === 5 && sv.quests?.capMoselle?.stage === "active" && sv.quests.capMoselle.step === 1 && sv.currentMap === "moselle", JSON.stringify([sv.quests?.capMajorque, sv.quests?.capMoselle, sv.currentMap]));
   verifie("B. XP de Bébé-Poulpette créditée (25), sac intact", (sv.player?.xp ?? 0) >= 225 && sv.inventory?.pc_minecraft === 1, JSON.stringify(sv.player));
-  verifie("B. plus aucun écran « À suivre… » : pas de dialogue ouvert, indice d'arrivée affiché", !(await dialogueOuvert()) && !(await texteVu("À suivre")) && (await texteVu("Direction : la maison de ChatChoux et Choupisson")));
+  verifie("B. plus aucun écran « À suivre… » : pas de dialogue ouvert, indice d'arrivée affiché", !(await dialogueOuvert()) && !(await texteVu("À suivre")) && (await texteVu("Direction : la maison de chatChoux et Choupisson")));
   await p.screenshot({ path: `${OUT}/moselle-arrivee.png` });
   verifie("B. aucun monstre sur la carte (compte de monstres 0 dans l'overlay)", await p.evaluate(() => [...window.__seen].some((t) => /monstres 0\/0/.test(t))));
 }
@@ -887,8 +887,8 @@ console.log("D. Marche jusqu'à la maison");
   verifie("D. arrivée dans le salon, une case au-dessus de la sortie", proche(s, salon.spawn, 24), JSON.stringify(s));
   const buf = await p.screenshot({ path: `${OUT}/moselle-salon.png` });
   const chat = compte(buf, "c3d1db"), chou = compte(buf, "e89a32");
-  // Sprites livrés : #c3d1db = robe de ChatChoux, #e89a32 = bande orange du t-shirt de Choupisson (absentes de toutes les cartes de la maison)
-  verifie("D. ChatChoux et Choupisson sont dans le salon (robe #c3d1db et t-shirt #e89a32, teintes de base de leurs sprites)", chat > 150 && chou > 150, `${chat} px / ${chou} px`);
+  // Sprites livrés : #c3d1db = robe de chatChoux, #e89a32 = bande orange du t-shirt de Choupisson (absentes de toutes les cartes de la maison)
+  verifie("D. chatChoux et Choupisson sont dans le salon (robe #c3d1db et t-shirt #e89a32, teintes de base de leurs sprites)", chat > 150 && chou > 150, `${chat} px / ${chou} px`);
   verifie("D. aucune boîte de dialogue spontanée, quête toujours à l'étape 1", !(await dialogueOuvert()) && (await lireSave()).quests?.capMoselle?.step === 1);
 }
 
@@ -1066,11 +1066,11 @@ console.log("G. Reprise après la fin");
   const sv = await lireSave();
   verifie("G. rechargement : on reprend dans le salon, quête terminée", s?.map === "salonMoselle" && sv.quests?.capMoselle?.step === 2, JSON.stringify([s, sv.quests?.capMoselle]));
   verifie("G. pas d'écran « Fin » rejoué à la reprise de la sauvegarde", !(await texteExact("Fin")) && !(await dialogueOuvert()));
-  // Boucle : ChatChoux et Choupisson
+  // Boucle : chatChoux et Choupisson
   await marcheVers({ x: salon.chatchouxSpot.x, y: salon.chatchouxSpot.y + T });
   await tapeMonde(salon.chatchouxSpot);
   const taps = await fermeDialogue();
-  verifie("G. ChatChoux : réplique de boucle (2 répliques, « Reste autant que tu veux »), plus de scène ni de fin rejouée", taps === 2 && (await texteVu("Reste autant que tu veux")) && !(await texteExact("Fin")), `${taps} taps`);
+  verifie("G. chatChoux : réplique de boucle (2 répliques, « Reste autant que tu veux »), plus de scène ni de fin rejouée", taps === 2 && (await texteVu("Reste autant que tu veux")) && !(await texteExact("Fin")), `${taps} taps`);
   await oublieTextes();
   await tapeMonde(salon.choupissonSpot);
   const taps2 = await fermeDialogue();

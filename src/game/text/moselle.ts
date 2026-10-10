@@ -1,6 +1,6 @@
 /**
  * TEXTES — EST DE LA MOSELLE FRONTALIÈRE (la dernière carte) : extérieur,
- * maison de ChatChoux et Choupisson (salon, jardin, couloir, chambres, bureau,
+ * maison de chatChoux et Choupisson (salon, jardin, couloir, chambres, bureau,
  * salle de bain), voitures et fin du jeu
  *
  * Quête « Cap sur la Moselle » : l'arrivée, les voitures tapables, la scène
@@ -17,7 +17,7 @@
  * caractères ; apostrophes typographiques et guillemets « » à conserver ;
  * ne jamais toucher aux noms des constantes (en MAJUSCULES). Dans la scène du
  * salon, le nom de celui qui parle est écrit au début de la réplique
- * (« ChatChoux : … », « Poulpette : … »).
+ * (« chatChoux : … », « Poulpette : … »).
  *
  * Rangement : noms -> pensées de Poulpette (voitures) -> scène finale et
  * personnages -> écran « Fin » -> bandeaux d'indice.
@@ -35,20 +35,20 @@ export const MAP_NAME_MOSELLE = "Est de la Moselle frontalière";
 export const MAP_NAME_SALON_MOSELLE = "Grand salon";
 export const MAP_NAME_JARDIN_MOSELLE = "Jardin";
 export const MAP_NAME_COULOIR_MOSELLE = "Couloir de l'étage";
-export const MAP_NAME_CHAMBRE_COUPLE = "Chambre de ChatChoux et Choupisson";
+export const MAP_NAME_CHAMBRE_COUPLE = "Chambre de chatChoux et Choupisson";
 export const MAP_NAME_CHAMBRE_POULPETTE = "Chambre de Poulpette";
 export const MAP_NAME_DEUXIEME_CHAMBRE = "Deuxième chambre";
 export const MAP_NAME_BUREAU_MOSELLE = "Bureau";
 export const MAP_NAME_SALLE_DE_BAIN = "Salle de bain";
 
 /** Étiquette de la maison sur la carte extérieure. */
-export const BUILDING_NAME_MAISON_MOSELLE = "Maison de ChatChoux et Choupisson";
+export const BUILDING_NAME_MAISON_MOSELLE = "Maison de chatChoux et Choupisson";
 /** Étiquettes des voitures sur la carte extérieure. */
 export const CAR_NAME_CAPTUR = "Renault Captur";
 export const CAR_NAME_P208 = "Peugeot 208";
 
 /** Noms des PNJ (aussi le titre de leur boîte de dialogue). Bébé-Poulpette et Petit-Choupisson : voir soller.ts et luxembourg.ts. */
-export const NAME_CHATCHOUX = "ChatChoux";
+export const NAME_CHATCHOUX = "chatChoux";
 export const NAME_CHOUPISSON = "Choupisson";
 
 // ###########################################################################
@@ -84,43 +84,43 @@ export const MOSELLE_CAR_TEXT: Record<MoselleCarId, { title: string; first: stri
 // PERSONNAGES (dialogues des PNJ, dans l'ordre de l'histoire)
 // ###########################################################################
 
-// === ChatChoux et Choupisson (salon) : la scène finale ===
+// === chatChoux et Choupisson (salon) : la scène finale ===
 
 /** Titre de la boîte de dialogue de la scène du salon et de ses répliques de boucle. */
-export const MOSELLE_TITRE_SCENE = "ChatChoux et Choupisson";
-/** Quand : tap sur ChatChoux ou Choupisson (avant la fin). Trois échanges courts qui s'enchaînent, puis l'écran « Fin ». */
+export const MOSELLE_TITRE_SCENE = "chatChoux et Choupisson";
+/** Quand : tap sur chatChoux ou Choupisson (avant la fin). Trois échanges courts qui s'enchaînent, puis l'écran « Fin ». */
 export const MOSELLE_SCENE: ReadonlyArray<string[]> = [
   // échange 1 (retrouvailles)
   [
-    "ChatChoux : Poulpette ?! C'est bien toi ?",
+    "chatChoux : Poulpette ?! C'est bien toi ?",
     "Choupisson : Ma petite pieuvre ! Tu nous as retrouvés !",
     "Poulpette : Je vous ai cherchés partout ! Même à Majorque !",
-    "ChatChoux : Quel voyage ! Viens, assieds-toi avec nous."
+    "chatChoux : Quel voyage ! Viens, assieds-toi avec nous."
   ],
   // échange 2 (aventures de jeunesse)
   [
-    "ChatChoux : On a fini nos études en Normandie, tu sais.",
+    "chatChoux : On a fini nos études en Normandie, tu sais.",
     "Choupisson : Puis un stage au Luxembourg. Un tout petit pays !",
-    "ChatChoux : Et moi, un stage en Allemagne, avec plein de robots.",
+    "chatChoux : Et moi, un stage en Allemagne, avec plein de robots.",
     "Choupisson : Audun, bof. Mais Majorque, quel soleil !",
-    "ChatChoux : Quelle belle jeunesse, tous ces voyages !"
+    "chatChoux : Quelle belle jeunesse, tous ces voyages !"
   ],
   // échange 3 (le foyer), puis fondu vers l'écran « Fin »
   [
     "Choupisson : Maintenant, on est rentrés. Enfin chez nous.",
-    "ChatChoux : Une maison, un jardin, un pommier, un trampoline !",
+    "chatChoux : Une maison, un jardin, un pommier, un trampoline !",
     "Choupisson : Et une chambre aux couleurs de la mer, pour toi !",
     "Poulpette : Je suis tellement contente de vous voir !",
-    "ChatChoux : Nous aussi. On est enfin heureux, ici."
+    "chatChoux : Nous aussi. On est enfin heureux, ici."
   ]
 ];
-/** Quand : tap sur ChatChoux ou Choupisson une fois la fin vue (réplique de boucle). */
+/** Quand : tap sur chatChoux ou Choupisson une fois la fin vue (réplique de boucle). */
 export const MOSELLE_BOUCLE_COUPLE = [
-  "ChatChoux : Reste autant que tu veux, petite pieuvre.",
+  "chatChoux : Reste autant que tu veux, petite pieuvre.",
   "Choupisson : On est bien, ici. Pas besoin de partir !"
 ];
 
-// === Bébé-Poulpette (chambre de ChatChoux et Choupisson ; facultatif) ===
+// === Bébé-Poulpette (chambre de chatChoux et Choupisson ; facultatif) ===
 
 /** Quand : conversation avant la fin. */
 export const MOSELLE_BEBE_LINES = [
@@ -160,4 +160,4 @@ export const FIN_TAP_HINT = "toucher pour fermer";
  * Quand : juste après le fondu qui amène Poulpette de la chambre 44 à la Moselle.
  * TODO(narrative) : indice d'arrivée provisoire, la doc n'écrit aucun texte pour l'arrivée.
  */
-export const MOSELLE_ARRIVEE_INDICE = "Direction : la maison de ChatChoux et Choupisson, à l'est !";
+export const MOSELLE_ARRIVEE_INDICE = "Direction : la maison de chatChoux et Choupisson, à l'est !";

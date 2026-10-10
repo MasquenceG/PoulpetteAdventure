@@ -29,7 +29,7 @@ manque que les PNG (voir « Les assets » plus bas).
 
 **Toutes les cartes de l'histoire sont jouables** (en placeholders pour les
 dernières) : la dernière, « Est de la Moselle frontalière » (la maison de
-ChatChoux et Choupisson), est implémentée sur la branche `claude/moselle` (pas
+chatChoux et Choupisson), est implémentée sur la branche `claude/moselle` (pas
 encore en production) et le jeu se termine sur un écran « Fin » (voir plus bas).
 
 ## Commandes
@@ -282,7 +282,7 @@ Beta 1**.
   (branche `claude/moselle`, en attente de l'avis de l'utilisateur), en
   **placeholders** (aucun asset). `Moselle.ts` (72×52 : herbe, rivière en eau
   peu profonde `Tile.Shallow` qui ralentit sans bloquer, dix maisons décoratives,
-  la maison de ChatChoux et Choupisson, porte (50, 26), Renault Captur grise et
+  la maison de chatChoux et Choupisson, porte (50, 26), Renault Captur grise et
   Peugeot 208 anthracite solides et non tapables, arrivée (6, 26), arrêt de bus
   (8, 42) posé par `unlockBus()` seulement une fois la fin vue) et
   `MoselleInterieurs.ts` (huit classes : `SalonMoselleInterior` 24×16,
@@ -296,7 +296,7 @@ Beta 1**.
   l'extérieur. Quête « Cap sur la Moselle » (`capMoselle`, étapes 0/1/2,
   `SAVE_VERSION` 12) : démarrée par le fondu de `talkToBebePoulpette`
   (`capMajorque` close dans la même écriture), terminée par la scène du salon
-  (`talkToChatChoux` : trois échanges chaînés, `finishGame()` : étape 2, arrêt
+  (`talkTochatChoux` : trois échanges chaînés, `finishGame()` : étape 2, arrêt
   de bus, `endScreen` plein écran « Fin », `saveNow()`, tap accepté après 3 s,
   jamais rejoué à la reprise). Seule cette scène déclenche la fin ; Bébé-Poulpette
   (chambre du couple) et Petit-Choupisson (deuxième chambre) sont facultatifs
@@ -323,7 +323,7 @@ Beta 1**.
   t-shirt dip-dye orange→noir (#e89a32), sourire en coin. Les teintes des
   placeholders (#c77dba, #4a8fb8) ont disparu des sprites : les tests comptent
   #c3d1db et #e89a32, bannies des cartes de la maison (`maison_moselle.lua`).
-  Ils se tiennent la main d'une case à l'autre ; « ! » de ChatChoux à 45
+  Ils se tiennent la main d'une case à l'autre ; « ! » de chatChoux à 45
   (`Npc.ts::NPC_MARKER`, elle est plus petite). Les autres propositions sont
   hors dépôt (`assets-src/personnages/.etude/`, ignoré). Test :
   `scripts/smoke_pnj_moselle.mjs`. Dialogues copiés de GAME_DESIGN.md (testés mot pour mot) ;

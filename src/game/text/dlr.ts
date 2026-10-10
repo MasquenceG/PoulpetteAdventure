@@ -4,7 +4,7 @@
  *
  * Quête « Cap sur DLR » : l'arrivée en bus, Christof (qui demande de chatouiller
  * les Kehrbots et les Chariots fous), les objets du labo, la clé sur la table de
- * pique-nique, l'AirBnb humide et le PC de ChatChoux, puis le bus vers Audun-le-Tiche.
+ * pique-nique, l'AirBnb humide et le PC de chatChoux, puis le bus vers Audun-le-Tiche.
  *
  * TODO(narrative) : l'utilisateur n'a écrit AUCUN dialogue pour DLR (retirés du
  * brouillon). Toutes les répliques de ce fichier sont des textes minimaux
@@ -52,7 +52,7 @@ export const NAME_CHRISTOF = "Christof";
 /** Quand : toute première arrivée à DLR (le titre de la boîte est MAP_NAME_DLR). Lance « Cap sur DLR ». */
 export const DLR_ARRIVAL = [
   "Le bus s'arrête. DLR, Allemagne : du béton, des pelouses bien tondues et une grande route à l'ouest.",
-  "Poulpette s'empresse d'explorer ce site de recherche. ChatChoux doit bien être quelque part par ici !"
+  "Poulpette s'empresse d'explorer ce site de recherche. chatChoux doit bien être quelque part par ici !"
 ];
 
 // === Laboratoire mécatronique : les objets du labo (pur décor) ===
@@ -100,13 +100,13 @@ export const AIRBNB_LOCKED = [
 export const AIRBNB_DOOR_HINT = "La porte est fermée à clé.";
 /** Titre de la boîte de dialogue du bureau de l'AirBnb. */
 export const TITLE_BUREAU_AIRBNB = "Le bureau";
-/** Quand : première fois que Poulpette tape le bureau. Elle récupère le PC de ChatChoux. */
+/** Quand : première fois que Poulpette tape le bureau. Elle récupère le PC de chatChoux. */
 export const PC_FOUND = [
   "Sur le bureau humide, un vieux PC. À l'écran, un monde de cubes en pause : Minecraft !",
-  "C'est l'ordinateur de ChatChoux pendant son stage. Poulpette l'emporte précieusement dans son sac."
+  "C'est l'ordinateur de chatChoux pendant son stage. Poulpette l'emporte précieusement dans son sac."
 ];
 /** Quand : le PC est déjà dans le sac. */
-export const PC_REPEAT = ["Le bureau est vide : Poulpette a déjà pris le PC de ChatChoux."];
+export const PC_REPEAT = ["Le bureau est vide : Poulpette a déjà pris le PC de chatChoux."];
 
 // === Décors tapables « pour l'immersion » (aucune quête, aucun objet) ===
 // Premier tap : texte complet (`first`) ; taps suivants dans la même partie : variante courte (`repeat`).
@@ -180,13 +180,13 @@ export function christofReminder(
     `« (en anglais) Pas encore terminé ! Kehrbots : ${kehrbots}/${kehrbotsTarget}. Chariots fous : ${chariots}/${chariotsTarget}. »`
   ];
 }
-/** Quand : la carte est nettoyée (étape 3). Il révèle qu'Anaelle (ChatChoux) est partie à Audun-le-Tiche. */
+/** Quand : la carte est nettoyée (étape 3). Il révèle qu'Anaelle (chatChoux) est partie à Audun-le-Tiche. */
 export const CHRISTOF_TURN_IN = [
   "Christof regarde par la baie vitrée : plus un Kehrbot, plus un Chariot fou. Le site est enfin calme.",
   "« (en anglais) Parfait, petite pieuvre ! Un marché est un marché. Vous cherchez Anaelle, n'est-ce pas ? »",
   "« (en anglais) C'était ma stagiaire. Super compétente, et elle aimait bien travailler ici. »",
   "« (en anglais) Son stage est fini. Elle est partie avec Choupisson... à Audun-le-Tiche. »",
-  "Anaelle, c'est ChatChoux ! Poulpette se dit que c'est sans doute ce que Petit-Choupisson voulait lui dire. Encore raté de peu !"
+  "Anaelle, c'est chatChoux ! Poulpette se dit que c'est sans doute ce que Petit-Choupisson voulait lui dire. Encore raté de peu !"
 ];
 /** Quand : conversations suivantes (étape 4 et plus). */
 export const CHRISTOF_REPEAT = ["« (en anglais) Bonne route vers Audun-le-Tiche, petite pieuvre ! »"];

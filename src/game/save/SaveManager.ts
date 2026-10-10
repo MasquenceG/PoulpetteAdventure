@@ -33,7 +33,7 @@ export interface NormandyQuest {
    * 1 = souvenir déclenché par la photo, en attente de parler à la Marmotte
    * 2 = Marmotte a révélé la Normandie, Bato débloqué, en route
    * 3 = note lue à l'appartement, en route pour l'ESIGELEC
-   * 4 = Geoffrey rencontré à ESIGELEC : ChatChoux et Choupisson viennent de
+   * 4 = Geoffrey rencontré à ESIGELEC : chatChoux et Choupisson viennent de
    *     finir leurs études, plus là (fin de ce tronçon)
    */
   step: 0 | 1 | 2 | 3 | 4;
@@ -61,7 +61,7 @@ export interface DlrQuest {
    * 1 = arrivée à DLR par le bus (quête active)
    * 2 = Christof rencontré au Laboratoire mécatronique : il veut la carte nettoyée
    * 3 = carte nettoyée (4 Kehrbots et 2 Chariots fous chatouillés) : retour à Christof
-   * 4 = Christof a révélé qu'Anaelle (ChatChoux) est partie à Audun-le-Tiche
+   * 4 = Christof a révélé qu'Anaelle (chatChoux) est partie à Audun-le-Tiche
    * 5 = de retour au bus de DLR, direction Audun-le-Tiche (la quête passe à `done`
    *     à la première arrivée à Audun-le-Tiche)
    */

@@ -40,7 +40,7 @@ const LONGUES_CONNUES = [
   "Un grand jeune homme aux cheveux foncés lève", // normandie.ts, GEOFFREY_INTRO
   "Un tableau blanc plein de formules", // dlr.ts, LABO_PROP_TEXT.tableau
   "Christof éclate de rire.", // dlr.ts, CHRISTOF_INTRO
-  "Anaelle, c'est ChatChoux !" // dlr.ts, CHRISTOF_TURN_IN
+  "Anaelle, c'est chatChoux !" // dlr.ts, CHRISTOF_TURN_IN
 ];
 
 // --- petit analyseur lexical : chaînes, modèles ${…}, commentaires, parenthèses ---

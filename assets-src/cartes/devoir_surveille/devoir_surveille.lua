@@ -10,7 +10,7 @@
 -- bureau du prof (case (6,2)) ; huit pupitres avec leur chaise, en deux
 -- rangees de part et d'autre de l'allee centrale. Sur le bureau : une pile
 -- de copies, un stylo rouge, un pot a crayons, une pomme. Le DST de math de
--- ChatChoux n'est pas peint a part : c'est un objet du Sac, ramasse au tap
+-- chatChoux n'est pas peint a part : c'est un objet du Sac, ramasse au tap
 -- sur le bureau (Game.ts::handleTap).
 --
 -- Grille recalculee comme DevoirSurveilleInterior.ts, comparee a

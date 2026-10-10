@@ -5,7 +5,7 @@ import { MAP_NAME_APPARTEMENT } from "../text/normandie";
 
 /**
  * Intérieur du Premier appartement, en Normandie : l'ancien appartement de
- * ChatChoux et Choupisson (pas celui de Poulpette), désormais vide. Même
+ * chatChoux et Choupisson (pas celui de Poulpette), désormais vide. Même
  * taille que la maison de Poulpette au niveau 1 (demande utilisateur).
  * Murs blancs, canapé anthracite, meuble télé gris avec petite télé noire,
  * table blanche — décor donné explicitement par l'utilisateur. La note

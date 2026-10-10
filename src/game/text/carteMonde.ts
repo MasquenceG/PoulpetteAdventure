@@ -21,28 +21,28 @@
 /** Titre en haut à gauche de l'écran. */
 export const WORLD_MAP_TITLE = "La Mer des Bulles";
 /** Sous-titre sous le titre. */
-export const WORLD_MAP_SUBTITLE = "Où va-t-on aujourd'hui ?";
+export const WORLD_MAP_SUBTITLE = "Où va-t-on ?";
 
 // ###########################################################################
 // FICHES DES DESTINATIONS (une phrase sous le nom de la destination)
 // ###########################################################################
 
 /** Île des Guilis. */
-export const WORLD_MAP_INFO_GUILIS = "Ta maison, Guili et la plage.";
+export const WORLD_MAP_INFO_GUILIS = "Ta maison, Grosse Marmotte et la plage.";
 /** Île du Dodo. */
 export const WORLD_MAP_INFO_DODO = "Le jardin de cassonade de la Petite chouette.";
 /** Normandie. */
-export const WORLD_MAP_INFO_NORMANDIE = "Un bocage inconnu, et la piste de ChatChoux et Choupisson.";
+export const WORLD_MAP_INFO_NORMANDIE = "Un bocage inconnu, et la piste de chatChoux et Choupisson.";
 /** Luxembourg-Ville. */
 export const WORLD_MAP_INFO_LUXEMBOURG = "Un long trajet en bus depuis Normandie, sur la piste de Choupisson.";
 /** DLR (Allemagne). */
-export const WORLD_MAP_INFO_DLR = "Un centre de recherche allemand : ChatChoux y a fait son stage.";
+export const WORLD_MAP_INFO_DLR = "Un centre de recherche allemand : chatChoux y a fait son stage.";
 /** Audun-le-Tiche. */
-export const WORLD_MAP_INFO_AUDUN = "Une ville-village grise de Lorraine : ChatChoux et Choupisson y ont logé.";
+export const WORLD_MAP_INFO_AUDUN = "Une ville grise de Lorraine : chatChoux et Choupisson y ont logé.";
 /** Port de Sóller. */
 export const WORLD_MAP_INFO_SOLLER = "Majorque : une baie au grand soleil, et une chambre 44.";
 /** Est de la Moselle frontalière. */
-export const WORLD_MAP_INFO_MOSELLE = "La maison de ChatChoux et Choupisson, à l'est de la Moselle frontalière.";
+export const WORLD_MAP_INFO_MOSELLE = "La maison de chatChoux et Choupisson, à l'est de la Moselle frontalière.";
 
 // ###########################################################################
 // BAS DE FICHE ET BOUTONS

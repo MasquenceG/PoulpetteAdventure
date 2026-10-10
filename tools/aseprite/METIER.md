@@ -206,7 +206,7 @@ côte, les deux sœurs ont le même grain. Bébé = dôme plus petit, mêmes yeu
 relevés + sourcils en biais + grand sourire = air narquois ; sourcils hauts
 et ronds, petits cils, sourire plus court. Un clin d'œil une frame sur quatre
 passe bien en attente à 4 images/s.
-ChatChoux et Choupisson (09/10/2026, portraits d'après une photo) : on garde
+chatChoux et Choupisson (09/10/2026, portraits d'après une photo) : on garde
 deux ou trois traits qui identifient chacun (natte sur l'épaule, puces
 d'oreilles, grand sourire ; barbe courte, t-shirt rouge sombre à col en V),
 pas la ressemblance du visage, qui ne survit pas à 64×96. Deux PNJ posés sur
@@ -470,7 +470,7 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   un objet étroit (feuille de papier) doit quand même occuper le cadre
   comme ses voisins, sinon il paraît plus petit dans la liste du Sac ; les
   étincelles peuvent mordre sur un bord (contour complet par-dessus) plutôt
-  que de rétrécir l'objet. Un mot écrit en lettres 3×5 (« ChatChoux »,
+  que de rétrécir l'objet. Un mot écrit en lettres 3×5 (« chatChoux »,
   « TERRINE ») se lit à 68 pixels réels et identifie l'objet. Les objets
   légendaires partagent un signe commun : trois étincelles dorées.
   Comparaison : `assets-src/objets/compare_sac.lua`.

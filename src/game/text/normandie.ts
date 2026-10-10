@@ -3,7 +3,7 @@
  * surveillé, Boucherie de Yoann, Rotomagus, vaches du champ)
  *
  * Quête « Cap sur la Normandie » : l'arrivée en bateau, la note de l'appartement,
- * Geoffrey à l'ESIGELEC, la copie de ChatChoux (le DST de math), Yoann et sa
+ * Geoffrey à l'ESIGELEC, la copie de chatChoux (le DST de math), Yoann et sa
  * terrine, Dédé au Rotomagus qui révèle la piste du Luxembourg, puis le bus.
  *
  * RÈGLES (voir LISEZ-MOI.md) : une réplique = une chaîne, au plus 120
@@ -81,18 +81,18 @@ export const NOTE_ESIGELEC_REPEAT = [
   "« Diplôme ESIGELEC — à récupérer ! » Poulpette la connaît par cœur, maintenant."
 ];
 
-// === Devoir surveillé : la copie de ChatChoux ===
+// === Devoir surveillé : la copie de chatChoux ===
 
 /** Titre de la boîte de dialogue du bureau du professeur. */
 export const TITLE_BUREAU_PROF = "Bureau du prof";
-/** Quand : première fois que Poulpette tape le bureau du prof. Elle récupère l'objet « DST de math de ChatChoux ». */
+/** Quand : première fois que Poulpette tape le bureau du prof. Elle récupère l'objet « DST de math de chatChoux ». */
 export const DST_MATH_FOUND = [
-  "Sur le bureau du prof, une copie oubliée : le nom « ChatChoux » en haut, souligné deux fois.",
+  "Sur le bureau du prof, une copie oubliée : le nom « chatChoux » en haut, souligné deux fois.",
   "Un DST de maths, presque impeccable. Poulpette reconnaît cette écriture entre mille.",
-  "Elle la glisse précieusement dans son sac. Un petit bout de ChatChoux, retrouvé."
+  "Elle la glisse précieusement dans son sac. Un petit bout de chatChoux, retrouvé."
 ];
 /** Quand : le DST est déjà dans le sac. */
-export const DST_MATH_REPEAT = ["La copie de ChatChoux est bien à l'abri dans le sac de Poulpette."];
+export const DST_MATH_REPEAT = ["La copie de chatChoux est bien à l'abri dans le sac de Poulpette."];
 
 // ###########################################################################
 // PERSONNAGES (dialogues des PNJ, dans l'ordre de l'histoire)
@@ -103,7 +103,7 @@ export const DST_MATH_REPEAT = ["La copie de ChatChoux est bien à l'abri dans l
 /** Quand : première conversation (étape 4 de « Cap sur la Normandie »). */
 export const GEOFFREY_INTRO = [
   "Un grand jeune homme aux cheveux foncés lève les yeux de son téléphone. « Oh, une petite pieuvre ! Tu cherches quelqu'un ? »",
-  "Poulpette décrit ChatChoux et Choupisson du mieux qu'elle peut. Le visage de Geoffrey s'éclaire aussitôt.",
+  "Poulpette décrit chatChoux et Choupisson du mieux qu'elle peut. Le visage de Geoffrey s'éclaire aussitôt.",
   "« Ah, ces deux-là ! Bien sûr que je les connais, on a fait toute la promo ensemble. »",
   "« Mais ils ne sont plus à l'ESIGELEC, tu sais. Ils viennent tout juste de finir leurs études ! »",
   "Poulpette sent son cœur se serrer un peu. Encore raté de peu."
@@ -116,7 +116,7 @@ export const GEOFFREY_REPEAT = ["« Toujours pas de nouvelles de plus, désolé,
 /** Quand : première conversation. Il offre la terrine et débloque le Rotomagus. */
 export const YOANN_INTRO = [
   "Un homme jovial, chapeau melon noir, un peu enrobé, essuie ses mains sur son tablier. « Tiens, une petite pieuvre ! »",
-  "Poulpette lui décrit ChatChoux et Choupisson du mieux qu'elle peut.",
+  "Poulpette lui décrit chatChoux et Choupisson du mieux qu'elle peut.",
   "« Ah, ces deux-là... Ça fait un sacré bout de temps que je ne les ai pas vus, dis donc. »",
   "« Tiens, prends ça — une terrine maison. C'est cadeau, pour la route ! »"
 ];
@@ -128,13 +128,13 @@ export const YOANN_REPEAT = ["« Désolé, j'ai des clients maintenant. Bonne ch
 /** Quand : première conversation. Révèle le Luxembourg et fait apparaître le bus. */
 export const DEDE_INTRO = [
   "Un serveur slalome entre les tables, plateau en équilibre. « Une pieuvre, ici ? On sert de la viande, pas du poisson… »",
-  "Poulpette bafouille qu'elle ne vient pas manger. Elle décrit ChatChoux et Choupisson du mieux qu'elle peut.",
+  "Poulpette bafouille qu'elle ne vient pas manger. Elle décrit chatChoux et Choupisson du mieux qu'elle peut.",
   "« Ah, ceux-là ! » Le visage de Dédé s'éclaire. Il pose son plateau sur la table la plus proche.",
   "« Je les ai entendus, un soir. Leur dernier repas ici, en tant qu'étudiants, qu'ils disaient. »",
   "« Après ça, direction l'étranger. Fini les études, place à autre chose. »",
   "Le cœur de Poulpette se serre un peu. Encore raté de peu. Elle demande si Dédé se souvient d'autre chose.",
   "« Attends… oui ! Choupisson parlait du Luxembourg. Un tout petit pays, pas bien loin d'ici. »",
-  "« ChatChoux, aucune idée où elle file. Mais avec un pays aussi petit, tu retrouveras vite Choupisson ! »",
+  "« chatChoux, aucune idée où elle file. Mais avec un pays aussi petit, tu retrouveras vite Choupisson ! »",
   "Le Luxembourg… Poulpette n'y est jamais allée. Mais elle sait maintenant où chercher. Direction le bus !"
 ];
 /** Quand : conversations suivantes. */
@@ -162,7 +162,7 @@ export const BUS_DEPART = [
 // ###########################################################################
 
 /** Quand : fin de NORMANDIE_ARRIVAL. */
-export const HINT_NORMANDIE_GO_APARTMENT = "Direction : l'appartement de ChatChoux et Choupisson, au centre !";
+export const HINT_NORMANDIE_GO_APARTMENT = "Direction : l'appartement de chatChoux et Choupisson, au centre !";
 /** Quand : fin de NOTE_ESIGELEC. */
 export const HINT_NORMANDIE_GO_ESIGELEC = "Direction : ESIGELEC !";
 /** Quand : fin de DEDE_INTRO. */

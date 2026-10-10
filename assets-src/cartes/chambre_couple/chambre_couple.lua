@@ -1,5 +1,5 @@
 -- @livrable
--- Chambre de ChatChoux et Choupisson (maison de l'Est de la Moselle
+-- Chambre de chatChoux et Choupisson (maison de l'Est de la Moselle
 -- frontaliere). Vrai pixel art, 1 pixel = 1 unite.
 --
 --   .\assets-src\build.ps1 -Filtre chambre_couple

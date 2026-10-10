@@ -1127,7 +1127,7 @@ export class Game {
   }
 
   /**
-   * Salon de la maison de la Moselle : ChatChoux et Choupisson, côte à côte,
+   * Salon de la maison de la Moselle : chatChoux et Choupisson, côte à côte,
    * toujours là (aucune condition d'apparition). Couleurs placeholder : yeux
    * sombres, lisibles sur le corps. Un tap sur l'un ou l'autre lance la même scène.
    */
@@ -1139,7 +1139,7 @@ export class Game {
     );
   }
 
-  /** Chambre de ChatChoux et Choupisson : Bébé-Poulpette y est (aucune condition d'apparition). */
+  /** Chambre de chatChoux et Choupisson : Bébé-Poulpette y est (aucune condition d'apparition). */
   private populateChambreCouple(): void {
     const spot = this.maps.chambreCouple.bebeSpot;
     this.npcs.push(new Npc("bebe_poulpette", spot.x, spot.y, NAME_BEBE_POULPETTE, MOSELLE_BEBE_LINES, "#f08a3c", "#4a2a14"));
@@ -1766,7 +1766,7 @@ export class Game {
           else if (npc.id === "yoann") this.talkToYoann(npc);
           else if (npc.id === "dede") this.talkToDede(npc);
           else if (npc.id === "charel") this.talkToCharel(npc);
-          else if (npc.id === "chatchoux" || npc.id === "choupisson") this.talkToChatChoux();
+          else if (npc.id === "chatchoux" || npc.id === "choupisson") this.talkTochatChoux();
           else if (npc.id === "petit_choupisson") {
             // Même PNJ à Belval (piste DLR) et dans la deuxième chambre de la Moselle (fin)
             if (this.currentMapId === "deuxiemeChambre") this.talkToPetitChoupissonMoselle(npc);
@@ -2059,7 +2059,7 @@ export class Game {
   /**
    * Christof, au Laboratoire mécatronique (DLR) : pose sa condition (nettoyer
    * la carte des Kehrbots et des Chariots fous), la rappelle avec les
-   * compteurs, puis révèle qu'Anaelle (ChatChoux) est partie avec Choupisson à
+   * compteurs, puis révèle qu'Anaelle (chatChoux) est partie avec Choupisson à
    * Audun-le-Tiche (étapes 2 à 4 de « Cap sur DLR »). Ni commerce ni quête annexe.
    */
   private talkToChristof(npc: Npc): void {
@@ -2101,7 +2101,7 @@ export class Game {
 
   /**
    * Propriétaire, au Dernier appartement (Audun-le-Tiche) : avant, il apprend
-   * à Poulpette que ChatChoux et Choupisson ont rendu l'appartement et lui
+   * à Poulpette que chatChoux et Choupisson ont rendu l'appartement et lui
    * donne la clé de la boîte aux lettres (étape 1 -> 2) ; pendant, il rappelle
    * où est la boîte ; après la lettre, une réplique d'encouragement en boucle.
    * Ni commerce ni quête annexe.
@@ -2198,11 +2198,11 @@ export class Game {
   }
 
   /**
-   * ChatChoux et Choupisson, dans le salon : la scène finale, trois échanges
+   * chatChoux et Choupisson, dans le salon : la scène finale, trois échanges
    * courts qui s'enchaînent, puis la fin du jeu. Un tap sur l'un ou l'autre
    * lance la même scène. Une fois la fin vue, une réplique de boucle.
    */
-  private talkToChatChoux(): void {
+  private talkTochatChoux(): void {
     this.audio.play("dialogue");
     if (this.capMoselle.step >= 2) {
       this.dialogue.show(MOSELLE_TITRE_SCENE, MOSELLE_BOUCLE_COUPLE);
@@ -2235,7 +2235,7 @@ export class Game {
     this.saveNow();
   }
 
-  /** Bébé-Poulpette, chambre de ChatChoux et Choupisson : elle espère que Poulpette restera longtemps (facultatif, ne déclenche rien). */
+  /** Bébé-Poulpette, chambre de chatChoux et Choupisson : elle espère que Poulpette restera longtemps (facultatif, ne déclenche rien). */
   private talkToBebePoulpetteMoselle(npc: Npc): void {
     this.audio.play("dialogue");
     this.dialogue.show(npc.name, this.capMoselle.step >= 2 ? MOSELLE_BEBE_BOUCLE : MOSELLE_BEBE_LINES);
@@ -2551,7 +2551,7 @@ export class Game {
     }
 
     if (tile === Tile.DoorMoselle) {
-      // Porte d'entrée de la maison de ChatChoux et Choupisson : on entre par le grand salon
+      // Porte d'entrée de la maison de chatChoux et Choupisson : on entre par le grand salon
       this.audio.play("portal");
       this.startFade(() => {
         this.enterMap("salonMoselle", this.maps.salonMoselle.spawn);
@@ -3491,7 +3491,7 @@ export class Game {
     this.drawOutlinedLabel(ctx, "lit", (this.maps.chambre44.width - 2) * TILE, 2 * TILE - 6);
   }
 
-  /** Une des huit pièces de la maison de ChatChoux et Choupisson (le jardin compris) ? */
+  /** Une des huit pièces de la maison de chatChoux et Choupisson (le jardin compris) ? */
   private isMoselleInterior(id: MapId): boolean {
     return (
       id === "salonMoselle" ||
@@ -3632,7 +3632,7 @@ export class Game {
       this.drawOutlinedLabel(ctx, "bureau", 11 * TILE, 2 * TILE + 12);
     } else if (id === "bureauMoselle") {
       const r = this.maps.bureauMoselle;
-      // PC fixe noir de Choupisson (tour + écran) et PC portable gris de ChatChoux
+      // PC fixe noir de Choupisson (tour + écran) et PC portable gris de chatChoux
       ctx.fillStyle = "#15171a";
       ctx.fillRect(r.towerPc.x - 22, r.towerPc.y - 14, 26, 18); // écran
       ctx.fillRect(r.towerPc.x + 8, r.towerPc.y - 16, 12, 24); // tour
@@ -3850,7 +3850,7 @@ export class Game {
         this.sprites.draw(ctx, "prop_pique_nique_cle", 0, table.x, table.y + PICNIC_KEY_PROP_DY);
       }
     } else if (this.currentMapId === "airbnbHumide") {
-      // Le bureau est peint vide : le moteur pose le PC de ChatChoux dessus
+      // Le bureau est peint vide : le moteur pose le PC de chatChoux dessus
       // tant qu'il n'est pas dans le Sac (même condition que le tap, déduite
       // de l'inventaire : rien à sauvegarder). Sans le sprite, rien de plus.
       if ((this.inventory.pc_minecraft ?? 0) === 0) {

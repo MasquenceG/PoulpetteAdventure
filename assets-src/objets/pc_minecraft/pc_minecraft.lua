@@ -6,13 +6,13 @@
 --   puis .\ase.ps1 build assets-src\objets\pc_minecraft\item_pc_minecraft.pxs --out assets-src\objets\pc_minecraft\build
 --
 -- Creation originale (aucune fiche modele) : l'ordinateur portable de
--- ChatChoux pendant son stage a DLR, ouvert, vu de face. L'ecran montre un
+-- chatChoux pendant son stage a DLR, ouvert, vu de face. L'ecran montre un
 -- monde de cubes generique : ciel bleu, soleil carre, nuage en pave, relief
 -- en escalier de blocs d'herbe (dessus vert, cote de terre brune tachetee),
 -- un arbre cubique et une couche de pierre. Aucun logo ni typographie du
 -- jeu. Coque gris anthracite, clavier en perspective, pave tactile ; une
 -- petite chouette-autocollant rose sur le bord du clavier (clin d'oeil a
--- ChatChoux). Lumiere en haut a gauche.
+-- chatChoux). Lumiere en haut a gauche.
 --
 -- Cadre NATIF 68x68, AFFICHE 26x26 px CSS dans le Sac (Sprites.ts :
 -- S("item_pc_minecraft.png", 1, 68, 68, 26, 26)) : a densite 2,625,
@@ -158,7 +158,7 @@ rect(56, 53, 61, 59, "d")
 rect(56, 53, 61, 53, "e")
 rect(58, 53, 58, 55, "a")
 rect(56, 58, 61, 59, "b")
--- autocollant chouette rose sur la tour (clin d'oeil a ChatChoux)
+-- autocollant chouette rose sur la tour (clin d'oeil a chatChoux)
 rect(TX0 + 8, TY1 - 9, TX0 + 11, TY1 - 7, "w")
 rect(TX0 + 8, TY1 - 10, TX0 + 8, TY1 - 10, "w"); rect(TX0 + 11, TY1 - 10, TX0 + 11, TY1 - 10, "w")
 rect(TX0 + 9, TY1 - 9, TX0 + 9, TY1 - 9, "a"); rect(TX0 + 10, TY1 - 9, TX0 + 10, TY1 - 9, "a")

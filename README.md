@@ -110,11 +110,11 @@ dialogue avec l'utilisateur. Plan de remplacement : ROADMAP.md, Beta 1.
 ## Histoire et game design
 
 **[GAME_DESIGN.md](GAME_DESIGN.md)** est la référence de l'histoire (le fil
-rouge : retrouver ChatChoux et Choupisson), des personnages, des objets, des
+rouge : retrouver chatChoux et Choupisson), des personnages, des objets, des
 cartes et des quêtes. Cartes jouables aujourd'hui : île des Guilis, île du
 Dodo, Normandie, Luxembourg-Ville, **DLR (Allemagne)**, **Audun-le-Tiche** et
 **Port de Sóller** (Majorque) et **l'Est de la Moselle frontalière** (la maison
-de ChatChoux et Choupisson, neuf cartes : **le jeu est jouable de bout en bout,
+de chatChoux et Choupisson, neuf cartes : **le jeu est jouable de bout en bout,
 jusqu'à l'écran « Fin »**), le tout en placeholders. Une cinématique de fin est
 prévue dans une v2.
 

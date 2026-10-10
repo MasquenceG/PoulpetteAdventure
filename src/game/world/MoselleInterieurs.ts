@@ -4,7 +4,7 @@ import { MOSELLE_OUTSIDE_SPAWN } from "./Moselle";
 import { MAP_NAME_BUREAU_MOSELLE, MAP_NAME_CHAMBRE_COUPLE, MAP_NAME_CHAMBRE_POULPETTE, MAP_NAME_COULOIR_MOSELLE, MAP_NAME_DEUXIEME_CHAMBRE, MAP_NAME_JARDIN_MOSELLE, MAP_NAME_SALLE_DE_BAIN, MAP_NAME_SALON_MOSELLE } from "../text/moselle";
 
 /**
- * Les huit pièces de la maison de ChatChoux et Choupisson (voir GAME_DESIGN.md
+ * Les huit pièces de la maison de chatChoux et Choupisson (voir GAME_DESIGN.md
  * section 4) : le grand salon (où l'on entre), le jardin (accessible
  * uniquement depuis le salon), le couloir de l'étage (on y monte par
  * l'escalier du salon) et les cinq pièces de l'étage. **Rien n'est verrouillé,
@@ -94,7 +94,7 @@ abstract class MoselleRoom extends GameMap {
  * la sortie de la maison). Grande télé, beau canapé, beau fauteuil, belle
  * cuisine ouverte sur le salon, belle table à manger, belle étagère à
  * souvenirs, escalier vers l'étage (mur nord) et porte-fenêtre sur le jardin
- * (mur est). **ChatChoux et Choupisson** s'y tiennent, côte à côte.
+ * (mur est). **chatChoux et Choupisson** s'y tiennent, côte à côte.
  */
 export class SalonMoselleInterior extends MoselleRoom {
   readonly id = "salonMoselle";
@@ -102,7 +102,7 @@ export class SalonMoselleInterior extends MoselleRoom {
   readonly spawn: Point = centre(12, 13);
   readonly respawn: Point = centre(12, 13);
   readonly links: ReadonlyArray<MapLink>;
-  /** ChatChoux et Choupisson, côte à côte (un tap sur l'un ou l'autre lance la même scène). */
+  /** chatChoux et Choupisson, côte à côte (un tap sur l'un ou l'autre lance la même scène). */
   readonly chatchouxSpot: Point = centre(7, 11);
   readonly choupissonSpot: Point = centre(8, 11);
   /** Centres des meubles (étiquettes placeholder). */
@@ -217,7 +217,7 @@ export class JardinMoselleInterior extends MoselleRoom {
 
 /**
  * Couloir de l'étage (22×6) : on y arrive par l'escalier du salon (mur sud,
- * à gauche). Cinq portes dans le mur nord : chambre de ChatChoux et
+ * à gauche). Cinq portes dans le mur nord : chambre de chatChoux et
  * Choupisson, chambre de Poulpette, deuxième chambre, bureau, salle de bain.
  */
 export class CouloirMoselleInterior extends MoselleRoom {
@@ -275,7 +275,7 @@ abstract class PieceEtage extends MoselleRoom {
 }
 
 /**
- * Chambre de ChatChoux et Choupisson (18×12) : grande chambre, étagère à
+ * Chambre de chatChoux et Choupisson (18×12) : grande chambre, étagère à
  * souvenirs (une autre que celle du salon), grand lit king size, photos
  * partout (dessinées par le jeu sur les murs). **Bébé-Poulpette** s'y tient.
  */
@@ -325,13 +325,13 @@ export class DeuxiemeChambreInterior extends PieceEtage {
 
 /**
  * Bureau (14×10) : grand bureau au fond, avec le PC fixe noir de Choupisson et
- * le PC portable gris de ChatChoux (dessinés par le jeu sur le plateau ; sans
+ * le PC portable gris de chatChoux (dessinés par le jeu sur le plateau ; sans
  * lien avec le PC de DLR, rien à ramasser). Aucun PNJ.
  */
 export class BureauMoselleInterior extends PieceEtage {
   readonly id = "bureauMoselle";
   readonly displayName = MAP_NAME_BUREAU_MOSELLE;
-  /** Poste de Choupisson (PC fixe noir) et de ChatChoux (PC portable gris), sur le grand bureau. */
+  /** Poste de Choupisson (PC fixe noir) et de chatChoux (PC portable gris), sur le grand bureau. */
   readonly towerPc: Point = { x: 4.5 * TILE, y: 1.5 * TILE };
   readonly laptop: Point = { x: 8.5 * TILE, y: 1.5 * TILE };
 

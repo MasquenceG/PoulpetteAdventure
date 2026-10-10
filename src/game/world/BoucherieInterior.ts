@@ -9,7 +9,7 @@ import { MAP_NAME_BOUCHERIE } from "../text/normandie";
  * L'étale (présentoir) barre toute la largeur de la pièce en horizontal :
  * l'arrière-boutique (côté nord, où se tient Yoann) n'est jamais accessible,
  * Poulpette lui parle par-dessus le comptoir, depuis l'entrée (côté sud).
- * Accessible seulement une fois le DST de math de ChatChoux récupéré (voir
+ * Accessible seulement une fois le DST de math de chatChoux récupéré (voir
  * `Normandie.ts::unlockBoucherie`, `Game.ts::checkPortals`).
  */
 export class BoucherieInterior extends GameMap {

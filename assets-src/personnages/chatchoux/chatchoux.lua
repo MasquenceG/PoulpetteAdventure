@@ -1,4 +1,4 @@
--- ChatChoux : PNJ du grand salon de la maison de la Moselle (derniere carte).
+-- chatChoux : PNJ du grand salon de la maison de la Moselle (derniere carte).
 -- Une humaine, en couple avec Choupisson : les deux amis que Poulpette
 -- cherche depuis le debut du jeu. Ils sont « super contents » de la voir et
 -- « enfin heureux dans leur foyer » (GAME_DESIGN.md, sections 1 et 2).
@@ -45,7 +45,7 @@ local function on(s) local t = {} for c in s:gmatch(".") do t[c] = true end retu
 local PAL_COMMON = {
   "include ../../palette.pxs",
   "palette",
-  "# ChatChoux : palette locale (redefinit des lettres pour CE fichier seulement)",
+  "# chatChoux : palette locale (redefinit des lettres pour CE fichier seulement)",
   "S #b9705c    # peau : ombre profonde",
   "s #da9880    # peau : ombre",
   "C #f3c8aa    # peau : base",
@@ -343,7 +343,7 @@ pal[#pal + 1] = ""
 px.writePxs(app.params.out .. "/npc_chatchoux.pxs", {
   w = FW, h = FH, scale = 2,
   comment = {
-    "ChatChoux (salon de la maison de la Moselle) : attente (respiration, yeux rieurs, main dans celle de Choupisson), genere par chatchoux.lua -- ne pas relancer apres retouche manuelle.",
+    "chatChoux (salon de la maison de la Moselle) : attente (respiration, yeux rieurs, main dans celle de Choupisson), genere par chatchoux.lua -- ne pas relancer apres retouche manuelle.",
     "Natif 192x288, affiche 64x96 (Sprites.ts drawWidth/drawHeight), bas des pieds ligne 60 (centre 48 + rayon 12).",
   },
   palette = table.concat(pal, "\n"),

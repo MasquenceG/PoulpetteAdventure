@@ -193,11 +193,11 @@ export enum Tile {
    */
   DoorStairs = 83,
   // Est de la Moselle frontalière (dernière carte)
-  /** Porte d'entrée de la maison de ChatChoux et Choupisson (mur sud) : portail (non solide) vers le salon. */
+  /** Porte d'entrée de la maison de chatChoux et Choupisson (mur sud) : portail (non solide) vers le salon. */
   DoorMoselle = 84,
   /** Porte intérieure de la maison (couloir -> pièces, salon -> jardin) : portail (non solide), destination dans `GameMap.links`. */
   DoorRoom = 85,
-  /** Façade crème de la maison de ChatChoux et Choupisson : solide. */
+  /** Façade crème de la maison de chatChoux et Choupisson : solide. */
   HouseMoselle = 86,
   /** Éléments de cuisine (cuisine ouverte du salon, cuisine d'extérieur, vasques) : solide. */
   KitchenUnit = 87,

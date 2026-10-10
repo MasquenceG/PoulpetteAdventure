@@ -286,7 +286,7 @@ do
       for k = 0, 2 do R:dput(bx + 4 + k * 2, by + 8, C("8a8478")); R:dput(bx + 5 + k * 2, by + 9, C("8a8478")) end
     end
   end
-  -- l'etiquette de ChatChoux (boite du milieu, en haut) : un petit chat dessine
+  -- l'etiquette de chatChoux (boite du milieu, en haut) : un petit chat dessine
   local bx, by = x0 + 1 + (bw + 1), y0 + 1
   R:drect(bx + 3, by + 7, bx + 11, by + 10, C("f6e3a0"))
   R:stamp(bx + 5, by + 7, { "o.o", "ooo", ".o." }, { o = C("3a3434") })

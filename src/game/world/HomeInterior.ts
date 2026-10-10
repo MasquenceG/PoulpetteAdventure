@@ -30,7 +30,7 @@ export class HomeInterior extends GameMap {
   /** Centre de l'établi (tap pour ouvrir le panneau Maison). */
   readonly workbench: { x: number; y: number };
   /**
-   * Centre du cadre photo (tap : Poulpette et la photo de ChatChoux et
+   * Centre du cadre photo (tap : Poulpette et la photo de chatChoux et
    * Choupisson). Position calée sur le cadre doré peint dans
    * `map_maison.png` — valide seulement au niveau 1 de la maison, seule
    * taille de pièce ayant un fond peint (l'amélioration est désactivée,

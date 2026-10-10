@@ -20,7 +20,7 @@ export const ITEM_NAMES: Record<ItemId, string> = {
   beignet: "Beignet de Guili",
   cassonade: "Cassonade",
   // Normandie
-  dst_math: "DST de math de ChatChoux",
+  dst_math: "DST de math de chatChoux",
   terrine: "Terrine de Yoann",
   // Luxembourg-Ville
   veste_choupisson: "Veste de Choupisson",

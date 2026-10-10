@@ -8,7 +8,7 @@
 -- « Le pays qu'on merite apres tout ce voyage » (brief de decor n°2 du
 -- narrative-designer, §3 : X01..X32, quatre oeufs) : prairie doree de 17 h,
 -- riviere claire peu profonde, vergers, dix maisons voisines toutes
--- differentes (sans porte ni ecriture), et LA maison de ChatChoux et
+-- differentes (sans porte ni ecriture), et LA maison de chatChoux et
 -- Choupisson, creme a volets turquoise, cinq fenetres allumees, deux voitures
 -- devant. Lumiere en haut a gauche, ombres en bas a droite.
 --

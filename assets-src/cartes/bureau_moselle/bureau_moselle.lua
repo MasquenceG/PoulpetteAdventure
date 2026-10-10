@@ -1,5 +1,5 @@
 -- @livrable
--- Bureau de la maison de ChatChoux et Choupisson (Est de la Moselle
+-- Bureau de la maison de chatChoux et Choupisson (Est de la Moselle
 -- frontaliere). Vrai pixel art, 1 pixel = 1 unite.
 --
 --   .\assets-src\build.ps1 -Filtre bureau_moselle
@@ -7,7 +7,7 @@
 -- 448x320 : 14x10 cases de 32. Le bureau partage de deux personnes tres
 -- differentes (brief §6 : B01..B24 et trois oeufs) : a gauche le poste de
 -- Choupisson (tour noire a LED violettes, post-its partout, cables emmeles),
--- a droite celui de ChatChoux (portable gris, formules, cables etiquetes).
+-- a droite celui de chatChoux (portable gris, formules, cables etiquetes).
 -- Plus sombre et plus froid que le reste de la maison : mur bleu-gris
 -- profond, noyer, store a demi baisse a l'ouest, lueurs d'ecran au sol.
 -- Grand bureau (3..10, 1..2). Aucun cube, aucun personnage vert : le PC de
@@ -164,17 +164,17 @@ do
   d.l(150, 97, 146, 116, C("1e2024")); d.l(146, 116, 152, 126, C("1e2024")); d.l(158, 97, 154, 108, C("1e2024")); d.l(154, 108, 160, 118, C("1e2024")); d.l(160, 118, 152, 126, C("1e2024"))
   d.l(165, 97, 170, 110, C("2a2c30")); d.l(170, 110, 156, 124, C("2a2c30"))
   obj(140, 124, 168, 132, function(o) o.r(140, 125, 168, 131, C("e6e2d6")); o.h(140, 168, 125, P.white); for x = 146, 164, 6 do o.r(x, 127, x + 2, 129, C("3a3a3a")) end; o.p(142, 128, C("e83a2a")) end)
-  -- cote ChatChoux : deux cables bien ranges, pastilles de couleur
+  -- cote chatChoux : deux cables bien ranges, pastilles de couleur
   d.l(300, 97, 300, 112, C("1e2024")); d.l(306, 97, 306, 112, C("1e2024"))
   d.p(300, 103, P.apple[3]); d.p(306, 103, C("4a8a4a")); d.p(300, 108, P.mustard[3]); d.p(306, 108, C("3a6aa8"))
 end
--- Oe2 mini Kehrbot en veille sous le bureau, cote ChatChoux : paupieres closes, petit « z »
+-- Oe2 mini Kehrbot en veille sous le bureau, cote chatChoux : paupieres closes, petit « z »
 obj(262, 99, 277, 112, function(o)
   o.e(269, 106, 7, 5, P.grey[3]); o.e(268, 105, 5, 3, P.grey[4]); o.h(263, 276, 109, P.grey[2])
   o.h(266, 267, 106, C("3a3a3e")); o.h(271, 272, 106, C("3a3a3e"))   -- yeux fermes
   o.p(275, 101, C("8a9aa8")); o.p(276, 100, C("8a9aa8")); o.p(275, 99, C("8a9aa8")); o.p(276, 99, C("8a9aa8"))
 end)
--- lueurs d'ecran au sol : violet sous le poste de Choupisson, blanc froid sous celui de ChatChoux
+-- lueurs d'ecran au sol : violet sous le poste de Choupisson, blanc froid sous celui de chatChoux
 do
   local mv = R:tintMask(function(p, cc) return I.mix(p, cc, "8a5ad0", 0.22) end)
   R:ellipseMask(mv, 140, 106, 40, 14)
@@ -268,7 +268,7 @@ do
   obj(188, 54, 193, 61, function(o) o.r(188, 54, 192, 61, C("4ad8e8")); o.r(188, 54, 192, 55, C("c8ced2")); o.v(188, 56, 61, C("8af0f8")) end)
   obj(198, 52, 210, 60, function(o) o.r(198, 55, 204, 59, P.cream[4]); o.p(205, 57, P.cream[2]); o.e(208, 58, 2, 1, C("6a3a1a")) end)
 
-  -- ---------- poste de ChatChoux (moitie droite)
+  -- ---------- poste de chatChoux (moitie droite)
   -- B08 portable gris ouvert : courbe sinus et lignes de code vert pale
   obj(254, 26, 290, 62, function(o)
     o.r(256, 26, 288, 48, LAPTOP); o.h(256, 288, 26, C("a8aeb4"))

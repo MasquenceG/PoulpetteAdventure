@@ -59,7 +59,7 @@ export const QUEST_VOYAGE_NEXT_TURN_IN = "Rentre voir Guili !";
 // ###########################################################################
 
 export const QUEST_NORMANDIE_TITLE = "Cap sur la Normandie";
-export const QUEST_NORMANDIE_STEP_1 = "Repenser à ChatChoux et Choupisson (revoir la photo)";
+export const QUEST_NORMANDIE_STEP_1 = "Repenser à chatChoux et Choupisson (revoir la photo)";
 export const QUEST_NORMANDIE_STEP_2 = "Demander à la Grosse Marmotte si elle sait où ils sont";
 export const QUEST_NORMANDIE_STEP_3 = "Trouver leur appartement en Normandie";
 export const QUEST_NORMANDIE_STEP_4 = "Trouver quelqu'un qui les a connus à l'ESIGELEC";
@@ -140,6 +140,6 @@ export const QUEST_MAJORQUE_NEXT_BEBE = "Parle à la petite poulpette !";
 
 export const QUEST_MOSELLE_TITLE = "Cap sur la Moselle";
 export const QUEST_MOSELLE_STEP_1 = "Arriver dans l'Est de la Moselle frontalière";
-export const QUEST_MOSELLE_STEP_2 = "Retrouver ChatChoux et Choupisson, dans le salon de leur maison";
+export const QUEST_MOSELLE_STEP_2 = "Retrouver chatChoux et Choupisson, dans le salon de leur maison";
 /** Indice : Poulpette est arrivée en Moselle. */
 export const QUEST_MOSELLE_NEXT_HOUSE = "Entre dans la maison, au bout du chemin : le salon t'attend !";

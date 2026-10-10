@@ -8,8 +8,8 @@ import { MAP_NAME_ROTOMAGUS } from "../text/normandie";
  * mur gauche, plusieurs tables doubles accueillent les clients au centre.
  * Accessible seulement une fois la terrine de Yoann récupérée (voir
  * `Normandie.ts::unlockRotomagus`, `Game.ts::checkPortals`). C'est là que
- * Poulpette retrouve la piste de ChatChoux et Choupisson : **Dédé**, le
- * serveur, lui apprend que Choupisson est parti au Luxembourg (de ChatChoux,
+ * Poulpette retrouve la piste de chatChoux et Choupisson : **Dédé**, le
+ * serveur, lui apprend que Choupisson est parti au Luxembourg (de chatChoux,
  * en revanche, aucune nouvelle)
  * (`Game.ts::populateRotomagus`/`talkToDede`, voir GAME_DESIGN.md section 6).
  */

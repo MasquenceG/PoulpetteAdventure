@@ -257,7 +257,7 @@
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/ui/carte_monde/map_marker_moselle.pxs",
       "construire": ".\\assets-src\\build.ps1 -Filtre carte_monde",
-      "note": "marqueur par destination : la maison de ChatChoux et Choupisson (facade creme, fenetres allumees, toit de tuiles brunes) sur une motte d'herbe (#8fbf6a, teinte de l'ancienne pastille), la riviere au pied, un coeur au-dessus du toit ; frames normal / selectionne / verrouille ; genere par marqueurs.lua only=map_marker_moselle",
+      "note": "marqueur par destination : la maison de chatChoux et Choupisson (facade creme, fenetres allumees, toit de tuiles brunes) sur une motte d'herbe (#8fbf6a, teinte de l'ancienne pastille), la riviere au pied, un coeur au-dessus du toit ; frames normal / selectionne / verrouille ; genere par marqueurs.lua only=map_marker_moselle",
       "frames": 3,
       "frameWidth": 32,
       "frameHeight": 32
@@ -438,7 +438,7 @@
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/personnages/choupisson/npc_choupisson.pxs",
       "construire": ".\\assets-src\\build.ps1 -Filtre choupisson",
-      "note": "portrait chibi d'apres une photo d'ete de l'utilisateur et de sa compagne (aucun pixel copie), choisi par l'utilisateur le 09/10/2026 (variante A, expression de la frame 1 : sourire en coin, regard calme), dessine natif 192x288 (3x) via choupisson.lua, affiche 64x96 en jeu : cheveux bruns en epis, barbe de trois jours tres legere ; t-shirt dip-dye jaune-orange vers noir en bandes de palette tramees (#e89a32, comptee par les tests), petit logo brode, jean sombre, baskets ; attente : respiration et main gauche qui se balance, main droite qui tient celle de ChatChoux (case voisine)",
+      "note": "portrait chibi d'apres une photo d'ete de l'utilisateur et de sa compagne (aucun pixel copie), choisi par l'utilisateur le 09/10/2026 (variante A, expression de la frame 1 : sourire en coin, regard calme), dessine natif 192x288 (3x) via choupisson.lua, affiche 64x96 en jeu : cheveux bruns en epis, barbe de trois jours tres legere ; t-shirt dip-dye jaune-orange vers noir en bandes de palette tramees (#e89a32, comptee par les tests), petit logo brode, jean sombre, baskets ; attente : respiration et main gauche qui se balance, main droite qui tient celle de chatChoux (case voisine)",
       "frames": 4,
       "frameWidth": 192,
       "frameHeight": 288
@@ -591,7 +591,7 @@
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/objets/dst_math/item_dst_math.pxs",
       "construire": ".\\assets-src\\build.ps1 -Filtre objets\\dst_math",
-      "note": "creation originale (aucune fiche modele), generee par dst_math.lua : copie double Seyes, nom ChatChoux souligne deux fois, note entouree, gommette etoile et etincelles dorees (objet legendaire) ; natif 68x68, affiche 26x26 px CSS dans le Sac (68 pixels reels a densite 2,625) ; palette locale dans le .pxs",
+      "note": "creation originale (aucune fiche modele), generee par dst_math.lua : copie double Seyes, nom chatChoux souligne deux fois, note entouree, gommette etoile et etincelles dorees (objet legendaire) ; natif 68x68, affiche 26x26 px CSS dans le Sac (68 pixels reels a densite 2,625) ; palette locale dans le .pxs",
       "frames": 1,
       "frameWidth": 68,
       "frameHeight": 68
@@ -618,7 +618,7 @@
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/objets/pc_minecraft/item_pc_minecraft.pxs",
       "construire": ".\\assets-src\\build.ps1 -Filtre pc_minecraft",
-      "note": "creation originale (aucune fiche modele), generee par pc_minecraft.lua : l'ordinateur de ChatChoux, le meme que prop_bureau_pc (tour a LED arc-en-ciel, ecran, clavier, souris), un monde de cubes generique a l'ecran (ciel, soleil carre, blocs d'herbe et de terre, arbre cubique, pierre ; ni logo ni typographie du jeu), autocollant chouette rose ; etincelles dorees (objet legendaire) ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "note": "creation originale (aucune fiche modele), generee par pc_minecraft.lua : l'ordinateur de chatChoux, le meme que prop_bureau_pc (tour a LED arc-en-ciel, ecran, clavier, souris), un monde de cubes generique a l'ecran (ciel, soleil carre, blocs d'herbe et de terre, arbre cubique, pierre ; ni logo ni typographie du jeu), autocollant chouette rose ; etincelles dorees (objet legendaire) ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
       "frames": 1,
       "frameWidth": 68,
       "frameHeight": 68
@@ -977,7 +977,7 @@
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/cartes/bureau_moselle/bureau_moselle.lua",
       "construire": ".\\assets-src\\build.ps1 -Filtre bureau_moselle",
-      "note": "1 pixel = 1 unite monde (14x10 cases). Creation originale (brief du narrative-designer) : bureau partage, tour noire a LED et post-its (Choupisson), portable gris et formules (ChatChoux), carte du voyage, mini Kehrbot en veille. Aplats #15171a et #8a9096 comptes par smoke_moselle.mjs (controle au build). Grille comparee a grille_bureau_moselle.json, controle au pixel.",
+      "note": "1 pixel = 1 unite monde (14x10 cases). Creation originale (brief du narrative-designer) : bureau partage, tour noire a LED et post-its (Choupisson), portable gris et formules (chatChoux), carte du voyage, mini Kehrbot en veille. Aplats #15171a et #8a9096 comptes par smoke_moselle.mjs (controle au build). Grille comparee a grille_bureau_moselle.json, controle au pixel.",
       "frames": 1,
       "frameWidth": 448,
       "frameHeight": 320
@@ -1013,7 +1013,7 @@
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/objets/bureau_pc/prop_bureau_pc.pxs",
       "construire": ".\\assets-src\\build.ps1 -Filtre bureau_pc",
-      "note": "creation originale, generee par bureau_pc.lua (ne plus le relancer apres retouche du .pxs) : ecran, tour et clavier de ChatChoux, un monde de cubes facon Minecraft a l'ecran (ni logo ni ecriture). 1 pixel = 1 unite monde. Pose par le moteur sur le bureau de map_airbnb_humide (Game.ts::drawPaintedMapOverlays) tant que pc_minecraft n'est pas dans le Sac.",
+      "note": "creation originale, generee par bureau_pc.lua (ne plus le relancer apres retouche du .pxs) : ecran, tour et clavier de chatChoux, un monde de cubes facon Minecraft a l'ecran (ni logo ni ecriture). 1 pixel = 1 unite monde. Pose par le moteur sur le bureau de map_airbnb_humide (Game.ts::drawPaintedMapOverlays) tant que pc_minecraft n'est pas dans le Sac.",
       "frames": 1,
       "frameWidth": 38,
       "frameHeight": 32

@@ -1,5 +1,5 @@
 -- @livrable
--- Jardin de la maison de ChatChoux et Choupisson (Est de la Moselle
+-- Jardin de la maison de chatChoux et Choupisson (Est de la Moselle
 -- frontaliere). Vrai pixel art, 1 pixel = 1 unite.
 --
 --   .\assets-src\build.ps1 -Filtre jardin_moselle

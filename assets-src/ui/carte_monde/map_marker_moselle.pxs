@@ -1,5 +1,5 @@
 # map_marker_moselle -- construit par marqueurs.lua, puis retouchable a la main.
-# Est de la Moselle frontaliere : la maison de ChatChoux et Choupisson, un coeur, la riviere.
+# Est de la Moselle frontaliere : la maison de chatChoux et Choupisson, un coeur, la riviere.
 # Marqueur de la carte du monde, 32x32 unites monde, 3 frames : normal /
 # selectionne (remonte d'1 px, liseré dore) / verrouille (gris, cadenas).
 size 32 32

@@ -52,19 +52,19 @@ export const HINT_WORKBENCH_PAUSED = "L'établi est en pause. Reviens avec de no
 /** Quand : à la fin de la sieste (tap sur le lit). Bandeau. */
 export const HINT_NAP_DONE = "Poulpette a fait une bonne sieste !";
 
-// === La photo sur le mur (ChatChoux et Choupisson) ===
+// === La photo sur le mur (chatChoux et Choupisson) ===
 
 /** Titre de la boîte de dialogue de la photo. */
 export const TITLE_PHOTO = "La photo";
 /** Quand : tap sur la photo AVANT que la Grosse Marmotte ait parlé de la photo (MARMOTTE_PHOTO_HINT). */
 export const PHOTO_FLAVOR = [
-  "Une photo sur le mur : ChatChoux et Choupisson, tout sourire.",
+  "Une photo sur le mur : chatChoux et Choupisson, tout sourire.",
   "Ça, c'était le bon temps..."
 ];
 /** Quand : tap sur la photo APRÈS MARMOTTE_PHOTO_HINT, tant que « Cap sur la Normandie » n'est pas lancée. Elle la lance. */
 export const PHOTO_MEMORY = [
   "Poulpette s'arrête devant la photo, plus longtemps que d'habitude.",
-  "Ça fait un sacré bail qu'elle n'a pas vu ChatChoux et Choupisson...",
+  "Ça fait un sacré bail qu'elle n'a pas vu chatChoux et Choupisson...",
   "Elle devrait peut-être demander à la Grosse Marmotte si elle sait où ils sont."
 ];
 /** Quand : tap sur la photo une fois « Cap sur la Normandie » lancée (en boucle). */

@@ -1,5 +1,5 @@
 -- @livrable
--- Salle de bain de la maison de ChatChoux et Choupisson (Est de la Moselle
+-- Salle de bain de la maison de chatChoux et Choupisson (Est de la Moselle
 -- frontaliere). Vrai pixel art, 1 pixel = 1 unite.
 --
 --   .\assets-src\build.ps1 -Filtre salle_de_bain
@@ -174,7 +174,7 @@ for _, bx in ipairs({ 62, 78, 94 }) do
 end
 
 -- BA08 deux miroirs ronds a cadre de laiton fin, halo LED chaud ; dans la buee
--- du second, un trait de doigt en courbe sinusoidale (ChatChoux)
+-- du second, un trait de doigt en courbe sinusoidale (chatChoux)
 for k, mx in ipairs({ 184, 232 }) do
   local my = 11
   d.e(mx, my, 12, 10, C("fbf0d4"))                 -- halo chaud sur le mur

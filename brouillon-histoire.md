@@ -3,13 +3,13 @@
 Poulpette, une petite pieuvre blanche, vit sur l'**île des Guilis**, au
 milieu de la **Mer des Bulles**. C'est chez elle : elle a une maison, un lit,
 un établi, et une photo accrochée au mur où on la voit avec deux ami·es,
-**ChatChoux** et **Choupisson** (deux humains, un couple).
+**chatChoux** et **Choupisson** (deux humains, un couple).
 
 ## Personnages principaux
 
 - **Poulpette** : une petite pieuvre blanche, l'héroïne. Vit sur l'île des Guilis.
-- **ChatChoux** : une humaine, amie de Poulpette. Toujours une étape devant elle : on ne la voit qu'à la toute fin du jeu.
-- **Choupisson** : un humain, ami de Poulpette (et compagnon de ChatChoux). Tête en l'air : il oublie sa veste et sa clé dans un bar. On ne le voit qu'à la fin du jeu.
+- **chatChoux** : une humaine, amie de Poulpette. Toujours une étape devant elle : on ne la voit qu'à la toute fin du jeu.
+- **Choupisson** : un humain, ami de Poulpette (et compagnon de chatChoux). Tête en l'air : il oublie sa veste et sa clé dans un bar. On ne le voit qu'à la fin du jeu.
 
 ## Tutoriel
 
@@ -34,25 +34,25 @@ beignets), puis rentre aux Guilis rendre la cassonade à la Grosse Marmotte.
 seulement qu'elle aime bien la photo accrochée chez Poulpette, et qu'elle
 devrait aller la regarder. Elle ne révèle rien elle-même. C'est en retapant
 la photo, chez elle, que Poulpette se souvient : ça fait longtemps qu'elle
-n'a pas vu ChatChoux et Choupisson. Ce souvenir déclenche la quête **Cap sur
+n'a pas vu chatChoux et Choupisson. Ce souvenir déclenche la quête **Cap sur
 la Normandie**.
 
 ## Normandie
 
 Personnages :
-- **Geoffrey** : humain aux cheveux foncés, assez grand. Ami de ChatChoux et Choupisson. Dans le Hall d'entrée d'ESIGELEC, il apprend à Poulpette qu'ils viennent de finir leurs études et sont partis.
-- **Yoann** : boucher, humain au chapeau melon noir, un peu enrobé et vraiment adorable. Ami de ChatChoux et Choupisson. Offre la terrine à Poulpette.
+- **Geoffrey** : humain aux cheveux foncés, assez grand. Ami de chatChoux et Choupisson. Dans le Hall d'entrée d'ESIGELEC, il apprend à Poulpette qu'ils viennent de finir leurs études et sont partis.
+- **Yoann** : boucher, humain au chapeau melon noir, un peu enrobé et vraiment adorable. Ami de chatChoux et Choupisson. Offre la terrine à Poulpette.
 - **Dédé** : serveur du Rotomagus, grand et dégingandé, gilet gris anthracite. Révèle que Choupisson partait au Luxembourg.
 - **Les 3 Vaches** : du champ au sud-est. Pur décor vivant. L'une d'elles n'aime pas le maïs.
 
 Bâtiments accessibles :
-- Premier appartement : ouvert dès le début, c'est l'ancien appartement de ChatChoux et Choupisson (vide). Centre de la carte. Une note sur la table pousse Poulpette vers ESIGELEC.
+- Premier appartement : ouvert dès le début, c'est l'ancien appartement de chatChoux et Choupisson (vide). Centre de la carte. Une note sur la table pousse Poulpette vers ESIGELEC.
 - ESIGELEC : ouvert dès le début, au nord entre la mer et l'appartement. Poulpette y entre par le **Hall d'entrée** (où elle croise Geoffrey), puis par la porte du fond vers **Devoir surveillé** (la salle de DST de math).
-- Boucherie de Yoann : au sud-ouest. Ouverte avec le DST de math de ChatChoux.
+- Boucherie de Yoann : au sud-ouest. Ouverte avec le DST de math de chatChoux.
 - Rotomagus : au nord-est, restaurant de viande. Ouvert avec la terrine de Yoann.
 
 Objets légendaires :
-- DST de math de ChatChoux : sur le bureau du prof, dans Devoir surveillé (ESIGELEC). Débloque la Boucherie de Yoann.
+- DST de math de chatChoux : sur le bureau du prof, dans Devoir surveillé (ESIGELEC). Débloque la Boucherie de Yoann.
 - Terrine de Yoann : offerte par Yoann dans sa Boucherie. Débloque le Rotomagus.
 
 Monstres :
@@ -65,18 +65,18 @@ lui dit les avoir vus pour la dernière fois en Normandie, dans leur
 appartement — et débloque Le Bato vers cette destination.
 
 Poulpette traverse, débarque en Normandie, entre dans le **Premier appartement** :
-ChatChoux et Choupisson ont déménagé, l'appartement est vide. Une note sur
+chatChoux et Choupisson ont déménagé, l'appartement est vide. Une note sur
 la table (« Diplôme ESIGELEC — à récupérer ! ») la pousse vers **ESIGELEC**.
 
 Dans le **Hall d'entrée** d'ESIGELEC, elle rencontre **Geoffrey**, un ami de
-ChatChoux et Choupisson : ils viennent tout juste de finir leurs études et ne
+chatChoux et Choupisson : ils viennent tout juste de finir leurs études et ne
 sont donc plus là. Raté de peu — le premier d'une série annoncée (à la façon
 d'un Mario, chaque carte se terminera sur ce même type de révélation, jusqu'à
 la toute fin du jeu où on les retrouve enfin).
 Geoffrey n'apparaît que quand Poulpette a le Diplôme ESIGELEC.
 
 **La Boucherie de Yoann**. Dans **Devoir surveillé** (la salle de DST au-delà du Hall d'entrée),
-Poulpette récupère le **DST de math de ChatChoux** sur le bureau du prof — un objet
+Poulpette récupère le **DST de math de chatChoux** sur le bureau du prof — un objet
 légendaire. Cet objet débloque la porte de la Boucherie de Yoann, au
 sud-ouest de Normandie. **Yoann**, le boucher, lui dit que ça fait longtemps
 qu'il ne les a pas vus non plus, et lui offre une **terrine** — un deuxième
@@ -84,7 +84,7 @@ objet légendaire, cadeau pour la route.
 
 **Le Rotomagus**. La terrine débloque la porte du
 Rotomagus, au nord-est de Normandie. C'est là, dans ce restaurant, que
-Poulpette doit retrouver la prochaine piste de ChatChoux et Choupisson.
+Poulpette doit retrouver la prochaine piste de chatChoux et Choupisson.
 Un serveur est là, et demande pourquoi Poulpette est ici alors que c'est un
 restaurant de viande, pas de poisson. Poulpette est confuse et explique qu'elle
 est là pour retrouver un couple. Le serveur dit qu'il sait très bien de qui Poulpette
@@ -132,7 +132,7 @@ Une autre porte amène à la chambre, elle est vide et minuscule. Un bureau et u
 Poulpette comprend qu'elle a encore manqué Choupisson de peu... Elle cherche donc dans Luxembourg-Ville d'autres indices.
 
 Une fois que Poulpette a trouvé la note sur le bureau, Petit-Choupisson apparaît à Belval. C'est un petit hérisson, il connaît déjà Poulpette.
-Petit-Choupisson dit qu'il revient de DLR ! Là où ChatChoux était ! Petit-Choupisson s'apprête à ajouter quelque chose, mais Poulpette ne lui laisse pas le temps de parler :
+Petit-Choupisson dit qu'il revient de DLR ! Là où chatChoux était ! Petit-Choupisson s'apprête à ajouter quelque chose, mais Poulpette ne lui laisse pas le temps de parler :
 elle annonce qu'elle part pour l'Allemagne. Petit-Choupisson ne cherche pas à finir sa phrase et lui souhaite bon courage !
 
 Poulpette retourne à la Gare centrale, et elle a le choix : elle peut soit retourner en Normandie (ne fait rien), soit désormais débloquer DLR !
@@ -144,12 +144,12 @@ sol: béton et espace vert, style site de recherche industrielle
 style: grand centre de recherche allemand avec du béton, une route pour voitures à l'ouest et bâtiments en béton allemand
 
 Personnages :
-- Christof : l'ancien chef de stage de ChatChoux. Allemand rigolo, il parle anglais (des phrases courtes et claires : la barrière de langue vient du côté de Poulpette, jamais de lui). Dans le labo, près du grand bras robotique (proposition).
+- Christof : l'ancien chef de stage de chatChoux. Allemand rigolo, il parle anglais (des phrases courtes et claires : la barrière de langue vient du côté de Poulpette, jamais de lui). Dans le labo, près du grand bras robotique (proposition).
 
 Bâtiments accessibles :
 - Laboratoire mécatronique : ouvert dès le début. Béton brut, grandes baies vitrées, porte au milieu de la façade sud, seul bâtiment du site avec une enseigne. Intérieur : sol de béton lisse avec bandes jaunes de sécurité, un grand bras robotique au milieu, une imprimante 3D, un tableau blanc plein de formules et de petits dessins de robots, une vitrine où traîne un Kehrbot démonté, une cafetière allemande.
 - Arrêt de bus (proposition) : une zone ouverte, pas un bâtiment, au sud-est (à l'opposé de la route), comme la Gare centrale. C'est là que Poulpette arrive et repart.
-- Airbnb humide : location de ChatChoux pendant qu'elle est en stage ; la clé se trouve sur la table de pique-nique, dehors, à côté du labo mécatronique.
+- Airbnb humide : location de chatChoux pendant qu'elle est en stage ; la clé se trouve sur la table de pique-nique, dehors, à côté du labo mécatronique.
 - Tous les autres bâtiments du site sont inaccessibles : béton, sans porte ni écriture, comme à Luxembourg.
 
 Objet légendaire :
@@ -192,8 +192,8 @@ Monstres :
 
 Poulpette n'aime pas du tout Audun-le-Tiche ! Elle ne s'y sent pas bien, mais garde son courage et cherche.
 Elle peut entrer dans le dernier appartement afin d'y trouver le propriétaire.
-Elle décrit ChatChoux et Choupisson, et le propriétaire dit qu'ils viennent de rendre l'appartement et ne sont plus là.
-Après la quête du propriétaire, il dit à Poulpette que ChatChoux et Choupisson sont à Majorque !
+Elle décrit chatChoux et Choupisson, et le propriétaire dit qu'ils viennent de rendre l'appartement et ne sont plus là.
+Après la quête du propriétaire, il dit à Poulpette que chatChoux et Choupisson sont à Majorque !
 Poulpette n'en peut plus, elle est triste de les rater mais se dit que Majorque c'est quand même cool.
 Elle retourne au bus et Majorque est directement proposé.
 
@@ -223,7 +223,7 @@ Dans le restaurant, elle peut trouver une paëlla de poulet sur une table, et un
 Dans l'hôtel 5 étoiles, l'entrée est très belle, avec une réception, un canapé, un bar, etc.
 Une porte donne sur la chambre 44.
 Dans la chambre 44 se trouve Bébé-Poulpette, la petite sœur de Poulpette.
-Elles sont super contentes de se retrouver et discutent, avant que Bébé-Poulpette dise que ChatChoux et Choupisson sont rentrés un peu avant elle, dans l'est de la Moselle frontalière !
+Elles sont super contentes de se retrouver et discutent, avant que Bébé-Poulpette dise que chatChoux et Choupisson sont rentrés un peu avant elle, dans l'est de la Moselle frontalière !
 Elle propose qu'elles rentrent ensemble.
 Poulpette dit oui, et les deux voyagent directement (fondu) vers la dernière carte !
 Note : Bébé-Poulpette n'apparaît plus dans la chambre 44 si Poulpette y retourne.
@@ -235,8 +235,8 @@ sol: de l'herbe
 style: jardin d'Éden
 
 Personnages :
-- ChatChoux et Choupisson : dans le salon.
-- Bébé-Poulpette : dans la chambre de ChatChoux et Choupisson.
+- chatChoux et Choupisson : dans le salon.
+- Bébé-Poulpette : dans la chambre de chatChoux et Choupisson.
 - Petit-Choupisson : dans la deuxième chambre.
 
 Monstres : aucun.
@@ -244,39 +244,39 @@ Monstres : aucun.
 Objet légendaire : aucun.
 
 Bâtiments accessibles :
-- Maison de ChatChoux et Choupisson : c'est la très grande maison de ChatChoux et Choupisson
+- Maison de chatChoux et Choupisson : c'est la très grande maison de chatChoux et Choupisson
 
 Tailles (en cases de 32 px ; pour repère : Normandie 60×44, maison de Poulpette 14×9, Rotomagus 20×13) :
-- carte extérieure : 72×52 (rivière, maisons magnifiques, la maison de ChatChoux et Choupisson avec sa voiture devant)
+- carte extérieure : 72×52 (rivière, maisons magnifiques, la maison de chatChoux et Choupisson avec sa voiture devant)
 - grand salon (cuisine ouverte, table à manger, étagère à souvenirs, escalier vers l'étage) : 24×16
 - jardin (pommier, terrasse, cuisine d'extérieur, trampoline, un potager) : 32×24, accessible depuis le salon
 - couloir de l'étage : 22×6
-- chambre de ChatChoux et Choupisson : 18×12
+- chambre de chatChoux et Choupisson : 18×12
 - chambre de Poulpette : 14×10
 - deuxième chambre : 14×10
 - bureau : 14×10
 - salle de bain : 12×9
 
-Maison de ChatChoux et Choupisson :
+Maison de chatChoux et Choupisson :
 - entrée par le grand salon avec grande télé, un beau canapé, un beau fauteuil, une belle cuisine ouverte sur le salon, une belle table à manger, une belle étagère à souvenirs. Accès vers le couloir de l'étage et le jardin.
-- couloir de l'étage : sert de couloir. Accès vers le bureau, la chambre de ChatChoux et Choupisson, la chambre de Poulpette, la deuxième chambre et la salle de bain.
-- chambre de ChatChoux et Choupisson : une grande chambre avec une étagère à souvenirs (une autre que celle du salon), un grand lit king size et des photos partout.
+- couloir de l'étage : sert de couloir. Accès vers le bureau, la chambre de chatChoux et Choupisson, la chambre de Poulpette, la deuxième chambre et la salle de bain.
+- chambre de chatChoux et Choupisson : une grande chambre avec une étagère à souvenirs (une autre que celle du salon), un grand lit king size et des photos partout.
 - deuxième chambre : c'est une deuxième chambre.
 - chambre de Poulpette : c'est une chambre d'ami aux couleurs de la mer (vu que Poulpette est un animal de la mer).
-- bureau (pièce) : un grand bureau (meuble) au fond, avec le PC fixe noir de Choupisson et le PC portable gris de ChatChoux.
+- bureau (pièce) : un grand bureau (meuble) au fond, avec le PC fixe noir de Choupisson et le PC portable gris de chatChoux.
 - salle de bain super moderne avec douche et baignoire.
 - jardin magnifique avec un pommier, une belle terrasse avec une table, une cuisine d'extérieur, un trampoline, un potager.
 
 Ne lésine pas sur la taille des maps.
 
-C'est la fin du jeu. Poulpette et Bébé-Poulpette vont à la maison de ChatChoux et Choupisson.
-Bébé-Poulpette est dans la chambre de ChatChoux et Choupisson et dit à Poulpette, quand elle lui parle, qu'elle espère que Poulpette va rester longtemps.
+C'est la fin du jeu. Poulpette et Bébé-Poulpette vont à la maison de chatChoux et Choupisson.
+Bébé-Poulpette est dans la chambre de chatChoux et Choupisson et dit à Poulpette, quand elle lui parle, qu'elle espère que Poulpette va rester longtemps.
 On retrouve Petit-Choupisson dans la deuxième chambre. Il disparaît donc de Belval.
 Un Renault Captur et une Peugeot 208 sont devant la maison.
-ChatChoux et Choupisson sont dans le salon et sont super contents de voir Poulpette !!
+chatChoux et Choupisson sont dans le salon et sont super contents de voir Poulpette !!
 Ils racontent leurs aventures de jeunesse et disent qu'ils sont enfin heureux dans leur foyer.
-Après cette discussion avec ChatChoux et Choupisson, le jeu se termine sur un écran « Fin ». (Une cinématique de fin est prévue dans une v2.)
-Tu me demanderas une photo de ChatChoux et Choupisson afin de faire leur personnage pixel art parfaitement. Tu finiras par eux, fais tout le reste avant.
+Après cette discussion avec chatChoux et Choupisson, le jeu se termine sur un écran « Fin ». (Une cinématique de fin est prévue dans une v2.)
+Tu me demanderas une photo de chatChoux et Choupisson afin de faire leur personnage pixel art parfaitement. Tu finiras par eux, fais tout le reste avant.
 
 > curseur narrative-designer
 

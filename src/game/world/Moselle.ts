@@ -3,7 +3,7 @@ import { GameMap, type Point } from "./GameMap";
 import { BUILDING_NAME_MAISON_MOSELLE, CAR_NAME_CAPTUR, CAR_NAME_P208, MAP_NAME_MOSELLE } from "../text/moselle";
 
 /**
- * Maison de ChatChoux et Choupisson (bornes de tuiles incluses). La porte
+ * Maison de chatChoux et Choupisson (bornes de tuiles incluses). La porte
  * d'entrée est au centre du mur sud (convention `addDoor` des autres cartes) :
  * la case (50, 26). Partagée avec `MoselleInterieurs.ts` (sortie du salon).
  */
@@ -85,7 +85,7 @@ const BUS_TILE = { x: 8, y: 42 };
  * grande du jeu). Un « jardin d'Éden » : herbe, fleurs, arbres fruitiers, une
  * rivière peu profonde qui traverse la carte du nord au sud (ralentit Poulpette
  * sans jamais la bloquer, comme les haut-fonds du Dodo), de magnifiques maisons
- * décoratives, et la maison de ChatChoux et Choupisson vers l'est, avec ses deux
+ * décoratives, et la maison de chatChoux et Choupisson vers l'est, avec ses deux
  * voitures devant. Aucun monstre, aucun objet. Poulpette arrive à l'ouest, sur
  * un chemin (case (6, 26)). L'arrêt de bus (case (8, 42)) n'existe qu'une fois
  * la fin vue (`unlockBus`, comme `Normandie.ts`). Rendu par tuiles
@@ -163,7 +163,7 @@ export class Moselle extends GameMap {
       for (let x = MOSELLE_BRIDGE.x0; x <= MOSELLE_BRIDGE.x1; x++) this.set(x, y, Tile.Bridge);
     }
 
-    // Maison de ChatChoux et Choupisson : façade crème, porte au centre du mur sud
+    // Maison de chatChoux et Choupisson : façade crème, porte au centre du mur sud
     const h = MOSELLE_HOUSE;
     this.fillRect(h.x0, h.y0, h.x1, h.y1, Tile.HouseMoselle);
     this.set(MOSELLE_DOOR.tx, MOSELLE_DOOR.ty, Tile.DoorMoselle);

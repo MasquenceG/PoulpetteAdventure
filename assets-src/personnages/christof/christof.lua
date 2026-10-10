@@ -1,5 +1,5 @@
 -- Christof : PNJ du Laboratoire mecatronique (DLR). Humain allemand
--- rigolo, ancien chef de stage de ChatChoux, qui parle anglais
+-- rigolo, ancien chef de stage de chatChoux, qui parle anglais
 -- (GAME_DESIGN.md, section 2). Aucune apparence fixee par l'utilisateur :
 -- creation originale, meme construction que Geoffrey et Charel
 -- (assets-src/personnages/charel/charel.lua).

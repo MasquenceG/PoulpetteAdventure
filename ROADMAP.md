@@ -452,8 +452,8 @@ et validée avant la suivante :
      sabots ligne 44, 4 frames de marche de profil (miroir et arrêt gérés
      par `Npc.draw`). Test de fumée des trois PNJ :
      `scripts/smoke_pnj_normandie.mjs`.
-   - [x] **DST de math de ChatChoux** (`item_dst_math`) — icône du Sac,
-     objet légendaire, une copie de contrôle avec le nom « ChatChoux »
+   - [x] **DST de math de chatChoux** (`item_dst_math`) — icône du Sac,
+     objet légendaire, une copie de contrôle avec le nom « chatChoux »
      souligné deux fois en haut. Palette actuelle : `#f2d675` (jaune papier).
      Comme les autres icônes du Sac : natif **68×68**, affiché sur 26 px CSS
      inchangés (1 pixel natif = 1 pixel réel à densité 2,625, même calcul
@@ -855,7 +855,7 @@ game-master (lisibilité), senior-developer (zoom entier), tech-lead (revue).
 ### Normandie — troisième carte (en cours)
 
 Fil narratif complet dans **[GAME_DESIGN.md](GAME_DESIGN.md)** (le but ultime
-de Poulpette : retrouver ChatChoux et Choupisson).
+de Poulpette : retrouver chatChoux et Choupisson).
 
 - [x] Carte (60×44, mer au nord, bocage sur les autres bords), bâtiments posés
       en dur, deux nouveaux monstres extérieurs (Chat sauvage, Mouette).
@@ -1035,7 +1035,7 @@ le game-master ; même échelle que `MONSTER_KINDS`) :
 - L'AirBnb humide est-il une étape de la quête ou reste-t-il optionnel ?
 - Retour vers Christof : « Christof dit qu'Anaelle... » suppose que Poulpette
   retourne lui parler une fois la carte nettoyée.
-- **Anaelle = ChatChoux** : lu ainsi (Anaelle est le prénom de ChatChoux, une
+- **Anaelle = chatChoux** : lu ainsi (Anaelle est le prénom de chatChoux, une
   humaine, tel que Christof le dit) ; à confirmer.
 - Christof parle anglais mais le jeu est entièrement en français : afficher
   ses répliques en français avec un signe « (en anglais) », ou un peu
@@ -1157,13 +1157,13 @@ game-master / l'utilisateur) :
 
 ### Est de la Moselle frontalière — huitième et dernière carte (implémentée en placeholders, assets à dessiner)
 
-La **fin du jeu** : la maison de ChatChoux et Choupisson. Fil narratif, tailles,
+La **fin du jeu** : la maison de chatChoux et Choupisson. Fil narratif, tailles,
 fiches et spécification complète dans **[GAME_DESIGN.md](GAME_DESIGN.md)**
 (sections 1, 2, 4, 5, 6 « Fin du jeu » et « Spécification d'implémentation
 (Est de la Moselle frontalière) »). Décisions de l'utilisateur : **aucun
 monstre, aucun objet** (ni légendaire), **aucune pièce verrouillée**, accès
 par fondu depuis la chambre 44, écran de fin **« Fin »** (et non « À suivre... »)
-après la discussion avec ChatChoux et Choupisson. Ids, nom de quête, positions
+après la discussion avec chatChoux et Choupisson. Ids, nom de quête, positions
 et dialogues sont **validés** (passe de relecture des dialogues possible après
 le déploiement en staging). **Le code est écrit** (branche `claude/moselle`,
 placeholders, `SAVE_VERSION` 12) ; l'écran de fin provisoire (`FIN_PROVISOIRE`,
@@ -1206,7 +1206,7 @@ maintenant.
       supprimé) ; point d'arrivée extérieur, case (6, 26). **Non fait** :
       Bébé-Poulpette qui « arrive avec Poulpette » en suivante (la spécification
       d'implémentation la place seulement dans la chambre du couple).
-- [x] PNJ : ChatChoux et Choupisson (salon), Bébé-Poulpette (chambre du
+- [x] PNJ : chatChoux et Choupisson (salon), Bébé-Poulpette (chambre du
       couple), Petit-Choupisson (deuxième chambre) ; Petit-Choupisson absent de
       Belval quand `capMajorque.step >= 5`.
 - [x] Quête « Cap sur la Moselle » (nom validé) : `capMoselle`, `SAVE_VERSION`
@@ -1236,7 +1236,7 @@ maintenant.
       moment de l'implémentation (retirer « fin provisoire »).
 
 **Assets** (agent `pixel-artist`, planches déclarées dans `Sprites.ts` avec
-repli placeholder ; **tout le reste avant ChatChoux et Choupisson**) :
+repli placeholder ; **tout le reste avant chatChoux et Choupisson**) :
 - [x] `map_moselle` **2304×1664** (dessinée, branche `claude/moselle-final-assets`, avis de l'utilisateur attendu) : prairie dorée, rivière claire, **pont de bois** (x 30-33, y 26-27), gués, dix maisons voisines sans porte, LA maison crème à volets turquoise et cinq fenêtres allumées, 70 arbres fruitiers et saules, portillon fermé, rond de gravier vide sur la case du bus. PNG ~0,7 Mo. ⚠️ La plus grande carte peinte du jeu (≈ 15 Mo décodée) : vérifier la mémoire et le 60 fps sur Android milieu de gamme. Test : `scripts/smoke_carte_moselle.mjs`.
 - [x] Les deux voitures devant la maison : **Renault Captur grise** (46-47, 29) et **Peugeot 208 anthracite** (53-54, 29), peintes dans la carte, solides et tapables (zones de tap en code).
 - [x] `map_salon_moselle` **768×512**, `map_couloir_moselle` **704×192**, `map_chambre_couple` **576×384**, `map_chambre_poulpette`, `map_deuxieme_chambre`, `map_bureau_moselle` **448×320** (branche `claude/moselle-interieurs-assets`, avis de l'utilisateur attendu).
