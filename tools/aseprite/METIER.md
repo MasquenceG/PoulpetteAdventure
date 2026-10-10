@@ -413,6 +413,30 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   cases de la porte, des voitures ou de la case du bus. Dix maisons d'un même
   peintre paramétré (matériau de façade, toit, volets, détails de base) restent
   toutes différentes. Le PNG fait ~0,7 Mo pour 472 couleurs (plages calmes).
+- **Avant-plan 2.5D** (Audun-le-Tiche, 10/10/2026, pilote) : pour que
+  Poulpette passe derrière une cime ou un toit, le fond reste peint en entier
+  et on en découpe une copie exacte des parties hautes, que le moteur
+  redessine par-dessus les entités (`map_<carte>_avant.png` atlas +
+  `.json`, `assets-src/cartes/avant.lua`). **Règle de frontière** : chaque
+  objet haut (arbre, bâtiment) est peint sous `AV.obj(id, yb, fn)`, `yb` =
+  bas de son emprise sur la grille ; sa pièce ne garde que les pixels qu'il a
+  peints EN DERNIER (ordre du peintre) au-dessus de `Ycut = yb - 32`. Pied du
+  tronc, rangée de contact, porte : fond seul. Une entité dont les pieds sont
+  devant `yb` n'est jamais couverte tant qu'elle dépasse de moins de ~30
+  unités au-dessus de ses pieds (Poulpette, monstres 48×48) ; un PNJ 64×96
+  posé juste devant une façade aurait la tête cachée : à régler avant
+  d'étendre aux cartes qui en ont. Portes et case d'un prop posé par le
+  moteur (`prop_bus`) : `AV.exclude`, contrôlées. Murs d'enceinte et décor
+  vu de dessus : jamais sous `AV.obj` (tout le mur passerait devant). Le
+  crochet remplace `decorCv:set` (`px.blobs` n'appelle pas `dput`). Le build
+  échoue sur un « trou » : pixel d'avant-plan d'un objet repeint ensuite par
+  un objet placé devant mais sous sa propre Ycut (le moteur y montrerait une
+  entité qui devrait être cachée). Limite connue : collée au nord d'un
+  mirabellier (rayon 12, pieds 2 px dans sa case), Poulpette laisse voir
+  3 rangées de tentacules à travers le bas de la cime, qui reste au fond.
+  Revue : `assets-src/cartes/avant_revue.lua` (avant seul sur damier, masque,
+  Poulpette sans/avec avant-plan aux positions réelles, ×3). Livraison à la
+  main (`build.ps1 -Livrer` ne copie que les PNG déclarés dans `assets.json`).
 - Du décor hors grille ne doit pas avoir l'air solide (un sentier, des
   coquillages : oui ; un buisson : non). Les entités que le jeu dessine
   lui-même (ressources, PNJ) ne vont pas sur la carte.

@@ -20,6 +20,10 @@
 --   docker run --rm -v "${PWD}:/app" -w /app node:20-slim sh -c "npx --yes tsx assets-src/cartes/dump_map.ts audun > assets-src/cartes/audun/grille_audun.json"
 -- (a refaire si Audun.ts change). Au moindre ecart, le build echoue.
 --
+-- Sorties : map_audun.png (le fond) et l'avant-plan 2.5D map_audun_avant.png
+-- + .json (cartes/avant.lua : cimes et toits au-dessus de yb - 32), copies a
+-- la main dans public/assets/.
+--
 -- Ce qui n'est PAS peint (le moteur le pose) : l'arret de bus (prop_bus, case
 -- 45,24 laissee libre), les monstres. Les teintes des sprites que les tests
 -- de fumee comptent a l'ecran (Guepe #e8b92b, Droguee #d62828 / #e8dcc0...)

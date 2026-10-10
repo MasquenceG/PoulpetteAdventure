@@ -43,6 +43,7 @@ qu'exprès.
 | `monstres/<sujet>/` | Chat, Crabe, Chat sauvage, Mouette… |
 | `objets/` | icônes du Sac, ressources des cartes |
 | `cartes/<carte>/` | un script Lua par carte (1 pixel = 1 unité monde, grille exacte du jeu) ; `cartes/dump_map.ts` exporte la grille réelle d'une carte |
+| `cartes/avant.lua` | avant-plan 2.5D : découpe les parties hautes des objets d'une carte (au-dessus de `yb - 32`) en `map_<carte>_avant.png` + `.json`, avec ses contrôles ; branché sur `audun/audun.lua`. Revue : `cartes/avant_revue.lua`. Ces deux fichiers se copient à la main dans `public/assets/` (règle : `tools/aseprite/METIER.md`, section 3) |
 | `icones/` | icône de l'application (PWA) |
 | `ui/` | interface : palette `palette_ui.pxs`, règles de style du HUD (`ui/README.md`), bouton et panneau du Sac (`interface/`), carte du monde (`carte_monde/`) |
 
