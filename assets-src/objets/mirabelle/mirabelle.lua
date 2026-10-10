@@ -40,13 +40,13 @@ local LOCAL = {
 }
 
 -- ------------------------------------------------------------ rameau et feuille
-T:stroke({ 22, 9, 30, 12, 38, 9, 46, 7 }, { 3.2, 2.4 }, "i", { line = "h", t = 1 })
-local leaf = T:fill({ 40, 8, 47, 3.5, 56, 3.2, 62, 7.5, 57, 13, 48, 14.5 }, "k", { line = "j", t = 1 })
+T:stroke({ 18, 12, 28, 15, 38, 12, 46, 9 }, { 5.6, 4.6 }, "i", { line = "h", t = 1 })
+local leaf = T:fill({ 42, 9, 48, 3.5, 57, 3.0, 64, 7.5, 58, 13.6, 49, 15.0 }, "k", { line = "j", t = 1 })
 T:fill({ 38, 0, 66, 0, 66, 7.4, 40, 9.4 }, "l", { clip = leaf, on = on("k") })
 T:stroke({ 42, 9.6, 50, 8.4, 60, 7.4 }, 1.0, "j", { clip = leaf })
 -- queues des deux fruits
-T:stroke({ 29, 12, 26, 18, 24, 24 }, 2.0, "i", { line = "h", t = 1 })
-T:stroke({ 31, 12, 36, 20, 40, 30 }, 2.0, "i", { line = "h", t = 1 })
+T:stroke({ 28, 15, 26, 21, 25, 29 }, 4.6, "i", { line = "h", t = 1 })
+T:stroke({ 31, 15, 36, 20, 40, 26 }, 4.6, "i", { line = "h", t = 1 })
 
 -- ------------------------------------------------------------ fruits (arriere, puis avant)
 local function plum(cx, cy, r, back)
@@ -75,7 +75,7 @@ end
 plum(42, 40, 15.2, true)
 plum(24, 45, 17.0, false)
 -- petit bout de queue visible sur le fruit avant
-T:fill({ ell = { 24.6, 28.8, 1.6, 1.2 } }, "h", {})
+
 
 -- ------------------------------------------------------------ silhouette 2 px
 local all = {}
