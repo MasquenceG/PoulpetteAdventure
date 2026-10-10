@@ -487,9 +487,13 @@ Beta 1**.
   sinon les rangées de pixels sont irrégulières. La hauteur visible varie
   donc un peu selon l'écran.
 
-Reste aussi à faire : l'effet 2.5D complet (Poulpette qui passe *derrière* un
-toit ou un feuillage : calque de premier plan, tri en Y), l'écran titre et
-l'écran « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1`.
+Reste aussi à faire : l'avant-plan 2.5D (Poulpette qui passe *derrière* un toit
+ou un feuillage) est livré pour **Audun-le-Tiche seulement** (pilote, branche
+`claude/avant-plan`) ; à étendre aux autres cartes extérieures (Moselle,
+Sóller, DLR, Luxembourg, Normandie, Guilis, Dodo : environ 6 lignes par script
+de dessin, voir `assets-src/cartes/avant.lua` et `METIER.md`), avec un tri en Y
+pour les PNJ de 96 px avant la Moselle. Restent aussi l'écran titre et l'écran
+« installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1`.
 
 ### Contenu retiré (session du 2 septembre 2026)
 
@@ -562,6 +566,22 @@ l'écran « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1
 - `src/game/render/Sprites.ts` — banc de sprites : charge les planches déclarées
   dans `public/assets/assets.json` et les dessine, avec **repli automatique sur
   les placeholders**. Aucun fichier déclaré = aucune requête, rendu Alpha inchangé.
+- `src/game/render/AvantPlan.ts` — avant-plan 2.5D (le haut des arbres et les
+  toits recouvrent Poulpette/PNJ/monstres qui passent derrière). Données par
+  carte extérieure peinte `X`, dans `public/assets/` : `map_X_avant.png` (atlas,
+  transparence binaire, pièces en étagères, **déclaré dans `assets.json`**) et
+  `map_X_avant.json` (`{"map","width","height","pieces":[[sx,sy,w,h,dx,dy,yb],...]}`,
+  (dx,dy) en unités monde = pixels du fond, pièces triées par `yb`). `X` = id de
+  carte du jeu (`MapId`). Rendu : les pièces visibles (culling caméra) sont
+  dessinées APRÈS les entités et AVANT les « ! », barres de vie et zone
+  d'attaque (différés via `drawOverlay` de `Npc`/`Monster`/`Player`),
+  statiquement, sans tri en Y : la découpe des données à `yb - 32` garantit
+  qu'une entité de 48 px devant l'objet n'est jamais recouverte (un PNJ de
+  96 px collé au sud d'une emprise peut l'être : à vérifier carte par carte).
+  Atlas chargé à la demande à l'entrée de la carte, un seul en mémoire ; non
+  déclaré, absent ou invalide = rendu inchangé, aucune requête. Données
+  produites par le pixel-artist (`assets-src/cartes/avant.lua`, `METIER.md`) ;
+  test : `scripts/smoke_avant_plan.mjs`.
 - `src/game/audio.ts` — bips WebAudio placeholder et vibrations throttlées.
 - `src/game/input/TouchControls.ts` — joystick dynamique, boutons attaque/inventaire,
   taps. `inputMode` neutralise les boutons du HUD quand un panneau couvre le jeu,
