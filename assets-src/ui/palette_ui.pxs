@@ -4,7 +4,7 @@
 #
 # Palette FERMEE, independante de la palette partagee (pleine) mais qui en
 # reprend les valeurs : contour prune, creme de Poulpette, cuir (fourrure de
-# la Grosse Marmotte), laiton (bec de la chouette), gris du Chat, orange du
+# Grosse Marmotte), laiton (bec de la chouette), gris du Chat, orange du
 # Crabe, herbe des Guilis. Une teinte d'interface nouvelle = une ligne ici,
 # jamais une palette locale dans un sprite.
 

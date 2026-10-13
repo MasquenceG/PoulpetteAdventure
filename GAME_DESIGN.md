@@ -39,7 +39,7 @@ puis prend Le Bato pour découvrir les îles voisines et aider leurs habitants
 Le but ultime de Poulpette, sous ce quotidien, est de retrouver
 **chatChoux** et **Choupisson** — deux humains, un couple, ses ami·es qu'elle a perdu·es de vue. Ce
 n'est volontairement pas appuyé dans les quêtes actuelles (c'est un fil de
-fond, pas un objectif affiché dès le départ) : la Grosse Marmotte le révèle
+fond, pas un objectif affiché dès le départ) : Grosse Marmotte le révèle
 seulement une fois les quêtes de l'île des Guilis et de l'île du Dodo
 terminées. À partir de là, le principe de design pour la suite du jeu est
 à la façon d'un Mario (Peach toujours « dans un autre château ») : à la fin
@@ -65,7 +65,7 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   chatouiller pour que ça cesse — c'est le conflit qui ouvre le jeu
   (quête « Bienvenue chez les Guilis »).
 - La **Fête des Bulles** est un évènement à venir sur l'île des Guilis, dont
-  l'organisation motive toute la deuxième quête : la Grosse Marmotte veut
+  l'organisation motive toute la deuxième quête : Grosse Marmotte veut
   cuisiner des beignets pour la fête mais n'a plus de cassonade, ce qui pousse
   Poulpette à prendre Le Bato pour l'île du Dodo.
 - L'île du Dodo est habitée par la **Petite chouette qui chante**, qui
@@ -76,15 +76,15 @@ l'onomatopée et la tendresse (« petite bulle », « hou-hou »).
   gratuitement dans les deux sens.
 - Le but ultime de Poulpette est de retrouver **chatChoux** (une femme) et
   **Choupisson** (un homme), deux **humains** en couple. Le déclic ne vient pas d'un aveu spontané de
-  la Grosse Marmotte, mais d'un objet très simple : une photo, déjà accrochée
+  Grosse Marmotte, mais d'un objet très simple : une photo, déjà accrochée
   au mur de la maison de Poulpette, où on la voit avec chatChoux et
   Choupisson. Une fois les quêtes actuelles terminées (« Bienvenue chez les
-  Guilis » puis « Cap sur l'île du Dodo »), la Grosse Marmotte dit
+  Guilis » puis « Cap sur l'île du Dodo »), Grosse Marmotte dit
   simplement qu'elle aime bien cette photo et que Poulpette devrait aller la
   regarder — sans rien révéler elle-même. C'est en retapant la photo que
   Poulpette se souvient qu'elle n'a pas vu ses deux ami·es depuis longtemps :
-  ce souvenir, pas un dialogue de la Marmotte, est ce qui déclenche la suite.
-  Poulpette retourne alors voir la Grosse Marmotte, qui lui apprend qu'elle
+  ce souvenir, pas un dialogue de Grosse Marmotte, est ce qui déclenche la suite.
+  Poulpette retourne alors voir Grosse Marmotte, qui lui apprend qu'elle
   les a vus pour la dernière fois en Normandie, dans leur appartement, et
   débloque Le Bato vers cette destination.
 - Le mécanisme narratif prévu pour enchaîner les futures cartes : à chaque
@@ -396,7 +396,7 @@ similaire.
 | --- | --- |
 | ~~Coquillage~~ (`coquillage`) | **Retiré du jeu** (octobre 2026) : plus de butin des monstres, plus de bancs d'huîtres, plus de quête qui en demande ni qui en offre. Le nom reste libre. Les sauvegardes existantes l'ignorent (`sanitize` ne garde que les objets connus). |
 | **Beignet de Guili** (`beignet`) | Consommable : soigne Poulpette à fond au tap dans le sac. Récompense de quête (2 offerts à la fin de « Bienvenue chez les Guilis » et à mi-parcours de « Cap sur l'île du Dodo »). |
-| **Cassonade** (`cassonade`) | Objet de collecte (jardin de la Petite chouette qui chante, île du Dodo, à usage unique par plant) et objet de quête : 3 cassonades sont l'ingrédient que la Grosse Marmotte attend pour lancer sa pâte à beignets en vue de la Fête des Bulles. Aussi utilisée comme coût d'amélioration de la maison (fonctionnalité en pause — voir note ci-dessous, ce coût est amené à changer). |
+| **Cassonade** (`cassonade`) | Objet de collecte (jardin de la Petite chouette qui chante, île du Dodo, à usage unique par plant) et objet de quête : 3 cassonades sont l'ingrédient que Grosse Marmotte attend pour lancer sa pâte à beignets en vue de la Fête des Bulles. Aussi utilisée comme coût d'amélioration de la maison (fonctionnalité en pause — voir note ci-dessous, ce coût est amené à changer). |
 
 **Retirés du jeu** : Perle et Algue croquante (voir `CLAUDE.md`). Ces noms
 sont libres pour de futurs objets.
@@ -505,7 +505,7 @@ sent bon le sel » — encore un peu vide, mais déjà chez elle.
 Un troisième objet mural, tapable comme le lit et l'établi : **la photo**
 (le cadre doré déjà peint sur `map_maison.png`, à repeindre par le
 pixel-artist en portrait plutôt qu'en trèfle). C'est une photo de Poulpette
-avec chatChoux et Choupisson (deux humains, un couple). Avant que la Grosse Marmotte n'y fasse
+avec chatChoux et Choupisson (deux humains, un couple). Avant que Grosse Marmotte n'y fasse
 allusion (fin de « Cap sur l'île du Dodo »), la taper affiche un texte
 neutre qui nomme simplement les deux ami·es. Une fois l'indice de la
 Marmotte donné, le tap suivant déclenche le souvenir qui lance la quête
@@ -1115,7 +1115,7 @@ Ordre de découverte du joueur :
    ponton. Il attend une bonne raison de partir. »).
 3. **Île du Dodo** ne devient accessible (Le Bato débloqué, carte du monde
    ouverte sur cette destination) qu'après avoir terminé la quête
-   « Bienvenue chez les Guilis » et parlé à la Grosse Marmotte une fois de
+   « Bienvenue chez les Guilis » et parlé à Grosse Marmotte une fois de
    plus, qui lance la quête du voyage.
 4. Une fois débarquée sur l'île du Dodo, Poulpette peut reprendre Le Bato à
    tout moment pour rentrer aux Guilis, et inversement — aucune île ne se
@@ -1130,7 +1130,7 @@ Ordre de découverte du joueur :
 6. Contrairement au ponton/Bato (point 2 ci-dessus) et à l'île du Dodo
    (visible avec un cadenas 🔒 dès le début), **Normandie n'apparaît pas du
    tout sur la carte du monde** tant que la quête « Cap sur la Normandie »
-   n'a pas atteint son étape 2 (révélation de la Grosse Marmotte) : ni
+   n'a pas atteint son étape 2 (révélation de Grosse Marmotte) : ni
    marqueur, ni trait de route vers elle. Une fois débloquée, elle apparaît
    directement disponible (jamais verrouillée-visible) (`WorldMapPanel.ts::revealOnly`).
 7. Sur la carte du monde, les traits pointillés sont groupés par mode de
@@ -1224,15 +1224,15 @@ Ordre de découverte du joueur :
 
 - **Donnée par** : Grosse Marmotte, sur l'île des Guilis.
 - **Carte(s)** : île des Guilis uniquement.
-- **Déclenchement** : premier dialogue avec la Grosse Marmotte.
+- **Déclenchement** : premier dialogue avec Grosse Marmotte.
 - **Étapes** :
   1. Chatouiller 3 Chats (bouton attaque).
-  2. Revenir parler à la Grosse Marmotte une fois l'objectif atteint pour
+  2. Revenir parler à Grosse Marmotte une fois l'objectif atteint pour
      rendre la quête.
 - **Récompense** : 2 Beignets de Guili + 20 XP.
 - **Détail de conception** : la progression se rattrape rétroactivement — un
   joueur qui aurait déjà tué des Chats avant de
-  parler à la Grosse Marmotte voit son compteur de quête se caler dessus dès
+  parler à Grosse Marmotte voit son compteur de quête se caler dessus dès
   qu'elle est acceptée, plutôt que de perdre ce qu'il avait déjà fait.
 
 ### Cap sur l'île du Dodo
@@ -1243,24 +1243,24 @@ Ordre de découverte du joueur :
 - **Motivation narrative** : la Fête des Bulles approche et la Grosse
   Marmotte n'a plus de cassonade pour sa pâte à beignets.
 - **Étapes** (4, comme annoncé dans `ROADMAP.md`) :
-  1. Parler à la Grosse Marmotte : elle débloque Le Bato et la traversée
+  1. Parler à Grosse Marmotte : elle débloque Le Bato et la traversée
      vers l'île du Dodo sur la carte du monde (+5 XP).
   2. Prendre Le Bato, débarquer sur l'île du Dodo et parler à la Petite
      chouette qui chante, qui indique son jardin de cassonade au nord-est.
   3. Récolter 3 Cassonades dans le jardin (5 plants disponibles, à usage
      unique chacun — de quoi se tromper une fois), puis revenir voir la
      Petite chouette qui chante pour valider cette étape : elle donne
-     2 Beignets de Guili (+5 XP) et indique de rentrer voir la Marmotte.
+     2 Beignets de Guili (+5 XP) et indique de rentrer voir Grosse Marmotte.
   4. Reprendre Le Bato, rentrer sur l'île des Guilis avec au moins 3
-     Cassonades en poche, et parler à la Grosse Marmotte pour rendre la
+     Cassonades en poche, et parler à Grosse Marmotte pour rendre la
      quête.
-- **Récompense finale** : 3 Cassonades consommées, 10 XP offerts. La Grosse Marmotte ne fait plus référence à la maison dans ce
+- **Récompense finale** : 3 Cassonades consommées, 10 XP offerts. Grosse Marmotte ne fait plus référence à la maison dans ce
   dialogue (l'amélioration de la maison est actuellement en pause, voir
   `CLAUDE.md` — inutile de la teaser tant qu'elle n'est pas réactivée).
-- **Point d'attention** : si la Grosse Marmotte réclame la cassonade avant
+- **Point d'attention** : si Grosse Marmotte réclame la cassonade avant
   que le joueur ne l'ait en poche, elle le renvoie au jardin (dialogue
   dédié) plutôt que de refuser silencieusement.
-- **Suite** : une fois cette quête rendue, la Grosse Marmotte pousse
+- **Suite** : une fois cette quête rendue, Grosse Marmotte pousse
   Poulpette vers la photo accrochée dans sa maison — le déclencheur de la
   quête suivante, « Cap sur la Normandie » (voir ci-dessous), plutôt qu'une
   révélation directe à ce moment-là.
@@ -1282,14 +1282,14 @@ concrétisation du mécanisme « raté de peu » façon Mario.
 - **Déclenchement** : pas un dialogue direct — voir « Étapes » ci-dessous,
   le vrai déclencheur est le deuxième tap sur la photo de la maison.
 - **Étapes** :
-  1. La Grosse Marmotte, dès que « Cap sur l'île du Dodo » est terminée,
+  1. Grosse Marmotte, dès que « Cap sur l'île du Dodo » est terminée,
      dit à Poulpette qu'elle aime bien la photo accrochée chez elle et
      qu'elle devrait aller la revoir (indice donné une seule fois).
   2. De retour chez elle, Poulpette tape sur la photo : elle se souvient que
      ça fait longtemps qu'elle n'a pas vu chatChoux et Choupisson. C'est ce
      souvenir qui lance la quête pour de bon.
-  3. Poulpette retourne voir la Grosse Marmotte lui demander si elle sait où
-     ils sont. La Marmotte répond qu'elle les a vus pour la dernière fois en
+  3. Poulpette retourne voir Grosse Marmotte lui demander si elle sait où
+     ils sont. Grosse Marmotte répond qu'elle les a vus pour la dernière fois en
      Normandie, dans leur appartement, et débloque Le Bato vers cette
      destination (+5 XP).
   4. Poulpette prend Le Bato, débarque en Normandie (voir section 5) et
@@ -2353,7 +2353,7 @@ implémenter, dessinés en dernier d'après une photo de l'utilisateur)**
 - **Cap sur l'île du Dodo** — quête du voyage, donnée par la Grosse
   Marmotte.
 - **Cap sur la Normandie** — quête déclenchée par la photo de la maison de
-  Poulpette, donnée par la Grosse Marmotte.
+  Poulpette, donnée par Grosse Marmotte.
 - **Cap sur le Luxembourg** — quête déclenchée automatiquement à l'arrivée à
   Luxembourg-Ville, suite directe de la scène du Rotomagus.
 - **Cap sur DLR** *(nom retenu par défaut)* — quête déclenchée à l'arrivée à DLR,

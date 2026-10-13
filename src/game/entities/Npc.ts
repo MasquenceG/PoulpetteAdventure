@@ -25,7 +25,7 @@ const NPC_SPRITES: Record<string, SpriteId> = {
 
 /**
  * Hauteur du « ! » au-dessus du centre (unités monde) quand le sprite est
- * livré : juste au-dessus de la tête dessinée (toque de la Marmotte, mèche de
+ * livré : juste au-dessus de la tête dessinée (toque de Grosse Marmotte, mèche de
  * Geoffrey, chapeau melon de Yoann, épi de Dédé et épis de Petit-Choupisson
  * compris).
  */

@@ -60,7 +60,7 @@ export const QUEST_VOYAGE_NEXT_TURN_IN = "Rentre voir Guili !";
 
 export const QUEST_NORMANDIE_TITLE = "Cap sur la Normandie";
 export const QUEST_NORMANDIE_STEP_1 = "Repenser à chatChoux et Choupisson (revoir la photo)";
-export const QUEST_NORMANDIE_STEP_2 = "Demander à la Grosse Marmotte si elle sait où ils sont";
+export const QUEST_NORMANDIE_STEP_2 = "Demander à Grosse Marmotte si elle sait où ils sont";
 export const QUEST_NORMANDIE_STEP_3 = "Trouver leur appartement en Normandie";
 export const QUEST_NORMANDIE_STEP_4 = "Trouver quelqu'un qui les a connus à l'ESIGELEC";
 /** Indice : la note de l'appartement est lue. */

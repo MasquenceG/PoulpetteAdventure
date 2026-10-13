@@ -23,14 +23,14 @@ chatouiller (pas de mal, juste des chatouilles). Poulpette s'exécute, revient l
 récompense.
 
 **Cap sur l'île du Dodo.** La Fête des Bulles approche sur l'île des Guilis,
-mais la Grosse Marmotte n'a plus de cassonade pour sa pâte à beignets. Elle
+mais Grosse Marmotte n'a plus de cassonade pour sa pâte à beignets. Elle
 débloque Le Bato (le bateau du ponton) pour envoyer Poulpette vers l'**île du
 Dodo**, où vit la **Petite chouette qui chante** — elle chante pour endormir
 l'île, d'où son nom, et cultive un jardin de cassonade. Poulpette récolte 3
 cassonades, revient chez la Petite chouette qui chante (qui offre des
-beignets), puis rentre aux Guilis rendre la cassonade à la Grosse Marmotte.
+beignets), puis rentre aux Guilis rendre la cassonade à Grosse Marmotte.
 
-**Le déclic.** Une fois cette quête terminée, la Grosse Marmotte dit
+**Le déclic.** Une fois cette quête terminée, Grosse Marmotte dit
 seulement qu'elle aime bien la photo accrochée chez Poulpette, et qu'elle
 devrait aller la regarder. Elle ne révèle rien elle-même. C'est en retapant
 la photo, chez elle, que Poulpette se souvient : ça fait longtemps qu'elle
@@ -60,7 +60,7 @@ Monstres :
 - Mouettes : sur la façade nord, au bord de la mer.
 - (Les 3 Vaches du champ au sud-est ne sont pas des monstres : simples animaux d'ambiance.)
 
-**Cap sur la Normandie.** Poulpette retourne voir la Grosse Marmotte, qui
+**Cap sur la Normandie.** Poulpette retourne voir Grosse Marmotte, qui
 lui dit les avoir vus pour la dernière fois en Normandie, dans leur
 appartement — et débloque Le Bato vers cette destination.
 

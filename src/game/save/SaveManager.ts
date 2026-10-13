@@ -31,7 +31,7 @@ export interface NormandyQuest {
   stage: QuestStage; // "done" n'est pas encore utilisé dans ce tronçon
   /**
    * 0 = pas commencée
-   * 1 = souvenir déclenché par la photo, en attente de parler à la Marmotte
+   * 1 = souvenir déclenché par la photo, en attente de parler à Grosse Marmotte
    * 2 = Marmotte a révélé la Normandie, Bato débloqué, en route
    * 3 = note lue à l'appartement, en route pour l'ESIGELEC
    * 4 = Geoffrey rencontré à ESIGELEC : chatChoux et Choupisson viennent de

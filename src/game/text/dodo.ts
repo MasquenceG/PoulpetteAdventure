@@ -26,9 +26,9 @@ export const NAME_CHOUETTE = "Petite chouette qui chante";
 
 // === Quête « Cap sur l'île du Dodo » ===
 
-/** Quand : première conversation sur l'île (Poulpette arrive de chez la Grosse Marmotte). */
+/** Quand : première conversation sur l'île (Poulpette arrive de chez Grosse Marmotte). */
 export const CHOUETTE_INTRO = [
-  "Hou-hou… ? Oh, une petite bulle toute blanche. Bienvenue, bienvenue.",
+  "Hou-hou… ? Oh, une petite boule toute blanche qui sourit. Bienvenue, bienvenue.",
   "Je chante pour endormir l'île. C'est pour ça qu'on l'appelle le Dodo.",
   "De la cassonade ? J'en ai un jardin entier, au nord-est. Sers-toi !",
   "Elle ne pousse qu'une fois par plant, alors cueille-la bien."
@@ -40,14 +40,14 @@ export const CHOUETTE_PROGRESS = [
 ];
 /** Quand : Poulpette a ses 3 cassonades. Elle donne 2 beignets (et 5 XP). */
 export const CHOUETTE_TURN_IN = [
-  "Ton panier déborde, petite bulle ! La Marmotte va en pleurer de joie.",
+  "Ton panier déborde ! Grosse Marmotte va en pleurer de joie.",
   "Tiens, prends aussi ces beignets pour la route.",
   "Reviens quand tu veux. Je serai là, à chanter pour les endormis."
 ];
 /** Quand : quête pas en cours (avant ou après), ou cassonade déjà remise. Réplique de boucle. */
 export const CHOUETTE_DONE = [
   "Ah, ma petite bulle voyageuse ! Repasse me voir quand tu veux.",
-  "Zzzzz... …Hou-houuuu ?"
+  "Zzzzz... Hou-houuuu ?"
 ];
 
 // ###########################################################################

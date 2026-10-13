@@ -2,7 +2,7 @@
  * TEXTES — ÎLE DES GUILIS ET MAISON DE POULPETTE (carte de départ, hub)
  *
  * Tout ce qui s'affiche sur l'île des Guilis et dans la maison de Poulpette :
- * noms des lieux, pensées de Poulpette, dialogues de la Grosse Marmotte (quêtes
+ * noms des lieux, pensées de Poulpette, dialogues de Grosse Marmotte (quêtes
  * « Bienvenue chez les Guilis », « Cap sur l'île du Dodo » et « Cap sur la
  * Normandie »), bandeaux d'indice et Le Bato (le bateau du ponton).
  *
@@ -36,8 +36,7 @@ export const NAME_MARMOTTE = "Grosse Marmotte";
 export const TITLE_MAISON = "Maison";
 /** Quand : la toute première fois que Poulpette entre dans sa maison (maison de niveau 1). */
 export const HOME_AMBIANCE = [
-  "Un lit d'algues, une lampe-coquillage, et ça sent bon le sel.",
-  "C'est encore un peu vide… mais c'est déjà chez elle."
+  "Un lit d'algues, une lampe-coquillage, et ça sent bon le sel."
 ];
 /** Quand : première entrée dans la maison APRÈS une amélioration (inutilisé tant que l'établi est en pause). */
 export const HOME_AMBIANCE_UPGRADED = [
@@ -48,7 +47,7 @@ export const HOME_AMBIANCE_UPGRADED = [
 // === L'établi et le lit ===
 
 /** Quand : Poulpette tape l'établi de la maison (l'amélioration de la maison est en pause). Bandeau. */
-export const HINT_WORKBENCH_PAUSED = "L'établi est en pause. Reviens avec de nouvelles cartes explorées !";
+export const HINT_WORKBENCH_PAUSED = "L'établi est en pause. Reviens plus tard ! Ou laisse le temps a choupisson de developer :p";
 /** Quand : à la fin de la sieste (tap sur le lit). Bandeau. */
 export const HINT_NAP_DONE = "Poulpette a fait une bonne sieste !";
 
@@ -56,16 +55,16 @@ export const HINT_NAP_DONE = "Poulpette a fait une bonne sieste !";
 
 /** Titre de la boîte de dialogue de la photo. */
 export const TITLE_PHOTO = "La photo";
-/** Quand : tap sur la photo AVANT que la Grosse Marmotte ait parlé de la photo (MARMOTTE_PHOTO_HINT). */
+/** Quand : tap sur la photo AVANT que Grosse Marmotte ait parlé de la photo (MARMOTTE_PHOTO_HINT). */
 export const PHOTO_FLAVOR = [
   "Une photo sur le mur : chatChoux et Choupisson, tout sourire.",
-  "Ça, c'était le bon temps..."
+  "Ils me manquent tellement..."
 ];
 /** Quand : tap sur la photo APRÈS MARMOTTE_PHOTO_HINT, tant que « Cap sur la Normandie » n'est pas lancée. Elle la lance. */
 export const PHOTO_MEMORY = [
   "Poulpette s'arrête devant la photo, plus longtemps que d'habitude.",
   "Ça fait un sacré bail qu'elle n'a pas vu chatChoux et Choupisson...",
-  "Elle devrait peut-être demander à la Grosse Marmotte si elle sait où ils sont."
+  "Elle devrait peut-être demander à Grosse Marmotte si elle sait où ils sont."
 ];
 /** Quand : tap sur la photo une fois « Cap sur la Normandie » lancée (en boucle). */
 export const PHOTO_ACTIVE_LOOP = [
@@ -127,7 +126,7 @@ export const MARMOTTE_PHOTO_HINT = [
   "Celle sur ton mur, avec deux visages qu'on ne voit plus par ici.",
   "Ça ne te dirait pas d'aller la regarder, à l'occasion ?"
 ];
-/** Quand : même situation, mais la Marmotte a déjà parlé de la photo (répétition tant que Poulpette ne l'a pas regardée). */
+/** Quand : même situation, mais Grosse Marmotte a déjà parlé de la photo (répétition tant que Poulpette ne l'a pas regardée). */
 export const MARMOTTE_PHOTO_REMINDER = [
   "Tu es repassée devant ta photo, Poulpette ? Vas-y, ça te fera du bien."
 ];
@@ -187,6 +186,6 @@ export const HINT_QUEST_VOYAGE_START = "Nouvelle quête : Cap sur l'île des Ron
 /** Quand : fin de MARMOTTE_VOYAGE_TURN_IN. */
 export const HINT_QUEST_VOYAGE_REWARD = "Récompense : 10 XP !";
 /** Quand : fin de PHOTO_MEMORY (la photo vient d'être regardée). */
-export const HINT_ASK_MARMOTTE = "Va demander à la Grosse Marmotte si elle sait où ils sont !";
+export const HINT_ASK_MARMOTTE = "Va demander à Grosse Marmotte si elle sait où ils sont !";
 /** Quand : fin de MARMOTTE_WHEREABOUTS (la Normandie est débloquée). */
 export const HINT_NORMANDIE_UNLOCKED = "Nouvelle destination : Normandie ! (voir la carte du monde)";

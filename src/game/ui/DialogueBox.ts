@@ -23,7 +23,7 @@ const CONTINUE = DIALOGUE_CONTINUE;
  * personnage en or sur une languette de laiton `ui_nameplate` à cheval sur
  * le bord haut, flèche de laiton qui sautille pour « toucher pour
  * continuer ». Le texte reste celui du code ; la photo du cadre (dialogue de
- * la Grosse Marmotte) se pose au-dessus, inchangée. Sans les planches :
+ * Grosse Marmotte) se pose au-dessus, inchangée. Sans les planches :
  * ancien rendu vectoriel.
  */
 export class DialogueBox {

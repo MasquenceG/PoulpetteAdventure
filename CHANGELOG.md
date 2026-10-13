@@ -636,7 +636,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   (cadre seulement) habillés ; « PV max » avec un petit cœur dessiné. Tout
   élément garde son rendu vectoriel sans sa planche ; zones de tap
   inchangées.
-- Correctif : la photo du cadre (dialogue de la Grosse Marmotte) laissait
+- Correctif : la photo du cadre (dialogue de Grosse Marmotte) laissait
   le lissage d'image activé sur tout le canvas jusqu'au prochain
   redimensionnement (pixel art flou après ce dialogue).
 - Test : `scripts/smoke_interface.mjs`.
@@ -1235,11 +1235,11 @@ adapté à un projet solo : date, branche/PR, résumé.
   l'utilisateur dans une prochaine session) :
   - Nouveau déclencheur : une **photo** dans la maison de Poulpette
     (Poulpette avec chatChoux et Choupisson, réutilise le cadre doré déjà
-    peint dans `map_maison.png`). La Grosse Marmotte, une fois « Cap sur
+    peint dans `map_maison.png`). Grosse Marmotte, une fois « Cap sur
     l'île du Dodo » terminée, pousse Poulpette vers cette photo sans rien
     révéler elle-même ; c'est en la retapant que Poulpette se souvient de
     ses deux ami·es et lance la quête.
-  - La Grosse Marmotte révèle ensuite que chatChoux et Choupisson ont été
+  - Grosse Marmotte révèle ensuite que chatChoux et Choupisson ont été
     vus pour la dernière fois en Normandie, dans leur appartement, et
     débloque Le Bato vers cette destination (+5 XP).
   - **Ajout du ponton et du Bato en Normandie** (`Normandie.ts`) :
@@ -1261,17 +1261,17 @@ adapté à un projet solo : date, branche/PR, résumé.
   Choupisson (murs blancs, canapé anthracite, meuble télé gris, petite télé
   noire — pour le pixel-artist).
 - Testé sous Chromium (6 scénarios, sans erreur console) : migration d'une
-  sauvegarde v6, indice de la Marmotte, déclenchement de la quête par la
+  sauvegarde v6, indice de Grosse Marmotte, déclenchement de la quête par la
   photo, révélation du lieu, lecture de la note, rendu visuel du nouveau
   ponton.
 - **Corrections après revue `tech-lead`** :
   - 🔴 `worldMap.unlocked` ne se mettait pas à jour au moment précis de la
-    révélation de la Marmotte (aucune vraie transition de carte à ce
+    révélation de Grosse Marmotte (aucune vraie transition de carte à ce
     moment-là) : Normandie restait verrouillée sur la carte du monde tant
     que le joueur n'avait pas changé de carte au moins une fois. Corrigé
     (`this.worldMap.unlocked.add("normandie")` dans le callback de
     révélation) et vérifié sous Chromium avec le scénario exact signalé
-    (parler à la Marmotte puis, sans transition de carte, marcher jusqu'au
+    (parler à Grosse Marmotte puis, sans transition de carte, marcher jusqu'au
     ponton et ouvrir la carte du monde).
   - 🔶 Ajout d'un éditeur `capNormandie` (état/étape) et de deux scénarios
     de test (« Photo à revoir », « Cap sur la Normandie ») dans la page
@@ -1310,7 +1310,7 @@ adapté à un projet solo : date, branche/PR, résumé.
 - Aucun changement de `SaveData` / `SAVE_VERSION` (les champs XP/niveau
   existants restent au même format, seules les valeurs gagnées changent).
 - **Retire la mention de la maison dans le dialogue de fin de « Cap sur
-  l'île du Dodo »** : la Grosse Marmotte ne promet plus « un coussin et des
+  l'île du Dodo »** : Grosse Marmotte ne promet plus « un coussin et des
   planches » pour la maison — l'amélioration de la maison est désactivée
   (voir `CLAUDE.md`, « Contenu retiré »), ce clin d'œil n'avait donc plus
   lieu d'être.
@@ -1487,12 +1487,12 @@ adapté à un projet solo : date, branche/PR, résumé.
   - Deux bugs de bibliothèque/script corrigés au passage : `Canvas:set`/`get`
     (`pixel.lua`) n'arrondissaient pas les coordonnées fractionnaires à
     l'entier, ce qui aliasait un pixel loin de sa position voulue sans
-    erreur (yeux de la Marmotte projetés à l'autre bout du sprite) — corrigé
+    erreur (yeux de Grosse Marmotte projetés à l'autre bout du sprite) — corrigé
     à la source, bénéficie à tous les scripts futurs. `fillEllipse` (script
     Crabe) ne peignait que sur des pixels déjà occupés, empêchant de
     dessiner les yeux qui débordent légèrement de la silhouette.
   - Nouvelles teintes dans `assets-src/palette.pxs` : museau/oreille et
-    truffe/joues de la Marmotte, intérieur d'oreille/nez du Chat, joue du
+    truffe/joues de Grosse Marmotte, intérieur d'oreille/nez du Chat, joue du
     Crabe.
   - Comparaisons à 3 colonnes (IA original / 1er essai rejeté / nouvel
     essai) générées pour les quatre (`compare.lua` dans chaque dossier).
@@ -1740,7 +1740,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   et de côté (fente de profil, miroir pour la gauche) ; repli sur l'attaque de
   face si une planche orientée manque.
 - **Grosse Marmotte, Petite chouette qui chante (rose), Chats et Crabes en
-  pixel art**, animés : la marmotte respire, la chouette se balance en
+  pixel art**, animés : Grosse Marmotte respire, la chouette se balance en
   chantant, chats et crabes trottinent et se retournent selon leur direction
   (plus vite pendant la charge du crabe). « ! » des PNJ et barre de vie des
   monstres replacés au-dessus des sprites.
@@ -1795,7 +1795,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   `SaveData` : `nodesTaken`/`spawnsKilled` gardent le même format, seule la
   logique de relecture change.
   - Rattrapage de la quête tutoriel : un joueur qui tue des Chats avant de
-    parler à la Grosse Marmotte voit désormais ses kills comptés au démarrage
+    parler à Grosse Marmotte voit désormais ses kills comptés au démarrage
     de la quête (les Chats ne repoussant plus, sans ce rattrapage la quête
     pouvait devenir incomplétable — trouvé en revue `tech-lead`).
   - `SaveManager.sanitizeTimestamps` clampe désormais une date future

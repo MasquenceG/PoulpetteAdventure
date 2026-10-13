@@ -482,13 +482,13 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   entrée `palette` / `<car> <couleur>` placée après l'include redéfinit ce
   caractère pour CE fichier seulement (chaque `.pxs` est compilé isolément :
   pas de collision entre objets). Réutilise donc n'importe quelle lettre
-  déjà prise ailleurs (ex. `2`/`4` de la Marmotte) tant qu'elle ne sert à
+  déjà prise ailleurs (ex. `2`/`4` de Grosse Marmotte) tant qu'elle ne sert à
   rien dans ce sprite précis — mais ne touche jamais `palette.pxs` partagé
   pour une teinte qui n'appartient qu'à un seul objet. Exemple :
   ```
   include ../../palette.pxs
   palette
-  2 #9c6b3a   # cassonade : grain sombre (reprend la lettre de la Marmotte, sans lien)
+  2 #9c6b3a   # cassonade : grain sombre (reprend la lettre de Grosse Marmotte, sans lien)
   ```
 - **Icône sans fiche modèle** (DST de math, Terrine de Yoann, 27/09/2026) :
   un objet étroit (feuille de papier) doit quand même occuper le cadre

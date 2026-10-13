@@ -1989,7 +1989,7 @@ export class Game {
       this.onDialogueEnd = () => {
         this.welcome.stage = "active";
         // Rattrapage : les Chats de l'île des Guilis ne repoussant plus, un
-        // joueur qui en aurait tué avant de parler à la Marmotte doit quand
+        // joueur qui en aurait tué avant de parler à Grosse Marmotte doit quand
         // même voir sa quête progresser.
         this.welcome.kills = Math.min(
           this.spawns.filter((s) => s.kind === "chat" && s.monster === null).length,

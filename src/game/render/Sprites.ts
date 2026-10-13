@@ -97,7 +97,7 @@ export const SPRITES = {
   monster_touriste: S("monster_touriste.png", 4, 144, 144, 48, 48),
   // Pas encore livré : planche non déclarée dans assets.json, repli placeholder
   fx_bubble: S("fx_bubble.png"),
-  // PNJ : 4 frames d'attente (la Grosse Marmotte respire, la chouette chante)
+  // PNJ : 4 frames d'attente (Grosse Marmotte respire, la chouette chante)
   // Grosse Marmotte : dessinee avec Aseprite (assets-src/personnages/marmotte/),
   // native 240x240 (3x le detail, downscale plus-proche-voisin net), AFFICHEE
   // a 80x80 unites inchangees, bas sur la ligne 52 (cercle de collision Npc :

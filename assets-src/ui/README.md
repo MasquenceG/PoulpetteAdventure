@@ -147,7 +147,7 @@ là. Repli sans le cadre : rail et pouce translucides simples.
   carte du monde, maison) : `UiSkinCache.frame` (une instance par élément),
   rectangle CSS -> cadre par `uiFitFrame`.
 - L'arme du bouton d'attaque est une **épée de bois** (jouet : on chatouille,
-  et la Grosse Marmotte parle du « bouton épée »). Une tentacule enroulée,
+  et Grosse Marmotte parle du « bouton épée »). Une tentacule enroulée,
   essayée d'abord, se lisait comme un serpent à 47 px.
 - Plus d'émoji dans le canvas (ils dépendent de la police) : pictos ou texte.
   Restent en repli seulement (sans sprite) et dans l'affichage des triches.

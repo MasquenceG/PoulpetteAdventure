@@ -51,7 +51,7 @@ export const NAME_CHRISTOF = "Christof";
 
 /** Quand : toute première arrivée à DLR (le titre de la boîte est MAP_NAME_DLR). Lance « Cap sur DLR ». */
 export const DLR_ARRIVAL = [
-  "Le bus s'arrête. DLR, Allemagne : du béton, des pelouses bien tondues et une grande route à l'ouest.",
+  "Le bus s'arrête. DLR, Allemagne : du béton, des pelouses bien tondues et DES ALLEMANDS.",
   "Poulpette s'empresse d'explorer ce site de recherche. chatChoux doit bien être quelque part par ici !"
 ];
 
@@ -93,8 +93,7 @@ export const PICNIC_REPEAT = ["La table de pique-nique est vide : Poulpette a d�
 
 /** Quand : Poulpette s'approche de la porte de l'AirBnb sans la clé (titre : TITLE_DOOR_LOCKED, interface.ts). */
 export const AIRBNB_LOCKED = [
-  "La porte est fermée à clé. Poulpette a beau tirer, pousser, tourner la poignée…",
-  "Une clé traîne peut-être du côté du labo, sur la table de pique-nique."
+  "La porte est fermée à clé. Poulpette a beau tirer, pousser, tourner la poignée…"
 ];
 /** Quand : tap sur la porte de l'AirBnb sans la clé. Bandeau. */
 export const AIRBNB_DOOR_HINT = "La porte est fermée à clé.";
@@ -160,9 +159,9 @@ export const AUDUN_DEPART = ["Poulpette remonte dans le bus, direction Audun-le-
 
 /** Quand : première conversation (étape 1). Il demande de chatouiller 4 Kehrbots et 2 Chariots fous. */
 export const CHRISTOF_INTRO = [
-  "Un homme en blouse blanche lève le nez d'un grand bras robotique. Il a l'air de bonne humeur.",
-  "Poulpette se lance, dans son anglais à elle : « Dou you no ife chatChoux ize ici ? »",
-  "Christof éclate de rire. « (en anglais) Ha ha ! Votre anglais est très créatif. Je veux bien vous aider, petite pieuvre. »",
+  "Un homme habillé bizarre lève le nez. Il a l'air de bonne humeur.",
+  "Poulpette se lance, dans son anglais : « Dou you no ife chatChoux ize ici ? »",
+  "Christof éclate de rire. « (en anglais) Ha ha ! Votre anglais est vraiment mauvais. Je veux bien vous aider, petite pieuvre. »",
   "« (en anglais) Mais d'abord, un service : les Kehrbots et les Chariots fous sont partout sur le site. Réglez-moi ça ! »",
   "Il faut chatouiller 4 Kehrbots et 2 Chariots fous. Ensuite, retour auprès de Christof."
 ];

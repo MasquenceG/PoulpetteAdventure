@@ -148,13 +148,13 @@ const VOYAGE_STEPS: Array<[number, string]> = [
   [1, "1 — prendre Le Bato au ponton"],
   [2, "2 — sur l'île du Dodo : chouette + cassonade"],
   [3, "3 — (inutilisée)"],
-  [4, "4 — rapporter la cassonade à la Marmotte"]
+  [4, "4 — rapporter la cassonade à Grosse Marmotte"]
 ];
 
 /** Étapes de « Cap sur la Normandie » (NormandyQuest.step), telles que Game.ts les lit. */
 const CAP_NORMANDIE_STEPS: Array<[number, string]> = [
   [0, "0 — pas commencée"],
-  [1, "1 — souvenir déclenché par la photo, retour voir la Marmotte"],
+  [1, "1 — souvenir déclenché par la photo, retour voir Grosse Marmotte"],
   [2, "2 — Marmotte a révélé la Normandie, Bato débloqué"],
   [3, "3 — note lue à l'appartement, en route pour l'ESIGELEC"],
   [4, "4 — Geoffrey rencontré, chatChoux et Choupisson viennent de partir"]
@@ -841,7 +841,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     label: "🦫 Tutoriel prêt à rendre",
-    hint: "Quête de la Marmotte en cours, 3 Chats chatouillés : il n'y a plus qu'à lui parler.",
+    hint: "Quête de Grosse Marmotte en cours, 3 Chats chatouillés : il n'y a plus qu'à lui parler.",
     build: () => {
       const d = fresh();
       d.quests.welcome = { stage: "active", kills: 3, shells: 3 };
@@ -856,7 +856,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     label: "⛵ Voyage à lancer",
-    hint: "Tutoriel terminé, niveau 3 : parler à la Marmotte lance « Cap sur l'île du Dodo ».",
+    hint: "Tutoriel terminé, niveau 3 : parler à Grosse Marmotte lance « Cap sur l'île du Dodo ».",
     build: () => {
       const d = fresh();
       tutorialDone(d);
@@ -901,7 +901,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     label: "🖼️ Photo à revoir",
-    hint: "Cap sur l'île du Dodo terminée, indice de la Marmotte déjà donné : taper la photo lance la quête.",
+    hint: "Cap sur l'île du Dodo terminée, indice de Grosse Marmotte déjà donné : taper la photo lance la quête.",
     build: () => {
       const d = fresh();
       tutorialDone(d);

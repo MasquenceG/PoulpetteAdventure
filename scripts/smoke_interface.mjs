@@ -8,7 +8,7 @@
 //   3. maintien long puis relâche : liseré de laiton plein (chargé), la
 //      Propulsion part (perles d'or éteintes), puis la jauge se recharge ;
 //   4. un coup reçu : un cœur plein de moins ;
-//   5. dialogue avec la Grosse Marmotte : cadre de cuir, languette du nom,
+//   5. dialogue avec Grosse Marmotte : cadre de cuir, languette du nom,
 //      flèche ; un tap passe à la réplique suivante ;
 //   6. indice au ramassage d'un plant de cassonade : bandeau de cuir et mini-sac dessiné,
 //      aucun émoji dans les textes d'indice du code ;
@@ -229,7 +229,7 @@ for (const [nom, map, x, y] of [
   await ctx.close();
 }
 
-// 5. Dialogue avec la Grosse Marmotte (22, 9), Poulpette juste en dessous
+// 5. Dialogue avec Grosse Marmotte (22, 9), Poulpette juste en dessous
 {
   const px = 22 * T;
   const py = 10.6 * T;
@@ -261,7 +261,7 @@ for (const [nom, map, x, y] of [
   await ctx.close();
 }
 
-// 6. Indices : tap sur la Marmotte de loin (« Approche-toi… »), puis ramassage
+// 6. Indices : tap sur Grosse Marmotte de loin (« Approche-toi… »), puis ramassage
 //    d'un plant de cassonade en marchant dessus (« Cassonade +1 » et mini-sac dessiné)
 {
   const { ctx, p } = await ouvrir(save("guilis", 31 * T, 10.5 * T), VP, DPR, "indice");
