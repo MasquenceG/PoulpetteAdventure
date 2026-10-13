@@ -847,7 +847,7 @@
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/cartes/audun/audun.lua",
       "construire": ".\\assets-src\\build.ps1 -Filtre cartes\\audun",
-      "note": "1 pixel = 1 unite monde (48x36 cases). Creation originale : pave gris mouille et trottoirs, verger de mirabelliers sous l'herbe humide, terre rouge de l'ancien carreau de mine et sa vieille voie, maisons de brique et d'enduit a toits de tuiles, immeuble du Dernier appartement (« A LOUER », plaque 12), Carrefour a toit plat (enseigne en simple texte), salle des machines et chevalement rouille, mur d'enceinte de brique. Arret de bus non peint (prop_bus). Grille recalculee comme Audun.ts et comparee a grille_audun.json (export dump_map.ts), controle des obstacles, des portes, du pourtour et des teintes reservees aux tests.",
+      "note": "1 pixel = 1 unite monde (48x36 cases). Creation originale : pave gris mouille et trottoirs, verger de mirabelliers sous l'herbe humide, terre rouge de l'ancien carreau de mine et sa vieille voie, maisons de brique et d'enduit a toits de tuiles, immeuble du Dernier appartement (« A LOUER », plaque 12), Carrefour a toit plat (enseigne en simple texte), salle des machines et chevalement rouille, mur d'enceinte de brique, boulangerie « O PÉTRIN D'AUDUN » (devanture vert bouteille, enseigne doree, vitrines de pains, porte vitree sur la case DoorRoom (42,18), hors avant-plan). Arret de bus non peint (prop_bus). Grille recalculee comme Audun.ts et comparee a grille_audun.json (export dump_map.ts), controle des obstacles, des portes, du pourtour et des teintes reservees aux tests.",
       "frames": 1,
       "frameWidth": 1536,
       "frameHeight": 1152
@@ -892,7 +892,7 @@
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/cartes/soller/soller.lua",
       "construire": ".\\assets-src\\build.ps1 -Filtre cartes\\soller",
-      "note": "1 pixel = 1 unite monde (60x44 cases). Creation originale : baie turquoise qui suit exactement ses cases d'eau (Meduse aquatique), barques, bouees, plage et parasols, promenade a frise de vagues, palmiers en pots, rails du tram, rose des vents, facades majorquines a volets verts, linge, stores, terrasses, Hotel (HOTEL, etoiles) et Restaurant (PAELLA). Case du bus laissee libre (prop_bus). Grille comparee a grille_soller.json, controle au pixel.",
+      "note": "1 pixel = 1 unite monde (60x44 cases). Creation originale : baie turquoise qui suit exactement ses cases d'eau (Meduse aquatique), barques, bouees, plage et parasols, promenade a frise de vagues, palmiers en pots, rails du tram, rose des vents, facades majorquines a volets verts, linge, stores, terrasses, Hotel (HOTEL, etoiles) et Restaurant (PAELLA). Case du bus laissee libre (prop_bus), cases du stand de glace (19,22)-(20,22) et place du Glacier laissees libres (prop_stand_glace, pose par le moteur). Grille comparee a grille_soller.json, controle au pixel.",
       "frames": 1,
       "frameWidth": 1920,
       "frameHeight": 1408
@@ -1013,6 +1013,69 @@
       "frames": 1,
       "frameWidth": 32,
       "frameHeight": 22
+    },
+    "prop_stand_glace.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/stand_glace/prop_stand_glace.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre stand_glace",
+      "note": "creation originale, generee par stand_glace.lua (ne plus le relancer apres retouche du .pxs) : stand « Gelats Sóller », comptoir a vitrine de cinq parfums (orange, fraise, pistache, citron, chocolat), devanture rayee orange et blanc, plaque GELATS SÓLLER ; derriere le Glacier, ardoise des parfums et grand cornet d'enseigne. 1 pixel = 1 unite monde, 64x64, bas du cadre sur le bas des cases (19,22)-(20,22). Pose par le moteur sur map_soller (Game.ts::drawGlaceStand), avant les PNJ : le milieu au-dessus du comptoir est laisse vide pour le Glacier.",
+      "frames": 1,
+      "frameWidth": 64,
+      "frameHeight": 64
+    },
+    "npc_boulangere.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/boulangere/npc_boulangere.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre boulangere",
+      "note": "creation originale (aucune fiche modele), dessine natif 192x288 (3x) via boulangere.lua, affiche 64x96 en jeu : boulangere lorraine ronde et joviale, foulard rouge a pois noue sur le dessus, boucles auburn, robe bleue a manches retroussees, grand tablier blanc, baguette dans le bras gauche, poing droit sur la hanche ; attente : respiration, elle rit les yeux plisses une frame sur quatre",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 288
+    },
+    "npc_glacier.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/glacier/npc_glacier.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre glacier",
+      "note": "creation originale (aucune fiche modele), dessine natif 192x288 (3x) via glacier.lua, affiche 64x96 en jeu : jeune Majorquin hale, boucles brunes sous un calot de papier blanc a liseré orange, fine moustache, chemise blanche, tablier raye orange et blanc, cornet a la boule orange tendu, cuillere a glace ; attente : respiration, il leve le cornet une frame sur quatre",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 288
+    },
+    "item_mirabelle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/mirabelle/item_mirabelle.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre mirabelle",
+      "note": "creation originale, generee par mirabelle.lua : deux mirabelles jaune d'or (#e8b92b) a taches rosees sur leur rameau, une feuille ovale ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
+    "item_tarte_mirabelle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/tarte_mirabelle/item_tarte_mirabelle.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre tarte_mirabelle",
+      "note": "creation originale, generee par tarte_mirabelle.lua : tarte lorraine vue de trois-quarts, pate doree a bord cannele (#d9a441), demi-mirabelles en couronnes ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
+    "item_glace_orange.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/glace_orange/item_glace_orange.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre glace_orange",
+      "note": "creation originale, generee par glace_orange.lua : cornet gaufre, deux boules de sorbet a l'orange (#f2a23a), rondelle d'orange de Soller et sa feuille ; memes cornet et glace que prop_stand_glace ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
+    "map_boulangerie_audun.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/boulangerie_audun/boulangerie_audun.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre boulangerie_audun",
+      "note": "1 pixel = 1 unite monde (14x9 cases). Creation originale, briques communes interieur.lua : boulangerie « O PÉTRIN D'AUDUN », carreaux de ciment a cabochons, soubassement de carreaux blancs, presentoir des tartes presque vide (une tarte aux mirabelles, napperons vides, carton « ? »), four a pain de brique dont les braises eclairent le carrelage, comptoir a vitrine de viennoiseries, baguettes et caisse de laiton, deux tables de marbre. Place de la Boulangere (6,2) degagee. Grille comparee a grille_boulangerie_audun.json, controle au pixel, teintes des PNJ et des tuiles de repli refusees.",
+      "frames": 1,
+      "frameWidth": 448,
+      "frameHeight": 288
     },
     "prop_bureau_pc.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
