@@ -154,6 +154,8 @@ export class MusicEngine {
   private sleeping = false;
   private combatUntil = -1;
   private tempoScale = 1;
+  /** Son coupé : la grille avance, mais aucune note n'est créée (pas de synthèse inutile). */
+  private muted = false;
 
   constructor(private readonly ctx: BaseAudioContext, out: AudioNode) {
     this.filter = ctx.createBiquadFilter();
@@ -189,6 +191,10 @@ export class MusicEngine {
     bus.gain.linearRampToValueAtTime(1, now + CROSSFADE);
     bus.connect(this.filter);
     this.current = { parsed: parseTheme(id), bus, step: 0, time: Math.max(startAt, now), finished: false };
+  }
+
+  setMuted(on: boolean): void {
+    this.muted = on;
   }
 
   setInterior(on: boolean): void {
@@ -242,9 +248,13 @@ export class MusicEngine {
       const idx = p.step % totalSteps;
       const stepDur = 60 / (theme.bpm * 2) / this.tempoScale;
       // Un pas déjà dépassé (onglet gelé) est abandonné plutôt que joué en rafale
-      if (p.time >= now - 0.02) {
-        this.playStep(p.parsed.voices, idx, p.time, stepDur, p.bus, true);
-        if (this.combatActive) this.playStep(p.parsed.combat, idx, p.time, stepDur, this.combatBus, false);
+      if (p.time >= now - 0.02 && !this.muted) {
+        try {
+          this.playStep(p.parsed.voices, idx, p.time, stepDur, p.bus, true);
+          if (this.combatActive) this.playStep(p.parsed.combat, idx, p.time, stepDur, this.combatBus, false);
+        } catch {
+          // Une note invalide est sautée : le pas avance quand même
+        }
       }
       p.time += stepDur;
       p.step++;

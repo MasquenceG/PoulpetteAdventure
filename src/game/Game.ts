@@ -769,7 +769,16 @@ export class Game {
     this.housePanel.onUpgrade = () => this.upgradeHouse();
 
     // L'audio ne peut démarrer qu'après un geste utilisateur
-    canvas.addEventListener("pointerdown", () => this.audio.unlock(), { once: true });
+    const unlockAudio = (): void => {
+      this.audio.unlock();
+      if (this.audio.running) {
+        canvas.removeEventListener("pointerdown", unlockAudio);
+        canvas.removeEventListener("pointerup", unlockAudio);
+      }
+    };
+    // pointerup aussi : sur Chrome Android, seul le relâchement vaut activation utilisateur
+    canvas.addEventListener("pointerdown", unlockAudio);
+    canvas.addEventListener("pointerup", unlockAudio);
 
     // Précharge les planches livrées ; sans elles, le jeu reste en placeholders.
     // Les pantins réutilisent le registre déjà lu par le banc de sprites.

@@ -95,7 +95,13 @@ export class Audio {
   }
   set muted(on: boolean) {
     this._muted = on;
+    this.music?.setMuted(on);
     this.applyMaster();
+  }
+
+  /** Le contexte audio tourne (le déverrouillage a réussi). */
+  get running(): boolean {
+    return this.ctx?.state === "running";
   }
 
   /** À appeler sur le premier geste utilisateur (politique navigateur). */
@@ -122,11 +128,18 @@ export class Audio {
       musicBus.gain.value = MUSIC_VOLUME;
       musicBus.connect(this.master);
       this.music = new MusicEngine(ctx, musicBus);
+      this.music.setMuted(this._muted);
       this.applyMaster();
       this.music.setInterior(this.scene.interior);
       this.music.setSleeping(this.sleeping);
       this.music.setTheme(this.scene.theme);
-      this.timer = window.setInterval(() => this.music?.advance(), SCHEDULER_MS);
+      this.timer = window.setInterval(() => {
+        try {
+          this.music?.advance();
+        } catch {
+          // Une note défectueuse ne doit jamais geler le séquenceur ni inonder la console
+        }
+      }, SCHEDULER_MS);
       this.resumeIfVisible();
     } catch {
       this.ctx = null; // pas d'audio disponible : on continue sans
@@ -204,6 +217,10 @@ export class Audio {
   dispose(): void {
     window.clearInterval(this.timer);
     this.music?.dispose();
+    void this.ctx?.close();
+    this.ctx = null;
+    this.music = null;
+    this.master = null;
   }
 
   private vibrate(id: SoundId): void {

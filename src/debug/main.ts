@@ -2038,7 +2038,7 @@ function soundsCard(): HTMLElement {
         audio.setScene({ theme: musicTheme, interior: musicInterior });
         toast(musicInterior ? "Version intérieur (une voix, filtrée)" : "Version plein air");
       }, "small"),
-      btn("⚔ Combat (3 s)", () => {
+      btn("⚔ Combat (2,5 s)", () => {
         audio.unlock();
         audio.setCombat(true);
       }, "small"),
