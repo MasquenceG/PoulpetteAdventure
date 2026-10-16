@@ -6,6 +6,17 @@ const NPC_SPRITES: Record<string, SpriteId> = {
   chouette: "npc_chouette",
   geoffrey: "npc_geoffrey",
   yoann: "npc_yoann",
+  dede: "npc_dede",
+  charel: "npc_charel",
+  petit_choupisson: "npc_petit_choupisson",
+  christof: "npc_christof",
+  proprietaire: "npc_proprietaire",
+  serveuse: "npc_serveuse",
+  bebe_poulpette: "npc_bebe_poulpette",
+  chatchoux: "npc_chatchoux",
+  choupisson: "npc_choupisson",
+  boulangere: "npc_boulangere",
+  glacier: "npc_glacier",
   // Les trois Vaches de la pâture (Game.ts::populateNormandie) partagent un sprite
   vache0: "npc_vache",
   vache1: "npc_vache",
@@ -14,14 +25,30 @@ const NPC_SPRITES: Record<string, SpriteId> = {
 
 /**
  * Hauteur du « ! » au-dessus du centre (unités monde) quand le sprite est
- * livré : juste au-dessus de la tête dessinée (toque de la Marmotte, mèche de
- * Geoffrey et chapeau melon de Yoann compris).
+ * livré : juste au-dessus de la tête dessinée (toque de Grosse Marmotte, mèche de
+ * Geoffrey, chapeau melon de Yoann, épi de Dédé et épis de Petit-Choupisson
+ * compris).
  */
 const NPC_MARKER: Record<string, number> = {
   marmotte: 40,
   chouette: 28,
   geoffrey: 47,
-  yoann: 38
+  yoann: 38,
+  dede: 57,
+  charel: 44,
+  petit_choupisson: 26,
+  christof: 47,
+  proprietaire: 47,
+  serveuse: 47,
+  boulangere: 47,
+  glacier: 47,
+  // Couple de la Moselle : tête de chatChoux mesurée à 40-41 unités au-dessus du
+  // centre (environ 4-5 de moins que Christof : plus petite que Choupisson),
+  // Choupisson a le gabarit de Christof
+  chatchoux: 43,
+  choupisson: 47,
+  // Petite et ronde : tête à 19-21 unités au-dessus du centre (saute de joie)
+  bebe_poulpette: 21
 };
 
 /** Zone (unités monde) dans laquelle un PNJ erre sans jamais en sortir. */
@@ -86,7 +113,14 @@ export class Npc {
     this.moving = this.x !== px || this.y !== py;
   }
 
-  draw(ctx: CanvasRenderingContext2D, time: number, sprites?: SpriteBank): void {
+  /** Rayon du « ! » mémorisé quand il est différé (avant-plan 2.5D). */
+  private markerR = 0;
+
+  /**
+   * `deferMarker` : le « ! » n'est pas dessiné ici mais par `drawOverlay`,
+   * appelé après l'avant-plan pour qu'un houppier ne le recouvre pas.
+   */
+  draw(ctx: CanvasRenderingContext2D, time: number, sprites?: SpriteBank, deferMarker = false): void {
     const id = NPC_SPRITES[this.id];
     if (sprites && id && sprites.has(id)) {
       const def = SPRITES[id];
@@ -94,7 +128,8 @@ export class Npc {
       const still = this.wander !== undefined && !this.moving;
       sprites.draw(ctx, id, still ? 0 : frameAt(time, def.frames, 4), this.x, this.y, this.facingLeft);
       // Le « ! » au-dessus de la tête : le sprite dépasse le cercle du PNJ
-      this.drawMarker(ctx, NPC_MARKER[this.id] ?? def.drawHeight / 4 + 12);
+      this.markerR = NPC_MARKER[this.id] ?? def.drawHeight / 4 + 12;
+      if (!deferMarker) this.drawMarker(ctx, this.markerR);
       return;
     }
     // Corps : cercle vert qui "respire" légèrement
@@ -108,7 +143,13 @@ export class Npc {
     ctx.arc(this.x - 3, this.y - 3, 1.8, 0, Math.PI * 2);
     ctx.arc(this.x + 3, this.y - 3, 1.8, 0, Math.PI * 2);
     ctx.fill();
-    this.drawMarker(ctx, r);
+    this.markerR = r;
+    if (!deferMarker) this.drawMarker(ctx, r);
+  }
+
+  /** Le « ! » différé : à dessiner après l'avant-plan (voir `draw`). */
+  drawOverlay(ctx: CanvasRenderingContext2D): void {
+    this.drawMarker(ctx, this.markerR);
   }
 
   /** Le « ! » qui signale qu'on peut parler : commun aux deux rendus. */

@@ -1,0 +1,35 @@
+# ui_bar -- construit par interface.lua, puis retouchable a la main.
+# Barre en 3 tranches (bouts 4, milieu 4 aux colonnes identiques, etire) :
+# frame 0 cadre de laiton et creux bleu nuit, frame 1 remplissage bleu XP
+# (meme decoupe, pose par-dessus sur la largeur remplie, 8 px minimum).
+size 12 10
+scale 16
+
+include ../palette_ui.pxs
+
+frame cadre 100
+layer barre
+OOOOOOOOOOOO
+OyyyyyyyyyyO
+OyEEEEEEEEvO
+OyEEEEEEEEvO
+OyEEEEEEEEvO
+OyEEEEEEEEvO
+OyEEEEEEEEvO
+OyEEEEEEEEvO
+OvvvvvvvvvvO
+OOOOOOOOOOOO
+
+frame remplissage 100
+layer barre
+............
+............
+...444444...
+..3W333332..
+..33333332..
+..33333332..
+..22222222..
+...222222...
+............
+............
+

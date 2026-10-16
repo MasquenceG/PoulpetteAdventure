@@ -1,14 +1,15 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_DODO } from "../text/dodo";
 
 /**
  * L'île du Dodo — deuxième carte, plus vaste. Lagune de haut-fonds
  * (ralentissants), barrière de récifs, et au nord-est le jardin de cassonade
- * de la Petite chouette qui chante.
+ * de Petite Chouette qui chante.
  */
 export class DodoIsland extends GameMap {
   readonly id = "dodo";
-  readonly displayName = "Île du Dodo";
+  readonly displayName = MAP_NAME_DODO;
 
   /** Arrivée sur le ponton, au sud-ouest. */
   readonly spawn = { x: 4.5 * TILE, y: 20.5 * TILE };
@@ -63,7 +64,7 @@ export class DodoIsland extends GameMap {
       if (this.get(x, y) !== Tile.Water) this.set(x, y, Tile.Reef);
     }
 
-    // Plateau de mousse au nord-est : le jardin de la Petite chouette
+    // Plateau de mousse au nord-est : le jardin de Petite Chouette
     for (let y = 3; y <= 11; y++) {
       for (let x = 26; x <= 34; x++) {
         if (this.get(x, y) !== Tile.Water) this.set(x, y, Tile.Moss);

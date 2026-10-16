@@ -1,6 +1,281 @@
 {
   "$comment": "Registre de provenance des sprites. Une entrée par fichier livré dans public/assets/. Voir README.md de ce dossier.",
   "assets": {
+    "map_audun_avant.png": {
+      "outil": "Aseprite (ase.ps1)",
+      "source": "assets-src/cartes/audun/audun.lua",
+      "note": "avant-plan 2.5D d'Audun-le-Tiche : atlas des cimes et toits (voir src/game/render/AvantPlan.ts) ; accompagne map_audun_avant.json, charge a la demande a l'entree de la carte"
+    },
+    "ui_bag_button.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_bag_button.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "bouton du Sac (HUD) : medaillon creme et sac a dos de cuir ; frames normal / appuye / ouvert (referme le Sac, anneau de laiton) / ouvert appuye ; pixels d'interface (UiPixels.ts) ; genere par interface.lua ; creation originale",
+      "frames": 4,
+      "frameWidth": 48,
+      "frameHeight": 48
+    },
+    "ui_badge.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_badge.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "pastille « nouveau » orange sur le bouton du Sac ; genere par interface.lua",
+      "frames": 1,
+      "frameWidth": 14,
+      "frameHeight": 15
+    },
+    "ui_frame.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_frame.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "cadre de panneau en 9 tranches (cuir cousu, coins de laiton, interieur bleu nuit) : coins 12, bords de 16 repetes ; genere par interface.lua",
+      "frames": 1,
+      "frameWidth": 40,
+      "frameHeight": 40
+    },
+    "ui_tab.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_tab.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "onglet en 3 tranches (bouts 8) : inactif (cuir pique) / actif (bleu nuit borde de laiton) ; genere par interface.lua",
+      "frames": 2,
+      "frameWidth": 24,
+      "frameHeight": 26
+    },
+    "ui_tab_icons.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_tab_icons.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "pictos d'onglet : sac / tete de Poulpette / parchemin ; genere par interface.lua",
+      "frames": 3,
+      "frameWidth": 12,
+      "frameHeight": 12
+    },
+    "ui_divider.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_divider.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "separateur : tige de laiton etirable, d'un bord interieur du cadre a l'autre ; genere par interface.lua",
+      "frames": 1,
+      "frameWidth": 16,
+      "frameHeight": 5
+    },
+    "ui_slot.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_slot.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "case d'une rangee du Sac en 9 tranches (coins 6, milieu uniforme etire) : normale / legendaire ; genere par interface.lua",
+      "frames": 2,
+      "frameWidth": 20,
+      "frameHeight": 20
+    },
+    "ui_bar.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_bar.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "barre en 3 tranches (bouts 4, milieu uniforme etire) : cadre de laiton / remplissage bleu XP ; genere par interface.lua",
+      "frames": 2,
+      "frameWidth": 12,
+      "frameHeight": 10
+    },
+    "ui_toggle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_toggle.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "interrupteur : coupe (gris) / active (vert) ; genere par interface.lua",
+      "frames": 2,
+      "frameWidth": 36,
+      "frameHeight": 18
+    },
+    "ui_marks.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/interface/ui_marks.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\interface",
+      "note": "marques de liste : puce bulle / coche / fleche / etincelle ; genere par interface.lua",
+      "frames": 4,
+      "frameWidth": 11,
+      "frameHeight": 11
+    },
+    "ui_attack_button.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_attack_button.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "bouton d'attaque (HUD) : medaillon creme, epee de bois ; normal / appuye / maintien 1/3 / maintien 2/3 / charge (liseré de laiton) ; pixels d'interface ; genere par hud.lua ; creation originale",
+      "frames": 5,
+      "frameWidth": 72,
+      "frameHeight": 72
+    },
+    "ui_dash_ring.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_dash_ring.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "jauge de Propulsion autour du bouton d'attaque : 0 a 12 perles bleues, frame 13 = prete (perles d'or) ; genere par hud.lua",
+      "frames": 14,
+      "frameWidth": 72,
+      "frameHeight": 72
+    },
+    "ui_stick_base.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_stick_base.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "anneau de laiton du joystick dynamique ; genere par hud.lua",
+      "frames": 1,
+      "frameWidth": 90,
+      "frameHeight": 90
+    },
+    "ui_stick_knob.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_stick_knob.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "pastille creme du joystick (suit le pouce) ; genere par hud.lua",
+      "frames": 1,
+      "frameWidth": 24,
+      "frameHeight": 24
+    },
+    "ui_heart.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_heart.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "coeur de vie du HUD : plein / vide (en creux) ; genere par hud.lua",
+      "frames": 2,
+      "frameWidth": 15,
+      "frameHeight": 14
+    },
+    "ui_picto.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_picto.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "pictos : cadenas / zzz / etoile / etoile vide / fleche vers le bas ; genere par hud.lua",
+      "frames": 5,
+      "frameWidth": 12,
+      "frameHeight": 12
+    },
+    "ui_hint.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_hint.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "bandeau d'indice en 3 tranches repetees (cuir cousu, rivets) ; genere par hud.lua",
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 26
+    },
+    "ui_nameplate.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_nameplate.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "languette du nom dans la boite de dialogue (bleu nuit borde de laiton), 3 tranches ; genere par hud.lua",
+      "frames": 1,
+      "frameWidth": 24,
+      "frameHeight": 19
+    },
+    "ui_close_button.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_close_button.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "bouton de fermeture (carte du monde) : normal / appuye ; genere par hud.lua",
+      "frames": 2,
+      "frameWidth": 36,
+      "frameHeight": 36
+    },
+    "ui_button.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/hud/ui_button.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\hud",
+      "note": "bouton vert d'action (Larguer les amarres), 3 tranches : normal / appuye ; genere par hud.lua",
+      "frames": 2,
+      "frameWidth": 24,
+      "frameHeight": 40
+    },
+    "world_map_bg.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/carte_monde/world_map_bg.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre carte_monde",
+      "note": "fond de la carte du monde « La Mer des Bulles », 1 pixel = 1 unite monde, dessine a 1:1 au zoom entier (WorldMapPanel) ; zone sure x 176-784, y 80-352 ; iles recalculees depuis la grille du jeu a 3 px par case ; Majorque (Port de Soller) dessinee d'apres la silhouette de la vraie ; Est de la Moselle : clairiere sous l'ancre, chemin depuis Luxembourg-Ville et riviere a deux ponts de planches ; ancres et route du bus lues dans WorldMapPanel.ts (routeVia au centre de la route peinte) ; creation originale",
+      "frames": 1,
+      "frameWidth": 960,
+      "frameHeight": 432
+    },
+    "map_marker_guilis.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/carte_monde/map_marker_guilis.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre carte_monde",
+      "note": "marqueur par destination (choix utilisateur) : la maison au toit rouge ; frames normal / selectionne / verrouille ; genere par marqueurs.lua",
+      "frames": 3,
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "map_marker_dodo.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/carte_monde/map_marker_dodo.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre carte_monde",
+      "note": "marqueur par destination : un plant de cassonade ; frames normal / selectionne / verrouille ; genere par marqueurs.lua",
+      "frames": 3,
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "map_marker_normandie.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/carte_monde/map_marker_normandie.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre carte_monde",
+      "note": "marqueur par destination : une tete de Vache ; frames normal / selectionne / verrouille ; genere par marqueurs.lua",
+      "frames": 3,
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "map_marker_luxembourg.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/carte_monde/map_marker_luxembourg.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre carte_monde",
+      "note": "marqueur par destination : toits d'ardoise, clocher et drapeau ; frames normal / selectionne / verrouille ; genere par marqueurs.lua",
+      "frames": 3,
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "map_marker_dlr.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/carte_monde/map_marker_dlr.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre carte_monde",
+      "note": "marqueur par destination : le Laboratoire mecatronique (beton a toit plat) et un engrenage orange qui se leve derriere, pas de drapeau ; frames normal / selectionne / verrouille ; genere par marqueurs.lua only=map_marker_dlr",
+      "frames": 3,
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "map_marker_audun.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/carte_monde/map_marker_audun.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre carte_monde",
+      "note": "marqueur par destination : un chevalement de mine couleur rouille (#a8553a, teinte de l'ancienne pastille) et une maison grise a pignon d'ardoise ; frames normal / selectionne / verrouille ; genere par marqueurs.lua only=map_marker_audun",
+      "frames": 3,
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "map_marker_soller.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/carte_monde/map_marker_soller.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre carte_monde",
+      "note": "marqueur par destination : une maison ocre (#e0a94a, teinte de l'ancienne pastille) a volets verts et toit de tuiles, un palmier, la plage ; frames normal / selectionne / verrouille ; genere par marqueurs.lua only=map_marker_soller",
+      "frames": 3,
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "map_marker_moselle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/carte_monde/map_marker_moselle.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre carte_monde",
+      "note": "marqueur par destination : la maison de chatChoux et Choupisson (facade creme, fenetres allumees, toit de tuiles brunes) sur une motte d'herbe (#8fbf6a, teinte de l'ancienne pastille), la riviere au pied, un coeur au-dessus du toit ; frames normal / selectionne / verrouille ; genere par marqueurs.lua only=map_marker_moselle",
+      "frames": 3,
+      "frameWidth": 32,
+      "frameHeight": 32
+    },
+    "map_poulpette.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/carte_monde/map_poulpette.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre carte_monde",
+      "note": "mini-Poulpette de la carte du monde, redessinee a la main (pas une reduction de poulpette_idle), bas ligne 21, respiration 4 x 250 ms",
+      "frames": 4,
+      "frameWidth": 24,
+      "frameHeight": 24
+    },
     "poulpette_walk_down.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/personnages/poulpette/poulpette_walk_down.pxs",
@@ -110,6 +385,87 @@
       "frameWidth": 192,
       "frameHeight": 192
     },
+    "npc_dede.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/dede/npc_dede.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre dede",
+      "note": "creation originale (aucune fiche modele), dessine natif 192x360 (3x) via dede.lua, affiche 64x120 en jeu (downscale plus-proche-voisin) : serveur grand et degingande, gilet anthracite, plateau leve",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 360
+    },
+    "npc_charel.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/charel/npc_charel.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre charel",
+      "note": "creation originale (aucune fiche modele), dessine natif 192x288 (3x) via charel.lua, affiche 64x96 en jeu (downscale plus-proche-voisin) : jeune barman, cheveux noirs peignes, tablier bordeaux, essuie un verre",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 288
+    },
+    "npc_christof.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/christof/npc_christof.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre christof",
+      "note": "creation originale (aucune fiche modele), dessine natif 192x288 (3x) via christof.lua, affiche 64x96 en jeu : ingenieur jovial, cheveux blonds en epis, lunettes rondes, blouse de labo ouverte sur t-shirt bleu canard, tablette a la main (tete du Kehrbot a l'ecran), fait hello de l'autre main",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 288
+    },
+    "npc_proprietaire.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/proprietaire/npc_proprietaire.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre proprietaire",
+      "note": "creation originale (aucune fiche modele), dessine natif 192x288 (3x) via proprietaire.lua, affiche 64x96 en jeu : homme d'un certain age, crane degarni, couronne et moustache grises, gros sourcils, nez rougeaud, gilet de laine taupe (#6e5a46) sur chemise a carreaux, trousseau de cles en laiton a la ceinture ; attente : respiration, cles qui tintent, sourcils et moustache au « Hmm, hmm »",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 288
+    },
+    "npc_serveuse.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/serveuse/npc_serveuse.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre serveuse",
+      "note": "creation originale (aucune fiche modele), dessine natif 192x288 (3x) via serveuse.lua, affiche 64x96 en jeu : serveuse majorquine souriante, chignon a oeillet rouge, creoles, chemisier blanc casse (#d9d4c8) a manches bouffantes, jupe rouge et petit tablier blanc, carnet et crayon ; attente : respiration, elle note, clin d'oeil",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 288
+    },
+    "npc_chatchoux.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/chatchoux/npc_chatchoux.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre chatchoux",
+      "note": "portrait chibi d'apres une photo d'ete de l'utilisateur et de sa compagne (aucun pixel copie), choisi par l'utilisateur le 09/10/2026 (variante A, expression de la frame 2 : yeux rieurs), dessine natif 192x288 (3x) via chatchoux.lua, affiche 64x96 en jeu : cheveux chatain clair en chignon bas, meches echappees, puces d'oreilles, collier dore, joues rosies, grand sourire ; robe d'ete sans manches a imprime de feuilles-eventails (#c3d1db, comptee par les tests), sac rond rouge en bandouliere, sandales ; attente : respiration et meches, yeux rieurs sur les 4 frames, main gauche qui tient celle de Choupisson (case voisine)",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 288
+    },
+    "npc_choupisson.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/choupisson/npc_choupisson.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre choupisson",
+      "note": "portrait chibi d'apres une photo d'ete de l'utilisateur et de sa compagne (aucun pixel copie), choisi par l'utilisateur le 09/10/2026 (variante A, expression de la frame 1 : sourire en coin, regard calme), dessine natif 192x288 (3x) via choupisson.lua, affiche 64x96 en jeu : cheveux bruns en epis, barbe de trois jours tres legere ; t-shirt dip-dye jaune-orange vers noir en bandes de palette tramees (#e89a32, comptee par les tests), petit logo brode, jean sombre, baskets ; attente : respiration et main gauche qui se balance, main droite qui tient celle de chatChoux (case voisine)",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 288
+    },
+    "npc_bebe_poulpette.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/bebe_poulpette/npc_bebe_poulpette.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre bebe_poulpette",
+      "note": "creation originale, construite comme Poulpette (memes briques px.sphere / px.tube, memes yeux) a 1 pixel par unite puis posee en blocs 3x3 (agrandissement entier) : natif 192x192, affiche 64x64 en jeu ; petite soeur orange (#f08a3c), dome plus petit, gros yeux, joues roses, tentacules courts en spirale, noeud turquoise ; attente joyeuse (ecrasee, petit bond yeux plisses)",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 192
+    },
+    "npc_petit_choupisson.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/petit_choupisson/npc_petit_choupisson.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre petit_choupisson",
+      "note": "creation originale (aucune fiche modele), dessine natif 192x192 (3x) via petit_choupisson.lua, affiche 64x64 en jeu (downscale plus-proche-voisin) : jeune herisson trapu vu de face, piquants brun clair ebouriffes",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 192
+    },
     "monster_chat.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/monstres/chat/monster_chat.pxs",
@@ -146,14 +502,77 @@
       "frameWidth": 144,
       "frameHeight": 144
     },
-    "item_coquillage.png": {
+    "monster_pigeon.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
-      "source": "assets-src/objets/coquillage/item_coquillage.pxs",
-      "construire": ".\\assets-src\\build.ps1 -Filtre coquillage",
-      "note": "decalque de la fiche IA (assets-src/objets/coquillage/reference/item_coquillage_ia.png, git ef3da69) via coquillage.lua ; natif 68x68, affiche 26x26 px CSS dans le Sac (68 pixels reels a densite 2,625)",
-      "frames": 1,
-      "frameWidth": 68,
-      "frameHeight": 68
+      "source": "assets-src/monstres/pigeon/monster_pigeon.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre pigeon",
+      "note": "creation originale (pigeon.lua), 4 frames marche/picorage ; natif 144x144 (3x), affiche 48x48 en jeu",
+      "frames": 4,
+      "frameWidth": 144,
+      "frameHeight": 144
+    },
+    "monster_renert.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/monstres/renert/monster_renert.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre renert",
+      "note": "creation originale (renert.lua), 4 frames de trot ; natif 144x144 (3x), affiche 48x48 en jeu",
+      "frames": 4,
+      "frameWidth": 144,
+      "frameHeight": 144
+    },
+    "monster_kehrbot.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/monstres/kehrbot/monster_kehrbot.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre kehrbot",
+      "note": "creation originale (kehrbot.lua) : aspirobot gris clair a anneau vert menthe, visiere a deux yeux de diodes, brosses orange ; 4 frames de glisse (brosses qui tournent) ; natif 144x144 (3x), affiche 48x48 en jeu",
+      "frames": 4,
+      "frameWidth": 144,
+      "frameHeight": 144
+    },
+    "monster_chariot_fou.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/monstres/chariot_fou/monster_chariot_fou.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre chariot_fou",
+      "note": "creation originale (chariot_fou.lua) : navette d'essai jaune sans conducteur vue de trois-quarts face, lidar et gyrophare sur le toit marque TEST, gros phares ronds, pare-chocs a bandes jaunes et noires ; 4 frames de roulage (stries des pneus, gyrophare qui clignote), frame 1 garee (agrandie par le moteur au telegraphe) ; natif 144x144 (3x), affiche 48x48 en jeu",
+      "frames": 4,
+      "frameWidth": 144,
+      "frameHeight": 144
+    },
+    "monster_droguee.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/monstres/droguee/monster_droguee.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre droguee",
+      "note": "creation originale (droguee.lua) : jeune femme chibi en bonnet vert sauge et petit manteau moutarde, longs cheveux auburn, paupieres lourdes sur des yeux rouges (#d62828), sourire detendu, cigarette roulee d'ou montent des volutes vertes et roses ; 4 frames de marche lente ; natif 144x144 (3x), affiche 48x48 en jeu",
+      "frames": 4,
+      "frameWidth": 144,
+      "frameHeight": 144
+    },
+    "monster_guepe_mirabelle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/monstres/guepe_mirabelle/monster_guepe_mirabelle.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre guepe_mirabelle",
+      "note": "creation originale (guepe_mirabelle.lua) : guepe ronde de profil, tete jaune mirabelle (#e8b92b) a grand oeil brillant, abdomen en goutte a rayures brun sombre, ailes pales, serre une mirabelle ; 4 frames de vol (battement d'ailes), frame 1 agrandie par le moteur au telegraphe ; natif 144x144 (3x), affiche 48x48 en jeu",
+      "frames": 4,
+      "frameWidth": 144,
+      "frameHeight": 144
+    },
+    "monster_meduse.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/monstres/meduse/monster_meduse.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre meduse",
+      "note": "creation originale (meduse.lua) : meduse qui affleure, ombrelle mauve clair (#c8a8e8) a bord festonne et petit visage doux, anneau d'ecume sur la ligne d'eau, bras ondulants mauve pale cernes de bleu sous la surface ; 4 frames de nage (pulsation) ; natif 144x144 (3x), affiche 48x48 en jeu",
+      "frames": 4,
+      "frameWidth": 144,
+      "frameHeight": 144
+    },
+    "monster_touriste.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/monstres/touriste/monster_touriste.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre touriste",
+      "note": "creation originale (touriste.lua) : touriste chibi ravi, grand chapeau de paille (#e8cf7a) a ruban corail, coup de soleil, chemise hawaienne bleu ciel (#7fb4d9) a fleurs, appareil photo en bandouliere, bermuda corail, chaussettes dans des sandales ; 4 frames de marche ; natif 144x144 (3x), affiche 48x48 en jeu",
+      "frames": 4,
+      "frameWidth": 144,
+      "frameHeight": 144
     },
     "item_beignet.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
@@ -177,7 +596,7 @@
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/objets/dst_math/item_dst_math.pxs",
       "construire": ".\\assets-src\\build.ps1 -Filtre objets\\dst_math",
-      "note": "creation originale (aucune fiche modele), generee par dst_math.lua : copie double Seyes, nom ChatChoux souligne deux fois, note entouree, gommette etoile et etincelles dorees (objet legendaire) ; natif 68x68, affiche 26x26 px CSS dans le Sac (68 pixels reels a densite 2,625) ; palette locale dans le .pxs",
+      "note": "creation originale (aucune fiche modele), generee par dst_math.lua : copie double Seyes, nom chatChoux souligne deux fois, note entouree, gommette etoile et etincelles dorees (objet legendaire) ; natif 68x68, affiche 26x26 px CSS dans le Sac (68 pixels reels a densite 2,625) ; palette locale dans le .pxs",
       "frames": 1,
       "frameWidth": 68,
       "frameHeight": 68
@@ -191,14 +610,77 @@
       "frameWidth": 68,
       "frameHeight": 68
     },
-    "node_huitre.png": {
+    "item_veste_choupisson.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
-      "source": "assets-src/objets/huitre/node_huitre.pxs",
-      "construire": ".\\assets-src\\build.ps1 -Filtre huitre",
-      "note": "decalque de la fiche IA (assets-src/objets/huitre/reference/node_huitre_ia.png, git ef3da69) via huitre.lua ; natif 90x90, affiche 30x30 unites monde (zoom entier 3 : 1 pixel natif = 1 pixel de l'ecran sur le telephone vise)",
+      "source": "assets-src/objets/veste_choupisson/item_veste_choupisson.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre veste_choupisson",
+      "note": "creation originale (aucune fiche modele), generee par veste_choupisson.lua : la veste en jean de Choupisson posee sur la table de Clausen (prop_table_cle, memes teintes), etalee de face manches ouvertes, col en velours marron ouvert en V, patte de boutonnage, poches de poitrine a rabat, ceinture, poignets ; etincelles dorees (objet legendaire) ; natif 68x68, affiche 26x26 px CSS dans le Sac (68 pixels reels a densite 2,625) ; palette locale dans le .pxs",
       "frames": 1,
-      "frameWidth": 90,
-      "frameHeight": 90
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
+    "item_pc_minecraft.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/pc_minecraft/item_pc_minecraft.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre pc_minecraft",
+      "note": "creation originale (aucune fiche modele), generee par pc_minecraft.lua : l'ordinateur de chatChoux, le meme que prop_bureau_pc (tour a LED arc-en-ciel, ecran, clavier, souris), un monde de cubes generique a l'ecran (ciel, soleil carre, blocs d'herbe et de terre, arbre cubique, pierre ; ni logo ni typographie du jeu), autocollant chouette rose ; etincelles dorees (objet legendaire) ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
+    "item_cle_appartement.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/cle_appartement/item_cle_appartement.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cle_appartement",
+      "note": "creation originale (aucune fiche modele), generee par cle_appartement.lua : vieille cle en laiton en diagonale, porte-cle en carton rose (facade de l'Appartement miteux) ; objet de quete, pas legendaire (pas d'etincelles) ; natif 68x68, affiche 26x26 px CSS dans le Sac (68 pixels reels a densite 2,625) ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
+    "item_cle_airbnb.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/cle_airbnb/item_cle_airbnb.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cle_airbnb",
+      "note": "creation originale (aucune fiche modele), generee par cle_airbnb.lua : cle moderne en laiton (tete plate percee, lame a gorge et a dents) en diagonale, anneau brise d'acier et porte-cle vert-de-gris a goutte d'eau (humide), teintes de prop_pique_nique_cle ; objet de quete, pas legendaire (pas d'etincelles) ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
+    "item_cle_boite_aux_lettres.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/cle_boite_aux_lettres/item_cle_boite_aux_lettres.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cle_boite_aux_lettres",
+      "note": "creation originale (aucune fiche modele), generee par cle_boite_aux_lettres.lua (construction de cle_airbnb.lua) : petite cle de boite aux lettres en laiton (tete ronde, lame courte a trois dents) en diagonale, anneau brise d'acier et jeton rond en email bleu marque d'une enveloppe ; objet de quete, pas legendaire ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
+    "item_lettre_hotel_soller.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/lettre_hotel_soller/item_lettre_hotel_soller.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre lettre_hotel_soller",
+      "note": "creation originale (aucune fiche modele), generee par lettre_hotel_soller.lua : enveloppe creme (#f2ead2) vue de dos, un peu penchee, rabat en V ferme par un cachet de cire rouge a etoile doree, frise de cinq etoiles dorees de l'hotel ; objet de quete, pas legendaire ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
+    "item_plant_tomate_cerise.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/plant_tomate_cerise/item_plant_tomate_cerise.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre plant_tomate_cerise",
+      "note": "creation originale (aucune fiche modele), generee par plant_tomate_cerise.lua : jeune plant en pot de terre cuite tuteure par un bambou, feuilles dentelees, tomates cerises rouges (#d94a3a) et une verte ; legendaire : trois etincelles dorees ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
+    "item_paella_poulet.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/paella_poulet/item_paella_poulet.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre paella_poulet",
+      "note": "creation originale (aucune fiche modele), generee par paella_poulet.lua : poele a paella en acier a deux anses vue de trois-quarts, riz au safran (#e8b830), pilons de poulet dores, poivron rouge, petits pois, quartiers de citron ; legendaire : trois etincelles dorees ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
     },
     "node_cassonade.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
@@ -288,6 +770,339 @@
       "frames": 1,
       "frameWidth": 640,
       "frameHeight": 416
+    },
+    "map_luxembourg.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/luxembourg/luxembourg.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre luxembourg",
+      "note": "1 pixel = 1 unite monde (60x44 cases). Creation originale, sans fiche modele : ville pavee (paves de rue, trottoirs en dalles a bordure de granit, places en eventail), immeubles haussmanniens a la luxembourgeoise (pierre ou enduit pastel, balcons filants, toits a la Mansart), Clausen (bar, enseigne) et l'Appartement miteux (facade rose defraichie), Gare centrale (verriere, voie de bus), Belval (dalles de beton, acier Corten, haut fourneau dans la bordure est). Grille recalculee comme LuxembourgVille.ts et comparee a grille_luxembourg.json (export dump_map.ts) : le build echoue au moindre ecart, si une case solide n'a pas son objet, si un batiment deborde de ses cases, si une porte n'est pas sur sa case ou si la case du bus (11,38) est encombree (le moteur y pose prop_bus).",
+      "frames": 1,
+      "frameWidth": 1920,
+      "frameHeight": 1408
+    },
+    "prop_bus.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/arret_bus/prop_bus.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre arret_bus",
+      "note": "Arret de bus (poteau + petit abri) sur une seule case, decision de l'utilisateur (pas un vrai bus). Creation originale generee par arret_bus.lua puis retouchable dans le .pxs ; 32x56, 1 pixel = 1 unite monde, bas du cadre sur le bas de la case Tile.Bus (Game.ts::busDrawY). Sert en Normandie (48,24) et a la Gare centrale de Luxembourg-Ville (11,38). Controle sur les deux cartes : assets-src/objets/arret_bus/controle.lua.",
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 56
+    },
+    "prop_table_cle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/table_cle/prop_table_cle.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre table_cle",
+      "note": "Veste en jean de Choupisson sur la table du fond de Clausen, creation originale generee par table_cle.lua puis retouchable dans le .pxs (2e version, 30/09/2026 : veste etalee manches ouvertes, silhouette de l'icone item_veste_choupisson, cle plus grande en travers de la manche droite, porte-cle rose qui pend devant le chant sombre) ; frame 0 = veste + cle de l'Appartement miteux (laiton et porte-cle rose de item_cle_appartement), frame 1 = transparente (veste et cle prises ensemble : la table peinte de la carte reste seule). 1 pixel = 1 unite monde, cadre centre en (112, 292) sur map_clausen_bar (keyTable remonte de 12). Ombre portee calculee sur les pixels de la carte. Controle sur la carte : assets-src/objets/table_cle/controle.lua.",
+      "frames": 2,
+      "frameWidth": 40,
+      "frameHeight": 32
+    },
+    "map_clausen_bar.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/clausen_bar/clausen_bar.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre clausen",
+      "note": "1 pixel = 1 unite monde (16x11 cases). Creation originale, briques communes dans assets-src/cartes/interieur.lua. Grille recalculee comme ClausenBarInterior.ts et comparee a grille_clausen_bar.json (export dump_map.ts), controle au pixel des murs, de la porte, du comptoir, des tabourets, de l'alambic et de la table du fond (point de tap de la cle) ; places de Charel et devant le comptoir degagees.",
+      "frames": 1,
+      "frameWidth": 512,
+      "frameHeight": 352
+    },
+    "map_appartement_miteux.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/appartement_miteux/appartement_miteux.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre miteux",
+      "note": "1 pixel = 1 unite monde (14x9 cases, ROOM_SIZE[1]). Creation originale, briques communes dans assets-src/cartes/interieur.lua et assets-src/cartes/appartement_miteux/miteux.lua (murs et parquet partages avec la chambre). Grille recalculee comme AppartementMiteuxInterior.ts et comparee a grille_appartement_miteux.json (export dump_map.ts), controle au pixel des murs, des deux portes (sortie, chambre), du coin cuisine et de son point de tap.",
+      "frames": 1,
+      "frameWidth": 448,
+      "frameHeight": 288
+    },
+    "map_appartement_miteux_chambre.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/appartement_miteux_chambre/appartement_miteux_chambre.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre miteux",
+      "note": "1 pixel = 1 unite monde (10x7 cases). Creation originale, briques communes dans assets-src/cartes/interieur.lua et assets-src/cartes/appartement_miteux/miteux.lua (murs et parquet partages avec l'entree). Grille recalculee comme AppartementMiteuxChambreInterior.ts et comparee a grille_appartement_miteux_chambre.json (export dump_map.ts), controle au pixel des murs, de la porte, du lit, du bureau et du point de tap de la note.",
+      "frames": 1,
+      "frameWidth": 320,
+      "frameHeight": 224
+    },
+    "map_labo_mecatronique.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/labo_mecatronique/labo_mecatronique.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre labo_mecatronique",
+      "note": "1 pixel = 1 unite monde (20x13 cases). Creation originale, briques communes dans assets-src/cartes/interieur.lua : beton brut, baie vitree, sol de beton lisse, cadre de bandes jaunes et noires, bras robotique, tableau blanc, vitrine au Kehrbot demonte, imprimante 3D, cafetiere. Christof n'est pas peint (sprite du moteur). Grille recalculee comme LaboMecatroniqueInterior.ts et comparee a grille_labo_mecatronique.json (export dump_map.ts), controle au pixel des murs, de la porte, des meubles et des points de tap.",
+      "frames": 1,
+      "frameWidth": 640,
+      "frameHeight": 416
+    },
+    "map_airbnb_humide.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/airbnb_humide/airbnb_humide.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre airbnb_humide",
+      "note": "1 pixel = 1 unite monde (14x9 cases). Creation originale, briques communes dans assets-src/cartes/interieur.lua : papier peint qui cloque, moisissure, affiche de montagne, fenetre embuee (smiley dans la buee), parquet gonfle, flaques, lit sans drap avec un seau, bureau VIDE (le PC est le sprite prop_bureau_pc). Grille recalculee comme AirbnbHumideInterior.ts et comparee a grille_airbnb_humide.json (export dump_map.ts), controle au pixel des murs, de la porte, du lit, du bureau et du point de tap du bureau.",
+      "frames": 1,
+      "frameWidth": 448,
+      "frameHeight": 288
+    },
+    "map_audun.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/audun/audun.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cartes\\audun",
+      "note": "1 pixel = 1 unite monde (48x36 cases). Creation originale : pave gris mouille et trottoirs, verger de mirabelliers sous l'herbe humide, terre rouge de l'ancien carreau de mine et sa vieille voie, maisons de brique et d'enduit a toits de tuiles, immeuble du Dernier appartement (« A LOUER », plaque 12), Carrefour a toit plat (enseigne en simple texte), salle des machines et chevalement rouille, mur d'enceinte de brique, boulangerie « O PÉTRIN D'AUDUN » (devanture vert bouteille, enseigne doree, vitrines de pains, porte vitree sur la case DoorRoom (42,18), hors avant-plan). Arret de bus non peint (prop_bus). Grille recalculee comme Audun.ts et comparee a grille_audun.json (export dump_map.ts), controle des obstacles, des portes, du pourtour et des teintes reservees aux tests.",
+      "frames": 1,
+      "frameWidth": 1536,
+      "frameHeight": 1152
+    },
+    "map_hall_immeuble.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/hall_immeuble/hall_immeuble.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre hall_immeuble",
+      "note": "1 pixel = 1 unite monde (12x8 cases). Creation originale, briques communes interieur.lua : carreaux de ciment, lambris vert, ascenseur en panne (« HORS SERVICE »), pied de l'escalier, boites aux lettres (etiquette au petit chat), tableau d'affichage. Grille comparee a grille_hall_immeuble.json, controle au pixel des murs, des portails (sortie, escalier) et des points de tap.",
+      "frames": 1,
+      "frameWidth": 384,
+      "frameHeight": 256
+    },
+    "map_dernier_appartement.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/dernier_appartement/dernier_appartement.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre dernier_appartement",
+      "note": "1 pixel = 1 unite monde (14x9 cases). Creation originale, briques communes interieur.lua : papier peint fane, traces de cadres, parquet a batons rompus, fenetre sur la pluie, bureau du Proprietaire (telephone, registre, boite a cles), cartons de demenagement. Grille comparee a grille_dernier_appartement.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 448,
+      "frameHeight": 288
+    },
+    "map_carrefour.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/carrefour/carrefour.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre carrefour",
+      "note": "1 pixel = 1 unite monde (18x12 cases). Creation originale, briques communes interieur.lua : carrelage de magasin, gondoles de produits, caisse sans caissier, rayon jardinerie (place libre : le plant est le sprite prop_plant_tomate), enseigne en simple texte, affiches PROMO. Grille comparee a grille_carrefour.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 576,
+      "frameHeight": 384
+    },
+    "prop_plant_tomate.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/plant_tomate/prop_plant_tomate.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre plant_tomate",
+      "note": "creation originale, generee par plant_tomate.lua (ne plus le relancer apres retouche du .pxs) : plant de tomate cerise en pot, tuteur de bambou, tomates rouges. 1 pixel = 1 unite monde. Pose par le moteur sur l'etagere de map_carrefour (Game.ts::drawPaintedMapOverlays) tant que plant_tomate_cerise n'est pas dans le Sac.",
+      "frames": 1,
+      "frameWidth": 18,
+      "frameHeight": 20
+    },
+    "map_soller.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/soller/soller.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cartes\\soller",
+      "note": "1 pixel = 1 unite monde (60x44 cases). Creation originale : baie turquoise qui suit exactement ses cases d'eau (Meduse aquatique), barques, bouees, plage et parasols, promenade a frise de vagues, palmiers en pots, rails du tram, rose des vents, facades majorquines a volets verts, linge, stores, terrasses, Hotel (HOTEL, etoiles) et Restaurant (PAELLA). Case du bus laissee libre (prop_bus), cases du stand de glace (19,22)-(20,22) et place du Glacier laissees libres (prop_stand_glace, pose par le moteur). Grille comparee a grille_soller.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 1920,
+      "frameHeight": 1408
+    },
+    "map_hotel_soller.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/hotel_soller/hotel_soller.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre hotel_soller",
+      "note": "1 pixel = 1 unite monde (16x11 cases). Creation originale, briques communes interieur.lua : sol de marbre a frise, pilastres et corniche doree, reception vide, bar, salon, cinq portes de chambre dont seule la 44 est ouverte. Grille comparee a grille_hotel_soller.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 512,
+      "frameHeight": 352
+    },
+    "map_salon_moselle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/salon_moselle/salon_moselle.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre salon_moselle",
+      "note": "1 pixel = 1 unite monde (24x16 cases). Creation originale (brief du narrative-designer), briques interieur.lua + maison_moselle.lua : parquet chene miel, cuisine ouverte, etagere a souvenirs, photo sepia. Grille comparee a grille_salon_moselle.json, controle au pixel, teintes des PNJ refusees.",
+      "frames": 1,
+      "frameWidth": 768,
+      "frameHeight": 512
+    },
+    "map_salle_de_bain.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/salle_de_bain/salle_de_bain.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre salle_de_bain",
+      "note": "1 pixel = 1 unite monde (12x9 cases). Creation originale (brief de decor n°2 du narrative-designer), briques interieur.lua + maison_moselle.lua : marbre creme a joints de laiton, zellige turquoise sombre, baignoire a mousse (bateau en papier), meuble a deux vasques, douche a l'italienne (galets, etoile de mer). Grille comparee a grille_salle_de_bain.json, controle au pixel, teintes des PNJ et des tuiles refusees.",
+      "frames": 1,
+      "frameWidth": 384,
+      "frameHeight": 288
+    },
+    "map_jardin_moselle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/jardin_moselle/jardin_moselle.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre jardin_moselle",
+      "note": "1 pixel = 1 unite monde (32x24 cases). Creation originale (brief de decor n°2 du narrative-designer), briques interieur.lua + maison_moselle.lua : haie fleurie, facade arriere et porte-fenetre, terrasse de travertin, cuisine d'exterieur et four a pizza, table et chaises depareillees, potager (tomates #d63a2e, salades #a6e06a, carottes #f08a3c, haricots #b9d65a, comptees par smoke_moselle.mjs, controle au build), pommier a pomme doree, balancoire, cerf-volant, trampoline. Grille comparee a grille_jardin_moselle.json, controle au pixel, teintes des PNJ et des tuiles refusees (#f08a3c permise sur les seules carottes).",
+      "frames": 1,
+      "frameWidth": 1024,
+      "frameHeight": 768
+    },
+    "map_moselle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/moselle/moselle.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cartes\\moselle\\moselle",
+      "note": "1 pixel = 1 unite monde (72x52 cases), la plus grande carte du jeu (PNG ~0,7 Mo ; ~15 Mo une fois decodee en RGBA). Creation originale (brief de decor n°2 du narrative-designer) : prairie doree, riviere claire peu profonde (jamais #4a90d9), pont de bois, dix maisons voisines toutes differentes sans porte ni ecriture, LA maison creme a volets turquoise et cinq fenetres allumees, Renault Captur grise et Peugeot 208 anthracite, 70 arbres fruitiers et saules, portillon ferme, case du bus (8, 42) laissee en simple rond de gravier (jamais #4a5a78). Grille recalculee comme Moselle.ts et comparee a grille_moselle.json, controle au pixel (cases solides, eau a 6 px de ses cases, points degages).",
+      "frames": 1,
+      "frameWidth": 2304,
+      "frameHeight": 1664
+    },
+    "map_couloir_moselle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/couloir_moselle/couloir_moselle.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre couloir_moselle",
+      "note": "1 pixel = 1 unite monde (22x6 cases). Creation originale (brief du narrative-designer) : galerie de paysages du voyage, cinq portes entrouvertes et leurs lueurs, escalier qui descend. Grille comparee a grille_couloir_moselle.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 704,
+      "frameHeight": 192
+    },
+    "map_chambre_couple.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/chambre_couple/chambre_couple.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre chambre_couple",
+      "note": "1 pixel = 1 unite monde (18x12 cases). Creation originale (brief du narrative-designer) : murs vert sauge, lit king size bas, photos partout (silhouettes generiques), coin de Bebe-Poulpette (valise 44). Grille comparee a grille_chambre_couple.json, controle au pixel, teintes des PNJ refusees.",
+      "frames": 1,
+      "frameWidth": 576,
+      "frameHeight": 384
+    },
+    "map_chambre_poulpette.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/chambre_poulpette/chambre_poulpette.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre chambre_poulpette",
+      "note": "1 pixel = 1 unite monde (14x10 cases). Creation originale (brief du narrative-designer) : sol peint en mer calme et spirale de nautile, hublot, lit de bois flotte, cadeaux d'etape noues de turquoise. Grille comparee a grille_chambre_poulpette.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 448,
+      "frameHeight": 320
+    },
+    "map_deuxieme_chambre.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/deuxieme_chambre/deuxieme_chambre.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre deuxieme_chambre",
+      "note": "1 pixel = 1 unite monde (14x10 cases). Creation originale (brief du narrative-designer) : chambre de Petit-Choupisson, murs ocre a frise de feuilles, parquet chene blanchi (loin des bruns de ses piquants), lit-nid en osier, trois reveils, sac deja boucle. Grille comparee a grille_deuxieme_chambre.json, controle au pixel, teintes des PNJ refusees.",
+      "frames": 1,
+      "frameWidth": 448,
+      "frameHeight": 320
+    },
+    "map_bureau_moselle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/bureau_moselle/bureau_moselle.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre bureau_moselle",
+      "note": "1 pixel = 1 unite monde (14x10 cases). Creation originale (brief du narrative-designer) : bureau partage, tour noire a LED et post-its (Choupisson), portable gris et formules (chatChoux), carte du voyage, mini Kehrbot en veille. Aplats #15171a et #8a9096 comptes par smoke_moselle.mjs (controle au build). Grille comparee a grille_bureau_moselle.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 448,
+      "frameHeight": 320
+    },
+    "map_chambre44.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/chambre44/chambre44.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre chambre44",
+      "note": "1 pixel = 1 unite monde (10x7 cases). Creation originale, briques communes interieur.lua : baie vitree sur la mer, moquette bleue, lit fait avec cygne en serviette et chocolats. Grille comparee a grille_chambre44.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 320,
+      "frameHeight": 224
+    },
+    "map_restaurant_paella.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/restaurant_paella/restaurant_paella.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre restaurant_paella",
+      "note": "1 pixel = 1 unite monde (16x11 cases). Creation originale, briques communes interieur.lua : tomettes, frise d'azulejos, ardoise PAELLA DEL DIA, grande poele sur le feu, tables dressees, table de la paella avec un dessous-de-plat vide (la paella est le sprite prop_paella). Grille comparee a grille_restaurant_paella.json, controle au pixel.",
+      "frames": 1,
+      "frameWidth": 512,
+      "frameHeight": 352
+    },
+    "prop_paella.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/paella/prop_paella.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre paella",
+      "note": "creation originale, generee par paella.lua (ne plus le relancer apres retouche du .pxs) : paella de poulet dans sa poele d'acier, riz au safran, pilons, poivron, petits pois, citron, vapeur. 1 pixel = 1 unite monde. Posee par le moteur sur la table de map_restaurant_paella (Game.ts::drawPaintedMapOverlays) tant que paella_poulet n'est pas dans le Sac.",
+      "frames": 1,
+      "frameWidth": 32,
+      "frameHeight": 22
+    },
+    "prop_stand_glace.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/stand_glace/prop_stand_glace.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre stand_glace",
+      "note": "creation originale, generee par stand_glace.lua (ne plus le relancer apres retouche du .pxs) : stand « Gelats Sóller », comptoir a vitrine de cinq parfums (orange, fraise, pistache, citron, chocolat), devanture rayee orange et blanc, plaque GELATS SÓLLER ; derriere le Glacier, ardoise des parfums et grand cornet d'enseigne. 1 pixel = 1 unite monde, 64x64, bas du cadre sur le bas des cases (19,22)-(20,22). Pose par le moteur sur map_soller (Game.ts::drawGlaceStand), avant les PNJ : le milieu au-dessus du comptoir est laisse vide pour le Glacier.",
+      "frames": 1,
+      "frameWidth": 64,
+      "frameHeight": 64
+    },
+    "npc_boulangere.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/boulangere/npc_boulangere.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre boulangere",
+      "note": "creation originale (aucune fiche modele), dessine natif 192x288 (3x) via boulangere.lua, affiche 64x96 en jeu : boulangere lorraine ronde et joviale, foulard rouge a pois noue sur le dessus, boucles auburn, robe bleue a manches retroussees, grand tablier blanc, baguette dans le bras gauche, poing droit sur la hanche ; attente : respiration, elle rit les yeux plisses une frame sur quatre",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 288
+    },
+    "npc_glacier.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/personnages/glacier/npc_glacier.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre glacier",
+      "note": "creation originale (aucune fiche modele), dessine natif 192x288 (3x) via glacier.lua, affiche 64x96 en jeu : jeune Majorquin hale, boucles brunes sous un calot de papier blanc a liseré orange, fine moustache, chemise blanche, tablier raye orange et blanc, cornet a la boule orange tendu, cuillere a glace ; attente : respiration, il leve le cornet une frame sur quatre",
+      "frames": 4,
+      "frameWidth": 192,
+      "frameHeight": 288
+    },
+    "item_mirabelle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/mirabelle/item_mirabelle.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre mirabelle",
+      "note": "creation originale, generee par mirabelle.lua : deux mirabelles jaune d'or (#e8b92b) a taches rosees sur leur rameau, une feuille ovale ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
+    "item_tarte_mirabelle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/tarte_mirabelle/item_tarte_mirabelle.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre tarte_mirabelle",
+      "note": "creation originale, generee par tarte_mirabelle.lua : tarte lorraine vue de trois-quarts, pate doree a bord cannele (#d9a441), demi-mirabelles en couronnes ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
+    "item_glace_orange.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/glace_orange/item_glace_orange.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre glace_orange",
+      "note": "creation originale, generee par glace_orange.lua : cornet gaufre, deux boules de sorbet a l'orange (#f2a23a), rondelle d'orange de Soller et sa feuille ; memes cornet et glace que prop_stand_glace ; natif 68x68, affiche 26x26 px CSS dans le Sac ; palette locale dans le .pxs",
+      "frames": 1,
+      "frameWidth": 68,
+      "frameHeight": 68
+    },
+    "map_boulangerie_audun.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/boulangerie_audun/boulangerie_audun.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre boulangerie_audun",
+      "note": "1 pixel = 1 unite monde (14x9 cases). Creation originale, briques communes interieur.lua : boulangerie « O PÉTRIN D'AUDUN », carreaux de ciment a cabochons, soubassement de carreaux blancs, presentoir des tartes presque vide (une tarte aux mirabelles, napperons vides, carton « ? »), four a pain de brique dont les braises eclairent le carrelage, comptoir a vitrine de viennoiseries, baguettes et caisse de laiton, deux tables de marbre. Place de la Boulangere (6,2) degagee. Grille comparee a grille_boulangerie_audun.json, controle au pixel, teintes des PNJ et des tuiles de repli refusees.",
+      "frames": 1,
+      "frameWidth": 448,
+      "frameHeight": 288
+    },
+    "prop_bureau_pc.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/bureau_pc/prop_bureau_pc.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre bureau_pc",
+      "note": "creation originale, generee par bureau_pc.lua (ne plus le relancer apres retouche du .pxs) : ecran, tour et clavier de chatChoux, un monde de cubes facon Minecraft a l'ecran (ni logo ni ecriture). 1 pixel = 1 unite monde. Pose par le moteur sur le bureau de map_airbnb_humide (Game.ts::drawPaintedMapOverlays) tant que pc_minecraft n'est pas dans le Sac.",
+      "frames": 1,
+      "frameWidth": 38,
+      "frameHeight": 32
+    },
+    "map_dlr.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/cartes/dlr/dlr.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre dlr",
+      "note": "creation originale (site de recherche allemand : beton brut, pelouses tondues, route, piste cyclable, parking), 1 pixel = 1 unite monde, grille controlee contre grille_dlr.json (dump_map.ts dlr). Ni l'arret de bus (prop_bus), ni la cle (prop_pique_nique_cle), ni Christof ni les monstres ne sont peints. #a8763e reserve a la table de pique-nique (tapee par scripts/smoke_dlr.mjs).",
+      "frames": 1,
+      "frameWidth": 1920,
+      "frameHeight": 1408
+    },
+    "prop_pique_nique_cle.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/objets/pique_nique_cle/prop_pique_nique_cle.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre pique_nique_cle",
+      "note": "creation originale, generee par pique_nique_cle.lua (ne plus le relancer apres retouche du .pxs) : vieille cle en laiton, porte-cle vert-de-gris frappe d'une goutte d'eau, etincelle. 1 pixel = 1 unite monde. Pose par le moteur sur la table de pique-nique de map_dlr (Game.ts::drawPaintedMapOverlays, PICNIC_KEY_PROP_DY) tant que cle_airbnb n'est pas dans le Sac. Controle : assets-src/objets/pique_nique_cle/controle.lua.",
+      "frames": 1,
+      "frameWidth": 28,
+      "frameHeight": 22
     }
   },
   "icones": {

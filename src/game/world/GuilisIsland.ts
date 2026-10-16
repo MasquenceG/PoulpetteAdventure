@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_GUILIS } from "../text/guilis";
 
 /**
  * L'île des Guilis — carte tutoriel puis hub du jeu.
@@ -7,7 +8,7 @@ import { GameMap } from "./GameMap";
  */
 export class GuilisIsland extends GameMap {
   readonly id = "guilis";
-  readonly displayName = "Île des Guilis";
+  readonly displayName = MAP_NAME_GUILIS;
 
   /** Point d'apparition de Poulpette (en unités monde). */
   readonly spawn = { x: 20 * TILE, y: 14 * TILE };
@@ -28,14 +29,6 @@ export class GuilisIsland extends GameMap {
    * `GameMap.boatZone`.
    */
   readonly boatZone = { x0: 622, y0: 734, x1: 690, y1: 768 };
-
-  /** Bancs d'huîtres : coquillages, à usage unique (ne repoussent pas). */
-  readonly oysterSpots: ReadonlyArray<{ x: number; y: number }> = [
-    { x: 7.5 * TILE, y: 15.5 * TILE },
-    { x: 32.5 * TILE, y: 10.5 * TILE },
-    { x: 14.5 * TILE, y: 20.5 * TILE },
-    { x: 27.5 * TILE, y: 6.5 * TILE }
-  ];
 
   constructor() {
     super(40, 24);
@@ -64,7 +57,7 @@ export class GuilisIsland extends GameMap {
     this.set(29, 16, Tile.Rock);
     this.set(30, 17, Tile.Rock);
     // Arbres au bord de la prairie : à l'écart des apparitions de monstres,
-    // des huîtres, de la Marmotte et du chemin vers le ponton.
+    // des huîtres, de Grosse Marmotte et du chemin vers le ponton.
     for (const [x, y] of [[9, 9], [8, 12], [10, 17], [15, 5], [24, 5], [31, 8], [33, 13], [16, 19]]) {
       this.set(x, y, Tile.Tree);
     }

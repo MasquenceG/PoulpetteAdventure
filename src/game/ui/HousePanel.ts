@@ -1,7 +1,16 @@
 import { ITEMS, type Inventory, type ItemId } from "../items";
 import { HOUSE_MAX_LEVEL, HOUSE_UPGRADES } from "../stats";
-
-const HOUSE_NAMES = ["", "Cabane", "Maison douillette", "Maison de l'exploratrice"];
+import type { SpriteBank } from "../render/Sprites";
+import { UiSkinCache, uiFitFrame } from "./UiPixels";
+import {
+  HOUSE_NAMES,
+  HOUSE_PANEL_MAX,
+  HOUSE_PANEL_UPGRADE,
+  housePanelCost,
+  housePanelEffect,
+  housePanelNext,
+  housePanelTitle
+} from "../text/interface";
 
 /** Panneau d'amélioration de la maison (ouvert en tapant l'établi). */
 export class HousePanel {
@@ -14,6 +23,7 @@ export class HousePanel {
   private pw = 0;
   private ph = 0;
   private canUpgrade = false;
+  private readonly skin = new UiSkinCache();
 
   show(): void {
     this.open = true;
@@ -41,7 +51,8 @@ export class HousePanel {
     width: number,
     height: number,
     houseLevel: number,
-    inventory: Inventory
+    inventory: Inventory,
+    sprites?: SpriteBank
   ): void {
     if (!this.open) return;
     this.pw = Math.min(460, width - 60);
@@ -50,29 +61,34 @@ export class HousePanel {
     this.py = (height - this.ph) / 2;
     const { px: x, py: y, pw: w, ph: h } = this;
 
-    ctx.fillStyle = "rgba(20,25,50,0.94)";
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, 10);
-    ctx.fill();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 2;
-    ctx.stroke();
+    // Panneau désactivé en jeu (voir CLAUDE.md « Contenu retiré ») : seul son
+    // cadre reprend le cuir cousu du Sac ; boutons encore vectoriels.
+    const box = uiFitFrame(x, y, w, h);
+    if (!this.skin.frame(ctx, sprites, box.w, box.h, box.x, box.y)) {
+      ctx.fillStyle = "rgba(20,25,50,0.94)";
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 10);
+      ctx.fill();
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
 
     ctx.textAlign = "left";
     ctx.fillStyle = "#ffd76a";
     ctx.font = "bold 17px monospace";
-    ctx.fillText(`Maison — ${HOUSE_NAMES[houseLevel]}`, x + 22, y + 32);
+    ctx.fillText(housePanelTitle(HOUSE_NAMES[houseLevel]), x + 22, y + 32);
 
     const next = HOUSE_UPGRADES.find((u) => u.level === houseLevel + 1);
     if (!next || houseLevel >= HOUSE_MAX_LEVEL) {
       ctx.fillStyle = "rgba(140,230,150,0.95)";
       ctx.font = "15px monospace";
-      ctx.fillText("Ta maison est au top ! ✓", x + 22, y + 70);
+      ctx.fillText(HOUSE_PANEL_MAX, x + 22, y + 70);
       this.canUpgrade = false;
     } else {
       ctx.fillStyle = "#ffffff";
       ctx.font = "15px monospace";
-      ctx.fillText(`Prochaine : ${next.name}`, x + 22, y + 60);
+      ctx.fillText(housePanelNext(next.name), x + 22, y + 60);
 
       // Coûts, en vert si le compte y est
       let ly = y + 92;
@@ -88,7 +104,7 @@ export class HousePanel {
         ctx.roundRect(x + 22, ly - 13, 16, 16, 4);
         ctx.fill();
         ctx.fillStyle = ok ? "rgba(140,230,150,0.95)" : "#ff9a9a";
-        ctx.fillText(`${def.name} ${have}/${c.count}`, x + 46, ly);
+        ctx.fillText(housePanelCost(def.name, have, c.count), x + 46, ly);
         ly += 24;
       }
 
@@ -97,7 +113,7 @@ export class HousePanel {
       ctx.fillStyle = "rgba(255,255,255,0.8)";
       ctx.font = "13px monospace";
       for (const e of next.effects) {
-        ctx.fillText(`• ${e}`, x + 22, ly);
+        ctx.fillText(housePanelEffect(e), x + 22, ly);
         ly += 20;
       }
 
@@ -117,7 +133,7 @@ export class HousePanel {
       ctx.fillStyle = affordable ? "#ffffff" : "rgba(255,255,255,0.5)";
       ctx.font = "bold 15px monospace";
       ctx.textAlign = "center";
-      ctx.fillText("Améliorer", bx + bw / 2, by + 29);
+      ctx.fillText(HOUSE_PANEL_UPGRADE, bx + bw / 2, by + 29);
     }
 
     // Bouton de fermeture

@@ -1,4 +1,4 @@
--- DST de math de ChatChoux : icone du Sac, objet legendaire (item_dst_math.png).
+-- DST de math de chatChoux : icone du Sac, objet legendaire (item_dst_math.png).
 --
 --   .\ase.ps1 lua assets-src\objets\dst_math\dst_math.lua --out assets-src\objets\dst_math
 --   (ECRASE item_dst_math.pxs : ne plus le relancer apres retouche manuelle)
@@ -7,7 +7,7 @@
 -- Creation originale (aucune fiche modele) : une copie double d'examen
 -- francaise, ivoire, vue de face. Carreaux Seyes simplifies (une ligne bleu
 -- pale toutes les 4 lignes de pixels), marge rouge a gauche, en-tete sans
--- lignes avec le nom « ChatChoux » a l'encre bleue (lettres 3x5) souligne
+-- lignes avec le nom « chatChoux » a l'encre bleue (lettres 3x5) souligne
 -- deux fois au stylo rouge, note entouree en rouge, lignes d'ecriture
 -- manuscrite, coin superieur droit corne. Legendaire : une gommette etoile
 -- doree collee en bas a droite et trois etincelles dorees autour de la
@@ -95,7 +95,7 @@ local function write(x0, y0, s, v)
   end
 end
 local NX, NY = 13, 11
-write(NX, NY, "ChatChoux", "h")
+write(NX, NY, "chatChoux", "h")
 -- souligne deux fois au stylo rouge (a la regle, un peu plus long que le nom)
 for x = NX - 1, NX + 36 do set(x, NY + 7, "i"); set(x, NY + 9, "i") end
 
@@ -265,7 +265,7 @@ for _, e in ipairs(LOCAL) do pal[#pal + 1] = e[1] .. " " .. e[2] end
 px.writePxs(app.params.out .. "/item_dst_math.pxs", {
   w = FW, h = FH, scale = 6,
   comment = {
-    "DST de math de ChatChoux : icone du Sac (objet legendaire), genere par dst_math.lua -- ne pas relancer apres retouche manuelle.",
+    "DST de math de chatChoux : icone du Sac (objet legendaire), genere par dst_math.lua -- ne pas relancer apres retouche manuelle.",
     "Natif 68x68, affiche 26x26 px CSS (Sprites.ts drawWidth/drawHeight) = 68 pixels reels a densite 2,625.",
     "Palette locale : a..p redefinis ici (papier, encres, or), le reste vient de palette.pxs.",
   },

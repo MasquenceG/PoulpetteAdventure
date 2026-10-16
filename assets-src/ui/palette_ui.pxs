@@ -1,0 +1,67 @@
+# Palette de l'interface (HUD, panneaux, boutons) : a inclure par chaque
+# sprite d'interface (`include ../palette_ui.pxs` depuis assets-src/ui/<x>/).
+# Regles de style : assets-src/ui/README.md.
+#
+# Palette FERMEE, independante de la palette partagee (pleine) mais qui en
+# reprend les valeurs : contour prune, creme de Poulpette, cuir (fourrure de
+# Grosse Marmotte), laiton (bec de la chouette), gris du Chat, orange du
+# Crabe, herbe des Guilis. Une teinte d'interface nouvelle = une ligne ici,
+# jamais une palette locale dans un sprite.
+
+palette
+. transparent
+O #2a1c24    # contour prune (commun a tout le jeu, jamais de noir pur)
+W #ffffff    # reflet ponctuel (1 px)
+# creme (medaillons, parchemin) = Poulpette
+L #fdf9e6    # creme : lumiere
+C #f7eecb    # creme : base
+s #e3cfae    # creme : demi-ombre
+S #c9a98f    # creme : ombre, tranche des medaillons
+# cuir (cadre des panneaux, onglets, sac a dos)
+B #532c18    # cuir : ombre profonde, tranche
+b #79492b    # cuir : ombre
+N #a67445    # cuir : base
+n #c99a62    # cuir : lumiere
+# fil de couture (piqure du cuir)
+I #f4e6c3    # fil
+i #d9c49a    # fil a l'ombre
+# laiton (coins, liserés, boucle, separateur)
+V #8f5a17    # laiton : ombre profonde
+v #da9926    # laiton : ombre
+y #efc321    # laiton : base (or de la carte du monde)
+Y #fbe7a0    # laiton : lumiere
+# toile bleu nuit (interieur des panneaux)
+E #0c1026    # bleu nuit : ombre profonde (creux, liseré interieur)
+K #161c3a    # bleu nuit : fond du panneau
+k #1f2750    # bleu nuit : cases
+q #2d3a6e    # bleu nuit : reflet
+# bulle / eau (puces, barre d'XP)
+1 #2e6db4    # bleu : ombre profonde
+2 #4a9be0    # bleu : ombre
+3 #78c8ff    # bleu : base (ancienne barre d'XP)
+4 #c4ecf8    # bleu : lumiere (ecume)
+# vert (succes, interrupteur active)
+5 #2c6532    # vert : ombre profonde
+6 #4a8a33    # vert : ombre
+7 #6cb64a    # vert : base
+8 #9ad86a    # vert : lumiere
+# gris (interrupteur coupe, desactive)
+g #4b4c4e    # gris : ombre profonde
+f #6d6e6b    # gris : ombre
+h #83847f    # gris : base
+j #a9a7a2    # gris : lumiere
+# orange (pastille « nouveau »)
+r #b44e30    # orange : ombre profonde, tranche
+R #d45931    # orange : ombre
+x #e9893e    # orange : base
+X #f3aa63    # orange : lumiere
+# mauve (dessous des tentacules de Poulpette), rose (beignet)
+m #a77a73    # mauve
+M #7e5560    # mauve : ombre
+p #e9799d    # rose glacage
+P #a24a6b    # rose : ombre
+# rouge (coeurs de vie du HUD)
+Q #6e1f33    # rouge : ombre profonde, tranche
+T #b8323f    # rouge : ombre
+e #e64a4a    # rouge : base (couleur des anciens coeurs du HUD)
+Z #ff9d86    # rouge : lumiere

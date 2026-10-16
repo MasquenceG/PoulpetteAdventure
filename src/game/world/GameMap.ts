@@ -1,9 +1,23 @@
 import { SOLID_TILES, Tile, TILE } from "../constants";
+import type { MapId } from "../save/SaveManager";
 
 /** Position en unités monde. */
 export interface Point {
   x: number;
   y: number;
+}
+
+/**
+ * Liaison d'une tuile-portail vers une autre carte (cartes à plusieurs portes
+ * du même type : la maison de la Moselle). Quand Poulpette marche sur la tuile
+ * (`tx`, `ty`) — `Tile.Exit`, `Tile.DoorRoom` ou `Tile.DoorStairs` —, `Game.ts`
+ * l'envoie sur la carte `to` au point `arrive`.
+ */
+export interface MapLink {
+  tx: number;
+  ty: number;
+  to: MapId;
+  arrive: Point;
 }
 
 /** Rectangle en unités monde (bornes incluses). */
@@ -41,6 +55,8 @@ export abstract class GameMap {
    * chevauche le rectangle).
    */
   readonly boatZone?: Rect;
+  /** Liaisons des portes/sorties/escaliers vers d'autres cartes (voir `MapLink`) ; absent = logique propre à `Game.ts`. */
+  readonly links?: ReadonlyArray<MapLink>;
 
   constructor(
     readonly width: number,
@@ -75,6 +91,32 @@ export abstract class GameMap {
           const ddy = y - nearestY;
           if (ddx * ddx + ddy * ddy < radius * radius) return true;
         }
+      }
+    }
+    return false;
+  }
+
+  /**
+   * Vrai si un cercle (position monde, rayon) touche autre chose que de
+   * l'eau : un monstre aquatique (Méduse) s'en sert comme « collision » et ne
+   * quitte ainsi jamais son plan d'eau. Aucune allocation.
+   */
+  leavesWater(x: number, y: number, radius: number): boolean {
+    const minX = Math.floor((x - radius) / TILE);
+    const maxX = Math.floor((x + radius) / TILE);
+    const minY = Math.floor((y - radius) / TILE);
+    const maxY = Math.floor((y + radius) / TILE);
+    // Hors carte, `get()` renvoie de l'eau : sans ce garde-fou, une Méduse
+    // poussée au bord sortirait du monde et deviendrait inatteignable.
+    if (minX < 0 || minY < 0 || maxX >= this.width || maxY >= this.height) return true;
+    for (let ty = minY; ty <= maxY; ty++) {
+      for (let tx = minX; tx <= maxX; tx++) {
+        if (this.get(tx, ty) === Tile.Water) continue;
+        const nearestX = Math.max(tx * TILE, Math.min(x, (tx + 1) * TILE));
+        const nearestY = Math.max(ty * TILE, Math.min(y, (ty + 1) * TILE));
+        const ddx = x - nearestX;
+        const ddy = y - nearestY;
+        if (ddx * ddx + ddy * ddy < radius * radius) return true;
       }
     }
     return false;

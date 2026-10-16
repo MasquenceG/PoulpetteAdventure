@@ -9,6 +9,825 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-10 — branche `claude/commerces-assets` : les commerces dessinés avec Aseprite
+
+- **Audun-le-Tiche** : la maison (40,14)-(45,18) devient la boulangerie peinte
+  (devanture vert bouteille, enseigne dorée « O PÉTRIN D'AUDUN », vitrines de
+  pains, porte vitrée sur la case `DoorRoom` (42,18), cheminée qui fume) ;
+  `audun.lua` reprend la porte dans sa grille, `grille_audun.json` régénérée,
+  avant-plan régénéré avec la porte exclue (`AV.exclude`).
+- **Intérieur** `map_boulangerie_audun` 448×288 (`assets-src/cartes/boulangerie_audun/`) :
+  présentoir des tartes presque vide, four à pain qui rougeoie, comptoir à
+  vitrine, tables de marbre ; grille contrôlée contre `dump_map.ts
+  boulangerieAudun` (cas ajouté au script).
+- **Port de Sóller** : cases `IceStand` déclarées dans `soller.lua` (stand non
+  peint), le banc de la rangée 22 retiré ; `prop_stand_glace` 64×64
+  (`assets-src/objets/stand_glace/`, plaque « GELATS SÓLLER », vitrine de
+  parfums, ardoise et grand cornet derrière le Glacier).
+- **PNJ** `npc_boulangere` et `npc_glacier` (192×288 → 64×96), **icônes**
+  `item_mirabelle`, `item_tarte_mirabelle`, `item_glace_orange` (68×68),
+  teintes de base des repères conservées.
+- Code : commentaires seulement (`Sprites.ts`, `Audun.ts`) ; `Npc.ts`
+  inchangé (« ! » à 47 comme la Serveuse). Test `smoke_commerces.mjs` adapté :
+  les étiquettes du placeholder disparaissent avec les planches livrées
+  (vérifie maintenant les lettres du stand à l'écran).
+
+### 2026-10-10 — branche `claude/commerces` : boulangerie d'Audun-le-Tiche et stand de glace de Port de Sóller (facultatifs, placeholders)
+
+- **Boulangerie « O PÉTRIN D'AUDUN »** : la maison de brique (40,14)-(45,18)
+  d'Audun devient visitable (porte `Tile.DoorRoom` en (42,18), liaison par
+  `GameMap.links`, intérieur `BoulangerieAudunInterior` 14×9). La Boulangère :
+  quête facultative de 3 mirabelles, **lâchées à 100 % par les Guêpes de
+  mirabelle** (nouveau butin, `Game.countCommerceKill`) ; récompense : Tarte aux
+  mirabelles (soin +3).
+- **Stand « Gelats Sóller »** (extérieur, 2 tuiles `Tile.IceStand`, (19,22)-(20,22)) :
+  le Glacier demande de chasser 2 Touristes (comptés après l'acceptation) ;
+  récompense : Glace à l'orange (soin +2). Deux Touristes de plus
+  (`SOLLER_MONSTER_SPAWNS` indices 8 et 9, ajoutés à la fin).
+- **Objets** `mirabelle`, `tarte_mirabelle`, `glace_orange` (Sac, journal de
+  quêtes). **Sprites déclarés mais non livrés** (repli placeholder) :
+  `npc_boulangere`, `npc_glacier` (192×288 → 64×96), `item_mirabelle`,
+  `item_tarte_mirabelle`, `item_glace_orange` (68×68 → 26), `prop_stand_glace`
+  (64×64), `map_boulangerie_audun` (448×288).
+- **Sauvegarde v14** : `quests.boulangerie` et `quests.glacier` (migration
+  additive v13 -> v14, sanitizer). /debug : deux sections de quête, deux
+  scénarios, téléportations.
+- Tests : `scripts/smoke_commerces.mjs` ; `smoke_audun_soller`,
+  `smoke_maison_objets`, `smoke_moselle` mis à jour (version 14, 10 points
+  d'apparition à Sóller).
+
+### 2026-10-10 — branche `claude/maison-objets` : installer les six objets légendaires dans la maison de la Moselle
+
+- **Fonctionnalité** : DST de math (chambre du couple), terrine et paëlla
+  (îlot de la cuisine du salon), veste (mur d'entrée du salon), PC (PC portable
+  gris du bureau), plant de tomate cerise (carré de tomates du potager).
+  Silhouette noire + « ? » tant que non posé ; tap avec l'objet dans le Sac :
+  fondu au noir (jamais deux fondus) puis objet posé et retiré du Sac ; objet
+  posé tapable (réplique courte, `TODO(narrative)`). Placeholders, icônes `item_*`
+  utilisées comme sprite si livrées. Tous les emplacements sont des cases déjà
+  solides. `src/game/world/MaisonObjets.ts`, `Game.ts::tapMaisonObjet` /
+  `drawMaisonObjets`.
+- **Sauvegarde v13** : champ `maisonObjets` (migration v12 -> v13, sanitizer :
+  un objet posé n'est jamais dans le Sac). Les tests « a-t-il l'objet »
+  (déblocages de Normandie, tables et rayons repris, veste) passent par
+  `Game.hasItem` (Sac OU posé).
+- **/debug** : interrupteurs « Objets posés » et deux scénarios « Maison ».
+- Test de fumée : `scripts/smoke_maison_objets.mjs`.
+### 2026-10-10 — branche `claude/hotel-paella` : l'Hôtel de Port de Sóller s'ouvre avec la paëlla
+
+- `Soller.ts` : la porte de l'Hôtel est posée en `Tile.DoorClosed` (solide,
+  **aucun message**, pas de dialogue « Porte fermée ») ; `unlockHotel()`
+  (idempotente) la bascule en `Tile.DoorHotel`. `Game.ts` l'appelle dès que
+  `paella_poulet > 0`, au chargement de la sauvegarde et au ramassage de la
+  paëlla (comme la terrine pour le Rotomagus). Le Restaurant reste ouvert.
+- Ordre de « Cap sur Majorque » inchangé : restaurant (paëlla) → hôtel →
+  chambre 44 → Bébé-Poulpette. Une sauvegarde déjà dans l'hôtel ou la
+  chambre 44 sans paëlla n'est pas bloquée (la sortie est une tuile `Exit`).
+- `/debug` : les scénarios à l'hôtel, en chambre 44 ou après donnent la
+  paëlla ; les téléportations vers l'hôtel et la chambre 44 aussi ;
+  `syncCapMajorque` la donne dès l'étape 2.
+- Carte peinte : `soller.lua` pose `DoorClosed` (comme la Normandie pour le
+  Rotomagus), `grille_soller.json` régénérée ; PNG inchangés.
+- Tests : `smoke_audun_soller`, `smoke_carte_soller`, `smoke_moselle`,
+  `smoke_pnj_audun_soller` (porte fermée et muette sans paëlla, ouverte avec,
+  au ramassage et au rechargement ; restaurant accessible sans paëlla).
+- **Hauts-fonds à Port de Sóller** : `Soller.ts` appelle
+  `addShallowShoreline(2)` en dernier : l'eau à 2 cases ou moins du sable
+  devient `Tile.Shallow` (praticable, ×0,72, ~90 cases), l'eau au large reste
+  `Tile.Water` solide. Les Méduses (`leavesWater`) restent en eau profonde ;
+  `SOLLER_MONSTER_SPAWNS` inchangé. `soller.lua` applique la même règle dans
+  son contrôle de grille (`grille_soller.json` régénérée), `map_soller.png`
+  inchangé. Tests : `smoke_audun_soller` (bande, solidité, atteignabilité,
+  spawns), `smoke_carte_soller` (marche dans les hauts-fonds jusqu'à l'eau
+  profonde).
+- Aucun changement de format de sauvegarde (`SAVE_VERSION` inchangé).
+
+### 2026-10-10 — branche `claude/avant-plan` : avant-plan 2.5D (moteur)
+
+- `src/game/render/AvantPlan.ts` : pièces d'avant-plan (haut des arbres, toits) lues dans `map_X_avant.png` + `map_X_avant.json`, dessinées après les entités, en coordonnées monde entières, culling par la caméra, tableaux à plat sans allocation par image. Atlas chargé à la demande à l'entrée de la carte et lâché à sa sortie ; absent, non déclaré dans `assets.json` ou invalide = rendu inchangé, aucune requête.
+- Les « ! » des PNJ, barres de vie des monstres et zone d'attaque sont différés derrière l'avant-plan (`drawOverlay`) pour rester visibles.
+- Audun-le-Tiche : `map_audun_avant` déclaré dans `public/assets/assets.json`. Test : `scripts/smoke_avant_plan.mjs`.
+
+### 2026-10-09 — branche `claude/textes-par-carte` : tous les textes du jeu rangés par carte (refactor pur)
+
+- **Nouveau dossier `src/game/text/`** : un fichier par carte (`guilis`,
+  `dodo`, `normandie`, `luxembourg`, `dlr`, `audun`, `soller`, `moselle`) plus
+  `quetes`, `objets`, `monstres`, `carteMonde` et `interface`, réexportés par
+  `index.ts`. Chaque fichier : en-tête (carte concernée), sections par lieu et
+  par personnage, pensées de Poulpette distinguées des PNJ, un commentaire
+  « Quand : … » au-dessus de chaque texte, variantes côte à côte, dans l'ordre
+  de l'histoire. Les textes dynamiques (compteurs, noms) sont de petites
+  fonctions (`hintCatsKilled`, `christofReminder`…).
+- **Le code de jeu ne contient plus de phrase** : `Game.ts` perd ses ~470
+  lignes de constantes de dialogue et tous ses `showHint`/`dialogue.show` en
+  dur ; `InventoryPanel` (quêtes, Sac, fiche de Poulpette), `WorldMapPanel`
+  (fiches des destinations), `HousePanel`, `DialogueBox`, `items.ts`, `stats.ts`,
+  `Monster.ts` et les cartes (`displayName`, noms de bâtiments) importent
+  leurs textes. Refactor pur : mêmes textes (comparés chaîne à chaîne avant /
+  après), mêmes ids et clés de sauvegarde, `SAVE_VERSION` inchangé.
+- **`src/game/text/LISEZ-MOI.md`** : guide pour réécrire un dialogue sans
+  casser le jeu (où trouver quoi, règles, comment tester).
+- **`scripts/verif_textes.mjs`** : contrôle statique (aucune réplique de plus
+  de 120 caractères hors phrases anciennes connues, aucune phrase en dur hors
+  du dossier). `smoke_moselle.mjs` et `smoke_interface.mjs` lisent désormais
+  `src/game/text/` au lieu de `Game.ts`.
+
+### 2026-10-09 — branche `claude/moselle-final-assets` : derniers assets de la Moselle (Aseprite)
+
+- **chatChoux et Choupisson** (`npc_chatchoux`, `npc_choupisson`, natif
+  192×288 affiché 64×96) : portraits chibi d'après une photo d'été de
+  l'utilisateur et de sa compagne, variante choisie par l'utilisateur parmi
+  quatre propositions. Elle : chignon bas, mèches échappées, collier doré,
+  grand sourire et yeux rieurs, robe d'été à imprimé de feuilles-éventails, sac
+  rond rouge en bandoulière. Lui : épis bruns, barbe de trois jours très
+  légère, sourire en coin, t-shirt dip-dye orange→noir (bandes tramées), jean
+  sombre. Attente : respiration, expression de référence sur les 4 frames ; ils
+  se tiennent la main d'une case à l'autre du salon. Les tests comptent
+  désormais #c3d1db (robe) et #e89a32 (t-shirt) au lieu des teintes des
+  placeholders, bannies des cartes de la maison ; « ! » de chatChoux abaissé à
+  45 (`Npc.ts`). Test : `scripts/smoke_pnj_moselle.mjs`.
+- **Carte du monde** : `map_marker_moselle` (la maison crème aux fenêtres
+  allumées, un cœur, la rivière ; vignette verte #8fbf6a de l'ancienne
+  pastille) ; `world_map_bg` gagne une clairière sous l'ancre (580, 372), le
+  chemin depuis Luxembourg-Ville sous le trait du bus et la Moselle avec deux
+  ponts. `smoke_carte_monde.mjs` vérifie le marqueur, sa frame verrouillée et
+  son nom entier à l'écran.
+- **Salle de bain** (`map_salle_de_bain` 384×288) : marbre crème à joints de
+  laiton, zellige turquoise, baignoire pleine de mousse (bateau en papier),
+  deux vasques et miroirs (un trait de doigt dans la buée), douche à galets et
+  étoile de mer.
+- **Jardin** (`map_jardin_moselle` 1024×768) : haie fleurie, façade arrière et
+  porte-fenêtre, terrasse de travertin, cuisine d'extérieur et four à pizza,
+  table et chaises dépareillées (et la place de Poulpette), potager (les quatre
+  teintes comptées par `smoke_moselle.mjs`, sur leurs seuls carrés), pommier à
+  pomme dorée, balançoire, cerf-volant, trampoline et sa chaussette.
+- **Extérieur** (`map_moselle` 2304×1664, la plus grande carte) : prairie
+  dorée, rivière claire et son pont, gués, canards, dix maisons voisines toutes
+  différentes (sans porte), LA maison crème à volets turquoise et cinq fenêtres
+  allumées, Captur et 208, 70 arbres fruitiers et saules, portillon fermé, rond
+  de gravier vide sur la case du bus. Grille recalculée comme `Moselle.ts`
+  (`dump_map.ts moselle`). Test : `scripts/smoke_carte_moselle.mjs`.
+- Outils : `interieur.lua` connaît les tuiles de la salle de bain et du jardin ;
+  `dump_map.ts` exporte `moselle`.
+- Code moteur : aucun changement (commentaires de `Sprites.ts` et de
+  `WorldMapPanel.ts` seulement).
+
+### 2026-10-09 — branche `claude/moselle-interieurs-assets` : six pièces de la maison de la Moselle peintes avec Aseprite
+
+- **Cartes peintes** (d'après le brief de décor du narrative-designer) :
+  `map_salon_moselle` 768×512 (cuisine ouverte, étagère à souvenirs en trois
+  époques, photo sépia avec une petite pieuvre, paillasson « MOIEN »),
+  `map_couloir_moselle` 704×192 (frise de paysages du voyage, cinq portes
+  entrouvertes et leurs lueurs, sixième cadre vide), `map_chambre_couple`
+  576×384 (photos partout, lit king size bas, coin de Bébé-Poulpette et valise
+  « 44 »), `map_chambre_poulpette` 448×320 (sol en mer calme, nautile, hublot,
+  cadeaux d'étape), `map_deuxieme_chambre` 448×320 (lit-nid, trois réveils, sac
+  bouclé) et `map_bureau_moselle` 448×320 (tour noire à LED, portable gris,
+  mini Kehrbot en veille).
+- **Outillage** : `interieur.lua` reconnaît les tuiles de la maison
+  (`DoorRoom`, `KitchenUnit`, `SeaRug`) et gagne des briques réutilisables
+  (parquet à lames, murs à cimaise, fenêtres, cadres photo, silhouettes de
+  couple, guirlandes, plantes suspendues, portes du mur du haut, escaliers,
+  tapis, lumières colorées au sol) ; `maison_moselle.lua` (palette et
+  souvenirs communs) ; `dump_map.ts` exporte les pièces de la Moselle avec les
+  points d'arrivée de leurs liaisons. Les autres intérieurs se reconstruisent
+  à l'identique.
+- **Test** : `scripts/smoke_interieurs_moselle.mjs` (tailles, mode peint, PNJ
+  lisibles et tapables, collisions, lits praticables, escaliers, portes).
+- Code moteur : aucun changement (commentaire de `Sprites.ts` seulement).
+### 2026-10-08 — branche `claude/potager` : potager du jardin, pont sur la rivière, voitures tapables (Moselle, placeholders)
+
+- **Potager** dans le jardin de chatChoux et Choupisson (`jardinMoselle`) :
+  enclos de 7×7 cases (x 16-22, y 5-11), clôture basse (22 tuiles) ouverte à
+  deux entrées (ouest (16, 8), sud (19, 11)), deux allées de terre battue en
+  croix, quatre carrés surélevés de 2×2 solides (tomates (17-18, 6-7),
+  salades (20-21, 6-7), carottes (17-18, 9-10), haricots (20-21, 9-10)),
+  brouette (15, 10) et arrosoir (21, 12). Décor d'ambiance : rien à ramasser,
+  pas de quête, rien en sauvegarde (pas de `SAVE_VERSION`). Sept tuiles
+  ajoutées en fin d'enum : `GardenFence` (95), `VegTomato`, `VegSalad`,
+  `VegCarrot`, `VegBeans`, `Wheelbarrow`, `WateringCan` (101), rendues par
+  `Game.drawPotagerTile` sans allocation. Le potager est à peindre dans
+  `map_jardin_moselle` (voir ROADMAP.md).
+- **Pont de bois** sur la rivière de la carte extérieure : `Tile.Bridge`
+  (102), 4×2 cases aux cases x 30-33, y 26-27, praticable et sans le
+  ralentissement de `Shallow`, avec rambardes dessinées (non solides). Le
+  reste de la rivière reste franchissable à gué, en ralentissant. `Moselle.ts`
+  exporte `MOSELLE_BRIDGE`.
+- **Voitures tapables** (la décision « décor non tapable » est levée) :
+  Renault Captur (46-47, 29) et Peugeot 208 (53-54, 29), toujours solides ;
+  zone de tap = voiture + 0,5 tuile, Poulpette à moins d'une tuile de la zone,
+  points d'appui (46, 28) et (53, 28), premier tap = texte complet, retap =
+  variante courte, suivi en mémoire (`MOSELLE_CAR_TAPS`,
+  `Game.tapMoselleCar`), rien en sauvegarde.
+- `scripts/smoke_moselle.mjs` étendu (potager, pont, gué hors pont, voitures,
+  sauvegarde inchangée, textes copiés de GAME_DESIGN.md). GAME_DESIGN.md et
+  ROADMAP.md mis à jour.
+
+### 2026-10-03 — branche `claude/moselle` : la dernière carte, « Est de la Moselle frontalière » (fin du jeu), en placeholders
+
+- **Neuf cartes** : `moselle` (72×52 : herbe, fleurs, arbres fruitiers, rivière
+  peu profonde qui ralentit sans jamais bloquer, dix maisons décoratives sans
+  porte, la maison de chatChoux et Choupisson avec sa porte au centre du mur sud
+  (50, 26), Renault Captur grise et Peugeot 208 anthracite devant, décor non
+  tapable), `salonMoselle` 24×16, `jardinMoselle` 32×24, `couloirMoselle` 22×6,
+  `chambreCouple` 18×12, `chambrePoulpette`, `deuxiemeChambre`, `bureauMoselle`
+  14×10, `salleDeBain` 12×9. Aucun monstre, aucun objet, aucune porte
+  verrouillée. Classes `Moselle.ts` et `MoselleInterieurs.ts`, onze nouvelles
+  tuiles (`DoorMoselle`, `DoorRoom`, `HouseMoselle`, `KitchenUnit`, `Bathtub`,
+  `Shower`, `SeaRug`, `Trampoline`, `DirtPath`, `CarGrey`, `CarAnthracite`).
+- **Liaisons déclarées par carte** (`GameMap.links`, `MapLink`) : porte d'entrée
+  <-> salon, salon <-> jardin (porte-fenêtre ; le jardin n'a aucune liaison avec
+  l'extérieur), salon <-> couloir (escalier), couloir -> cinq pièces, chaque
+  pièce ressort sur le couloir, juste sous sa porte.
+- **Arrivée** : le fondu de Bébé-Poulpette (chambre 44) enchaîne sur la Moselle
+  (case (6, 26)) au lieu de l'écran « À suivre… » provisoire (`FIN_PROVISOIRE`
+  supprimé) ; il pose « Cap sur Majorque » terminée et démarre « Cap sur la
+  Moselle » dans la même sauvegarde.
+- **PNJ** : chatChoux et Choupisson (salon, côte à côte, la même scène pour l'un
+  ou l'autre), Bébé-Poulpette (chambre du couple), Petit-Choupisson (deuxième
+  chambre) ; Petit-Choupisson disparaît de Belval dès `capMajorque.step >= 5`.
+  Dialogues copiés tels quels de GAME_DESIGN.md.
+- **Fin du jeu** : à la fin des trois échanges du salon, « Cap sur la Moselle »
+  terminée (étape 2), écran plein écran « Fin » (fondu au noir, tap accepté après
+  3 s), `saveNow()`, puis Poulpette reste libre dans le salon avec des répliques
+  de boucle. Seule la scène du salon déclenche la fin (voir Bébé-Poulpette et
+  Petit-Choupisson est facultatif). Pas rejoué à la reprise d'une sauvegarde.
+  Cinématique de fin : v2, hors périmètre.
+- **Retour** : l'arrêt de bus de la Moselle (case (8, 42)) n'est posé qu'une fois
+  la fin vue (`Moselle.unlockBus`, aussi au chargement) ; carte du monde :
+  destination `moselle` (`revealOnly`, ancre (580, 372), `map_marker_moselle`
+  placeholder), visible dès l'arrivée mais verrouillée (`WorldMapPanel.revealed`),
+  joignable après la fin ; l'arrivée par la carte du monde se fait au pied de
+  l'arrêt, sans rejouer l'arrivée ni la quête.
+- **Sauvegarde** : `SAVE_VERSION` 11 -> 12, `capMoselle: { stage, step: 0 | 1 | 2 }`
+  (migration par défaut, `sanitizeCapMoselle`) ; validation de `currentMap` par
+  un ensemble de cartes connues. Quête « Cap sur la Moselle » dans le Sac ;
+  page `/debug` (quête, scénarios « Arrivée en Moselle », « Devant chatChoux et
+  Choupisson », « Fin vue », téléports, cartes).
+- **Assets** : planches déclarées dans `Sprites.ts` mais non livrées (9 cartes
+  peintes, `npc_chatchoux`, `npc_choupisson`, `map_marker_moselle`), repli
+  placeholder ; rien dans `assets-src/`.
+- **Tests** : `scripts/smoke_moselle.mjs` (grilles, liaisons, atteignabilité,
+  dialogues, migration, parcours complet jusqu'à l'écran « Fin » et au voyage de
+  retour) ; `smoke_audun_soller`, `smoke_carte_monde` (8 destinations, Moselle
+  verrouillée avant la fin), `smoke_dlr`, `smoke_dlr_decor` et `smoke_luxembourg`
+  mis à jour pour la v12.
+
+### 2026-10-03 — branche `claude/histoire-moselle` : la dernière carte (Est de la Moselle frontalière) écrite dans les docs
+
+- **Docs uniquement, aucun code, aucun asset, aucune sauvegarde touchés.**
+  `GAME_DESIGN.md` intègre la section du brouillon « Est de la Moselle
+  frontalière » : histoire (fin du jeu), fiches de chatChoux et Choupisson (PNJ
+  du grand salon, humains), Bébé-Poulpette (chambre du couple) et
+  Petit-Choupisson (deuxième chambre, disparaît de Belval), carte extérieure
+  72×52 et maison à huit pièces (salon 24×16, jardin 32×24, couloir 22×6,
+  chambre du couple 18×12, chambre de Poulpette, deuxième chambre et bureau
+  14×10, salle de bain 12×9), aucun monstre ni objet, voitures (Renault Captur,
+  Peugeot 208), liaisons et diagramme, quête « Cap sur la Moselle »
+  (nom validé), écran de fin « Fin » (cinématique de fin prévue en v2,
+  hors périmètre), spécification d'implémentation, noms figés. Décidé par
+  l'utilisateur : retour possible après la fin (arrêt de bus actif seulement
+  après la fin + marqueur `map_marker_moselle` sur la carte du monde), sortie
+  par la porte d'entrée du salon, jardin sans sortie extérieure, rivière en
+  eau peu profonde, PC avec Minecraft non lié au PC portable gris, veste de
+  Choupisson gardée dans le Sac. Les anciens statuts « écrite, pas implémentée »
+  d'Audun-le-Tiche, de Port de Sóller et de la Paëlla sont corrigés.
+- Les dialogues de la scène finale ne sont pas dans le brouillon : écrits par le
+  narrative-designer et **validés par l'utilisateur** (section 6 ; relecture
+  possible après le déploiement en staging). Dernières décisions : voitures
+  Renault Captur grise et Peugeot 208 anthracite (décor non tapable), nom de
+  quête « Cap sur la Moselle », ids et positions validés, fin déclenchée par
+  la seule discussion du salon, anciennes sauvegardes de test ignorées : plus
+  aucune question ouverte.
+- `ROADMAP.md` : section « Est de la Moselle frontalière » (checklist de
+  développement et d'assets). Contrainte : l'agent `pixel-artist` demande
+  d'abord une photo de chatChoux et Choupisson à l'utilisateur et les dessine
+  **en dernier**.
+- `brouillon-histoire.md` : le curseur `> curseur narrative-designer` est
+  déplacé (fin du fichier) et la ligne de fin devient « un écran « Fin ».
+  (Une cinématique de fin est prévue dans une v2.) » (autorisé par
+  l'utilisateur).
+
+### 2026-10-03 — branche `claude/airbnb-sans-chats` : plus de chats dans l'AirBnb humide
+
+- **`map_airbnb_humide.png`** (Aseprite, `assets-src/cartes/airbnb_humide/airbnb_humide.lua`) :
+  les motifs de chat sont retirés (chatChoux n'est plus une chouette) : affiche
+  de chat → affiche de montagne, tête de chat dans la buée → smiley, chaussons
+  à oreilles de chat → mules de feutre bleu, tasse au chat → tasse à pois
+  rouges. Composition, grille et collisions inchangées (448×288).
+
+### 2026-10-03 — branche `claude/chatchoux-humains` : chatChoux et Choupisson sont des humains
+
+- Décision de l'utilisateur : chatChoux (une femme, prénom « Anaelle » cité par Christof) et Choupisson (un homme) sont des humains en couple, plus une chouette et un hérisson. `GAME_DESIGN.md` corrigé (histoire, fiches, noms figés) ; dialogue du Propriétaire d'Audun-le-Tiche reformulé (`Game.ts`) ; `smoke_audun_soller.mjs` et `smoke_pnj_audun_soller.mjs` mis à jour. Aucun id, asset ni format de sauvegarde touché. Inchangés : Petite chouette qui chante, Petit-Choupisson (reste un petit hérisson, ami de Poulpette et de Choupisson : la comparaison « plus petit que Choupisson » est retirée de `GAME_DESIGN.md` et du commentaire de `petit_choupisson.lua`).
+
+### 2026-10-03 — branche `feature/est-moselle-maison` : retrait de l'objet Coquillage
+
+- L'objet **Coquillage** est retiré du jeu : les monstres ne laissent plus de
+  butin (`rollLoot` supprimé), les bancs d'huîtres des Guilis disparaissent
+  (`oysterSpots`, nœud `huitre`), la quête « Bienvenue chez les Guilis » ne
+  demande plus que 3 Chats (2 Beignets + 20 XP inchangés), « Cap sur l'île du
+  Dodo » ne donne plus que 10 XP.
+- Sprites `item_coquillage` et `node_huitre` retirés de `Sprites.ts`, de
+  `assets.json` et de `public/assets/` (sources conservées dans `assets-src/`).
+- Coût de l'amélioration de la maison (désactivée) : cassonade seule.
+- Sauvegarde : pas de bump de `SAVE_VERSION` — `WelcomeQuest.shells` reste dans
+  le format (ignoré), et le Coquillage des sauvegardes existantes est écarté par
+  `sanitize` (objet inconnu).
+
+### 2026-10-03 — branche `claude/monstres-audun-soller-assets` : décors tapables de DLR peints
+
+- **`map_dlr.png`** (Aseprite, `assets-src/cartes/dlr/dlr.lua`) : l'antenne-relais
+  (grande parabole grise tournée vers le ciel sur un mât en treillis, tuile
+  (11, 8)), l'abri à vélos (toit sur poteaux, quatre vélos identiques, lecteur
+  de badge à diode verte, tuiles (9..11, 20)) et la borne de recharge (colonne,
+  écran, éclair, gros câble qui pend et traîne dans l'herbe, place de recharge
+  peinte sur la chaussée, tuile (5, 10)) sont peints dans leur zone tapable,
+  conformes aux dialogues. Cases praticables, grille inchangée, aucun code moteur
+  touché. Chaque décor a une teinte propre, contrôlée au build (dans sa zone,
+  nulle part ailleurs).
+- `scripts/smoke_dlr_decor.mjs` : vérifie ces teintes dans les zones de
+  `map_dlr.png`, que les zones ne sont plus du fond nu, et que chaque décor est
+  visible en jeu au point d'appui.
+
+### 2026-10-03 — branche `claude/monstres-audun-soller-assets` : petites corrections (carte du monde, test DLR, « ! » de Bébé-Poulpette)
+
+- **Marqueur DLR de la carte du monde** : déjà corrigé en amont (PR #55,
+  ancre DLR (637, 288), dans la zone sûre x 176–784) ; vérifié par capture à
+  915×412, densité 2,625 : marqueur, nom et fiche entièrement visibles, tap
+  qui sélectionne.
+- **`smoke_dlr.mjs` (section F) et `smoke_dlr_assets.mjs`** : cause = le test,
+  pas le jeu. Sur une machine lente, `Game.start()` ramène la densité du
+  canvas de 2,625 à 2 (repli de performance voulu) ; le zoom entier passe de
+  3/2,625 à 3/2 px CSS par unité et les ancres des marqueurs, calculées une
+  fois pour 2,625, tombent à côté. Reproduit avec `docker --cpus=0.4`. Les
+  tests relisent désormais la densité effective (`calibre()`).
+- **« ! » de Bébé-Poulpette** : `NPC_MARKER.bebe_poulpette` 28 → 21 (tête
+  mesurée sur la planche : 19 à 21 unités au-dessus du centre).
+- **Carte du monde, tap de Port de Sóller** : sur écran étroit (< ~830 px à
+  412 de haut, à densité de repli 2, zoom 3/2), l'ancre de Sóller tombe dans la
+  zone du bouton fermer, que `WorldMapPanel.handleTap` testait avant les
+  marqueurs : un tap sur Sóller fermait la carte. Dans le recouvrement, le plus
+  proche des deux centres l'emporte (`closeWins`). Test : `smoke_carte_monde.mjs`
+  partie 4 (800×400, densité 2 ; échoue avec l'ancien `handleTap`). Calibrage
+  des ancres mutualisé dans `scripts/carte_monde_ancres.mjs`.
+- **Décors tapables de DLR** : audit sur `map_dlr.png`, voir ROADMAP (antenne,
+  vélos et borne n'ont rien de peint dessous ; à dessiner par le pixel-artist).
+
+### 2026-10-03 — branche `claude/monstres-audun-soller-assets` : cartes peintes de Port de Sóller
+
+- **Quatre cartes peintes avec Aseprite** (1 pixel = 1 unité, grilles
+  contrôlées contre le jeu) : `map_soller` 1920×1408 (baie turquoise qui suit
+  exactement les cases d'eau, barques, bouées, plage et parasols, promenade à
+  frise de vagues, palmiers en pots, rails du tram, rose des vents, façades
+  majorquines, terrasses, Hôtel et Restaurant), `map_hotel_soller` 512×352
+  (une seule porte ouvrante, la 44), `map_chambre44` 320×224,
+  `map_restaurant_paella` 512×352. Scripts dans `assets-src/cartes/<carte>/`,
+  `dump_map.ts` exporte les quatre grilles, `interieur.lua` connaît les tuiles
+  de Sóller et refuse les teintes réservées (`forbid`).
+- **Code** : déclarations dans `Sprites.ts` (quatre cartes, `prop_paella`
+  32×22) et `Game.ts::MAP_BACKGROUNDS` ; la paëlla de poulet est posée par
+  `drawPaintedMapOverlays` sur la table du restaurant tant qu'elle n'est pas
+  dans le Sac (`PAELLA_PROP_DY`, aucune allocation, repli inchangé).
+- Test de fumée : `scripts/smoke_carte_soller.mjs` (tailles, teintes réservées,
+  mode peint, Méduse, Touriste, Bébé-Poulpette et Serveuse visibles,
+  collisions et portes à la marche, porte fermée du hall, arrêt de bus,
+  paëlla posée puis absente une fois prise).
+
+### 2026-10-02 — branche `claude/monstres-audun-soller-assets` : cartes peintes d'Audun-le-Tiche
+
+- **Quatre cartes peintes avec Aseprite** (1 pixel = 1 unité, grilles
+  contrôlées contre le jeu) : `map_audun` 1536×1152, `map_hall_immeuble`
+  384×256, `map_dernier_appartement` 448×288, `map_carrefour` 576×384.
+  Scripts dans `assets-src/cartes/<carte>/`, `dump_map.ts` exporte les quatre
+  grilles, `interieur.lua` connaît les tuiles d'Audun.
+- **Code** : déclarations dans `Sprites.ts` (quatre cartes, `prop_plant_tomate`)
+  et `Game.ts::MAP_BACKGROUNDS` ; le plant de tomate cerise est posé par
+  `drawPaintedMapOverlays` sur l'étagère du Carrefour tant qu'il n'est pas
+  dans le Sac (`PLANT_TOMATE_PROP_DY`, aucune allocation, repli inchangé).
+- Test de fumée : `scripts/smoke_carte_audun.mjs` (tailles, mode peint, collisions
+  et portes à la marche, arrêt de bus, taps des boîtes aux lettres et de
+  l'ascenseur, plant posé puis disparu une fois pris).
+
+### 2026-10-02 — branche `claude/monstres-audun-soller-assets` : PNJ et icônes du Sac d'Audun-le-Tiche et de Port de Sóller dessinés
+
+- **PNJ dessinés avec Aseprite** : Propriétaire et Serveuse (natif 192×288,
+  affichés 64×96, attente animée), Bébé-Poulpette (construite comme Poulpette
+  à 1 pixel par unité, posée en blocs 3×3 : natif 192×192, affichée 64×64).
+- **Icônes du Sac** (natif 68×68, 26 px CSS) : clé de la boîte aux lettres,
+  lettre de l'hôtel, plant de tomate cerise et paëlla de poulet (légendaires,
+  trois étincelles).
+- Teintes de base des placeholders reprises ; commentaires de `Sprites.ts`
+  mis à jour (aucune ligne de code moteur modifiée).
+- Tests de fumée : `scripts/smoke_pnj_audun_soller.mjs` (planches, ligne des
+  pieds, PNJ dessinés et animés dans leurs intérieurs, tap = dialogue) et
+  `scripts/smoke_sac_audun_soller.mjs` (planches, contour, étincelles, icônes
+  dans le Sac, tap sur la lettre = relecture).
+
+### 2026-10-02 — branche `claude/monstres-audun-soller-assets` : monstres d'Audun-le-Tiche et de Port de Sóller dessinés
+
+- **Droguée, Guêpe de mirabelle, Méduse et Touriste dessinés avec Aseprite**
+  (créations originales, natif 144×144 affiché 48×48, 4 frames) :
+  `assets-src/monstres/<nom>/<nom>.lua` → `monster_<nom>.pxs`, livrés dans
+  `public/assets/`, provenance dans `assets.json`. Aucune ligne de code moteur
+  modifiée (les planches étaient déjà déclarées dans `Sprites.ts`).
+- Teintes de base des placeholders reprises (peau #e8dcc0 et yeux #d62828 de
+  la Droguée, jaune #e8b92b de la Guêpe, mauve #c8a8e8 de la Méduse, chemise
+  #7fb4d9 du Touriste) : `smoke_audun_soller.mjs` passe toujours.
+- Contrôle des sprites sur fonds unis (Audun et Sóller sont encore rendus par
+  tuiles) : `assets-src/monstres/controle_fonds.lua`.
+- Test de fumée : `scripts/smoke_monstres_audun_soller.mjs` (planches, bords,
+  transparence, teintes dans le décor, animation, Méduse dans l'eau, yeux et
+  volutes de la Droguée, télégraphe de la Guêpe et du Touriste mesuré contre
+  la taille en patrouille).
+
+### 2026-10-01 — branche `claude/dlr-decor` : 4 décors tapables à DLR
+
+- **La soufflerie, l'antenne-relais, l'abri à vélos et la borne de recharge** :
+  un tap près du décor ouvre une boîte de dialogue d'ambiance (aucune quête,
+  aucun objet). Premier tap : texte complet ; retaps : variante courte, suivie
+  **en mémoire** pour la session (`Game.dlrDecorSeen`), rien dans la sauvegarde
+  (pas de `firstTime`, pas de changement de `SAVE_VERSION`).
+- Zones de tap dans `Dlr.ts::DLR_DECORS`, textes dans
+  `Game.ts::DLR_DECOR_TEXT`, tap géré par `Game.ts::tapDlrDecor` (tap dans la
+  zone, Poulpette à moins d'une tuile). Aucune tuile ajoutée : la grille reste
+  celle de la carte peinte. Repères placeholder dessinés seulement hors carte
+  peinte. Aucun asset touché.
+- Test de fumée : `scripts/smoke_dlr_decor.mjs` (grille identique à
+  `grille_dlr.json`, atteignabilité BFS, hors points d'apparition et voies de
+  charge, marche au joystick, titres et répliques, retap, tap hors zone ou
+  trop loin, sauvegarde inchangée, rechargement).
+
+### 2026-10-01 — branche `ccr-1b5dbd04-6x4gf1` : Audun-le-Tiche et Port de Sóller implémentés
+
+- **Audun-le-Tiche et Port de Sóller, sixième et septième cartes, jouables en
+  placeholders** : `Audun.ts` (48×36) et `Soller.ts` (60×44) ; intérieurs
+  `ImmeubleAudunInterior` (entrée de l'immeuble : boîtes aux lettres, ascenseur
+  en panne, escalier), `DernierAppartementInterior` (étage), `CarrefourInterior`, `HotelSollerInterior`,
+  `Chambre44Interior`, `RestaurantPaellaInterior` ; 19 nouvelles tuiles (dont `ElevatorDoor` et `DoorStairs` de l'entrée de l'immeuble).
+- **Monstres** Droguée, Guêpe de mirabelle, Méduse (aquatique :
+  `MonsterKindDef.aquatic`, `GameMap.leavesWater`) et Touriste
+  (`CHARGER_CONFIG.chargeDamage`) ; **PNJ** Propriétaire, Bébé-Poulpette
+  (disparaît dès `capMajorque.step >= 4`) et Serveuse ; **objets**
+  `cle_boite_aux_lettres`, `lettre_hotel_soller` (relisible depuis le Sac),
+  `plant_tomate_cerise`, `paella_poulet`.
+- **Quêtes suivies** « Cap sur Audun-le-Tiche » et « Cap sur Majorque »,
+  dialogues finaux de `GAME_DESIGN.md` (≤120 caractères). La dernière carte
+  « Est de la Moselle frontalière » n'existe pas : le fondu de la chambre 44
+  ramène devant l'hôtel avec un écran de fin provisoire « À suivre… ».
+- **Sauvegarde v11** : `quests.capAudun` et `quests.capMajorque`, migration
+  10 → 11 (`sanitizeCapAudun`, `sanitizeCapMajorque`) ; clé et lettre redonnées
+  au chargement selon l'étape ; déblocages de la carte du monde dérivés.
+- **Carte du monde et bus** : chaîne Normandie > Luxembourg > DLR > Audun >
+  Sóller (`busFrom`, `from`), marqueurs `map_marker_audun`/`map_marker_soller`
+  (repli pastille). `AUDUN_ENABLED` supprimé : le bus de DLR mène à Audun.
+  « Cap sur DLR » passe à `done` à la première arrivée à Audun-le-Tiche.
+- `/debug` : cartes, téléports, scénarios (arrivée à Audun, clé, lettre lue,
+  Port de Sóller, devant Bébé-Poulpette) et formulaires des deux quêtes.
+  Test : `scripts/smoke_audun_soller.mjs` ; `smoke_dlr.mjs` mis à jour (v11,
+  bus vers Audun ouvert).
+
+### 2026-09-30 — branche `claude/dlr-assets` : monstres, Christof, icônes et marqueur de DLR en pixel art
+
+- **Kehrbot** (`monster_kehrbot`) et **Chariot fou** (`monster_chariot_fou`)
+  dessinés avec Aseprite, natif 144×144 affiché 48×48, créations originales :
+  aspirobot gris clair à anneau vert menthe, visière à deux yeux de diodes et
+  brosses orange qui tournent ; navette d'essai jaune sans conducteur (toit
+  « TEST », lidar, gyrophare qui clignote en charge, gros phares ronds,
+  pare-chocs rayé), frame 1 garée que le moteur agrandit au télégraphe.
+- **Christof** (`npc_christof`, 192×288 → 64×96) : ingénieur jovial, cheveux
+  blonds en épis, lunettes rondes, blouse de labo ouverte, tablette (tête du
+  Kehrbot à l'écran), il fait « hello » en attendant.
+- Icônes du Sac : **clé de l'AirBnb humide** (`item_cle_airbnb`, clé moderne
+  en laiton, porte-clé vert-de-gris à goutte d'eau, teintes de
+  `prop_pique_nique_cle` ; distincte de la vieille clé à anneau et porte-clé
+  rose de l'appartement miteux) et **PC avec Minecraft** (`item_pc_minecraft`,
+  légendaire à étincelles dorées, tour à LED et écran à monde de cubes, comme
+  `prop_bureau_pc`), natif 68×68.
+- **Marqueur DLR** de la carte du monde (`map_marker_dlr`) : le labo de béton
+  et un engrenage orange ; `marqueurs.lua` accepte `only=<sprite>` pour ne pas
+  réécrire les marqueurs déjà livrés.
+- Test de fumée `scripts/smoke_dlr_assets.mjs` ; `smoke_dlr.mjs` repère le
+  marqueur DLR par son médaillon crème (plus la pastille grise).
+
+### 2026-09-30 — branche `claude/dlr-assets` : intérieurs de DLR en pixel art
+
+- **Laboratoire mécatronique** (`map_labo_mecatronique`, 640×416) et
+  **AirBnb humide** (`map_airbnb_humide`, 448×288) dessinés avec Aseprite,
+  grilles contrôlées contre le jeu (`dump_map.ts` gagne `laboMecatronique` et
+  `airbnbHumide`, `interieur.lua` connaît les tuiles de DLR).
+- **PC avec Minecraft sur le bureau** : sprite `prop_bureau_pc` (38×32) posé
+  par le moteur sur le bureau peint vide tant que `pc_minecraft` n'est pas
+  dans le Sac (`Game.ts::drawPaintedMapOverlays`, `PC_DESK_PROP_DY`), rien à
+  sauvegarder. Test de fumée : `scripts/smoke_interieurs_dlr.mjs`.
+
+### 2026-09-30 — branche `claude/dlr-assets` : carte extérieure de DLR en pixel art
+
+- **`map_dlr`** (1920×1408) dessinée avec Aseprite
+  (`assets-src/cartes/dlr/dlr.lua`), création originale : route à l'ouest
+  (marquages, passages piétons, stationnement, barrières levantes), piste
+  cyclable rouge, pelouses tondues et bandes fleuries, parvis du labo,
+  bâtiments de béton brut sans porte ni écriture (toits végétalisés, sheds,
+  panneaux solaires, gaine de soufflerie), **Laboratoire mécatronique**
+  (baies vitrées, brise-soleil, auvent, enseigne « LABO MÉCATRONIQUE »),
+  **AirBnb humide** (tuiles moussues, gouttière qui déborde, remontées
+  d'humidité, volets gonflés, flaques), quai de l'arrêt de bus, haies de
+  thuyas en pourtour. Grille contrôlée contre le jeu (`dump_map.ts` gagne
+  `dlr`, `grille_dlr.json`).
+- **Clé sur la table de pique-nique** : la table est peinte vide, le moteur
+  pose `prop_pique_nique_cle` (28×22) sur le plateau tant que `cle_airbnb`
+  n'est pas dans le Sac (`Game.ts::drawPaintedMapOverlays`,
+  `PICNIC_KEY_PROP_DY`), rien à sauvegarder. Test de fumée :
+  `scripts/smoke_carte_dlr.mjs`.
+
+### 2026-09-30 — branche `claude/dlr` : DLR (Allemagne) implémentée
+
+- **DLR, cinquième carte, jouable en placeholders** : `Dlr.ts` (60×44, route
+  à l'ouest `Tile.Road`, labo, AirBnb humide, table de pique-nique, arrêt de
+  bus), intérieurs `LaboMecatroniqueInterior` (20×13) et
+  `AirbnbHumideInterior` (14×9), 15 nouvelles tuiles, PNJ **Christof**,
+  monstres **Kehrbot** (poursuite simple, « mise en veille » + bip `sad`) et
+  **Chariot fou** (chargeur télégraphié verrouillé nord-sud : `CHARGER_CONFIG`
+  gagne `telegraphTime`, `chargeDist`, `lockAxisY`), objets `cle_airbnb`
+  (table de pique-nique, ouvre la porte de l'AirBnb humide) et `pc_minecraft`
+  (légendaire), quête suivie **Cap sur DLR** (5 étapes, compteurs 4 + 2).
+- **Sauvegarde v10** : `quests.capDlr`, migration 9 → 10 (`sanitizeCapDlr`),
+  `MapId` étendu ; déblocage de DLR (carte du monde) et de la porte de
+  l'AirBnb (inventaire) dérivés, sans champ de plus.
+- **Carte du monde** : DLR (bus, `revealOnly`) visible seulement depuis
+  Luxembourg-Ville et DLR (`Destination.from`), trait de bus depuis
+  Luxembourg (`busFrom`). Bus de DLR vers Audun-le-Tiche : annonce « pas encore
+  ouverte » (`AUDUN_ENABLED` faux) et étape 5.
+- Dialogues **provisoires** (`TODO(narrative)`), sprites non dessinés
+  (planches déclarées, repli placeholder). `/debug` : scénarios, cartes,
+  téléports et formulaire `capDlr`. Test : `scripts/smoke_dlr.mjs`.
+
+- **Correctif de la PR #50** : la veste de Choupisson (`veste_choupisson`) n'était
+  pas `unique` et le constructeur de `Game` en rajoutait une à chaque chargement
+  quand la clé de l'appartement était en poche : le Sac empilait une veste par
+  rechargement. Désormais `unique: true` (plafonnée à 1 par `addItem` et par la
+  lecture de la sauvegarde, qui ramène une pile existante à 1), rattrapage
+  conditionnel à l'absence de la veste. Test : `scripts/smoke_dlr.mjs`.
+- `sanitizeCapDlr` et `/debug` : « étape 2 avec compteurs pleins » est promue à
+  l'étape 3 (la quête ne reste plus bloquée).
+
+### 2026-09-30 — documentation : DLR (Allemagne), texte seulement
+
+- **DLR (Allemagne), cinquième carte, reprise dans `GAME_DESIGN.md`** d'après
+  la version de l'utilisateur (`brouillon-histoire.md`, curseur du
+  narrative-designer avancé jusqu'à Audun-le-Tiche). **Aucun code** : tout
+  est marqué « à implémenter ». Histoire (section 1), PNJ **Christof** (2),
+  monstres **Kehrbot** et **Chariot fou** (2), clé de l'AirBnb humide et
+  **PC avec Minecraft** (3), carte DLR avec Laboratoire mécatronique, arrêt
+  de bus et AirBnb humide (4), liaisons Luxembourg-Ville ↔ DLR → Audun-le-Tiche
+  (5, avec le diagramme), quête **Cap sur DLR** (6, nom proposé), noms figés (7).
+  Lecture retenue : **Anaelle** est le prénom sous lequel Christof connaît
+  chatChoux. Les dialogues ne sont pas écrits (retirés par l'utilisateur).
+- `ROADMAP.md` : section « DLR — cinquième carte » (checklist, stats
+  indicatives des monstres, points ouverts). `README.md` : renvoi vers
+  `GAME_DESIGN.md`.
+
+### 2026-09-30 — branche `claude/veste-choupisson-assets`
+
+- **Veste de Choupisson, assets Aseprite** : `prop_table_cle` refait (40×32,
+  2 frames inchangées : veste étalée manches ouvertes, clé plus grande en
+  travers de la manche, porte-clé rose qui pend devant le chant sombre ;
+  frame 1 transparente, la veste et la clé se prenant ensemble) et icône
+  légendaire `item_veste_choupisson` (68×68, étincelles dorées), sources dans
+  `assets-src/objets/table_cle/` et `assets-src/objets/veste_choupisson/`.
+  Le code de l'objet est livré à part. Test : `scripts/smoke_veste_table.mjs`.
+
+### 2026-09-29 — branche `claude/interface-menu-sac`
+
+- **Onglets Sac et Quêtes défilants** (30/09) : le contenu défile dans une
+  fenêtre coupée sous le séparateur (onglets et rappel de fermeture fixes) ;
+  glissé au doigt avec petite inertie et bornes strictes, molette de souris,
+  un geste de plus de 8 px n'est jamais un tap (on ne consomme plus un objet
+  par erreur), zones de tap qui suivent le décalage. Barre de défilement de
+  laiton (rail, pouce crème, flèches) seulement si ça déborde. Le contenu est
+  piloté par des données (`BAG_SECTIONS`, `QUEST_DEFS` : une nouvelle quête =
+  une entrée), mesuré une fois et mis en cache ; les libellés trop longs se
+  replient. Le mode compact des quêtes disparaît. Routage : `TouchControls`
+  relaie glissés et molette au panneau (`onPanelPointer`, `onPanelWheel`),
+  `Game.update` fait avancer l'inertie. Format de sauvegarde inchangé.
+  Test : `scripts/smoke_sac_defilement.mjs`.
+  Réserves tech-lead : un tap sur la colonne de la barre ne consomme plus la
+  rangée voisine, garde-fou de compilation si un `ItemId` manque dans
+  `BAG_SECTIONS`, retrait des lignes de suite mesuré par marque (repli), tap
+  parasite d'un doigt posé avant l'ouverture du Sac ignoré.
+
+- **Réserves de la revue tech-lead corrigées** : rappel « toucher pour
+  continuer » mesuré même sans nom de locuteur, cache du Sac repeint quand
+  `UI_PX.k` change, onglet Quêtes resserré quand la liste toucherait le rappel
+  de fermeture (pire cas : 3 quêtes finies + Luxembourg étape 5), replis
+  vectoriels complets (joystick, dialogue), cœurs (pas ≥ 16, police de repli
+  déplacée), `lineJoin` de la carte du monde isolé par `save`/`restore`.
+
+- **Bouton du menu et panneau du Sac en pixel art Aseprite** (étape 7
+  « Interface », en attente de l'avis de l'utilisateur), socle de style de
+  tout le HUD (`assets-src/ui/README.md`, palette `assets-src/ui/palette_ui.pxs`) :
+  cadre de cuir cousu à coins de laiton, intérieur bleu nuit, médaillons
+  crème. Dix sprites `ui_*` générés par `assets-src/ui/interface/interface.lua` :
+  bouton du Sac (sac fermé / ouvert, appuyé), pastille « nouveau », cadre
+  9 tranches, onglets et leurs pictos, séparateur, cases des rangées (normale /
+  légendaire), barre d'XP, interrupteurs Sons / Vibrations, puces, coches,
+  flèches et étincelle.
+- `src/game/ui/UiPixels.ts` (nouveau) : « pixels d'interface », un nombre
+  entier de pixels réels chacun (3 sur le téléphone visé), taille CSS stable ;
+  découpes 9/3 tranches. `Game.resize` appelle `setUiDensity`.
+- `InventoryPanel` : habillage pixel art (cadre et onglets peints en cache),
+  repli vectoriel sans les planches ; rangées resserrées quand le Sac est
+  plein ; une quête terminée tient sur une ligne cochée (la liste dépassait
+  du panneau avec quatre quêtes) ; « toucher 🎒 pour fermer » devient
+  « toucher [mini-sac] pour fermer ». `TouchControls` : bouton et pastille en
+  sprites, frame « appuyé » (150 ms). Zones de tap inchangées.
+- `SpriteBank.image(id)` pour les découpes. Test : `scripts/smoke_sac.mjs`.
+- **Deuxième passe de l'interface, même style** (en attente de l'avis de
+  l'utilisateur) : dix sprites générés par `assets-src/ui/hud/hud.lua` —
+  bouton d'attaque (médaillon crème, épée de bois ; normal / appuyé /
+  maintien 1/3, 2/3 / chargé), jauge de Propulsion en 12 perles (bleues en
+  recharge, d'or quand elle est prête), anneau et pastille du joystick,
+  cœurs de vie (plein / en creux), pictos (cadenas, zzz, étoiles, flèche),
+  bandeau d'indice, languette du nom, bouton de fermeture, bouton vert.
+  Rampe rouge ajoutée à `palette_ui.pxs`.
+- Code : `UiPixels.ts` gagne `UiSkinCache` (cadre 9 tranches / bandeau
+  3 tranches peints en cache), `uiFitFrame`, `snapFrameLenUp`, `toCss`.
+  `TouchControls` : bouton d'attaque, jauge et joystick en sprites (bouton
+  enfoncé pendant tout le maintien). `Game` : cœurs, bandeau d'indice (avec
+  mini-sac au ramassage), bannière de niveau, zzz de la sieste et cadenas du
+  Bato en sprites ; plus d'émoji dans les indices (« voir le Sac »,
+  « Maintiens l'épée »). `DialogueBox`, `WorldMapPanel`, `HousePanel`
+  (cadre seulement) habillés ; « PV max » avec un petit cœur dessiné. Tout
+  élément garde son rendu vectoriel sans sa planche ; zones de tap
+  inchangées.
+- Correctif : la photo du cadre (dialogue de Grosse Marmotte) laissait
+  le lissage d'image activé sur tout le canvas jusqu'au prochain
+  redimensionnement (pixel art flou après ce dialogue).
+- Test : `scripts/smoke_interface.mjs`.
+
+### 2026-09-29 — branche `claude/monstres-luxembourg-assets`
+
+- **Sprites des monstres de Luxembourg-Ville**, dessinés avec Aseprite
+  (créations originales, natif 144×144 × 4 frames affiché 48×48, en
+  attente de l'avis de l'utilisateur) :
+  - `monster_pigeon` (`assets-src/monstres/pigeon/pigeon.lua`) : pigeon
+    biset tout rond, gris-bleu, collier irisé vert et violet, aile claire à
+    deux barres sombres, pattes roses, bec à cère blanche, œil cerné
+    d'orange ; frames debout, pas, picorage, pas. Le jabot « gonfle » au
+    télégraphe par l'agrandissement ×1,2 que le moteur applique déjà.
+  - `monster_renert` (`assets-src/monstres/renert/renert.lua`) : renard roux
+    chibi, museau pointu, grandes oreilles à bout sombre, joues et ventre
+    crème, chaussettes sombres, queue en panache à bout crème ; 4 frames de
+    trot.
+  - Aucun changement de code moteur : `Sprites.ts` les déclarait déjà.
+    Provenance dans `assets.json`.
+- `scripts/smoke_monstres_luxembourg.mjs` : nouvelle partie « sprites »
+  (planches chargées, monstres dessinés avec leurs teintes propres, plus de
+  placeholder, animés), capture du télégraphe ; le témoin de Belval tolère
+  quelques pixels du renard voisin qui dépassent au bord de l'écran.
+
+### 2026-09-29 — branche `claude/cle-table-clausen`
+
+- **La clé de l'Appartement miteux se voit sur la table du fond de Clausen**
+  (demande de l'utilisateur : rien n'indiquait qu'il fallait taper la
+  table). Nouveau sprite `prop_table_cle` (40×32 × 2 frames, 1 pixel =
+  1 unité, dessiné avec Aseprite, `assets-src/objets/table_cle/`, en
+  attente de l'avis de l'utilisateur) : la veste en jean de Choupisson
+  posée sur le plateau de marbre, une manche qui pend, et la clé en laiton
+  avec son porte-clé rose (teintes de l'icône `item_cle_appartement`) ;
+  frame 1 = la veste seule. `map_clausen_bar.png` n'est pas modifiée.
+- `Game.ts::drawPaintedMapOverlays` pose le sprite sur la table
+  (`keyTable`, remonté de 12 unités) : frame 0 tant que
+  `inventory.cle_appartement` vaut 0, frame 1 ensuite (même condition que
+  le tap, rien à sauvegarder, pas de changement de `SAVE_VERSION`). Sans
+  le sprite, rien de plus n'est dessiné.
+- Test de fumée `scripts/smoke_cle_table.mjs` (clé visible avant, disparue
+  après ramassage, veste restante, sauvegarde rechargée avec la clé,
+  message de répétition) ; `smoke_luxembourg.mjs` passe toujours.
+
+### 2026-09-28 — branche `claude/luxembourg-assets`
+
+- **Carte du monde dessinée avec Aseprite** (`assets-src/ui/carte_monde/`,
+  créations originales, en attente de l'avis de l'utilisateur) :
+  - **`world_map_bg`** (960×432, 1 pixel = 1 unité, `world_map_bg.lua`) :
+    la Mer des Bulles (bulles et vaguelettes, bord plus sombre raccord avec
+    le remplissage `#172f6e`), l'île des Guilis et l'île du Dodo
+    recalculées depuis la grille du jeu à 3 px par case (maison au toit
+    rouge, ponton, lagon, récifs, jardin de cassonade ; grille du Dodo
+    contrôlée contre `grille_dodo.json`), le continent au sud (plage,
+    bocage en patchwork, bois, collines, route de terre d'ouest en est).
+    Normandie et Luxembourg-Ville restent génériques (pas de divulgâchage).
+  - **Marqueurs par destination** (choix de l'utilisateur, remplacent
+    `map_marker_island`/`map_marker_city`) : `map_marker_guilis` (maison),
+    `map_marker_dodo` (plant de cassonade), `map_marker_normandie` (tête de
+    Vache), `map_marker_luxembourg` (toits d'ardoise et clocher ; drapeau retiré à la demande de l'utilisateur, il rappelait celui des Pays-Bas),
+    32×32 × 3 frames (normal / sélectionné avec liseré doré / verrouillé
+    gris à cadenas), générés par `marqueurs.lua`.
+  - **`map_poulpette`** (24×24 × 4 frames, bas ligne 21) : mini-Poulpette
+    redessinée (pas une réduction), respiration d'1 px.
+  - Code (`WorldMapPanel.ts`) : champ `marker` par destination au lieu du
+    choix par mode de transport ; `routeVia` du bus relevé sur la route
+    peinte (17 points lissés) ; `map_poulpette` animé (horloge murale, 4
+    images/s). `smoke_luxembourg.mjs` repère désormais le marqueur de
+    Luxembourg-Ville par son ancre convertie en coordonnées écran (crème du
+    médaillon, aucune couleur de vignette), et Dédé / Charel /
+    Petit-Choupisson par une teinte de leur sprite livré au lieu des
+    anciennes couleurs de placeholder : plus aucun échec. Test de fumée : `scripts/smoke_carte_monde.mjs`
+    (téléphone visé, 1080p, repli densité 2 ; tap sur le Dodo puis voyage).
+  - Revue à la taille du téléphone : `assets-src/ui/carte_monde/revue.lua`.
+
+- **PNJ de la piste du Luxembourg dessinés avec Aseprite** (créations
+  originales, natif ×3, downscale plus-proche-voisin) : **Dédé**
+  (`npc_dede`, 192×360 → 64×120, serveur dégingandé, gilet anthracite,
+  plateau levé), **Charel** (`npc_charel`, 192×288 → 64×96, jeune barman
+  qui essuie un verre) et **Petit-Choupisson** (`npc_petit_choupisson`,
+  192×192 → 64×64, jeune hérisson ébouriffé). Entrées ajoutées dans
+  `NPC_SPRITES`/`NPC_MARKER` (`Npc.ts`) et `SPRITES` (`Sprites.ts`).
+- **Clé de l'appartement miteux** (`item_cle_appartement`, 68×68) : vieille
+  clé en laiton et porte-clé en carton rose, icône du Sac.
+- **Les trois intérieurs de Luxembourg-Ville peints avec Aseprite**
+  (créations originales, 1 pixel = 1 unité, grilles contrôlées contre le
+  jeu par `dump_map.ts`) : **Clausen** (`map_clausen_bar`, 512×352, bar
+  moderne : néon CLAUSEN, étagères rétroéclairées, carreaux hexagonaux,
+  comptoir de chêne à LED, alambic de cuivre, tabourets, table bistrot),
+  **l'Appartement miteux** (`map_appartement_miteux`, 448×288 : plâtre
+  jauni, parquet usé, cuisine sale, porte de la chambre écaillée) et **sa
+  chambre** (`map_appartement_miteux_chambre`, 320×224 : lit au matelas nu,
+  bureau). Murs et parquet partagés dans `assets-src/cartes/appartement_miteux/miteux.lua` ;
+  `interieur.lua` connaît les nouvelles tuiles. Test de fumée :
+  `scripts/smoke_interieurs_luxembourg.mjs` (collisions, portes, taps sur
+  la table, la cuisine et le bureau peints).
+- **Carte extérieure de Luxembourg-Ville peinte avec Aseprite**
+  (`map_luxembourg`, 1920×1408, création originale,
+  `assets-src/cartes/luxembourg/luxembourg.lua`) : pavés de rue,
+  trottoirs dallés à bordure de granit, places pavées en éventail, rails
+  du tram sur le boulevard nord, immeubles haussmanniens à la
+  luxembourgeoise (pierre ou enduit pastel, balcons filants, toits à la
+  Mansart, drapeaux), Clausen (devanture de bar éclairée, enseigne
+  CLAUSEN), l'Appartement miteux (façade rose défraîchie, numéro 13),
+  Gare centrale (verrière, voie de bus), Belval (dalles de béton, acier
+  Corten, terrasse en bois, haut fourneau dans la bordure est). Grille
+  contrôlée contre le jeu (`dump_map.ts luxembourg`).
+- **Arrêt de bus** (`prop_bus`, 32×56, `assets-src/objets/arret_bus/`) :
+  poteau BUS et petit abri vitré sur une seule case (choix de
+  l'utilisateur : un arrêt, pas un vrai bus à l'échelle). Même sprite en
+  Normandie (48,24, une fois débloqué) et à la Gare centrale (11,38).
+  `Sprites.ts` déclare 32×56 ; `Game.ts::busDrawY` pose le bas du cadre
+  sur le bas de la case `Tile.Bus`. Test de fumée :
+  `scripts/smoke_carte_luxembourg.mjs` (carte chargée à sa taille,
+  collisions contre Clausen, une façade décorative, le pourtour, un bloc
+  de Belval et la porte fermée de l'Appartement miteux, porte de Clausen
+  vers l'intérieur, arrêt visible aux deux endroits et absent en
+  Normandie avant déblocage).
+- Test de fumée : `scripts/smoke_pnj_luxembourg.mjs` (sprites chargés,
+  visibles et animés, tap sur chaque PNJ avec effet vérifié, icône lue dans
+  le Sac).
+
+### 2026-09-28 — branche `claude/normandie-fin-luxembourg`
+
+- **Fin de la scène du Rotomagus** : **Dédé**, le serveur (`Game.ts::populateRotomagus`/`talkToDede`,
+  9 répliques), révèle la piste du Luxembourg. Une fois son dialogue
+  terminé, un bus apparaît entre le Rotomagus et l'enclos des Vaches
+  (`Normandie.ts::unlockBus`, nouvelle tuile `Tile.Bus`). Marcher dessus
+  ouvre la carte du monde comme `Tile.Boat` (logique de portail
+  factorisée : `checkPortals`/`pushBackFromTravelSpot`, renommée depuis
+  `pushBackFromBoat`).
+- **Luxembourg-Ville**, quatrième carte du jeu (`LuxembourgVille.ts`,
+  60×44 tuiles, ville pavée et dense) : Clausen (`ClausenBarInterior.ts`,
+  PNJ **Charel**, la clé de l'appartement trouvée sur une table),
+  l'Appartement miteux en deux pièces (`AppartementMiteuxInterior.ts`,
+  `AppartementMiteuxChambreInterior.ts`, la note « Stage terminé ! »),
+  Gare centrale (zone, point d'arrivée/de départ du bus) et Belval (zone,
+  PNJ **Petit-Choupisson**). Douze nouvelles tuiles placeholder (`constants.ts`,
+  pur ajout, aucune renumérotation) ; nouvel objet de quête unique `cle_appartement`
+  (`items.ts`, `ItemDef.unique`, plafonné à 1 au lieu de `STACK_MAX`).
+- Nouvelle quête suivie « Cap sur le Luxembourg » (`SaveData.quests.capLuxembourg`,
+  `step` 0 à 5) — **`SAVE_VERSION` passe à 9** (migration 8→9 dans
+  `SaveManager.ts`, ajout pur, aucune sauvegarde existante cassée). `MapId`
+  gagne `luxembourg`, `clausenBar`, `appartementMiteux`,
+  `appartementMiteuxChambre` (ajout pur, sans bump, même précédent que
+  Boucherie/Rotomagus).
+- **Carte du monde repensée** (`WorldMapPanel.ts`) : fond et marqueurs de
+  destination en sprite-ou-placeholder (`world_map_bg`, `map_marker_island`,
+  `map_marker_city`, `SpriteBank.drawFullscreen`), Poulpette elle-même
+  (`poulpette_idle`, réduite) posée au-dessus de la destination courante à
+  la place de l'ancien anneau blanc + « ici ». Deux styles de trait de
+  route, un par mode de transport (Bato depuis l'île des Guilis, bus depuis
+  Normandie). Luxembourg-Ville listée (`revealOnly`, débloquée par la
+  rencontre avec Dédé).
+- Nouveaux tests de fumée sous Chromium (`scripts/smoke_luxembourg.mjs`) :
+  scène de Dédé, bus + carte du monde + voyage vers Luxembourg-Ville, tout
+  le parcours de la quête jusqu'au hint DLR, migration v8→v9. Page `/debug`
+  mise à jour (nouvelles cartes, étapes de quête, scénarios de test).
+- GAME_DESIGN.md, ROADMAP.md mis à jour ; fiche pixel-artist détaillée pour
+  le bus, Luxembourg-Ville et la carte du monde (ROADMAP.md, Beta 1, étape
+  8) — écrite en interne cette session, l'outil d'invocation de l'agent
+  `pixel-artist` n'étant pas disponible dans cet environnement ; à faire
+  relire par lui avant de dessiner quoi que ce soit. Contenu narratif
+  (Dédé, Charel, Petit-Choupisson) implémenté à partir d'un brouillon
+  utilisateur (`brouillon-histoire.md`), puis relu et poli par le
+  `narrative-designer` (dialogues et descriptions physiques figés dans
+  `GAME_DESIGN.md`, même titre que Geoffrey/Yoann).
+
 ### 2026-09-27 — branche `claude/normandie-assets`
 
 - **PNJ de Normandie** dessinés avec Aseprite, créations originales (aucune
@@ -35,9 +854,9 @@ adapté à un projet solo : date, branche/PR, résumé.
   le Sac), aucune erreur.
 - **Objets légendaires du Sac** dessinés avec Aseprite, créations originales
   (aucune fiche modèle), natif 68×68 affiché sur 26 px CSS comme les autres
-  icônes du Sac. Le **DST de math de ChatChoux**
+  icônes du Sac. Le **DST de math de chatChoux**
   (`assets-src/objets/dst_math/dst_math.lua`) : copie double à carreaux
-  Seyès, marge rouge, « ChatChoux » à l'encre bleue souligné deux fois en
+  Seyès, marge rouge, « chatChoux » à l'encre bleue souligné deux fois en
   rouge, note entourée, lignes manuscrites, coin corné, gommette étoile dorée.
   La **Terrine de Yoann** (`assets-src/objets/terrine/terrine.lua`) : pot en
   grès vernissé brun-roux coiffé d'un tissu vichy rouge noué d'une ficelle,
@@ -106,7 +925,7 @@ adapté à un projet solo : date, branche/PR, résumé.
     deux coins salon (table basse ronde, quatre fauteuils bleu-gris).
   - `map_devoir_surveille.png` (384×288) : tableau vert (sujet du DST à la
     craie), estrade et bureau du prof (pile de copies, pomme), huit pupitres
-    et leur chaise, sol en lino. Le DST de ChatChoux n'est pas peint à part.
+    et leur chaise, sol en lino. Le DST de chatChoux n'est pas peint à part.
   - `map_boucherie.png` (448×288) : faïence blanche et frise rouge, sol à
     cabochons, étale réfrigérée sur toute la largeur (barquettes de viande,
     balance, caisse) ; arrière-boutique avec jambons et saucissons, chambre
@@ -143,7 +962,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   au ramassage comme au chargement d'une sauvegarde qui l'aurait déjà). Pas
   de nouveau champ de sauvegarde, donc pas de bump de `SAVE_VERSION`.
 - **Pas encore de serveur** : c'est au Rotomagus que Poulpette doit
-  retrouver la piste de ChatChoux et Choupisson, mais le contenu de cette
+  retrouver la piste de chatChoux et Choupisson, mais le contenu de cette
   scène (dialogue du serveur, ce qu'il révèle) est encore à écrire par
   l'utilisateur — même consigne que pour Geoffrey et Yoann en leur temps,
   ne pas l'inventer par avance.
@@ -173,7 +992,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   `SAVE_VERSION` (purement additif, comme `esigelecHall`/`devoirSurveille`
   en leur temps).
 - **Yoann rejoint le jeu** (`Game.ts::populateBoucherie`/`talkToYoann`) :
-  même discours que Geoffrey (Poulpette décrit ChatChoux et Choupisson,
+  même discours que Geoffrey (Poulpette décrit chatChoux et Choupisson,
   Yoann répond que ça fait longtemps qu'il ne les a pas vus), puis lui offre
   une **terrine** — nouvel objet légendaire (`terrine` dans `items.ts`),
   affiché dans la section « Objets légendaires » du Sac aux côtés du DST de
@@ -199,7 +1018,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   (`capNormandie.step >= 3`) — `Game.ts::populateEsigelecHall()`, premier
   PNJ du jeu dont la présence même est conditionnelle (les autres PNJ sont
   toujours là, seul leur dialogue varie). Sa réplique (5 lignes) explique
-  que ChatChoux et Choupisson viennent tout juste de finir leurs études à
+  que chatChoux et Choupisson viennent tout juste de finir leurs études à
   l'ESIGELEC et ne sont donc plus là — encore un « raté de peu ». Ça fait
   passer `capNormandie.step` à 4 et clôt ce tronçon de la quête ; en
   reparlant à Geoffrey ensuite, il n'a plus qu'une réplique de regret.
@@ -232,7 +1051,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   Normandie), jamais directement de la salle de classe à la rue.
   `checkPortals()` généralisé en conséquence (dispatch de `Tile.Exit` par
   carte d'origine).
-- **Le DST de math de ChatChoux est maintenant ramassable** : nouvel objet
+- **Le DST de math de chatChoux est maintenant ramassable** : nouvel objet
   `dst_math` (`items.ts`), posé sur le bureau du prof dans Devoir surveillé
   (tap pour le récupérer, une seule fois — texte narratif dédié). Nouveau
   champ `ItemDef.legendary` : les objets légendaires (pour l'instant, seul
@@ -438,19 +1257,19 @@ adapté à un projet solo : date, branche/PR, résumé.
   « Poulpette part pour l'ESIGELEC » — la suite sera écrite par
   l'utilisateur dans une prochaine session) :
   - Nouveau déclencheur : une **photo** dans la maison de Poulpette
-    (Poulpette avec ChatChoux et Choupisson, réutilise le cadre doré déjà
-    peint dans `map_maison.png`). La Grosse Marmotte, une fois « Cap sur
+    (Poulpette avec chatChoux et Choupisson, réutilise le cadre doré déjà
+    peint dans `map_maison.png`). Grosse Marmotte, une fois « Cap sur
     l'île du Dodo » terminée, pousse Poulpette vers cette photo sans rien
     révéler elle-même ; c'est en la retapant que Poulpette se souvient de
     ses deux ami·es et lance la quête.
-  - La Grosse Marmotte révèle ensuite que ChatChoux et Choupisson ont été
+  - Grosse Marmotte révèle ensuite que chatChoux et Choupisson ont été
     vus pour la dernière fois en Normandie, dans leur appartement, et
     débloque Le Bato vers cette destination (+5 XP).
   - **Ajout du ponton et du Bato en Normandie** (`Normandie.ts`) :
     n'existaient pas du tout jusqu'ici, rendant le voyage physiquement
     impossible. Nouveau point `appartementNote`, sur l'herbe au sud du
     Premier appartement.
-  - En Normandie, Poulpette trouve l'appartement de ChatChoux et Choupisson
+  - En Normandie, Poulpette trouve l'appartement de chatChoux et Choupisson
     vide (déménagé) : une note sur la table (« Diplôme ESIGELEC — à
     récupérer ! ») la pousse vers l'ESIGELEC.
   - `travelTo()` et `enterMap()` généralisés pour gérer une 3e destination
@@ -461,21 +1280,21 @@ adapté à un projet solo : date, branche/PR, résumé.
   `6 → 7` qui l'ajoute par défaut (`{ stage: "none", step: 0 }`) aux
   sauvegardes existantes.
 - `GAME_DESIGN.md` mis à jour (sections 1, 4, 6, 7) avec le nouveau
-  déclencheur et la description de l'appartement de ChatChoux et
+  déclencheur et la description de l'appartement de chatChoux et
   Choupisson (murs blancs, canapé anthracite, meuble télé gris, petite télé
   noire — pour le pixel-artist).
 - Testé sous Chromium (6 scénarios, sans erreur console) : migration d'une
-  sauvegarde v6, indice de la Marmotte, déclenchement de la quête par la
+  sauvegarde v6, indice de Grosse Marmotte, déclenchement de la quête par la
   photo, révélation du lieu, lecture de la note, rendu visuel du nouveau
   ponton.
 - **Corrections après revue `tech-lead`** :
   - 🔴 `worldMap.unlocked` ne se mettait pas à jour au moment précis de la
-    révélation de la Marmotte (aucune vraie transition de carte à ce
+    révélation de Grosse Marmotte (aucune vraie transition de carte à ce
     moment-là) : Normandie restait verrouillée sur la carte du monde tant
     que le joueur n'avait pas changé de carte au moins une fois. Corrigé
     (`this.worldMap.unlocked.add("normandie")` dans le callback de
     révélation) et vérifié sous Chromium avec le scénario exact signalé
-    (parler à la Marmotte puis, sans transition de carte, marcher jusqu'au
+    (parler à Grosse Marmotte puis, sans transition de carte, marcher jusqu'au
     ponton et ouvrir la carte du monde).
   - 🔶 Ajout d'un éditeur `capNormandie` (état/étape) et de deux scénarios
     de test (« Photo à revoir », « Cap sur la Normandie ») dans la page
@@ -514,7 +1333,7 @@ adapté à un projet solo : date, branche/PR, résumé.
 - Aucun changement de `SaveData` / `SAVE_VERSION` (les champs XP/niveau
   existants restent au même format, seules les valeurs gagnées changent).
 - **Retire la mention de la maison dans le dialogue de fin de « Cap sur
-  l'île du Dodo »** : la Grosse Marmotte ne promet plus « un coussin et des
+  l'île du Dodo »** : Grosse Marmotte ne promet plus « un coussin et des
   planches » pour la maison — l'amélioration de la maison est désactivée
   (voir `CLAUDE.md`, « Contenu retiré »), ce clin d'œil n'avait donc plus
   lieu d'être.
@@ -691,12 +1510,12 @@ adapté à un projet solo : date, branche/PR, résumé.
   - Deux bugs de bibliothèque/script corrigés au passage : `Canvas:set`/`get`
     (`pixel.lua`) n'arrondissaient pas les coordonnées fractionnaires à
     l'entier, ce qui aliasait un pixel loin de sa position voulue sans
-    erreur (yeux de la Marmotte projetés à l'autre bout du sprite) — corrigé
+    erreur (yeux de Grosse Marmotte projetés à l'autre bout du sprite) — corrigé
     à la source, bénéficie à tous les scripts futurs. `fillEllipse` (script
     Crabe) ne peignait que sur des pixels déjà occupés, empêchant de
     dessiner les yeux qui débordent légèrement de la silhouette.
   - Nouvelles teintes dans `assets-src/palette.pxs` : museau/oreille et
-    truffe/joues de la Marmotte, intérieur d'oreille/nez du Chat, joue du
+    truffe/joues de Grosse Marmotte, intérieur d'oreille/nez du Chat, joue du
     Crabe.
   - Comparaisons à 3 colonnes (IA original / 1er essai rejeté / nouvel
     essai) générées pour les quatre (`compare.lua` dans chaque dossier).
@@ -866,7 +1685,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   cartes, liaisons entre cartes, quêtes, noms figés) est extrait de
   `CLAUDE.md` vers ce nouveau fichier, référence canonique que tout agent
   doit lire avant de nommer/écrire du contenu de jeu.
-- **Fil narratif ChatChoux et Choupisson** : le but ultime de Poulpette
+- **Fil narratif chatChoux et Choupisson** : le but ultime de Poulpette
   (retrouver une chouette et un hérisson perdus de vue), révélé par la Grosse
   Marmotte une fois les quêtes actuelles terminées, avec un mécanisme façon
   Mario (« raté de peu ») pour enchaîner les futures cartes. Design
@@ -944,7 +1763,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   et de côté (fente de profil, miroir pour la gauche) ; repli sur l'attaque de
   face si une planche orientée manque.
 - **Grosse Marmotte, Petite chouette qui chante (rose), Chats et Crabes en
-  pixel art**, animés : la marmotte respire, la chouette se balance en
+  pixel art**, animés : Grosse Marmotte respire, la chouette se balance en
   chantant, chats et crabes trottinent et se retournent selon leur direction
   (plus vite pendant la charge du crabe). « ! » des PNJ et barre de vie des
   monstres replacés au-dessus des sprites.
@@ -999,7 +1818,7 @@ adapté à un projet solo : date, branche/PR, résumé.
   `SaveData` : `nodesTaken`/`spawnsKilled` gardent le même format, seule la
   logique de relecture change.
   - Rattrapage de la quête tutoriel : un joueur qui tue des Chats avant de
-    parler à la Grosse Marmotte voit désormais ses kills comptés au démarrage
+    parler à Grosse Marmotte voit désormais ses kills comptés au démarrage
     de la quête (les Chats ne repoussant plus, sans ce rattrapage la quête
     pouvait devenir incomplétable — trouvé en revue `tech-lead`).
   - `SaveManager.sanitizeTimestamps` clampe désormais une date future

@@ -1,22 +1,23 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_DEVOIR_SURVEILLE } from "../text/normandie";
 
 /**
  * Intérieur d'ESIGELEC : la salle de DST de math « Devoir surveillé », où se
  * déroulent les contrôles (voir GAME_DESIGN.md, section 4). Accessible
  * depuis le Hall d'entrée (`EsigelecHallInterior`), pas directement depuis
  * Normandie. Sur le bureau du prof, Poulpette peut récupérer le DST de math
- * de ChatChoux — objet légendaire (voir `Game.ts::handleTap`). Geoffrey n'y
+ * de chatChoux — objet légendaire (voir `Game.ts::handleTap`). Geoffrey n'y
  * est pas encore posé : l'utilisateur précisera dans une prochaine session.
  */
 export class DevoirSurveilleInterior extends GameMap {
   readonly id = "devoirSurveille";
-  readonly displayName = "Devoir surveillé";
+  readonly displayName = MAP_NAME_DEVOIR_SURVEILLE;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };
 
-  /** Centre du bureau du prof : tap pour récupérer le DST de math de ChatChoux. */
+  /** Centre du bureau du prof : tap pour récupérer le DST de math de chatChoux. */
   readonly deskPickup: { x: number; y: number };
 
   constructor() {

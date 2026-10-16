@@ -5,6 +5,7 @@
 
 import { ITEMS, STACK_MAX, type Inventory, type ItemId } from "../items";
 import { HOUSE_MAX_LEVEL, LEVEL_CAP, statsForLevel } from "../stats";
+import { MAISON_OBJET_IDS } from "../world/MaisonObjets";
 
 export type QuestStage = "none" | "active" | "done";
 
@@ -12,6 +13,7 @@ export type QuestStage = "none" | "active" | "done";
 export interface WelcomeQuest {
   stage: QuestStage;
   kills: number;
+  /** Obsolète (l'objet Coquillage est retiré) : conservé dans la sauvegarde, ignoré par le jeu. */
   shells: number;
 }
 
@@ -29,14 +31,119 @@ export interface NormandyQuest {
   stage: QuestStage; // "done" n'est pas encore utilisé dans ce tronçon
   /**
    * 0 = pas commencée
-   * 1 = souvenir déclenché par la photo, en attente de parler à la Marmotte
+   * 1 = souvenir déclenché par la photo, en attente de parler à Grosse Marmotte
    * 2 = Marmotte a révélé la Normandie, Bato débloqué, en route
    * 3 = note lue à l'appartement, en route pour l'ESIGELEC
-   * 4 = Geoffrey rencontré à ESIGELEC : ChatChoux et Choupisson viennent de
+   * 4 = Geoffrey rencontré à ESIGELEC : chatChoux et Choupisson viennent de
    *     finir leurs études, plus là (fin de ce tronçon)
    */
   step: 0 | 1 | 2 | 3 | 4;
 }
+
+/** Quête « Cap sur le Luxembourg ». */
+export interface LuxembourgQuest {
+  stage: QuestStage; // "done" n'est pas encore utilisé dans ce tronçon
+  /**
+   * 0 = pas commencée
+   * 1 = bus pris, arrivée Gare centrale (quête active)
+   * 2 = clé de l'appartement trouvée à Clausen
+   * 3 = note « Stage terminé ! » lue dans la chambre de l'appartement miteux
+   * 4 = Petit-Choupisson rencontré à Belval, direction DLR évoquée
+   * 5 = de retour à la Gare centrale : le choix DLR est ouvert (fin de ce tronçon)
+   */
+  step: 0 | 1 | 2 | 3 | 4 | 5;
+}
+
+/** Quête « Cap sur DLR ». */
+export interface DlrQuest {
+  stage: QuestStage; // "done" dès la première arrivée à Audun-le-Tiche
+  /**
+   * 0 = pas commencée
+   * 1 = arrivée à DLR par le bus (quête active)
+   * 2 = Christof rencontré au Laboratoire mécatronique : il veut la carte nettoyée
+   * 3 = carte nettoyée (4 Kehrbots et 2 Chariots fous chatouillés) : retour à Christof
+   * 4 = Christof a révélé qu'Anaelle (chatChoux) est partie à Audun-le-Tiche
+   * 5 = de retour au bus de DLR, direction Audun-le-Tiche (la quête passe à `done`
+   *     à la première arrivée à Audun-le-Tiche)
+   */
+  step: 0 | 1 | 2 | 3 | 4 | 5;
+  /** Kehrbots chatouillés, de 0 à 4 (`DLR_KEHRBOTS`). */
+  kehrbots: number;
+  /** Chariots fous chatouillés, de 0 à 2 (`DLR_CHARIOTS`). */
+  chariots: number;
+}
+
+/** Quête « Cap sur Audun-le-Tiche ». */
+export interface AudunQuest {
+  stage: QuestStage;
+  /**
+   * 0 = pas commencée
+   * 1 = arrivée à Audun-le-Tiche (quête active)
+   * 2 = Propriétaire rencontré, clé de la boîte aux lettres donnée
+   * 3 = boîte ouverte, lettre lue (Port de Sóller apparaît sur la carte du monde)
+   * 4 = de retour au bus, direction Majorque (`stage: "done"`)
+   */
+  step: 0 | 1 | 2 | 3 | 4;
+}
+
+/** Quête « Cap sur Majorque ». */
+export interface MajorqueQuest {
+  stage: QuestStage;
+  /**
+   * 0 = pas commencée
+   * 1 = arrivée au Port de Sóller
+   * 2 = paëlla prise / scène de la Serveuse vue (optionnel)
+   * 3 = chambre 44 atteinte
+   * 4 = Bébé-Poulpette rencontrée (elle disparaît de la chambre dès `step >= 4`)
+   * 5 = proposition acceptée, fondu lancé (`stage: "done"`)
+   */
+  step: 0 | 1 | 2 | 3 | 4 | 5;
+}
+
+/** Quête « Cap sur la Moselle » (dernière carte, fin du jeu). */
+export interface MoselleQuest {
+  stage: QuestStage;
+  /**
+   * 0 = pas commencée
+   * 1 = arrivée dans l'Est de la Moselle frontalière (quête active)
+   * 2 = discussion du salon terminée, écran « Fin » atteint (`stage: "done"`) :
+   *     l'arrêt de bus de la carte extérieure devient actif
+   */
+  step: 0 | 1 | 2;
+}
+
+/** Quête facultative de la Boulangère d'Audun-le-Tiche (« O PÉTRIN D'AUDUN ») : 3 mirabelles lâchées par les Guêpes. */
+export interface BoulangerieQuest {
+  stage: QuestStage;
+  /**
+   * 0 = pas commencée
+   * 1 = acceptée : rapporter les mirabelles (leur nombre se lit dans le Sac)
+   * 2 = rendue : Tarte aux mirabelles reçue (`stage: "done"`)
+   */
+  step: 0 | 1 | 2;
+}
+
+/** Quête facultative du Glacier de Port de Sóller (stand « Gelats Sóller ») : chasser 2 Touristes de sa terrasse. */
+export interface GlacierQuest {
+  stage: QuestStage;
+  /**
+   * 0 = pas commencée
+   * 1 = acceptée : Touristes comptés APRÈS l'acceptation (`touristes`)
+   * 2 = rendue : Glace à l'orange reçue (`stage: "done"`)
+   */
+  step: 0 | 1 | 2;
+  /** Touristes chassés depuis l'acceptation, de 0 à `GLACIER_TOURISTES`. */
+  touristes: number;
+}
+
+/** Mirabelles à rapporter à la Boulangère. */
+export const BOULANGERIE_MIRABELLES = 3;
+/** Touristes à chasser de la terrasse du Glacier. */
+export const GLACIER_TOURISTES = 2;
+
+/** Nombre de Kehrbots et de Chariots fous à chatouiller pour « nettoyer » DLR (= points d'apparition de `Dlr.ts`). */
+export const DLR_KEHRBOTS = 4;
+export const DLR_CHARIOTS = 2;
 
 export type MapId =
   | "guilis"
@@ -47,7 +154,32 @@ export type MapId =
   | "esigelecHall"
   | "devoirSurveille"
   | "boucherie"
-  | "rotomagus";
+  | "rotomagus"
+  | "luxembourg"
+  | "clausenBar"
+  | "appartementMiteux"
+  | "appartementMiteuxChambre"
+  | "dlr"
+  | "laboMecatronique"
+  | "airbnbHumide"
+  | "audun"
+  | "hallImmeuble"
+  | "dernierAppartement"
+  | "carrefour"
+  | "soller"
+  | "hotelSoller"
+  | "chambre44"
+  | "restaurantPaella"
+  | "moselle"
+  | "salonMoselle"
+  | "jardinMoselle"
+  | "couloirMoselle"
+  | "chambreCouple"
+  | "chambrePoulpette"
+  | "deuxiemeChambre"
+  | "bureauMoselle"
+  | "salleDeBain"
+  | "boulangerieAudun";
 
 export interface SaveData {
   version: number;
@@ -55,7 +187,24 @@ export interface SaveData {
   player: { x: number; y: number; hp: number; level: number; xp: number };
   inventory: Inventory;
   house: { level: number };
-  quests: { welcome: WelcomeQuest; voyage: VoyageQuest; capNormandie: NormandyQuest };
+  quests: {
+    welcome: WelcomeQuest;
+    voyage: VoyageQuest;
+    capNormandie: NormandyQuest;
+    capLuxembourg: LuxembourgQuest;
+    capDlr: DlrQuest;
+    capAudun: AudunQuest;
+    capMajorque: MajorqueQuest;
+    capMoselle: MoselleQuest;
+    boulangerie: BoulangerieQuest;
+    glacier: GlacierQuest;
+  };
+  /**
+   * Objets légendaires déjà installés dans la maison de la Moselle (voir
+   * `world/MaisonObjets.ts`). Un objet posé a quitté le Sac : il n'y est
+   * jamais, y compris après chargement (voir `sanitize`).
+   */
+  maisonObjets: ItemId[];
   /** Clé « carte:index » -> date de cueillette (epoch ms) : une ressource prise ne repousse plus. */
   nodesTaken: Record<string, number>;
   /**
@@ -80,7 +229,7 @@ export const SAVE_STORAGE_KEY = "poulpette_save";
 const STORAGE_KEY = SAVE_STORAGE_KEY;
 
 /** Version courante du format de sauvegarde. */
-export const SAVE_VERSION = 8;
+export const SAVE_VERSION = 14;
 
 /**
  * Migrations : à chaque changement de format, ajouter une entrée
@@ -234,7 +383,90 @@ const MIGRATIONS: Record<number, Migration> = {
   // déjà step jusqu'à 4, une sauvegarde v7 reste donc valide telle quelle ;
   // ce bump documente le changement de format conformément à la convention
   // du projet.
-  7: (old) => ({ ...old, version: 8 })
+  7: (old) => ({ ...old, version: 8 }),
+  // v8 -> v9 : nouvelle quête « Cap sur le Luxembourg » (suite de la scène du
+  // Rotomagus, voir GAME_DESIGN.md section 6). Les nouvelles cartes
+  // (luxembourg, clausenBar, appartementMiteux, appartementMiteuxChambre) et
+  // le nouvel objet de quête (cle_appartement) n'ont pas besoin de migration :
+  // une valeur de `MapId`/`ItemId` de plus est un ajout pur, et `sanitize()`
+  // les accepte déjà (même précédent que la Boucherie et le Rotomagus).
+  8: (old) => ({
+    ...old,
+    version: 9,
+    quests: {
+      ...((old.quests ?? {}) as Record<string, unknown>),
+      capLuxembourg: { stage: "none", step: 0 }
+    }
+  }),
+  // v9 -> v10 : nouvelle quête « Cap sur DLR » (suite de « Cap sur le
+  // Luxembourg », voir GAME_DESIGN.md section 6). Les nouvelles cartes (dlr,
+  // laboMecatronique, airbnbHumide) et les nouveaux objets (cle_airbnb,
+  // pc_minecraft) n'ont pas besoin de migration : ajouts purs de `MapId` et
+  // d'`ItemId`, `sanitize()` itère sur `ITEMS` et accepte les cartes connues.
+  // Le déblocage de DLR sur la carte du monde (`capLuxembourg.step >= 5`) et
+  // celui de la porte de l'AirBnb humide (`cle_airbnb` en inventaire) sont
+  // dérivés au chargement : aucun champ de plus.
+  9: (old) => ({
+    ...old,
+    version: 10,
+    quests: {
+      ...((old.quests ?? {}) as Record<string, unknown>),
+      capDlr: { stage: "none", step: 0, kehrbots: 0, chariots: 0 }
+    }
+  }),
+  // v10 -> v11 : nouvelles quêtes « Cap sur Audun-le-Tiche » et « Cap sur
+  // Majorque » (suite de « Cap sur DLR », voir GAME_DESIGN.md section 6). Les
+  // nouvelles cartes et les nouveaux objets (cle_boite_aux_lettres,
+  // lettre_hotel_soller, plant_tomate_cerise, paella_poulet) sont des ajouts
+  // purs de `MapId`/`ItemId`. Le déblocage d'Audun-le-Tiche
+  // (`capDlr.step >= 5`) et de Port de Sóller (`capAudun.step >= 3`) sur la
+  // carte du monde est dérivé au chargement : aucun champ de plus.
+  10: (old) => ({
+    ...old,
+    version: 11,
+    quests: {
+      ...((old.quests ?? {}) as Record<string, unknown>),
+      capAudun: { stage: "none", step: 0 },
+      capMajorque: { stage: "none", step: 0 }
+    }
+  }),
+  // v11 -> v12 : nouvelle quête « Cap sur la Moselle » (dernière carte, fin du
+  // jeu, voir GAME_DESIGN.md section 6). Les neuf nouvelles cartes sont des
+  // ajouts purs de `MapId`. L'arrêt de bus de la Moselle (`capMoselle.step >= 2`),
+  // la destination de la carte du monde et l'absence de Petit-Choupisson à
+  // Belval (`capMajorque.step >= 5`) sont dérivés au chargement : aucun champ
+  // de plus. Les anciennes sauvegardes (écran de fin provisoire) ne reçoivent
+  // que la valeur par défaut : décision de l'utilisateur (reset des sauvegardes de test).
+  11: (old) => ({
+    ...old,
+    version: 12,
+    quests: {
+      ...((old.quests ?? {}) as Record<string, unknown>),
+      capMoselle: { stage: "none", step: 0 }
+    }
+  }),
+  // v12 -> v13 : les objets légendaires peuvent être installés dans la maison
+  // de la Moselle (`maisonObjets`, liste d'identifiants d'objets). Aucun objet
+  // posé pour les sauvegardes existantes : tout est encore dans le Sac.
+  12: (old) => ({
+    ...old,
+    version: 13,
+    maisonObjets: []
+  }),
+  // v13 -> v14 : deux quêtes facultatives (boulangerie d'Audun-le-Tiche,
+  // stand de glace de Port de Sóller). Les nouveaux objets (mirabelle,
+  // tarte_mirabelle, glace_orange) et la nouvelle carte (boulangerieAudun) sont
+  // des ajouts purs d'`ItemId`/`MapId`. Aucune quête commencée pour les
+  // sauvegardes existantes.
+  13: (old) => ({
+    ...old,
+    version: 14,
+    quests: {
+      ...((old.quests ?? {}) as Record<string, unknown>),
+      boulangerie: { stage: "none", step: 0 },
+      glacier: { stage: "none", step: 0, touristes: 0 }
+    }
+  })
 };
 
 /**
@@ -288,6 +520,135 @@ function sanitizeCapNormandie(v: Record<string, unknown>): NormandyQuest {
   return { stage, step: step as 0 | 1 | 2 | 3 | 4 };
 }
 
+/** Quête « Cap sur le Luxembourg » : l'étape doit rester cohérente avec l'état. */
+function sanitizeCapLuxembourg(v: Record<string, unknown>): LuxembourgQuest {
+  const stage = sanitizeStage(v.stage);
+  let step = clampInt(v.step, 0, 5, 0);
+  if (stage === "none") step = 0;
+  else if (stage === "active" && step === 0) step = 1;
+  else if (stage === "done") step = 5;
+  return { stage, step: step as 0 | 1 | 2 | 3 | 4 | 5 };
+}
+
+/** Quête « Cap sur DLR » : étape et compteurs doivent rester cohérents avec l'état. */
+function sanitizeCapDlr(v: Record<string, unknown>): DlrQuest {
+  const stage = sanitizeStage(v.stage);
+  let step = clampInt(v.step, 0, 5, 0);
+  if (stage === "none") step = 0;
+  else if (stage === "active" && step === 0) step = 1;
+  else if (stage === "done") step = 5;
+  let kehrbots = clampInt(v.kehrbots, 0, DLR_KEHRBOTS, 0);
+  let chariots = clampInt(v.chariots, 0, DLR_CHARIOTS, 0);
+  // Compteurs pleins à l'étape 2 : la carte est nettoyée (étape 3), sinon la quête resterait bloquée
+  if (stage === "active" && step === 2 && kehrbots >= DLR_KEHRBOTS && chariots >= DLR_CHARIOTS) step = 3;
+  // La carte nettoyée (étape 3 et suivantes) a forcément ses compteurs pleins.
+  if (stage === "none") {
+    kehrbots = 0;
+    chariots = 0;
+  } else if (step >= 3) {
+    kehrbots = DLR_KEHRBOTS;
+    chariots = DLR_CHARIOTS;
+  }
+  return { stage, step: step as 0 | 1 | 2 | 3 | 4 | 5, kehrbots, chariots };
+}
+
+/** Quête « Cap sur Audun-le-Tiche » : l'étape doit rester cohérente avec l'état. */
+function sanitizeCapAudun(v: Record<string, unknown>): AudunQuest {
+  const stage = sanitizeStage(v.stage);
+  let step = clampInt(v.step, 0, 4, 0);
+  if (stage === "none") step = 0;
+  else if (stage === "active" && step === 0) step = 1;
+  else if (stage === "done" || step === 4) {
+    // L'étape 4 n'existe qu'une fois la quête terminée (bus de la lettre).
+    return { stage: "done", step: 4 };
+  }
+  return { stage, step: step as 0 | 1 | 2 | 3 | 4 };
+}
+
+/** Quête « Cap sur Majorque » : l'étape doit rester cohérente avec l'état. */
+function sanitizeCapMajorque(v: Record<string, unknown>): MajorqueQuest {
+  const stage = sanitizeStage(v.stage);
+  let step = clampInt(v.step, 0, 5, 0);
+  if (stage === "none") step = 0;
+  else if (stage === "active" && step === 0) step = 1;
+  else if (stage === "done" || step >= 4) {
+    // 4 = retrouvailles faites, 5 = fin du fondu : dans les deux cas la quête est close.
+    return { stage: "done", step: 5 };
+  }
+  return { stage, step: step as 0 | 1 | 2 | 3 | 4 | 5 };
+}
+
+/** Quête « Cap sur la Moselle » : l'étape doit rester cohérente avec l'état. */
+function sanitizeCapMoselle(v: Record<string, unknown>): MoselleQuest {
+  const stage = sanitizeStage(v.stage);
+  let step = clampInt(v.step, 0, 2, 0);
+  if (stage === "none") step = 0;
+  else if (stage === "active" && step === 0) step = 1;
+  else if (stage === "done" || step === 2) {
+    // L'étape 2 n'existe qu'une fois la fin vue : la quête est alors terminée.
+    return { stage: "done", step: 2 };
+  }
+  return { stage, step: step as 0 | 1 | 2 };
+}
+
+/** Quête de la Boulangère : étape et état cohérents (rendue = terminée). */
+function sanitizeBoulangerie(v: Record<string, unknown>): BoulangerieQuest {
+  const stage = sanitizeStage(v.stage);
+  let step = clampInt(v.step, 0, 2, 0);
+  if (stage === "none") step = 0;
+  else if (stage === "active" && step === 0) step = 1;
+  else if (stage === "done" || step === 2) return { stage: "done", step: 2 };
+  return { stage, step: step as 0 | 1 | 2 };
+}
+
+/** Quête du Glacier : étape, état et compteur de Touristes cohérents (rendue = terminée, compteur plein). */
+function sanitizeGlacier(v: Record<string, unknown>): GlacierQuest {
+  const stage = sanitizeStage(v.stage);
+  let step = clampInt(v.step, 0, 2, 0);
+  const touristes = clampInt(v.touristes, 0, GLACIER_TOURISTES, 0);
+  if (stage === "none") return { stage, step: 0, touristes: 0 };
+  if (stage === "done" || step === 2) return { stage: "done", step: 2, touristes: GLACIER_TOURISTES };
+  if (step === 0) step = 1;
+  return { stage, step: step as 0 | 1 | 2, touristes };
+}
+
+/** Cartes connues de la sauvegarde (hors « guilis », valeur de repli). */
+const KNOWN_MAPS: ReadonlySet<string> = new Set<MapId>([
+  "dodo",
+  "maison",
+  "normandie",
+  "appartement",
+  "esigelecHall",
+  "devoirSurveille",
+  "boucherie",
+  "rotomagus",
+  "luxembourg",
+  "clausenBar",
+  "appartementMiteux",
+  "appartementMiteuxChambre",
+  "dlr",
+  "laboMecatronique",
+  "airbnbHumide",
+  "audun",
+  "hallImmeuble",
+  "dernierAppartement",
+  "carrefour",
+  "soller",
+  "hotelSoller",
+  "chambre44",
+  "restaurantPaella",
+  "moselle",
+  "salonMoselle",
+  "jardinMoselle",
+  "couloirMoselle",
+  "chambreCouple",
+  "chambrePoulpette",
+  "deuxiemeChambre",
+  "bureauMoselle",
+  "salleDeBain",
+  "boulangerieAudun"
+]);
+
 /**
  * Ne garde que les entrées « clé -> date » valides. Une date future (horloge
  * de l'appareil reculée) est ramenée à maintenant plutôt que supprimée : ces
@@ -319,14 +680,32 @@ function sanitize(data: Record<string, unknown>): SaveData {
   const rawInv = (data.inventory ?? {}) as Record<string, unknown>;
   const inventory: Inventory = {};
   for (const id of Object.keys(ITEMS) as ItemId[]) {
-    const n = clampInt(rawInv[id], 0, STACK_MAX, 0);
+    // Un objet unique ne dépasse jamais 1 (répare aussi une veste déjà empilée par un ancien chargement)
+    const n = clampInt(rawInv[id], 0, ITEMS[id].unique ? 1 : STACK_MAX, 0);
     if (n > 0) inventory[id] = n;
+  }
+  // Objets posés dans la maison : identifiants connus et posables, sans doublon.
+  // Un objet posé n'est plus dans le Sac (il ne peut pas être à deux endroits).
+  const rawPlaced = Array.isArray(data.maisonObjets) ? data.maisonObjets : [];
+  const maisonObjets: ItemId[] = [];
+  for (const id of MAISON_OBJET_IDS) {
+    if (rawPlaced.includes(id)) {
+      maisonObjets.push(id);
+      delete inventory[id];
+    }
   }
 
   const quests = (data.quests ?? {}) as Record<string, unknown>;
   const w = (quests.welcome ?? {}) as Record<string, unknown>;
   const v = (quests.voyage ?? {}) as Record<string, unknown>;
   const cn = (quests.capNormandie ?? {}) as Record<string, unknown>;
+  const cl = (quests.capLuxembourg ?? {}) as Record<string, unknown>;
+  const cd = (quests.capDlr ?? {}) as Record<string, unknown>;
+  const ca = (quests.capAudun ?? {}) as Record<string, unknown>;
+  const cm = (quests.capMajorque ?? {}) as Record<string, unknown>;
+  const cmo = (quests.capMoselle ?? {}) as Record<string, unknown>;
+  const qb = (quests.boulangerie ?? {}) as Record<string, unknown>;
+  const qg = (quests.glacier ?? {}) as Record<string, unknown>;
 
   const f = (data.flags ?? {}) as Record<string, unknown>;
   const talkedTo = Array.isArray(f.talkedTo)
@@ -341,17 +720,7 @@ function sanitize(data: Record<string, unknown>): SaveData {
 
   return {
     version: SAVE_VERSION,
-    currentMap:
-      currentMap === "dodo" ||
-      currentMap === "maison" ||
-      currentMap === "normandie" ||
-      currentMap === "appartement" ||
-      currentMap === "esigelecHall" ||
-      currentMap === "devoirSurveille" ||
-      currentMap === "boucherie" ||
-      currentMap === "rotomagus"
-        ? currentMap
-        : "guilis",
+    currentMap: typeof currentMap === "string" && KNOWN_MAPS.has(currentMap) ? (currentMap as MapId) : "guilis",
     player: {
       x: asNumber(p.x, 20 * 32),
       y: asNumber(p.y, 14 * 32),
@@ -369,8 +738,16 @@ function sanitize(data: Record<string, unknown>): SaveData {
         shells: clampInt(w.shells, 0, 3, 0)
       },
       voyage: sanitizeVoyage(v),
-      capNormandie: sanitizeCapNormandie(cn)
+      capNormandie: sanitizeCapNormandie(cn),
+      capLuxembourg: sanitizeCapLuxembourg(cl),
+      capDlr: sanitizeCapDlr(cd),
+      capAudun: sanitizeCapAudun(ca),
+      capMajorque: sanitizeCapMajorque(cm),
+      capMoselle: sanitizeCapMoselle(cmo),
+      boulangerie: sanitizeBoulangerie(qb),
+      glacier: sanitizeGlacier(qg)
     },
+    maisonObjets,
     nodesTaken: sanitizeTimestamps(data.nodesTaken),
     spawnsKilled: sanitizeTimestamps(data.spawnsKilled),
     flags: {

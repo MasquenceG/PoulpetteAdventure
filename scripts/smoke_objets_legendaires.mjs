@@ -11,7 +11,7 @@ const b = await chromium.launch();
 const save = {
   version: 6, currentMap: "guilis",
   player: { x: 704, y: 340, hp: 5, level: 1, xp: 0 },
-  inventory: { coquillage: 3, dst_math: 1, terrine: 1 }, house: { level: 1 },
+  inventory: { beignet: 3, dst_math: 1, terrine: 1 }, house: { level: 1 },
   quests: { welcome: { stage: "done", kills: 3, shells: 3 }, voyage: {} },
   nodesTaken: {}, spawnsKilled: {},
   flags: { talkedTo: [], seenSkillToast: true, boatUnlocked: true, seen: [] },

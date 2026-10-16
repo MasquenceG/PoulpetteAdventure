@@ -13,6 +13,10 @@
 
 import { GAME_VERSION, TILE } from "../game/constants";
 import {
+  BOULANGERIE_MIRABELLES,
+  DLR_CHARIOTS,
+  DLR_KEHRBOTS,
+  GLACIER_TOURISTES,
   SAVE_STORAGE_KEY,
   SAVE_VERSION,
   SaveManager,
@@ -49,6 +53,34 @@ import { EsigelecHallInterior } from "../game/world/EsigelecHallInterior";
 import { DevoirSurveilleInterior } from "../game/world/DevoirSurveilleInterior";
 import { BoucherieInterior } from "../game/world/BoucherieInterior";
 import { RotomagusInterior } from "../game/world/RotomagusInterior";
+import { LuxembourgVille } from "../game/world/LuxembourgVille";
+import { ClausenBarInterior } from "../game/world/ClausenBarInterior";
+import { AppartementMiteuxInterior } from "../game/world/AppartementMiteuxInterior";
+import { AppartementMiteuxChambreInterior } from "../game/world/AppartementMiteuxChambreInterior";
+import { Dlr } from "../game/world/Dlr";
+import { LaboMecatroniqueInterior } from "../game/world/LaboMecatroniqueInterior";
+import { AirbnbHumideInterior } from "../game/world/AirbnbHumideInterior";
+import { Audun } from "../game/world/Audun";
+import { BoulangerieAudunInterior } from "../game/world/BoulangerieAudunInterior";
+import { ImmeubleAudunInterior } from "../game/world/ImmeubleAudunInterior";
+import { DernierAppartementInterior } from "../game/world/DernierAppartementInterior";
+import { CarrefourInterior } from "../game/world/CarrefourInterior";
+import { Soller } from "../game/world/Soller";
+import { HotelSollerInterior } from "../game/world/HotelSollerInterior";
+import { Chambre44Interior } from "../game/world/Chambre44Interior";
+import { RestaurantPaellaInterior } from "../game/world/RestaurantPaellaInterior";
+import { Moselle } from "../game/world/Moselle";
+import { MAISON_OBJET_IDS } from "../game/world/MaisonObjets";
+import {
+  BureauMoselleInterior,
+  ChambreCoupleInterior,
+  ChambrePoulpetteInterior,
+  CouloirMoselleInterior,
+  DeuxiemeChambreInterior,
+  JardinMoselleInterior,
+  SalleDeBainInterior,
+  SalonMoselleInterior
+} from "../game/world/MoselleInterieurs";
 
 // ------------------------------------------------------------------ données
 
@@ -76,7 +108,32 @@ const MAP_NAMES: Record<MapId, string> = {
   esigelecHall: "Hall d'entrée (ESIGELEC)",
   devoirSurveille: "Devoir surveillé",
   boucherie: "Boucherie de Yoann",
-  rotomagus: "Rotomagus"
+  rotomagus: "Rotomagus",
+  luxembourg: "Luxembourg-Ville",
+  clausenBar: "Clausen",
+  appartementMiteux: "Appartement miteux",
+  appartementMiteuxChambre: "Chambre (Appartement miteux)",
+  dlr: "DLR (Allemagne)",
+  laboMecatronique: "Laboratoire mécatronique",
+  airbnbHumide: "AirBnb humide",
+  audun: "Audun-le-Tiche",
+  hallImmeuble: "Entrée de l'immeuble",
+  dernierAppartement: "Dernier appartement",
+  carrefour: "Carrefour",
+  soller: "Port de Sóller",
+  hotelSoller: "Hôtel 5 étoiles",
+  chambre44: "Chambre 44",
+  restaurantPaella: "Restaurant de paëlla",
+  boulangerieAudun: "Boulangerie « O PÉTRIN D'AUDUN »",
+  moselle: "Est de la Moselle frontalière",
+  salonMoselle: "Grand salon (Moselle)",
+  jardinMoselle: "Jardin (Moselle)",
+  couloirMoselle: "Couloir de l'étage (Moselle)",
+  chambreCouple: "Chambre de chatChoux et Choupisson",
+  chambrePoulpette: "Chambre de Poulpette",
+  deuxiemeChambre: "Deuxième chambre",
+  bureauMoselle: "Bureau (Moselle)",
+  salleDeBain: "Salle de bain (Moselle)"
 };
 
 const STAGE_NAMES: Record<QuestStage, string> = {
@@ -91,23 +148,88 @@ const VOYAGE_STEPS: Array<[number, string]> = [
   [1, "1 — prendre Le Bato au ponton"],
   [2, "2 — sur l'île du Dodo : chouette + cassonade"],
   [3, "3 — (inutilisée)"],
-  [4, "4 — rapporter la cassonade à la Marmotte"]
+  [4, "4 — rapporter la cassonade à Grosse Marmotte"]
 ];
 
 /** Étapes de « Cap sur la Normandie » (NormandyQuest.step), telles que Game.ts les lit. */
 const CAP_NORMANDIE_STEPS: Array<[number, string]> = [
   [0, "0 — pas commencée"],
-  [1, "1 — souvenir déclenché par la photo, retour voir la Marmotte"],
+  [1, "1 — souvenir déclenché par la photo, retour voir Grosse Marmotte"],
   [2, "2 — Marmotte a révélé la Normandie, Bato débloqué"],
   [3, "3 — note lue à l'appartement, en route pour l'ESIGELEC"],
-  [4, "4 — Geoffrey rencontré, ChatChoux et Choupisson viennent de partir"]
+  [4, "4 — Geoffrey rencontré, chatChoux et Choupisson viennent de partir"]
+];
+
+/** Étapes de « Cap sur le Luxembourg » (LuxembourgQuest.step), telles que Game.ts les lit. */
+const CAP_LUXEMBOURG_STEPS: Array<[number, string]> = [
+  [0, "0 — pas commencée"],
+  [1, "1 — bus pris, arrivée Gare centrale"],
+  [2, "2 — clé de l'appartement trouvée à Clausen"],
+  [3, "3 — note « Stage terminé ! » lue dans la chambre"],
+  [4, "4 — Petit-Choupisson rencontré à Belval"],
+  [5, "5 — de retour à la Gare centrale, choix DLR ouvert"]
+];
+
+/** Étapes de « Cap sur DLR » (DlrQuest.step), telles que Game.ts les lit. */
+const CAP_DLR_STEPS: Array<[number, string]> = [
+  [0, "0 — pas commencée"],
+  [1, "1 — arrivée à DLR (bus)"],
+  [2, "2 — Christof rencontré, il veut la carte nettoyée"],
+  [3, "3 — carte nettoyée (4 Kehrbots + 2 Chariots fous), retour à Christof"],
+  [4, "4 — Christof a révélé Audun-le-Tiche"],
+  [5, "5 — de retour au bus, direction Audun-le-Tiche (Audun apparaît sur la carte du monde)"]
+];
+
+/** Étapes de « Cap sur Audun-le-Tiche » (AudunQuest.step), telles que Game.ts les lit. */
+const CAP_AUDUN_STEPS: Array<[number, string]> = [
+  [0, "0 — pas commencée"],
+  [1, "1 — arrivée à Audun-le-Tiche"],
+  [2, "2 — Propriétaire rencontré, clé de la boîte aux lettres donnée"],
+  [3, "3 — boîte ouverte, lettre lue (Port de Sóller apparaît sur la carte du monde)"],
+  [4, "4 — de retour au bus, direction Majorque"]
+];
+
+/** Étapes de « Cap sur Majorque » (MajorqueQuest.step), telles que Game.ts les lit. */
+const CAP_MAJORQUE_STEPS: Array<[number, string]> = [
+  [0, "0 — pas commencée"],
+  [1, "1 — arrivée à Port de Sóller"],
+  [2, "2 — paëlla prise / scène de la Serveuse vue"],
+  [3, "3 — chambre 44 atteinte"],
+  [4, "4 — Bébé-Poulpette rencontrée (elle disparaît de la chambre)"],
+  [5, "5 — proposition acceptée, fondu lancé (arrivée en Moselle)"]
+];
+
+/** Étapes de « Cap sur la Moselle » (MoselleQuest.step), telles que Game.ts les lit. */
+const CAP_MOSELLE_STEPS: Array<[number, string]> = [
+  [0, "0 — pas commencée"],
+  [1, "1 — arrivée dans l'Est de la Moselle frontalière"],
+  [2, "2 — scène du salon vue, écran « Fin » : l'arrêt de bus est actif"]
+];
+
+/** Étapes de la quête facultative de la Boulangère (BoulangerieQuest.step), telles que Game.ts les lit. */
+const BOULANGERIE_STEPS: Array<[number, string]> = [
+  [0, "0 — pas commencée"],
+  [1, `1 — acceptée : rapporter ${BOULANGERIE_MIRABELLES} mirabelles (lâchées par les Guêpes)`],
+  [2, "2 — rendue : Tarte aux mirabelles reçue"]
+];
+
+/** Étapes de la quête facultative du Glacier (GlacierQuest.step), telles que Game.ts les lit. */
+const GLACIER_STEPS: Array<[number, string]> = [
+  [0, "0 — pas commencée"],
+  [1, `1 — acceptée : chasser ${GLACIER_TOURISTES} Touristes (compteur ci-dessous)`],
+  [2, "2 — rendue : Glace à l'orange reçue"]
 ];
 
 /** PNJ (et étapes de dialogue) mémorisés dans flags.talkedTo. */
 const TALKED_TO: Array<[string, string]> = [
   ["marmotte", "Grosse Marmotte"],
   ["chouette", "Petite chouette qui chante"],
-  ["chouette_intro", "Intro de la chouette (jardin indiqué)"]
+  ["chouette_intro", "Intro de la chouette (jardin indiqué)"],
+  ["dede:bus_unlocked", "Dédé rencontré (bus apparu en Normandie)"],
+  ["christof:met", "Christof rencontré (DLR)"],
+  ["christof:audun", "Christof a révélé Audun-le-Tiche (DLR)"],
+  ["proprietaire", "Propriétaire rencontré (Audun-le-Tiche)"],
+  ["bebe_poulpette", "Bébé-Poulpette retrouvée (Port de Sóller)"]
 ];
 
 /** Messages à usage unique connus (flags.seen). */
@@ -116,9 +238,21 @@ const SEEN_KEYS: Array<[string, string]> = [
   ["map:dodo", "Titre « Île du Dodo »"],
   ["map:maison", "Titre « Maison de Poulpette »"],
   ["map:normandie", "Titre « Normandie »"],
+  ["map:luxembourg", "Titre « Luxembourg-Ville »"],
   ["home:first", "Ambiance de la maison"],
   ["home:upgraded", "Ambiance maison améliorée"],
-  ["boat:depart", "Premier embarquement sur Le Bato"]
+  ["boat:depart", "Premier embarquement sur Le Bato"],
+  ["bus:depart", "Premier embarquement sur le bus"],
+  ["normandie:arrival", "Arrivée en Normandie"],
+  ["luxembourg:arrival", "Arrivée à Luxembourg-Ville"],
+  ["luxembourg:dlr_hint", "Panneau des départs (indice DLR)"],
+  ["map:dlr", "Titre « DLR (Allemagne) »"],
+  ["dlr:arrival", "Arrivée à DLR"],
+  ["map:audun", "Titre « Audun-le-Tiche »"],
+  ["audun_arrivee", "Arrivée à Audun-le-Tiche"],
+  ["map:soller", "Titre « Port de Sóller »"],
+  ["soller_arrivee", "Arrivée à Port de Sóller"],
+  ["map:moselle", "Titre « Est de la Moselle frontalière »"]
 ];
 
 const SOUNDS: SoundId[] = [
@@ -136,7 +270,8 @@ const SOUNDS: SoundId[] = [
   "travel",
   "upgrade",
   "sleep",
-  "defeat"
+  "defeat",
+  "sad"
 ];
 
 const SPEEDS = [0.5, 1, 1.5, 2, 3];
@@ -145,6 +280,8 @@ interface Teleport {
   label: string;
   map: MapId;
   point: () => { x: number; y: number };
+  /** Donne la paëlla : l'Hôtel et la chambre 44 ne s'ouvrent qu'avec elle (voir `Soller.ts::unlockHotel`). */
+  paella?: boolean;
 }
 
 const guilis = new GuilisIsland();
@@ -155,6 +292,31 @@ const esigelecHall = new EsigelecHallInterior();
 const devoirSurveille = new DevoirSurveilleInterior();
 const boucherie = new BoucherieInterior();
 const rotomagus = new RotomagusInterior();
+const luxembourg = new LuxembourgVille();
+const clausenBar = new ClausenBarInterior();
+const appartementMiteux = new AppartementMiteuxInterior();
+const appartementMiteuxChambre = new AppartementMiteuxChambreInterior();
+const dlr = new Dlr();
+const laboMecatronique = new LaboMecatroniqueInterior();
+const airbnbHumide = new AirbnbHumideInterior();
+const audun = new Audun();
+const hallImmeuble = new ImmeubleAudunInterior();
+const dernierAppartement = new DernierAppartementInterior();
+const carrefour = new CarrefourInterior();
+const boulangerie = new BoulangerieAudunInterior();
+const soller = new Soller();
+const hotelSoller = new HotelSollerInterior();
+const chambre44 = new Chambre44Interior();
+const restaurantPaella = new RestaurantPaellaInterior();
+const moselle = new Moselle();
+const salonMoselle = new SalonMoselleInterior();
+const jardinMoselle = new JardinMoselleInterior();
+const couloirMoselle = new CouloirMoselleInterior();
+const chambreCouple = new ChambreCoupleInterior();
+const chambrePoulpette = new ChambrePoulpetteInterior();
+const deuxiemeChambre = new DeuxiemeChambreInterior();
+const bureauMoselle = new BureauMoselleInterior();
+const salleDeBain = new SalleDeBainInterior();
 
 const TELEPORTS: Teleport[] = [
   { label: "Guilis — départ", map: "guilis", point: () => guilis.spawn },
@@ -175,7 +337,57 @@ const TELEPORTS: Teleport[] = [
   },
   { label: "Devoir surveillé — bureau du prof (DST)", map: "devoirSurveille", point: () => ({ x: devoirSurveille.deskPickup.x, y: devoirSurveille.deskPickup.y + TILE }) },
   { label: "Boucherie de Yoann — devant l'étale", map: "boucherie", point: () => boucherie.counterFront },
-  { label: "Rotomagus — entrée", map: "rotomagus", point: () => rotomagus.spawn }
+  { label: "Rotomagus — entrée", map: "rotomagus", point: () => rotomagus.spawn },
+  { label: "Rotomagus — près de Dédé", map: "rotomagus", point: () => ({ x: rotomagus.dedeSpot.x, y: rotomagus.dedeSpot.y + TILE }) },
+  { label: "Normandie — devant le bus", map: "normandie", point: () => ({ x: 48 * TILE + 16, y: 25 * TILE }) },
+  { label: "Luxembourg-Ville — Gare centrale", map: "luxembourg", point: () => luxembourg.spawn },
+  { label: "Luxembourg-Ville — Belval (Petit-Choupisson)", map: "luxembourg", point: () => ({ x: luxembourg.belvalSpot.x, y: luxembourg.belvalSpot.y + TILE }) },
+  { label: "Clausen — devant le comptoir", map: "clausenBar", point: () => clausenBar.counterFront },
+  { label: "Clausen — table du fond (clé)", map: "clausenBar", point: () => ({ x: clausenBar.keyTable.x, y: clausenBar.keyTable.y + TILE }) },
+  { label: "Appartement miteux — entrée", map: "appartementMiteux", point: () => appartementMiteux.spawn },
+  { label: "Chambre — bureau (note)", map: "appartementMiteuxChambre", point: () => ({ x: appartementMiteuxChambre.deskPickup.x, y: appartementMiteuxChambre.deskPickup.y + TILE }) },
+  { label: "DLR — arrêt de bus (arrivée)", map: "dlr", point: () => dlr.spawn },
+  { label: "DLR — devant le labo", map: "dlr", point: () => dlr.buildings.find((b) => b.door === "labo")!.outsideSpawn },
+  { label: "DLR — table de pique-nique (clé)", map: "dlr", point: () => ({ x: dlr.picnicTable.x - TILE, y: dlr.picnicTable.y + TILE }) },
+  { label: "DLR — devant l'AirBnb humide", map: "dlr", point: () => dlr.buildings.find((b) => b.door === "airbnb")!.outsideSpawn },
+  { label: "DLR — route de l'ouest", map: "dlr", point: () => ({ x: 2.5 * TILE, y: 20.5 * TILE }) },
+  { label: "Labo mécatronique — entrée", map: "laboMecatronique", point: () => laboMecatronique.spawn },
+  { label: "Labo mécatronique — près de Christof", map: "laboMecatronique", point: () => ({ x: laboMecatronique.christofSpot.x + TILE, y: laboMecatronique.christofSpot.y }) },
+  { label: "AirBnb humide — entrée", map: "airbnbHumide", point: () => airbnbHumide.spawn },
+  { label: "AirBnb humide — bureau (PC)", map: "airbnbHumide", point: () => ({ x: airbnbHumide.deskPickup.x, y: airbnbHumide.deskPickup.y + TILE }) },
+  { label: "Audun — arrêt de bus (arrivée)", map: "audun", point: () => audun.spawn },
+  { label: "Audun — devant le Dernier appartement", map: "audun", point: () => audun.buildings.find((b) => b.door === "dernierAppartement")!.outsideSpawn },
+  { label: "Audun — devant le Carrefour", map: "audun", point: () => audun.buildings.find((b) => b.door === "carrefour")!.outsideSpawn },
+  { label: "Audun — verger de mirabelliers", map: "audun", point: () => ({ x: 7.5 * TILE, y: 14.5 * TILE }) },
+  { label: "Entrée de l'immeuble — hall", map: "hallImmeuble", point: () => hallImmeuble.spawn },
+  { label: "Entrée de l'immeuble — boîtes aux lettres", map: "hallImmeuble", point: () => ({ x: hallImmeuble.mailboxes.x, y: hallImmeuble.mailboxes.y - TILE }) },
+  { label: "Entrée de l'immeuble — ascenseur en panne", map: "hallImmeuble", point: () => ({ x: hallImmeuble.elevator.x, y: hallImmeuble.elevator.y + TILE }) },
+  { label: "Dernier appartement — entrée", map: "dernierAppartement", point: () => dernierAppartement.spawn },
+  { label: "Dernier appartement — près du Propriétaire", map: "dernierAppartement", point: () => ({ x: dernierAppartement.proprietaireSpot.x, y: dernierAppartement.proprietaireSpot.y + 2 * TILE }) },
+  { label: "Carrefour — entrée", map: "carrefour", point: () => carrefour.spawn },
+  { label: "Carrefour — rayon jardinerie", map: "carrefour", point: () => ({ x: carrefour.garden.x, y: carrefour.garden.y + TILE }) },
+  { label: "Audun — devant la boulangerie", map: "audun", point: () => audun.buildings.find((b) => b.door === "boulangerie")!.outsideSpawn },
+  { label: "Boulangerie — devant le comptoir", map: "boulangerieAudun", point: () => ({ x: boulangerie.boulangereSpot.x, y: boulangerie.boulangereSpot.y + 2 * TILE }) },
+  { label: "Sóller — arrêt de bus (arrivée)", map: "soller", point: () => soller.spawn },
+  { label: "Sóller — terrasse du Glacier (stand de glace)", map: "soller", point: () => ({ x: soller.stand.x, y: soller.stand.bottom + 0.6 * TILE }) },
+  { label: "Sóller — devant l'Hôtel", map: "soller", point: () => soller.buildings.find((b) => b.door === "hotel")!.outsideSpawn, paella: true },
+  { label: "Sóller — devant le Restaurant", map: "soller", point: () => soller.buildings.find((b) => b.door === "restaurant")!.outsideSpawn },
+  { label: "Sóller — plage (près des Méduses)", map: "soller", point: () => ({ x: 16.5 * TILE, y: 22.5 * TILE }) },
+  { label: "Hôtel — hall (entrée)", map: "hotelSoller", point: () => hotelSoller.spawn, paella: true },
+  { label: "Chambre 44 — entrée", map: "chambre44", point: () => chambre44.spawn, paella: true },
+  { label: "Restaurant — près de la paëlla", map: "restaurantPaella", point: () => ({ x: restaurantPaella.paellaTable.x, y: restaurantPaella.paellaTable.y + 2 * TILE }) },
+  { label: "Moselle — arrivée (chemin de l'ouest)", map: "moselle", point: () => moselle.spawn },
+  { label: "Moselle — devant la maison", map: "moselle", point: () => moselle.house.outsideSpawn },
+  { label: "Moselle — arrêt de bus", map: "moselle", point: () => ({ x: moselle.busSpot.x, y: moselle.busSpot.y - TILE }) },
+  { label: "Salon — entrée", map: "salonMoselle", point: () => salonMoselle.spawn },
+  { label: "Salon — près de chatChoux et Choupisson", map: "salonMoselle", point: () => ({ x: salonMoselle.chatchouxSpot.x + TILE / 2, y: salonMoselle.chatchouxSpot.y + TILE }) },
+  { label: "Jardin — entrée", map: "jardinMoselle", point: () => jardinMoselle.spawn },
+  { label: "Couloir de l'étage — escalier", map: "couloirMoselle", point: () => couloirMoselle.spawn },
+  { label: "Chambre du couple — près de Bébé-Poulpette", map: "chambreCouple", point: () => ({ x: chambreCouple.bebeSpot.x, y: chambreCouple.bebeSpot.y + 2 * TILE }) },
+  { label: "Chambre de Poulpette — entrée", map: "chambrePoulpette", point: () => chambrePoulpette.spawn },
+  { label: "Deuxième chambre — près de Petit-Choupisson", map: "deuxiemeChambre", point: () => ({ x: deuxiemeChambre.petitSpot.x, y: deuxiemeChambre.petitSpot.y + 2 * TILE }) },
+  { label: "Bureau — entrée", map: "bureauMoselle", point: () => bureauMoselle.spawn },
+  { label: "Salle de bain — entrée", map: "salleDeBain", point: () => salleDeBain.spawn }
 ];
 
 // ------------------------------------------------------------------- état
@@ -430,6 +642,103 @@ function syncCapNormandie(): void {
   else if (cn.step === 0) cn.step = 1;
 }
 
+/**
+ * Cohérence état/étape de « Cap sur le Luxembourg », comme Game.ts la lit.
+ * Le Luxembourg apparaît sur la carte du monde une fois Dédé rencontré
+ * (flags.talkedTo, pas une étape de cette quête — rien à répliquer ici).
+ */
+function syncCapLuxembourg(): void {
+  const cl = data.quests.capLuxembourg;
+  if (cl.stage === "none") cl.step = 0;
+  else if (cl.stage === "done") cl.step = 5;
+  else if (cl.step === 0) cl.step = 1;
+}
+
+/**
+ * Cohérence état/étape de « Cap sur DLR », comme Game.ts la lit. DLR apparaît
+ * sur la carte du monde dès que « Cap sur le Luxembourg » est à l'étape 5
+ * (calculé au chargement par Game.enterMap) ; la carte nettoyée (étape 3 et
+ * suivantes) a ses compteurs pleins, comme `sanitizeCapDlr`.
+ */
+function syncCapDlr(): void {
+  const cd = data.quests.capDlr;
+  if (cd.stage === "none") {
+    cd.step = 0;
+    cd.kehrbots = 0;
+    cd.chariots = 0;
+    return;
+  }
+  if (cd.stage === "done") cd.step = 5;
+  else if (cd.step === 0) cd.step = 1;
+  // Étape 2 avec compteurs pleins : la carte est nettoyée (étape 3), comme `sanitizeCapDlr`
+  if (cd.step === 2 && cd.kehrbots >= DLR_KEHRBOTS && cd.chariots >= DLR_CHARIOTS) cd.step = 3;
+  if (cd.step >= 3) {
+    cd.kehrbots = DLR_KEHRBOTS;
+    cd.chariots = DLR_CHARIOTS;
+  }
+}
+
+/**
+ * Cohérence état/étape de « Cap sur Audun-le-Tiche », comme `sanitizeCapAudun`
+ * et Game.ts la lisent : la clé de la boîte aux lettres est dans le sac dès
+ * l'étape 2, la lettre de l'hôtel dès l'étape 3 (Game.ts les redonne au
+ * chargement). Port de Sóller apparaît sur la carte du monde à l'étape 3.
+ */
+function syncCapAudun(): void {
+  const ca = data.quests.capAudun;
+  if (ca.stage === "none") ca.step = 0;
+  else if (ca.stage === "done") ca.step = 4;
+  else if (ca.step === 0) ca.step = 1;
+  if (ca.step >= 2) data.inventory.cle_boite_aux_lettres = 1;
+  if (ca.step >= 3) data.inventory.lettre_hotel_soller = 1;
+}
+
+/** Cohérence état/étape de « Cap sur Majorque » (Bébé-Poulpette disparaît dès l'étape 4). */
+function syncCapMajorque(): void {
+  const cm = data.quests.capMajorque;
+  if (cm.stage === "none") cm.step = 0;
+  else if (cm.stage === "done") cm.step = 5;
+  else if (cm.step === 0) cm.step = 1;
+  // La paëlla ouvre l'Hôtel (Soller.ts::unlockHotel) : elle est dans le Sac dès l'étape 2.
+  if (cm.stage === "done" || cm.step >= 2) data.inventory.paella_poulet = 1;
+}
+
+/**
+ * Cohérence état/étape de « Cap sur la Moselle », comme `sanitizeCapMoselle` et
+ * Game.ts la lisent : l'arrêt de bus et la destination de la carte du monde
+ * n'existent qu'à l'étape 2 (calculé au chargement par Game.ts).
+ */
+function syncCapMoselle(): void {
+  const cmo = data.quests.capMoselle;
+  if (cmo.stage === "none") cmo.step = 0;
+  else if (cmo.stage === "done") cmo.step = 2;
+  else if (cmo.step === 0) cmo.step = 1;
+  else if (cmo.step === 2) cmo.stage = "done";
+}
+
+/** Cohérence de la quête de la Boulangère, comme `sanitizeBoulangerie` : rendue = terminée (étape 2). */
+function syncBoulangerie(): void {
+  const q = data.quests.boulangerie;
+  if (q.stage === "none") q.step = 0;
+  else if (q.stage === "done") q.step = 2;
+  else if (q.step === 0) q.step = 1;
+  else if (q.step === 2) q.stage = "done";
+}
+
+/** Cohérence de la quête du Glacier, comme `sanitizeGlacier` : rendue = terminée, compteur plein. */
+function syncGlacier(): void {
+  const q = data.quests.glacier;
+  if (q.stage === "none") {
+    q.step = 0;
+    q.touristes = 0;
+    return;
+  }
+  if (q.stage === "done") q.step = 2;
+  else if (q.step === 0) q.step = 1;
+  else if (q.step === 2) q.stage = "done";
+  if (q.step === 2) q.touristes = GLACIER_TOURISTES;
+}
+
 function addUnique(list: string[], ...keys: string[]): void {
   for (const k of keys) if (!list.includes(k)) list.push(k);
 }
@@ -439,6 +748,7 @@ function teleport(t: Teleport): void {
   data.currentMap = t.map;
   data.player.x = p.x;
   data.player.y = p.y;
+  if (t.paella) data.inventory.paella_poulet = 1;
 }
 
 // ---------------------------------------------------------------- scénarios
@@ -463,7 +773,6 @@ function tutorialDone(d: SaveData): void {
   addUnique(d.flags.talkedTo, "marmotte");
   addUnique(d.flags.seen, "map:guilis");
   d.inventory.beignet = 2;
-  d.inventory.coquillage = 3;
   d.player.hp = maxHpOf(d);
 }
 
@@ -471,6 +780,57 @@ function placeAt(d: SaveData, map: MapId, p: { x: number; y: number }): void {
   d.currentMap = map;
   d.player.x = p.x;
   d.player.y = p.y;
+}
+
+/**
+ * Base commune aux scénarios « Cap sur le Luxembourg » : tout l'arc de
+ * Normandie déjà bouclé (DST de math, terrine, Geoffrey, Dédé — donc le bus
+ * débloqué), niveau 6. Chaque scénario ajoute ensuite sa propre étape.
+ */
+function luxembourgReady(d: SaveData): void {
+  tutorialDone(d);
+  d.quests.voyage = { stage: "done", step: 4, gloutonets: 0, cassonade: 3 };
+  d.quests.capNormandie = { stage: "active", step: 4 };
+  d.player.level = 6;
+  d.player.xp = xpForLevel(6);
+  d.flags.boatUnlocked = true;
+  d.inventory.dst_math = 1;
+  d.inventory.terrine = 1;
+  addUnique(d.flags.talkedTo, "chouette", "chouette_intro", "dede:bus_unlocked");
+  addUnique(
+    d.flags.seen,
+    "boat:depart",
+    "map:dodo",
+    "map:maison",
+    "home:first",
+    "marmotte:photo_hint",
+    "normandie:arrival"
+  );
+  d.player.hp = maxHpOf(d);
+}
+
+/**
+ * Base commune aux scénarios « Cap sur DLR » : tout Luxembourg-Ville bouclé
+ * (clé et veste, panneau des départs lu : « Cap sur le Luxembourg » à
+ * l'étape 5, donc DLR débloquée sur la carte du monde), niveau 6.
+ */
+function dlrReady(d: SaveData): void {
+  luxembourgReady(d);
+  d.quests.capLuxembourg = { stage: "active", step: 5 };
+  d.inventory.cle_appartement = 1;
+  d.inventory.veste_choupisson = 1;
+  addUnique(d.flags.seen, "luxembourg:arrival", "bus:depart", "luxembourg:dlr_hint", "map:luxembourg");
+}
+
+/**
+ * Base commune aux scénarios Audun-le-Tiche / Port de Sóller : DLR bouclée
+ * (« Cap sur DLR » terminée, donc Audun-le-Tiche débloquée sur la carte du monde).
+ */
+function audunReady(d: SaveData): void {
+  dlrReady(d);
+  d.quests.capDlr = { stage: "done", step: 5, kehrbots: DLR_KEHRBOTS, chariots: DLR_CHARIOTS };
+  addUnique(d.flags.seen, "map:dlr", "dlr:arrival", "bus:depart");
+  addUnique(d.flags.talkedTo, "christof:met", "christof:audun");
 }
 
 const SCENARIOS: Scenario[] = [
@@ -481,11 +841,10 @@ const SCENARIOS: Scenario[] = [
   },
   {
     label: "🦫 Tutoriel prêt à rendre",
-    hint: "Quête de la Marmotte en cours, 3 Chats + 3 coquillages : il n'y a plus qu'à lui parler.",
+    hint: "Quête de Grosse Marmotte en cours, 3 Chats chatouillés : il n'y a plus qu'à lui parler.",
     build: () => {
       const d = fresh();
       d.quests.welcome = { stage: "active", kills: 3, shells: 3 };
-      d.inventory.coquillage = 3;
       d.player.level = 2;
       d.player.xp = xpForLevel(2);
       d.player.hp = maxHpOf(d);
@@ -497,7 +856,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     label: "⛵ Voyage à lancer",
-    hint: "Tutoriel terminé, niveau 3 : parler à la Marmotte lance « Cap sur l'île du Dodo ».",
+    hint: "Tutoriel terminé, niveau 3 : parler à Grosse Marmotte lance « Cap sur l'île du Dodo ».",
     build: () => {
       const d = fresh();
       tutorialDone(d);
@@ -542,7 +901,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     label: "🖼️ Photo à revoir",
-    hint: "Cap sur l'île du Dodo terminée, indice de la Marmotte déjà donné : taper la photo lance la quête.",
+    hint: "Cap sur l'île du Dodo terminée, indice de Grosse Marmotte déjà donné : taper la photo lance la quête.",
     build: () => {
       const d = fresh();
       tutorialDone(d);
@@ -559,7 +918,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     label: "🌍 Cap sur la Normandie",
-    hint: "Normandie débloquée sur la carte du monde, Poulpette au pied de l'appartement de ChatChoux et Choupisson.",
+    hint: "Normandie débloquée sur la carte du monde, Poulpette au pied de l'appartement de chatChoux et Choupisson.",
     build: () => {
       const d = fresh();
       tutorialDone(d);
@@ -640,7 +999,7 @@ const SCENARIOS: Scenario[] = [
   },
   {
     label: "🧑‍🎓 Geoffrey déjà rencontré",
-    hint: "Poulpette a déjà parlé à Geoffrey : ChatChoux et Choupisson viennent de finir leurs études.",
+    hint: "Poulpette a déjà parlé à Geoffrey : chatChoux et Choupisson viennent de finir leurs études.",
     build: () => {
       const d = fresh();
       tutorialDone(d);
@@ -831,6 +1190,333 @@ const SCENARIOS: Scenario[] = [
     }
   },
   {
+    label: "🚌 Bus débloqué (Normandie)",
+    hint: "Dédé rencontré, bus apparu près du Rotomagus : Luxembourg-Ville débloqué sur la carte du monde.",
+    build: () => {
+      const d = fresh();
+      luxembourgReady(d);
+      placeAt(d, "normandie", { x: 48 * TILE + 16, y: 25 * TILE });
+      return d;
+    }
+  },
+  {
+    label: "🏙️ Arrivée à Luxembourg-Ville",
+    hint: "Bus pris, étape 1 : Poulpette à la Gare centrale, dialogue d'arrivée pas encore vu.",
+    build: () => {
+      const d = fresh();
+      luxembourgReady(d);
+      d.quests.capLuxembourg = { stage: "active", step: 1 };
+      placeAt(d, "luxembourg", luxembourg.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🔑 Clé trouvée (Clausen)",
+    hint: "Étape 2 : la clé de l'appartement miteux est dans le sac, la porte est débloquée.",
+    build: () => {
+      const d = fresh();
+      luxembourgReady(d);
+      d.quests.capLuxembourg = { stage: "active", step: 2 };
+      d.inventory.cle_appartement = 1;
+      d.inventory.veste_choupisson = 1;
+      addUnique(d.flags.seen, "luxembourg:arrival");
+      placeAt(d, "clausenBar", clausenBar.counterFront);
+      return d;
+    }
+  },
+  {
+    label: "📝 Note lue (Appartement miteux)",
+    hint: "Étape 3 : la note « Stage terminé ! » est lue, Petit-Choupisson devrait apparaître à Belval.",
+    build: () => {
+      const d = fresh();
+      luxembourgReady(d);
+      d.quests.capLuxembourg = { stage: "active", step: 3 };
+      d.inventory.cle_appartement = 1;
+      d.inventory.veste_choupisson = 1;
+      addUnique(d.flags.seen, "luxembourg:arrival");
+      placeAt(d, "luxembourg", { x: luxembourg.belvalSpot.x, y: luxembourg.belvalSpot.y + TILE });
+      return d;
+    }
+  },
+  {
+    label: "🦔 Choix DLR ouvert",
+    hint: "Étape 5 : Petit-Choupisson rencontré, panneau des départs déjà vu — Luxembourg entièrement bouclé.",
+    build: () => {
+      const d = fresh();
+      luxembourgReady(d);
+      d.quests.capLuxembourg = { stage: "active", step: 5 };
+      d.inventory.cle_appartement = 1;
+      d.inventory.veste_choupisson = 1;
+      addUnique(d.flags.seen, "luxembourg:arrival", "bus:depart", "luxembourg:dlr_hint");
+      placeAt(d, "luxembourg", luxembourg.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🏭 Arrivée à DLR",
+    hint: "« Cap sur DLR » étape 1, Poulpette à l'arrêt de bus, dialogue d'arrivée déjà vu.",
+    build: () => {
+      const d = fresh();
+      dlrReady(d);
+      d.quests.capDlr = { stage: "active", step: 1, kehrbots: 0, chariots: 0 };
+      addUnique(d.flags.seen, "map:dlr", "dlr:arrival");
+      placeAt(d, "dlr", dlr.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🔑 Clé de l'AirBnb en poche",
+    hint: "DLR, clé de la table de pique-nique dans le sac (porte de l'AirBnb humide débloquée), devant l'AirBnb.",
+    build: () => {
+      const d = fresh();
+      dlrReady(d);
+      d.quests.capDlr = { stage: "active", step: 1, kehrbots: 0, chariots: 0 };
+      d.inventory.cle_airbnb = 1;
+      addUnique(d.flags.seen, "map:dlr", "dlr:arrival");
+      placeAt(d, "dlr", dlr.buildings.find((b) => b.door === "airbnb")!.outsideSpawn);
+      return d;
+    }
+  },
+  {
+    label: "🤖 Christof rencontré (2 Kehrbots, 1 Chariot)",
+    hint: "« Cap sur DLR » étape 2 : compteurs à 2/4 et 1/2, dans le labo près de Christof.",
+    build: () => {
+      const d = fresh();
+      dlrReady(d);
+      d.quests.capDlr = { stage: "active", step: 2, kehrbots: 2, chariots: 1 };
+      addUnique(d.flags.seen, "map:dlr", "dlr:arrival");
+      addUnique(d.flags.talkedTo, "christof:met");
+      placeAt(d, "laboMecatronique", { x: laboMecatronique.christofSpot.x + TILE, y: laboMecatronique.christofSpot.y });
+      return d;
+    }
+  },
+  {
+    label: "🧹 DLR nettoyée",
+    hint: "Étape 3 : 4 Kehrbots et 2 Chariots fous chatouillés, DLR sans monstres. Il ne reste qu'à parler à Christof.",
+    build: () => {
+      const d = fresh();
+      dlrReady(d);
+      d.quests.capDlr = { stage: "active", step: 3, kehrbots: DLR_KEHRBOTS, chariots: DLR_CHARIOTS };
+      addUnique(d.flags.seen, "map:dlr", "dlr:arrival");
+      addUnique(d.flags.talkedTo, "christof:met");
+      placeAt(d, "laboMecatronique", { x: laboMecatronique.christofSpot.x + TILE, y: laboMecatronique.christofSpot.y });
+      return d;
+    }
+  },
+  {
+    label: "🚍 Direction Audun-le-Tiche",
+    hint: "Étape 4 : Christof a révélé Audun-le-Tiche, Poulpette à l'arrêt de bus de DLR (le bus annonce que la ligne n'est pas ouverte).",
+    build: () => {
+      const d = fresh();
+      dlrReady(d);
+      d.quests.capDlr = { stage: "active", step: 4, kehrbots: DLR_KEHRBOTS, chariots: DLR_CHARIOTS };
+      addUnique(d.flags.seen, "map:dlr", "dlr:arrival", "bus:depart");
+      addUnique(d.flags.talkedTo, "christof:met", "christof:audun");
+      placeAt(d, "dlr", { x: dlr.busSpot.x, y: dlr.busSpot.y - 2 * TILE });
+      return d;
+    }
+  },
+  {
+    label: "🌧️ Arrivée à Audun-le-Tiche",
+    hint: "« Cap sur Audun-le-Tiche » étape 1, Poulpette à l'arrêt de bus, message d'arrivée déjà vu.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "active", step: 1 };
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee");
+      placeAt(d, "audun", audun.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🔑 Clé de la boîte aux lettres",
+    hint: "Étape 2 : Propriétaire rencontré, clé de la boîte aux lettres en poche, devant la boîte.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "active", step: 2 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee");
+      addUnique(d.flags.talkedTo, "proprietaire");
+      placeAt(d, "hallImmeuble", { x: hallImmeuble.mailboxes.x, y: hallImmeuble.mailboxes.y - TILE });
+      return d;
+    }
+  },
+  {
+    label: "✉️ Lettre lue, direction Majorque",
+    hint: "Étape 3 : lettre de l'hôtel dans le sac, Port de Sóller débloqué, Poulpette à l'arrêt de bus d'Audun.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "active", step: 3 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee");
+      addUnique(d.flags.talkedTo, "proprietaire");
+      placeAt(d, "audun", { x: audun.busSpot.x, y: audun.busSpot.y - 2 * TILE });
+      return d;
+    }
+  },
+  {
+    label: "🏖️ À Port de Sóller",
+    hint: "« Cap sur Audun-le-Tiche » terminée, « Cap sur Majorque » étape 1, Poulpette à l'arrêt de bus de Sóller.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.capMajorque = { stage: "active", step: 1 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee");
+      addUnique(d.flags.talkedTo, "proprietaire");
+      placeAt(d, "soller", soller.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🛏️ Devant Bébé-Poulpette",
+    hint: "« Cap sur Majorque » étape 3 : dans la chambre 44, Bébé-Poulpette est là.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.capMajorque = { stage: "active", step: 3 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      d.inventory.paella_poulet = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee");
+      addUnique(d.flags.talkedTo, "proprietaire");
+      placeAt(d, "chambre44", chambre44.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🌿 Arrivée en Moselle",
+    hint: "« Cap sur Majorque » terminée, « Cap sur la Moselle » étape 1 : sur le chemin de l'ouest, la maison à l'est, pas encore d'arrêt de bus.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.capMajorque = { stage: "done", step: 5 };
+      d.quests.capMoselle = { stage: "active", step: 1 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      d.inventory.paella_poulet = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee", "map:moselle");
+      addUnique(d.flags.talkedTo, "proprietaire", "bebe_poulpette");
+      placeAt(d, "moselle", moselle.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🛋️ Devant chatChoux et Choupisson",
+    hint: "« Cap sur la Moselle » étape 1, dans le salon : un tap sur l'un des deux lance la scène finale puis l'écran « Fin ».",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.capMajorque = { stage: "done", step: 5 };
+      d.quests.capMoselle = { stage: "active", step: 1 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      d.inventory.paella_poulet = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee", "map:moselle");
+      addUnique(d.flags.talkedTo, "proprietaire", "bebe_poulpette");
+      placeAt(d, "salonMoselle", { x: salonMoselle.chatchouxSpot.x + TILE / 2, y: salonMoselle.chatchouxSpot.y + TILE });
+      return d;
+    }
+  },
+  {
+    label: "🎬 Fin vue",
+    hint: "« Cap sur la Moselle » terminée (étape 2) : l'arrêt de bus est posé, la Moselle est sur la carte du monde, répliques de boucle. Poulpette est dans le salon.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.capMajorque = { stage: "done", step: 5 };
+      d.quests.capMoselle = { stage: "done", step: 2 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      d.inventory.paella_poulet = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee", "map:moselle");
+      addUnique(d.flags.talkedTo, "proprietaire", "bebe_poulpette");
+      placeAt(d, "salonMoselle", salonMoselle.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🏠 Maison : objets à installer",
+    hint: "Fin vue, dans le salon, les six objets légendaires dans le Sac : silhouettes + « ? » (salon, chambre du couple, bureau, jardin) à toucher.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.capMajorque = { stage: "done", step: 5 };
+      d.quests.capMoselle = { stage: "done", step: 2 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      for (const id of MAISON_OBJET_IDS) d.inventory[id] = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee", "map:moselle");
+      addUnique(d.flags.talkedTo, "proprietaire", "bebe_poulpette");
+      placeAt(d, "salonMoselle", salonMoselle.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🏠 Maison : objets déjà posés",
+    hint: "Fin vue, dans le salon, les six objets déjà installés (absents du Sac) : à toucher pour entendre leur réplique.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.capMajorque = { stage: "done", step: 5 };
+      d.quests.capMoselle = { stage: "done", step: 2 };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      for (const id of MAISON_OBJET_IDS) delete d.inventory[id];
+      d.maisonObjets = [...MAISON_OBJET_IDS];
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee", "map:moselle");
+      addUnique(d.flags.talkedTo, "proprietaire", "bebe_poulpette");
+      placeAt(d, "salonMoselle", salonMoselle.spawn);
+      return d;
+    }
+  },
+  {
+    label: "🥧 Boulangerie : 3 mirabelles à rendre",
+    hint: "Quête facultative de la Boulangère acceptée, 3 mirabelles dans le Sac, devant son comptoir (« O PÉTRIN D'AUDUN »). Un tap la rend : Tarte aux mirabelles.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.boulangerie = { stage: "active", step: 1 };
+      d.inventory.mirabelle = BOULANGERIE_MIRABELLES;
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:boulangerieAudun");
+      addUnique(d.flags.talkedTo, "proprietaire");
+      placeAt(d, "boulangerieAudun", { x: boulangerie.boulangereSpot.x, y: boulangerie.boulangereSpot.y + 2 * TILE });
+      return d;
+    }
+  },
+  {
+    label: "🍨 Glacier : terrasse libérée",
+    hint: "Quête facultative du Glacier acceptée, 2 Touristes déjà chassés, devant le stand « Gelats Sóller ». Un tap la rend : Glace à l'orange.",
+    build: () => {
+      const d = fresh();
+      audunReady(d);
+      d.quests.capAudun = { stage: "done", step: 4 };
+      d.quests.capMajorque = { stage: "active", step: 2 };
+      d.quests.glacier = { stage: "active", step: 1, touristes: GLACIER_TOURISTES };
+      d.inventory.cle_boite_aux_lettres = 1;
+      d.inventory.lettre_hotel_soller = 1;
+      d.inventory.paella_poulet = 1;
+      addUnique(d.flags.seen, "map:audun", "audun_arrivee", "map:soller", "soller_arrivee");
+      addUnique(d.flags.talkedTo, "proprietaire");
+      placeAt(d, "soller", { x: soller.stand.x, y: soller.stand.bottom + 0.6 * TILE });
+      return d;
+    }
+  },
+  {
     label: "🏁 Fin de l'Alpha",
     hint: "Les deux quêtes terminées, niveau max, sac plein.",
     build: () => {
@@ -839,7 +1525,7 @@ const SCENARIOS: Scenario[] = [
       d.player.level = LEVEL_CAP;
       d.player.xp = xpForLevel(LEVEL_CAP);
       d.quests.voyage = { stage: "done", step: 4, gloutonets: 0, cassonade: 3 };
-      for (const id of Object.keys(ITEMS) as ItemId[]) d.inventory[id] = STACK_MAX;
+      for (const id of Object.keys(ITEMS) as ItemId[]) d.inventory[id] = stackCapOf(id);
       d.flags.boatUnlocked = true;
       d.flags.seenSkillToast = true;
       addUnique(d.flags.talkedTo, "chouette", "chouette_intro");
@@ -941,21 +1627,27 @@ function poulpetteCard(): HTMLElement {
   );
 }
 
+/** Plafond d'un objet dans le Sac : 1 pour un objet unique (`ItemDef.unique`), STACK_MAX sinon (voir `items.ts::addItem`). */
+function stackCapOf(id: ItemId): number {
+  return ITEMS[id].unique ? 1 : STACK_MAX;
+}
+
 function bagCard(): HTMLElement {
   const ids = Object.keys(ITEMS) as ItemId[];
   return card(
     "sac",
     "🎒 Sac",
-    ...ids.map((id) =>
-      numberRow(ITEMS[id].name, data.inventory[id] ?? 0, 0, STACK_MAX, (v) => {
+    ...ids.map((id) => {
+      const cap = stackCapOf(id);
+      return numberRow(ITEMS[id].name, data.inventory[id] ?? 0, 0, cap, (v) => {
         if (v > 0) data.inventory[id] = v;
         else delete data.inventory[id];
         markDirty();
-      }, { quick: [["0", 0], ["10", 10], ["99", STACK_MAX]] })
-    ),
+      }, { quick: cap === 1 ? [["0", 0], ["1", 1]] : [["0", 0], ["10", 10], ["99", cap]] });
+    }),
     buttons(
       btn("Tout à 99", () => {
-        for (const id of ids) data.inventory[id] = STACK_MAX;
+        for (const id of ids) data.inventory[id] = stackCapOf(id);
         markDirty();
       }),
       btn("Vider le sac", () => {
@@ -970,6 +1662,13 @@ function questsCard(): HTMLElement {
   const w = data.quests.welcome;
   const v = data.quests.voyage;
   const cn = data.quests.capNormandie;
+  const cl = data.quests.capLuxembourg;
+  const cd = data.quests.capDlr;
+  const ca = data.quests.capAudun;
+  const cm = data.quests.capMajorque;
+  const cmo = data.quests.capMoselle;
+  const qb = data.quests.boulangerie;
+  const qg = data.quests.glacier;
   const stages = Object.entries(STAGE_NAMES) as Array<[QuestStage, string]>;
   return card(
     "quetes",
@@ -984,10 +1683,6 @@ function questsCard(): HTMLElement {
       w.kills = n;
       markDirty();
     }),
-    numberRow("Coquillages", w.shells, 0, 3, (n) => {
-      w.shells = n;
-      markDirty();
-    }, { hint: "Compteur de quête (le Sac est à part)" }),
     buttons(
       btn("Prête à rendre", () => {
         data.quests.welcome = { stage: "active", kills: 3, shells: 3 };
@@ -1028,6 +1723,116 @@ function questsCard(): HTMLElement {
       syncCapNormandie();
       markDirty();
     }),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Cap sur le Luxembourg")),
+    selectRow("État", stages, cl.stage, (s) => {
+      cl.stage = s;
+      syncCapLuxembourg();
+      markDirty();
+    }, "Nécessite d'avoir rencontré Dédé (bus débloqué) pour apparaître en jeu"),
+    selectRow("Étape", CAP_LUXEMBOURG_STEPS, cl.step, (n) => {
+      cl.step = n as 0 | 1 | 2 | 3 | 4 | 5;
+      if (n > 0 && cl.stage === "none") cl.stage = "active";
+      syncCapLuxembourg();
+      markDirty();
+    }, "L'étape 5 fait apparaître DLR sur la carte du monde (depuis Luxembourg-Ville)"),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Cap sur DLR")),
+    selectRow("État", stages, cd.stage, (s) => {
+      cd.stage = s;
+      syncCapDlr();
+      markDirty();
+    }, "Se lance toute seule à l'arrivée à DLR (bus depuis Luxembourg-Ville)"),
+    selectRow("Étape", CAP_DLR_STEPS, cd.step, (n) => {
+      cd.step = n as 0 | 1 | 2 | 3 | 4 | 5;
+      if (n > 0 && cd.stage === "none") cd.stage = "active";
+      syncCapDlr();
+      markDirty();
+    }),
+    numberRow("Kehrbots chatouillés", cd.kehrbots, 0, DLR_KEHRBOTS, (n) => {
+      cd.kehrbots = n;
+      markDirty();
+    }, { hint: "Compteur de quête, de 0 à 4 (rempli d'office à l'étape 3)" }),
+    numberRow("Chariots fous chatouillés", cd.chariots, 0, DLR_CHARIOTS, (n) => {
+      cd.chariots = n;
+      markDirty();
+    }, { hint: "Compteur de quête, de 0 à 2 (rempli d'office à l'étape 3)" }),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Cap sur Audun-le-Tiche")),
+    selectRow("État", stages, ca.stage, (s) => {
+      ca.stage = s;
+      syncCapAudun();
+      markDirty();
+    }, "Se lance toute seule à l'arrivée à Audun-le-Tiche (bus depuis DLR)"),
+    selectRow("Étape", CAP_AUDUN_STEPS, ca.step, (n) => {
+      ca.step = n as 0 | 1 | 2 | 3 | 4;
+      if (n > 0 && ca.stage === "none") ca.stage = "active";
+      syncCapAudun();
+      markDirty();
+    }, "L'étape 2 donne la clé de la boîte aux lettres, l'étape 3 la lettre et débloque Port de Sóller"),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Cap sur Majorque")),
+    selectRow("État", stages, cm.stage, (s) => {
+      cm.stage = s;
+      syncCapMajorque();
+      markDirty();
+    }, "Se lance toute seule à l'arrivée au Port de Sóller (bus depuis Audun-le-Tiche)"),
+    selectRow("Étape", CAP_MAJORQUE_STEPS, cm.step, (n) => {
+      cm.step = n as 0 | 1 | 2 | 3 | 4 | 5;
+      if (n > 0 && cm.stage === "none") cm.stage = "active";
+      syncCapMajorque();
+      markDirty();
+    }, "Bébé-Poulpette disparaît de la chambre 44 dès l'étape 4 ; à l'étape 5, Petit-Choupisson quitte Belval"),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Cap sur la Moselle")),
+    selectRow("État", stages, cmo.stage, (s) => {
+      cmo.stage = s;
+      syncCapMoselle();
+      markDirty();
+    }, "Se lance toute seule au fondu de Bébé-Poulpette (chambre 44) ; terminée = fin vue"),
+    selectRow("Étape", CAP_MOSELLE_STEPS, cmo.step, (n) => {
+      cmo.step = n as 0 | 1 | 2;
+      if (n > 0 && cmo.stage === "none") cmo.stage = "active";
+      syncCapMoselle();
+      markDirty();
+    }, "L'étape 2 pose l'arrêt de bus de la Moselle et le rend joignable depuis la carte du monde"),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Boulangère — O PÉTRIN D'AUDUN (facultatif)")),
+    selectRow("État", stages, qb.stage, (s) => {
+      qb.stage = s;
+      syncBoulangerie();
+      markDirty();
+    }, "Démarre en parlant à la Boulangère (Audun-le-Tiche) ; les Guêpes de mirabelle lâchent les mirabelles"),
+    selectRow("Étape", BOULANGERIE_STEPS, qb.step, (n) => {
+      qb.step = n as 0 | 1 | 2;
+      if (n > 0 && qb.stage === "none") qb.stage = "active";
+      syncBoulangerie();
+      markDirty();
+    }, `L'étape 1 attend ${BOULANGERIE_MIRABELLES} mirabelles dans le Sac (objet « Mirabelle »)`),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Glacier — Gelats Sóller (facultatif)")),
+    selectRow("État", stages, qg.stage, (s) => {
+      qg.stage = s;
+      syncGlacier();
+      markDirty();
+    }, "Démarre en parlant au Glacier (stand de glace, Port de Sóller)"),
+    selectRow("Étape", GLACIER_STEPS, qg.step, (n) => {
+      qg.step = n as 0 | 1 | 2;
+      if (n > 0 && qg.stage === "none") qg.stage = "active";
+      syncGlacier();
+      markDirty();
+    }),
+    numberRow("Touristes chassés", qg.touristes, 0, GLACIER_TOURISTES, (n) => {
+      qg.touristes = n;
+      markDirty();
+    }, { hint: `Compteur de quête, de 0 à ${GLACIER_TOURISTES} (compté seulement une fois la quête acceptée)` }),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Objets posés dans la maison de la Moselle")),
+    ...MAISON_OBJET_IDS.map((id) =>
+      toggleRow(ITEMS[id].name, data.maisonObjets.includes(id), (on) => {
+        // Posé = hors du Sac ; retiré = de nouveau dans le Sac (jamais aux deux endroits).
+        data.maisonObjets = data.maisonObjets.filter((k) => k !== id);
+        if (on) {
+          data.maisonObjets.push(id);
+          delete data.inventory[id];
+        } else {
+          data.inventory[id] = 1;
+        }
+        markDirty();
+      }, "Posé : visible dans la pièce, absent du Sac. Retiré : l'objet retourne dans le Sac")
+    ),
     h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Déjà rencontrés")),
     ...TALKED_TO.map(([key, label]) =>
       toggleRow(label, data.flags.talkedTo.includes(key), (on) => {

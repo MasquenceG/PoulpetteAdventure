@@ -80,7 +80,8 @@ src/
     items.ts               # objets et piles d'inventaire
     audio.ts               # bips WebAudio placeholder + vibrations
     world/                 # GameMap (base), île des Guilis, île du Dodo,
-                           #   intérieur de la maison
+                           #   intérieur de la maison, Normandie, Luxembourg-Ville,
+                           #   DLR, Audun-le-Tiche, Port de Sóller, Moselle (+ pièces)
     entities/              # Player (Poulpette), Npc, Monster, Bubble
     input/TouchControls.ts # joystick dynamique, boutons, taps
     ui/                    # dialogue, inventaire, carte du monde, maison
@@ -105,6 +106,19 @@ Voir **[ROADMAP.md](ROADMAP.md)** pour le plan par itérations (pre-Alpha → Be
 Les assets (Beta) sont dessinés au pixel près avec **Aseprite**, dans Docker,
 par l'agent Claude Code `pixel-artist` (`.claude/agents/pixel-artist.md`) en
 dialogue avec l'utilisateur. Plan de remplacement : ROADMAP.md, Beta 1.
+Les deux commerces facultatifs (boulangerie « O PÉTRIN D'AUDUN » et stand
+« Gelats Sóller ») ont leurs assets dessinés eux aussi.
+
+## Histoire et game design
+
+**[GAME_DESIGN.md](GAME_DESIGN.md)** est la référence de l'histoire (le fil
+rouge : retrouver chatChoux et Choupisson), des personnages, des objets, des
+cartes et des quêtes. Cartes jouables aujourd'hui : île des Guilis, île du
+Dodo, Normandie, Luxembourg-Ville, **DLR (Allemagne)**, **Audun-le-Tiche** et
+**Port de Sóller** (Majorque) et **l'Est de la Moselle frontalière** (la maison
+de chatChoux et Choupisson, neuf cartes : **le jeu est jouable de bout en bout,
+jusqu'à l'écran « Fin »**), le tout en placeholders. Une cinématique de fin est
+prévue dans une v2.
 
 ## Reprendre le projet
 

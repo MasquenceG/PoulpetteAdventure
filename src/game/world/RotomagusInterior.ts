@@ -1,5 +1,6 @@
 import { Tile, TILE } from "../constants";
 import { GameMap } from "./GameMap";
+import { MAP_NAME_ROTOMAGUS } from "../text/normandie";
 
 /**
  * Intérieur du Rotomagus, en Normandie : un restaurant chaleureux, plus
@@ -7,16 +8,20 @@ import { GameMap } from "./GameMap";
  * mur gauche, plusieurs tables doubles accueillent les clients au centre.
  * Accessible seulement une fois la terrine de Yoann récupérée (voir
  * `Normandie.ts::unlockRotomagus`, `Game.ts::checkPortals`). C'est là que
- * Poulpette doit retrouver la piste de ChatChoux et Choupisson — le serveur
- * qui donnera la suite n'est pas encore posé : contenu à écrire par
- * l'utilisateur dans une prochaine session (voir GAME_DESIGN.md, section 6).
+ * Poulpette retrouve la piste de chatChoux et Choupisson : **Dédé**, le
+ * serveur, lui apprend que Choupisson est parti au Luxembourg (de chatChoux,
+ * en revanche, aucune nouvelle)
+ * (`Game.ts::populateRotomagus`/`talkToDede`, voir GAME_DESIGN.md section 6).
  */
 export class RotomagusInterior extends GameMap {
   readonly id = "rotomagus";
-  readonly displayName = "Rotomagus";
+  readonly displayName = MAP_NAME_ROTOMAGUS;
 
   readonly spawn: { x: number; y: number };
   readonly respawn: { x: number; y: number };
+
+  /** Position de Dédé, entre les tables du fond. */
+  readonly dedeSpot: { x: number; y: number };
 
   constructor() {
     super(20, 13);
@@ -24,6 +29,7 @@ export class RotomagusInterior extends GameMap {
     const doorX = Math.floor(this.width / 2);
     this.spawn = { x: (doorX + 0.5) * TILE, y: (this.height - 2 + 0.5) * TILE };
     this.respawn = { ...this.spawn };
+    this.dedeSpot = { x: doorX * TILE, y: 6.5 * TILE };
   }
 
   private generate(): void {

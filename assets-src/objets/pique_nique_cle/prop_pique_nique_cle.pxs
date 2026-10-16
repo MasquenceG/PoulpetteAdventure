@@ -1,0 +1,49 @@
+# Cle de l'AirBnb humide sur la table de pique-nique de DLR (prop_pique_nique_cle).
+# 1 frame 28x22, 1 pixel = 1 unite monde. Dessinee tant que cle_airbnb n'est pas dans le Sac.
+# Genere par pique_nique_cle.lua, puis retouchable a la main (ne plus relancer le script ensuite).
+# Pose par le moteur en (1072, 457) sur map_dlr (Game.ts::drawPaintedMapOverlays).
+size 28 22
+scale 8
+
+include ../../palette.pxs
+palette
+a #5c4214    # laiton : ombre profonde (item_cle_appartement)
+b #8f6c22    # laiton : ombre
+c #c49a34    # laiton : base
+d #e4c565    # laiton : lumiere
+e #fff1bd    # laiton : reflet, etincelle
+g #3f6e6a    # porte-cle vert-de-gris : ombre
+h #5f9a92    # porte-cle : base
+i #8cc4b8    # porte-cle : lumiere
+j #bfe3da    # porte-cle : reflet
+k #4f8fbf    # goutte d'eau
+l #cde8f2    # goutte : reflet
+m #8a8f98    # anneau d'acier
+p #a8763e    # ombre sur planche claire
+q #86592c    # ombre sur planche
+r #5e3b1f    # ombre sur planche sombre
+frame cle 100
+layer table
+............................
+.......................d....
+.......................e....
+..................e..deeed..
+...................p..peppp.
+..........OOOOO........dq...
+.........OddddcO........q...
+........OdeOOOcbO...........
+........OdOpppObbOOOOOOOO...
+........OcOq..OcddddddddcO..
+.....mmmObOq..ObbbbbbbbbbOq.
+...OOOrrrObOOObbaOOObbbabOr.
+..OjiiO...ObbbaaOppObOabOpp.
+.OjikihO...OOOOOqq.OOOOOqq..
+.OikkkhOq...qqrqq...qqqqq...
+.OhklkgOr...................
+.OhhkhgOr...................
+..OhhgO.....................
+...OOO......................
+....r.......................
+............................
+............................
+

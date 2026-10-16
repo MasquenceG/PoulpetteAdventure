@@ -168,6 +168,83 @@ Animal d'ambiance de profil : trop petit au premier jet (à peine la taille
 de Poulpette), agrandi par une échelle globale autour de la ligne des sabots ;
 pattes du côté caché sur presque la même hanche que celles de devant, sinon
 elles se cachent derrière aux temps de contact.
+Luxembourg (Dédé, Charel, Petit-Choupisson, 28/09/2026) : un long tablier
+évasé sur un petit personnage se lit comme une **jupe** (et une houppe
+ronde sur le crâne comme un **chignon**) : tablier droit à bavette,
+arrêté à mi-cuisse, pantalon bien visible ; coiffure plaquée sans bosse.
+« Grand et dégingandé » : cadre plus haut (64×120), jambes de 22 unités,
+tête 0,86 × 0,9 sur un cou apparent, tout le dessin descendu par
+`px.tracer(..., { oy = 4 * K })` plutôt que de toucher le haut du cadre.
+Un objet clair tenu devant une chemise blanche disparaît : le descendre
+devant le tablier sombre. Hérisson vu de face : une seule couronne de
+piquants autour d'un grand visage fait « potiron à mèches » ; deux rangs
+de piquants décalés d'un demi-pas (rang arrière plus sombre), manteau
+plus large que le visage et mèches qui retombent sur le front.
+Monstres d'Audun-le-Tiche et de Sóller (02/10/2026, premier jet) : des
+« yeux rouges » rendus comme un œil tout rouge à pupille noire font peur
+(regard de démon), et des aplats rouges calés sur la grille font du
+maquillage de clown ; ce qui se lit « yeux fatigués » sans inquiéter : cils
+sombres **à plat** (en biais = air méchant), demi-lune claire avec pupille,
+paupière basse rouge. De la fumée en boules rondes à reflet se lit comme des
+bulles, en rubans comme des vers : petits nuages bosselés (trois boules
+fusionnées), cernés de leur propre teinte sombre, ombre en bas à droite, sans
+reflet rond. Guêpe : sans taille fine ni abdomen en goutte, elle se lit
+abeille. Créature aquatique : bras sous la surface cernés de bleu d'eau
+profonde (pas de prune) et anneau d'écume en tirets sur la ligne d'eau.
+Un humain dans le cadre monstre 48×48 (pieds sur la ligne centre + rayon)
+plafonne à ~33 unités de haut : il paraît petit à côté de Poulpette.
+Le télégraphe d'un chargeur (frame 1 ×1,2) se mesure contre le même monstre
+en patrouille, pas en max/min d'une série : après la première charge il
+télégraphie sous Poulpette, dessinée par-dessus les monstres
+(`scripts/smoke_monstres_audun_soller.mjs`).
+PNJ d'Audun et de Sóller (02/10/2026, premier jet) : un membre de la famille
+de Poulpette (Bébé-Poulpette) se construit avec SES briques
+(`px.sphere`/`px.tube`, mêmes yeux 7×7) à 1 pixel par unité, puis chaque
+pixel posé en bloc 3×3 dans le cadre natif (agrandissement entier) : côte à
+côte, les deux sœurs ont le même grain. Bébé = dôme plus petit, mêmes yeux
+(donc énormes), tentacules courts, joues, un nœud. Visage féminin : cils
+relevés + sourcils en biais + grand sourire = air narquois ; sourcils hauts
+et ronds, petits cils, sourire plus court. Un clin d'œil une frame sur quatre
+passe bien en attente à 4 images/s.
+chatChoux et Choupisson (09/10/2026, portraits d'après une photo) : on garde
+deux ou trois traits qui identifient chacun (natte sur l'épaule, puces
+d'oreilles, grand sourire ; barbe courte, t-shirt rouge sombre à col en V),
+pas la ressemblance du visage, qui ne survit pas à 64×96. Deux PNJ posés sur
+des cases voisines (32 unités d'écart) peuvent se tenir la main : main
+intérieure de chacun vers le bord de son cadre (x 46 et x 17), les deux
+planches respirent en phase (même `frameAt`), la main du PNJ dessiné en second
+couvre l'autre. Des manches courtes en ellipses cernées font des épaulettes :
+polygone en `lineOuter = true` (pas de trait contre le torse) et un ourlet
+tracé à part. Une barbe qui déborde du menton fait « grande barbe » : la
+borner au contour de la mâchoire, joues dégagées au-dessus des favoris.
+Test « animé » : une capture d'écran prend près d'une seconde, autant que la
+boucle de 4 frames à 4 images/s : des pauses régulières retombent sur la même
+frame, varier les pauses (`smoke_pnj_moselle.mjs`).
+Redessinés le même jour d'après une 2e photo, l'utilisateur choisissant parmi
+plusieurs propositions (planches « actuelle | A | B » à 64×96 réel, zoom 3 et
+zoom 1 ×3, puis le couple posé sur le parquet du salon à côté de Poulpette).
+Il a choisi UNE frame par personnage : c'est l'expression de référence, gardée
+sur les 4 frames d'attente (le moteur les joue à égalité, `frameAt(t, 4, 4)`),
+la vie vient de la respiration et d'un détail (mèches, main qui se balance).
+Pièges vus : un bras posé le long du torse avec un pixel natif d'écart laisse
+une colonne transparente que `T:silhouette` cerne (un « 8 » noir sur la
+manche) : faire chevaucher le bras sur le corps d'au moins une demi-unité ;
+un point déjà décalé par `U(y)` (y + respiration) tracé avec le `xf` par
+défaut `up` est décalé deux fois : `xf = fix`. Un dip-dye se fait en bandes
+de palette selon la hauteur, transitions tramées (Bayer 2×2) sur 3 lignes
+natives seulement ; un dégradé crème→terracotta disparaît sur le parquet
+chaud. Un chignon bas est invisible de face : le décaler derrière la nuque,
+côté ombre. Quand un sprite perd la teinte du placeholder que les tests
+comptent, compter sa nouvelle teinte principale et la bannir des cartes où il
+se tient (`maison_moselle.lua`, `H.FORBID`).
+Icônes 68×68 : tout trait de moins de ~5 px natifs (tige, tuteur) est mangé
+par la silhouette de 2 px et devient une ligne noire ; des feuilles pointues
+et dentelées se lisent comme du cannabis : lobes ronds. Sur un fond de riz
+jaune, un os de pilon crème disparaît : blanc cassé cerné de brun.
+`build.ps1 -Livrer` recopie AUSSI les PNG des autres assets depuis les
+`build\` locaux, parfois périmés (`prop_table_cle.png`, `world_map_bg.png`
+le 02/10/2026) : `git status` après chaque livraison, et
+`git checkout -- <fichier>` pour ce qui n'est pas du lot.
 
 **Tentacules / membres souples** (`px.tube`) :
 
@@ -263,6 +340,115 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   bâtons rompus (`I.herringbone`, lames de 8×16 : à 6×12 le motif fait
   « briques »), dalles de 32, lino de 16, octogones à cabochons (un damier
   terre cuite/crème de 16 était trop criard).
+- **Audun-le-Tiche** (02/10/2026, premier jet) : une ville sans grille
+  d'obstacles au sol paraît vide en pavé uni ; trottoirs de dalles devant
+  chaque façade (bordure, caniveau), placette aux pavés en éventail, flaques,
+  feuilles mortes structurent sans rien ajouter de solide. Le bruit lent à
+  seuil bas (herbe, terre rouge) refaisait du camouflage : grandes plages
+  (période 64–70) et quelques pixels isolés. Un repère haut (chevalement)
+  se pose sur les cases d'un bâtiment et peut dépasser par le haut (le
+  contrôle ne borne que les côtés et le bas). Interieurs : un objet tapable
+  posé SUR la bordure (boîtes aux lettres, porte d'ascenseur) se contrôle
+  comme un mur (`interieur.lua` : `WALLS`), un portail sur le mur du haut
+  (escalier) marque ses pixels d'ouverture dans `R.door`. Une affichette de
+  travers : cisailler par paliers qui tombent entre les lettres (une
+  rotation déforme les lettres 3×5).
+- **Port de Sóller** (03/10/2026, premier jet) : la mer suit exactement ses
+  cases (monstre aquatique) ; pour qu'un rivage en escalier ne se voie pas
+  au large, le dégradé de profondeur suit la formule lisse du rivage (sans
+  arrondi), bornée près des cases de sable. Piège : `edgeDist` renvoie 99
+  quand aucune case voisine n'est différente : ce n'est pas une distance,
+  la traiter comme « loin » sinon une bande claire traverse la baie. Le
+  large en taches de bruit faisait du camouflage : lignes de houle
+  sinueuses à la place. La promenade est une courbe lisse posée sur des
+  cases de pavé (purement visuelle). Contre les grandes surfaces sobres :
+  trottoir clair au pied de chaque façade, rails de tram et rose des vents à
+  plat, terrasses de bistrot et bancs bas, parasols sur le sable.
+  Intérieurs : des tomettes de 16 en quinconce font « briques », en carré
+  non ; des chocolats bruns sur un oreiller font des yeux (petits, dorés) ;
+  deux meubles du même `kind` dans `finish` doivent partager un seul nom de
+  propriétaire. `finish{forbid=...}` refuse les teintes des sprites que les
+  tests comptent à l'écran.
+- **Décors tapables** (DLR, 03/10/2026) : un objet que le jeu rend tapable
+  (zone dans le code, dialogue qui le décrit) doit être peint DANS sa zone
+  et ressembler à ce que dit le dialogue (« parabole tournée vers le ciel » :
+  une cuvette, paroi du haut-gauche à l'ombre, sinon on lit une table ronde).
+  Lui donner une teinte propre, contrôlée au build (dans la zone, nulle part
+  ailleurs) : le test de fumée peut alors la chercher. Relire les zones
+  tapables du code avant de peindre une carte.
+- **Maison de la Moselle** (08/10/2026, six pièces d'après un brief de
+  décor) : les briques génériques sont dans `interieur.lua` (`I.pen`,
+  `I.objAt` = objet posé avec contour en coordonnées de la carte, `I.planks`,
+  `I.wallPainter`, `I.frame`, `I.couple`, `I.garland`, `I.hangingPlant`,
+  `I.windowTop`, `I.doorTop`, `I.stairsUp`/`stairsDown`, `I.rug`,
+  `R:tintMask`/`R:ellipseMask` pour une lumière colorée au sol). Les bandes
+  des murs latéraux représentent la face du mur couchée : le haut du mur est
+  au bord extérieur, le sol à la plinthe ; une porte-fenêtre y montre donc
+  terrasse près de la plinthe, ciel vers le bord. Un objet volumineux posé sur
+  une case libre (le vase de l'îlot) mord vite de plus de 14 px : baisser le
+  plateau plutôt que relever la tolérance. Des patchs à « + » sur une couette
+  se lisent comme des croix de pharmacie ; un tapis à anneaux concentriques
+  comme une cible ; un coussin de sol trop rond comme un ballon (aplatir
+  l'ellipse). Les silhouettes d'une photo doivent être bornées à la fenêtre du
+  cadre (`I.couple` coupe les épaules qui sortent). Un point d'arrivée
+  d'une liaison (`from_<pièce>` dans `dump_map.ts`) se contrôle comme le
+  départ. `build.ps1 -Livrer` recopie TOUS les PNG Aseprite (ici un
+  `map_airbnb_humide.png` périmé) : copier le seul PNG de la carte à la main.
+- **Fin de la Moselle** (09/10/2026, premier jet) : salle de bain, jardin et
+  extérieur 2304×1664. Le jardin réutilise `interieur.lua` : la haie de
+  bordure est traitée comme un mur (`Hedge` dans `WALLS`), la façade de la
+  maison et la porte-fenêtre sont peintes dans la bande ouest, les pixels
+  d'ouverture marqués dans `R.door`. Des clôtures fines passent le contrôle
+  « objet au centre de sa case » si un piquet tombe sur chaque centre. Les
+  teintes qu'un test compte (cultures du potager) se vérifient au build : sur
+  leur seul carré, pas ailleurs (une pancarte à pictogramme les réutilisait).
+  Un travertin en Voronoi de 11 px faisait mosaïque : 15 px et joints sobres.
+  Extérieur (`cartes/moselle/moselle.lua`, script autonome) : grille recalculée
+  avec les formules de `Moselle.ts` (`Math.round` = `floor(x + 0.5)`) et
+  comparée à `dump_map.ts moselle`. Rivière peu profonde : champ resserré, puis
+  tout pixel d'eau à plus de 6 px de ses cases repasse en berge (même test au
+  build). Toits en croupe : retrait plafonné à 10 px, sinon les coins hauts du
+  bloc restent vides. Un houppier peut couvrir le centre d'une case de façade
+  (vue 3/4), jamais une voiture ; il est réduit s'il approche à moins de 2
+  cases de la porte, des voitures ou de la case du bus. Dix maisons d'un même
+  peintre paramétré (matériau de façade, toit, volets, détails de base) restent
+  toutes différentes. Le PNG fait ~0,7 Mo pour 472 couleurs (plages calmes).
+- **Avant-plan 2.5D** (Audun-le-Tiche, 10/10/2026, pilote) : pour que
+  Poulpette passe derrière une cime ou un toit, le fond reste peint en entier
+  et on en découpe une copie exacte des parties hautes, que le moteur
+  redessine par-dessus les entités (`map_<carte>_avant.png` atlas +
+  `.json`, `assets-src/cartes/avant.lua`). **Règle de frontière** : chaque
+  objet haut (arbre, bâtiment) est peint sous `AV.obj(id, yb, fn)`, `yb` =
+  bas de son emprise sur la grille ; sa pièce ne garde que les pixels qu'il a
+  peints EN DERNIER (ordre du peintre) au-dessus de `Ycut = yb - 32`. Pied du
+  tronc, rangée de contact, porte : fond seul. Une entité dont les pieds sont
+  devant `yb` n'est jamais couverte tant qu'elle dépasse de moins de ~30
+  unités au-dessus de ses pieds (Poulpette, monstres 48×48) ; un PNJ 64×96
+  posé juste devant une façade aurait la tête cachée : à régler avant
+  d'étendre aux cartes qui en ont. Portes et case d'un prop posé par le
+  moteur (`prop_bus`) : `AV.exclude`, contrôlées. Murs d'enceinte et décor
+  vu de dessus : jamais sous `AV.obj` (tout le mur passerait devant). Le
+  crochet remplace `decorCv:set` (`px.blobs` n'appelle pas `dput`). Le build
+  échoue sur un « trou » : pixel d'avant-plan d'un objet repeint ensuite par
+  un objet placé devant mais sous sa propre Ycut (le moteur y montrerait une
+  entité qui devrait être cachée). Limite connue : collée au nord d'un
+  mirabellier (rayon 12, pieds 2 px dans sa case), Poulpette laisse voir
+  3 rangées de tentacules à travers le bas de la cime, qui reste au fond.
+  Revue : `assets-src/cartes/avant_revue.lua` (avant seul sur damier, masque,
+  Poulpette sans/avec avant-plan aux positions réelles, ×3). Livraison à la
+  main (`build.ps1 -Livrer` ne copie que les PNG déclarés dans `assets.json`).
+- **Commerces** (10/10/2026, premier jet) : une enseigne de façade en lettres
+  3×5 à k = 2 se lit bien au zoom 3 ; un N de 3 colonnes (`#.# / ### / ###`)
+  se lit M : N sur 4 colonnes ; l'accent de É/Ó se pose en biais de 2-3 px au
+  pixel fin au-dessus de la lettre. Un prop posé par le moteur AVANT les PNJ
+  (`prop_stand_glace`) avec un PNJ derrière lui : comptoir sous ses pieds, rien
+  au milieu au-dessus (il passe par-dessus), seulement ce qui est derrière lui
+  sur les côtés (ardoise, cornet d'enseigne) ; contrôle au build. Une
+  étiquette du placeholder peut s'afficher aux premières images, avant le
+  chargement de la planche : un test d'absence oublie d'abord les textes vus.
+  `git worktree` : `.\ase.ps1` marche depuis le worktree (outputs dans son
+  `assets-src\.apercu\`) ; en PowerShell, `[IO.File]` lit relativement au
+  dossier du PROCESSUS, pas à `cd` : toujours un chemin absolu.
 - Du décor hors grille ne doit pas avoir l'air solide (un sentier, des
   coquillages : oui ; un buisson : non). Les entités que le jeu dessine
   lui-même (ressources, PNJ) ne vont pas sur la carte.
@@ -308,19 +494,19 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   entrée `palette` / `<car> <couleur>` placée après l'include redéfinit ce
   caractère pour CE fichier seulement (chaque `.pxs` est compilé isolément :
   pas de collision entre objets). Réutilise donc n'importe quelle lettre
-  déjà prise ailleurs (ex. `2`/`4` de la Marmotte) tant qu'elle ne sert à
+  déjà prise ailleurs (ex. `2`/`4` de Grosse Marmotte) tant qu'elle ne sert à
   rien dans ce sprite précis — mais ne touche jamais `palette.pxs` partagé
   pour une teinte qui n'appartient qu'à un seul objet. Exemple :
   ```
   include ../../palette.pxs
   palette
-  2 #9c6b3a   # cassonade : grain sombre (reprend la lettre de la Marmotte, sans lien)
+  2 #9c6b3a   # cassonade : grain sombre (reprend la lettre de Grosse Marmotte, sans lien)
   ```
 - **Icône sans fiche modèle** (DST de math, Terrine de Yoann, 27/09/2026) :
   un objet étroit (feuille de papier) doit quand même occuper le cadre
   comme ses voisins, sinon il paraît plus petit dans la liste du Sac ; les
   étincelles peuvent mordre sur un bord (contour complet par-dessus) plutôt
-  que de rétrécir l'objet. Un mot écrit en lettres 3×5 (« ChatChoux »,
+  que de rétrécir l'objet. Un mot écrit en lettres 3×5 (« chatChoux »,
   « TERRINE ») se lit à 68 pixels réels et identifie l'objet. Les objets
   légendaires partagent un signe commun : trois étincelles dorées.
   Comparaison : `assets-src/objets/compare_sac.lua`.
@@ -337,6 +523,25 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   maskable : tout ce qui compte dans le disque central de rayon 0,4 × côté
   (25,6 px logiques) ; contrôle visuel avec le cercle du lanceur superposé
   (`revue.lua`).
+- **Interface (HUD, panneaux, 29/09/2026)** : ni unités monde ni pixels CSS
+  bruts, mais des « pixels d'interface » de `k` pixels réels entiers
+  (`src/game/ui/UiPixels.ts`, `k` = 3 sur le téléphone visé). Le zoom du
+  monde triplerait le HUD sur un 1080p de bureau sans que ses zones de tap
+  suivent. Cadre de panneau en 9 tranches : un bord à motif (piqûre) se
+  **répète** et ne s'étire pas, peint une fois à 1:1 dans une toile en cache
+  puis agrandi ×k ; longueurs arrondies à la période du motif. Un milieu aux
+  colonnes identiques (case, barre) peut s'étirer. Au premier jet, des
+  interrupteurs de 26×14 étaient trop petits à côté du texte de 14 px : 36×18.
+  Règles complètes : `assets-src/ui/README.md`.
+- **Icône d'un objet déjà posé sur une carte** (DLR, 30/09/2026) : relire le
+  sprite `prop_*` avant de dessiner (même objet, mêmes teintes du détail qui
+  l'identifie). Un PC portable dessiné « d'après la description » a dû être
+  refait en tour + écran comme `prop_bureau_pc`, et le porte-clé de
+  `item_cle_airbnb` repris aux teintes de `prop_pique_nique_cle`. Sur le fond
+  sombre du Sac, une coque noire disparaît : l'éclaircir d'un cran.
+- Un générateur qui écrit plusieurs `.pxs` déjà livrés (`marqueurs.lua`)
+  prend un paramètre `only=<sprite>` pour en ajouter un sans réécrire les
+  autres (ni leur palette).
 - Décalque d'une icône : même méthode que la troupe. Piège vu sur le
   coquillage : deux passes `on` enchaînées (« ~ » puis « ^ sur ~ ») repeignent
   toute la première ; poser d'abord la teinte conditionnelle.
@@ -363,6 +568,8 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
 | Reflet d'œil ou détail fin d'1 seul caractère natif à haute résolution | invisible une fois réduit à l'affichage | tout détail voulu visible doit occuper au moins `SCALE` pixels natifs (ex. `WW` au lieu de `W`) |
 | Sauvegarde de test injectée avec une ancienne `version` | PNJ absent de la pièce (la migration remet la quête à zéro) | toujours la `SAVE_VERSION` courante (`SaveManager.ts`) dans les tests de fumée |
 | Paramètre `ase.ps1 lua` avec `\|` ou `,` non entre guillemets | chemin non traduit / tableau PowerShell | un paramètre = un chemin seul ; options entre guillemets (`"o1=192,288,..."`) |
+| Icône d'action (bouton d'attaque) en tentacule enroulée, 47 px | un serpent avec un œil (spirale trop petite, bout noir au centre) | silhouette universelle et simple (épée de bois), vérifiée à la taille du jeu |
+| Script `.lua` réécrit avec `Set-Content -Encoding utf8` (PowerShell 5.1) | `unexpected symbol near '<\239>'` : le BOM casse le Lua, et un `Select-String erreur` masquait l'échec (anciens `.pxs` reconstruits) | réécrire en UTF-8 sans BOM (`[IO.File]::WriteAllText(..., New-Object Text.UTF8Encoding $false)`) ; lire la fin de la sortie du script, pas seulement les erreurs filtrées |
 | Personnage construit avec des formes génériques « d'après » la fiche | « toujours pas ressemblant aux images IA » (3 essais) | décalquer la fiche : carte de pixels, teintes exactes, zones relevées en coordonnées de la fiche, `px.tracer` |
 
 ## 6. Liste de contrôle avant de montrer

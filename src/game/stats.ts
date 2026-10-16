@@ -1,5 +1,12 @@
 /** Table de progression de Poulpette (specs game-master Alpha 1 et 2). */
 
+import {
+  HOUSE_UPGRADE_2_EFFECTS,
+  HOUSE_UPGRADE_2_NAME,
+  HOUSE_UPGRADE_3_EFFECTS,
+  HOUSE_UPGRADE_3_NAME
+} from "./text/interface";
+
 export interface LevelStats {
   maxHp: number;
   force: number; // dégâts par coup
@@ -53,20 +60,14 @@ export interface HouseUpgrade {
 export const HOUSE_UPGRADES: HouseUpgrade[] = [
   {
     level: 2,
-    name: "Maison douillette",
-    cost: [
-      { id: "coquillage", count: 12 },
-      { id: "cassonade", count: 4 }
-    ],
-    effects: ["PV max +1", "Pièce agrandie et fenêtre"]
+    name: HOUSE_UPGRADE_2_NAME,
+    cost: [{ id: "cassonade", count: 4 }],
+    effects: HOUSE_UPGRADE_2_EFFECTS
   },
   {
     level: 3,
-    name: "Maison de l'exploratrice",
-    cost: [
-      { id: "coquillage", count: 30 },
-      { id: "cassonade", count: 8 }
-    ],
-    effects: ["PV max +2 (cumul +3)", "Propulsion rechargée en 2,2 s"]
+    name: HOUSE_UPGRADE_3_NAME,
+    cost: [{ id: "cassonade", count: 8 }],
+    effects: HOUSE_UPGRADE_3_EFFECTS
   }
 ];

@@ -1,0 +1,45 @@
+# Plant de tomate cerise sur l'etagere du Carrefour : genere par plant_tomate.lua -- ne pas relancer apres retouche manuelle.
+# 18x20, 1 pixel = 1 unite ; pose par le moteur tant que plant_tomate_cerise n'est pas dans le Sac.
+size 18 20
+scale 8
+
+palette
+. transparent
+o #262630    # contour (celui des pots de la carte)
+t #c8703f    # terre cuite
+T #e3955f    # terre cuite : lumiere
+d #a8552f    # terre cuite : ombre
+s #3a2418    # terreau
+g #5aa040    # feuille
+G #3f7a2e    # feuille : ombre, collerette
+l #8fcc5c    # feuille : lumiere
+r #d94a3a    # tomate cerise
+R #8a1f1f    # tomate : ombre
+h #f27d64    # tomate : reflet
+q #b6d36a    # tomate verte
+b #c9a466    # bambou
+B #9a7a44    # bambou : ombre
+
+frame prop_plant_tomate 100
+layer main
+.......obBoo......
+......oobBoloo....
+....oolobBlggGo...
+...oGlggbBggohro..
+...ohrgGBBoohrro..
+..ohrroobBoorrRo..
+..orrRgobBolggGo..
+...oggGlbBoggohro.
+...ololggBloohrro.
+..oGggggGlggorrRo.
+..oqqGolbggGlggo..
+.oqqqolggBooggGo..
+.oqqGossssssooo...
+..ooTTTTTTTTTTo...
+...otttttttttdo...
+....oddddddddo....
+....oTtttttddo....
+....oTtttttddo....
+....oTtttttddo....
+.....oooooooo.....
+

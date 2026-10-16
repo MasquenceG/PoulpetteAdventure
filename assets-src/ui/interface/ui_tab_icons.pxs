@@ -1,0 +1,52 @@
+# ui_tab_icons -- construit par interface.lua, puis retouchable a la main.
+# Pictos 12x12 des onglets du Sac : sac a dos / tete de Poulpette / parchemin.
+size 12 12
+scale 16
+
+include ../palette_ui.pxs
+
+frame sac 100
+layer picto
+............
+....OOOO....
+...Ob..bO...
+..OOOOOOOO..
+.OnnnnnnNbO.
+.OnNNNNNNbO.
+.OBBBOyOBBO.
+.OnNNOvONbO.
+.OnNBBBBNbO.
+.OnNBIIBNbO.
+.ObbBBBBbbO.
+..OOOOOOOO..
+
+frame poulpette 100
+layer picto
+....OOOO....
+..OOLLCCOO..
+.OLLCCCCCsO.
+.OLCCCCCCsO.
+OLCCOCCOCCsO
+OCCCOCCOCCsO
+OCCCCOOCCsSO
+.OsCCCCCsSO.
+OmOmmmmmmOmO
+OMmOMmmMOmMO
+.OOO.OO.OOO.
+............
+
+frame quetes 100
+layer picto
+............
+..OOOOOOOO..
+.OsLCCCCCsO.
+.OSOOOOOOSO.
+..OCCCCCsO..
+..OCbbbCsO..
+..OCCCCCsO..
+..OCbbbbsO..
+..OCCCCCsO..
+.OOOOOOOOOO.
+.OsLCCCCCSO.
+..OOOOOOOO..
+

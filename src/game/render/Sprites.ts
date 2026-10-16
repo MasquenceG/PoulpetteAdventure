@@ -77,9 +77,27 @@ export const SPRITES = {
   // mouette/), 4 frames de vol, natif 144x144, AFFICHEE a 48x48 unites, corps
   // centre sur le cercle de collision (MONSTER_KINDS.mouette : rayon 10).
   monster_mouette: S("monster_mouette.png", 4, 144, 144, 48, 48),
+  // Pigeon grand-ducal et Renert (Luxembourg-Ville) : dessines avec Aseprite
+  // (assets-src/monstres/pigeon/, renert/), natif 144x144 affiche a 48x48
+  // unites ; pattes sur la ligne 34 (MONSTER_KINDS.pigeon : rayon 10) et 36
+  // (renert : rayon 12).
+  monster_pigeon: S("monster_pigeon.png", 4, 144, 144, 48, 48),
+  monster_renert: S("monster_renert.png", 4, 144, 144, 48, 48),
+  // Kehrbot et Chariot fou (DLR) : pas encore dessinés, planches non déclarées
+  // dans assets.json (repli placeholder). Même gabarit que les autres monstres :
+  // natif 144x144 affiché 48x48 unités, 4 frames.
+  monster_kehrbot: S("monster_kehrbot.png", 4, 144, 144, 48, 48),
+  monster_chariot_fou: S("monster_chariot_fou.png", 4, 144, 144, 48, 48),
+  // Droguée, Guêpe de mirabelle (Audun-le-Tiche), Méduse et Touriste (Port de
+  // Sóller) : dessinés avec Aseprite (assets-src/monstres/). Même gabarit :
+  // natif 144x144 affiché 48x48, 4 frames.
+  monster_droguee: S("monster_droguee.png", 4, 144, 144, 48, 48),
+  monster_guepe_mirabelle: S("monster_guepe_mirabelle.png", 4, 144, 144, 48, 48),
+  monster_meduse: S("monster_meduse.png", 4, 144, 144, 48, 48),
+  monster_touriste: S("monster_touriste.png", 4, 144, 144, 48, 48),
   // Pas encore livré : planche non déclarée dans assets.json, repli placeholder
   fx_bubble: S("fx_bubble.png"),
-  // PNJ : 4 frames d'attente (la Grosse Marmotte respire, la chouette chante)
+  // PNJ : 4 frames d'attente (Grosse Marmotte respire, la chouette chante)
   // Grosse Marmotte : dessinee avec Aseprite (assets-src/personnages/marmotte/),
   // native 240x240 (3x le detail, downscale plus-proche-voisin net), AFFICHEE
   // a 80x80 unites inchangees, bas sur la ligne 52 (cercle de collision Npc :
@@ -100,6 +118,38 @@ export const SPRITES = {
   // Vache (pature) : 4 frames de marche de profil vers la droite (miroir par
   // Npc.draw), natif 192x192, AFFICHEE 64x64, sabots ligne 44.
   npc_vache: S("npc_vache.png", 4, 192, 192, 64, 64),
+  // Dédé (Rotomagus) : serveur grand et dégingandé, natif 192x360, AFFICHE
+  // 64x120, bas ligne 72.
+  npc_dede: S("npc_dede.png", 4, 192, 360, 64, 120),
+  // Charel (Clausen, derrière le comptoir) : jeune barman, natif 192x288,
+  // AFFICHE 64x96, bas ligne 60.
+  npc_charel: S("npc_charel.png", 4, 192, 288, 64, 96),
+  // Petit-Choupisson (Belval) : jeune hérisson trapu, gabarit des PNJ
+  // animaux (comme la chouette), natif 192x192, AFFICHE 64x64, bas ligne 44.
+  npc_petit_choupisson: S("npc_petit_choupisson.png", 4, 192, 192, 64, 64),
+  // Christof (Laboratoire mécatronique, DLR) : pas encore dessiné (repli
+  // placeholder). Gabarit des PNJ humains (comme Geoffrey) : natif 192x288,
+  // AFFICHE 64x96, bas ligne 60.
+  npc_christof: S("npc_christof.png", 4, 192, 288, 64, 96),
+  // Propriétaire (Dernier appartement) et Serveuse (Restaurant de paëlla) :
+  // humains, gabarit de Christof ; Bébé-Poulpette (chambre 44) : petite
+  // poulpette orange, gabarit des PNJ animaux (natif 192x192, AFFICHE 64x64).
+  // Dessinés avec Aseprite (assets-src/personnages/).
+  npc_proprietaire: S("npc_proprietaire.png", 4, 192, 288, 64, 96),
+  npc_serveuse: S("npc_serveuse.png", 4, 192, 288, 64, 96),
+  npc_bebe_poulpette: S("npc_bebe_poulpette.png", 4, 192, 192, 64, 64),
+  // chatChoux et Choupisson (salon de la maison de la Moselle, dernière carte) :
+  // humains, gabarit de Christof, dessinés avec Aseprite d'après la photo de
+  // l'utilisateur (assets-src/personnages/chatchoux/, choupisson/) : ils se
+  // tiennent la main d'une case à l'autre (chatchouxSpot / choupissonSpot).
+  npc_chatchoux: S("npc_chatchoux.png", 4, 192, 288, 64, 96),
+  npc_choupisson: S("npc_choupisson.png", 4, 192, 288, 64, 96),
+  // Boulangère (« O PÉTRIN D'AUDUN », Audun-le-Tiche) et Glacier (stand
+  // « Gelats Sóller », Port de Sóller) : dessinés avec Aseprite
+  // (assets-src/personnages/boulangere/, glacier/), gabarit des PNJ humains :
+  // natif 192x288, AFFICHE 64x96, bas ligne 60.
+  npc_boulangere: S("npc_boulangere.png", 4, 192, 288, 64, 96),
+  npc_glacier: S("npc_glacier.png", 4, 192, 288, 64, 96),
   // Tuiles
   // Cartes peintes : une image de fond par île, alignée sur sa grille de
   // tuiles et dessinée à la taille de la carte en unités monde (deux derniers
@@ -115,6 +165,53 @@ export const SPRITES = {
   map_devoir_surveille: S("map_devoir_surveille.png", 1, 384, 288, 384, 288), // 12×9
   map_boucherie: S("map_boucherie.png", 1, 448, 288, 448, 288), // 14×9
   map_rotomagus: S("map_rotomagus.png", 1, 640, 416, 640, 416), // 20×13
+  // Luxembourg-Ville et ses intérieurs (voir ROADMAP.md, Beta 1, fiche
+  // « Luxembourg-Ville » pour les specs détaillées). La carte extérieure est
+  // dessinée avec Aseprite (assets-src/cartes/luxembourg/) ; tant qu'un
+  // intérieur n'est pas livré, son rendu par tuiles reste actif.
+  map_luxembourg: S("map_luxembourg.png", 1, 1920, 1408, 1920, 1408), // 60×44
+  // DLR (Allemagne) et ses intérieurs. La carte extérieure est dessinée avec
+  // Aseprite (assets-src/cartes/dlr/) ; tant qu'un intérieur n'est pas livré,
+  // son rendu par tuiles reste actif (`Game.ts::MAP_BACKGROUNDS`).
+  map_dlr: S("map_dlr.png", 1, 1920, 1408, 1920, 1408), // 60×44
+  map_labo_mecatronique: S("map_labo_mecatronique.png", 1, 640, 416, 640, 416), // 20×13
+  map_airbnb_humide: S("map_airbnb_humide.png", 1, 448, 288, 448, 288), // 14×9
+  map_clausen_bar: S("map_clausen_bar.png", 1, 512, 352, 512, 352), // 16×11
+  map_appartement_miteux: S("map_appartement_miteux.png", 1, 448, 288, 448, 288), // 14×9
+  map_appartement_miteux_chambre: S("map_appartement_miteux_chambre.png", 1, 320, 224, 320, 224), // 10×7
+  // Audun-le-Tiche et ses trois intérieurs, dessinés avec Aseprite
+  // (assets-src/cartes/audun/, hall_immeuble/, dernier_appartement/,
+  // carrefour/) ; tant qu'une carte n'est pas livrée, son rendu par tuiles
+  // reste actif (`Game.ts::MAP_BACKGROUNDS`).
+  map_audun: S("map_audun.png", 1, 1536, 1152, 1536, 1152), // 48×36
+  map_hall_immeuble: S("map_hall_immeuble.png", 1, 384, 256, 384, 256), // 12×8
+  map_dernier_appartement: S("map_dernier_appartement.png", 1, 448, 288, 448, 288), // 14×9
+  map_carrefour: S("map_carrefour.png", 1, 576, 384, 576, 384), // 18×12
+  // Port de Sóller et ses trois intérieurs, dessinés avec Aseprite
+  // (assets-src/cartes/soller/, hotel_soller/, chambre44/, restaurant_paella/).
+  map_soller: S("map_soller.png", 1, 1920, 1408, 1920, 1408), // 60×44
+  map_hotel_soller: S("map_hotel_soller.png", 1, 512, 352, 512, 352), // 16×11
+  map_chambre44: S("map_chambre44.png", 1, 320, 224, 320, 224), // 10×7
+  map_restaurant_paella: S("map_restaurant_paella.png", 1, 512, 352, 512, 352), // 16×11
+  // Boulangerie d'Audun-le-Tiche (« O PÉTRIN D'AUDUN ») : dessinée avec Aseprite
+  // (assets-src/cartes/boulangerie_audun/).
+  map_boulangerie_audun: S("map_boulangerie_audun.png", 1, 448, 288, 448, 288), // 14×9
+  // Est de la Moselle frontalière (dernière carte) et les huit pièces de la
+  // maison : salon, couloir, chambre du couple, chambre de Poulpette, deuxième
+  // chambre et bureau dessinés avec Aseprite (assets-src/cartes/<pièce>/) ;
+  // la carte extérieure, le jardin et la salle de bain PAS encore (repli sur
+  // le rendu par tuiles). Taille dessinée = taille de la carte en
+  // unités monde (`Game.ts::MAP_BACKGROUNDS`). map_moselle est la plus grande
+  // carte peinte du jeu (≈ 15 Mo décodée) : à vérifier sur Android milieu de gamme.
+  map_moselle: S("map_moselle.png", 1, 2304, 1664, 2304, 1664), // 72×52
+  map_salon_moselle: S("map_salon_moselle.png", 1, 768, 512, 768, 512), // 24×16
+  map_jardin_moselle: S("map_jardin_moselle.png", 1, 1024, 768, 1024, 768), // 32×24
+  map_couloir_moselle: S("map_couloir_moselle.png", 1, 704, 192, 704, 192), // 22×6
+  map_chambre_couple: S("map_chambre_couple.png", 1, 576, 384, 576, 384), // 18×12
+  map_chambre_poulpette: S("map_chambre_poulpette.png", 1, 448, 320, 448, 320), // 14×10
+  map_deuxieme_chambre: S("map_deuxieme_chambre.png", 1, 448, 320, 448, 320), // 14×10
+  map_bureau_moselle: S("map_bureau_moselle.png", 1, 448, 320, 448, 320), // 14×10
+  map_salle_de_bain: S("map_salle_de_bain.png", 1, 384, 288, 384, 288), // 12×9
 
   tile_grass: S("tile_grass.png"),
   tile_flower: S("tile_flower.png"),
@@ -132,29 +229,129 @@ export const SPRITES = {
   prop_bed: S("prop_bed.png"),
   prop_workbench: S("prop_workbench.png"),
   prop_boat: S("prop_boat.png"),
+  // Arrêt de bus (poteau + petit abri, sur une seule case) : dessiné avec
+  // Aseprite (assets-src/objets/arret_bus/), 1 pixel = 1 unité. Le bas du
+  // cadre tombe sur le bas de la case Tile.Bus (Game.ts::busDrawY), le haut
+  // dépasse de 24 unités sur la case du dessus (vue 3/4).
+  prop_bus: S("prop_bus.png", 1, 32, 56, 32, 56),
+  // Veste de Choupisson sur la table du fond de Clausen (assets-src/objets/
+  // table_cle/), 1 pixel = 1 unité : frame 0 avec la clé de l'Appartement
+  // miteux, frame 1 sans (clé dans le Sac). Posée par le moteur sur la carte
+  // peinte (Game.ts::drawPaintedMapOverlays).
+  prop_table_cle: S("prop_table_cle.png", 2, 40, 32, 40, 32),
+  // PC de chatChoux (Minecraft à l'écran) sur le bureau de l'AirBnb humide
+  // (assets-src/objets/bureau_pc/), 1 pixel = 1 unité. Posé par le moteur sur
+  // la carte peinte tant que pc_minecraft n'est pas dans le Sac
+  // (Game.ts::drawPaintedMapOverlays).
+  prop_bureau_pc: S("prop_bureau_pc.png", 1, 38, 32, 38, 32),
+  // Clé de l'AirBnb humide sur la table de pique-nique de DLR (assets-src/
+  // objets/pique_nique_cle/), 1 pixel = 1 unité. Posée par le moteur sur la
+  // carte peinte tant que cle_airbnb n'est pas dans le Sac
+  // (Game.ts::drawPaintedMapOverlays).
+  prop_pique_nique_cle: S("prop_pique_nique_cle.png", 1, 28, 22, 28, 22),
+  // Plant de tomate cerise sur l'étagère du rayon jardinerie du Carrefour
+  // (assets-src/objets/plant_tomate/), 1 pixel = 1 unité. Posé par le moteur
+  // sur la carte peinte tant que plant_tomate_cerise n'est pas dans le Sac
+  // (Game.ts::drawPaintedMapOverlays).
+  prop_plant_tomate: S("prop_plant_tomate.png", 1, 18, 20, 18, 20),
+  // Paëlla de poulet sur la table du Restaurant de paella (assets-src/objets/
+  // paella/), 1 pixel = 1 unité. Posée par le moteur sur la carte peinte tant
+  // que paella_poulet n'est pas dans le Sac (Game.ts::drawPaintedMapOverlays).
+  prop_paella: S("prop_paella.png", 1, 32, 22, 32, 22),
+  // Stand de glace « Gelats Sóller » (Port de Sóller) : dessiné avec Aseprite
+  // (assets-src/objets/stand_glace/). 1 pixel = 1 unité, emprise de 2 tuiles au sol
+  // (64 de large) ; le bas du cadre tombe sur le bas des deux tuiles solides
+  // (Soller.ts::stand), le haut (auvent) dépasse de 32 unités sur la rangée du
+  // dessus (vue 3/4). Posé par le moteur sur la carte peinte, qui reste telle
+  // quelle (Game.ts::drawGlaceStand).
+  prop_stand_glace: S("prop_stand_glace.png", 1, 64, 64, 64, 64),
   prop_house: S("prop_house.png"),
   prop_door: S("prop_door.png"),
   // Ressources posées sur les cartes : résolution native, dessinées sur ~30 unités
-  // Huîtres et plant de cassonade : dessinés avec Aseprite
-  // (assets-src/objets/huitre/, assets-src/objets/node_cassonade/), natif
+  // Plant de cassonade : dessiné avec Aseprite
+  // (assets-src/objets/node_cassonade/), natif
   // 90x90 = 3x les 30 unités affichées : avec le zoom entier du monde (3
   // pixels réels par unité sur le téléphone visé), 1 pixel natif = 1 pixel
   // de l'écran.
-  node_huitre: S("node_huitre.png", 1, 90, 90, 30, 30),
   node_cassonade: S("node_cassonade.png", 1, 90, 90, 30, 30),
   // Objets
   // Icônes du Sac : résolution native, dessinées sur 26 px d'écran (CSS)
-  // Coquillage, beignet et cassonade : dessinés avec Aseprite
+  // Beignet et cassonade : dessinés avec Aseprite
   // (assets-src/objets/), natif 68x68 : 26 px CSS x densité 2,625
   // (téléphone visé) = 68 pixels réels, soit 1 pixel natif = 1 pixel de
   // l'écran.
-  item_coquillage: S("item_coquillage.png", 1, 68, 68, 26, 26),
   item_beignet: S("item_beignet.png", 1, 68, 68, 26, 26),
   item_cassonade: S("item_cassonade.png", 1, 68, 68, 26, 26),
   item_dst_math: S("item_dst_math.png", 1, 68, 68, 26, 26),
   item_terrine: S("item_terrine.png", 1, 68, 68, 26, 26),
-  // Interface
-  ui_heart: S("ui_heart.png", 2, 16, 16)
+  item_veste_choupisson: S("item_veste_choupisson.png", 1, 68, 68, 26, 26),
+  item_cle_appartement: S("item_cle_appartement.png", 1, 68, 68, 26, 26),
+  // Clé de l'AirBnb humide et PC avec Minecraft (DLR) : pas encore dessinés (repli pastille de couleur)
+  item_cle_airbnb: S("item_cle_airbnb.png", 1, 68, 68, 26, 26),
+  item_pc_minecraft: S("item_pc_minecraft.png", 1, 68, 68, 26, 26),
+  // Audun-le-Tiche et Port de Sóller (dessinés avec Aseprite, assets-src/objets/)
+  item_cle_boite_aux_lettres: S("item_cle_boite_aux_lettres.png", 1, 68, 68, 26, 26),
+  item_lettre_hotel_soller: S("item_lettre_hotel_soller.png", 1, 68, 68, 26, 26),
+  item_plant_tomate_cerise: S("item_plant_tomate_cerise.png", 1, 68, 68, 26, 26),
+  item_paella_poulet: S("item_paella_poulet.png", 1, 68, 68, 26, 26),
+  // Commerces facultatifs (Audun-le-Tiche, Port de Sóller) : dessinés avec Aseprite (assets-src/objets/)
+  item_mirabelle: S("item_mirabelle.png", 1, 68, 68, 26, 26),
+  item_tarte_mirabelle: S("item_tarte_mirabelle.png", 1, 68, 68, 26, 26),
+  item_glace_orange: S("item_glace_orange.png", 1, 68, 68, 26, 26),
+  // Interface pixel art (assets-src/ui/interface/, règles : assets-src/ui/
+  // README.md) : dessinée en « pixels d'interface », affichés à un nombre
+  // ENTIER de pixels réels (`src/game/ui/UiPixels.ts`, 3 sur le téléphone
+  // visé) — jamais via `SpriteBank.draw` en unités monde. Taille dessinée =
+  // taille de l'image : ces valeurs ne servent qu'au contrôle des dimensions.
+  // Bouton du Sac : normal / appuyé / ouvert / ouvert appuyé.
+  ui_bag_button: S("ui_bag_button.png", 4, 48, 48),
+  ui_badge: S("ui_badge.png", 1, 14, 15), // pastille « nouveau »
+  ui_frame: S("ui_frame.png", 1, 40, 40), // cadre 9 tranches (coins 12, bords 16)
+  ui_tab: S("ui_tab.png", 2, 24, 26), // onglet 3 tranches : inactif / actif
+  ui_tab_icons: S("ui_tab_icons.png", 3, 12, 12), // sac / Poulpette / quêtes
+  ui_divider: S("ui_divider.png", 1, 16, 5), // séparateur : tige de laiton étirable
+  ui_slot: S("ui_slot.png", 2, 20, 20), // case 9 tranches (coins 6) : normale / légendaire
+  ui_bar: S("ui_bar.png", 2, 12, 10), // barre 3 tranches (bouts 4) : cadre / remplissage
+  ui_toggle: S("ui_toggle.png", 2, 36, 18), // interrupteur : coupé / activé
+  ui_marks: S("ui_marks.png", 4, 11, 11), // puce / coche / flèche / étincelle
+  // HUD, deuxième passe (assets-src/ui/hud/) : mêmes règles.
+  // Bouton d'attaque : normal / appuyé / maintien 1/3 / maintien 2/3 / chargé.
+  ui_attack_button: S("ui_attack_button.png", 5, 72, 72),
+  // Jauge de Propulsion autour du bouton (même cadre, même centre) : 0 à 12 perles / prête.
+  ui_dash_ring: S("ui_dash_ring.png", 14, 72, 72),
+  ui_stick_base: S("ui_stick_base.png", 1, 90, 90), // anneau du joystick
+  ui_stick_knob: S("ui_stick_knob.png", 1, 24, 24), // pastille qui suit le pouce
+  ui_heart: S("ui_heart.png", 2, 15, 14), // cœur de vie : plein / vide
+  // Pictos : cadenas / zzz / étoile / étoile vide / flèche bas. Cadenas et zzz
+  // sont aussi posés dans le monde (1 pixel = 1 unité, via SpriteBank.draw).
+  ui_picto: S("ui_picto.png", 5, 12, 12),
+  ui_hint: S("ui_hint.png", 1, 32, 26), // bandeau d'indice 3 tranches répétées (bouts 12)
+  ui_nameplate: S("ui_nameplate.png", 1, 24, 19), // languette du nom, 3 tranches étirées (bouts 8)
+  ui_close_button: S("ui_close_button.png", 2, 36, 36), // fermeture : normal / appuyé
+  ui_button: S("ui_button.png", 2, 24, 40), // bouton vert 3 tranches étirées (bouts 10) : normal / appuyé
+  // Carte du monde (voir ROADMAP.md, Beta 1, fiche « Carte du monde »,
+  // section revue par pixel-artist le 28/09/2026) : dessinée dans l'espace du
+  // monde, au zoom entier du jeu (`Game.scale`), pas étirée en plein écran —
+  // 1 pixel = 1 unité, comme les cartes et Poulpette en jeu normal.
+  // Fond : 960×432, 1 frame, dessiné à 1:1 centré (`WorldMapPanel.drawBackground`).
+  world_map_bg: S("world_map_bg.png", 1, 960, 432, 960, 432),
+  // Marqueurs PAR DESTINATION (choix de l'utilisateur) : 32×32 unités,
+  // planche de 3 frames (normal/sélectionné/verrouillé), dessinés avec
+  // Aseprite (assets-src/ui/carte_monde/).
+  map_marker_guilis: S("map_marker_guilis.png", 3, 32, 32, 32, 32),
+  map_marker_dodo: S("map_marker_dodo.png", 3, 32, 32, 32, 32),
+  map_marker_normandie: S("map_marker_normandie.png", 3, 32, 32, 32, 32),
+  map_marker_luxembourg: S("map_marker_luxembourg.png", 3, 32, 32, 32, 32),
+  map_marker_dlr: S("map_marker_dlr.png", 3, 32, 32, 32, 32),
+  // Audun-le-Tiche et Port de Sóller : pas encore dessinés (pastille placeholder)
+  map_marker_audun: S("map_marker_audun.png", 3, 32, 32, 32, 32),
+  map_marker_soller: S("map_marker_soller.png", 3, 32, 32, 32, 32),
+  // Est de la Moselle frontalière : pas encore dessiné (pastille placeholder)
+  map_marker_moselle: S("map_marker_moselle.png", 3, 32, 32, 32, 32),
+  // Mini-Poulpette dédiée à la carte du monde (24×24, bas ligne 21, 4 frames
+  // de respiration) ; sans elle, `WorldMapPanel` retombe sur `poulpette_idle`
+  // à 1:1 (jamais réduite).
+  map_poulpette: S("map_poulpette.png", 4, 24, 24, 24, 24)
 } as const;
 
 export type SpriteId = keyof typeof SPRITES;
@@ -237,6 +434,15 @@ export class SpriteBank {
   /** Une planche est-elle disponible ? */
   has(id: SpriteId): boolean {
     return this.sheets.get(id)?.ready === true;
+  }
+
+  /**
+   * Image d'une planche prête (null sinon) : pour les découpes au pixel près
+   * de l'interface (9 tranches, 3 tranches, voir `ui/UiPixels.ts`).
+   */
+  image(id: SpriteId): HTMLImageElement | null {
+    const sheet = this.sheets.get(id);
+    return sheet?.ready ? sheet.image : null;
   }
 
   get loaded(): boolean {
