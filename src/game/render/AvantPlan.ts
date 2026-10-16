@@ -24,6 +24,17 @@
  * chargé au premier rendu de la carte et lâché quand on la quitte.
  */
 
+/**
+ * Clé de tri en Y d'une entité : ordonnée de ses pieds ramenée à celle d'une
+ * entité de 48 px (y + max(0, drawHeight/2 - 24)). Une entité de 48 px ou
+ * moins garde y (la découpe yb - 32 des données y est calée) ; un PNJ de 96 px
+ * est classé 24 unités plus bas, car ses pieds le sont. Une pièce (yb) ne
+ * recouvre que les entités de clé < yb.
+ */
+export function footKey(y: number, drawHeight: number): number {
+  return drawHeight > 48 ? y + drawHeight / 2 - 24 : y;
+}
+
 /** Nombre d'entiers par pièce dans le tableau à plat. */
 const STRIDE = 7;
 const SX = 0;
@@ -32,7 +43,7 @@ const SW = 2;
 const SH = 3;
 const DX = 4;
 const DY = 5;
-/** Bas de l'emprise (gardé pour un tri en Y futur, pas lu au rendu). */
+/** Bas de l'emprise : clé de tri en Y des pièces. */
 const YB = 6;
 
 interface AvantFile {

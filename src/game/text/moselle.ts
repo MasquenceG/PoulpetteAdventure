@@ -64,18 +64,16 @@ export const MOSELLE_CAR_TEXT: Record<MoselleCarId, { title: string; first: stri
   captur: {
     title: "Le Renault Captur",
     first: [
-      "Le Captur gris : un coffre immense, des sièges moelleux. La voiture des grands déménagements.",
-      "Poulpette y a voyagé sur une pile de cartons, ventouses collées au pare-brise.",
-      "Choupisson y a oublié sa veste, évidemment. Le siège arrière en parle encore."
+      "Le Captu !",
+      "Poulpette y a voyagé plein de fois, elle a même conduit des fois."
     ],
     repeat: ["Poulpette tapote la portière. Pour une fois, c'est elle qui est arrivée la première."]
   },
   p208: {
     title: "La Peugeot 208",
     first: [
-      "Petite, vive, anthracite : la Peugeot 208 adore les virages. Poulpette, beaucoup moins.",
-      "Sur la route des vacances, radio à fond : tout le monde chantait faux, même la pieuvre.",
-      "Un soir de pluie, tout le monde est rentré trempé en riant. Le siège avant sèche encore."
+      "La 208, Choupisson adore prendre les virages avec. Poulpette, beaucoup moins.",
+      "Sur la route des vacances, Deezer à fond : Choupisson chantait faux. chatChoux aussi en fait."
     ],
     repeat: ["Poulpette fredonne le refrain du voyage. La 208 se tait, mais ses phares ont l'air de sourire."]
   }
@@ -112,31 +110,38 @@ export const MOSELLE_TITRE_SCENE = "chatChoux et Choupisson";
 export const MOSELLE_SCENE: ReadonlyArray<string[]> = [
   // échange 1 (retrouvailles)
   [
-    "chatChoux : Poulpette ?! C'est bien toi ?",
-    "Choupisson : Ma petite pieuvre ! Tu nous as retrouvés !",
-    "Poulpette : Je vous ai cherchés partout ! Même à Majorque !",
+    "Choupisson : Poulpette ?!",
+    "chatChoux : Ma petite pieuvre ! Tu nous as retrouvés !",
+    "Poulpette : Je vous ai cherchés partout ! De la Normandie jusqu'à Majorque !",
     "chatChoux : Quel voyage ! Viens, assieds-toi avec nous."
   ],
-  // échange 2 (aventures de jeunesse)
+  // échange 2 (Poulpette raconte son aventure)
   [
-    "chatChoux : On a fini nos études en Normandie, tu sais.",
-    "Choupisson : Puis un stage au Luxembourg. Un tout petit pays !",
-    "chatChoux : Et moi, un stage en Allemagne, avec plein de robots.",
-    "Choupisson : Audun, bof. Mais Majorque, quel soleil !",
-    "chatChoux : Quelle belle jeunesse, tous ces voyages !"
+    "Poulpette : Grosse Marmotte m'a dit que vous étiez en Normandie.",
+    "Poulpette : Alors j'ai pris le bateau, mais vous n'y étiez pas. J'ai revu votre pote Geoffrey.",
+    "Poulpette : Il m'a dit que Choupisson était parti au Luxembourg. C'est bien comme petite ville.",
+    "Poulpette : Ton appartement était vraiment nul, t'as oublié ta veste d'ailleurs...",
+    "Poulpette : Ensuite, je suis allée à DLR, mais vous n'y étiez pas non plus. Trop nul, ton appartement, chatChoux !",
+    "Poulpette : Mais le pire c'était Audun !! Il y avait des droguées partout.",
+    "Poulpette : J'ai suivi votre piste jusqu'à Majorque, quelle belle ville que Port de Sóller ! J'ai failli rester.",
+    "Poulpette : J'ai rencontré Bébé-Poulpette, elle m'a dit que vous étiez en Moselle. On est rentrées toutes les deux !",
+    "Poulpette : Et maintenant je suis là, avec vous !"
   ],
   // échange 3 (le foyer), puis fondu vers l'écran « Fin »
   [
-    "Choupisson : Maintenant, on est rentrés. Enfin chez nous.",
+    "Choupisson : Tu as fait tout ça pour nous retrouver !",
+    "chatChoux : Tu as toujours été très courageuse.",
+    "Choupisson : On a enfin notre chez nous.",
     "chatChoux : Une maison, un jardin, un pommier, un trampoline !",
     "Choupisson : Et une chambre aux couleurs de la mer, pour toi !",
+    "chatChoux : On peut enfin être heureux, ici. Et débuter notre vie de famille.",
     "Poulpette : Je suis tellement contente de vous voir !",
-    "chatChoux : Nous aussi. On est enfin heureux, ici."
+    "chatChoux : Nous aussi Poulpette. Bienvenue à la maison !"
   ]
 ];
 /** Quand : tap sur chatChoux ou Choupisson une fois la fin vue (réplique de boucle). */
 export const MOSELLE_BOUCLE_COUPLE = [
-  "chatChoux : Reste autant que tu veux, petite pieuvre.",
+  "chatChoux : Reste autant que tu veux.",
   "Choupisson : On est bien, ici. Pas besoin de partir !"
 ];
 
@@ -155,13 +160,13 @@ export const MOSELLE_BEBE_BOUCLE = ["Bloup ! Reste encore un peu, grande sœur."
 
 /** Quand : conversation avant la fin. Il finit enfin sa phrase de Belval. */
 export const MOSELLE_PETIT_LINES = [
-  "Ça alors ! Poulpette ! Cette fois, je finis ma phrase !",
-  "À Belval, je voulais dire : ils sont partis à Audun !",
+  "Poulpette ! Cette fois, je finis ma phrase !",
+  "À Belval, je voulais dire : ils sont partis en Moselle !",
   "Mais tu les as trouvés quand même. Bravo !",
-  "Moi, j'ai une chambre ici. Je ne bouge plus. Enfin... presque."
+  "Moi, j'ai une chambre ici. Je ne bouge plus."
 ];
 /** Quand : conversation une fois la fin vue (réplique de boucle). */
-export const MOSELLE_PETIT_BOUCLE = ["Ça alors ! Toujours là, Poulpette ? Moi aussi !"];
+export const MOSELLE_PETIT_BOUCLE = ["Toujours là, Poulpette ? Moi aussi !"];
 
 // ###########################################################################
 // ÉCRAN DE FIN

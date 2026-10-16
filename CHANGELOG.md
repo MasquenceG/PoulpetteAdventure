@@ -9,6 +9,18 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-16 — branche `claude/avant-plan-tri-y` : tri en Y de l'avant-plan 2.5D
+
+- `AvantPlan` : `begin`/`drawBefore`/`flush` ; les pièces sont intercalées avec les entités triées par pieds (`footKey`). Une pièce ne recouvre plus que les entités derrière l'objet : un PNJ de 96 px devant une façade n'est plus coiffé. Rendu des entités de 48 px inchangé.
+- `Game.drawEntitiesSorted` : tableaux pré-alloués, tri par insertion, aucune allocation par image ; ordre d'origine conservé sans avant-plan.
+- `smoke_avant_plan.mjs` : Geoffrey (96 px) devant/derrière une pièce, Poulpette inchangée, ordre à clé égale.
+
+### 2026-10-16 — branche `claude/avant-plan-tri-y` : tri en Y de l'avant-plan 2.5D
+
+- `AvantPlan` : `begin`/`drawBefore`/`flush` ; les pièces sont intercalées avec les entités triées par pieds (`footKey`). Une pièce ne recouvre plus que les entités derrière l'objet : un PNJ de 96 px devant une façade n'est plus coiffé par sa pièce. Rendu des entités de 48 px inchangé.
+- `Game.drawEntitiesSorted` : tableaux pré-alloués, tri par insertion, aucune allocation par image ; ordre d'origine conservé sans avant-plan.
+- `smoke_avant_plan.mjs` : Geoffrey (96 px) devant/derrière une pièce, Poulpette inchangée.
+
 ### 2026-10-16 — branche `claude/musique` : musique et effets sonores
 
 - **Musique** (`src/game/audio/`) : séquenceur WebAudio à planification anticipée
