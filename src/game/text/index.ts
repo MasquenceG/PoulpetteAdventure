@@ -18,6 +18,7 @@ export * from "./dlr";
 export * from "./audun";
 export * from "./soller";
 export * from "./moselle";
+export * from "./ambiance";
 export * from "./monstres";
 export * from "./objets";
 export * from "./quetes";

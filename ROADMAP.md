@@ -1235,10 +1235,7 @@ maintenant.
       visible dès `capMoselle.step >= 1`, sélectionnable dès `>= 2`, ancre
       (580, 372)), arrivée au pied de l'arrêt de bus sans rejouer
       la quête ; `smoke_carte_monde.mjs` étendu à 8 destinations.
-- [ ] Décors d'ambiance tapables (optionnels, proposition) : pommier,
-      trampoline, cuisine d'extérieur, étagères, télé, PC. **Non faits** :
-      textes non écrits, à demander au `narrative-designer` si l'utilisateur
-      les veut.
+- [x] Décors d'ambiance tapables : 77 décors sur 30 cartes (branche `claude/decors-ambiance`, `world/Decors.ts`, textes dans `text/ambiance.ts`), une réplique chacun. Liste retenue dans `INTERACTIONS_PROPOSEES.md`.
 - [x] **Voitures tapables** (décision du 08/10/2026) : Renault Captur et
       Peugeot 208, solides, zone de tap = voiture + 0,5 tuile, appuis (46, 28)
       et (53, 28), texte complet puis variante courte, suivi en mémoire

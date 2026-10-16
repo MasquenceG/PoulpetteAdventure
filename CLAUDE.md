@@ -641,6 +641,13 @@ pour les PNJ de 96 px avant la Moselle. Restent aussi l'écran titre et l'écran
   + réglages son/vibration), WorldMapPanel (carte du monde), HousePanel
   (améliorations de la maison — code conservé mais son déclencheur est
   désactivé, voir « Contenu retiré »). Tous mettent le jeu en pause.
+- `src/game/world/Decors.ts` — décors tapables d'ambiance, toutes cartes
+  (`AMBIANCE_DECORS` : id, carte, zone en tuiles, marge, portée ; une réplique
+  par id dans `text/ambiance.ts`). Testés EN DERNIER par
+  `Game.ts::tapAmbianceDecor` (aucun tap existant n'est préempté), rien en
+  sauvegarde. Ajouter un décor = une ligne `d(...)` + une entrée de texte ;
+  test : `scripts/smoke_decors_ambiance.mjs`. (Les 4 décors DLR gardent
+  `DLR_DECORS`.)
 - `src/game/text/` — **tous les textes affichés par le jeu**, un fichier par
   carte (`guilis.ts`, `dodo.ts`, `normandie.ts`, `luxembourg.ts`, `dlr.ts`,
   `audun.ts`, `soller.ts`, `moselle.ts`) plus `quetes.ts`, `objets.ts`,

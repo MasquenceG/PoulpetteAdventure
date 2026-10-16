@@ -9,6 +9,17 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-16 — branche `claude/decors-ambiance` : décors tapables d'ambiance
+
+- **Mécanisme générique** `src/game/world/Decors.ts` (`AMBIANCE_DECORS`, données
+  par carte : zone en tuiles, marge de tap, portée) appelé en dernier par
+  `Game.ts::handleTap` : PNJ, portes, meubles de quête, voitures, bus et décors
+  DLR gardent la priorité. Une réplique, rien dans la sauvegarde
+  (`SAVE_VERSION` inchangé), aucune allocation au rendu.
+- **77 décors** sur 30 cartes (lignes cochées de `INTERACTIONS_PROPOSEES.md`).
+  Répliques définitives dans `src/game/text/ambiance.ts`.
+- Cabane de la Moselle recalée (objet 20-21 x 15-16, tronc en (20,16)).
+- Test de fumée : `scripts/smoke_decors_ambiance.mjs`.
 ### 2026-10-16 — branche `claude/git-ops` : plus de PR, un agent `git-ops`
 
 - **Nouvel agent `git-ops`** (`.claude/agents/git-ops.md`, Haiku 5.5, outils
