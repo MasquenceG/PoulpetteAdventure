@@ -71,7 +71,7 @@ for i = 4, 29 do
   local y = i - 1
   if not gaps[i] and get(x, y) ~= Water then set(x, y, Reef); REEFS[#REEFS + 1] = { x, y } end
 end
--- plateau de mousse (jardin de la Petite chouette)
+-- plateau de mousse (jardin de Petite Chouette)
 for y = 3, 11 do for x = 26, 34 do if get(x, y) ~= Water then set(x, y, Moss) end end end
 -- ponton et Le Bato, petite plage autour
 for y = 19, 23 do set(4, y, Pontoon) end

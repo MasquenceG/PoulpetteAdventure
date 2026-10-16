@@ -1,7 +1,7 @@
 /**
- * TEXTES — ÎLE DU DODO (jardin de cassonade de la Petite chouette qui chante)
+ * TEXTES — ÎLE DU DODO (jardin de cassonade de Petite Chouette qui chante)
  *
- * Nom de la carte, dialogues de la Petite chouette (quête « Cap sur l'île du
+ * Nom de la carte, dialogues de Petite Chouette (quête « Cap sur l'île du
  * Dodo ») et bandeaux d'indice de la récolte de cassonade.
  *
  * RÈGLES (voir LISEZ-MOI.md) : une réplique = une chaîne, au plus 120
@@ -55,7 +55,7 @@ export const CHOUETTE_DONE = [
 // ###########################################################################
 
 /** Quand : première arrivée sur l'île du Dodo pendant « Cap sur l'île du Dodo ». */
-export const HINT_FIND_CHOUETTE = "Trouve la Petite chouette sur le ponton !";
+export const HINT_FIND_CHOUETTE = "Trouve Petite Chouette sur le ponton !";
 /** Quand : fin de CHOUETTE_INTRO. */
 export const HINT_SUGAR_GARDEN = "Le jardin de cassonade est au nord-est !";
 /** Quand : chaque cassonade ramassée pendant la quête. `have` = en poche, `target` = à rapporter. */
@@ -63,6 +63,6 @@ export function hintSugarCount(have: number, target: number): string {
   return `Cassonade ${have}/${target}`;
 }
 /** Quand : fin de CHOUETTE_TURN_IN. */
-export const HINT_BRING_SUGAR_HOME = "Rentre voir Guili avec la cassonade !";
+export const HINT_BRING_SUGAR_HOME = "Rentre voir Grosse Marmotte avec la cassonade !";
 /** Quand : Poulpette tombe à 0 PV sur l'île du Dodo (elle repart au ponton). */
 export const HINT_DEFEAT_DODO = "Poulpette reprend son souffle au ponton…";

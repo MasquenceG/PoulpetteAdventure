@@ -91,7 +91,7 @@ export const STUDY_NOTE_FOUND = [
   "Il doit bien rester une trace de lui, quelque part en ville. Poulpette continue de chercher."
 ];
 /** Quand : relecture de la note. */
-export const STUDY_NOTE_REPEAT = ["« Stage terminé ! » Poulpette connaît ce mot par cœur, maintenant."];
+export const STUDY_NOTE_REPEAT = ["« Stage terminé ! » Poulpette est toute triste."];
 
 // === La Gare centrale : le panneau des départs ===
 
@@ -99,8 +99,8 @@ export const STUDY_NOTE_REPEAT = ["« Stage terminé ! » Poulpette connaît ce 
 export const TITLE_PANNEAU_DEPARTS = "Panneau des départs";
 /** Quand : Poulpette monte dans le bus de la Gare centrale après avoir vu Petit-Choupisson (étape 4). Fait apparaître DLR. */
 export const DLR_HINT = [
-  "Sur le grand panneau des départs de la Gare centrale, une nouvelle ligne vient de s'allumer : « DLR ».",
-  "Poulpette se souvient : c'est là-bas que chatChoux était. Une prochaine destination, pour bientôt."
+  "Sur le grand panneau des départs de la Gare centrale, Poulpette regarde le panneau automatique : « DLR ».",
+  "C'esst la où elle doit aller."
 ];
 
 // ###########################################################################
@@ -120,24 +120,24 @@ export const CHAREL_LINES = [
 
 /** Quand : première conversation (étape 4 de « Cap sur le Luxembourg »). */
 export const PETIT_CHOUPISSON_INTRO = [
-  "Un petit hérisson trapu trottine sur la place de Belval. Poulpette le reconnaît tout de suite : Petit-Choupisson !",
-  "« Poulpette ?! Ça alors ! Je reviens tout juste de DLR — c'est là-bas que chatChoux était, tu sais… »",
-  "Poulpette ne le laisse pas finir : « L'Allemagne ! J'y vais tout de suite, merci Petit-Choupisson ! »",
+  "Un petit hérisson trottine sur la place de Belval. Poulpette le reconnaît tout de suite : c'est Petit-Choupisson !",
+  "« Poulpette ?! Ça alors ! Je reviens tout juste de DLR, en Allemagne, - c'est là-bas que chatChoux a fait son stage ! Mais ... »",
+  "Poulpette ne le laisse pas finir : « L'Allemagne ! Enfin une vrai piste, merci Petit-Choupisson ! »",
   "Petit-Choupisson cligne des yeux, sa phrase encore à moitié dite. Il abandonne et lui sourit.",
   "« Bon courage, alors ! » lance-t-il derrière elle, tandis que Poulpette repart déjà vers la Gare centrale."
 ];
 /** Quand : conversations suivantes. */
-export const PETIT_CHOUPISSON_REPEAT = ["« Ça alors, toujours en route pour l'Allemagne ? Bon vent, Poulpette ! »"];
+export const PETIT_CHOUPISSON_REPEAT = ["« Bon vent, Poulpette ! »"];
 
 // ###########################################################################
 // BANDEAUX D'INDICE
 // ###########################################################################
 
 /** Quand : fin de LUXEMBOURG_ARRIVAL. */
-export const HINT_LUXEMBOURG_GO_CLAUSEN = "Direction : Clausen, là où traînent les jeunes !";
+export const HINT_LUXEMBOURG_GO_CLAUSEN = "Il faut que je trouve des infos.";
 /** Quand : fin de KEY_TABLE_FOUND (la veste et la clé sont dans le sac). */
 export const HINT_KEY_AND_JACKET_IN_BAG = "La veste de Choupisson et la clé de l'appartement miteux sont dans le sac !";
 /** Quand : fin de STUDY_NOTE_FOUND. */
-export const HINT_FIND_PETIT_CHOUPISSON = "Petit-Choupisson est peut-être quelque part en ville...";
+export const HINT_FIND_PETIT_CHOUPISSON = "Quelqu'un est peut-être quelque part en ville...";
 /** Quand : fin de PETIT_CHOUPISSON_INTRO. */
 export const HINT_BACK_TO_STATION = "Retourne à la Gare centrale !";

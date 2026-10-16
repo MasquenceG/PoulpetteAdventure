@@ -27,7 +27,7 @@ mais Grosse Marmotte n'a plus de cassonade pour sa pâte à beignets. Elle
 débloque Le Bato (le bateau du ponton) pour envoyer Poulpette vers l'**île du
 Dodo**, où vit la **Petite chouette qui chante** — elle chante pour endormir
 l'île, d'où son nom, et cultive un jardin de cassonade. Poulpette récolte 3
-cassonades, revient chez la Petite chouette qui chante (qui offre des
+cassonades, revient chez Petite Chouette qui chante (qui offre des
 beignets), puis rentre aux Guilis rendre la cassonade à Grosse Marmotte.
 
 **Le déclic.** Une fois cette quête terminée, Grosse Marmotte dit

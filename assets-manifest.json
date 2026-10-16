@@ -257,7 +257,7 @@
           "maxColors": 12,
           "prompt": "damp dark green moss ground, seamless texture",
           "generate": "--background none --no-trim",
-          "replaces": "Tile.Moss (#3f7a5a), le jardin de la Petite chouette qui chante"
+          "replaces": "Tile.Moss (#3f7a5a), le jardin de Petite Chouette qui chante"
         }
       ]
     },
@@ -375,7 +375,7 @@
       "order": 7,
       "title": "PNJ",
       "status": "todo",
-      "why": "Grosse Marmotte et la Petite chouette qui chante portent toute la narration : elles doivent avoir une silhouette distincte.",
+      "why": "Grosse Marmotte et Petite Chouette qui chante portent toute la narration : elles doivent avoir une silhouette distincte.",
       "items": [
         {
           "file": "npc_marmotte.png",

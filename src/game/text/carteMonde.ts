@@ -30,7 +30,7 @@ export const WORLD_MAP_SUBTITLE = "Où va-t-on ?";
 /** Île des Guilis. */
 export const WORLD_MAP_INFO_GUILIS = "Ta maison, Grosse Marmotte et la plage.";
 /** Île du Dodo. */
-export const WORLD_MAP_INFO_DODO = "Le jardin de cassonade de la Petite chouette.";
+export const WORLD_MAP_INFO_DODO = "Le jardin de cassonade de Petite Chouette.";
 /** Normandie. */
 export const WORLD_MAP_INFO_NORMANDIE = "Un bocage inconnu, et la piste de chatChoux et Choupisson.";
 /** Luxembourg-Ville. */

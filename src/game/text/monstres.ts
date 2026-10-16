@@ -55,6 +55,6 @@ export const DEFEAT_TEXT: Partial<Record<MonsterKindId, string>> = {
   droguee: "Ech sinn e Stéck Dreck !",
   guepe_mirabelle: "Bzzz… zzz…",
   // Port de Sóller
-  meduse: "Elle rosit et s'éloigne…",
-  touriste: "Ha ha ha !"
+  meduse: "Bloup bloup …",
+  touriste: "¡Ay, caramba !"
 };

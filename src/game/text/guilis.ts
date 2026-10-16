@@ -99,17 +99,17 @@ export const MARMOTTE_VOYAGE_START = [
   "Poulpette ! Grande nouvelle : la Fête des Bulles, c'est bientôt !",
   "Mais mon four fait la tête : je n'ai plus une miette de cassonade.",
   "Ça pousse en face, sur l'île du Dodo. Prends Le Bato au ponton !",
-  "Demande à la Petite chouette qui chante, elle en a tout un jardin !"
+  "Demande à Petite Chouette qui chante, elle en a tout un jardin !"
 ];
 /** Quand : quête en cours, Poulpette n'a pas encore fini de récolter. */
 export const MARMOTTE_VOYAGE_PROGRESS = [
   "Alors, cette cassonade ? Mon four ronronne déjà d'impatience !",
   "Le Bato t'attend au ponton. Il adore la traversée !"
 ];
-/** Quand : Poulpette a vu la Petite chouette mais n'a pas ses 3 cassonades en poche. */
+/** Quand : Poulpette a vu Petite Chouette mais n'a pas ses 3 cassonades en poche. */
 export const MARMOTTE_MISSING_SUGAR = [
   "Il me faut trois cassonades pour lancer la pâte, Poulpette !",
-  "Retourne en cueillir dans le jardin de la Petite chouette."
+  "Retourne en cueillir dans le jardin de Petite Chouette."
 ];
 /** Quand : Poulpette rapporte les 3 cassonades. Termine la quête (10 XP). */
 export const MARMOTTE_VOYAGE_TURN_IN = [

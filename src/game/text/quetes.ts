@@ -45,7 +45,7 @@ export const QUEST_WELCOME_NEXT_TURN_IN = "Retourne voir Guili !";
 
 export const QUEST_VOYAGE_TITLE = "Cap sur l'île du Dodo";
 export const QUEST_VOYAGE_STEP_1 = "Aider Guili à préparer Le Bato";
-export const QUEST_VOYAGE_STEP_2 = "Saluer la Petite chouette qui chante";
+export const QUEST_VOYAGE_STEP_2 = "Saluer Petite Chouette qui chante";
 /** Étape : récolter la cassonade. `have` = déjà récoltées (sur 3). */
 export function questVoyageStepSugar(have: number): string {
   return `Récolter de la cassonade (${have}/3)`;
