@@ -607,7 +607,19 @@ pour les PNJ de 96 px avant la Moselle. Restent aussi l'écran titre et l'écran
   déclaré, absent ou invalide = rendu inchangé, aucune requête. Données
   produites par le pixel-artist (`assets-src/cartes/avant.lua`, `METIER.md`) ;
   test : `scripts/smoke_avant_plan.mjs`.
-- `src/game/audio.ts` — bips WebAudio placeholder et vibrations throttlées.
+- `src/game/audio/` — musique, effets et vibrations, tout synthétisé.
+  `index.ts` : façade `Audio` (contexte, limiteur, `setScene`, `setCombat`,
+  `setSleeping`, `setHidden`, bips d'interface, vibrations). `MusicEngine.ts` :
+  séquenceur à planification anticipée (minuteur de 60 ms, jamais dans la
+  boucle de rendu), fondu enchaîné entre thèmes, couche de combat, filtre
+  d'intérieur/sieste. `themes.ts` : **les partitions** (un thème par carte,
+  notation en chaîne documentée en tête de fichier, `validateThemes()`).
+  `scenes.ts` : `MAP_MUSIC`, une entrée par `MapId` (le build échoue si une
+  carte n'a pas de musique) et `FIN_SCENE`. `synth.ts` : instruments.
+  `sfx.ts` : effets de combat. Ajouter une carte = une entrée dans `MAP_MUSIC`.
+  Écoute dans `/debug`, test : `scripts/smoke_musique.mjs` (il lui faut le
+  serveur de dev de Vite, recette en tête du script). `verif_textes` ignore
+  ce dossier.
 - `src/game/input/TouchControls.ts` — joystick dynamique, boutons attaque/inventaire,
   taps. `inputMode` neutralise les boutons du HUD quand un panneau couvre le jeu,
   sinon leurs zones invisibles avalent les taps destinés au panneau.

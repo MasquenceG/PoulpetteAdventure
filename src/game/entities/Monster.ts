@@ -297,6 +297,10 @@ export class Monster {
   private stateTimer = 0;
   private chargeDir = { x: 0, y: 1 };
   private chargeTraveled = 0;
+  /** Le monstre a repéré Poulpette (poursuite, télégraphe ou charge) : sert à la couche de combat de la musique. */
+  aggro = false;
+  /** Passe à vrai quand un télégraphe commence ; le jeu le lit puis le remet à faux (son d'alerte). */
+  telegraphStarted = false;
   // Animation du sprite
   private moving = false;
   private faceLeft = false;
@@ -318,6 +322,7 @@ export class Monster {
     if (this.hurtTimer > 0) this.hurtTimer -= dt;
 
     const distToPlayer = Math.hypot(player.x - this.x, player.y - this.y);
+    this.aggro = distToPlayer < this.def.detectRange || this.state === "charge" || this.state === "telegraph";
     let vx = 0;
     let vy = 0;
 
@@ -405,6 +410,7 @@ export class Monster {
         }
         if (distToPlayer < this.def.detectRange) {
           this.state = "telegraph";
+          this.telegraphStarted = true;
           this.stateTimer = config.telegraphTime ?? TELEGRAPH_TIME;
         }
         break;

@@ -9,6 +9,24 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-16 — branche `claude/musique` : musique et effets sonores
+
+- **Musique** (`src/game/audio/`) : séquenceur WebAudio à planification anticipée
+  (`MusicEngine`), instruments synthétisés (`synth.ts`), huit thèmes de carte et
+  un thème de fin décrits comme des données (`themes.ts`), table carte -> thème
+  (`scenes.ts`, exhaustive sur `MapId`). Aucun fichier audio, 100 % hors ligne.
+- Intérieurs : version dépouillée du thème (une voix, filtre passe-bas) ;
+  combat : basse et percussions ajoutées dès qu'un monstre a repéré Poulpette
+  (`Monster.aggro`), retirées 2,5 s après ; sieste : tempo et filtre baissés ;
+  fondu enchaîné d'1,2 s entre cartes ; contexte suspendu quand l'onglet est masqué ;
+  limiteur doux sur la sortie.
+- Effets de combat refaits (`sfx.ts`) : coup, mort, dégât, propulsion, éclatement
+  de bulle, défaite, et alerte des monstres chargeurs (`charge`). Le réglage « Son »
+  coupe musique et effets. Pas de réglage de volume, pas d'ambiances.
+- Page `/debug` : écoute de chaque thème (plein air, intérieur, combat, sieste).
+- Test de fumée `scripts/smoke_musique.mjs` ; le contrôle des textes ignore le
+  dossier `src/game/audio/` (partitions). `audio.ts` devient `audio/index.ts`.
+
 ### 2026-10-10 — branche `claude/commerces-assets` : les commerces dessinés avec Aseprite
 
 - **Audun-le-Tiche** : la maison (40,14)-(45,18) devient la boulangerie peinte

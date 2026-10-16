@@ -78,7 +78,7 @@ src/
     constants.ts           # tuiles, couleurs, portails, version
     stats.ts               # niveaux, courbe d'XP, améliorations de la maison
     items.ts               # objets et piles d'inventaire
-    audio.ts               # bips WebAudio placeholder + vibrations
+    audio/                 # musique générative (un thème par carte), effets de combat et d'interface, vibrations
     world/                 # GameMap (base), île des Guilis, île du Dodo,
                            #   intérieur de la maison, Normandie, Luxembourg-Ville,
                            #   DLR, Audun-le-Tiche, Port de Sóller, Moselle (+ pièces)
