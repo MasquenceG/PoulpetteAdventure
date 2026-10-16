@@ -81,6 +81,11 @@ adapté à un projet solo : date, branche/PR, résumé.
 - **PNJ** `npc_boulangere` et `npc_glacier` (192×288 → 64×96), **icônes**
   `item_mirabelle`, `item_tarte_mirabelle`, `item_glace_orange` (68×68),
   teintes de base des repères conservées.
+- Retour de l'utilisateur (« la Boulangère est sur le présentoir ») : le
+  plateau du comptoir de la boulangerie et celui du stand commencent sous les
+  pieds du PNJ, avec une ombre de contact ; Boulangère et Glacier se tiennent
+  au sol derrière leur comptoir (peinture seule, positions et grilles
+  inchangées).
 - Code : commentaires seulement (`Sprites.ts`, `Audun.ts`) ; `Npc.ts`
   inchangé (« ! » à 47 comme la Serveuse). Test `smoke_commerces.mjs` adapté :
   les étiquettes du placeholder disparaissent avec les planches livrées

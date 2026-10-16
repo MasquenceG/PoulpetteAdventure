@@ -52,7 +52,7 @@ end
 -- ardoise des parfums (a gauche) : pieds, cadre de bois, pastilles colorees
 do
   local x0, x1, y0, y1 = 2, 17, 6, 19
-  for y = y1 + 1, 30 do S(x0 + 2, y, "4"); S(x1 - 2, y, "4"); S(x0 + 3, y, "3"); S(x1 - 1, y, "3") end
+  for y = y1 + 1, 33 do S(x0 + 2, y, "4"); S(x1 - 2, y, "4"); S(x0 + 3, y, "3"); S(x1 - 1, y, "3") end
   R(x0, y0, x1, y1, "3")
   for y = y0, y1 do S(x0, y, "2") end
   for x = x0, x1 do S(x, y0, "2") end
@@ -69,8 +69,8 @@ end
 do
   local cx = 55
   -- cornet (pointe en bas, sur le comptoir)
-  for y = 13, 30 do
-    local hw = math.max(0, math.floor((30 - y) * 6.5 / 17 + 0.5))
+  for y = 13, 33 do
+    local hw = math.max(0, math.floor((33 - y) * 6.5 / 20 + 0.5))
     for x = cx - hw, cx + hw do
       local c = "y"
       if ((x - cx) + (y - 13)) % 4 == 0 or ((cx - x) + (y - 13)) % 4 == 0 then c = "z" end
@@ -95,28 +95,30 @@ end
 -- ------------------------------------------------------------ comptoir
 local X0, X1 = 1, 62
 -- plateau : rebord de bois creme, vitrine des parfums sous verre
-R(X0, 31, X1, 39, "2")
-for x = X0, X1 do S(x, 31, "1"); S(x, 32, "1"); S(x, 39, "3") end
-for y = 31, 39 do S(X0, y, "1"); S(X1, y, "3") end
-R(4, 33, 59, 38, "G")
+-- (plateau a partir de la rangee 34 : les pieds du Glacier, rangee 28, se
+-- posent sur le pave derriere le comptoir, pas sur son rebord)
+R(X0, 34, X1, 40, "2")
+for x = X0, X1 do S(x, 34, "1"); S(x, 35, "1"); S(x, 40, "3") end
+for y = 34, 40 do S(X0, y, "1"); S(X1, y, "3") end
+R(4, 36, 59, 39, "G")
 local TUBS = { { 5, "a", "A" }, { 16, "f", "F" }, { 27, "v", "V" }, { 38, "l", "L" }, { 49, "c", "C" } }
 for _, t in ipairs(TUBS) do
   local x0 = t[1]
-  R(x0, 34, x0 + 9, 38, "s")
-  R(x0 + 1, 35, x0 + 8, 38, t[2])
-  for x = x0 + 1, x0 + 8 do S(x, 38, t[3]) end
-  for x = x0 + 2, x0 + 6 do S(x, 34, t[2]) end                   -- dome de glace qui depasse
-  S(x0 + 2, 35, "W"); S(x0 + 3, 35, "W")
-  S(x0 + 9, 35, "S"); S(x0 + 9, 36, "S"); S(x0 + 9, 37, "S"); S(x0 + 9, 38, "S")
+  R(x0, 36, x0 + 9, 39, "s")
+  R(x0 + 1, 37, x0 + 8, 39, t[2])
+  for x = x0 + 1, x0 + 8 do S(x, 39, t[3]) end
+  for x = x0 + 2, x0 + 6 do S(x, 36, t[2]) end                   -- dome de glace qui depasse
+  S(x0 + 2, 37, "W"); S(x0 + 3, 37, "W")
+  S(x0 + 9, 37, "S"); S(x0 + 9, 38, "S"); S(x0 + 9, 39, "S")
 end
 -- reflets sur le verre
-for k = 0, 3 do S(10 + k, 36 - k, "g"); S(40 + k, 37 - k, "g") end
+for k = 0, 2 do S(10 + k, 38 - k, "g"); S(40 + k, 38 - k, "g") end
 -- devanture : rayures orange et blanc (4 px), ombre a droite
-for y = 40, 62 do for x = X0, X1 do
+for y = 41, 62 do for x = X0, X1 do
   local orange = ((x - X0) // 4) % 2 == 0
   local c = orange and "R" or "w"
   if x >= X1 - 2 then c = orange and "5" or "T" elseif x == X0 then c = orange and "r" or "w" end
-  if y == 40 then c = "3" end
+  if y == 41 then c = "3" end
   S(x, y, c)
 end end
 -- plinthe
@@ -124,10 +126,9 @@ for x = X0, X1 do S(x, 63, "4") end
 for x = X0 + 2, X1 - 2, 6 do S(x, 63, "3") end
 -- plaque « GELATS SÓLLER »
 do
-  local px0, px1, py0, py1 = 8, 55, 41, 62
+  local px0, px1, py0, py1 = 8, 55, 42, 62
   R(px0, py0, px1, py1, "5")
   R(px0 + 1, py0 + 1, px1 - 1, py1 - 1, "1")
-  for x = px0 + 1, px1 - 1 do S(x, py1 - 1, "2") end
   write((px0 + px1 + 1) // 2 - width("GELATS", 2) // 2, py0 + 2, "GELATS", 2, "n")
   write((px0 + px1 + 1) // 2 - width("SoLLER", 1) // 2, py0 + 15, "SoLLER", 1, "N")
 end
@@ -146,7 +147,12 @@ for _, p in ipairs(out) do S(p[1], p[2], "o") end
 
 -- controles : le milieu au-dessus du comptoir reste vide (le Glacier), bas
 -- du comptoir sur la derniere rangee
-for y = 0, 29 do for x = 21, 44 do
+-- ombre de contact sous les pieds du Glacier (pieds en rangee 28), sans contour
+for y = 27, 31 do for x = 20, 44 do
+  local d = ((x + 0.5 - 32.5) / 12) ^ 2 + ((y + 0.5 - 29.5) / 2.6) ^ 2
+  if d <= 1 then S(x, y, "q") end
+end end
+for y = 0, 25 do for x = 21, 44 do
   if cv:get(x, y) then error(string.format("stand : pixel en (%d,%d), place du Glacier", x, y), 0) end
 end end
 if not cv:get(32, 63) then error("stand : le comptoir ne touche pas le bas du cadre", 0) end
@@ -193,6 +199,7 @@ px.writePxs(app.params.out .. "/prop_stand_glace.pxs", {
     "y #c98a3e    # cornet gaufre",
     "Y #e8b86a    # cornet : lumiere",
     "z #8a5220    # cornet : quadrillage",
+    "q #cbbd9e    # ombre de contact du Glacier (joint de la promenade)",
     "",
   }, "\n"),
   frames = { { name = "prop_stand_glace", ms = 100, layers = { { name = "main", cv = cv } } } },

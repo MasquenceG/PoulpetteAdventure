@@ -287,7 +287,11 @@ end
 R.cur = "counter"
 do
   local x0, x1 = 1 * T, 9 * T - 4
-  local yTop, yFace, yBot = 3 * T - 6, 3 * T + 6, 4 * T - 2
+  -- Le plateau commence SOUS les pieds de la Boulangere (centre (208,80),
+  -- pieds en y 92 : le moteur la dessine apres la carte) : une bande de
+  -- carrelage et son ombre de contact la posent au sol, derriere le comptoir.
+  -- Peint plus haut (y 90), elle avait l'air debout sur le plateau.
+  local yTop, yFace, yBot = 3 * T + 2, 3 * T + 10, 4 * T - 2
   R:drect(x0, yTop - 1, x1 + 1, yBot + 1, LINE)
   -- plateau de bois clair
   R:drect(x0, yTop, x1, yFace - 1, P.w4)
@@ -301,7 +305,7 @@ do
   for k = 0, 21 do
     local cx = x0 + 12 + k * 11
     if cx < x1 - 8 then
-      local cy = yFace + 11
+      local cy = yFace + 9
       if k % 2 == 0 then
         -- croissant
         for _, p in ipairs({ { -4, 1 }, { -3, 0 }, { -2, -1 }, { -1, -1 }, { 0, -1 }, { 1, -1 }, { 2, 0 }, { 3, 1 } }) do
@@ -416,6 +420,14 @@ R:southDoor({
     return ((x * 5 + y) % 7 == 0) and C("99958d") or C("8c8880")
   end,
 })
+
+-- ombre de contact sous les pieds de la Boulangere (sprite du moteur, pieds
+-- en y 92), et controle : rien de peint entre ses pieds et le bord du comptoir
+R:ellipseMask(R.shadow2, 6.5 * T, 92, 10, 2.6)
+R:ellipseMask(R.shadow, 6.5 * T + 2, 93, 13, 3.4)
+for y = 84, 96 do for x = 6 * T + 6, 7 * T - 6 do
+  if R.owner[y * W + x] then error(string.format("pieds de la Boulangere encombres en (%d,%d) par %s", x, y, R.owner[y * W + x]), 0) end
+end end
 
 R:finish({
   sunK = 1.05,

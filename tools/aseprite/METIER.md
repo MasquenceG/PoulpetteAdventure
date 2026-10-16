@@ -443,7 +443,13 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   pixel fin au-dessus de la lettre. Un prop posé par le moteur AVANT les PNJ
   (`prop_stand_glace`) avec un PNJ derrière lui : comptoir sous ses pieds, rien
   au milieu au-dessus (il passe par-dessus), seulement ce qui est derrière lui
-  sur les côtés (ardoise, cornet d'enseigne) ; contrôle au build. Une
+  sur les côtés (ardoise, cornet d'enseigne) ; contrôle au build.
+  **PNJ derrière un comptoir** (« elle est debout sur le présentoir »,
+  l'utilisateur, 16/10/2026) : le moteur dessine le PNJ après la carte, ses
+  pieds sont 12 unités sous son centre (4 au-dessus du bas de sa case) ; si
+  le plateau du comptoir est peint au-dessus de sa case, les pieds tombent
+  dessus. Commencer le plateau SOUS les pieds (bande de sol visible) et
+  poser une ombre de contact à ses pieds ; contrôle au build. Une
   étiquette du placeholder peut s'afficher aux premières images, avant le
   chargement de la planche : un test d'absence oublie d'abord les textes vus.
   `git worktree` : `.\ase.ps1` marche depuis le worktree (outputs dans son
