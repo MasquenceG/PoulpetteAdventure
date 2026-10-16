@@ -100,7 +100,7 @@ export const TITLE_PANNEAU_DEPARTS = "Panneau des départs";
 /** Quand : Poulpette monte dans le bus de la Gare centrale après avoir vu Petit-Choupisson (étape 4). Fait apparaître DLR. */
 export const DLR_HINT = [
   "Sur le grand panneau des départs de la Gare centrale, Poulpette regarde le panneau automatique : « DLR ».",
-  "C'esst la où elle doit aller."
+  "C'est la où elle doit aller."
 ];
 
 // ###########################################################################

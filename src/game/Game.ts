@@ -71,6 +71,7 @@ import {
   uiLen
 } from "./ui/UiPixels";
 import { Audio } from "./audio";
+import { FIN_SCENE, MAP_MUSIC } from "./audio/scenes";
 import { AvantPlan } from "./render/AvantPlan";
 import { SPRITES, SpriteBank, type SpriteId } from "./render/Sprites";
 import { CutoutBank } from "./render/CutoutBank";
@@ -770,7 +771,16 @@ export class Game {
     this.housePanel.onUpgrade = () => this.upgradeHouse();
 
     // L'audio ne peut démarrer qu'après un geste utilisateur
-    canvas.addEventListener("pointerdown", () => this.audio.unlock(), { once: true });
+    const unlockAudio = (): void => {
+      this.audio.unlock();
+      if (this.audio.running) {
+        canvas.removeEventListener("pointerdown", unlockAudio);
+        canvas.removeEventListener("pointerup", unlockAudio);
+      }
+    };
+    // pointerup aussi : sur Chrome Android, seul le relâchement vaut activation utilisateur
+    canvas.addEventListener("pointerdown", unlockAudio);
+    canvas.addEventListener("pointerup", unlockAudio);
 
     // Précharge les planches livrées ; sans elles, le jeu reste en placeholders.
     // Les pantins réutilisent le registre déjà lu par le banc de sprites.
@@ -784,6 +794,7 @@ export class Game {
     this.resize();
 
     document.addEventListener("visibilitychange", () => {
+      this.audio.setHidden(document.visibilityState === "hidden");
       if (document.visibilityState === "hidden") this.saveNow();
     });
 
@@ -939,6 +950,7 @@ export class Game {
   private enterMap(id: MapId, spawnAt: { x: number; y: number } | null, announce = true): void {
     this.currentMapId = id;
     this.map = this.maps[id];
+    this.audio.setScene(MAP_MUSIC[id]);
     this.npcs.length = 0;
     this.spawns.length = 0;
     this.nodes.length = 0;
@@ -1547,6 +1559,7 @@ export class Game {
       // L'écran « Fin » se ferme d'un tap, une fois le mot bien apparu : Poulpette reste libre dans le salon.
       if (this.elapsed - this.endScreen.at >= FIN_TAP_DELAY) {
         this.endScreen.open = false;
+        this.audio.setScene(MAP_MUSIC[this.currentMapId]);
         this.audio.play("ui");
         this.saveNow();
       }
@@ -2486,6 +2499,7 @@ export class Game {
     this.controls.inventoryBadge = true;
     this.audio.play("quest");
     this.endScreen = { open: true, at: this.elapsed };
+    this.audio.setScene(FIN_SCENE);
     this.saveNow();
   }
 
@@ -2620,6 +2634,7 @@ export class Game {
         : "game";
     // Inertie du défilement du Sac (pas de temps du jeu, aucun timer à part)
     if (this.inventoryPanel.open) this.inventoryPanel.update(dt);
+    this.audio.setSleeping(this.sleep > 0);
 
     // Transition en cours : la bascule se fait au milieu du fondu
     if (this.fade > 0) {
@@ -2646,14 +2661,22 @@ export class Game {
 
     this.player.update(dt, this.controls.direction, this.map);
     for (const npc of this.npcs) npc.update(dt);
+    let threatened = false;
     for (const spawn of this.spawns) {
-      if (spawn.monster) {
-        if (!DEBUG.freezeMonsters) spawn.monster.update(dt, this.player, this.map);
-        if (!spawn.monster.alive) this.onMonsterKilled(spawn);
+      const m = spawn.monster;
+      if (m) {
+        if (!DEBUG.freezeMonsters) m.update(dt, this.player, this.map);
+        if (!m.alive) this.onMonsterKilled(spawn);
+        else if (m.aggro && !DEBUG.freezeMonsters) threatened = true;
+        if (m.telegraphStarted) {
+          m.telegraphStarted = false;
+          this.audio.play("charge");
+        }
       } else {
         this.updateRespawn(spawn, dt);
       }
     }
+    this.audio.setCombat(threatened);
     if (this.bubbles.update(dt, this.player, this.map)) this.audio.play("hurt");
     this.updateNodes();
     this.checkPortals();

@@ -44,6 +44,7 @@ import {
   type DebugFlags
 } from "../game/debug";
 import { Audio, type SoundId } from "../game/audio";
+import type { ThemeId } from "../game/audio/themes";
 import { GuilisIsland } from "../game/world/GuilisIsland";
 import { DodoIsland } from "../game/world/DodoIsland";
 import { HomeInterior } from "../game/world/HomeInterior";
@@ -271,8 +272,25 @@ const SOUNDS: SoundId[] = [
   "upgrade",
   "sleep",
   "defeat",
-  "sad"
+  "sad",
+  "charge"
 ];
+
+/** Un thème par carte, plus l'écran de fin : pour les écouter sans traverser le jeu. */
+const MUSIC_THEMES: [ThemeId, string][] = [
+  ["guilis", "Guilis"],
+  ["dodo", "Dodo"],
+  ["normandie", "Normandie"],
+  ["luxembourg", "Luxembourg"],
+  ["dlr", "DLR"],
+  ["audun", "Audun"],
+  ["soller", "Sóller"],
+  ["moselle", "Moselle"],
+  ["fin", "Fin"]
+];
+let musicInterior = false;
+let musicSleeping = false;
+let musicTheme: ThemeId | null = null;
 
 const SPEEDS = [0.5, 1, 1.5, 2, 3];
 
@@ -1996,6 +2014,39 @@ function soundsCard(): HTMLElement {
           audio.play(id);
         }, "small")
       )
+    ),
+    h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Musique")),
+    h("div", { className: "note" }, "Un thème par carte, synthétisé. Changer de thème se fait en fondu enchaîné."),
+    buttons(
+      ...MUSIC_THEMES.map(([id, label]) =>
+        btn(label, () => {
+          audio.unlock();
+          audio.setSleeping(false);
+          musicTheme = id;
+          audio.setScene({ theme: id, interior: musicInterior });
+        }, "small")
+      ),
+      btn("■ Silence", () => {
+        musicTheme = null;
+        audio.setScene({ theme: null, interior: false });
+      }, "small")
+    ),
+    buttons(
+      btn("🏠 Intérieur on/off", () => {
+        musicInterior = !musicInterior;
+        audio.unlock();
+        audio.setScene({ theme: musicTheme, interior: musicInterior });
+        toast(musicInterior ? "Version intérieur (une voix, filtrée)" : "Version plein air");
+      }, "small"),
+      btn("⚔ Combat (2,5 s)", () => {
+        audio.unlock();
+        audio.setCombat(true);
+      }, "small"),
+      btn("😴 Sieste on/off", () => {
+        audio.unlock();
+        musicSleeping = !musicSleeping;
+        audio.setSleeping(musicSleeping);
+      }, "small")
     ),
     buttons(
       btn("📳 Vibrer 200 ms", () => {

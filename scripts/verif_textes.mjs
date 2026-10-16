@@ -28,6 +28,8 @@ const racine = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(racine, "src");
 const DOSSIER_TEXTES = join(SRC, "game", "text");
 const DOSSIER_DEBUG = join(SRC, "debug");
+// Partitions de la musique : des suites de notes, pas des phrases du jeu
+const DOSSIER_AUDIO = join(SRC, "game", "audio");
 const LIMITE = 120;
 
 /**
@@ -168,7 +170,7 @@ const TECHNIQUE = /(?:\d+px|monospace|sans-serif|rgba?\(|hsla?\(|^#[0-9a-f]{3,8}
 const MAJUSCULE_MINUSCULE = /^[A-ZÀ-ÖØ-Þ][a-zà-ÿ]/;
 let nbTolerees = 0;
 for (const f of fichiersTs(SRC)) {
-  if (f.startsWith(DOSSIER_TEXTES + sep) || f.startsWith(DOSSIER_DEBUG + sep)) continue;
+  if (f.startsWith(DOSSIER_TEXTES + sep) || f.startsWith(DOSSIER_DEBUG + sep) || f.startsWith(DOSSIER_AUDIO + sep)) continue;
   const source = readFileSync(f, "utf8");
   const lignes = source.split("\n");
   for (const s of chaines(source)) {

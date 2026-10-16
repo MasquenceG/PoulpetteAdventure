@@ -539,8 +539,8 @@ Reste aussi à faire : l'avant-plan 2.5D (Poulpette qui passe *derrière* un toi
 ou un feuillage) est livré pour **Audun-le-Tiche seulement** (pilote, branche
 `claude/avant-plan`) ; à étendre aux autres cartes extérieures (Moselle,
 Sóller, DLR, Luxembourg, Normandie, Guilis, Dodo : environ 6 lignes par script
-de dessin, voir `assets-src/cartes/avant.lua` et `METIER.md`), avec un tri en Y
-pour les PNJ de 96 px avant la Moselle. Restent aussi l'écran titre et l'écran
+de dessin, voir `assets-src/cartes/avant.lua` et `METIER.md`) ; le tri en Y des
+entités hautes (PNJ de 96 px) est fait (branche `claude/avant-plan-tri-y`). Restent aussi l'écran titre et l'écran
 « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1`.
 
 ### Contenu retiré (session du 2 septembre 2026)
@@ -624,16 +624,33 @@ pour les PNJ de 96 px avant la Moselle. Restent aussi l'écran titre et l'écran
   `map_X_avant.json` (`{"map","width","height","pieces":[[sx,sy,w,h,dx,dy,yb],...]}`,
   (dx,dy) en unités monde = pixels du fond, pièces triées par `yb`). `X` = id de
   carte du jeu (`MapId`). Rendu : les pièces visibles (culling caméra) sont
-  dessinées APRÈS les entités et AVANT les « ! », barres de vie et zone
-  d'attaque (différés via `drawOverlay` de `Npc`/`Monster`/`Player`),
-  statiquement, sans tri en Y : la découpe des données à `yb - 32` garantit
-  qu'une entité de 48 px devant l'objet n'est jamais recouverte (un PNJ de
-  96 px collé au sud d'une emprise peut l'être : à vérifier carte par carte).
+  intercalées avec les entités selon un **tri en Y** (`Game.drawEntitiesSorted`,
+  tableaux pré-alloués, tri par insertion) et AVANT les « ! », barres de vie et
+  zone d'attaque (différés via `drawOverlay` de `Npc`/`Monster`/`Player`).
+  Clé de tri d'une entité = ses pieds (`footKey` : `y + max(0, drawHeight/2 - 24)`,
+  `Npc.sortKey`/`Monster.sortKey` ; Poulpette = `y`) ; une pièce de bas `yb`
+  recouvre les entités de clé < `yb` (derrière l'objet), les autres restent
+  dessinées par-dessus (à clé égale, la pièce passe dessous). La découpe des
+  données à `yb - 32` reste correcte pour les entités de 48 px (rendu identique
+  à l'ancien) ; un PNJ de 96 px devant l'objet n'est plus recouvert. Sans
+  avant-plan prêt, l'ordre de dessin d'origine est conservé.
   Atlas chargé à la demande à l'entrée de la carte, un seul en mémoire ; non
   déclaré, absent ou invalide = rendu inchangé, aucune requête. Données
   produites par le pixel-artist (`assets-src/cartes/avant.lua`, `METIER.md`) ;
   test : `scripts/smoke_avant_plan.mjs`.
-- `src/game/audio.ts` — bips WebAudio placeholder et vibrations throttlées.
+- `src/game/audio/` — musique, effets et vibrations, tout synthétisé.
+  `index.ts` : façade `Audio` (contexte, limiteur, `setScene`, `setCombat`,
+  `setSleeping`, `setHidden`, bips d'interface, vibrations). `MusicEngine.ts` :
+  séquenceur à planification anticipée (minuteur de 60 ms, jamais dans la
+  boucle de rendu), fondu enchaîné entre thèmes, couche de combat, filtre
+  d'intérieur/sieste. `themes.ts` : **les partitions** (un thème par carte,
+  notation en chaîne documentée en tête de fichier, `validateThemes()`).
+  `scenes.ts` : `MAP_MUSIC`, une entrée par `MapId` (le build échoue si une
+  carte n'a pas de musique) et `FIN_SCENE`. `synth.ts` : instruments.
+  `sfx.ts` : effets de combat. Ajouter une carte = une entrée dans `MAP_MUSIC`.
+  Écoute dans `/debug`, test : `scripts/smoke_musique.mjs` (il lui faut le
+  serveur de dev de Vite, recette en tête du script). `verif_textes` ignore
+  ce dossier.
 - `src/game/input/TouchControls.ts` — joystick dynamique, boutons attaque/inventaire,
   taps. `inputMode` neutralise les boutons du HUD quand un panneau couvre le jeu,
   sinon leurs zones invisibles avalent les taps destinés au panneau.

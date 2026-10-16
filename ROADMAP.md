@@ -109,7 +109,7 @@ servent de fiches modèles.
 - [x] Cartes peintes (`MAP_BACKGROUNDS`, tuile `Tree`), personnages, objets et
       icône PWA livrés… en version IA, **à remplacer** (plan ci-dessous).
 - [x] Outillage Aseprite opérationnel, agent `pixel-artist` (Aseprite).
-- [x] Effet 2.5D, moteur + Audun-le-Tiche : pièces d'avant-plan (cimes, toits) dessinées après les entités (`AvantPlan.ts`, `map_X_avant.png/.json`). Reste : produire les atlas des autres cartes extérieures (Guilis, Dodo, Normandie, Luxembourg, DLR, Sóller, Moselle), tri en Y si un cas le demande.
+- [x] Effet 2.5D, moteur + Audun-le-Tiche : pièces d'avant-plan (cimes, toits) intercalées avec les entités par tri en Y (`AvantPlan.ts`, `map_X_avant.png/.json`). Reste : produire les atlas des autres cartes extérieures (Guilis, Dodo, Normandie, Luxembourg, DLR, Sóller, Moselle). Tri en Y des entités hautes (PNJ de 96 px) : fait.
 - [x] Commerces facultatifs dessinés avec Aseprite (branche
       `claude/commerces-assets`, avis de l'utilisateur attendu) : porte et
       enseigne « O PÉTRIN D'AUDUN » sur `map_audun` (avant-plan régénéré),
@@ -856,6 +856,7 @@ game-master (lisibilité), senior-developer (zoom entier), tech-lead (revue).
 - [ ] Plus de cartes, boss, météo/heure du jour, succès…
 - [ ] Monitoring léger (taille du bundle, Lighthouse PWA).
 - [ ] Polissage performance (Android milieu de gamme, 60 fps).
+- [x] **Musique et effets sonores** (branche `claude/musique`, en attente de l'avis de l'utilisateur) : un thème synthétisé par carte (Guilis, Dodo, Normandie, Luxembourg, DLR, Audun, Sóller, Moselle) et un pour l'écran « Fin » ; les intérieurs jouent une version dépouillée (une voix, filtre passe-bas) ; couche de combat quand un monstre a repéré Poulpette ; la sieste ralentit et filtre la musique ; fondu enchaîné entre cartes ; musique suspendue quand l'onglet est masqué. Effets de combat refaits (coup, mort, dégât, propulsion, éclatement, défaite) et alerte des monstres chargeurs. Aucun réglage de plus (le réglage « Son » coupe tout), pas d'ambiances. Écoute dans la page `/debug`. Pistes : réglage de volume, thèmes d'intérieur propres, bruits de pas.
 - [x] **Textes rangés par carte** (`src/game/text/`, refactor pur) : un fichier par carte, guide `LISEZ-MOI.md`, contrôle `scripts/verif_textes.mjs`. À venir : réécriture des dialogues (l'utilisateur) et des textes provisoires `TODO(narrative)` (DLR, libellés de quêtes), uniquement dans ce dossier.
 
 ### Normandie — troisième carte (en cours)

@@ -33,6 +33,35 @@ adapté à un projet solo : date, branche/PR, résumé.
   dossier principal (qui reste sur `staging`, propre).
 - `CLAUDE.md` (« Déroulé d'une session », liste des agents), `README.md`,
   `ROADMAP.md`, `tech-lead.md`, `senior-developer.md`, `pixel-artist.md` mis à jour.
+### 2026-10-16 — branche `claude/avant-plan-tri-y` : tri en Y de l'avant-plan 2.5D
+
+- `AvantPlan` : `begin`/`drawBefore`/`flush` ; les pièces sont intercalées avec les entités triées par pieds (`footKey`). Une pièce ne recouvre plus que les entités derrière l'objet : un PNJ de 96 px devant une façade n'est plus coiffé. Rendu des entités de 48 px inchangé.
+- `Game.drawEntitiesSorted` : tableaux pré-alloués, tri par insertion, aucune allocation par image ; ordre d'origine conservé sans avant-plan.
+- `smoke_avant_plan.mjs` : Geoffrey (96 px) devant/derrière une pièce, Poulpette inchangée, ordre à clé égale.
+
+### 2026-10-16 — branche `claude/avant-plan-tri-y` : tri en Y de l'avant-plan 2.5D
+
+- `AvantPlan` : `begin`/`drawBefore`/`flush` ; les pièces sont intercalées avec les entités triées par pieds (`footKey`). Une pièce ne recouvre plus que les entités derrière l'objet : un PNJ de 96 px devant une façade n'est plus coiffé par sa pièce. Rendu des entités de 48 px inchangé.
+- `Game.drawEntitiesSorted` : tableaux pré-alloués, tri par insertion, aucune allocation par image ; ordre d'origine conservé sans avant-plan.
+- `smoke_avant_plan.mjs` : Geoffrey (96 px) devant/derrière une pièce, Poulpette inchangée.
+
+### 2026-10-16 — branche `claude/musique` : musique et effets sonores
+
+- **Musique** (`src/game/audio/`) : séquenceur WebAudio à planification anticipée
+  (`MusicEngine`), instruments synthétisés (`synth.ts`), huit thèmes de carte et
+  un thème de fin décrits comme des données (`themes.ts`), table carte -> thème
+  (`scenes.ts`, exhaustive sur `MapId`). Aucun fichier audio, 100 % hors ligne.
+- Intérieurs : version dépouillée du thème (une voix, filtre passe-bas) ;
+  combat : basse et percussions ajoutées dès qu'un monstre a repéré Poulpette
+  (`Monster.aggro`), retirées 2,5 s après ; sieste : tempo et filtre baissés ;
+  fondu enchaîné d'1,2 s entre cartes ; contexte suspendu quand l'onglet est masqué ;
+  limiteur doux sur la sortie.
+- Effets de combat refaits (`sfx.ts`) : coup, mort, dégât, propulsion, éclatement
+  de bulle, défaite, et alerte des monstres chargeurs (`charge`). Le réglage « Son »
+  coupe musique et effets. Pas de réglage de volume, pas d'ambiances.
+- Page `/debug` : écoute de chaque thème (plein air, intérieur, combat, sieste).
+- Test de fumée `scripts/smoke_musique.mjs` ; le contrôle des textes ignore le
+  dossier `src/game/audio/` (partitions). `audio.ts` devient `audio/index.ts`.
 
 ### 2026-10-10 — branche `claude/commerces-assets` : les commerces dessinés avec Aseprite
 
