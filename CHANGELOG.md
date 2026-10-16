@@ -1,7 +1,7 @@
 # Changelog
 
-Historique des changements notables du projet, une entrée par PR mergée vers
-`staging` ou `main`. Format libre inspiré de [Keep a Changelog](https://keepachangelog.com/fr/),
+Historique des changements notables du projet, une entrée par merge de branche de
+session dans `staging` (puis `main`). Format libre inspiré de [Keep a Changelog](https://keepachangelog.com/fr/),
 adapté à un projet solo : date, branche/PR, résumé.
 
 ## [Non publié]
@@ -20,6 +20,19 @@ adapté à un projet solo : date, branche/PR, résumé.
   Répliques provisoires `TODO(narrative)` dans `src/game/text/ambiance.ts`.
 - Cabane de la Moselle recalée (objet 20-21 x 15-16, tronc en (20,16)).
 - Test de fumée : `scripts/smoke_decors_ambiance.mjs`.
+### 2026-10-16 — branche `claude/git-ops` : plus de PR, un agent `git-ops`
+
+- **Nouvel agent `git-ops`** (`.claude/agents/git-ops.md`, Haiku 5.5, outils
+  limités à PowerShell/lecture) : seul à modifier git (worktree de session,
+  commits, push, merge dans `staging`, promotion en `main` sur ordre, ménage).
+  Les sessions et les autres agents ne lancent plus de git qui écrit.
+- **Plus de PR** : dès que le `tech-lead` valide la branche de session (SHA
+  relu), `git-ops` rattrape `staging` sur la branche, fait un merge squash et
+  pousse `staging`. Conflit de code = arrêt et retour à la session.
+- **Un worktree par session**, plus par feature ; jamais de travail dans le
+  dossier principal (qui reste sur `staging`, propre).
+- `CLAUDE.md` (« Déroulé d'une session », liste des agents), `README.md`,
+  `ROADMAP.md`, `tech-lead.md`, `senior-developer.md`, `pixel-artist.md` mis à jour.
 
 ### 2026-10-10 — branche `claude/commerces-assets` : les commerces dessinés avec Aseprite
 

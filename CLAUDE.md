@@ -50,7 +50,7 @@ encore en production) et le jeu se termine sur un écran « Fin » (voir plus ba
   Voir « Architecture ».
 - `npm run verif:textes` (= `node scripts/verif_textes.mjs`) — contrôle statique des textes du jeu (aucune
   phrase hors de `src/game/text/`, aucune nouvelle réplique de plus de 120
-  caractères) ; sans build ni navigateur, à lancer avant toute PR touchant
+  caractères) ; sans build ni navigateur, à lancer avant tout merge touchant
   des textes. Une seule ligne dans Docker :
   `docker run --rm -v "${PWD}:/app" -w /app node:20-slim node scripts/verif_textes.mjs`
 - `npm run assets:check` — valide les sprites contre `assets-manifest.json`,
@@ -85,31 +85,54 @@ dans un conteneur (`docker run --rm -v "${PWD}:/app" -w /app node:20-slim sh -c 
 
 ## Déroulé d'une session
 
-0. **Créer une branche dédiée** en tout début de session, à partir de `staging`
-   (jamais de commit direct sur `main` ou `staging` — les deux sont protégées
-   côté GitHub, seule une PR peut y intégrer du travail).
-1. **Travailler sur la branche de session** (`claude/...`).
+**Plus de PR** : tout le git passe par l'agent **`git-ops`** (Haiku 5.5, voir
+`.claude/agents/git-ops.md`). Lui seul crée branches et worktrees, committe,
+pousse, merge dans `staging` et fait le ménage. La session et ses agents
+(`senior-developer`, `pixel-artist`, `tech-lead`…) **ne lancent aucune commande
+git qui modifie l'état** ; la lecture seule (`status`, `diff`, `log`) est permise.
+
+**Un worktree par SESSION** (pas par feature) : dossier frère du dépôt
+`..\PoulpetteAdventure-<nom-de-session>`, branche `claude/<nom-de-session>`,
+pour toute la durée de la session ; les features s'empilent sur cette branche.
+**Tout le travail a lieu dans ce worktree, jamais dans le dossier principal**
+(qui reste sur `staging`, propre, sans travail dedans : des agents y ont déjà
+écrit par erreur des copies partielles).
+
+0. **Début de session** : demander à `git-ops` d'ouvrir la session (fetch,
+   worktree + branche depuis `origin/staging`). Jamais de commit direct sur
+   `main` ou `staging`.
+1. **Travailler dans le worktree de la session**, et demander à `git-ops` de
+   committer/pousser au fil de l'eau.
 2. **Valider avant de proposer quoi que ce soit** :
    - `npm run build` (typecheck + build) ;
    - si des assets sont concernés, l'asset vu en jeu en émulation téléphone
      (915×412, densité 2,625) et l'avis de l'utilisateur (agent `pixel-artist`) ;
    - un **test de fumée sous Chromium** (recette ci-dessous) avec de vraies
      assertions, pas seulement « la page s'affiche » ;
-   - une **revue par l'agent `tech-lead`** avant toute PR. Corriger ce qu'il
+   - une **revue par l'agent `tech-lead`** de la branche de session avant tout
+     merge dans `staging` (il rend le **SHA relu**). Corriger ce qu'il
      classe 🔴/🔶 avant de déployer. **Exception** : un travail purement
      graphique de l'agent `pixel-artist` (dessin/retouche d'assets Aseprite,
      sans modification de code moteur) n'a pas besoin de revue `tech-lead` —
      seul l'avis visuel de l'utilisateur compte. Si le même changement touche
      aussi du code (Sprites.ts, collisions, etc.), la revue reste nécessaire
      pour cette partie-là.
-3. **Ne jamais laisser du travail non poussé ou non documenté** : committer et
-   pousser la branche de session au fil de l'eau. Si l'utilisateur demande
-   d'ouvrir une PR (« ouvre une PR », « propose ça », etc.), le faire
-   directement (`git push`, mise à jour de la doc si besoin, PR vers `staging`
-   — jamais de merge direct).
-4. **Attendre le retour de l'utilisateur** (il teste sur son téléphone après
-   merge sur `staging`), puis promouvoir en production **seulement s'il le
-   demande explicitement** (PR de `staging` vers `main`).
+3. **Ne jamais laisser du travail non poussé ou non documenté** : doc à jour
+   (`CHANGELOG.md`…) dans le même changement que le code, branche de session
+   poussée par `git-ops` au fil de l'eau.
+4. **Merge dans `staging`** : dès que le `tech-lead` a validé la branche (ou, pour
+   un travail purement graphique du `pixel-artist`, que l'utilisateur a donné
+   son avis visuel), la session demande à `git-ops` de merger la branche de
+   session dans `staging` en lui donnant le **SHA relu par le tech-lead**, et
+   l'annonce « build et tests de fumée verts ». `git-ops` rattrape `staging`
+   sur la branche, fait un merge squash (un commit par fusion), pousse
+   `staging` et rend le SHA. En cas de conflit de code il s'arrête et renvoie
+   à la session. La branche de session reste ouverte tant que la session dure.
+   Fin de session : `git-ops` supprime worktree et branches déjà dans `staging`.
+5. **Attendre le retour de l'utilisateur** (il teste sur son téléphone sur
+   l'environnement staging), puis promouvoir en production **seulement s'il le
+   demande explicitement** : `git-ops` avance `main` sur `staging` (fast-forward
+   uniquement).
 
 ### Test de fumée sous Chromium
 
@@ -547,7 +570,10 @@ pour les PNJ de 96 px avant la Moselle. Restent aussi l'écran titre et l'écran
 - `game-master` — jouabilité, équilibrage, design de quêtes/PNJ.
 - `cloud-architect` — Azure SWA, pipeline, PWA/cache.
 - `senior-developer` — implémentation.
-- `tech-lead` — revue de code et de PR (à solliciter avant merge).
+- `tech-lead` — revue de code d'une branche de session (à solliciter avant
+  tout merge dans `staging`).
+- `git-ops` — Haiku 5.5, **seul à modifier git** : worktree de session,
+  commits, push, merge dans `staging`, promotion en prod sur ordre, ménage.
 - `narrative-designer` — histoire, dialogues, noms des lieux et objets.
 - `pixel-artist` — pixel artist expert d'Aseprite (dans Docker) : dessine,
   anime, retouche et intègre tous les assets au pixel près. Jamais d'IA.

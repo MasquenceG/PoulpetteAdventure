@@ -150,7 +150,7 @@ natif (1 pixel = 1 unité monde, aucune mise à l'échelle).
 Les planches `tile_*` et `prop_*` déclarées dans `Sprites.ts` ne servent plus
 depuis les cartes peintes : à retirer à la fin, pas à dessiner.
 
-**Étapes** — une PR vers `staging` par étape, chacune montrée à l'utilisateur
+**Étapes** — un merge vers `staging` par étape, chacune montrée à l'utilisateur
 et validée avant la suivante :
 
 0. ✅ **Fondations** (branche `claude/agent-aseprite`)
