@@ -23,7 +23,7 @@ import { ClausenBarInterior } from "./world/ClausenBarInterior";
 import { AppartementMiteuxInterior } from "./world/AppartementMiteuxInterior";
 import { AppartementMiteuxChambreInterior } from "./world/AppartementMiteuxChambreInterior";
 import { AMBIANCE_DECORS } from "./world/Decors";
-import { Dlr, DLR_DECORS,DLR_MONSTER_SPAWNS, type DlrDecorId } from "./world/Dlr";
+import { Dlr, DLR_DECORS, DLR_MONSTER_SPAWNS, type DlrDecorId } from "./world/Dlr";
 import { LaboMecatroniqueInterior } from "./world/LaboMecatroniqueInterior";
 import { AirbnbHumideInterior } from "./world/AirbnbHumideInterior";
 import { Audun, AUDUN_MONSTER_SPAWNS } from "./world/Audun";
