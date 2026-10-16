@@ -22,7 +22,8 @@ import { LuxembourgVille, LUXEMBOURG_MONSTER_SPAWNS } from "./world/LuxembourgVi
 import { ClausenBarInterior } from "./world/ClausenBarInterior";
 import { AppartementMiteuxInterior } from "./world/AppartementMiteuxInterior";
 import { AppartementMiteuxChambreInterior } from "./world/AppartementMiteuxChambreInterior";
-import { Dlr, DLR_DECORS, DLR_MONSTER_SPAWNS, type DlrDecorId } from "./world/Dlr";
+import { AMBIANCE_DECORS } from "./world/Decors";
+import { Dlr, DLR_DECORS,DLR_MONSTER_SPAWNS, type DlrDecorId } from "./world/Dlr";
 import { LaboMecatroniqueInterior } from "./world/LaboMecatroniqueInterior";
 import { AirbnbHumideInterior } from "./world/AirbnbHumideInterior";
 import { Audun, AUDUN_MONSTER_SPAWNS } from "./world/Audun";
@@ -203,6 +204,7 @@ import {
   CHRISTOF_TURN_IN,
   DLR_ARRIVAL,
   DLR_DECOR_TEXT,
+  AMBIANCE_TEXT,
   HINT_AIRBNB_KEY_IN_BAG,
   HINT_DLR_ALREADY_CLEAN,
   HINT_DLR_CLEANED,
@@ -1878,6 +1880,31 @@ export class Game {
         return;
       }
     }
+
+    // Décors d'ambiance : tout en dernier, rien ne préempte un tap existant.
+    this.tapAmbianceDecor(wx, wy);
+  }
+
+  /**
+   * Tap sur un décor d'ambiance générique (`world/Decors.ts`, toutes cartes) :
+   * le tap tombe dans la zone de tap et Poulpette est à portée de l'objet.
+   * Une seule réplique, aucune sauvegarde, aucune allocation (lecture du
+   * tableau sans copie). Renvoie vrai si le tap est consommé.
+   */
+  private tapAmbianceDecor(wx: number, wy: number): boolean {
+    for (let i = 0; i < AMBIANCE_DECORS.length; i++) {
+      const a = AMBIANCE_DECORS[i];
+      if (a.map !== this.currentMapId) continue;
+      if (wx < a.tx0 || wx > a.tx1 || wy < a.ty0 || wy > a.ty1) continue;
+      const dx = Math.max(a.x0 - this.player.x, 0, this.player.x - a.x1);
+      const dy = Math.max(a.y0 - this.player.y, 0, this.player.y - a.y1);
+      if (Math.hypot(dx, dy) > a.reach) continue;
+      const text = AMBIANCE_TEXT[a.id];
+      this.audio.play("dialogue");
+      this.dialogue.show(text.title, [text.line]);
+      return true;
+    }
+    return false;
   }
 
   /**
