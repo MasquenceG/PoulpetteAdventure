@@ -1,6 +1,7 @@
 import { GameMap } from "../world/GameMap";
 import { Player } from "./Player";
 import { SPRITES, frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
+import { footKey } from "../render/AvantPlan";
 import {
   MONSTER_NAME_CHARIOT_FOU,
   MONSTER_NAME_CHAT,
@@ -479,6 +480,12 @@ export class Monster {
       return;
     }
     this.drawPlaceholder(ctx, time);
+  }
+
+  /** Clé de tri en Y pour l'avant-plan 2.5D (pieds du sprite livré, sinon y). */
+  sortKey(sprites: SpriteBank): number {
+    const id = MONSTER_SPRITES[this.kind];
+    return sprites.has(id) ? footKey(this.y, SPRITES[id].drawHeight) : this.y;
   }
 
   /** La barre de vie différée : à dessiner après l'avant-plan (voir `draw`). */

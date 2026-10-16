@@ -1,4 +1,5 @@
 import { SPRITES, frameAt, type SpriteBank, type SpriteId } from "../render/Sprites";
+import { footKey } from "../render/AvantPlan";
 
 /** Planche de sprites par PNJ. */
 const NPC_SPRITES: Record<string, SpriteId> = {
@@ -145,6 +146,12 @@ export class Npc {
     ctx.fill();
     this.markerR = r;
     if (!deferMarker) this.drawMarker(ctx, r);
+  }
+
+  /** Clé de tri en Y pour l'avant-plan 2.5D (pieds du sprite livré, sinon y). */
+  sortKey(sprites: SpriteBank): number {
+    const id = NPC_SPRITES[this.id];
+    return id && sprites.has(id) ? footKey(this.y, SPRITES[id].drawHeight) : this.y;
   }
 
   /** Le « ! » différé : à dessiner après l'avant-plan (voir `draw`). */

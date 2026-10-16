@@ -539,6 +539,8 @@ Reste aussi à faire : l'avant-plan 2.5D (Poulpette qui passe *derrière* un toi
 ou un feuillage) est livré pour **Audun-le-Tiche seulement** (pilote, branche
 `claude/avant-plan`) ; à étendre aux autres cartes extérieures (Moselle,
 Sóller, DLR, Luxembourg, Normandie, Guilis, Dodo : environ 6 lignes par script
+de dessin, voir `assets-src/cartes/avant.lua` et `METIER.md`). Le tri en Y
+des entités hautes (PNJ de 96 px) est fait (`claude/avant-plan-tri-y`). Restent aussi l'écran titre et l'écran
 de dessin, voir `assets-src/cartes/avant.lua` et `METIER.md`) ; le tri en Y des
 entités hautes (PNJ de 96 px) est fait (branche `claude/avant-plan-tri-y`). Restent aussi l'écran titre et l'écran
 « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1`.
@@ -624,6 +626,18 @@ entités hautes (PNJ de 96 px) est fait (branche `claude/avant-plan-tri-y`). Res
   `map_X_avant.json` (`{"map","width","height","pieces":[[sx,sy,w,h,dx,dy,yb],...]}`,
   (dx,dy) en unités monde = pixels du fond, pièces triées par `yb`). `X` = id de
   carte du jeu (`MapId`). Rendu : les pièces visibles (culling caméra) sont
+  intercalées avec les entités par **tri en Y** (`AvantPlan.begin` /
+  `drawBefore` / `flush` ; `Game.drawEntitiesSorted`, tableaux pré-alloués,
+  tri par insertion stable) et AVANT les « ! », barres de vie et zone
+  d'attaque (différés via `drawOverlay` de `Npc`/`Monster`/`Player`).
+  Clé de tri d'une entité = ses pieds (`footKey` : `y + max(0, drawHeight/2 - 24)`,
+  `Npc.sortKey`/`Monster.sortKey` ; Poulpette = `y`, dessinée en dernier).
+  Une pièce de bas `yb` recouvre les entités de clé < `yb` (derrière
+  l'objet) ; les autres sont dessinées par-dessus (à clé égale, la pièce passe
+  dessous et Poulpette au-dessus des autres entités). La découpe `yb - 32`
+  reste exacte pour les entités de 48 px ; un PNJ de 96 px devant l'objet
+  n'est plus recouvert. Sans avant-plan prêt, l'ordre de dessin d'origine est
+  conservé.
   intercalées avec les entités selon un **tri en Y** (`Game.drawEntitiesSorted`,
   tableaux pré-alloués, tri par insertion) et AVANT les « ! », barres de vie et
   zone d'attaque (différés via `drawOverlay` de `Npc`/`Monster`/`Player`).

@@ -9,12 +9,14 @@
  *     "pieces":[[sx,sy,w,h,dx,dy,yb],...]}` où (sx,sy,w,h) est la sous-région
  *     de l'atlas, (dx,dy) sa position dans le MONDE (1 px = 1 unité, comme le
  *     fond peint) et yb le bas de l'emprise sur la grille. Pièces triées par
- *     yb croissant.
+ *     yb croissant (retriées au chargement, par sécurité).
  *
- * Règle de rendu : les pièces visibles sont dessinées APRÈS les entités,
- * statiquement (aucun tri en Y). Les données sont découpées à `yb - 32` : un
- * joueur devant l'objet n'est jamais recouvert. `yb` est gardé en mémoire
- * pour un tri en Y futur.
+ * Règle de rendu (tri en Y) : les pièces visibles et les entités sont
+ * intercalées. Chaque entité a une clé `footKey` (ses pieds) ; une pièce de
+ * bas `yb` est dessinée avant les entités de clé >= yb (devant l'objet : jamais
+ * recouvertes) et après celles de clé < yb (derrière : recouvertes). Les
+ * données sont découpées à `yb - 32`, ce qui reste exact pour une entité de
+ * 48 px ; les entités plus hautes (PNJ de 96 px) sont classées par leurs pieds.
  *
  * Repli : fichier non déclaré dans `assets.json`, absent, illisible, ou pièce
  * hors de l'atlas = pas d'avant-plan, rendu strictement inchangé. Aucune
@@ -55,7 +57,7 @@ export class AvantPlan {
   private mapId = "";
   /** Image décodée de la carte courante (null tant que non prête). */
   private image: HTMLImageElement | null = null;
-  /** Pièces à plat [sx,sy,w,h,dx,dy,yb]*n, allouées une fois au chargement. */
+  /** Pièces à plat [sx,sy,w,h,dx,dy,yb]*n triées par yb, allouées une fois au chargement. */
   private data: Int32Array | null = null;
   private count = 0;
   /** Jeton : une réponse tardive d'une carte quittée est ignorée. */
@@ -64,6 +66,12 @@ export class AvantPlan {
   private pngName = "";
   private jsonName = "";
   private waiting = false;
+  /** Curseur de la passe en cours et vue caméra (mémorisés par `begin`). */
+  private cursor = 0;
+  private viewX = 0;
+  private viewY = 0;
+  private viewR = 0;
+  private viewB = 0;
 
   /** Nombre de pièces prêtes pour la carte courante (tests, debug). */
   get pieces(): number {
@@ -71,13 +79,14 @@ export class AvantPlan {
   }
 
   /**
-   * À appeler à chaque image. `painted` : le fond peint de la carte a été
-   * dessiné à cette image (sinon rien n'est dessiné). `delivered` : registre
-   * des fichiers livrés (`SpriteBank.delivered`). Renvoie vrai si des pièces
-   * ont été dessinées.
+   * Début de la passe de rendu, à appeler à chaque image AVANT les entités.
+   * `painted` : le fond peint de la carte a été dessiné à cette image (sinon
+   * rien n'est dessiné). `delivered` : registre des fichiers livrés
+   * (`SpriteBank.delivered`). Renvoie vrai si la carte a un avant-plan prêt :
+   * l'appelant doit alors dessiner ses entités triées par clé `footKey` en
+   * appelant `drawBefore` avant chacune, puis `flush`. Faux : rendu inchangé.
    */
-  draw(
-    ctx: CanvasRenderingContext2D,
+  begin(
     mapId: string,
     painted: boolean,
     delivered: ReadonlySet<string>,
@@ -96,24 +105,44 @@ export class AvantPlan {
       void this.load(mapId, this.pngName, this.jsonName, this.token, worldW, worldH);
     }
     if (!painted || !this.image || !this.data) return false;
+    this.cursor = 0;
+    this.viewX = viewX;
+    this.viewY = viewY;
+    this.viewR = viewX + viewW;
+    this.viewB = viewY + viewH;
+    return true;
+  }
 
+  /**
+   * Dessine les pièces pas encore dessinées dont `yb <= key` : elles sont
+   * derrière l'entité de clé `key` qui va l'être (entité devant l'objet).
+   * Les entités de clé < yb sont déjà dessinées : la pièce les recouvre.
+   */
+  drawBefore(ctx: CanvasRenderingContext2D, key: number): void {
+    this.drawUpTo(ctx, key);
+  }
+
+  /** Dessine toutes les pièces restantes (devant toutes les entités). */
+  flush(ctx: CanvasRenderingContext2D): void {
+    this.drawUpTo(ctx, Infinity);
+  }
+
+  private drawUpTo(ctx: CanvasRenderingContext2D, key: number): void {
     const d = this.data;
-    const n = this.count * STRIDE;
-    const right = viewX + viewW;
-    const bottom = viewY + viewH;
     const img = this.image;
-    let any = false;
-    for (let i = 0; i < n; i += STRIDE) {
+    if (!d || !img) return;
+    const n = this.count * STRIDE;
+    let i = this.cursor;
+    for (; i < n && d[i + YB] <= key; i += STRIDE) {
       const dx = d[i + DX];
       const dy = d[i + DY];
       const w = d[i + SW];
       const h = d[i + SH];
-      if (dx >= right || dy >= bottom || dx + w <= viewX || dy + h <= viewY) continue;
+      if (dx >= this.viewR || dy >= this.viewB || dx + w <= this.viewX || dy + h <= this.viewY) continue;
       // Coordonnées monde entières, 1:1 avec le fond : même échantillonnage
       ctx.drawImage(img, d[i + SX], d[i + SY], w, h, dx, dy, w, h);
-      any = true;
     }
-    return any;
+    this.cursor = i;
   }
 
   /** Change de carte : lâche l'atlas précédent et lance le chargement du nouveau. */
@@ -122,6 +151,7 @@ export class AvantPlan {
     this.image = null;
     this.data = null;
     this.count = 0;
+    this.cursor = 0;
     this.token++;
     this.pngName = `map_${mapId}_avant.png`;
     this.jsonName = `map_${mapId}_avant.json`;
@@ -151,29 +181,23 @@ export class AvantPlan {
       if (!image || token !== this.token) return;
 
       // Ne garde que les pièces valides : entiers, dans l'atlas, dans le monde
-      const raw = file.pieces as unknown[];
-      const out = new Int32Array(raw.length * STRIDE);
-      let k = 0;
-      for (const p of raw) {
+      const valid: number[][] = [];
+      for (const p of file.pieces as unknown[]) {
         if (!Array.isArray(p) || p.length < STRIDE) continue;
         const [sx, sy, w, h, dx, dy, yb] = p as number[];
         if (![sx, sy, w, h, dx, dy, yb].every((v) => Number.isInteger(v))) continue;
         if (w <= 0 || h <= 0 || sx < 0 || sy < 0) continue;
         if (sx + w > image.width || sy + h > image.height) continue;
         if (dx + w <= 0 || dy + h <= 0 || dx >= worldW || dy >= worldH) continue;
-        const o = k * STRIDE;
-        out[o + SX] = sx;
-        out[o + SY] = sy;
-        out[o + SW] = w;
-        out[o + SH] = h;
-        out[o + DX] = dx;
-        out[o + DY] = dy;
-        out[o + YB] = yb;
-        k++;
+        valid.push([sx, sy, w, h, dx, dy, yb]);
       }
-      if (k === 0) return;
+      if (valid.length === 0) return;
+      // Tri stable par yb (au chargement seulement) : le rendu parcourt les pièces dans l'ordre
+      valid.sort((a, b) => a[YB] - b[YB]);
+      const out = new Int32Array(valid.length * STRIDE);
+      valid.forEach((p, k) => out.set(p, k * STRIDE));
       this.data = out;
-      this.count = k;
+      this.count = valid.length;
       this.image = image;
     } catch {
       // Réseau coupé, JSON illisible : pas d'avant-plan

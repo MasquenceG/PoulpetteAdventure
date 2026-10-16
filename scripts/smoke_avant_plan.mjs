@@ -102,7 +102,7 @@ const M = await import(pathToFileURL(join(tmp, "out.mjs")).href);
 const audun = new M.Audun();
 const guilis = new M.GuilisIsland();
 
-function sauvegarde(carte, x, y) {
+function sauvegarde(carte, x, y, quetes = {}) {
   const tues = {};
   for (let i = 0; i < 30; i++) { tues[`audun:${i}`] = Date.now(); tues[`guilis:${i}`] = Date.now(); }
   return {
@@ -118,7 +118,8 @@ function sauvegarde(carte, x, y) {
       capLuxembourg: { stage: "none", step: 0 },
       capDlr: { stage: "done", step: 5, kehrbots: 4, chariots: 2 },
       capAudun: { stage: "active", step: 1 },
-      capMajorque: { stage: "none", step: 0 }
+      capMajorque: { stage: "none", step: 0 },
+      ...quetes
     },
     nodesTaken: {},
     spawnsKilled: tues,
@@ -154,6 +155,8 @@ async function ouvre(save, donnees = {}, attente = 1800) {
     const di = CanvasRenderingContext2D.prototype.drawImage;
     CanvasRenderingContext2D.prototype.drawImage = function (img, ...a) {
       if (img && img.src && img.src.includes("_avant.png") && window.__ordre.length < 5000) window.__ordre.push("A");
+      else if (img && img.src && img.src.includes("poulpette") && window.__ordre.length < 5000) window.__ordre.push("P");
+      else if (img && img.src && img.src.includes("npc_geoffrey") && window.__ordre.length < 5000) window.__ordre.push("G");
       return di.call(this, img, ...a);
     };
     const ft = CanvasRenderingContext2D.prototype.fillText;
@@ -278,7 +281,7 @@ await fermer();
   for (let y = my + 2 * T; y <= my + 5 * T; y += 8) if (marcheOk(guilis, mx, y)) { pj = { x: mx, y }; break; }
   verifie("guilis : point d'essai praticable sous Marmotte", pj !== null);
   const donnees = {
-    guilis: { png: aplat(64, 64), json: JSON.stringify({ map: "guilis", width: 64, height: 64, pieces: [[0, 0, 64, 64, dxp, dyp, my + 16]] }) }
+    guilis: { png: aplat(64, 64), json: JSON.stringify({ map: "guilis", width: 64, height: 64, pieces: [[0, 0, 64, 64, dxp, dyp, my + 32]] }) }
   };
   await ouvre(sauvegarde("guilis", pj.x, pj.y), donnees);
   const cam = camera(guilis, pj);
@@ -301,6 +304,73 @@ await fermer();
   verifie("ordre de rendu : pièces puis « ! » à chaque image", ok);
   verifie("aucune erreur console", erreurs.length === 0, erreurs.join(" | "));
   await fermer();
+}
+
+// --- 2b. Tri en Y d'une entité haute : Geoffrey (64x96) dans le hall d'ESIGELEC ---------------
+// Geoffrey à (6,5T ; 7,5T) = (208 ; 240), sprite 64x96 centré : tête vers y 192, pieds vers 288.
+// clé de tri = 240 + 24 = 264. Même pièce factice (aplat sur sa tête, y 150..250), deux yb :
+//   yb 300 > 264 : Geoffrey est DERRIÈRE l'objet -> recouvert (magenta, "G" puis "A") ;
+//   yb 250 <= 264 : Geoffrey est DEVANT l'objet -> sa tête n'est pas recouverte ("A" puis "G").
+// Avec l'ancien rendu statique, le second cas était recouvert à tort.
+{
+  const gx = 6.5 * T, gy = 7.5 * T;
+  const donneesHall = (yb) => ({
+    esigelecHall: { png: aplat(96, 100), json: JSON.stringify({ map: "esigelecHall", width: 96, height: 100, pieces: [[0, 0, 96, 100, gx - 48, 150, yb]] }) }
+  });
+  const quetes = { capNormandie: { stage: "active", step: 3 } };
+  const joueur = { x: 3 * T, y: 7.5 * T };
+  const hall = { width: 16, height: 10 };
+  // fenêtre sur la tête de Geoffrey, dans la pièce (y 192..250) et dans son sprite
+  const tete = { x: gx, y: 215 };
+
+  await ouvre(sauvegarde("esigelecHall", joueur.x, joueur.y, quetes), donneesHall(300));
+  {
+    const cam = camera(hall, joueur);
+    const img = decodePng(await p.screenshot({ path: join(OUT, "avant_geoffrey_derriere.png") }));
+    const r = partCouleur(img, px(cam, tete), 14, 14, MAGENTA);
+    const o = await ordre();
+    const g = o.lastIndexOf("G"), a = o.lastIndexOf("A");
+    verifie("Geoffrey 96 px derrière l'objet (yb 300) : sa tête est recouverte", r.part > 0.97, `${(r.part * 100).toFixed(1)} % de magenta`);
+    verifie("Geoffrey derrière : ordre « Geoffrey puis pièce »", g >= 0 && a >= 0 && g < a, `G@${g} A@${a}`);
+    verifie("Geoffrey derrière : aucune erreur console", erreurs.length === 0, erreurs.join(" | "));
+  }
+  await fermer();
+
+  await ouvre(sauvegarde("esigelecHall", joueur.x, joueur.y, quetes), donneesHall(250));
+  {
+    const cam = camera(hall, joueur);
+    const img = decodePng(await p.screenshot({ path: join(OUT, "avant_geoffrey_devant.png") }));
+    const r = partCouleur(img, px(cam, tete), 14, 14, MAGENTA);
+    const o = await ordre();
+    const g = o.lastIndexOf("G"), a = o.lastIndexOf("A");
+    verifie("Geoffrey 96 px devant l'objet (yb 250) : sa tête est visible (pas toute magenta)", r.part < 0.5, `${(r.part * 100).toFixed(1)} % de magenta`);
+    verifie("Geoffrey devant : ordre « pièce puis Geoffrey »", g >= 0 && a >= 0 && a < g, `G@${g} A@${a}`);
+    verifie("Geoffrey devant : aucune erreur console", erreurs.length === 0, erreurs.join(" | "));
+  }
+  await fermer();
+
+  // Clé égale : Poulpette à y 264 = clé de Geoffrey (240 + 24). Elle est dessinée après lui (dessus) ;
+  // un cran plus haut (y 263) elle est dessinée avant (dessous). Pièce loin de là (yb 300, hors de leur zone).
+  for (const [y, apres] of [[264, true], [263, false]]) {
+    await ouvre(sauvegarde("esigelecHall", gx, y, quetes), donneesHall(300));
+    const o = await ordre();
+    const g = o.lastIndexOf("G"), pl = o.lastIndexOf("P");
+    verifie(`clé égale : Poulpette y ${y} ${apres ? "après (au-dessus de)" : "avant (sous)"} Geoffrey`, g >= 0 && pl >= 0 && (apres ? pl > g : pl < g), `G@${g} P@${pl}`);
+    await fermer();
+  }
+
+  // Poulpette (48 px, clé = y) : avec yb 250, à y 230 elle est derrière (recouverte), à y 262 devant
+  // (sa tête monte jusqu'à y 238, dans la pièce, mais n'est pas recouverte).
+  const pieceP = { esigelecHall: { png: aplat(96, 100), json: JSON.stringify({ map: "esigelecHall", width: 96, height: 100, pieces: [[0, 0, 96, 100, 120, 150, 250]] }) } };
+  for (const [nom, y, attendu] of [["derrière (y 230 < yb 250)", 230, true], ["devant (y 262 >= yb 250)", 262, false]]) {
+    const pj = { x: 168, y };
+    await ouvre(sauvegarde("esigelecHall", pj.x, pj.y, {}), pieceP);
+    const cam = camera(hall, pj);
+    const img = decodePng(await p.screenshot({ path: join(OUT, `avant_poulpette_${attendu ? "derriere" : "devant"}.png`) }));
+    const r = partCouleur(img, px(cam, { x: pj.x, y: 244 }), 3, 3, MAGENTA);
+    verifie(`Poulpette 48 px ${nom} : ${attendu ? "recouverte" : "pas recouverte"}`, attendu ? r.part > 0.97 : r.part < 0.97, `${(r.part * 100).toFixed(1)} % de magenta`);
+    await fermer();
+  }
 }
 
 // --- 3. Replis ---------------------------------------------------------------------------------

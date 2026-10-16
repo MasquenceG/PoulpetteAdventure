@@ -3127,6 +3127,64 @@ export class Game {
   /** Le fond peint de la carte courante a été dessiné à cette image. */
   private paintedDrawn = false;
 
+  /** Tri en Y de l'avant-plan : tableaux pré-alloués (agrandis seulement si besoin). */
+  private sortRefs: (Npc | Monster | null)[] = [];
+  private sortKeys = new Float64Array(64);
+  private sortOrder = new Int32Array(64);
+
+  /**
+   * Dessine PNJ, monstres et Poulpette triés par clé de pieds, avec les pièces
+   * d'avant-plan intercalées (voir AvantPlan.ts). Tri par insertion stable :
+   * quelques dizaines d'entités, aucune allocation hors agrandissement.
+   */
+  private drawEntitiesSorted(ctx: CanvasRenderingContext2D): void {
+    const cap = this.npcs.length + this.spawns.length + 1;
+    if (cap > this.sortKeys.length) {
+      this.sortKeys = new Float64Array(cap * 2);
+      this.sortOrder = new Int32Array(cap * 2);
+    }
+    const refs = this.sortRefs;
+    const keys = this.sortKeys;
+    const order = this.sortOrder;
+    let n = 0;
+    for (const npc of this.npcs) {
+      refs[n] = npc;
+      keys[n] = npc.sortKey(this.sprites);
+      n++;
+    }
+    for (const spawn of this.spawns) {
+      const m = spawn.monster;
+      if (!m || !m.alive) continue;
+      refs[n] = m;
+      keys[n] = m.sortKey(this.sprites);
+      n++;
+    }
+    // Poulpette en dernier (null) : à clé égale, elle passe au-dessus
+    refs[n] = null;
+    keys[n] = this.player.y;
+    n++;
+    for (let i = 0; i < n; i++) {
+      const k = keys[i];
+      let j = i - 1;
+      while (j >= 0 && keys[order[j]] > k) {
+        order[j + 1] = order[j];
+        j--;
+      }
+      order[j + 1] = i;
+    }
+    this.bubbles.draw(ctx, this.elapsed, this.sprites);
+    for (let i = 0; i < n; i++) {
+      const o = order[i];
+      this.avantPlan.drawBefore(ctx, keys[o]);
+      const e = refs[o];
+      if (e === null) this.player.draw(ctx, this.sprites, true);
+      else if (e instanceof Npc) e.draw(ctx, this.elapsed, this.sprites, true);
+      else e.draw(ctx, this.sprites, this.elapsed, true);
+    }
+    for (let i = 0; i < n; i++) refs[i] = null; // ne retient pas d'entité d'une carte quittée
+    this.avantPlan.flush(ctx);
+  }
+
   private render(): void {
     const ctx = this.ctx;
     // Fond uni seulement si la carte peinte ne couvre pas tout l'écran : une
@@ -3147,15 +3205,8 @@ export class Game {
     this.drawNodes(ctx);
     // Avant-plan 2.5D : si la carte en a un de prêt, les « ! », barres de vie
     // et zone d'attaque sont différés derrière lui (dessinés juste après).
-    const avant = this.paintedDrawn && this.avantPlan.pieces > 0;
-    for (const npc of this.npcs) npc.draw(ctx, this.elapsed, this.sprites, avant);
-    for (const spawn of this.spawns) spawn.monster?.draw(ctx, this.sprites, this.elapsed, avant);
-    this.bubbles.draw(ctx, this.elapsed, this.sprites);
-    this.player.draw(ctx, this.sprites, avant);
-    // Pièces d'avant-plan (haut des arbres, toits) par-dessus les entités :
-    // appelé à chaque image, c'est lui qui suit les changements de carte.
-    this.avantPlan.draw(
-      ctx,
+    // `begin` est appelé à chaque image : c'est lui qui suit les changements de carte.
+    const avant = this.avantPlan.begin(
       this.currentMapId,
       this.paintedDrawn,
       this.sprites.delivered,
@@ -3166,6 +3217,15 @@ export class Game {
       this.width / this.scale,
       this.height / this.scale
     );
+    if (avant) {
+      // Tri en Y : pièces et entités intercalées (haut des arbres, toits)
+      this.drawEntitiesSorted(ctx);
+    } else {
+      for (const npc of this.npcs) npc.draw(ctx, this.elapsed, this.sprites, false);
+      for (const spawn of this.spawns) spawn.monster?.draw(ctx, this.sprites, this.elapsed, false);
+      this.bubbles.draw(ctx, this.elapsed, this.sprites);
+      this.player.draw(ctx, this.sprites, false);
+    }
     if (avant) {
       for (const npc of this.npcs) npc.drawOverlay(ctx);
       for (const spawn of this.spawns) spawn.monster?.drawOverlay(ctx);
