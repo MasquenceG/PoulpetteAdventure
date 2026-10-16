@@ -50,7 +50,7 @@ export const NAME_BEBE_POULPETTE = "Bébé-Poulpette";
 // === L'arrivée en bus ===
 
 /** Quand : toute première arrivée à Port de Sóller (le titre de la boîte est MAP_NAME_SOLLER). Lance « Cap sur Majorque ». */
-export const SOLLER_ARRIVAL = ["Oh ! Quelle belle baie ! Ici, je me sens bien."];
+export const SOLLER_ARRIVAL = ["Oh ! Quelle belle endroit ! Ici, je me sens bien."];
 
 // === Restaurant de paëlla : la table (facultatif) ===
 
@@ -72,18 +72,18 @@ export const TITLE_RESTAURANT = "Restaurant de paëlla";
 /** Quand : juste après que Poulpette a pris la paëlla ; elle s'enfuit ensuite à la promenade. Les deux voix sont préfixées. */
 export const SERVEUSE_FIRST = [
   "Serveuse : Oh, mon prochain repas ! Viens là, dans mon assiette !",
-  "Poulpette : Aaah ! Je m'en vais !"
+  "Poulpette : Aaahaah ! Je m'en vais !!!"
 ];
 /** Quand : tap sur la Serveuse alors que la paëlla est déjà dans le sac. */
-export const SERVEUSE_BACK = ["Serveuse : Je plaisantais, petite pieuvre ! C'était pour la paëlla !"];
+export const SERVEUSE_BACK = ["Serveuse : Je plaisantais, petite pieuvre !"];
 /** Quand : tap sur la Serveuse sans avoir pris la paëlla. TODO(narrative) : texte provisoire. */
-export const SERVEUSE_HELLO = ["Serveuse : Bienvenue ! La paëlla de poulet du jour est sur la table."];
+export const SERVEUSE_HELLO = ["Serveuse : Une ... pieuvre ?"];
 
 // === Bébé-Poulpette (Chambre 44) ===
 
 /** Quand : conversation dans la chambre 44 (étape 3). Se termine par le fondu vers la Moselle. Les répliques de Poulpette sont préfixées. */
 export const BEBE_POULPETTE_LINES = [
-  "Grande sœur ! C'est vraiment toi ? Bloup !",
+  "Grande sœur ! C'est vraiment toi ?",
   "Poulpette : Bébé-Poulpette ! Tu m'as tellement manqué !",
   "Les deux amis sont partis juste avant moi. Bloup !",
   "Ils sont rentrés, à l'est de la Moselle, à la frontière.",

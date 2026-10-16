@@ -92,8 +92,8 @@ export const MAISON_OBJET_MANQUANT = "Il manque quelque chose, ici…";
 export const MAISON_OBJET_POSE = "Voilà, ça a trouvé sa place !";
 /** Quand : tap sur un objet déjà posé (la boîte de dialogue porte le nom de l'objet). */
 export const MAISON_OBJET_REPLIQUES: Record<MaisonObjetId, string[]> = {
-  dst_math: ["Le DST de math, encadré comme un diplôme. Poulpette n'ose pas regarder la note."],
-  terrine: ["La terrine de Yoann, bien au frais. Toute la cuisine en embaume déjà."],
+  dst_math: ["Le DST de math, encadré comme un diplôme. Poulpette n'ose pas regarder la note 🤭."],
+  terrine: ["La terrine de Yoann, bien au frais."],
   paella_poulet: ["La paëlla fume encore. Poulpette a bien fait de s'enfuir avec !"],
   veste_choupisson: ["La veste de Choupisson, enfin à son crochet. Elle ne traînera plus dans la voiture."],
   pc_minecraft: ["Le PC ronronne, Minecraft ouvert. Un monde à moitié bâti attend sagement."],
@@ -180,4 +180,4 @@ export const FIN_TAP_HINT = "toucher pour fermer";
  * Quand : juste après le fondu qui amène Poulpette de la chambre 44 à la Moselle.
  * TODO(narrative) : indice d'arrivée provisoire, la doc n'écrit aucun texte pour l'arrivée.
  */
-export const MOSELLE_ARRIVEE_INDICE = "Direction : la maison de chatChoux et Choupisson, à l'est !";
+export const MOSELLE_ARRIVEE_INDICE = "Enfin ! Je les ai trouvés !";

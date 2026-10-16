@@ -25,34 +25,34 @@
 /** Quand : aucune quête n'est visible dans le journal (au tout début). */
 export const QUESTS_NONE = "(aucune quête en cours)";
 /** Quand : même situation, deuxième ligne. */
-export const QUESTS_START_HINT = "Va donc saluer Guili !";
+export const QUESTS_START_HINT = "Va donc saluer Grosse Marmotte !";
 
 // ###########################################################################
 // QUÊTE 1 — Bienvenue chez les Guilis (île des Guilis)
 // ###########################################################################
 
-export const QUEST_WELCOME_TITLE = "Bienvenue chez les Guilis";
+export const QUEST_WELCOME_TITLE = "Bienvenue sur l'île des Guilis";
 /** Étape : chatouiller les Chats. `kills` = déjà chatouillés (sur 3). */
 export function questWelcomeStepKills(kills: number): string {
   return `Chatouiller 3 Chats (${kills}/3)`;
 }
 /** Indice : les 3 Chats sont chatouillés. */
-export const QUEST_WELCOME_NEXT_TURN_IN = "Retourne voir Guili !";
+export const QUEST_WELCOME_NEXT_TURN_IN = "Retourne voir Grosse Marmotte !";
 
 // ###########################################################################
 // QUÊTE 2 — Cap sur l'île du Dodo
 // ###########################################################################
 
 export const QUEST_VOYAGE_TITLE = "Cap sur l'île du Dodo";
-export const QUEST_VOYAGE_STEP_1 = "Aider Guili à préparer Le Bato";
+export const QUEST_VOYAGE_STEP_1 = "Aider Grosse Marmotte à préparer Le Bato";
 export const QUEST_VOYAGE_STEP_2 = "Saluer Petite Chouette qui chante";
 /** Étape : récolter la cassonade. `have` = déjà récoltées (sur 3). */
 export function questVoyageStepSugar(have: number): string {
   return `Récolter de la cassonade (${have}/3)`;
 }
-export const QUEST_VOYAGE_STEP_4 = "Rapporter la cassonade à Guili";
+export const QUEST_VOYAGE_STEP_4 = "Rapporter la cassonade à Grosse Marmotte";
 /** Indice : la cassonade est récoltée. */
-export const QUEST_VOYAGE_NEXT_TURN_IN = "Rentre voir Guili !";
+export const QUEST_VOYAGE_NEXT_TURN_IN = "Rentre voir Grosse Marmotte !";
 
 // ###########################################################################
 // QUÊTE 3 — Cap sur la Normandie
