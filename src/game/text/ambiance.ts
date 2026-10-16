@@ -7,9 +7,8 @@
  * (nénuphars, rochers, arbres jumeaux...) partagent la même entrée.
  * Zones et portée : `src/game/world/Decors.ts` (mêmes clés).
  *
- * TODO(narrative) : TOUTES les répliques ci-dessous sont PROVISOIRES (écrites
- * par le développeur pour que le mécanisme soit jouable). Le narrative-designer
- * les réécrit, en gardant les mêmes clés. ≤ 120 caractères chacune.
+ * Voix : pensée de Poulpette, une phrase de 120 caractères maximum, ton cozy
+ * et drôle, sans spoiler ni nom nouveau.
  */
 
 export interface AmbianceText {
@@ -21,121 +20,121 @@ export interface AmbianceText {
 
 export const AMBIANCE_TEXT = {
   // --- Île des Guilis ---
-  chene_est: { title: "Le grand chêne", line: "Un chêne si large que même une pieuvre n'en ferait pas le tour avec ses huit bras." },
+  chene_est: { title: "Le grand chêne", line: "Même avec huit bras, je n'en ferais pas le tour. Il doit abriter plein de secrets." },
 
   // --- Île du Dodo ---
-  nenuphars: { title: "Les nénuphars", line: "Des nénuphars qui flottent tranquillement. Poulpette envie leur façon de ne rien faire." },
-  rochers_nord_ouest: { title: "Les gros rochers", line: "De gros rochers gris, bien au chaud au soleil. Ils ne bougeront pas d'ici, ça se voit." },
-  arbres_jumeaux: { title: "Les arbres jumeaux", line: "Deux arbres presque identiques, côte à côte. On dirait qu'ils se racontent des histoires." },
+  nenuphars: { title: "Les nénuphars", line: "Ils flottent sans se presser. Je prendrais bien des cours." },
+  rochers_nord_ouest: { title: "Les gros rochers", line: "Tout ronds, tout tièdes. Un Guili pourrait s'y confondre !" },
+  arbres_jumeaux: { title: "Les arbres jumeaux", line: "Deux arbres serrés l'un contre l'autre. On dirait qu'ils chuchotent." },
 
   // --- Maison de Poulpette ---
-  etagere_lit: { title: "L'étagère", line: "Une petite étagère au-dessus du lit, pleine de petits trésors rangés avec amour." },
+  etagere_lit: { title: "L'étagère", line: "Mes petits trésors, rangés juste au-dessus de mes rêves." },
 
   // --- Normandie, extérieur ---
-  verger_pommiers: { title: "Le verger", line: "Des pommiers bien alignés. Ça sent la tarte avant même qu'elle soit au four." },
-  rochers_est: { title: "Les rochers de l'est", line: "Quelques rochers perdus au milieu de la prairie. Les vaches n'en font pas grand cas." },
-  coquelicots: { title: "Les coquelicots", line: "Un parterre de coquelicots, rouge vif sur l'herbe verte. Poulpette sourit sans savoir pourquoi." },
+  verger_pommiers: { title: "Le verger", line: "Des pommiers en rang d'oignons. Je sens déjà la tarte !" },
+  rochers_est: { title: "Les rochers de l'est", line: "Des rochers posés là, au milieu des prés. Les vaches les regardent de travers." },
+  coquelicots: { title: "Les coquelicots", line: "Rouge vif dans l'herbe : on dirait des petits bonnets de fête." },
 
   // --- Normandie, appartement ---
-  canape_anthracite: { title: "Le canapé", line: "Un canapé anthracite très sérieux. Il a l'air confortable quand même." },
-  meuble_tele: { title: "Le meuble télé", line: "Le meuble télé est tout rangé. La télé, elle, n'a pas l'air d'avoir beaucoup servi." },
-  carton_appartement: { title: "Le carton", line: "Un carton de déménagement pas tout à fait déballé. Il attend peut-être qu'on ait le temps." },
+  canape_anthracite: { title: "Le canapé", line: "Un canapé gris très sérieux. Mais je le soupçonne d'être tout mou." },
+  meuble_tele: { title: "Le meuble télé", line: "Pas une poussière sur l'écran. Il doit être regardé de loin." },
+  carton_appartement: { title: "Le carton", line: "Un carton à moitié déballé. Le déménagement, c'est pour demain." },
 
   // --- Normandie, hall d'ESIGELEC ---
-  panneau_esigelec: { title: "Le panneau d'affichage", line: "Des tas de petits papiers épinglés. Poulpette n'y comprend pas grand-chose, mais c'est joli." },
-  coin_salon_esigelec: { title: "Le coin salon", line: "Des fauteuils autour d'une table basse. Les élèves doivent y rêver avant les examens." },
+  panneau_esigelec: { title: "Le panneau d'affichage", line: "Des tas de papiers épinglés. Je n'y comprends rien, mais c'est bien rangé." },
+  coin_salon_esigelec: { title: "Le coin salon", line: "Les fauteuils ont l'air d'avoir écouté beaucoup de soupirs." },
 
   // --- Normandie, Rotomagus ---
-  frigos_viande: { title: "Les frigos à viande", line: "De gros frigos qui ronronnent. Mieux vaut ne pas regarder ce qu'il y a dedans." },
-  ardoise_menu: { title: "L'ardoise du menu", line: "L'ardoise du jour, écrite à la craie. Tout a l'air délicieux, surtout si on aime la viande." },
-  etagere_bouteilles: { title: "Les bouteilles", line: "Des bouteilles bien alignées, étiquettes tournées vers la salle. Du beau travail." },
+  frigos_viande: { title: "Les frigos à viande", line: "Ils ronronnent fort. Je ne les dérange pas." },
+  ardoise_menu: { title: "L'ardoise du menu", line: "Le menu à la craie : ça sent la bonne cuisine, mais pas trop pour les pieuvres." },
+  etagere_bouteilles: { title: "Les bouteilles", line: "Étiquettes toutes alignées. Quelqu'un a un sacré sens du détail." },
 
   // --- Luxembourg-Ville ---
-  marelle_luxembourg: { title: "La marelle", line: "Une marelle dessinée à la craie sur les pavés. Poulpette hésite : huit bras, ça compte double ?" },
-  carton_pizza: { title: "Le carton à pizza", line: "Un vieux carton à pizza traîne sur le sol. La croûte est plus dure qu'une coquille." },
-  lit_sans_drap: { title: "Le lit sans drap", line: "Un lit sans drap, juste un matelas. Petit-Choupisson devait dormir comme il pouvait." },
-  radiateur: { title: "Le radiateur", line: "Un radiateur bien froid. Poulpette frissonne rien qu'à le regarder." },
-  carton_chambre: { title: "Le carton", line: "Un carton de déménagement, jamais ouvert. Il garde ses secrets." },
+  marelle_luxembourg: { title: "La marelle", line: "Une marelle ! Avec huit bras, je triche forcément un peu." },
+  carton_pizza: { title: "Le carton à pizza", line: "Un carton vide qui sent encore le fromage. Hmm, il en reste une miette ?" },
+  lit_sans_drap: { title: "Le lit sans drap", line: "Juste un matelas nu. Le confort, c'est pour plus tard." },
+  radiateur: { title: "Le radiateur", line: "Froid comme un galet de mer. Brrr." },
+  carton_chambre: { title: "Le carton", line: "Fermé, scotché, mystérieux. Je résiste à l'envie de le secouer." },
 
   // --- DLR ---
-  panneaux_solaires: { title: "Les panneaux solaires", line: "Des rangées de panneaux solaires bleu nuit. Ils boivent la lumière toute la journée." },
-  caisses_bleues: { title: "Les caisses bleues", line: "Des caisses bleues bien empilées et un extincteur au cas où. Ici, on pense à tout." },
-  panneau_achtung: { title: "Le panneau et l'horloge", line: "Un panneau « ACHTUNG » et une horloge ponctuelle. Poulpette comprend : il faut faire attention." },
-  coffret_electrique: { title: "Le coffret électrique", line: "Un coffret électrique qui bourdonne doucement. Mieux vaut ne pas y mettre un tentacule." },
-  commode_rose: { title: "La commode rose", line: "Une commode rose un peu passée. Le tiroir du haut ne ferme plus tout à fait." },
-  bibliotheque_airbnb: { title: "La bibliothèque", line: "Une bibliothèque pleine de livres qui sentent l'humidité. Poulpette n'ose pas les ouvrir." },
-  flaque: { title: "La grande flaque", line: "Une belle flaque au milieu de la pièce. Poulpette est la seule ici à ne pas s'en plaindre." },
+  panneaux_solaires: { title: "Les panneaux solaires", line: "Ils attrapent le soleil comme moi les crevettes : sans en perdre une miette." },
+  caisses_bleues: { title: "Les caisses bleues", line: "Bien empilées, avec un extincteur à côté. Ici, on ne rigole pas avec l'ordre." },
+  panneau_achtung: { title: "Le panneau et l'horloge", line: "ACHTUNG ! Je ne sais pas ce que ça veut dire, mais ça sonne très important." },
+  coffret_electrique: { title: "Le coffret électrique", line: "Il bourdonne comme une grosse abeille. Je garde mes tentacules pour moi." },
+  commode_rose: { title: "La commode rose", line: "Rose passé, tiroir qui bâille. Elle a eu une vie bien remplie." },
+  bibliotheque_airbnb: { title: "La bibliothèque", line: "Des livres qui sentent le mouillé. Même les pages ont pris l'eau." },
+  flaque: { title: "La grande flaque", line: "Une flaque, enfin ! Elle est à ma taille." },
 
   // --- Audun-le-Tiche ---
-  chevalement: { title: "Le chevalement", line: "Une haute tour de métal rouillé. Autrefois, elle descendait des mineurs au fond de la terre." },
-  voie_ferree: { title: "La vieille voie ferrée", line: "De vieux rails à moitié enfouis dans la terre rouge. Plus aucun train ne passe par ici." },
-  passage_pieton: { title: "Le passage piéton", line: "Un passage piéton bien blanc sur la route. Poulpette regarde à gauche, puis à droite, puis encore à gauche." },
-  panneau_hall: { title: "Le panneau d'affichage", line: "Des annonces jaunies et des mots d'excuse pour l'ascenseur. Les voisins ont de la patience." },
-  tache_humidite: { title: "La tache d'humidité", line: "Une grande tache sombre sur le sol. Poulpette la contourne, on n'est jamais trop prudent." },
-  tapis_jonc: { title: "Le tapis d'entrée", line: "Un tapis de jonc tout râpé pour s'essuyer les pieds. Poulpette n'a pas de pieds, mais elle essaie." },
-  fenetre_pluie: { title: "La fenêtre", line: "Il pleut dehors, tout doucement. Poulpette regarde les gouttes courir sur la vitre." },
-  cartons_haut_gauche: { title: "Les cartons", line: "Des cartons empilés dans le coin. Ça doit faire un moment qu'ils attendent d'être rangés." },
-  cartons_droite: { title: "Les cartons", line: "Encore des cartons, collés au mur. Le Propriétaire ne jette décidément rien." },
-  rayon_epicerie: { title: "Le rayon épicerie", line: "Des boîtes, des paquets, des bocaux à perte de vue. Poulpette se sent toute petite." },
-  rayon_boissons: { title: "Le rayon boissons", line: "Des bouteilles de toutes les couleurs. Poulpette préfère l'eau de mer, mais merci." },
-  rayon_frais: { title: "Le rayon frais", line: "Un rayon bien froid, plein de yaourts et de fromages. Poulpette garde ses tentacules dans ses poches." },
-  ardoise_boulangerie: { title: "L'ardoise", line: "« PAIN / TARTES » écrit à la craie, avec de petites volutes autour. Ça donne faim." },
-  four_a_bois: { title: "Le four à bois", line: "Un four à bois qui ronfle doucement. L'odeur de pain chaud fait presque tourner la tête." },
-  table_degustation: { title: "La table de dégustation", line: "Une petite table pour goûter les tartes. Il ne reste que quelques miettes, hélas." },
+  chevalement: { title: "Le chevalement", line: "Une grande tour de fer rouillé qui regarde le ciel. Elle se souvient de quand elle travaillait." },
+  voie_ferree: { title: "La vieille voie ferrée", line: "Ces rails mènent nulle part. Ou alors ils attendent juste un train très en retard." },
+  passage_pieton: { title: "Le passage piéton", line: "Je regarde à gauche, à droite, puis encore à gauche. Une pieuvre prudente en vaut deux." },
+  panneau_hall: { title: "Le panneau d'affichage", line: "« Ascenseur en panne », encore. Les voisins ont des nerfs de poulpe." },
+  tache_humidite: { title: "La tache d'humidité", line: "Elle a la forme d'un nuage. Ou d'un très grand Guili ?" },
+  tapis_jonc: { title: "Le tapis d'entrée", line: "Je m'essuie les ventouses, par politesse." },
+  fenetre_pluie: { title: "La fenêtre", line: "Plic, ploc. Les gouttes font la course sur la vitre." },
+  cartons_haut_gauche: { title: "Les cartons", line: "Une pile de cartons au garde-à-vous. Pas un ne dépasse." },
+  cartons_droite: { title: "Les cartons", line: "Encore des cartons ! Ici, on garde tout, juste au cas où." },
+  rayon_epicerie: { title: "Le rayon épicerie", line: "Des boîtes à n'en plus finir. Laquelle contient un beignet ?" },
+  rayon_boissons: { title: "Le rayon boissons", line: "Des bouteilles de toutes les couleurs. Moi, je reste fidèle à l'eau de mer." },
+  rayon_frais: { title: "Le rayon frais", line: "Un souffle glacé sur mes tentacules. Les fromages font la tête." },
+  ardoise_boulangerie: { title: "L'ardoise", line: "« PAIN, TARTES » à la craie. Mon ventre a tout compris avant moi." },
+  four_a_bois: { title: "Le four à bois", line: "Ça crépite, ça sent bon. J'y resterais jusqu'à la fournée suivante." },
+  table_degustation: { title: "La table de dégustation", line: "Quelques miettes sont tombées. Je les compte, pour la science." },
 
   // --- Port de Sóller ---
-  parasol_plage: { title: "Le parasol", line: "Un parasol et une serviette posés sur le sable. Leur propriétaire est parti se baigner." },
-  marelle_soller: { title: "La marelle", line: "Une marelle à la craie qui commence à s'effacer. Un petit saut, un autre, et hop." },
-  canape_hotel: { title: "Le canapé vert", line: "Un canapé vert et une table basse, dans le hall. Rien n'est jamais déplacé, ici." },
-  bar_hotel: { title: "Le bar", line: "Le bar de l'hôtel, tout brillant. Poulpette n'ose pas toucher aux verres." },
-  reception_hotel: { title: "La réception", line: "Un grand comptoir de réception, tout en marbre. Personne derrière, pour l'instant." },
-  ardoise_paella: { title: "L'ardoise", line: "« PAËLLA DEL DÍA » écrit en gros. Poulpette se souvient de la paëlla et rougit un peu." },
-  poele_paella: { title: "La poêle à paëlla", line: "Une poêle immense, assez grande pour nourrir toute une île. L'odeur est irrésistible." },
-  table_clients: { title: "La table des clients", line: "Une table de clients, encore remplie de miettes. Ils sont partis sans faire de bruit." },
+  parasol_plage: { title: "Le parasol", line: "Un parasol, une serviette, personne dessous. Je garde la place au frais." },
+  marelle_soller: { title: "La marelle", line: "À moitié effacée par le sable. Un petit saut, et hop !" },
+  canape_hotel: { title: "Le canapé vert", line: "Un canapé vert pomme. Il me fait de l'œil depuis tout à l'heure." },
+  bar_hotel: { title: "Le bar", line: "Les verres brillent tellement que j'y vois mon reflet. Coucou !" },
+  reception_hotel: { title: "La réception", line: "Un beau comptoir pour sonner la petite cloche. Je tape, ou je ne tape pas ?" },
+  ardoise_paella: { title: "L'ardoise", line: "Un plat du jour en grosses lettres. Mon estomac se met au garde-à-vous." },
+  poele_paella: { title: "La poêle à paëlla", line: "Une poêle immense, taillée pour un festin de géants." },
+  table_clients: { title: "La table des clients", line: "Les assiettes sont vides et les ventres pleins. Un bon signe." },
 
   // --- Est de la Moselle frontalière, extérieur ---
-  plaid_pique_nique: { title: "Le plaid de pique-nique", line: "Un plaid à carreaux bleus et blancs, posé dans l'herbe. Quelqu'un a prévu un goûter." },
-  cabane_arbre: { title: "La cabane dans l'arbre", line: "Une petite cabane dans les branches. Poulpette aimerait bien s'y cacher un après-midi." },
-  barque_ponton: { title: "La barque et le ponton", line: "Une barque attachée à un petit ponton. Elle tangue doucement dans le courant." },
+  plaid_pique_nique: { title: "Le plaid de pique-nique", line: "Un plaid à carreaux dans l'herbe. Il ne manque que les sandwichs." },
+  cabane_arbre: { title: "La cabane dans l'arbre", line: "Une cabane perchée. Je l'imagine pleine de secrets et de rires." },
+  barque_ponton: { title: "La barque et le ponton", line: "Elle tangue doucement, amarrée à son ponton. Je connais ce balancement." },
 
   // --- Maison de la Moselle : salon ---
-  etagere_salon: { title: "L'étagère à souvenirs", line: "Une étagère pleine de souvenirs. Chaque petit objet a sûrement une belle histoire." },
-  fauteuil_vert: { title: "Le fauteuil vert", line: "Un fauteuil vert bien creusé, juste à la forme de quelqu'un. Il ne demande qu'à servir." },
-  table_a_manger: { title: "La table à manger", line: "Une grande table pour manger tous ensemble. Ça sent les repas qui durent longtemps." },
+  etagere_salon: { title: "L'étagère à souvenirs", line: "Chaque bibelot a l'air d'avoir une histoire. J'écouterais bien chacune." },
+  fauteuil_vert: { title: "Le fauteuil vert", line: "Un fauteuil si creusé qu'il a gardé la forme d'un câlin." },
+  table_a_manger: { title: "La table à manger", line: "Une table de fête, avec plein de chaises. Ça sent les rires et les seconds services." },
 
   // --- Maison de la Moselle : jardin ---
-  pommier_balancoire: { title: "Le pommier et sa balançoire", line: "Un pommier avec une balançoire. Poulpette se balance un instant, juste dans sa tête." },
-  epouvantail: { title: "L'épouvantail", line: "Un épouvantail en chapeau de paille. Il surveille le potager avec beaucoup de sérieux." },
-  plaid_raye: { title: "Le plaid rayé", line: "Un plaid rayé étendu sur les dalles. Un bon endroit pour lire, ou pour ne rien faire." },
+  pommier_balancoire: { title: "Le pommier et sa balançoire", line: "Une balançoire sous un pommier. Je me balance, juste dans ma tête." },
+  epouvantail: { title: "L'épouvantail", line: "Bonjour, monsieur l'épouvantail. Vous faites un travail remarquable." },
+  plaid_raye: { title: "Le plaid rayé", line: "Un plaid rayé sur les dalles chaudes. Je dirais : sieste obligatoire." },
 
   // --- Maison de la Moselle : couloir ---
-  dessins_enfant: { title: "Les dessins d'enfant", line: "Des dessins d'enfant punaisés au mur. Un soleil, une maison, et même une pieuvre." },
-  tableaux_paysages: { title: "Les tableaux", line: "De grands tableaux de paysages. Poulpette voyage un peu sans bouger." },
-  fenetre_plante: { title: "La fenêtre", line: "Une fenêtre où la lumière traverse les feuilles d'une plante. Elle a l'air de bien se plaire." },
+  dessins_enfant: { title: "Les dessins d'enfant", line: "Un soleil, une maison... et une pieuvre ? Elle me ressemble un peu !" },
+  tableaux_paysages: { title: "Les tableaux", line: "Des montagnes, des mers, des champs. Je voyage rien qu'en les regardant." },
+  fenetre_plante: { title: "La fenêtre", line: "La lumière passe à travers les feuilles. La plante a l'air ravie." },
 
   // --- Maison de la Moselle : chambre du couple ---
-  etagere_couple: { title: "L'étagère à souvenirs", line: "Quelques souvenirs rangés ici, de ceux qu'on garde près de soi. Poulpette n'y touche pas." },
-  mur_photos: { title: "Le mur de photos", line: "Un mur couvert de photos de voyage. Poulpette se reconnaît presque dans certaines." },
+  etagere_couple: { title: "L'étagère à souvenirs", line: "Des souvenirs rangés tout près du lit. Je ne les touche qu'avec les yeux." },
+  mur_photos: { title: "Le mur de photos", line: "Des sourires, des paysages, des instants. Quel album géant !" },
 
   // --- Maison de la Moselle : chambre de Poulpette ---
-  etagere_maritime: { title: "L'étagère maritime", line: "Des coquillages et un petit bateau. Cette chambre est faite pour une pieuvre." },
-  hublot: { title: "Le hublot", line: "Un hublot rond, comme sur un bateau. Dehors, la mer est peut-être juste derrière." },
-  pouf_bouee: { title: "Le pouf-bouée", line: "Un pouf en forme de bouée blanche. Poulpette s'y laisserait bien flotter jusqu'au matin." },
+  etagere_maritime: { title: "L'étagère maritime", line: "Un petit bateau et des bibelots de mer. Ici, la décoration me comprend." },
+  hublot: { title: "Le hublot", line: "Un hublot rond ! On se croirait à bord d'un bateau." },
+  pouf_bouee: { title: "Le pouf-bouée", line: "Un pouf en forme de bouée. Je flotte rien qu'en l'imaginant." },
 
   // --- Maison de la Moselle : deuxième chambre ---
-  toise_murale: { title: "La toise murale", line: "Des petits traits sur le mur, avec des dates. Petit-Choupisson a bien grandi." },
-  pile_livres: { title: "La pile de livres", line: "Une pile de livres un peu penchée. Elle tient debout par la force de l'habitude." },
-  petites_voitures: { title: "Les petites voitures", line: "Des petites voitures garées en désordre sur le sol. Vroum, fait Poulpette tout bas." },
+  toise_murale: { title: "La toise murale", line: "Des petits traits, des dates : ça grandit vite, un petit garçon !" },
+  pile_livres: { title: "La pile de livres", line: "Elle penche comme la tour de Pise. Surtout, personne ne respire." },
+  petites_voitures: { title: "Les petites voitures", line: "Vroum, vroum ! Je les gare toutes en rang, avec mes huit bras." },
 
   // --- Maison de la Moselle : bureau ---
-  diplomes: { title: "Les diplômes", line: "Des diplômes bien encadrés. Poulpette est impressionnée par tant de belles écritures." },
-  tableau_blanc: { title: "Le tableau blanc", line: "Un tableau blanc couvert de petits schémas. Poulpette n'ose pas l'effacer." },
-  bibliotheque_bureau: { title: "La petite bibliothèque", line: "Une petite bibliothèque, pleine de livres sérieux. Certains ont même des marque-pages." },
+  diplomes: { title: "Les diplômes", line: "Des diplômes au mur, tout encadrés. Quelqu'un a beaucoup, beaucoup étudié." },
+  tableau_blanc: { title: "Le tableau blanc", line: "Des flèches, des cases, des schémas. Je n'efface pas, on ne sait jamais." },
+  bibliotheque_bureau: { title: "La petite bibliothèque", line: "Des livres sérieux avec des marque-pages. Un lecteur sérieux, lui aussi." },
 
   // --- Maison de la Moselle : salle de bain ---
-  baignoire_canards: { title: "La baignoire", line: "Une baignoire avec des canards en plastique. Poulpette se sent chez elle." },
-  peignoir: { title: "Le peignoir", line: "Un peignoir moelleux accroché à la patère. Poulpette y enfouirait bien huit bras." },
-  etagere_flacons: { title: "L'étagère à flacons", line: "Des flacons de toutes les formes et de toutes les odeurs. Ça sent bon la lavande." }
+  baignoire_canards: { title: "La baignoire", line: "Une baignoire et des canards : je suis chez moi !" },
+  peignoir: { title: "Le peignoir", line: "Un peignoir moelleux. Il faudrait un deuxième peignoir pour mes huit bras." },
+  etagere_flacons: { title: "L'étagère à flacons", line: "Des flacons de toutes les formes. Ça sent la lavande et le calme." }
 } as const satisfies Record<string, AmbianceText>;
 
 /** Identifiant d'un décor d'ambiance : les clés de `AMBIANCE_TEXT`. */
