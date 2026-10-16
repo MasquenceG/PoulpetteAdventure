@@ -95,7 +95,8 @@ Le projet est accompagné d'agents spécialisés (`.claude/agents/`) :
 - **game-master** — jouabilité, équilibrage, propositions de gameplay ;
 - **cloud-architect** — Azure SWA, pipeline, PWA, cache ;
 - **senior-developer** — implémentation des fonctionnalités ;
-- **tech-lead** — revue de code et des PR ;
+- **tech-lead** — revue de code des branches de session ;
+- **git-ops** — seul agent à modifier git (worktree de session, commits, merge dans `staging`, ménage) ;
 - **narrative-designer** — histoire, dialogues, noms des lieux et objets ;
 - **pixel-artist** — direction artistique et contrôle qualité des assets (Beta).
 
