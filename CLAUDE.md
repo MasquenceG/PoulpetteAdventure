@@ -12,20 +12,21 @@ dialogue, ou de modifier une carte — et l'enrichir dès qu'un nom se fige.
 
 ## Où en est le projet (17 octobre 2026)
 
-**Tout le contenu du jeu est livré sur `staging`** : l'histoire complète
-(toutes les cartes, jusqu'à l'écran « Fin » de la Moselle), les assets
-dessinés avec Aseprite, la musique synthétisée, les commerces facultatifs et
-l'avant-plan 2.5D. Le 17/10/2026, l'utilisateur a **validé** tous les textes
-actuels (plus aucun n'est provisoire), tous les visuels, et le jeu a été testé
-sur le téléphone cible. La **1.0 est en préparation** : elle sortira après
-qu'il aura testé l'écran titre sur staging.
+**La version 1.0 est sortie** (17/10/2026) : tout le contenu du jeu est livré —
+l'histoire complète (toutes les cartes, jusqu'à l'écran « Fin » de la
+Moselle), les assets dessinés avec Aseprite, la musique synthétisée, les
+commerces facultatifs, l'avant-plan 2.5D et l'écran titre. L'utilisateur a
+**validé** tous les textes, tous les visuels et l'écran titre, et le jeu a été
+testé sur le téléphone cible. `main` a été avancé sur `staging` par `git-ops`
+(production = 1.0 ; la production n'avait que de nouveaux joueurs, aucune
+sauvegarde ancienne à ménager au-delà des migrations).
 
 | Repère | Valeur |
 | --- | --- |
-| `GAME_VERSION` (`src/game/constants.ts`) | `0.4.0-beta1` (passera à `1.0.0` après le test de l'écran titre) |
+| `GAME_VERSION` (`src/game/constants.ts`) | `1.0.0` |
 | `SAVE_VERSION` (`src/game/save/SaveManager.ts`) | `14` |
-| Dernier commit en production (`main`) | `af3f8be` (`staging` est très en avance) |
-| Prochaine étape | Écran titre (en cours), puis **1.0** (voir ROADMAP.md) |
+| Production (`main`) | = `staging` à la sortie de la 1.0 (voir CHANGELOG.md) |
+| Prochaine étape | Après la 1.0 : Beta 2 et suite (voir ROADMAP.md, itération 4) |
 
 ## Commandes
 

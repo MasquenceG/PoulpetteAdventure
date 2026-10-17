@@ -5,13 +5,11 @@ On y incarne **Poulpette**, une petite pieuvre blanche toute mignonne, qui appar
 **l'île des Guilis** — d'abord tutoriel, puis hub du jeu (maison à améliorer + bateau vers
 les autres cartes du monde).
 
-> **État (17 octobre 2026) : tout le contenu est livré sur `staging`.** Huit
-> cartes jouables de bout en bout (jusqu'à l'écran « Fin »), quêtes, combat,
+> **État (17 octobre 2026) : version 1.0, en production.** Huit cartes jouables
+> de bout en bout (jusqu'à l'écran « Fin »), écran titre, quêtes, combat,
 > musique synthétisée, sauvegarde migrée, PWA, assets pixel art dessinés avec
 > Aseprite. Textes et visuels validés par l'utilisateur, jeu testé sur le
-> téléphone cible. La **1.0** sortira après le test de l'écran titre (en cours ;
-> voir [ROADMAP.md](ROADMAP.md)). La production (`main`) est encore à la
-> version Alpha.
+> téléphone cible. Suite éventuelle : voir [ROADMAP.md](ROADMAP.md).
 
 ## Caractéristiques
 

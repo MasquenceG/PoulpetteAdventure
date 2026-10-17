@@ -9,7 +9,17 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
-### 2026-10-17 — branche `claude/ecran-titre-assets` : assets de l'écran titre (avis de l'utilisateur attendu)
+### 2026-10-17 — branche `claude/v1-0` : version 1.0.0
+
+- `GAME_VERSION` passé de `0.4.0-beta1` à `1.0.0` ; `SAVE_VERSION` inchangé (14).
+- Écran titre validé par l'utilisateur sur staging (« génial », conservé tel
+  quel : la lune coupée en 1080p et le bouton de confirmation encore vert sont
+  acceptés).
+- Docs (`CLAUDE.md`, `ROADMAP.md`, `README.md`) : « 1.0 sortie en production ».
+- Mise en production par `git-ops` : `main` avancé en fast-forward sur
+  `staging`, sans PR ; la production n'avait que de nouveaux joueurs.
+
+### 2026-10-17 — branche `claude/ecran-titre-assets` : assets de l'écran titre (validé)
 
 - Dessinés avec Aseprite (`assets-src/ui/titre/`) : `ui_titre_fond` 896×416
   (nuit sur la mer, île des Guilis à l'horizon avec palmier, cabane à la

@@ -3,10 +3,10 @@
 Plan par itérations. Chaque itération est jouable, déployée sur **staging** d'abord,
 puis promue en production sur demande. Les agents Claude utiles sont notés par phase.
 
-> **État au 2 septembre 2026 — l'Alpha est terminée et en production.**
-> Les itérations 0, 1 et 2 sont livrées, testées sur téléphone et promues sur
-> `main` (commit `af3f8be`, `GAME_VERSION` 0.3.0-alpha2, `SAVE_VERSION` 5).
-> La suite du travail commence à l'**itération 3 — Beta 1**.
+> **État au 17 octobre 2026 — la 1.0 est sortie et en production.**
+> Les itérations 0 à 3 (pre-Alpha, Alpha 1 et 2, Beta 1) sont livrées, validées
+> par l'utilisateur et promues sur `main` (`GAME_VERSION` 1.0.0, `SAVE_VERSION`
+> 14). La suite éventuelle est l'**itération 4 — Beta 2 et suite**.
 
 ## ✅ Itération 0 — Pre-Alpha « ça bouge »
 
@@ -835,11 +835,11 @@ game-master (lisibilité), senior-developer (zoom entier), tech-lead (revue).
 
 ## 1.0
 
-Il ne reste que l'écran titre. Critères de sortie :
+**Sortie le 17/10/2026.** Critères de sortie, tous remplis :
 
-- [ ] Écran titre testé sur staging par l'utilisateur.
-- [ ] `GAME_VERSION` passé à `1.0.0`.
-- [ ] Promotion de `staging` sur `main` par `git-ops` (fast-forward, sur demande
+- [x] Écran titre testé sur staging par l'utilisateur (« génial », validé tel quel).
+- [x] `GAME_VERSION` passé à `1.0.0`.
+- [x] Promotion de `staging` sur `main` par `git-ops` (fast-forward, sur demande
       explicite de l'utilisateur).
 
 ## Itération 4 — Beta 2 et suite
