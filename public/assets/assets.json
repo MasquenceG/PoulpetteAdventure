@@ -234,6 +234,42 @@
       "frameWidth": 24,
       "frameHeight": 40
     },
+    "ui_button_danger.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/titre/ui_button_danger.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\titre",
+      "note": "variante rouge de ui_button (rampe des coeurs), 3 tranches : normal / appuye ; pour « Nouvelle partie » en confirmation. Pas encore branche (absent de SPRITES dans Sprites.ts)",
+      "frames": 2,
+      "frameWidth": 24,
+      "frameHeight": 40
+    },
+    "ui_titre_fond.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/titre/titre.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\titre",
+      "note": "fond de l'ecran titre en pixels d'interface : nuit sur la mer, ile des Guilis a l'horizon (ligne 208), lune ; 12 places libres pour ui_titre_etoile (TITLE_TWINKLES, controlees au build)",
+      "frames": 1,
+      "frameWidth": 896,
+      "frameHeight": 416
+    },
+    "ui_titre_logo.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/titre/titre.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\titre",
+      "note": "logo POULPETTE / ADVENTURE, lettres or #ffd76a a tranche de 2 px, contour prune, deux tentacules enroules ; fond transparent",
+      "frames": 1,
+      "frameWidth": 320,
+      "frameHeight": 112
+    },
+    "ui_titre_etoile.png": {
+      "outil": "Aseprite 1.3.18.6 (ase.ps1)",
+      "source": "assets-src/ui/titre/ui_titre_etoile.pxs",
+      "construire": ".\\assets-src\\build.ps1 -Filtre ui\\titre",
+      "note": "etoile qui scintille, 4 images 7x7 : eteinte / petite / pleine / petite",
+      "frames": 4,
+      "frameWidth": 7,
+      "frameHeight": 7
+    },
     "world_map_bg.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/ui/carte_monde/world_map_bg.lua",

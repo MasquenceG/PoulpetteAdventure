@@ -9,6 +9,20 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-17 — branche `claude/ecran-titre-assets` : assets de l'écran titre (avis de l'utilisateur attendu)
+
+- Dessinés avec Aseprite (`assets-src/ui/titre/`) : `ui_titre_fond` 896×416
+  (nuit sur la mer, île des Guilis à l'horizon avec palmier, cabane à la
+  fenêtre allumée, ponton et Le Bato, lune et sa colonne de reflets ; places
+  des 12 étoiles qui scintillent contrôlées au build), `ui_titre_logo`
+  320×112 (« POULPETTE / ADVENTURE » or à tranche, contour prune, deux
+  tentacules enroulés), `ui_titre_etoile` 28×7 × 4 ; `ui_button_danger`
+  24×40 × 2 livré mais pas encore branché (absent de `Sprites.ts`).
+- `palette_ui.pxs` : or du texte `G` et teintes des étoiles `A`/`a`.
+- `scripts/smoke_ecran_titre.mjs` : la partie 1 retire les `ui_titre_*` du
+  registre pour garder le contrôle des placeholders ; nouvelle partie 5 bis
+  sur les vraies planches.
+
 ### 2026-10-17 — branche `claude/ecran-titre` : validation, documentation remise à jour, écran titre
 
 - Validation par l'utilisateur (17/10/2026) de tous les textes actuels, de tous

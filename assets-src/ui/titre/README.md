@@ -1,5 +1,13 @@
 # Écran titre : brief pour le pixel-artist
 
+**Dessiné** (17/10/2026) : `titre.lua` (`@livrable`, fond + logo, contrôle
+des 12 places d'étoiles lues dans `TitleScreen.ts`, maquette de la zone
+visible du téléphone dans `assets-src\.apercu\titre_maquette*.png`),
+`ui_titre_etoile.pxs` (à la main), `ui_button_danger.pxs` (variante rouge de
+`ui_button`, pas encore branchée). Construire : `.\assets-src\build.ps1
+-Filtre ui\titre`, puis copier les quatre PNG de `build\` dans
+`public/assets/` (`-Livrer` recopie aussi d'autres PNG parfois périmés).
+
 Code : `src/game/ui/TitleScreen.ts`. Textes : `src/game/text/interface.ts`
 (section « ÉCRAN TITRE »). Style : `assets-src/ui/README.md` (palette
 `palette_ui.pxs`, contour prune `O` #2a1c24 sur tout objet posé, lumière en

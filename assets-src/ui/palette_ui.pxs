@@ -65,3 +65,7 @@ Q #6e1f33    # rouge : ombre profonde, tranche
 T #b8323f    # rouge : ombre
 e #e64a4a    # rouge : base (couleur des anciens coeurs du HUD)
 Z #ff9d86    # rouge : lumiere
+# ecran titre (assets-src/ui/titre/) : or du texte du HUD, etoiles du ciel
+G #ffd76a    # or du texte (titres) : face des lettres du logo
+A #fff6d8    # etoile : creme pale
+a #b9c4ee    # etoile : bleu pale

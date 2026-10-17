@@ -15,6 +15,9 @@
 //   5. chemin SPRITE : de fausses planches ui_titre_* (servies par le test seul)
 //      sont posées en « cover » à échelle entière (bandes de 1 pixel = 3 pixels
 //      réels), logo à ses dimensions exactes, plus de logo de repli, étoiles ;
+//      5 bis : les VRAIES planches livrées (ciel, lune, fenêtre de la cabane,
+//      logo or, étoiles) ; la partie 1 retire les ui_titre_* du registre pour
+//      garder le contrôle du chemin placeholder ;
 //   6. autres écrans : 1080p (densité 1) et repli densité 2 ;
 //   7. aucune erreur console, aucun message AudioContext/vibrate.
 //
@@ -143,7 +146,7 @@ function sauvegarde(extra = {}) {
   };
 }
 
-async function ouvrir({ save = null, debug = { god: true, freezeMonsters: true }, url = "/?titre", vp = { width: 915, height: 412 }, dpr = 2.625, faux = false, nom = "t" }) {
+async function ouvrir({ save = null, debug = { god: true, freezeMonsters: true }, url = "/?titre", vp = { width: 915, height: 412 }, dpr = 2.625, faux = false, sansTitre = false, nom = "t" }) {
   const ctx = await b.newContext({
     viewport: vp,
     deviceScaleFactor: dpr,
@@ -174,6 +177,15 @@ async function ouvrir({ save = null, debug = { god: true, freezeMonsters: true }
     if (r.status() >= 400) erreurs.push(`${nom} ${r.status()} ${r.url()}`);
   });
   p.on("request", (r) => p.requetes.push(r.url()));
+  if (sansTitre) {
+    // planches ui_titre_* livrées : on les retire du registre pour tester le chemin placeholder
+    await p.route("**/assets/assets.json", async (route) => {
+      const res = await route.fetch();
+      const json = await res.json();
+      for (const f of Object.keys(json.assets)) if (f.startsWith("ui_titre_")) delete json.assets[f];
+      await route.fulfill({ response: res, json });
+    });
+  }
   if (faux) {
     await p.route("**/assets/assets.json", async (route) => {
       const res = await route.fetch();
@@ -238,7 +250,7 @@ const VERSION = /^\d+\.\d+\.\d+/;
 
 // ============ 1. Sans sauvegarde : « Jouer », gel complet, audio au premier tap
 {
-  const { ctx, p } = await ouvrir({ save: null, nom: "neuf" });
+  const { ctx, p } = await ouvrir({ save: null, nom: "neuf", sansTitre: true });
   const t0 = await textes(p);
   verifie("sans sauvegarde : « Jouer » affiché", !!dernier(t0, "Jouer"), t0.map((t) => t.s).join(" | "));
   verifie("sans sauvegarde : ni « Continuer » ni « Nouvelle partie »", !dernier(t0, "Continuer") && !dernier(t0, "Nouvelle partie"));
@@ -397,6 +409,27 @@ const VERSION = /^\d+\.\d+\.\d+/;
   verifie("fond sprite : pixels réguliers (tous les pixels du fond = 3 pixels réels)", verifies.length > 100 && verifies.every((r) => r.len === 3), `${verifies.length} bandes contrôlées`);
   const jaune = compte(img, (r, g, bl) => r === 255 && g === 255 && bl === 0);
   verifie("étoiles qui scintillent (planche livrée)", jaune > 0, `${jaune} px jaunes`);
+  await ctx.close();
+}
+
+// ============ 5 bis. Chemin sprite : vraies planches livrées (assets-src/ui/titre/)
+{
+  const { ctx, p } = await ouvrir({ save: null, nom: "vrais-sprites" });
+  const t = await textes(p);
+  verifie("vraies planches : plus de logo de repli en texte", !dernier(t, "PoulpetteAdventure") && !!dernier(t, "Jouer"));
+  const img = await shot(p, "titre-vrais-sprites");
+  // repère du fond (k = 3, cover m = 1) : pixel réel = 3 × pixel du fond - (143, 83) ; centre du bloc = +1
+  const reel = (bx, by) => px(img, bx * 3 - 143 + 1, by * 3 - 83 + 1);
+  const ciel = reel(48, 28);
+  verifie("fond peint : ciel bleu nuit en haut à gauche", ciel[2] > ciel[0] + 8 && ciel[0] < 40, `${ciel}`);
+  const lune = reel(776, 66);
+  verifie("fond peint : lune crème à (780,70)", lune[0] > 200 && lune[1] > 190 && lune[2] > 140, `${lune}`);
+  const fenetre = reel(232, 174);
+  verifie("fond peint : fenêtre allumée de la cabane (#ffd76a)", fenetre.join() === "255,215,106", `${fenetre}`);
+  const or = compte(img, (r, g, bl) => r === 255 && g === 215 && bl === 106, 0, 0, img.width, Math.round(img.height * 0.4));
+  verifie("logo peint : lettres or #ffd76a en haut de l'écran", or > 20000, `${or} px`);
+  const etoiles = compte(img, (r, g, bl) => (r === 255 && g === 246 && bl === 216) || (r === 185 && g === 196 && bl === 238));
+  verifie("étoiles qui scintillent (planche livrée)", etoiles > 0, `${etoiles} px`);
   await ctx.close();
 }
 

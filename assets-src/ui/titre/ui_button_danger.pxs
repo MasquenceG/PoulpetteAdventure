@@ -1,0 +1,96 @@
+# ui_button_danger -- variante rouge de ui_button (hud/ui_button.pxs, rampe verte 5 6 7 8
+# remplacee par la rampe rouge Q T e Z des coeurs), pour « Nouvelle partie » en
+# attente de confirmation sur l'ecran titre. Memes tranches (bouts 10, milieu
+# 4 aux colonnes identiques, etire), memes frames : normal / appuye.
+# PAS ENCORE BRANCHE : a declarer dans Sprites.ts et a utiliser dans TitleScreen.drawButton.
+size 24 40
+scale 10
+
+include ../palette_ui.pxs
+
+frame normal 100
+layer dessin
+....OOOOOOOOOOOOOOOO....
+...OZZZZZZZZZZZZZZZZO...
+..OZeeeeeeeeeeeeeeeeZO..
+.OZeeeeeeeeeeeeeeeeeeZO.
+OZeeeeeeeeeeeeeeeeeeeeZO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OTeeeeeeeeeeeeeeeeeeeeTO
+OQTeeeeeeeeeeeeeeeeeeTQO
+OQQTeeeeeeeeeeeeeeeeTQQO
+OQQQTTTTTTTTTTTTTTTTQQQO
+.OQQQQQQQQQQQQQQQQQQQQO.
+..OQQQQQQQQQQQQQQQQQQO..
+...OQQQQQQQQQQQQQQQQO...
+....OOOOOOOOOOOOOOOO....
+........................
+
+frame appuye 100
+layer dessin
+........................
+........................
+....OOOOOOOOOOOOOOOO....
+...OZZZZZZZZZZZZZZZZO...
+..OZeeeeeeeeeeeeeeeeZO..
+.OZeeeeeeeeeeeeeeeeeeZO.
+OZeeeeeeeeeeeeeeeeeeeeZO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OZeeeeeeeeeeeeeeeeeeeeTO
+OTeeeeeeeeeeeeeeeeeeeeTO
+OQTeeeeeeeeeeeeeeeeeeTQO
+.OQTeeeeeeeeeeeeeeeeTQO.
+..OQTTTTTTTTTTTTTTTTQO..
+...OQQQQQQQQQQQQQQQQO...
+....OOOOOOOOOOOOOOOO....
+........................
+

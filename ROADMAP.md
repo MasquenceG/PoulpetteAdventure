@@ -117,7 +117,7 @@ servent de fiches modèles.
       intérieur `map_boulangerie_audun`, `npc_boulangere`, `npc_glacier`,
       `prop_stand_glace` (cases `IceStand` déclarées dans `soller.lua`),
       icônes `item_mirabelle`, `item_tarte_mirabelle`, `item_glace_orange`.
-- [ ] Écran titre : codé et testé ; reste à dessiner fond, logo et étoile (`assets-src/ui/titre/`) ; écran d'installation PWA abandonné le 17/10/2026.
+- [ ] Écran titre : codé et testé ; fond, logo et étoile dessinés (`assets-src/ui/titre/`, avis de l'utilisateur attendu) ; écran d'installation PWA abandonné le 17/10/2026.
 - [x] Passer `GAME_VERSION` à `0.4.0-beta1`.
 
 **17/10/2026 : validation par l'utilisateur** de tous les textes actuels (plus

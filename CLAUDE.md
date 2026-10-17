@@ -195,10 +195,12 @@ demande une confirmation en deux taps qui s'annule seule après 4 s.
 ne pas casser les tests de fumée). Le premier geste crée l'`AudioContext` et
 lance le thème `titre` (`TITRE_SCENE`, mélodie des Guilis à 60 bpm).
 Sauvegarde inchangée (`SAVE_VERSION` 14). Test : `scripts/smoke_ecran_titre.mjs`.
-Assets déclarés dans `Sprites.ts`, à dessiner par le `pixel-artist` (brief :
-`assets-src/ui/titre/README.md`) : `ui_titre_fond` 896×416, `ui_titre_logo`
-320×112, `ui_titre_etoile` 28×7 (4 images de 7×7) ; option `ui_button_danger`
-24×40 × 2. Sans eux, repli sur le rendu par le code. Bouton d'installation
+Assets dessinés avec Aseprite (branche `claude/ecran-titre-assets`, avis de
+l'utilisateur attendu ; brief et sources : `assets-src/ui/titre/`, script
+`titre.lua`) : `ui_titre_fond` 896×416, `ui_titre_logo` 320×112,
+`ui_titre_etoile` 28×7 (4 images de 7×7) ; `ui_button_danger` 24×40 × 2 livré
+mais pas encore branché (à déclarer dans `Sprites.ts` et à utiliser dans
+`TitleScreen.drawButton`). Sans eux, repli sur le rendu par le code. Bouton d'installation
 PWA abandonné.
 
 ### Beta 1 — les assets (livrés)
