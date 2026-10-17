@@ -535,14 +535,18 @@ Beta 1**.
   sinon les rangées de pixels sont irrégulières. La hauteur visible varie
   donc un peu selon l'écran.
 
-Reste aussi à faire : l'avant-plan 2.5D (Poulpette qui passe *derrière* un toit
-ou un feuillage) est livré pour **Audun-le-Tiche seulement** (pilote, branche
-`claude/avant-plan`) ; à étendre aux autres cartes extérieures (Moselle,
-Sóller, DLR, Luxembourg, Normandie, Guilis, Dodo : environ 6 lignes par script
-de dessin, voir `assets-src/cartes/avant.lua` et `METIER.md`). Le tri en Y
-des entités hautes (PNJ de 96 px) est fait (`claude/avant-plan-tri-y`). Restent aussi l'écran titre et l'écran
-de dessin, voir `assets-src/cartes/avant.lua` et `METIER.md`) ; le tri en Y des
-entités hautes (PNJ de 96 px) est fait (branche `claude/avant-plan-tri-y`). Restent aussi l'écran titre et l'écran
+**Avant-plan 2.5D** (Poulpette qui passe *derrière* un toit, une cime, un
+palmier) : livré pour **toutes les cartes extérieures peintes** — Audun-le-Tiche
+(pilote, branche `claude/avant-plan`), puis Guilis, Dodo, Normandie,
+Luxembourg-Ville, DLR, Port de Sóller, Est de la Moselle et le jardin de la
+Moselle (branche `claude/avant-plan-cartes`, en attente de l'avis de
+l'utilisateur). Chaque script de carte peint ses objets hauts sous `AV.obj`
+(`assets-src/cartes/avant.lua`, `METIER.md`), exclut portes et props posés par
+le moteur (`AV.exclude`) et écrit `map_<MapId>_avant.png/.json` (copiés à la
+main, déclarés dans `assets.json` ; jardin : `map_jardinMoselle_avant`). Le
+plus gros atlas est celui de la Moselle (1024×1235, ~5 Mo décodé, 170 Ko). Le
+tri en Y des entités hautes (PNJ de 96 px) est fait (branche
+`claude/avant-plan-tri-y`). Restent aussi l'écran titre et l'écran
 « installe-moi » PWA. Penser à passer `GAME_VERSION` en `0.4.0-beta1`.
 
 ### Contenu retiré (session du 2 septembre 2026)
@@ -638,20 +642,13 @@ entités hautes (PNJ de 96 px) est fait (branche `claude/avant-plan-tri-y`). Res
   reste exacte pour les entités de 48 px ; un PNJ de 96 px devant l'objet
   n'est plus recouvert. Sans avant-plan prêt, l'ordre de dessin d'origine est
   conservé.
-  intercalées avec les entités selon un **tri en Y** (`Game.drawEntitiesSorted`,
-  tableaux pré-alloués, tri par insertion) et AVANT les « ! », barres de vie et
-  zone d'attaque (différés via `drawOverlay` de `Npc`/`Monster`/`Player`).
-  Clé de tri d'une entité = ses pieds (`footKey` : `y + max(0, drawHeight/2 - 24)`,
-  `Npc.sortKey`/`Monster.sortKey` ; Poulpette = `y`) ; une pièce de bas `yb`
-  recouvre les entités de clé < `yb` (derrière l'objet), les autres restent
-  dessinées par-dessus (à clé égale, la pièce passe dessous). La découpe des
-  données à `yb - 32` reste correcte pour les entités de 48 px (rendu identique
-  à l'ancien) ; un PNJ de 96 px devant l'objet n'est plus recouvert. Sans
-  avant-plan prêt, l'ordre de dessin d'origine est conservé.
   Atlas chargé à la demande à l'entrée de la carte, un seul en mémoire ; non
   déclaré, absent ou invalide = rendu inchangé, aucune requête. Données
   produites par le pixel-artist (`assets-src/cartes/avant.lua`, `METIER.md`) ;
-  test : `scripts/smoke_avant_plan.mjs`.
+  livrées pour Audun, Guilis, Dodo, Normandie, Luxembourg, DLR, Sóller,
+  Moselle et le jardin de la Moselle (`jardinMoselle`) ; test :
+  `scripts/smoke_avant_plan.mjs` (synthétique, replis, puis données réelles
+  carte par carte et captures `avant_pose_*`).
 - `src/game/audio/` — musique, effets et vibrations, tout synthétisé.
   `index.ts` : façade `Audio` (contexte, limiteur, `setScene`, `setCombat`,
   `setSleeping`, `setHidden`, bips d'interface, vibrations). `MusicEngine.ts` :

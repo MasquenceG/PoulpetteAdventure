@@ -6,10 +6,12 @@
 //     servi par page.route, déclaré dans un assets.json patché, pour Audun
 //     (au-dessus d'un mirabellier) et les Guilis (au-dessus de Marmotte, pour
 //     le « ! »). Mesure : couleur de l'aplat à l'écran.
-//   - RÉEL (si public/assets/map_audun_avant.{png,json} existent et sont
-//     déclarés dans assets.json) : les vraies pièces d'Audun. Mesure : la
-//     fenêtre autour de Poulpette égale le fond peint quand elle est cachée
-//     (au nord d'un houppier), et en diffère quand elle est devant (au sud).
+//   - RÉEL (pour chaque carte dont map_<id>_avant.{png,json} existent et sont
+//     déclarés dans assets.json : Audun, Guilis, Dodo, Normandie, Luxembourg,
+//     DLR, Sóller, Moselle, jardin de la Moselle) : les vraies pièces. Mesure :
+//     la fenêtre autour de Poulpette égale le fond peint quand elle est cachée
+//     (au nord d'un toit ou d'un houppier), et en diffère quand elle est devant
+//     (au sud), ou quand l'atlas est refusé (contre-épreuve).
 // Vérifie aussi : atlas bloqué / JSON absent / pièces hors atlas = rendu
 // actuel sans erreur, console propre, aucun appel réseau pour une carte dont
 // l'atlas n'est pas déclaré.
@@ -19,7 +21,7 @@
 //   docker run --rm -v "${PWD}:/app" -v "${PWD}\scripts\shots:/out" -e SHOTS_DIR=/out -w /app mcr.microsoft.com/playwright:v1.50.0-noble sh -c "npm install --silent --no-save playwright-core@1.50.0 >/dev/null 2>&1; npm run build >/tmp/b.log 2>&1 || cat /tmp/b.log; npx vite preview --port 4173 --host 127.0.0.1 >/tmp/v.log 2>&1 & sleep 6; node scripts/smoke_avant_plan.mjs"
 import { build } from "esbuild";
 import { chromium } from "playwright-core";
-import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync } from "node:fs";
+import { mkdtempSync, writeFileSync, mkdirSync, readFileSync, existsSync, statSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -95,6 +97,13 @@ writeFileSync(
   join(tmp, "entry.ts"),
   `export { Audun, AUDUN_MONSTER_SPAWNS } from ${src("world/Audun.ts")};
 export { GuilisIsland } from ${src("world/GuilisIsland.ts")};
+export { DodoIsland } from ${src("world/DodoIsland.ts")};
+export { Normandie } from ${src("world/Normandie.ts")};
+export { LuxembourgVille } from ${src("world/LuxembourgVille.ts")};
+export { Dlr } from ${src("world/Dlr.ts")};
+export { Soller } from ${src("world/Soller.ts")};
+export { Moselle } from ${src("world/Moselle.ts")};
+export { JardinMoselleInterior } from ${src("world/MoselleInterieurs.ts")};
 export { SAVE_VERSION } from ${src("save/SaveManager.ts")};`
 );
 await build({ entryPoints: [join(tmp, "entry.ts")], bundle: true, format: "esm", platform: "node", outfile: join(tmp, "out.mjs"), logLevel: "error", absWorkingDir: racine });
@@ -102,9 +111,10 @@ const M = await import(pathToFileURL(join(tmp, "out.mjs")).href);
 const audun = new M.Audun();
 const guilis = new M.GuilisIsland();
 
+const IDS_CARTES = ["audun", "guilis", "dodo", "normandie", "luxembourg", "dlr", "soller", "moselle", "jardinMoselle"];
 function sauvegarde(carte, x, y, quetes = {}) {
   const tues = {};
-  for (let i = 0; i < 30; i++) { tues[`audun:${i}`] = Date.now(); tues[`guilis:${i}`] = Date.now(); }
+  for (let i = 0; i < 30; i++) for (const id of IDS_CARTES) tues[`${id}:${i}`] = Date.now();
   return {
     version: M.SAVE_VERSION,
     currentMap: carte,
@@ -123,7 +133,11 @@ function sauvegarde(carte, x, y, quetes = {}) {
     },
     nodesTaken: {},
     spawnsKilled: tues,
-    flags: { talkedTo: [], seenSkillToast: true, boatUnlocked: true, seen: ["map:audun", "map:guilis", "audun_arrivee", "marmotte:photo_hint"] },
+    flags: {
+      talkedTo: [], seenSkillToast: true, boatUnlocked: true,
+      seen: [...IDS_CARTES.map((id) => `map:${id}`), "audun_arrivee", "soller_arrivee", "moselle_arrivee", "dlr:arrival", "luxembourg:arrival",
+        "luxembourg:dlr_hint", "normandie:arrival", "marmotte:photo_hint"]
+    },
     settings: { sound: false, vibration: false },
     savedAt: new Date().toISOString()
   };
@@ -392,91 +406,172 @@ await sansAvant("json illisible", { audun: { png: donneesAudun.audun.png, json: 
 await sansAvant("autre carte", { audun: { png: donneesAudun.audun.png, json: JSON.stringify({ map: "dlr", pieces: [[0, 0, 96, 64, 100, 100, 200]] }) } });
 await sansAvant("pièce hors atlas", { audun: { png: aplat(32, 32), json: JSON.stringify({ map: "audun", width: 32, height: 32, pieces: [[0, 0, 96, 64, PIECE.dx, PIECE.dy, PIECE.yb]] }) } });
 
-// --- 4. Données réelles (si livrées) -------------------------------------------------------------
+// --- 4. Données réelles, carte par carte (si livrées) --------------------------------------------
+// Pour chaque carte extérieure peinte dont l'atlas est livré et déclaré :
+//   - Node : JSON cohérent (bonne carte, pièces dans l'atlas, triées par yb), transparence
+//     binaire, chaque pièce copie exacte du fond peint, atlas < 2 Mio ;
+//   - jeu : jusqu'à deux points « derrière » (sous la plus grande pièce, puis sous une pièce
+//     moyenne : un toit, puis une cime) où Poulpette est entièrement cachée (la fenêtre autour
+//     d'elle égale le fond peint), contre-épreuve atlas refusé (elle redevient visible), et un
+//     point « devant » (au sud du bas de l'emprise, aucune pièce autour) où elle reste visible.
+// Captures : avant_reel_<carte>_<cas>.png.
 const dirAssets = join(racine, "public/assets");
-const reelPng = join(dirAssets, "map_audun_avant.png");
-const reelJson = join(dirAssets, "map_audun_avant.json");
 const registre = JSON.parse(readFileSync(join(dirAssets, "assets.json"), "utf8"));
-if (existsSync(reelPng) && existsSync(reelJson) && registre.assets["map_audun_avant.png"]) {
+const CARTES = [
+  { id: "audun", carte: audun, fond: "map_audun.png" },
+  { id: "guilis", carte: guilis, fond: "map_guilis.png" },
+  { id: "dodo", carte: new M.DodoIsland(), fond: "map_dodo.png" },
+  { id: "normandie", carte: new M.Normandie(), fond: "map_normandie.png" },
+  { id: "luxembourg", carte: new M.LuxembourgVille(), fond: "map_luxembourg.png" },
+  { id: "dlr", carte: new M.Dlr(), fond: "map_dlr.png" },
+  { id: "soller", carte: new M.Soller(), fond: "map_soller.png" },
+  { id: "moselle", carte: new M.Moselle(), fond: "map_moselle.png" },
+  { id: "jardinMoselle", carte: new M.JardinMoselleInterior(), fond: "map_jardin_moselle.png" }
+];
+const VUE = { w: VP.width / SC, h: VP.height / SC };
+let nCartes = 0;
+for (const { id, carte, fond: fondNom } of CARTES) {
+  const nomPng = `map_${id}_avant.png`;
+  const reelPng = join(dirAssets, nomPng);
+  const reelJson = join(dirAssets, `map_${id}_avant.json`);
+  if (!(existsSync(reelPng) && existsSync(reelJson) && registre.assets[nomPng])) {
+    console.log(`-- ${id} : avant-plan non livré, ignoré`);
+    continue;
+  }
+  nCartes++;
   const atlas = decodePng(readFileSync(reelPng));
   const data = JSON.parse(readFileSync(reelJson, "utf8"));
-  const fond = decodePng(readFileSync(join(dirAssets, "map_audun.png")));
-  console.log(`-- données réelles : atlas ${atlas.width}x${atlas.height}, ${data.pieces.length} pièces`);
-  verifie("réel : JSON cohérent (carte audun, pièces dans l'atlas et triées par yb)",
-    data.map === "audun" && data.pieces.every(([sx, sy, w, h]) => sx + w <= atlas.width && sy + h <= atlas.height) &&
+  const fond = decodePng(readFileSync(join(dirAssets, fondNom)));
+  const W = carte.width * T, H = carte.height * T;
+  console.log(`-- ${id} : atlas ${atlas.width}x${atlas.height} (${((atlas.width * atlas.height * 4) / 1048576).toFixed(1)} Mo décodé), ${data.pieces.length} pièces`);
+  verifie(`${id} réel : JSON cohérent (carte, taille du monde, pièces dans l'atlas et triées par yb)`,
+    data.map === id && data.width === W && data.height === H && fond.width === W && fond.height === H &&
+      data.pieces.every(([sx, sy, w, h]) => sx + w <= atlas.width && sy + h <= atlas.height) &&
       data.pieces.every((q, i) => i === 0 || data.pieces[i - 1][6] <= q[6]));
-  verifie("réel : transparence binaire (alpha 0 ou 255)", (() => { for (let q = 3; q < atlas.pixels.length; q += 4) if (atlas.pixels[q] !== 0 && atlas.pixels[q] !== 255) return false; return true; })());
-  verifie("réel : chaque pièce reprend exactement les pixels du fond peint", (() => {
-    for (const [sx, sy, w, h, dx, dy] of data.pieces)
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-        const a = ((sy + y) * atlas.width + sx + x) * 4;
-        if (atlas.pixels[a + 3] === 0) continue;
-        const f = ((dy + y) * fond.width + dx + x) * 4;
-        if (atlas.pixels[a] !== fond.pixels[f] || atlas.pixels[a + 1] !== fond.pixels[f + 1] || atlas.pixels[a + 2] !== fond.pixels[f + 2]) return false;
-      }
+  verifie(`${id} réel : atlas < 2 Mio`, statSync(reelPng).size < 2 * 1024 * 1024, `${statSync(reelPng).size} octets`);
+  verifie(`${id} réel : transparence binaire (alpha 0 ou 255)`, (() => { for (let q = 3; q < atlas.pixels.length; q += 4) if (atlas.pixels[q] !== 0 && atlas.pixels[q] !== 255) return false; return true; })());
+  // calque d'avant-plan reconstruit (masque opaque, monde)
+  const couche = new Uint8Array(W * H);
+  let differents = 0, sousYcut = 0;
+  for (const [sx, sy, w, h, dx, dy, yb] of data.pieces)
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const a = ((sy + y) * atlas.width + sx + x) * 4;
+      if (atlas.pixels[a + 3] === 0) continue;
+      couche[(dy + y) * W + dx + x] = 1;
+      if (dy + y >= yb - T) sousYcut++;
+      const f = ((dy + y) * W + dx + x) * 4;
+      if (atlas.pixels[a] !== fond.pixels[f] || atlas.pixels[a + 1] !== fond.pixels[f + 1] || atlas.pixels[a + 2] !== fond.pixels[f + 2]) differents++;
+    }
+  verifie(`${id} réel : chaque pièce reprend exactement les pixels du fond peint`, differents === 0, `${differents} px différents`);
+  verifie(`${id} réel : aucun pixel sous la frontière yb - 32`, sousYcut === 0, `${sousYcut} px`);
+  const opaqueAutour = (cx, cy, r) => {
+    for (let y = Math.round(cy) - r; y <= Math.round(cy) + r; y++) for (let x = Math.round(cx) - r; x <= Math.round(cx) + r; x++) {
+      if (x < 0 || y < 0 || x >= W || y >= H || !couche[y * W + x]) return false;
+    }
     return true;
-  })());
-  // Cherche une fenêtre 9x9 opaque dont le centre est praticable, puis un point devant la pièce
-  const opaque = (px0, py0) => { const a = (py0 * atlas.width + px0) * 4; return atlas.pixels[a + 3] === 255; };
-  let cible = null;
-  const triees = [...data.pieces].sort((a, c) => c[2] * c[3] - a[2] * a[3]);
-  for (const [sx, sy, w, h, dx, dy, yb] of triees) {
-    for (let oy = 5; oy < h - 5 && !cible; oy += 3)
-      for (let ox = 5; ox < w - 5 && !cible; ox += 3) {
-        let plein = true;
-        for (let j = -4; j <= 4 && plein; j++) for (let i = -4; i <= 4; i++) if (!opaque(sx + ox + i, sy + oy + j)) { plein = false; break; }
-        const wx = dx + ox, wy = dy + oy;
-        if (plein && marcheOk(audun, wx, wy)) cible = { wx, wy, dx, dy, w, h, yb };
-      }
-    if (cible) break;
-  }
-  verifie("réel : un point praticable sous un houppier trouvé", cible !== null);
-  if (cible) {
-    const ecart = (img, cam, w) => {
-      const c = px(cam, w);
+  };
+  const libreAutour = (cx, cy, rx, ry) => {
+    for (let y = Math.round(cy) - ry; y <= Math.round(cy) + ry; y++) for (let x = Math.round(cx) - rx; x <= Math.round(cx) + rx; x++) {
+      if (x >= 0 && y >= 0 && x < W && y < H && couche[y * W + x]) return false;
+    }
+    return true;
+  };
+  // à l'écran, loin des bords (HUD : cœurs, joystick, bouton d'attaque)
+  const auCentre = (w) => { const cam = camera(carte, w); const sx = (w.x - cam.x) / VUE.w, sy = (w.y - cam.y) / VUE.h; return sx > 0.2 && sx < 0.8 && sy > 0.2 && sy < 0.8; };
+  // Fenêtre de 25×25 pixels réels autour de Poulpette comparée au fond peint. Une caméra
+  // bornée au bord de la carte tombe sur une demi-unité (le jeu l'arrondit au pixel réel) :
+  // on garde le meilleur des décalages de -2 à +2 pixels réels.
+  const ecart = (img, cam, w) => {
+    const c = px(cam, w);
+    let best = null;
+    for (let oy = -2; oy <= 2; oy++) for (let ox = -2; ox <= 2; ox++) {
       let diff = 0, tot = 0;
       for (let y = c.y - 12; y <= c.y + 12; y++)
         for (let x = c.x - 12; x <= c.x + 12; x++) {
-          const wx = Math.floor(cam.x + (x + 0.5) / K), wy = Math.floor(cam.y + (y + 0.5) / K);
-          const f = (wy * fond.width + wx) * 4;
+          const wx = Math.floor(cam.x + (x + ox + 0.5) / K), wy = Math.floor(cam.y + (y + oy + 0.5) / K);
+          const f = (wy * W + wx) * 4;
           const v = (fond.pixels[f] << 16) | (fond.pixels[f + 1] << 8) | fond.pixels[f + 2];
           tot++;
           if (lit(img, x, y) !== v) diff++;
         }
-      return { diff, tot };
-    };
-    const pn = { x: cible.wx, y: cible.wy };
-    await ouvre(sauvegarde("audun", pn.x, pn.y), {}, 1800); // atlas réel déclaré dans assets.json public
-    // (déclaré dans public : pas de route de données ; le patch d'assets.json est neutre)
-    let cam = camera(audun, pn);
-    let img = decodePng(await p.screenshot({ path: join(OUT, "avant_reel_nord.png") }));
-    let e = ecart(img, cam, pn);
-    verifie("réel : au nord (sous le houppier), la fenêtre autour de Poulpette égale le fond peint", e.diff === 0, `${e.diff}/${e.tot} px différents`);
-    verifie("réel : aucune erreur console", erreurs.length === 0, erreurs.join(" | "));
-    await fermer();
-    // Même point, atlas refusé : Poulpette est visible (la fenêtre diffère du fond)
-    await ouvre(sauvegarde("audun", pn.x, pn.y), { audun: { png: null, json: null } }, 1800);
-    cam = camera(audun, pn);
-    img = decodePng(await p.screenshot({ path: join(OUT, "avant_reel_nord_sans.png") }));
-    e = ecart(img, cam, pn);
-    verifie("réel : sans l'atlas, Poulpette est visible au même point (contre-épreuve)", e.diff > 100, `${e.diff}/${e.tot} px différents`);
-    await fermer();
-    // Devant : sous le bas de l'emprise, la pièce ne recouvre pas Poulpette
-    let ps = null;
-    for (let y = cible.yb + R; y <= cible.yb + 4 * T; y += 4) if (marcheOk(audun, cible.wx, y)) { ps = { x: cible.wx, y }; break; }
-    verifie("réel : un point praticable devant la pièce trouvé", ps !== null);
-    if (ps) {
-      await ouvre(sauvegarde("audun", ps.x, ps.y), {}, 1800);
-      cam = camera(audun, ps);
-      img = decodePng(await p.screenshot({ path: join(OUT, "avant_reel_sud.png") }));
-      e = ecart(img, cam, ps);
-      verifie("réel : au sud (devant le tronc), Poulpette n'est jamais recouverte", e.diff > 100, `${e.diff}/${e.tot} px différents du fond`);
-      verifie("réel : aucune erreur console", erreurs.length === 0, erreurs.join(" | "));
-      await fermer();
+      if (!best || diff < best.diff) best = { diff, tot };
     }
+    return best;
+  };
+  const parAire = [...data.pieces].sort((a, c) => c[2] * c[3] - a[2] * a[3]);
+  const choix = [parAire[0], parAire[Math.floor(parAire.length / 2)]].filter((q, i, l) => q && l.indexOf(q) === i);
+  let cas = 0, casDevant = 0;
+  for (const piece of choix) {
+    const [, , w, h, dx, dy, yb] = piece;
+    let cible = null;
+    for (let oy = h - 6; oy >= 5 && !cible; oy -= 3)
+      for (let ox = 5; ox < w - 5 && !cible; ox += 3) {
+        const wx = dx + ox, wy = dy + oy;
+        if (opaqueAutour(wx, wy, 5) && marcheOk(carte, wx, wy) && auCentre({ x: wx, y: wy })) cible = { x: wx, y: wy };
+      }
+    if (!cible) { console.log(`-- ${id} : pas de point praticable sous la pièce ${piece.join(",")}`); continue; }
+    cas++;
+    // derrière : cachée
+    await ouvre(sauvegarde(id, cible.x, cible.y), {}, 1800);
+    let cam = camera(carte, cible);
+    let img = decodePng(await p.screenshot({ path: join(OUT, `avant_reel_${id}_derriere${cas}.png`) }));
+    let e = ecart(img, cam, cible);
+    const o = await ordre();
+    verifie(`${id} réel : pièces chargées et dessinées (drawImage de l'atlas)`, o.includes("A"));
+    verifie(`${id} réel : derrière (${Math.round(cible.x)},${Math.round(cible.y)}, pièce yb=${yb}), Poulpette cachée : la fenêtre égale le fond peint`, e.diff === 0, `${e.diff}/${e.tot} px différents`);
+    verifie(`${id} réel : aucune erreur console`, erreurs.length === 0, erreurs.join(" | "));
+    await fermer();
+    // contre-épreuve : atlas refusé, même point
+    await ouvre(sauvegarde(id, cible.x, cible.y), { [id]: { png: null, json: null } }, 1800);
+    cam = camera(carte, cible);
+    img = decodePng(await p.screenshot({ path: join(OUT, `avant_reel_${id}_derriere${cas}_sans.png`) }));
+    e = ecart(img, cam, cible);
+    verifie(`${id} réel : sans l'atlas, Poulpette est visible au même point (contre-épreuve)`, e.diff > 100, `${e.diff}/${e.tot} px différents`);
+    await fermer();
+    // devant : au sud du bas de l'emprise, aucune pièce autour de son sprite
+    let devant = null;
+    for (let y = yb + R; y <= yb + 4 * T && !devant; y += 4)
+      for (const ddx of [0, -16, 16, -32, 32, -48, 48]) {
+        const q = { x: cible.x + ddx, y };
+        if (marcheOk(carte, q.x, q.y) && libreAutour(q.x, q.y, 22, 26) && auCentre(q)) { devant = q; break; }
+      }
+    if (!devant) { console.log(`-- ${id} : pas de point devant la pièce ${piece.join(",")}`); continue; }
+    await ouvre(sauvegarde(id, devant.x, devant.y), {}, 1800);
+    cam = camera(carte, devant);
+    img = decodePng(await p.screenshot({ path: join(OUT, `avant_reel_${id}_devant${cas}.png`) }));
+    e = ecart(img, cam, devant);
+    casDevant++;
+    verifie(`${id} réel : devant (${Math.round(devant.x)},${Math.round(devant.y)}), Poulpette n'est jamais recouverte`, e.diff > 100, `${e.diff}/${e.tot} px différents du fond`);
+    verifie(`${id} réel : aucune erreur console`, erreurs.length === 0, erreurs.join(" | "));
+    await fermer();
   }
-} else {
-  console.log("-- données réelles non livrées : section ignorée");
+  verifie(`${id} réel : au moins un point « derrière » et un point « devant » essayés en jeu`, cas > 0 && casDevant > 0, `${cas} derrière, ${casDevant} devant`);
+}
+verifie("données réelles : au moins une carte livrée testée", nCartes > 0, `${nCartes} cartes`);
+
+// --- 5. Captures « comme la joueuse la voit » : Poulpette à demi cachée -------------------------
+// Mêmes poses que les planches de revue (assets-src/cartes/avant_revue.lua) : collée au nord
+// d'un toit ou d'un arbre, la tête dépasse. Captures : avant_pose_<carte>_<pose>.png.
+const POSES = {
+  audun: [["derriere_arbre", 316, 276], ["derriere_facade", 784, 372]],
+  guilis: [["derriere_arbre", 304, 276], ["cote_maison", 652, 224]],
+  dodo: [["derriere_arbre", 784, 244]],
+  normandie: [["derriere_esigelec", 900, 404], ["derriere_pommier", 560, 1012]],
+  luxembourg: [["derriere_clausen", 860, 180], ["derriere_chene", 560, 788]],
+  dlr: [["derriere_labo", 960, 180], ["derriere_chene", 656, 276]],
+  soller: [["derriere_hotel", 1120, 372], ["derriere_palmier", 656, 468]],
+  moselle: [["derriere_maison", 1600, 500], ["derriere_poirier", 816, 660]],
+  jardinMoselle: [["derriere_pommier", 816, 180]]
+};
+for (const { id, carte } of CARTES) {
+  if (!registre.assets[`map_${id}_avant.png`]) continue;
+  for (const [nom, x, y] of POSES[id] ?? []) {
+    verifie(`${id} pose ${nom} : praticable`, marcheOk(carte, x, y));
+    await ouvre(sauvegarde(id, x, y), {}, 1800);
+    await p.screenshot({ path: join(OUT, `avant_pose_${id}_${nom}.png`) });
+    verifie(`${id} pose ${nom} : pièces dessinées, aucune erreur console`, (await ordre()).includes("A") && erreurs.length === 0, erreurs.join(" | "));
+    await fermer();
+  }
 }
 
 await b.close();

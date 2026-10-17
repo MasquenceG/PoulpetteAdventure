@@ -22,7 +22,9 @@
 --
 -- Sortie : build\map_dodo.aseprite (calques sol / decor), build\map_dodo.png
 -- (livre dans public/assets/), agrandissements de controle dans
--- assets-src\.apercu\.
+-- assets-src\.apercu\. Avant-plan 2.5D : build\map_dodo_avant.png + .json
+-- (cartes/avant.lua : cimes au-dessus de yb - 32), copies a la main dans
+-- public/assets/.
 
 local px = dofile("/app/lib/pixel.lua")
 
@@ -387,6 +389,8 @@ end
 
 -- ------------------------------------------------------------------ decor
 local decorCv = px.canvas(W, H)
+-- avant-plan 2.5D (cartes/avant.lua) : chaque arbre sous AV.obj
+local AV = dofile(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)/[^/]*$") .. "/../avant.lua").new(px, decorCv)
 local shadow = {}
 local function dput(x, y, col) decorCv:set(x, y, col) end
 local function shadowEllipse(cx, cy, rx, ry) px.shadowEllipse(shadow, W, H, cx, cy, rx, ry) end
@@ -735,7 +739,7 @@ for m, f in ipairs(mossFlowers) do
 end
 pontoon()
 local objs = {}
-for _, p in ipairs(TREES) do objs[#objs + 1] = { y = p[2] * T + 29, f = function() tree(p[1], p[2]) end } end
+for k, p in ipairs(TREES) do objs[#objs + 1] = { y = p[2] * T + 29, f = function() AV.obj("arbre" .. k, (p[2] + 1) * T, function() tree(p[1], p[2]) end) end } end
 for k, p in ipairs(ROCKS) do objs[#objs + 1] = { y = p[2] * T + 24, f = function() rock(p[1], p[2], k % 2 == 1) end } end
 for _, p in ipairs(REEFS) do objs[#objs + 1] = { y = p[2] * T + 27, f = function() reef(p[1], p[2]) end } end
 objs[#objs + 1] = { y = 23 * T + 20, f = boat }
@@ -779,6 +783,8 @@ local flat = px.save(out .. "/map_dodo", W, H, {
   { name = "sol", img = px.toImage(solCv) },
   { name = "decor", img = px.toImage(decorCv) },
 })
+-- avant-plan : aucune porte ni prop pose par le moteur sous une cime
+AV.export(out, "map_dodo_avant", { map = "dodo", fond = out .. "/map_dodo.png" })
 local prev = app.params.preview or out
 px.zoom(prev .. "/map_dodo_lagon_nord_x3.png", flat, 3, 380, 190, 320, 220)
 px.zoom(prev .. "/map_dodo_lagon_sud_x3.png", flat, 3, 580, 420, 300, 260)

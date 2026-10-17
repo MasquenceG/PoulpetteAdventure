@@ -22,6 +22,10 @@
 -- (placeholder Tile.PicnicTable) n'apparait QUE sur la table de pique-nique
 -- (le test la tape) ; #d5dadd (Kehrbot), #f2f2ee (Christof), #e0a92b (Chariot
 -- fou) n'apparaissent nulle part. Controle a la fin du script.
+--
+-- Sorties : map_dlr.png (le fond) et l'avant-plan 2.5D map_dlr_avant.png
+-- + .json (cartes/avant.lua : toits, facades, cimes, antenne, abri a velos et
+-- borne au-dessus de yb - 32), copies a la main dans public/assets/.
 
 local px = dofile("/app/lib/pixel.lua")
 
@@ -578,6 +582,8 @@ end
 
 -- ------------------------------------------------------------------ decor
 local decorCv = px.canvas(W, H)
+-- avant-plan 2.5D (cartes/avant.lua) : batiments, arbres et grands decors tapables sous AV.obj
+local AV = dofile(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)/[^/]*$") .. "/../avant.lua").new(px, decorCv)
 local shadow = {}
 local track
 local function dput(x, y, col)
@@ -1616,7 +1622,7 @@ local boxes = {}
 local function addBuilding(b, fn)
   add((b.y1 + 1) * T, function()
     track = { 1e9, 1e9, -1e9, -1e9 }
-    local g = fn(b)
+    local g = AV.obj(b.id, (b.y1 + 1) * T, function() return fn(b) end)
     boxes[b.id] = { g = g, box = track, b = b }
     track = nil
   end)
@@ -1639,12 +1645,13 @@ addBuilding(BUILDINGS[2], airbnb)
 for k, tr in ipairs(TREES) do
   local s = (tr[1] == 6) and 1.2 or (1.25 + hash(k, 1, 1300) * 0.25)
   local ramp = (k % 3 == 0) and LEAF2 or LEAF
-  add(tr[2] * T + 29, function() oak(tr[1], tr[2], s, ramp) end)
+  add(tr[2] * T + 29, function() AV.obj("chene" .. k, (tr[2] + 1) * T, function() oak(tr[1], tr[2], s, ramp) end) end)
 end
 add(14 * T + 31, picnicTable)
-add(8 * T + 30, antenna)
-add(20 * T + 31, bikeShelter)
-add(10 * T + 31, chargerPost)
+-- decors tapables hauts, sur cases praticables : yb = leur ligne de pied (pas une case)
+add(8 * T + 30, function() AV.obj("antenne", 296, antenna) end)
+add(20 * T + 31, function() AV.obj("abri a velos", 669, bikeShelter) end)
+add(10 * T + 31, function() AV.obj("borne", 353, chargerPost) end)
 -- pourtour : haies de thuyas (cases de mur), guerite, barrieres, portillons
 local function seg(cells, seed, base) add(base, function() hedgeGroup(cells, seed) end) end
 do
@@ -1774,6 +1781,12 @@ do
   end
   if #errs > 0 then error(table.concat(errs, " ; "), 0) end
   print(string.format("[ok] map_dlr : %dx%d, %d couleurs, 2 calques (sol, decor), teintes des tests respectees", W, H, ncol))
+  -- avant-plan : portes, case du bus (prop_bus 32x56) et table de pique-nique
+  -- (prop_pique_nique_cle pose dessus par le moteur) jamais couvertes
+  for _, b in ipairs(BUILDINGS) do local yb, cx = (b.y1 + 1) * T, boxes[b.id].g.dcx; AV.exclude("porte " .. b.id, cx - 28, yb - 48, cx + 28, yb - 1) end
+  AV.exclude("bus", 54 * T, 39 * T - 56, 55 * T - 1, 39 * T - 1)
+  AV.exclude("table de pique-nique", 33 * T - 8, 14 * T - 24, 34 * T + 7, 15 * T - 1)
+  AV.export(out, "map_dlr_avant", { map = "dlr", fond = out .. "/map_dlr.png", forbid = forbid })
 end
 
 local prev = app.params.preview or out

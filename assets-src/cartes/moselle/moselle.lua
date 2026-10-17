@@ -24,6 +24,11 @@
 -- Decisions de l'utilisateur (09/10/2026) : maisons voisines SANS porte,
 -- potager invisible depuis l'exterieur, portillon ferme au bout du chemin,
 -- eau claire bleu-vert naturelle, aucune case solide ajoutee.
+--
+-- Sorties : map_moselle.png (le fond) et l'avant-plan 2.5D
+-- map_moselle_avant.png + .json (cartes/avant.lua : houppiers, toits, facades
+-- et haut des voitures au-dessus de yb - 32), copies a la main dans
+-- public/assets/.
 
 local px = dofile("/app/lib/pixel.lua")
 
@@ -140,8 +145,10 @@ local function S(x, y, c) if x >= 0 and y >= 0 and x < W and y < H then sol[y * 
 local function dput(x, y, c)
   x, y = math.floor(x), math.floor(y)
   if x < 0 or y < 0 or x >= W or y >= H or not c then return end
-  decor.p[y * W + x] = c; owner[y * W + x] = cur
+  decor:set(x, y, c); owner[y * W + x] = cur      -- set : crochet de l'avant-plan
 end
+-- avant-plan 2.5D (cartes/avant.lua) : arbres, maisons et voitures sous AV.obj
+local AV = dofile(DIR .. "/../avant.lua").new(px, decor)
 local shadow, shadow2, sun = {}, {}, {}
 local function shade(mask, x0, y0, x1, y1) for y = y0, y1 do for x = x0, x1 do if x >= 0 and y >= 0 and x < W and y < H then mask[y * W + x] = true end end end end
 local function ellMask(mask, cx, cy, rx, ry) px.shadowEllipse(mask, W, H, cx, cy, rx, ry) end
@@ -537,7 +544,7 @@ local function treeAt(k, tx, ty)
   end
   local ry = big and 46 or (rx * ((kind == "cherry" or kind == "pear") and 0.95 or 0.8))
   local ccy = by - (big and 62 or 46) - ((kind == "pear" or kind == "cherry") and 8 or 0)
-  add(by, function()
+  add(by, function() AV.obj("tree_" .. k, (ty + 1) * T, function()
     cur = "tree_" .. k
     -- ombre portee du houppier, decalee en bas a droite
     ellMask(shadow, cx + 18, by + 4, rx * 0.95, ry * 0.42)
@@ -619,7 +626,7 @@ local function treeAt(k, tx, ty)
       for y = ccy + ry - 6, by + 10 do d.p(cx + 22, y, C("d8c8a0")); d.p(cx + 36, y, C("d8c8a0")) end
       d.r(cx + 20, by + 10, cx + 38, by + 13, PLANK[3]); d.h(cx + 20, cx + 38, by + 10, PLANK[4])
     end
-  end)
+  end) end)
 end
 for k, t in ipairs(trees) do treeAt(k, t[1], t[2]) end
 
@@ -725,7 +732,7 @@ local function decorHouse(k, b)
   local X0, Y0, X1, Y1 = b.x0 * T, b.y0 * T, (b.x1 + 1) * T - 1, (b.y1 + 1) * T - 1
   local h = Y1 - Y0 + 1
   local roofB = Y0 + math.floor(h * 0.56)
-  add(Y1, function()
+  add(Y1, function() AV.obj("house_" .. k, Y1 + 1, function()
     cur = "house_" .. k
     castBox(X0, Y0, X1, Y1, 12)
     objAt(X0 - 6, Y0 - 40, X1 + 6, Y1, function(o)
@@ -875,7 +882,7 @@ local function decorHouse(k, b)
         for j = 0, 2 do o.r(X0 + 60 + j * 10, Y1 - 18, X0 + 67 + j * 10, Y1 - 4, ({ C("e8c64a"), C("c63b2c"), C("6a8ac8") })[j + 1]) end
       end
     end)
-  end)
+  end) end)
 end
 for k, b in ipairs(DECOR) do decorHouse(k, b) end
 
@@ -886,7 +893,7 @@ do
   local TEAL = { C("1d4f55"), C("2a6a70"), C("3a8487"), C("5aa5a2") }
   local TC = ramp4("8a3a20", "b0502a", "cc6a3a", "e08c56")                          -- tuile terre cuite chaude
   local DOORW = { C("8a5d33"), C("a87745"), C("c08d52"), C("d6a466") }
-  add(Y1, function()
+  add(Y1, function() AV.obj("maison", Y1 + 1, function()
     cur = "maison"
     castBox(X0, Y0, X1, Y1, 14)
     objAt(X0 - 6, Y0 - 30, X1 + 6, Y1, function(o)
@@ -971,7 +978,7 @@ do
       for j = 0, 2 do o.v(1770 + j * 12, Y0 - 18 - (j % 2) * 3, Y0 - 6, C("d8dcdc")) end
       o.h(1770, 1794, Y0 - 18, C("e8ecec"))
     end, LINE)
-  end)
+  end) end)
 end
 -- perron (a plat) : deux marches de pierre, dalle centrale claire ; Oe4 petites bottes jaunes citron sur la dalle ouest
 cur = "flat"
@@ -1001,7 +1008,7 @@ local function car(kind, X0, Y0)
   local body = captur and ramp4("6a6862", "8a8780", "a6a39a", "c4c0b6") or ramp4("2c3036", "3a4048", "4c535c", "68707a")
   local roofc = captur and ramp4("3a3a3c", "4a4a4e", "5a5a60", "707076") or body
   local nose = captur and 1 or -1                        -- museaux tournes vers l'allee centrale (x 1600..1631)
-  add(Y0 + 32, function()
+  add(Y0 + 32, function() AV.obj("car_" .. kind, Y0 + 32, function()
     cur = "car_" .. kind
     ellMask(shadow, X0 + 36, Y0 + 32, 34, 4); ellMask(shadow2, X0 + 32, Y0 + 30, 26, 2)
     objAt(X0, Y0 - 10, X0 + 63, Y0 + 31, function(o)
@@ -1051,7 +1058,7 @@ local function car(kind, X0, Y0)
       -- plaque sans caracteres
       o.r(math.min(fx(nose > 0 and 0 or 0), fx(1)), Y0 + 18, math.max(fx(0), fx(1)), Y0 + 21, C("f2f0e6"))
     end, LINE)
-  end)
+  end) end)
 end
 car("captur", 1472, 928)
 car("p208", 1696, 928)
@@ -1115,6 +1122,10 @@ end
 local solCv = px.canvas(W, H); solCv.p = sol
 local out = app.params.out
 local flat = px.save(out .. "/map_moselle", W, H, { { name = "sol", img = px.toImage(solCv) }, { name = "decor", img = px.toImage(decor) } })
+-- avant-plan : porte de la maison (50,26) et case du bus (prop_bus 32x56) jamais couvertes
+AV.exclude("porte maison", DOOR.tx * T + 16 - 28, (DOOR.ty + 1) * T - 48, DOOR.tx * T + 16 + 28, (DOOR.ty + 1) * T - 1)
+AV.exclude("bus", BUS.x * T, (BUS.y + 1) * T - 56, (BUS.x + 1) * T - 1, (BUS.y + 1) * T - 1)
+AV.export(out, "map_moselle_avant", { map = "moselle", fond = out .. "/map_moselle.png", forbid = FORBID })
 local prev = app.params.preview or out
 for _, z in ipairs({
   { "arrivee", 0, 660, 820, 380 }, { "pont", 820, 700, 420, 320 }, { "maison", 1360, 380, 560, 640 }, { "bus", 120, 1180, 320, 340 },

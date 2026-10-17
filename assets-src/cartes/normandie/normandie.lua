@@ -27,7 +27,9 @@
 --
 -- Sortie : build\map_normandie.aseprite (calques sol / decor),
 -- build\map_normandie.png (livre dans public/assets/), agrandissements de
--- controle dans assets-src\.apercu\.
+-- controle dans assets-src\.apercu\. Avant-plan 2.5D : build\map_normandie_avant.png
+-- + .json (cartes/avant.lua : toits, facades et cimes au-dessus de yb - 32),
+-- copies a la main dans public/assets/.
 
 local px = dofile("/app/lib/pixel.lua")
 
@@ -372,6 +374,8 @@ end
 
 -- ------------------------------------------------------------------ decor
 local decorCv = px.canvas(W, H)
+-- avant-plan 2.5D (cartes/avant.lua) : batiments, chenes et pommiers sous AV.obj
+local AV = dofile(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)/[^/]*$") .. "/../avant.lua").new(px, decorCv)
 local shadow = {}
 local track   -- boite englobante du batiment en cours (controle 2)
 local function dput(x, y, col)
@@ -1331,10 +1335,11 @@ end)
 local objs = {}
 local function add(y, f) objs[#objs + 1] = { y = y, f = f } end
 -- chenes dans les haies du pourtour (pas devant la pature)
-for _, ty in ipairs({ 13, 22, 30, 39 }) do add(ty * T + 29, function() oak(0, ty, -6) end) end
-for _, ty in ipairs({ 11, 19, 28, 37 }) do add(ty * T + 29, function() oak(TW - 1, ty, 6) end) end
-for _, tx in ipairs({ 4, 13, 22, 30, 36 }) do add((TH - 1) * T + 29, function() oak(tx, TH - 1, 0) end) end
-for _, p in ipairs(ORCHARD) do add(p[2] * T + 28, function() appleTree(p[1], p[2]) end) end
+local function avOak(tx, ty, sx) AV.obj("chene" .. tx .. "," .. ty, (ty + 1) * T, function() oak(tx, ty, sx) end) end
+for _, ty in ipairs({ 13, 22, 30, 39 }) do add(ty * T + 29, function() avOak(0, ty, -6) end) end
+for _, ty in ipairs({ 11, 19, 28, 37 }) do add(ty * T + 29, function() avOak(TW - 1, ty, 6) end) end
+for _, tx in ipairs({ 4, 13, 22, 30, 36 }) do add((TH - 1) * T + 29, function() avOak(tx, TH - 1, 0) end) end
+for _, p in ipairs(ORCHARD) do add(p[2] * T + 28, function() AV.obj("pommier" .. p[1] .. "," .. p[2], (p[2] + 1) * T, function() appleTree(p[1], p[2]) end) end) end
 add(22 * T + 24, function() rock(37, 22, true) end)
 add(22 * T + 24, function() rock(38, 22, false) end)
 add(20 * T + 24, function() rock(20, 20, true) end)
@@ -1344,7 +1349,7 @@ local boxes = {}
 for _, b in ipairs(BUILDINGS) do
   add((b.y1 + 1) * T, function()
     track = { 1e9, 1e9, -1e9, -1e9 }
-    local g = BUILDERS[b.id](b)
+    local g = AV.obj(b.id, (b.y1 + 1) * T, function() return BUILDERS[b.id](b) end)
     boxes[b.id] = { g = g, box = track }
     track = nil
   end)
@@ -1407,6 +1412,9 @@ local flat = px.save(out .. "/map_normandie", W, H, {
   { name = "sol", img = px.toImage(solCv) },
   { name = "decor", img = px.toImage(decorCv) },
 })
+-- avant-plan : portes jamais couvertes (aucun prop pose par le moteur sur cette carte)
+for _, b in ipairs(BUILDINGS) do local yb, cx = (b.y1 + 1) * T, boxes[b.id].g.dcx; AV.exclude("porte " .. b.id, cx - 28, yb - 48, cx + 28, yb - 1) end
+AV.export(out, "map_normandie_avant", { map = "normandie", fond = out .. "/map_normandie.png" })
 local prev = app.params.preview or out
 px.zoom(prev .. "/map_normandie_ponton_x3.png", flat, 3, 780, 90, 330, 250)
 px.zoom(prev .. "/map_normandie_esigelec_x3.png", flat, 3, 770, 360, 320, 230)

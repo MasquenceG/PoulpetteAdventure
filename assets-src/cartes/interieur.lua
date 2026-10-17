@@ -241,7 +241,7 @@ function M.room(px, o)
   function R:dput(x, y, col)
     x, y = math.floor(x), math.floor(y)
     if x < 0 or y < 0 or x >= W or y >= H then return end
-    decor.p[y * W + x] = col
+    decor:set(x, y, col)      -- set : crochet de l'avant-plan 2.5D (cartes/avant.lua), s'il y en a un
     owner[y * W + x] = col and self.cur or nil
   end
   function R:drect(x0, y0, x1, y1, col) for y = y0, y1 do for x = x0, x1 do self:dput(x, y, col) end end end

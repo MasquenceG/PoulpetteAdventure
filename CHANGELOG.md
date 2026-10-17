@@ -9,6 +9,22 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-16 — branche `claude/avant-plan-cartes` : l'avant-plan 2.5D sur toutes les cartes extérieures
+
+- Poulpette passe derrière les toits, façades, arbres et palmiers sur l'île des
+  Guilis, l'île du Dodo, la Normandie, Luxembourg-Ville, DLR, Port de Sóller,
+  l'Est de la Moselle et le jardin de la Moselle (Audun l'avait déjà) :
+  `map_<id>_avant.png` + `.json` produits par chaque script de carte
+  (`AV.obj` autour des objets hauts, portes, cases du bus et table de
+  pique-nique exclues), déclarés dans `assets.json`. Aucun code moteur touché.
+- Fonds inchangés au pixel (contrôlé contre les PNG livrés). `avant.lua` : un
+  pixel effacé n'est plus compté comme un trou ; `moselle.lua` et
+  `interieur.lua` (`R:dput`) écrivent par `decor:set` (sortie identique).
+- `avant_revue.lua` : poses et zones des huit nouvelles cartes.
+- `scripts/smoke_avant_plan.mjs` : données réelles testées carte par carte
+  (copie exacte du fond, rien sous `yb - 32`, Poulpette cachée derrière,
+  visible devant, contre-épreuve sans atlas) et captures `avant_pose_*`.
+
 ### 2026-10-16 — branche `claude/decors-ambiance` : décors tapables d'ambiance
 
 - **Mécanisme générique** `src/game/world/Decors.ts` (`AMBIANCE_DECORS`, données

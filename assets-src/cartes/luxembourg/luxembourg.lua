@@ -11,6 +11,10 @@
 -- exportee du jeu par :
 --   docker run --rm -v "${PWD}:/app" -w /app node:20-slim sh -c "npx --yes tsx assets-src/cartes/dump_map.ts luxembourg" > assets-src\cartes\luxembourg\grille_luxembourg.json
 -- (a refaire si LuxembourgVille.ts change). Au moindre ecart, le build echoue.
+--
+-- Sorties : map_luxembourg.png (le fond) et l'avant-plan 2.5D
+-- map_luxembourg_avant.png + .json (cartes/avant.lua : toits, facades et cimes
+-- au-dessus de yb - 32), copies a la main dans public/assets/.
 
 local px = dofile("/app/lib/pixel.lua")
 
@@ -532,6 +536,8 @@ end
 
 -- ------------------------------------------------------------------ decor
 local decorCv = px.canvas(W, H)
+-- avant-plan 2.5D (cartes/avant.lua) : chaque immeuble et chaque arbre est peint sous AV.obj
+local AV = dofile(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)/[^/]*$") .. "/../avant.lua").new(px, decorCv)
 local shadow = {}
 local track
 local function dput(x, y, col)
@@ -1456,7 +1462,7 @@ local boxes = {}
 local function addBuilding(b, fn)
   add((b.y1 + 1) * T, function()
     track = { 1e9, 1e9, -1e9, -1e9 }
-    local g = fn(b)
+    local g = AV.obj(b.id, (b.y1 + 1) * T, function() return fn(b) end)
     boxes[b.id] = { g = g, box = track, b = b }
     track = nil
   end)
@@ -1464,8 +1470,8 @@ end
 for k, b in ipairs(DECOR) do addBuilding(b, function(bb) return decorBuilding(bb, k) end) end
 addBuilding(BUILDINGS[1], clausen)
 addBuilding(BUILDINGS[2], miteux)
-for _, s in ipairs(SQUARES) do add((s[2] + 1) * T + 29, function() oak(s[1] + 1, s[2] + 1) end) end
-add(36 * T + 29, function() youngTree(54, 36) end)
+for k, s in ipairs(SQUARES) do add((s[2] + 1) * T + 29, function() AV.obj("chene" .. k, (s[2] + 2) * T, function() oak(s[1] + 1, s[2] + 1) end) end) end
+add(36 * T + 29, function() AV.obj("jeune arbre", 37 * T, function() youngTree(54, 36) end) end)
 add(35 * T + 29, function() concreteBlock(48, 35, 0) end)
 add(39 * T + 29, function() concreteBlock(49, 39, 1) end)
 for ty = 0, TH - 1 do
@@ -1530,6 +1536,10 @@ local flat = px.save(out .. "/map_luxembourg", W, H, {
   { name = "sol", img = px.toImage(solCv) },
   { name = "decor", img = px.toImage(decorCv) },
 })
+-- avant-plan : portes et case du bus (prop_bus 32x56, bas sur le bas de la case) jamais couvertes
+for _, b in ipairs(BUILDINGS) do local yb, cx = (b.y1 + 1) * T, boxes[b.id].g.dcx; AV.exclude("porte " .. b.id, cx - 28, yb - 48, cx + 28, yb - 1) end
+AV.exclude("bus", 11 * T, 39 * T - 56, 12 * T - 1, 39 * T - 1)
+AV.export(out, "map_luxembourg_avant", { map = "luxembourg", fond = out .. "/map_luxembourg.png" })
 local prev = app.params.preview or out
 px.zoom(prev .. "/map_luxembourg_clausen_x3.png", flat, 3, 640, 110, 400, 360)
 px.zoom(prev .. "/map_luxembourg_miteux_x3.png", flat, 3, 1370, 620, 300, 280)

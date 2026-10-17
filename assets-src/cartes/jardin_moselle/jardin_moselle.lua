@@ -28,6 +28,10 @@
 -- comparee a grille_jardin_moselle.json (export du jeu :
 --   docker run --rm -v "${PWD}:/app" -w /app node:20-slim sh -c "npx --yes tsx assets-src/cartes/dump_map.ts jardinMoselle > assets-src/cartes/jardin_moselle/grille_jardin_moselle.json"
 -- a refaire si MoselleInterieurs.ts change), puis controle au pixel.
+--
+-- Avant-plan 2.5D (cartes/avant.lua) : map_jardinMoselle_avant.png + .json
+-- (houppier du pommier et haut du trampoline au-dessus de yb - 32 ; nom =
+-- id de carte du jeu), copies a la main dans public/assets/.
 
 local px = dofile("/app/lib/pixel.lua")
 
@@ -69,6 +73,8 @@ local function c(tx, ty) return { (tx + 0.5) * T, (ty + 0.5) * T } end
 R:checkGrid({ spawn = c(1, 12), from_salonMoselle = c(1, 12) })
 
 local d = I.pen(R)
+-- avant-plan 2.5D (cartes/avant.lua) : le pommier et le trampoline sous AV.obj
+local AV = dofile(DIR .. "/../avant.lua").new(px, R.decor)
 local function obj(x0, y0, x1, y1, fn, line) local ln = LINE; if line == false then ln = nil end; return I.objAt(R, x0, y0, x1, y1, ln, fn) end
 --- Amas de boules (feuillage) pose avec le proprietaire courant (R.cur).
 local function blobs(x0, y0, x1, y1, list, ramp, line, out, tex)
@@ -495,7 +501,7 @@ d.s(974, 300, { ".yy.", "ybyo", ".gg." }, { y = C("f2d24a"), b = C("2a3a6a"), g 
 -- ================================================================== CUISINE D'EXTERIEUR (3..6, 8)
 R.cur = "kitchen"
 do
-  obj(96, 240, 223, 287, function(o)
+  AV.obj("cuisine", 9 * T, function() obj(96, 240, 223, 287, function(o)
     -- barre d'ustensiles accrochee derriere (au-dessus du plan)
     o.h(98, 222, 244, P.brass[2])
     for k, ux in ipairs({ 104, 112, 120, 146, 154, 206, 214 }) do
@@ -537,7 +543,7 @@ do
     o.r(122, 249, 124, 255, C("c8b040")); o.p(123, 247, C("c8b040")); o.p(123, 246, OAK[1])
     for y = 272, 284, 6 do o.h(200, 218, y, BLEACH[2]) end
     o.r(205, 276, 212, 279, P.brass[3])
-  end)
+  end) end)
   R:castShadow(96, 254, 223, 287, 3)
 end
 
@@ -644,7 +650,7 @@ do
   end
   -- J19 epouvantail amical sur le coin nord-est : croix de bois, chapeau de
   -- paille, foulard turquoise, sourire cousu, un rouge-gorge sur le bras
-  obj(704, 146, 735, 191, function(o)
+  AV.obj("epouvantail", 6 * T, function() obj(704, 146, 735, 191, function(o)
     o.v(719, 160, 190, OAK[2]); o.v(720, 160, 190, OAK[1]); o.h(706, 733, 166, OAK[2]); o.h(706, 733, 167, OAK[1])
     o.r(712, 166, 727, 182, C("6a7ab0")); for y = 168, 182, 3 do o.h(712, 727, y, C("5a6aa0")) end      -- chemise
     o.r(714, 175, 717, 178, C("c8a050"))                                                       -- piece cousue
@@ -654,7 +660,7 @@ do
     o.r(714, 162, 725, 165, P.teal[3]); o.p(725, 166, P.teal[2]); o.p(726, 167, P.teal[2])
     for k = 0, 3 do o.p(707 + k, 168 + k, C("e6c45a")); o.p(732 - k, 168 + k, C("e6c45a")) end
     o.s(729, 161, { ".bb", "brr", ".bb" }, { b = C("8a6a4a"), r = C("e06a3a") })
-  end)
+  end) end)
 end
 
 -- carres surelevees : bordure de planches, terre, cultures
@@ -770,7 +776,7 @@ R:castShadow(680, 396, 701, 410, 2)
 
 -- ================================================================== TRAMPOLINE (22..23, 15..16)
 R.cur = "trampoline"
-obj(704, 466, 767, 543, function(o)
+AV.obj("trampoline", 17 * T, function() obj(704, 466, 767, 543, function(o)
   local cx, cy = 736, 512
   -- poteaux du filet (ils depassent au nord), filet clair en pointilles
   for a = 0, 5 do
@@ -800,12 +806,12 @@ obj(704, 466, 767, 543, function(o)
   o.e(cx - 8, cy - 8, 6, 3, C("3a4054"))                     -- reflet sur la toile
   -- Oe2 la chaussette rayee orpheline, sur le bord
   o.s(cx + 18, cy + 18, { "ab.", "ab.", "abab" }, { a = P.apple[3], b = P.cream[4] })
-end)
+end) end)
 px.shadowEllipse(R.shadow, W, HH, 742, 520, 32, 27); px.shadowEllipse(R.shadow2, W, HH, 740, 516, 30, 25)
 
 -- ================================================================== LE POMMIER (25, 6)
 R.cur = "appletree"
-do
+AV.obj("pommier", 7 * T, function()
   -- ombre du houppier, decalee vers le bas-droit
   px.shadowEllipse(R.shadow, W, HH, 836, 232, 84, 26)
   px.shadowEllipse(R.shadow2, W, HH, 830, 226, 40, 12)
@@ -854,7 +860,7 @@ do
   for y = 200, 236 do d.p(772, y, C("d8c8a0")); d.p(788, y, C("d8c8a0")) end
   d.r(768, 236, 792, 239, OAK[3]); d.h(768, 792, 236, OAK[4]); d.h(768, 792, 239, OAK[1])
   R:shade(R.shadow, 770, 242, 794, 243)
-end
+end)
 
 -- ------------------------------------------------------------------ sortie
 R:finish({
@@ -909,4 +915,6 @@ do
     print(string.format("[ok] culture #%s : %d px sur son carre", w[1], n[v]))
   end
 end
+-- avant-plan (fichiers nommes d'apres l'id de carte du jeu : jardinMoselle)
+AV.export(app.params.out, "map_jardinMoselle_avant", { map = "jardinMoselle", fond = app.params.out .. "/map_jardin_moselle.png" })
 end)

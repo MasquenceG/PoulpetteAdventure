@@ -25,6 +25,10 @@
 --   docker run --rm -v "${PWD}:/app" -w /app node:20-slim sh -c "npx --yes tsx assets-src/cartes/dump_map.ts soller > assets-src/cartes/soller/grille_soller.json"
 -- (a refaire si Soller.ts change). Au moindre ecart, le build echoue.
 --
+-- Sorties : map_soller.png (le fond) et l'avant-plan 2.5D map_soller_avant.png
+-- + .json (cartes/avant.lua : toits, facades et palmes au-dessus de yb - 32),
+-- copies a la main dans public/assets/.
+--
 -- Ce qui n'est PAS peint (le moteur le pose) : l'arret de bus (prop_bus, case
 -- 55,38 laissee libre), les monstres. Les teintes des sprites que les tests
 -- de fumee comptent a l'ecran (Meduse, Touriste) et les couleurs des tuiles
@@ -456,6 +460,8 @@ end
 
 -- ------------------------------------------------------------------ decor
 local decorCv = px.canvas(W, H)
+-- avant-plan 2.5D (cartes/avant.lua) : chaque maison et chaque palmier est peint sous AV.obj
+local AV = dofile(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)/[^/]*$") .. "/../avant.lua").new(px, decorCv)
 local shadow = {}
 local track
 local function dput(x, y, col)
@@ -1035,7 +1041,7 @@ local boxes = {}
 local function addBuilding(b, fn)
   add((b.y1 + 1) * T, function()
     track = { 1e9, 1e9, -1e9, -1e9 }
-    local g = fn(b)
+    local g = AV.obj(b.id, (b.y1 + 1) * T, function() return fn(b) end)
     boxes[b.id] = { g = g, box = track, b = b }
     track = nil
   end)
@@ -1058,7 +1064,7 @@ for k, b in ipairs(DECOR) do
 end
 addBuilding(BUILDINGS[1], hotel)
 addBuilding(BUILDINGS[2], restaurant)
-for k, p in ipairs(PALMS) do add(p[2] * T + 30, function() palm(p[1], p[2], k) end) end
+for k, p in ipairs(PALMS) do add(p[2] * T + 30, function() AV.obj("palmier" .. k, (p[2] + 1) * T, function() palm(p[1], p[2], k) end) end) end
 for _, bt in ipairs(BOATS) do add(bt[2] * T + 6, function() boat(bt[1] * T, bt[2] * T, bt[3], bt[4]) end) end
 for _, p in ipairs({ { 31, 29 }, { 34, 29 }, { 37, 29 }, { 48, 18 }, { 51, 18 }, { 54, 18 }, { 46, 34 }, { 49, 34 } }) do
   add(p[2] * T + 22, function() bistro(p[1] * T + 16, p[2] * T + 20) end)
@@ -1190,6 +1196,13 @@ do
   end if #errs > 5 then break end end
   if #errs > 0 then error(table.concat(errs, " ; "), 0) end
   print(string.format("[ok] map_soller : %dx%d, %d couleurs, 2 calques (sol, decor), teintes des tests respectees", W, H, ncol))
+  -- avant-plan : portes (encadrement, arcade, tapis) et case du bus (prop_bus
+  -- 32x56, bas sur le bas de la case) jamais couverts. Stand de glace : rien
+  -- n'y est peint (controle plus haut) ; le Glacier (64x96, centre en
+  -- y = 21,5 cases) commence a y = 640, sous la Ycut du palmier (21,20)
+  for _, b in ipairs(BUILDINGS) do local yb, cx = (b.y1 + 1) * T, boxes[b.id].g.dcx; AV.exclude("porte " .. b.id, cx - 28, yb - 48, cx + 28, yb - 1) end
+  AV.exclude("bus", 55 * T, 39 * T - 56, 56 * T - 1, 39 * T - 1)
+  AV.export(out, "map_soller_avant", { map = "soller", fond = out .. "/map_soller.png", forbid = forbid })
 end
 
 local prev = app.params.preview or out

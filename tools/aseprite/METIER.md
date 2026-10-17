@@ -437,6 +437,23 @@ Voir `assets-src/cartes/guilis/guilis.lua` (1280×768, 96 couleurs, 2 s de calcu
   Revue : `assets-src/cartes/avant_revue.lua` (avant seul sur damier, masque,
   Poulpette sans/avec avant-plan aux positions réelles, ×3). Livraison à la
   main (`build.ps1 -Livrer` ne copie que les PNG déclarés dans `assets.json`).
+- **Avant-plan étendu à toutes les cartes extérieures** (16/10/2026) : le
+  crochet ne voit que `cv:set` ; un script qui écrit `decor.p[i]` en direct
+  (Moselle, briques `interieur.lua`) passe d'abord par `decor:set` (sortie
+  identique, vérifiée au pixel contre les PNG livrés). Un pixel effacé
+  (`set(x, y, nil)`) redevient du sol : jamais un trou. Ce qui va sous
+  `AV.obj` : toits et façades, arbres, palmiers en pots, grands décors
+  tapables praticables (antenne, abri à vélos, borne : `yb` = leur ligne de
+  pied, pas une case), haut des voitures, trampoline. Ce qui reste au fond :
+  pourtour (haies, murs, toits vus de dessus de la rangée du bas, haut
+  fourneau de Belval dans la colonne de bord), rochers, récifs, haies basses,
+  mobilier bas (tables de bistrot, bancs, parasols), barques. Exclus
+  (`AV.exclude`) : portes (cx ± 28, yb - 48..yb - 1), case du bus (32×56), la
+  table de pique-nique de DLR (prop posé par le moteur). Un palmier peint puis
+  recouvert par un bâtiment (Sóller (20,30)) donne une pièce vide, sans
+  erreur. Fichiers nommés d'après l'id de carte du jeu (`jardinMoselle`, pas
+  `jardin_moselle`). Taille : Moselle 83 pièces, atlas 1024×1235 (~5 Mo
+  décodé) ; les autres sous 3,3 Mo.
 - **Commerces** (10/10/2026, premier jet) : une enseigne de façade en lettres
   3×5 à k = 2 se lit bien au zoom 3 ; un N de 3 colonnes (`#.# / ### / ###`)
   se lit M : N sur 4 colonnes ; l'accent de É/Ó se pose en biais de 2-3 px au

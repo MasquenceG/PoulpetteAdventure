@@ -51,7 +51,8 @@ function M.new(px, cv)
     local i = y * W + x
     local old = owner[i]
     local new = (v ~= nil) and cur or nil
-    if old and old ~= new and y < old.ycut and not (new and y < new.ycut) then
+    -- un pixel efface (v == nil) redevient du sol : jamais un trou
+    if v ~= nil and old and old ~= new and y < old.ycut and not (new and y < new.ycut) then
       nholes = nholes + 1
       local k = old.id .. " <- " .. (new and new.id or "decor sans objet")
       if not holes[k] then holes[k] = { n = 0, x = x, y = y } end

@@ -14,7 +14,9 @@
 --
 -- Sortie : build\map_guilis.aseprite (calques sol / decor), build\map_guilis.png
 -- (livre dans public/assets/), agrandissements de controle dans
--- assets-src\.apercu\.
+-- assets-src\.apercu\. Avant-plan 2.5D : build\map_guilis_avant.png + .json
+-- (cartes/avant.lua : cimes, toit et cheminee au-dessus de yb - 32), copies
+-- a la main dans public/assets/.
 
 local px = dofile("/app/lib/pixel.lua")
 
@@ -277,6 +279,8 @@ for k = 1, 90 do
 end
 -- ------------------------------------------------------------------ decor
 local decorCv = px.canvas(W, H)
+-- avant-plan 2.5D (cartes/avant.lua) : arbres et maison sous AV.obj
+local AV = dofile(debug.getinfo(1, "S").source:gsub("^@", ""):match("^(.*)/[^/]*$") .. "/../avant.lua").new(px, decorCv)
 local shadow = {}
 local function dput(x, y, col) decorCv:set(x, y, col) end
 local function shadowEllipse(cx, cy, rx, ry) px.shadowEllipse(shadow, W, H, cx, cy, rx, ry) end
@@ -624,12 +628,12 @@ end
 -- ordre de dessin : du fond vers l'avant (par le bas de chaque objet)
 pontoon()
 local objs = {}
-for _, p in ipairs(TREES) do objs[#objs + 1] = { y = p[2] * T + 29, f = function() tree(p[1], p[2]) end } end
+for k, p in ipairs(TREES) do objs[#objs + 1] = { y = p[2] * T + 29, f = function() AV.obj("arbre" .. k, (p[2] + 1) * T, function() tree(p[1], p[2]) end) end } end
 objs[#objs + 1] = { y = 6 * T + 24, f = function() rock(11, 6, true) end }
 objs[#objs + 1] = { y = 6 * T + 24, f = function() rock(12, 6, false) end }
 objs[#objs + 1] = { y = 16 * T + 24, f = function() rock(29, 16, false) end }
 objs[#objs + 1] = { y = 17 * T + 24, f = function() rock(30, 17, true) end }
-objs[#objs + 1] = { y = 8 * T, f = house }
+objs[#objs + 1] = { y = 8 * T, f = function() AV.obj("maison", 8 * T, house) end }
 objs[#objs + 1] = { y = 23 * T + 20, f = boat }
 table.sort(objs, function(a, b) return a.y < b.y end)
 for _, o in ipairs(objs) do o.f() end
@@ -645,6 +649,9 @@ local flat = px.save(out .. "/map_guilis", W, H, {
   { name = "sol", img = px.toImage(solCv) },
   { name = "decor", img = px.toImage(decorCv) },
 })
+-- avant-plan : porte de la maison (case 18,7 : encadrement et auvent) jamais couverte
+AV.exclude("porte maison", 18 * T + 16 - 28, 8 * T - 48, 18 * T + 16 + 28, 8 * T - 1)
+AV.export(out, "map_guilis_avant", { map = "guilis", fond = out .. "/map_guilis.png" })
 -- agrandissements de controle : c'est eux qu'on ouvre pour juger
 local prev = app.params.preview or out
 px.zoom(prev .. "/map_guilis_maison_x3.png", flat, 3, 440, 110, 300, 190)

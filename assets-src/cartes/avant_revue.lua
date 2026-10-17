@@ -32,6 +32,87 @@ local POSES = {
     -- derriere lui, au nord de la rangee 12 (y = 12*32 - 12)
     { "derriere_facade", 784, 372 },
   },
+  soller = {
+    -- palmier en pot (20,15) : collee au nord de sa case
+    { "derriere_palmier", 656, 468 },
+    -- Hotel (cases 30..41 x 12..19) : au nord de la rangee 12, puis devant
+    { "derriere_hotel", 1120, 372 },
+    { "devant_hotel", 1100, 652 },
+    -- Restaurant (19..26 x 28..33) : flanc est, rangee 31 ; au nord de la rangee 28
+    { "cote_restaurant", 876, 992 },
+    { "derriere_restaurant", 720, 884 },
+  },
+  luxembourg = {
+    -- chene du square (17,25) : collee au nord de sa case
+    { "derriere_chene", 560, 788 },
+    -- Clausen (24..29 x 6..9) : au nord de la rangee 6, puis devant
+    { "derriere_clausen", 860, 180 },
+    { "devant_clausen", 830, 332 },
+    -- Appartement miteux (44..49 x 23..26) : flanc est, rangee 25
+    { "cote_miteux", 1612, 800 },
+    -- jeune arbre de Belval (54,36)
+    { "derriere_jeune_arbre", 1744, 1140 },
+  },
+  dlr = {
+    -- chene (20,9) : collee au nord de sa case
+    { "derriere_chene", 656, 276 },
+    -- labo (24..35 x 6..12) : au nord de la rangee 6, puis devant
+    { "derriere_labo", 960, 180 },
+    { "devant_labo", 900, 428 },
+    -- AirBnb (46..52 x 6..10) : flanc est, rangee 9
+    { "cote_airbnb", 1708, 288 },
+    -- decors tapables praticables : derriere l'antenne (pied y = 295) et sous l'abri a velos
+    { "derriere_antenne", 368, 270 },
+    { "sous_abri_velos", 336, 640 },
+  },
+  normandie = {
+    -- verger : au nord du pommier (17,32)
+    { "derriere_pommier", 560, 1012 },
+    -- ESIGELEC (25..31 x 13..16) : au nord de la rangee 13
+    { "derriere_esigelec", 900, 404 },
+    -- Appartement (27..31 x 23..26) : devant, au sud de la rangee 26
+    { "devant_appartement", 930, 876 },
+    -- Rotomagus (46..51 x 12..15) : flanc est, rangee 14
+    { "cote_rotomagus", 1676, 448 },
+    -- chenes du pourtour : (0,22) a l'ouest, (13,43) au sud
+    { "derriere_chene_ouest", 48, 692 },
+    { "derriere_chene_sud", 432, 1364 },
+  },
+  guilis = {
+    -- arbre (9,9) : collee au nord de sa case
+    { "derriere_arbre", 304, 276 },
+    -- maison (17..19 x 6..7) : au nord, devant (a gauche de la porte), flanc est
+    { "derriere_maison", 600, 180 },
+    { "devant_maison", 560, 268 },
+    { "cote_maison", 652, 224 },
+  },
+  dodo = {
+    -- arbre (24,8) : collee au nord de sa case, puis devant
+    { "derriere_arbre", 784, 244 },
+    { "devant_arbre", 784, 300 },
+    -- arbres voisins (27,14) et (29,15) : entre les deux, au nord de (29,15)
+    { "derriere_arbre_jardin", 944, 468 },
+  },
+  moselle = {
+    -- LA maison (44..56 x 16..26) : au nord, devant (perron), flanc est
+    { "derriere_maison", 1600, 500 },
+    { "devant_maison", 1560, 876 },
+    { "cote_maison", 1836, 704 },
+    -- Captur (46..47, 29) : au nord, sur son appui
+    { "derriere_captur", 1504, 916 },
+    -- saule (32,16) et poirier (25,21) : colles au nord de leur case
+    { "derriere_saule", 1040, 500 },
+    { "derriere_poirier", 816, 660 },
+    -- maison voisine n° 4 (24..30 x 31..37) : au nord
+    { "derriere_voisine", 880, 980 },
+  },
+  jardinMoselle = {
+    -- pommier (25,6) : collee au nord de sa case, puis sous le houppier (nord-ouest)
+    { "derriere_pommier", 816, 180 },
+    { "sous_houppier", 744, 150 },
+    -- trampoline (22..23 x 15..16) : au nord
+    { "derriere_trampoline", 736, 468 },
+  },
 }
 local ZONES = {
   audun = {
@@ -39,6 +120,44 @@ local ZONES = {
     { "dernier", 600, 300, 380, 300 },
     { "carrefour", 1120, 130, 400, 240 },
     { "mine", 600, 700, 360, 260 },
+  },
+  soller = {
+    { "palmiers", 380, 120, 420, 560 },
+    { "hotel", 900, 330, 480, 330 },
+    { "restaurant", 560, 840, 380, 300 },
+  },
+  luxembourg = {
+    { "clausen", 640, 110, 400, 360 },
+    { "miteux", 1370, 620, 300, 280 },
+    { "belval", 1500, 980, 420, 428 },
+  },
+  dlr = {
+    { "labo", 720, 150, 500, 420 },
+    { "airbnb", 1420, 150, 340, 300 },
+    { "ouest", 100, 170, 560, 560 },
+  },
+  normandie = {
+    { "esigelec", 770, 360, 320, 230 },
+    { "verger", 460, 960, 220, 200 },
+    { "boucherie", 150, 1000, 280, 230 },
+    { "sud", 0, 1220, 600, 188 },
+  },
+  guilis = {
+    { "maison", 440, 90, 300, 210 },
+    { "ouest", 180, 120, 400, 520 },
+  },
+  dodo = {
+    { "ouest", 120, 160, 360, 560 },
+    { "est", 700, 120, 360, 420 },
+  },
+  moselle = {
+    { "maison", 1360, 380, 560, 640 },
+    { "nord_ouest", 340, 200, 640, 560 },
+    { "sud_ouest", 340, 960, 760, 500 },
+  },
+  jardinMoselle = {
+    { "pommier", 680, 60, 260, 210 },
+    { "trampoline", 640, 440, 200, 180 },
   },
 }
 

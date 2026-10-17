@@ -109,7 +109,8 @@ servent de fiches modèles.
 - [x] Cartes peintes (`MAP_BACKGROUNDS`, tuile `Tree`), personnages, objets et
       icône PWA livrés… en version IA, **à remplacer** (plan ci-dessous).
 - [x] Outillage Aseprite opérationnel, agent `pixel-artist` (Aseprite).
-- [x] Effet 2.5D, moteur + Audun-le-Tiche : pièces d'avant-plan (cimes, toits) intercalées avec les entités par tri en Y (`AvantPlan.ts`, `map_X_avant.png/.json`). Reste : produire les atlas des autres cartes extérieures (Guilis, Dodo, Normandie, Luxembourg, DLR, Sóller, Moselle). Tri en Y des entités hautes (PNJ de 96 px) : fait.
+- [x] Effet 2.5D, moteur + Audun-le-Tiche : pièces d'avant-plan (cimes, toits) intercalées avec les entités par tri en Y (`AvantPlan.ts`, `map_X_avant.png/.json`). Tri en Y des entités hautes (PNJ de 96 px) : fait.
+- [x] Avant-plan étendu à toutes les cartes extérieures peintes (branche `claude/avant-plan-cartes`, avis de l'utilisateur attendu) : Guilis, Dodo, Normandie, Luxembourg, DLR, Sóller, Moselle et jardin de la Moselle (toits, façades, cimes, palmiers en pots, antenne, abri à vélos, voitures, trampoline, épouvantail).
 - [x] Commerces facultatifs dessinés avec Aseprite (branche
       `claude/commerces-assets`, avis de l'utilisateur attendu) : porte et
       enseigne « O PÉTRIN D'AUDUN » sur `map_audun` (avant-plan régénéré),

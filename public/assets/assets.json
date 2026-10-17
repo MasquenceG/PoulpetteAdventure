@@ -6,6 +6,54 @@
       "source": "assets-src/cartes/audun/audun.lua",
       "note": "avant-plan 2.5D d'Audun-le-Tiche : atlas des cimes et toits (voir src/game/render/AvantPlan.ts) ; accompagne map_audun_avant.json, charge a la demande a l'entree de la carte"
     },
+    "map_soller_avant.png": {
+      "outil": "Aseprite (ase.ps1)",
+      "source": "assets-src/cartes/soller/soller.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cartes\\soller\\ (puis copier build\\map_soller_avant.png et .json a la main)",
+      "note": "avant-plan 2.5D de Port de Soller : atlas des toits et facades des maisons, de l'Hotel et du Restaurant, et des palmiers en pots (voir src/game/render/AvantPlan.ts) ; accompagne map_soller_avant.json ; portes et case du bus exclues"
+    },
+    "map_luxembourg_avant.png": {
+      "outil": "Aseprite (ase.ps1)",
+      "source": "assets-src/cartes/luxembourg/luxembourg.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cartes\\luxembourg\\ (puis copier build\\map_luxembourg_avant.png et .json a la main)",
+      "note": "avant-plan 2.5D de Luxembourg-Ville : atlas des toits a la Mansart et facades des immeubles (dont le Clausen et l'Appartement miteux), des chenes des squares et du jeune arbre de Belval (voir src/game/render/AvantPlan.ts) ; accompagne map_luxembourg_avant.json ; portes et case du bus exclues"
+    },
+    "map_dlr_avant.png": {
+      "outil": "Aseprite (ase.ps1)",
+      "source": "assets-src/cartes/dlr/dlr.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cartes\\dlr\\ (puis copier build\\map_dlr_avant.png et .json a la main)",
+      "note": "avant-plan 2.5D de DLR : atlas des toits et facades (labo, AirBnb, blocs de beton), des chenes, et du haut de l'antenne-relais, de l'abri a velos et de la borne (voir src/game/render/AvantPlan.ts) ; accompagne map_dlr_avant.json ; portes, case du bus et table de pique-nique (prop_pique_nique_cle) exclues"
+    },
+    "map_normandie_avant.png": {
+      "outil": "Aseprite (ase.ps1)",
+      "source": "assets-src/cartes/normandie/normandie.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cartes\\normandie\\ (puis copier build\\map_normandie_avant.png et .json a la main)",
+      "note": "avant-plan 2.5D de Normandie : atlas des toits et facades (Appartement, ESIGELEC, Rotomagus, Boucherie), des chenes du pourtour et des pommiers du verger (voir src/game/render/AvantPlan.ts) ; accompagne map_normandie_avant.json ; portes exclues, haies basses laissees au fond"
+    },
+    "map_guilis_avant.png": {
+      "outil": "Aseprite (ase.ps1)",
+      "source": "assets-src/cartes/guilis/guilis.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cartes\\guilis\\ (puis copier build\\map_guilis_avant.png et .json a la main)",
+      "note": "avant-plan 2.5D de l'ile des Guilis : atlas des cimes des arbres et du toit, de la cheminee et de la fumee de la maison (voir src/game/render/AvantPlan.ts) ; accompagne map_guilis_avant.json ; porte exclue"
+    },
+    "map_dodo_avant.png": {
+      "outil": "Aseprite (ase.ps1)",
+      "source": "assets-src/cartes/dodo/dodo.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cartes\\dodo\\ (puis copier build\\map_dodo_avant.png et .json a la main)",
+      "note": "avant-plan 2.5D de l'ile du Dodo : atlas des cimes des arbres (voir src/game/render/AvantPlan.ts) ; accompagne map_dodo_avant.json ; rochers et recifs, bas, laisses au fond"
+    },
+    "map_moselle_avant.png": {
+      "outil": "Aseprite (ase.ps1)",
+      "source": "assets-src/cartes/moselle/moselle.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cartes\\moselle\\ (puis copier build\\map_moselle_avant.png et .json a la main)",
+      "note": "avant-plan 2.5D de l'Est de la Moselle frontaliere : atlas des houppiers des 70 arbres, des toits et facades des dix maisons voisines et de la maison de chatChoux et Choupisson, et du haut des deux voitures (voir src/game/render/AvantPlan.ts) ; 1024x1235 (~5 Mo decode) ; accompagne map_moselle_avant.json ; porte et case du bus exclues"
+    },
+    "map_jardinMoselle_avant.png": {
+      "outil": "Aseprite (ase.ps1)",
+      "source": "assets-src/cartes/jardin_moselle/jardin_moselle.lua",
+      "construire": ".\\assets-src\\build.ps1 -Filtre cartes\\jardin_moselle\\ (puis copier build\\map_jardinMoselle_avant.png et .json a la main)",
+      "note": "avant-plan 2.5D du jardin de la maison de la Moselle (fond map_jardin_moselle.png ; nom d'apres l'id de carte jardinMoselle) : houppier, tronc et nichoir du pommier, haut du trampoline, de l'epouvantail et de la cuisine d'exterieur (voir src/game/render/AvantPlan.ts) ; accompagne map_jardinMoselle_avant.json"
+    },
     "ui_bag_button.png": {
       "outil": "Aseprite 1.3.18.6 (ase.ps1)",
       "source": "assets-src/ui/interface/ui_bag_button.pxs",
