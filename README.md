@@ -64,9 +64,14 @@ Une seule Static Web App, deux environnements :
 | `staging` | staging (environnement nommé SWA) | `https://<nom-swa>-staging.<region>.azurestaticapps.net` |
 | `main` | production | `https://<nom-swa>.<region>.azurestaticapps.net` |
 
-Le travail se fait sur une branche de session (`claude/...`), qui est mergée dans
-`staging` une fois validée (build, test de fumée Chromium, revue `tech-lead`).
-Le déploiement est automatique à chaque push sur `staging` et `main`.
+Le projet suit **git flow sans PR** : `staging` est la branche *develop*, chaque
+session travaille sur une branche `feature/<nom>` (un worktree par session) mergée
+dans `staging` en `--no-ff` une fois build et tests de fumée Chromium verts ; la
+production (`main`) ne bouge que par une branche `release/X.Y.Z` (ou `hotfix/X.Y.Z`)
+taguée `vX.Y.Z` (SemVer). Tout le git passe par l'agent `git-ops` ; la revue
+`tech-lead` n'a lieu que sur demande. Détails : [CLAUDE.md](CLAUDE.md), section
+« Versionnage et git flow ». Le déploiement est automatique à chaque push sur
+`staging` et `main`.
 👉 La configuration initiale GitHub ↔ Azure est décrite dans **[github-init.md](github-init.md)**.
 
 Règle du projet : **on déploie toujours d'abord sur staging** ; le passage en production
@@ -99,8 +104,8 @@ Le projet est accompagné d'agents spécialisés (`.claude/agents/`) :
 - **game-master** — jouabilité, équilibrage, propositions de gameplay ;
 - **cloud-architect** — Azure SWA, pipeline, PWA, cache ;
 - **senior-developer** — implémentation des fonctionnalités ;
-- **tech-lead** — revue de code des branches de session ;
-- **git-ops** — seul agent à modifier git (worktree de session, commits, merge dans `staging`, ménage) ;
+- **tech-lead** — revue de code d'une branche, uniquement sur demande ;
+- **git-ops** — seul agent à modifier git, git flow sans PR (worktree et branche `feature/…` de session, commits, merge `--no-ff` dans `staging`, releases `vX.Y.Z`, ménage) ;
 - **narrative-designer** — histoire, dialogues, noms des lieux et objets ;
 - **pixel-artist** — direction artistique et contrôle qualité des assets (Beta).
 

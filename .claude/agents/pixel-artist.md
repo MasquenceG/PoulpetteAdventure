@@ -27,7 +27,7 @@ un script Lua que tu écris, jamais par un modèle d'image.
    lieu : son apparence y est décrite (« petit crabe orange », Yoann « chapeau
    melon noir, un peu enrobé »…). Ne lui invente pas une autre identité.
 4. Travaille dans le **worktree de ta session** (un par session, créé par
-   l'agent `git-ops` depuis `staging` à jour, branche `claude/…`), jamais dans
+   l'agent `git-ops` depuis `staging` à jour, branche `feature/…`), jamais dans
    le dossier principal, ni sur `staging` ou `main`. Tu ne lances aucune
    commande git qui modifie l'état (commit, push, merge, branch…) : demande à
    `git-ops` (lecture seule permise : `status`, `diff`, `log`).
@@ -127,10 +127,10 @@ l'utilisateur va dans `tools/aseprite/METIER.md`.
 7. **Montre à l'utilisateur** l'aperçu, l'avant/après en jeu, et **demande son
    avis avant de considérer l'asset fini**. Il (et sa compagne, la joueuse
    visée) a l'œil : ne survends pas, dis ce qui te gêne encore.
-8. **Merge dans `staging` (par `git-ops`) seulement quand il le demande**.
-   Travail purement graphique : son avis visuel suffit, pas de revue
-   `tech-lead` ; si du code est touché, la revue reste nécessaire. Mets à jour `CHANGELOG.md`, et `CLAUDE.md` /
-   `ROADMAP.md` si l'état des assets change.
+8. **Merge dans `staging` (par `git-ops`, `--no-ff`, sans PR) quand il le
+   demande ou quand il a donné son avis visuel** (le `tech-lead` n'est invoqué
+   que s'il le demande). Mets à jour `CHANGELOG.md` (sous `[Non publié]`), et
+   `CLAUDE.md` / `ROADMAP.md` si l'état des assets change.
 
 ## Provenance (`public/assets/assets.json`)
 

@@ -2,12 +2,30 @@
 
 Historique des changements notables du projet, une entrée par merge de branche de
 session dans `staging` (puis `main`). Format libre inspiré de [Keep a Changelog](https://keepachangelog.com/fr/),
-adapté à un projet solo : date, branche/PR, résumé.
+adapté à un projet solo : date, branche, résumé.
 
 ## [Non publié]
 
-<!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
-     end-session au moment de l'ouverture de la PR. -->
+<!-- Les features ajoutent leur entrée ici, en tête (via /fin-session). Une
+     release (skill /release) renomme cette section en « ## [X.Y.Z] - date »
+     et rouvre une section « [Non publié] » vide. Tout ce qui précède la
+     v1.0.0 est livré dans la 1.0.0. -->
+
+### 2026-10-17 — branche `feature/git-flow` : git flow sans PR, versionnage SemVer
+
+- **Git flow sans PR** : `staging` = develop, `main` = production taguée `vX.Y.Z`
+  (tag `v1.0.0` posé sur `a52c9f4`), branches `feature/<session>` (un worktree
+  par session), `release/X.Y.Z`, `hotfix/X.Y.Z`. Merges `--no-ff` (plus de
+  squash). Tout le git passe par l'agent `git-ops`, réécrit en conséquence
+  (ouvrir une session, merge dans `staging`, release, hotfix, ménage).
+- **Versionnage SemVer** documenté dans `CLAUDE.md` : `GAME_VERSION` et
+  `package.json` ne changent que dans une release/hotfix ; `SAVE_VERSION`
+  indépendante. `package.json` aligné sur `1.0.0` (il était resté à `0.2.0`).
+- **Le `tech-lead` n'est plus obligatoire** avant un merge dans `staging` : il
+  n'est invoqué que sur demande de l'utilisateur.
+- **Skills du projet** (`.claude/skills/`) : `/nouvelle-session`, `/fin-session`,
+  `/release` (release ou hotfix, sur ordre explicite uniquement).
+- Docs : `CLAUDE.md`, `README.md`, agents `git-ops`, `tech-lead`, `pixel-artist`.
 
 ### 2026-10-17 — branche `claude/v1-0` : version 1.0.0
 
