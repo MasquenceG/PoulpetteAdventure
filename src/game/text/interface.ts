@@ -163,3 +163,18 @@ export const HOUSE_PANEL_UPGRADE = "Améliorer";
 export function hintHouseUpgraded(name: string): string {
   return `Maison améliorée : ${name} !`;
 }
+
+// ###########################################################################
+// ÉCRAN TITRE
+// ###########################################################################
+
+/** Quand : écran titre, repli du logo peint (titre du jeu en grandes lettres). */
+export const TITLE_GAME_NAME = "PoulpetteAdventure";
+/** Quand : écran titre, aucune sauvegarde. Bouton principal. */
+export const TITLE_PLAY = "Jouer";
+/** Quand : écran titre, une sauvegarde existe. Bouton principal. */
+export const TITLE_CONTINUE = "Continuer";
+/** Quand : écran titre, une sauvegarde existe. Second bouton : repartir de zéro. */
+export const TITLE_NEW_GAME = "Nouvelle partie";
+/** Quand : après un premier tap sur « Nouvelle partie ». Le bouton change de libellé ; un second tap efface la partie. */
+export const TITLE_NEW_GAME_CONFIRM = "Effacer la partie ? Touche encore";

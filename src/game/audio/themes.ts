@@ -24,6 +24,7 @@ export type ThemeId =
   | "audun"
   | "soller"
   | "moselle"
+  | "titre"
   | "fin";
 
 export interface Voice {
@@ -464,6 +465,20 @@ export const THEMES: Record<ThemeId, Theme> = {
       { inst: "bass", pat: GUILIS_BASS, gain: 0.9 },
       { inst: "pad", pat: GUILIS_PAD, gain: 0.7 },
       { inst: "perc", pat: "k . h . s . h .", gain: 0.45 }
+    ]
+  },
+  // Écran titre : la mélodie des Guilis, plus lente, aux cloches, sans percussions (nuit calme)
+  titre: {
+    id: "titre",
+    bpm: 60,
+    stepsPerBar: 8,
+    bars: 8,
+    loop: true,
+    combatRoot: "c3",
+    voices: [
+      { inst: "bell", pat: GUILIS_LEAD, core: true, gain: 0.9 },
+      { inst: "pad", pat: GUILIS_PAD, gain: 0.8 },
+      { inst: "bass", pat: GUILIS_BASS, gain: 0.7 }
     ]
   },
   fin: {

@@ -13,9 +13,6 @@
  * Rangement : une section par quête, dans l'ordre de l'histoire. Les quêtes
  * « Cap sur … » sont les voyages de Poulpette (voir aussi les fichiers par
  * carte pour les dialogues).
- *
- * TODO(narrative) : titres et libellés des étapes de « Cap sur DLR »,
- * « Cap sur Audun-le-Tiche » et « Cap sur Majorque » sont provisoires, à relire.
  */
 
 // ###########################################################################
@@ -147,8 +144,6 @@ export const QUEST_MOSELLE_NEXT_HOUSE = "Entre dans la maison, au bout du chemin
 // ###########################################################################
 // QUÊTES FACULTATIVES — commerces d'Audun-le-Tiche et de Port de Sóller
 // ###########################################################################
-
-// TODO(narrative) : titres et libellés provisoires, à relire.
 
 export const QUEST_BOULANGERIE_TITLE = "Les mirabelles de la Boulangère (facultatif)";
 /** Étape : rapporter les mirabelles. `have` = dans le Sac, `target` = à rapporter. */

@@ -41,7 +41,8 @@ import {
   loadDebugFlags,
   saveDebugFlags,
   signalSaveChanged,
-  type DebugFlags
+  type DebugFlags,
+  type TitreMode
 } from "../game/debug";
 import { Audio, type SoundId } from "../game/audio";
 import type { ThemeId } from "../game/audio/themes";
@@ -286,6 +287,7 @@ const MUSIC_THEMES: [ThemeId, string][] = [
   ["audun", "Audun"],
   ["soller", "Sóller"],
   ["moselle", "Moselle"],
+  ["titre", "Écran titre"],
   ["fin", "Fin"]
 ];
 let musicInterior = false;
@@ -1991,6 +1993,13 @@ function cheatsCard(): HTMLElement {
     h("div", { className: "label", style: "margin-top:10px" }, h("b", {}, "Affichage")),
     toggleRow("Hitbox et collisions", flags.hitboxes, (v) => setFlag("hitboxes", v), "Rouge : solide · jaune : portail · orange : monstres et leur détection · vert : ressources"),
     toggleRow("Infos à l'écran", flags.overlay, (v) => setFlag("overlay", v), "FPS, carte, tuile, position, monstres, densité d'écran"),
+    selectRow(
+      "Écran titre",
+      [["auto", "Auto (caché si navigateur automatisé)"], ["force", "Toujours affiché"], ["skip", "Jamais affiché"]] as Array<[TitreMode, string]>,
+      flags.titre,
+      (v) => setFlag("titre", v),
+      "L'adresse ?titre l'affiche aussi, même sous automatisation"
+    ),
     buttons(
       btn("Tout désactiver", () => {
         flags = { ...DEBUG_DEFAULTS };

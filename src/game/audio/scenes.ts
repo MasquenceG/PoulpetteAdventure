@@ -48,5 +48,8 @@ export const MAP_MUSIC: Record<MapId, MusicScene> = {
   salleDeBain: inn("moselle")
 };
 
+/** L'écran titre : mélodie des Guilis, lente et aux cloches. */
+export const TITRE_SCENE: MusicScene = { theme: "titre", interior: false };
+
 /** L'écran « Fin » : le thème des Guilis, complet et résolu. */
 export const FIN_SCENE: MusicScene = { theme: "fin", interior: false };

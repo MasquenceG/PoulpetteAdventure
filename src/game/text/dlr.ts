@@ -6,9 +6,7 @@
  * les Kehrbots et les Chariots fous), les objets du labo, la clé sur la table de
  * pique-nique, l'AirBnb humide et le PC de chatChoux, puis le bus vers Audun-le-Tiche.
  *
- * TODO(narrative) : l'utilisateur n'a écrit AUCUN dialogue pour DLR (retirés du
- * brouillon). Toutes les répliques de ce fichier sont des textes minimaux
- * FONCTIONNELS, à réécrire par le narrative-designer. Christof parle anglais :
+ * Textes validés par l'utilisateur le 17/10/2026. Christof parle anglais :
  * le jeu reste en français, ses répliques portent le marqueur discret
  * « (en anglais) ». Le « Dou you no ife chatChoux ize ici ? » de Poulpette est
  * un gag voulu par l'utilisateur : à garder tel quel.

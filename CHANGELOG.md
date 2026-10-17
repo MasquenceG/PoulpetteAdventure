@@ -9,6 +9,26 @@ adapté à un projet solo : date, branche/PR, résumé.
 <!-- La prochaine entrée en cours de préparation va ici, ajoutée par le skill
      end-session au moment de l'ouverture de la PR. -->
 
+### 2026-10-17 — branche `claude/ecran-titre` : validation, documentation remise à jour, écran titre
+
+- Validation par l'utilisateur (17/10/2026) de tous les textes actuels, de tous
+  les visuels et du test sur le téléphone cible : sortie de l'Alpha/Beta vers la
+  1.0, après son test de l'écran titre sur staging.
+- Marqueurs `TODO(narrative)` et mentions « provisoire / à relire » retirés des
+  commentaires (`src/game/text/*.ts`, `LISEZ-MOI.md`, `InventoryPanel.ts`) ;
+  aucun texte affiché modifié.
+- Documentation remise à jour : CLAUDE.md (état du projet, mentions « en attente
+  de l'avis » remplacées par « validé », passages périmés corrigés), ROADMAP.md
+  (cases cochées, section 1.0), README.md, GAME_DESIGN.md (textes validés).
+- Bouton « installe-moi » PWA abandonné (n'est plus à faire).
+- Écran titre (`ui/TitleScreen.ts`) : Jouer / Continuer, Nouvelle partie à
+  confirmation en deux temps (annulation auto après 4 s), thème musical `titre`
+  démarré au premier tap, jeu en pause, `?titre` et réglage « Écran titre » de
+  `/debug`, sauté sous navigateur automatisé, sauvegarde inchangée (14). Test :
+  `scripts/smoke_ecran_titre.mjs`. Fond, logo et étoile restent à dessiner.
+- `verif_textes` : la réplique de Petit-Choupisson (`luxembourg.ts`, 128 car.,
+  retouchée et validée par l'utilisateur) est ajoutée aux phrases longues connues.
+
 ### 2026-10-16 — branche `claude/avant-plan-cartes` : l'avant-plan 2.5D sur toutes les cartes extérieures
 
 - Poulpette passe derrière les toits, façades, arbres et palmiers sur l'île des

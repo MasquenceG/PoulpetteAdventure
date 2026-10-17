@@ -659,7 +659,7 @@ Cinquième carte du jeu, suite du point de choix ouvert à la Gare centrale de
 Luxembourg-Ville (voir section 6). Poulpette y arrive en bus, à la recherche
 de chatChoux. Aussi grande que Normandie (60×44 tuiles).
 
-✅ **Implémenté avec des placeholders (aucun sprite, dialogues provisoires marqués `TODO(narrative)` dans le code).** Tout ce qui
+✅ **Implémenté (textes validés le 17/10/2026).** Tout ce qui
 suit est écrit d'après la version de l'utilisateur (`brouillon-histoire.md`,
 section « DLR (Allemagne) »). Ce qui est marqué *(proposition)* est une idée
 du `narrative-designer` que l'utilisateur a gardée telle quelle : elle reste à
@@ -1397,7 +1397,7 @@ au Rotomagus, c'est une **quête suivie dans le Sac**
 ### Cap sur DLR
 
 Suite directe de « Cap sur le Luxembourg » : Poulpette part pour
-l'Allemagne, sur la piste de chatChoux. ✅ **Implémentée avec des placeholders** (`SaveData.quests.capDlr`, dialogues provisoires marqués `TODO(narrative)` dans `Game.ts`) ; Enchaînement d'après la version de l'utilisateur
+l'Allemagne, sur la piste de chatChoux. ✅ **Implémentée** (`SaveData.quests.capDlr`, textes validés le 17/10/2026) ; Enchaînement d'après la version de l'utilisateur
 (`brouillon-histoire.md`) ; **dialogues non écrits** (retirés par
 l'utilisateur), à demander au `narrative-designer` le moment venu. Le **nom
 de la quête** (« Cap sur DLR », dans la lignée de « Cap sur le
@@ -1452,7 +1452,7 @@ changer ; détail dans ROADMAP.md, section DLR) :
 - L'AirBnb humide (clé de la table de pique-nique, puis PC) est hors quête.
 - Christof : répliques en français avec le marqueur « (en anglais) » ;
   Poulpette dit « Dou you no ife chatChoux ize ici ? » (gag voulu). Tous les
-  textes de DLR sont provisoires (`TODO(narrative)`).
+  textes de DLR sont validés (17/10/2026).
 - Carte du monde : le trait de bus Luxembourg → DLR suit la route peinte
   (Luxembourg-Ville en (510, 300), DLR en (637, 288) dans le fond) ; DLR est
   visible et joignable de partout dès qu'elle est débloquée (voir section 5).
@@ -1499,10 +1499,10 @@ courses, quartier tranquille — sont **rejetées** et supprimées).
 ### Commerces facultatifs : « O PÉTRIN D'AUDUN » et « Gelats Sóller »
 
 Deux petits contenus **hors histoire** (aucune incidence sur les cinq quêtes
-« Cap sur… »), validés par l'utilisateur le 10 octobre 2026. ✅ **Implémentés
-en placeholders** (`BoulangerieAudunInterior.ts`, `Audun.ts`, `Soller.ts`,
+« Cap sur… »), validés par l'utilisateur le 10 octobre 2026. ✅ **Implémentés**
+(`BoulangerieAudunInterior.ts`, `Audun.ts`, `Soller.ts`,
 `Game.ts::talkToBoulangere` / `talkToGlacier` / `countCommerceKill`,
-`SAVE_VERSION` 14). Tous les textes sont provisoires (`TODO(narrative)`).
+`SAVE_VERSION` 14). Tous les textes sont validés (17/10/2026).
 
 **La boulangerie d'Audun-le-Tiche — « O PÉTRIN D'AUDUN »**
 - La **Boulangère** n'a plus de mirabelles à cause des Guêpes de mirabelle.
@@ -1647,7 +1647,7 @@ d'un « bloup ! ». Voix validée.)
 
 Les six objets légendaires de Poulpette s'installent dans la maison de
 chatChoux et Choupisson (demande de l'utilisateur, 10/10/2026, répliques
-provisoires `TODO(narrative)`). Tant qu'un objet n'est pas posé, son
+validées le 17/10/2026). Tant qu'un objet n'est pas posé, son
 emplacement montre une silhouette noire et un « ? » ; objet dans le Sac, un tap
 lance un fondu au noir puis l'objet prend sa place (il quitte le Sac). Posé, un
 tap donne une courte réplique de Poulpette. Aucune pièce nouvelle : la cuisine
@@ -2007,7 +2007,7 @@ portes, du bus et de la boîte aux lettres.
 - **Gag de la Serveuse** : paëlla prise, la Serveuse s'écrie (3 répliques),
   fondu et retour devant le restaurant, paëlla gardée ; la Serveuse rassure
   si Poulpette lui reparle.
-- Textes provisoires (`TODO(narrative)`) hors dialogues de la doc : accueil de
+- Textes hors dialogues de la doc (validés le 17/10/2026) : accueil de
   la Serveuse, caisse et jardinerie du Carrefour, annonce du bus vers Majorque,
   fin provisoire. XP : 15 (lettre), 25 (Bébé-Poulpette).
 

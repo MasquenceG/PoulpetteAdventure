@@ -43,7 +43,14 @@ export interface DebugFlags {
   hitboxes: boolean;
   /** Affiche FPS, carte, position et tuile en haut de l'écran. */
   overlay: boolean;
+  /**
+   * Écran titre : « auto » (affiché, sauf navigateur automatisé), « force »
+   * (même automatisé), « skip » (jamais). L'adresse `?titre` le force aussi.
+   */
+  titre: TitreMode;
 }
+
+export type TitreMode = "auto" | "force" | "skip";
 
 export const DEBUG_DEFAULTS: Readonly<DebugFlags> = {
   god: false,
@@ -53,7 +60,8 @@ export const DEBUG_DEFAULTS: Readonly<DebugFlags> = {
   noDashCooldown: false,
   speed: 1,
   hitboxes: false,
-  overlay: false
+  overlay: false,
+  titre: "auto"
 };
 
 export const SPEED_MIN = 0.5;
@@ -72,6 +80,7 @@ export function loadDebugFlags(): DebugFlags {
     flags.noDashCooldown = data.noDashCooldown === true;
     flags.hitboxes = data.hitboxes === true;
     flags.overlay = data.overlay === true;
+    if (data.titre === "force" || data.titre === "skip") flags.titre = data.titre;
     const speed = data.speed;
     if (typeof speed === "number" && Number.isFinite(speed)) {
       flags.speed = Math.min(SPEED_MAX, Math.max(SPEED_MIN, speed));

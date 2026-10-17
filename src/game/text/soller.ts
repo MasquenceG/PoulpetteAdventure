@@ -6,8 +6,8 @@
  * gag de la Serveuse, puis les retrouvailles avec Bébé-Poulpette dans la
  * chambre 44 (qui enchaînent sur la dernière carte, la Moselle).
  *
- * Dialogues FINAUX de GAME_DESIGN.md section 6, sauf les textes marqués
- * TODO(narrative), provisoires.
+ * Dialogues FINAUX de GAME_DESIGN.md section 6 (textes validés par
+ * l'utilisateur le 17/10/2026).
  *
  * RÈGLES (voir LISEZ-MOI.md) : une réplique = une chaîne, au plus 120
  * caractères ; apostrophes typographiques et guillemets « » à conserver ;
@@ -56,9 +56,9 @@ export const SOLLER_ARRIVAL = ["Oh ! Quelle belle endroit ! Ici, je me sens bien
 
 /** Titre de la boîte de dialogue de la table de la paëlla. */
 export const TITLE_TABLE = "La table";
-/** Quand : première fois que Poulpette tape la table. Elle prend la paëlla, PUIS la Serveuse s'écrie (SERVEUSE_FIRST). TODO(narrative) : texte provisoire. */
+/** Quand : première fois que Poulpette tape la table. Elle prend la paëlla, PUIS la Serveuse s'écrie (SERVEUSE_FIRST). */
 export const PAELLA_FOUND = ["Sur la table, une énorme paëlla de poulet fume encore. Poulpette la prend, tout doucement."];
-/** Quand : la paëlla est déjà dans le sac. TODO(narrative) : texte provisoire. */
+/** Quand : la paëlla est déjà dans le sac. */
 export const PAELLA_REPEAT = ["La table est vide : Poulpette a déjà pris la paëlla de poulet."];
 
 // ###########################################################################
@@ -76,7 +76,7 @@ export const SERVEUSE_FIRST = [
 ];
 /** Quand : tap sur la Serveuse alors que la paëlla est déjà dans le sac. */
 export const SERVEUSE_BACK = ["Serveuse : Je plaisantais, petite pieuvre !"];
-/** Quand : tap sur la Serveuse sans avoir pris la paëlla. TODO(narrative) : texte provisoire. */
+/** Quand : tap sur la Serveuse sans avoir pris la paëlla. */
 export const SERVEUSE_HELLO = ["Serveuse : Une ... pieuvre ?"];
 
 // === Bébé-Poulpette (Chambre 44) ===
@@ -93,7 +93,7 @@ export const BEBE_POULPETTE_LINES = [
 
 // === Glacier (stand « Gelats Sóller », quête facultative des Touristes) ===
 
-// TODO(narrative) : tous les textes du Glacier sont provisoires (contenu facultatif ajouté hors histoire).
+// Contenu facultatif ajouté hors histoire.
 
 /** Quand : première conversation (quête pas commencée). La quête facultative démarre à la fin. */
 export const GLACIER_INTRO = [

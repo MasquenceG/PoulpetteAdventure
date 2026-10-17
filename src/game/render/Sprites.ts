@@ -351,7 +351,13 @@ export const SPRITES = {
   // Mini-Poulpette dédiée à la carte du monde (24×24, bas ligne 21, 4 frames
   // de respiration) ; sans elle, `WorldMapPanel` retombe sur `poulpette_idle`
   // à 1:1 (jamais réduite).
-  map_poulpette: S("map_poulpette.png", 4, 24, 24, 24, 24)
+  map_poulpette: S("map_poulpette.png", 4, 24, 24, 24, 24),
+  // Écran titre (assets-src/ui/titre/README.md) : pixels d'interface, posés
+  // par `TitleScreen` (fond en « cover » à échelle entière, logo, étoiles).
+  // Non livrés : l'écran titre garde ses placeholders.
+  ui_titre_fond: S("ui_titre_fond.png", 1, 896, 416), // fond marin étoilé + île des Guilis
+  ui_titre_logo: S("ui_titre_logo.png", 1, 320, 112), // logo « PoulpetteAdventure »
+  ui_titre_etoile: S("ui_titre_etoile.png", 4, 7, 7) // étoile qui scintille (12 positions fixes)
 } as const;
 
 export type SpriteId = keyof typeof SPRITES;

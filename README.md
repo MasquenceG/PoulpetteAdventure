@@ -5,10 +5,13 @@ On y incarne **Poulpette**, une petite pieuvre blanche toute mignonne, qui appar
 **l'île des Guilis** — d'abord tutoriel, puis hub du jeu (maison à améliorer + bateau vers
 les autres cartes du monde).
 
-> **État : Alpha terminée et déployée en production** (2 septembre 2026).
-> Deux îles jouables, maison améliorable, quêtes, combat, sauvegarde migrée,
-> PWA installable — le tout encore en formes placeholder. La suite, c'est la
-> **Beta 1 : les vrais sprites** (voir [ROADMAP.md](ROADMAP.md)).
+> **État (17 octobre 2026) : tout le contenu est livré sur `staging`.** Huit
+> cartes jouables de bout en bout (jusqu'à l'écran « Fin »), quêtes, combat,
+> musique synthétisée, sauvegarde migrée, PWA, assets pixel art dessinés avec
+> Aseprite. Textes et visuels validés par l'utilisateur, jeu testé sur le
+> téléphone cible. La **1.0** sortira après le test de l'écran titre (en cours ;
+> voir [ROADMAP.md](ROADMAP.md)). La production (`main`) est encore à la
+> version Alpha.
 
 ## Caractéristiques
 
@@ -19,10 +22,9 @@ les autres cartes du monde).
 - 📴 **100 % hors ligne** : PWA installable, la progression est sauvegardée dans le
   navigateur (localStorage) avec un système de **migrations de sauvegarde** pour les
   futures mises à jour.
-- 🟦 **Alpha** : aucun asset graphique, uniquement des formes placeholder (carrés
-  et ronds). Le moteur sait déjà afficher des sprites : dès qu'une planche est
-  déclarée dans `public/assets/assets.json`, elle remplace son placeholder sans
-  la moindre modification de code.
+- 🎨 **Assets** : pixel art dessiné avec Aseprite. Dès qu'une planche est déclarée
+  dans `public/assets/assets.json`, elle remplace son placeholder sans la
+  moindre modification de code (repli automatique sur les formes placeholder).
 
 ## Stack technique
 
@@ -50,6 +52,10 @@ lancent dans un conteneur, par exemple
 
 Pour tester sur mobile : lancer `npm run dev -- --host` puis ouvrir
 `http://<ip-du-pc>:5173` dans Chrome Android (même réseau Wi-Fi).
+
+L'**écran titre** s'affiche au lancement ; il est sauté sous navigateur
+automatisé (tests), sauf avec `?titre` dans l'URL. La page `/debug` permet de
+régler son affichage (auto / toujours / jamais).
 
 ## Déploiement
 

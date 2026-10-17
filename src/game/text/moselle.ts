@@ -82,7 +82,6 @@ export const MOSELLE_CAR_TEXT: Record<MoselleCarId, { title: string; first: stri
 // === Les objets légendaires installés dans la maison ===
 // Chaque objet du Sac se pose sur son emplacement (silhouette noire + « ? »)
 // avec un fondu au noir. Une fois posé, un tap = une courte réplique.
-// TODO(narrative) : toutes ces répliques sont provisoires.
 
 /** Quand : tap sur une silhouette alors que l'objet n'est pas dans le Sac (bandeau, aucun blocage). */
 export const MAISON_OBJET_MANQUANT = "Il manque quelque chose, ici…";
@@ -183,6 +182,5 @@ export const FIN_TAP_HINT = "toucher pour fermer";
 
 /**
  * Quand : juste après le fondu qui amène Poulpette de la chambre 44 à la Moselle.
- * TODO(narrative) : indice d'arrivée provisoire, la doc n'écrit aucun texte pour l'arrivée.
  */
 export const MOSELLE_ARRIVEE_INDICE = "Enfin ! Je les ai trouvés !";

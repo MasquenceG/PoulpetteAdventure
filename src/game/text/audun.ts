@@ -7,8 +7,8 @@
  * (boîtes aux lettres, ascenseur en panne, lettre de l'hôtel de Majorque), le
  * Carrefour (plant de tomate cerise), puis le bus vers Majorque.
  *
- * Dialogues FINAUX de GAME_DESIGN.md section 6, sauf les textes marqués
- * TODO(narrative), provisoires.
+ * Dialogues FINAUX de GAME_DESIGN.md section 6 (textes validés par
+ * l'utilisateur le 17/10/2026).
  *
  * RÈGLES (voir LISEZ-MOI.md) : une réplique = une chaîne, au plus 120
  * caractères ; apostrophes typographiques et guillemets « » à conserver ;
@@ -99,7 +99,7 @@ export const CARREFOUR_CASH = ["La caisse est vide : pas un caissier à l'horizo
 
 /**
  * Quand : Poulpette monte dans le bus d'Audun-le-Tiche une fois la lettre lue (étape 3). Titre : TITLE_BUS (interface.ts).
- * TODO(narrative) : texte provisoire (la doc ne l'écrit pas), calqué sur AUDUN_DEPART (dlr.ts).
+ * Texte calqué sur AUDUN_DEPART (dlr.ts).
  */
 export const MAJORQUE_DEPART = ["Poulpette remonte dans le bus, direction Majorque."];
 
@@ -130,7 +130,7 @@ export const PROPRIETAIRE_AFTER = [
 // BOULANGÈRE (« O PÉTRIN D'AUDUN », quête facultative des mirabelles)
 // ###########################################################################
 
-// TODO(narrative) : tous les textes de la boulangerie sont provisoires (contenu facultatif ajouté hors histoire).
+// Contenu facultatif ajouté hors histoire.
 
 /** Quand : première conversation (quête pas commencée). La quête facultative démarre à la fin. */
 export const BOULANGERE_INTRO = [

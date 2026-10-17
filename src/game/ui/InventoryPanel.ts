@@ -258,7 +258,6 @@ const QUEST_DEFS: QuestDef[] = [
     key: (s) => stageCode(s.capLuxembourg.stage) * 100 + s.capLuxembourg.step
   },
   {
-    // TODO(narrative) : titre et libellés des étapes provisoires, à réécrire (dans text/quetes.ts).
     title: Q.QUEST_DLR_TITLE,
     visible: (s) => s.capDlr.stage !== "none",
     // Le jeu passe le stage à "done" à la première arrivée à Audun-le-Tiche.
@@ -283,7 +282,6 @@ const QUEST_DEFS: QuestDef[] = [
     key: (s) => stageCode(s.capDlr.stage) * 10000 + s.capDlr.step * 100 + s.capDlr.kehrbots * 10 + s.capDlr.chariots
   },
   {
-    // TODO(narrative) : libellés des étapes provisoires, à relire (dans text/quetes.ts).
     title: Q.QUEST_AUDUN_TITLE,
     visible: (s) => s.capAudun.stage !== "none",
     finished: (s) => s.capAudun.stage === "done",
@@ -303,7 +301,6 @@ const QUEST_DEFS: QuestDef[] = [
     key: (s) => stageCode(s.capAudun.stage) * 100 + s.capAudun.step
   },
   {
-    // TODO(narrative) : libellés des étapes provisoires, à relire (dans text/quetes.ts).
     title: Q.QUEST_MAJORQUE_TITLE,
     visible: (s) => s.capMajorque.stage !== "none",
     finished: (s) => s.capMajorque.stage === "done",

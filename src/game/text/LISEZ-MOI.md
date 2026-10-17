@@ -92,8 +92,8 @@ export const MARMOTTE_VOYAGE_PROGRESS = [
 - **Dialogues de la Moselle (fin)** : ils sont copiés mot pour mot de
   `GAME_DESIGN.md` (le test `smoke_moselle.mjs` le vérifie). Les changer ici, c'est
   aussi les changer là-bas.
-- **`TODO(narrative)`** : texte provisoire, à réécrire en priorité (DLR, certains
-  libellés de quêtes).
+- **Textes validés** : tous les textes actuels ont été validés par l'utilisateur
+  le 17/10/2026 ; plus aucun texte n'est provisoire.
 
 ## Ce qui n'est pas dans ce dossier (volontairement)
 

@@ -42,7 +42,8 @@ const LONGUES_CONNUES = [
   "Un grand jeune homme aux cheveux foncés lève", // normandie.ts, GEOFFREY_INTRO
   "Un tableau blanc plein de formules", // dlr.ts, LABO_PROP_TEXT.tableau
   "Christof éclate de rire.", // dlr.ts, CHRISTOF_INTRO
-  "Anaelle, c'est chatChoux !" // dlr.ts, CHRISTOF_TURN_IN
+  "Anaelle, c'est chatChoux !", // dlr.ts, CHRISTOF_TURN_IN
+  "« Poulpette ?! Ça alors ! Je reviens tout juste de DLR" // luxembourg.ts, PETIT_CHOUPISSON_INTRO (retouché et validé par l'utilisateur le 17/10/2026)
 ];
 
 // --- petit analyseur lexical : chaînes, modèles ${…}, commentaires, parenthèses ---

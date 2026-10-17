@@ -71,7 +71,8 @@ import {
   uiLen
 } from "./ui/UiPixels";
 import { Audio } from "./audio";
-import { FIN_SCENE, MAP_MUSIC } from "./audio/scenes";
+import { FIN_SCENE, MAP_MUSIC, TITRE_SCENE } from "./audio/scenes";
+import { TitleScreen } from "./ui/TitleScreen";
 import { AvantPlan } from "./render/AvantPlan";
 import { SPRITES, SpriteBank, type SpriteId } from "./render/Sprites";
 import { CutoutBank } from "./render/CutoutBank";
@@ -313,6 +314,8 @@ import {
 } from "./text";
 
 const FIXED_DT = 1 / 60;
+/** Clé de sessionStorage : le prochain démarrage saute l'écran titre (nouvelle partie, rechargement technique). */
+const SKIP_TITLE_KEY = "poulpette_skip_titre";
 /** Durée totale d'un fondu de transition (s), moitié pour assombrir, moitié pour éclaircir. */
 const FADE_DURATION = 0.9;
 const FADE_HALF = FADE_DURATION / 2;
@@ -611,6 +614,10 @@ export class Game {
    * d'une sauvegarde. `at` = instant (`elapsed`) de son ouverture.
    */
   private endScreen: { open: boolean; at: number } = { open: false, at: 0 };
+  /** Écran titre : le jeu est en pause tant qu'il est ouvert (voir `titleWanted`). */
+  private readonly title = new TitleScreen();
+  /** Les planches déclarées sont chargées (ou ont échoué) : l'écran titre peut s'afficher. */
+  private spritesLoaded = false;
   private houseLevel = 1;
   private talkedTo = new Set<string>();
   private seenSkillToast = false;
@@ -755,6 +762,13 @@ export class Game {
     // y compris pour une sauvegarde qui l'a déjà vue.
     if (this.capMoselle.step >= 2) this.maps.moselle.unlockBus();
     this.enterMap(this.currentMapId, null, false);
+    // Écran titre : après enterMap (qui a réglé la musique de la carte). Le
+    // thème du titre ne démarre qu'au premier geste (le contexte audio n'existe
+    // pas avant : `Audio.setScene` retient la scène).
+    if (Game.titleWanted()) {
+      this.title.show(save !== null);
+      this.audio.setScene(TITRE_SCENE);
+    }
 
     this.controls = new TouchControls(canvas);
     this.controls.onAttack = () => this.handleAttack();
@@ -785,6 +799,7 @@ export class Game {
     // Précharge les planches livrées ; sans elles, le jeu reste en placeholders.
     // Les pantins réutilisent le registre déjà lu par le banc de sprites.
     void this.sprites.load().then(() => {
+      this.spritesLoaded = true;
       void this.cutouts.load(CUTOUT_RIGS, this.sprites.delivered).then(() => {
         this.player.attachCutouts(this.cutouts);
       });
@@ -827,7 +842,59 @@ export class Game {
   private reloadFromStorage(): void {
     if (this.reloading) return;
     this.reloading = true;
+    // Rechargement technique (/debug, retour arrière) : pas de retour au titre
+    Game.setSkipTitle();
     location.reload();
+  }
+
+  private static setSkipTitle(): void {
+    try {
+      sessionStorage.setItem(SKIP_TITLE_KEY, "1");
+    } catch {
+      // Stockage de session indisponible : l'écran titre réapparaîtra, sans gravité.
+    }
+  }
+
+  /**
+   * Faut-il montrer l'écran titre ? Dans l'ordre : un rechargement voulu
+   * (nouvelle partie, /debug) le saute une fois ; `?titre` l'impose ; le
+   * réglage /debug « Toujours / Jamais » ; un navigateur automatisé
+   * (`navigator.webdriver`, jamais un vrai joueur) le saute, ce qui laisse les
+   * tests de fumée jouer tout de suite avec leur sauvegarde injectée.
+   */
+  private static titleWanted(): boolean {
+    try {
+      if (sessionStorage.getItem(SKIP_TITLE_KEY)) {
+        sessionStorage.removeItem(SKIP_TITLE_KEY);
+        return false;
+      }
+    } catch {
+      // ignoré
+    }
+    if (new URLSearchParams(location.search).has("titre")) return true;
+    if (DEBUG.titre === "force") return true;
+    if (DEBUG.titre === "skip") return false;
+    return !navigator.webdriver;
+  }
+
+  /** Tap sur l'écran titre : démarrer (fondu), ou effacer la partie (confirmée) et repartir à neuf. */
+  private handleTitleTap(sx: number, sy: number): void {
+    const action = this.title.tap(sx, sy);
+    if (action === "play") {
+      this.audio.play("ui");
+      this.startFade(() => {
+        this.title.open = false;
+        this.audio.setScene(MAP_MUSIC[this.currentMapId]);
+      });
+    } else if (action === "newGame") {
+      this.audio.play("ui");
+      this.reloading = true; // plus aucune écriture : la partie est effacée
+      this.saveManager.clear();
+      Game.setSkipTitle();
+      location.reload();
+    } else if (this.title.confirmingNewGame) {
+      this.audio.play("ui");
+    }
   }
 
   /** Taps répétés sur le numéro de version : ouvre la page /debug. */
@@ -887,6 +954,8 @@ export class Game {
   }
 
   private saveNow(): void {
+    // Écran titre : la partie en mémoire n'est que la sauvegarde relue, rien à écrire
+    if (this.title.open) return;
     this.saveDirty = false;
     if (this.reloading) return;
     // /debug a écrit la sauvegarde et l'événement `storage` n'est pas encore
@@ -1528,6 +1597,7 @@ export class Game {
 
   get paused(): boolean {
     return (
+      this.title.open ||
       this.dialogue.open ||
       this.inventoryPanel.open ||
       this.worldMap.open ||
@@ -1539,7 +1609,7 @@ export class Game {
   }
 
   private toggleInventory(): void {
-    if (this.dialogue.open || this.worldMap.open || this.housePanel.open || this.endScreen.open || this.fade > 0 || this.sleep > 0) return;
+    if (this.title.open || this.dialogue.open || this.worldMap.open || this.housePanel.open || this.endScreen.open || this.fade > 0 || this.sleep > 0) return;
     this.inventoryPanel.toggle();
     this.audio.play("ui");
     if (this.inventoryPanel.open) this.controls.inventoryBadge = false;
@@ -1555,6 +1625,10 @@ export class Game {
 
   private handleTap(sx: number, sy: number): void {
     if (this.fade > 0 || this.sleep > 0) return;
+    if (this.title.open) {
+      this.handleTitleTap(sx, sy);
+      return;
+    }
     if (this.endScreen.open) {
       // L'écran « Fin » se ferme d'un tap, une fois le mot bien apparu : Poulpette reste libre dans le salon.
       if (this.elapsed - this.endScreen.at >= FIN_TAP_DELAY) {
@@ -2624,10 +2698,20 @@ export class Game {
   }
 
   private update(dt: number): void {
+    // Écran titre : seul son horloge avance (le monde, l'horloge de jeu, les
+    // minuteurs et l'autosave sont gelés). Pendant le fondu de démarrage
+    // (`fade > 0`) on retombe dans le chemin normal, qui gère le fondu.
+    if (this.title.open) {
+      this.title.update(dt);
+      if (this.fade <= 0) {
+        this.controls.inputMode = "panel";
+        return;
+      }
+    }
     this.elapsed += dt;
     // Renseigné à chaque tick, y compris en pause : un panneau ouvert doit
     // recevoir tous les taps, boutons du HUD compris.
-    this.controls.inputMode = this.dialogue.open || this.worldMap.open || this.housePanel.open || this.endScreen.open || this.fade > 0 || this.sleep > 0
+    this.controls.inputMode = this.title.open || this.dialogue.open || this.worldMap.open || this.housePanel.open || this.endScreen.open || this.fade > 0 || this.sleep > 0
       ? "panel"
       : this.inventoryPanel.open
         ? "inventory"
@@ -3187,6 +3271,13 @@ export class Game {
 
   private render(): void {
     const ctx = this.ctx;
+    if (this.title.open) {
+      // Écran titre : plein écran, le monde n'est pas dessiné (pause). `ready`
+      // attend les planches (3 s au plus, si le réseau traîne).
+      this.title.draw(ctx, this.width, this.height, this.sprites, this.spritesLoaded || this.title.t > 3, GAME_VERSION);
+      this.drawFade(ctx);
+      return;
+    }
     // Fond uni seulement si la carte peinte ne couvre pas tout l'écran : une
     // passe plein écran de moins par image (compte à 3x sur mobile).
     if (!this.paintedMapCoversView()) {
@@ -3261,15 +3352,7 @@ export class Game {
     this.worldMap.draw(ctx, this.width, this.height, this.scale, this.sprites);
     this.dialogue.draw(ctx, this.width, this.height, this.sprites);
 
-    // Fondu de transition : transparent -> noir (la carte bascule au plus
-    // sombre) -> transparent. Un seul aller-retour, jamais deux.
-    if (this.fade > 0) {
-      const alpha = this.fade > FADE_HALF
-        ? (FADE_DURATION - this.fade) / FADE_HALF // on assombrit
-        : this.fade / FADE_HALF; // on éclaircit
-      ctx.fillStyle = `rgba(0,0,0,${Math.min(1, alpha)})`;
-      ctx.fillRect(0, 0, this.width, this.height);
-    }
+    this.drawFade(ctx);
 
     // Sieste : fondu bleu nuit (jamais tout à fait opaque, Poulpette reste
     // visible) qui monte puis redescend, pour montrer qu'elle dort.
@@ -3282,6 +3365,19 @@ export class Game {
     }
 
     if (this.endScreen.open) this.drawEndScreen(ctx);
+  }
+
+  /**
+   * Fondu de transition : transparent -> noir (la carte bascule au plus
+   * sombre) -> transparent. Un seul aller-retour, jamais deux.
+   */
+  private drawFade(ctx: CanvasRenderingContext2D): void {
+    if (this.fade <= 0) return;
+    const alpha = this.fade > FADE_HALF
+      ? (FADE_DURATION - this.fade) / FADE_HALF // on assombrit
+      : this.fade / FADE_HALF; // on éclaircit
+    ctx.fillStyle = `rgba(0,0,0,${Math.min(1, alpha)})`;
+    ctx.fillRect(0, 0, this.width, this.height);
   }
 
   /**
