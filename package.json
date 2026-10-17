@@ -1,7 +1,7 @@
 {
   "name": "poulpette-adventure",
   "private": true,
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "PoulpetteAdventure — RPG temps réel en pixel art, PWA mobile hors ligne",
   "type": "module",
   "scripts": {

@@ -19,14 +19,16 @@ commerces facultatifs, l'avant-plan 2.5D et l'écran titre. L'utilisateur a
 **validé** tous les textes, tous les visuels et l'écran titre, et le jeu a été
 testé sur le téléphone cible. `main` a été avancé sur `staging` par `git-ops`
 (production = 1.0 ; la production n'avait que de nouveaux joueurs, aucune
-sauvegarde ancienne à ménager au-delà des migrations).
+sauvegarde ancienne à ménager au-delà des migrations). Depuis, le projet
+suit **git flow sans PR** (voir « Versionnage et git flow »).
 
 | Repère | Valeur |
 | --- | --- |
-| `GAME_VERSION` (`src/game/constants.ts`) | `1.0.0` |
+| `GAME_VERSION` (`src/game/constants.ts`) | `1.0.0` (ne change que dans une release) |
 | `SAVE_VERSION` (`src/game/save/SaveManager.ts`) | `14` |
-| Production (`main`) | = `staging` à la sortie de la 1.0 (voir CHANGELOG.md) |
-| Prochaine étape | Après la 1.0 : Beta 2 et suite (voir ROADMAP.md, itération 4) |
+| Production (`main`) | tag `v1.0.0` (commit `a52c9f4`) |
+| Développement (`staging` = develop) | testé par l'utilisateur sur l'environnement staging |
+| Prochaine étape | Beta 2 et suite, au gré de l'utilisateur (voir ROADMAP.md, itération 4) |
 
 ## Commandes
 
@@ -74,31 +76,70 @@ dans un conteneur (`docker run --rm -v "${PWD}:/app" -w /app node:20-slim sh -c 
    synthétisés (WebAudio), jamais chargés depuis un fichier.
 4. **Performance mobile** : pas d'allocations dans la boucle de rendu, culling des
    tuiles, cible 60 fps sur Android milieu de gamme.
-5. **Déploiement** : branche `staging` → environnement staging de la SWA
-   `swa-poulpetteadventure` ; branche `main` → production, uniquement sur demande
-   explicite de l'utilisateur. Toujours staging d'abord.
+5. **Déploiement** : branche `staging` (develop) → environnement staging de la
+   SWA `swa-poulpetteadventure` ; branche `main` → production, **uniquement par
+   une release ou un hotfix sur demande explicite de l'utilisateur** (skill
+   `release`). Toujours staging d'abord.
 6. Textes du jeu et docs en français ; identifiants de code en anglais. Les
    textes affichés vivent dans `src/game/text/` (voir « Architecture »), jamais
    en dur dans le code.
 
+## Versionnage et git flow (sans PR)
+
+**Versionnage — SemVer `MAJOR.MINOR.PATCH`.**
+- `GAME_VERSION` (`src/game/constants.ts`) est la source de vérité ; le champ
+  `"version"` de `package.json` lui est aligné. **Elles ne changent que dans une
+  branche `release/*` ou `hotfix/*`**, jamais dans une feature.
+- **MAJOR** : refonte majeure ou rupture assumée du jeu (jamais de perte de
+  sauvegarde : toute évolution de `SaveData` garde sa migration) ;
+  **MINOR** : nouveau contenu ou fonctionnalité (carte, quête, système, écran) ;
+  **PATCH** : correctifs, retouches d'assets ou de textes sans nouveauté.
+- `SAVE_VERSION` est un entier **indépendant**, incrémenté par les features qui
+  changent `SaveData` (règle 2) ; la release le cite dans le CHANGELOG.
+- Chaque version en production porte un **tag annoté `vX.Y.Z` sur `main`**
+  (actuel : `v1.0.0`). `CHANGELOG.md` : les features écrivent sous
+  `## [Non publié]` ; la release renomme cette section en `## [X.Y.Z] - date`.
+
+**Git flow — pas de PR, tout passe par l'agent `git-ops`.** Voir
+`.claude/agents/git-ops.md` pour le détail des opérations.
+
+| Branche | Rôle |
+| --- | --- |
+| `main` | Production, taguée `vX.Y.Z`, uniquement via `release/*` ou `hotfix/*` |
+| `staging` | **develop** : intégration, environnement staging, testée par l'utilisateur |
+| `feature/<nom>` | **Une par session**, depuis `staging`, fusionnée dans `staging` en `--no-ff` |
+| `release/X.Y.Z` | Depuis `staging`, sur ordre de l'utilisateur : passage de version, correctifs seulement ; fusionnée dans `main` (+ tag) puis dans `staging` |
+| `hotfix/X.Y.Z` | Depuis `main` (dernier tag) pour un correctif urgent ; fusionnée dans `main` (+ tag) puis dans `staging` |
+
+L'ancien préfixe `claude/…` est abandonné. Les merges de flux sont en
+`--no-ff` (jamais de squash) : une branche déjà intégrée se reconnaît avec
+`git branch --merged`. Jamais de commit direct sur `main`/`staging` hors des
+merges du flux, jamais de `push --force`.
+
+**Skills du projet** (`.claude/skills/`) : `/nouvelle-session` (ouvrir),
+`/fin-session` (merge dans `staging`), `/release` (release ou hotfix, sur ordre
+explicite de l'utilisateur seulement).
+
 ## Déroulé d'une session
 
-**Plus de PR** : tout le git passe par l'agent **`git-ops`** (Haiku 5.5, voir
-`.claude/agents/git-ops.md`). Lui seul crée branches et worktrees, committe,
-pousse, merge dans `staging` et fait le ménage. La session et ses agents
-(`senior-developer`, `pixel-artist`, `tech-lead`…) **ne lancent aucune commande
-git qui modifie l'état** ; la lecture seule (`status`, `diff`, `log`) est permise.
+**`git-ops` est le seul à modifier git** (Haiku 5.5, voir
+`.claude/agents/git-ops.md`) : il crée branches et worktrees, committe, pousse,
+merge, tague, fait le ménage. La session et ses agents (`senior-developer`,
+`pixel-artist`, `tech-lead`…) **ne lancent aucune commande git qui modifie
+l'état** ; la lecture seule (`status`, `diff`, `log`) est permise. L'utilisateur
+lui a donné toutes les autorisations des opérations du flux ; si le système de
+permissions de la machine refuse tout de même une commande, personne ne le
+contourne : on rapporte la commande exacte à l'utilisateur.
 
 **Un worktree par SESSION** (pas par feature) : dossier frère du dépôt
-`..\PoulpetteAdventure-<nom-de-session>`, branche `claude/<nom-de-session>`,
+`..\PoulpetteAdventure-<nom-de-session>`, branche `feature/<nom-de-session>`,
 pour toute la durée de la session ; les features s'empilent sur cette branche.
 **Tout le travail a lieu dans ce worktree, jamais dans le dossier principal**
 (qui reste sur `staging`, propre, sans travail dedans : des agents y ont déjà
 écrit par erreur des copies partielles).
 
-0. **Début de session** : demander à `git-ops` d'ouvrir la session (fetch,
-   worktree + branche depuis `origin/staging`). Jamais de commit direct sur
-   `main` ou `staging`.
+0. **Début de session** : skill `/nouvelle-session` (= `git-ops` ouvre le
+   worktree et la branche depuis `origin/staging`).
 1. **Travailler dans le worktree de la session**, et demander à `git-ops` de
    committer/pousser au fil de l'eau.
 2. **Valider avant de proposer quoi que ce soit** :
@@ -106,31 +147,24 @@ pour toute la durée de la session ; les features s'empilent sur cette branche.
    - si des assets sont concernés, l'asset vu en jeu en émulation téléphone
      (915×412, densité 2,625) et l'avis de l'utilisateur (agent `pixel-artist`) ;
    - un **test de fumée sous Chromium** (recette ci-dessous) avec de vraies
-     assertions, pas seulement « la page s'affiche » ;
-   - une **revue par l'agent `tech-lead`** de la branche de session avant tout
-     merge dans `staging` (il rend le **SHA relu**). Corriger ce qu'il
-     classe 🔴/🔶 avant de déployer. **Exception** : un travail purement
-     graphique de l'agent `pixel-artist` (dessin/retouche d'assets Aseprite,
-     sans modification de code moteur) n'a pas besoin de revue `tech-lead` —
-     seul l'avis visuel de l'utilisateur compte. Si le même changement touche
-     aussi du code (Sprites.ts, collisions, etc.), la revue reste nécessaire
-     pour cette partie-là.
+     assertions, pas seulement « la page s'affiche ».
+   Le **`tech-lead` n'est plus un passage obligatoire** : il n'est invoqué que
+   **quand l'utilisateur le demande** (revue d'une branche ; il rend alors le SHA
+   relu et on corrige ses 🔴/🔶).
 3. **Ne jamais laisser du travail non poussé ou non documenté** : doc à jour
-   (`CHANGELOG.md`…) dans le même changement que le code, branche de session
-   poussée par `git-ops` au fil de l'eau.
-4. **Merge dans `staging`** : dès que le `tech-lead` a validé la branche (ou, pour
-   un travail purement graphique du `pixel-artist`, que l'utilisateur a donné
-   son avis visuel), la session demande à `git-ops` de merger la branche de
-   session dans `staging` en lui donnant le **SHA relu par le tech-lead**, et
-   l'annonce « build et tests de fumée verts ». `git-ops` rattrape `staging`
-   sur la branche, fait un merge squash (un commit par fusion), pousse
-   `staging` et rend le SHA. En cas de conflit de code il s'arrête et renvoie
-   à la session. La branche de session reste ouverte tant que la session dure.
-   Fin de session : `git-ops` supprime worktree et branches déjà dans `staging`.
+   (`CHANGELOG.md` sous `[Non publié]`…) dans le même changement que le code,
+   branche de session poussée par `git-ops` au fil de l'eau.
+4. **Merge dans `staging`** : skill `/fin-session`. Dès que build et tests de
+   fumée sont verts (et, pour un travail purement graphique, que l'utilisateur
+   a donné son avis visuel), la session demande à `git-ops` de merger
+   `feature/<nom>` dans `staging` : il rattrape `staging` sur la feature, fait
+   `git merge --no-ff`, pousse `staging` et rend le SHA. En cas de conflit de
+   code il s'arrête et renvoie à la session. La branche reste ouverte tant que
+   la session dure ; en fin de session `git-ops` supprime worktree et branches
+   déjà dans `staging`.
 5. **Attendre le retour de l'utilisateur** (il teste sur son téléphone sur
-   l'environnement staging), puis promouvoir en production **seulement s'il le
-   demande explicitement** : `git-ops` avance `main` sur `staging` (fast-forward
-   uniquement).
+   l'environnement staging). La production ne bouge que par une **release**
+   (skill `/release`), **seulement s'il la demande explicitement**.
 
 ### Test de fumée sous Chromium
 
@@ -178,11 +212,11 @@ avant tout geste utilisateur).
   au lieu d'utiliser cette recette, c'est le signe qu'il n'a pas lu cette
   section : la lire est la première étape de tout test de fumée.
 
-## État de fin : écran titre, puis 1.0
+## État : 1.0.0 en production
 
-Il ne reste que l'écran titre, puis le passage en 1.0 (`GAME_VERSION`
-`1.0.0`, promotion de `staging` sur `main` par `git-ops`, sur demande
-explicite de l'utilisateur après son test de l'écran titre). L'écran
+La 1.0.0 est sortie (tag `v1.0.0` sur `main`, 17/10/2026) : plus rien de
+prévu côté contenu, la suite (Beta 2 et suite, voir ROADMAP.md) se décide avec
+l'utilisateur et passera par des features puis des releases `1.x`. L'écran
 « installe-moi » PWA est **abandonné** (17/10/2026).
 
 ### Écran titre (codé et testé, assets à dessiner)
@@ -563,10 +597,11 @@ PWA est abandonné (17/10/2026).
 - `game-master` — jouabilité, équilibrage, design de quêtes/PNJ.
 - `cloud-architect` — Azure SWA, pipeline, PWA/cache.
 - `senior-developer` — implémentation.
-- `tech-lead` — revue de code d'une branche de session (à solliciter avant
-  tout merge dans `staging`).
-- `git-ops` — Haiku 5.5, **seul à modifier git** : worktree de session,
-  commits, push, merge dans `staging`, promotion en prod sur ordre, ménage.
+- `tech-lead` — revue de code d'une branche de session, **seulement quand
+  l'utilisateur la demande** (plus obligatoire avant un merge dans `staging`).
+- `git-ops` — Haiku 5.5, **seul à modifier git**, git flow sans PR : worktree
+  et branche `feature/…` de session, commits, push, merge `--no-ff` dans
+  `staging`, releases/hotfix (`main` + tag `vX.Y.Z`) sur ordre, ménage.
 - `narrative-designer` — histoire, dialogues, noms des lieux et objets.
 - `pixel-artist` — pixel artist expert d'Aseprite (dans Docker) : dessine,
   anime, retouche et intègre tous les assets au pixel près. Jamais d'IA.
