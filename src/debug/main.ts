@@ -2374,7 +2374,7 @@ function commit(): boolean {
 }
 
 function goToGame(): void {
-  location.href = "/";
+  location.href = import.meta.env.BASE_URL;
 }
 
 // ------------------------------------------------------------------- démarrage

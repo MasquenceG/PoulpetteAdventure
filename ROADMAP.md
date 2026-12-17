@@ -7,6 +7,9 @@ puis promue en production sur demande. Les agents Claude utiles sont notés par 
 > Les itérations 0 à 3 (pre-Alpha, Alpha 1 et 2, Beta 1) sont livrées, validées
 > par l'utilisateur et promues sur `main` (`GAME_VERSION` 1.0.0, `SAVE_VERSION`
 > 14). La suite éventuelle est l'**itération 4 — Beta 2 et suite**.
+>
+> **17 décembre 2026** : hébergement migré d'Azure Static Web Apps vers
+> GitHub Pages (https://masquenceg.github.io/PoulpetteAdventure/), dépôt public.
 
 ## ✅ Itération 0 — Pre-Alpha « ça bouge »
 

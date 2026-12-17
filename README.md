@@ -32,7 +32,7 @@ les autres cartes du monde).
 | Build | Vite |
 | Rendu | Canvas 2D (aucun framework) |
 | PWA | vite-plugin-pwa (Workbox, mise à jour auto) |
-| Hébergement | Azure Static Web App `swa-poulpetteadventure` (`rg-minisites`) |
+| Hébergement | GitHub Pages : https://masquenceg.github.io/PoulpetteAdventure/ (dépôt public) |
 | CI/CD | GitHub Actions (`.github/workflows/deploy.yml`) |
 
 ## Développement local
@@ -57,17 +57,27 @@ régler son affichage (auto / toujours / jamais).
 
 ## Déploiement
 
-Une seule Static Web App, deux environnements :
+Hébergement sur **GitHub Pages** (un seul site par dépôt) :
 
-| Branche | Environnement | URL |
+| Branche | Effet du push | URL |
 | --- | --- | --- |
-| `staging` | staging (environnement nommé SWA) | `https://<nom-swa>-staging.<region>.azurestaticapps.net` |
-| `main` | production | `https://<nom-swa>.<region>.azurestaticapps.net` |
+| `staging` | build de vérification seulement (pas de site) | — |
+| `main` | build + déploiement en production | https://masquenceg.github.io/PoulpetteAdventure/ |
 
 Le travail se fait sur une branche de session (`claude/...`), qui est mergée dans
 `staging` une fois validée (build, test de fumée Chromium, revue `tech-lead`).
-Le déploiement est automatique à chaque push sur `staging` et `main`.
-👉 La configuration initiale GitHub ↔ Azure est décrite dans **[github-init.md](github-init.md)**.
+Staging se teste en local (`npm run preview`) : GitHub Pages n'offre pas
+d'environnement de préproduction.
+
+Le site est servi sous `/PoulpetteAdventure/` : le workflow construit avec
+`BASE_PATH=/PoulpetteAdventure/` (lu par `vite.config.ts`), la base reste `/`
+en local. Aucun chemin absolu `/…` vers `public/` dans le code : chemins
+relatifs (`assets/...`) ou `import.meta.env.BASE_URL`. La page de debug est
+`debug.html`. Dans le dépôt GitHub, *Settings → Pages → Source* doit valoir
+**GitHub Actions**.
+
+Avant décembre 2026, le jeu était sur Azure Static Web Apps
+(`swa-poulpetteadventure`), abandonné avec l'abonnement Azure désactivé.
 
 Règle du projet : **on déploie toujours d'abord sur staging** ; le passage en production
 (merge `staging` → `main`) se fait uniquement sur demande.

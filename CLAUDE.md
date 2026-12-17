@@ -74,9 +74,12 @@ dans un conteneur (`docker run --rm -v "${PWD}:/app" -w /app node:20-slim sh -c 
    synthétisés (WebAudio), jamais chargés depuis un fichier.
 4. **Performance mobile** : pas d'allocations dans la boucle de rendu, culling des
    tuiles, cible 60 fps sur Android milieu de gamme.
-5. **Déploiement** : branche `staging` → environnement staging de la SWA
-   `swa-poulpetteadventure` ; branche `main` → production, uniquement sur demande
-   explicite de l'utilisateur. Toujours staging d'abord.
+5. **Déploiement** : GitHub Pages (https://masquenceg.github.io/PoulpetteAdventure/,
+   dépôt public). Branche `staging` → build de vérification seulement ;
+   branche `main` → production, uniquement sur demande explicite de
+   l'utilisateur. Toujours staging d'abord. Site servi sous
+   `/PoulpetteAdventure/` (`BASE_PATH`) : jamais de chemin absolu `/…` vers
+   `public/`, utiliser des chemins relatifs ou `import.meta.env.BASE_URL`.
 6. Textes du jeu et docs en français ; identifiants de code en anglais. Les
    textes affichés vivent dans `src/game/text/` (voir « Architecture »), jamais
    en dur dans le code.
@@ -561,7 +564,7 @@ PWA est abandonné (17/10/2026).
 ## Agents disponibles (.claude/agents/)
 
 - `game-master` — jouabilité, équilibrage, design de quêtes/PNJ.
-- `cloud-architect` — Azure SWA, pipeline, PWA/cache.
+- `cloud-architect` — GitHub Pages, pipeline, PWA/cache.
 - `senior-developer` — implémentation.
 - `tech-lead` — revue de code d'une branche de session (à solliciter avant
   tout merge dans `staging`).
