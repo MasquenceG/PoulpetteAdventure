@@ -27,6 +27,21 @@ adapté à un projet solo : date, branche, résumé.
   `/release` (release ou hotfix, sur ordre explicite uniquement).
 - Docs : `CLAUDE.md`, `README.md`, agents `git-ops`, `tech-lead`, `pixel-artist`.
 
+### 2026-12-17 — branche `claude/github-pages` : passage sur GitHub Pages
+
+- Hébergement : Azure Static Web Apps (abonnement désactivé) remplacé par
+  GitHub Pages, https://masquenceg.github.io/PoulpetteAdventure/. Dépôt passé
+  en public.
+- `deploy.yml` : `main` construit avec `BASE_PATH=/PoulpetteAdventure/` et
+  publie `dist/` via `actions/deploy-pages` ; `staging` ne fait plus qu'un
+  build de vérification.
+- `vite.config.ts` : base configurable (`BASE_PATH`), reprise dans le manifest
+  PWA (`start_url`, `scope`, icônes) et dans l'exclusion `/debug` du service
+  worker.
+- Accès à la page de debug par `debug.html` et retour au jeu par
+  `import.meta.env.BASE_URL` (plus de chemins absolus).
+- Supprimé : `public/staticwebapp.config.json`.
+
 ### 2026-10-17 — branche `claude/v1-0` : version 1.0.0
 
 - `GAME_VERSION` passé de `0.4.0-beta1` à `1.0.0` ; `SAVE_VERSION` inchangé (14).

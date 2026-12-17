@@ -28,8 +28,8 @@ PowerShell 5.1 : pas de `&&`, enchaîne avec `;` et teste `$LASTEXITCODE`.
 
 | Branche | Rôle |
 | --- | --- |
-| `main` | **Production**. Chaque commit est une release (merge de `release/*` ou `hotfix/*`), **taguée `vX.Y.Z`** (annoté). Déployée sur la SWA de production. |
-| `staging` | **develop** : intégration, déployée sur l'environnement staging de la SWA, testée par l'utilisateur. |
+| `main` | **Production**. Chaque commit est une release (merge de `release/*` ou `hotfix/*`), **taguée `vX.Y.Z`** (annoté). Déployée sur GitHub Pages (https://masquenceg.github.io/PoulpetteAdventure/). |
+| `staging` | **develop** : intégration, build de vérification seulement (pas de site : GitHub Pages n'a qu'un site par dépôt), testée en local par l'utilisateur. |
 | `feature/<nom>` | Une par **session**, depuis `staging`. Fusionnée dans `staging` en `--no-ff`. |
 | `release/X.Y.Z` | Depuis `staging`, sur ordre de l'utilisateur ; contient seulement le passage de version et les correctifs de dernière minute. Fusionnée dans `main` (+ tag) puis dans `staging`. |
 | `hotfix/X.Y.Z` | Depuis `main` (dernier tag) pour un correctif urgent de production ; fusionnée dans `main` (+ tag) puis dans `staging`. |

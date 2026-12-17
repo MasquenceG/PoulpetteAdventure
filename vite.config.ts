@@ -12,7 +12,13 @@ function gitCommit(): string {
   }
 }
 
+// Chemin de publication : « / » en local, « /PoulpetteAdventure/ » sur GitHub
+// Pages (BASE_PATH posé par le workflow de déploiement).
+const base = process.env.BASE_PATH ?? "/";
+const escapedBase = base.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
 export default defineConfig({
+  base,
   define: {
     __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
     __GIT_COMMIT__: JSON.stringify(gitCommit())
@@ -32,7 +38,8 @@ export default defineConfig({
         description:
           "RPG temps réel : les aventures de Poulpette, une petite pieuvre blanche.",
         lang: "fr",
-        start_url: "/",
+        start_url: base,
+        scope: base,
         display: "fullscreen",
         orientation: "landscape",
         background_color: "#1a2b45",
@@ -41,10 +48,10 @@ export default defineConfig({
         // Android découpe l'icône maskable selon la forme du lanceur ;
         // Poulpette tient dans le disque central de 80 % garanti visible.
         icons: [
-          { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-          { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+          { src: `${base}icons/icon-192.png`, sizes: "192x192", type: "image/png", purpose: "any" },
+          { src: `${base}icons/icon-512.png`, sizes: "512x512", type: "image/png", purpose: "any" },
           {
-            src: "/icons/icon-maskable-512.png",
+            src: `${base}icons/icon-maskable-512.png`,
             sizes: "512x512",
             type: "image/png",
             purpose: "maskable"
@@ -56,7 +63,7 @@ export default defineConfig({
         globPatterns: ["**/*.{js,css,html,png,jpg,json,webmanifest}"],
         // /debug est servi par debug.html (précaché, trouvé grâce aux URL
         // « propres » de Workbox) : jamais par le repli vers index.html.
-        navigateFallbackDenylist: [/^\/debug/]
+        navigateFallbackDenylist: [new RegExp(`^${escapedBase}debug`)]
       }
     })
   ]

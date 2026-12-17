@@ -911,7 +911,7 @@ export class Game {
     }
     this.debugTaps = 0;
     this.saveNow();
-    location.href = "/debug";
+    location.href = `${import.meta.env.BASE_URL}debug.html`;
   }
 
   // ------------------------------------------------------------- sauvegarde

@@ -32,7 +32,7 @@ les autres cartes du monde).
 | Build | Vite |
 | Rendu | Canvas 2D (aucun framework) |
 | PWA | vite-plugin-pwa (Workbox, mise à jour auto) |
-| Hébergement | Azure Static Web App `swa-poulpetteadventure` (`rg-minisites`) |
+| Hébergement | GitHub Pages : https://masquenceg.github.io/PoulpetteAdventure/ (dépôt public) |
 | CI/CD | GitHub Actions (`.github/workflows/deploy.yml`) |
 
 ## Développement local
@@ -57,12 +57,12 @@ régler son affichage (auto / toujours / jamais).
 
 ## Déploiement
 
-Une seule Static Web App, deux environnements :
+Hébergement sur **GitHub Pages** (un seul site par dépôt) :
 
-| Branche | Environnement | URL |
+| Branche | Effet du push | URL |
 | --- | --- | --- |
-| `staging` | staging (environnement nommé SWA) | `https://<nom-swa>-staging.<region>.azurestaticapps.net` |
-| `main` | production | `https://<nom-swa>.<region>.azurestaticapps.net` |
+| `staging` | build de vérification seulement (pas de site) | — |
+| `main` | build + déploiement en production | https://masquenceg.github.io/PoulpetteAdventure/ |
 
 Le projet suit **git flow sans PR** : `staging` est la branche *develop*, chaque
 session travaille sur une branche `feature/<nom>` (un worktree par session) mergée
@@ -70,9 +70,19 @@ dans `staging` en `--no-ff` une fois build et tests de fumée Chromium verts ; l
 production (`main`) ne bouge que par une branche `release/X.Y.Z` (ou `hotfix/X.Y.Z`)
 taguée `vX.Y.Z` (SemVer). Tout le git passe par l'agent `git-ops` ; la revue
 `tech-lead` n'a lieu que sur demande. Détails : [CLAUDE.md](CLAUDE.md), section
-« Versionnage et git flow ». Le déploiement est automatique à chaque push sur
-`staging` et `main`.
-👉 La configuration initiale GitHub ↔ Azure est décrite dans **[github-init.md](github-init.md)**.
+« Versionnage et git flow ». Le workflow tourne à chaque push sur `staging`
+(build seul) et `main` (build + déploiement). Staging se teste en local (`npm run preview`) : GitHub Pages n'offre pas
+d'environnement de préproduction.
+
+Le site est servi sous `/PoulpetteAdventure/` : le workflow construit avec
+`BASE_PATH=/PoulpetteAdventure/` (lu par `vite.config.ts`), la base reste `/`
+en local. Aucun chemin absolu `/…` vers `public/` dans le code : chemins
+relatifs (`assets/...`) ou `import.meta.env.BASE_URL`. La page de debug est
+`debug.html`. Dans le dépôt GitHub, *Settings → Pages → Source* doit valoir
+**GitHub Actions**.
+
+Avant décembre 2026, le jeu était sur Azure Static Web Apps
+(`swa-poulpetteadventure`), abandonné avec l'abonnement Azure désactivé.
 
 Règle du projet : **on déploie toujours d'abord sur staging** ; le passage en production
 (merge `staging` → `main`) se fait uniquement sur demande.
@@ -102,7 +112,7 @@ src/
 Le projet est accompagné d'agents spécialisés (`.claude/agents/`) :
 
 - **game-master** — jouabilité, équilibrage, propositions de gameplay ;
-- **cloud-architect** — Azure SWA, pipeline, PWA, cache ;
+- **cloud-architect** — GitHub Pages, pipeline, PWA, cache ;
 - **senior-developer** — implémentation des fonctionnalités ;
 - **tech-lead** — revue de code d'une branche, uniquement sur demande ;
 - **git-ops** — seul agent à modifier git, git flow sans PR (worktree et branche `feature/…` de session, commits, merge `--no-ff` dans `staging`, releases `vX.Y.Z`, ménage) ;
